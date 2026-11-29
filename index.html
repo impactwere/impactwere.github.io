@@ -84,6 +84,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .boton.s:active{transform:translateY(2px)}
 .boton .ic{font-size:18px}
 .cab .boton{padding:11px 16px 11px 18px;font-size:14.5px;border-radius:12px}
+.cab .boton.marcado{box-shadow:0 0 0 3px #FF5A4755,0 12px 28px -12px #FF5A47,inset 0 1px 0 #ffffff59}
 
 /* tarjetas que se iluminan donde pasa el ratón */
 .luz{position:relative;isolation:isolate}
@@ -160,10 +161,10 @@ main,.cab,.pie{position:relative;z-index:1}
 @keyframes envia{40%{transform:scale(.85) rotate(-12deg)}}
 @keyframes aparece{from{opacity:0;transform:translateY(10px) scale(.92)}}
 @keyframes bota{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-.prueba{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px;max-width:390px}
+.prueba{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px;width:min(440px,100%)}
 .prueba>span{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;font-size:12.5px;color:var(--tenue);font-weight:700;letter-spacing:.02em}
 .prueba>span .ic{font-size:15px;color:var(--c)}
-.prueba button{display:flex;align-items:center;gap:7px;border:1px solid var(--linea2);background:var(--fondo2);color:var(--suave);border-radius:99px;padding:8px 13px 8px 10px;font-size:13px;cursor:pointer;transition:color .2s,border-color .2s,transform .15s,background .2s;white-space:nowrap}
+.prueba button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--linea2);background:var(--fondo2);color:var(--suave);border-radius:99px;padding:8px 13px 8px 10px;font-size:13px;cursor:pointer;transition:color .2s,border-color .2s,transform .15s,background .2s;white-space:nowrap}
 .prueba button .ic{font-size:15px;color:var(--c)}
 .prueba button:hover{color:var(--tinta);border-color:var(--c);transform:translateY(-2px);background:color-mix(in srgb,var(--c) 10%,var(--fondo2))}
 .prueba button:active{transform:translateY(1px)}
@@ -176,7 +177,6 @@ main,.cab,.pie{position:relative;z-index:1}
 /* ---------- cinta de funciones entre secciones ---------- */
 .cinta{position:relative;z-index:1;overflow:hidden;padding-block:18px;margin-block:4px;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .cinta .pista-c{display:flex;width:max-content;gap:14px;animation:cinta 52s linear infinite}
-.cinta:hover .pista-c{animation-play-state:paused}
 .cinta span{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:99px;background:color-mix(in srgb,var(--k) 7%,var(--fondo2));border:1px solid color-mix(in srgb,var(--k) 22%,transparent);font:700 15.5px/1 var(--t);color:var(--tinta);white-space:nowrap;transition:background .2s,transform .2s}
 .cinta span:hover{background:color-mix(in srgb,var(--k) 16%,var(--fondo2));transform:translateY(-2px)}
 .cinta span .ic{font-size:19px;color:var(--k)}
@@ -316,6 +316,20 @@ main,.cab,.pie{position:relative;z-index:1}
 .nota{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;padding:14px 16px;border-radius:12px;background:var(--capa);color:var(--suave);font-size:14.5px;border:1px solid var(--linea)}
 .nota .ic{font-size:20px;color:var(--wa);margin-top:1px}
 .nota b{color:var(--tinta)}
+.trato{display:block}
+.trato-c .servicios{grid-template-columns:repeat(4,minmax(0,1fr))}
+.trato-c .pasos{margin-top:22px}
+.solicitar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:40px;align-items:center}
+.sol-texto h2{max-width:16ch}
+.ventajas{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
+.ventajas li{display:flex;gap:14px;align-items:center;font-size:15px;color:var(--suave)}
+.ventajas li b{display:block;color:var(--tinta);font:800 17px/1.2 var(--d)}
+.ventajas .cuadro{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--k) 16%,var(--capa2));color:var(--k)}
+.ventajas .cuadro .ic{font-size:21px}
+.plantillas-mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.plantillas-mini span{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--k) 30%,transparent);background:color-mix(in srgb,var(--k) 8%,var(--fondo2));font-size:13.5px;font-weight:700}
+.plantillas-mini .ic{font-size:16px;color:var(--k)}
+.cierre h3{font-size:22px;font-weight:800;margin-bottom:14px}
 .cierre{position:relative;border-radius:20px;padding:28px;background:linear-gradient(160deg,var(--capa2),var(--fondo2));border:1px solid var(--linea2);overflow:hidden;scroll-margin-top:96px;--k:var(--led)}
 .cierre::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#FF5A4738,transparent 70%);pointer-events:none;animation:respira 6s ease-in-out infinite}
 @keyframes respira{50%{transform:scale(1.25);opacity:.7}}
@@ -368,8 +382,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .movil::before{top:calc(var(--tel) * .03);height:calc(var(--tel) * .042)}
   .selector{margin-bottom:10px}
   .selector button{padding:8px 12px 8px 9px}
-  .prueba{margin-top:12px;max-width:600px;gap:6px}
-  .prueba>span{width:auto;margin-right:4px}
+  .prueba{margin-top:12px}
   .prueba button{padding:7px 12px 7px 9px}
   .aviso-panel{bottom:28%}
   /* secciones */
@@ -384,7 +397,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .teatro{height:clamp(250px,calc(var(--alto) - 300px),540px)}
   .pantalla-v{aspect-ratio:auto;height:100%}
   .pantalla-v video{object-fit:contain}
-  .ficha{padding:clamp(14px,2.2vh,22px) 22px;overflow:auto}
+  .ficha{padding:clamp(14px,2.2vh,22px) 22px;overflow:hidden}
   .ficha h3{font-size:clamp(22px,3.4vh,28px);margin:4px 0 clamp(4px,1vh,12px)}
   .ficha li{padding:clamp(5px,1vh,9px) 0;font-size:14.5px}
   .ficha .marca-f{font-size:clamp(70px,13vh,120px)}
@@ -434,7 +447,8 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .menu-cab a b{display:none}
 }
 @media (max-width:980px){
-  .portada .env,.teatro,.panel-g,.trato{grid-template-columns:1fr}
+  .portada .env,.teatro,.panel-g,.trato,.solicitar{grid-template-columns:1fr}
+  .trato-c .servicios{grid-template-columns:1fr 1fr}
   .cabeza-c{align-items:flex-start;text-align:left;margin-bottom:24px}
   .seccion{min-height:0;padding-block:60px}
   .aviso-panel{right:calc(50% - 240px)}
@@ -469,11 +483,10 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .portada .sub{font-size:17px}
   .botones .boton{flex:1 1 auto}
   .garantias{gap:8px 16px;font-size:13.5px}
-  .selector,.prueba{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 32px);-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
-  .selector::-webkit-scrollbar,.prueba::-webkit-scrollbar{display:none}
+  .selector{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 32px);-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  .selector::-webkit-scrollbar{display:none}
   .selector{border-radius:16px}
-  .prueba{padding-right:30px}
-  .prueba>span{display:none}
+  .prueba button{font-size:12.5px;padding:8px 8px;white-space:normal;text-align:left}
   .cinta span{font-size:14px;padding:9px 14px 9px 10px}
   .cinta span .ic{font-size:17px}
 }
@@ -494,7 +507,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .tarea{grid-template-columns:auto minmax(0,1fr);padding:10px}
   .tarea button{grid-column:2;grid-row:auto;justify-self:start;margin-top:5px;padding:9px 11px;font-size:12px}
   .tarea .cuadro{grid-row:1/4}
-  .servicios,.pasos{grid-template-columns:1fr}
+  .servicios,.pasos,.trato-c .servicios{grid-template-columns:1fr}
   .pasos li{padding:0 0 0 52px;min-height:40px}
   .pasos li::after{display:none}
   .cierre{padding:22px 18px}
@@ -630,7 +643,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
       <div class="cabeza-c"><span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-15.png)"></i>Cómo trabajamos</span>
       <h2>Lo hacemos contigo, no te damos un programa y adiós.</h2></div>
       <div class="trato">
-      <div>
+      <div class="trato-c">
         <div class="servicios">
           <div class="servicio luz" style="--k:var(--led)"><i class="ic fondo-i" style="--i:url(iconos/h01-12.png)"></i><span class="cuadro"><i class="ic" style="--i:url(iconos/h01-12.png)"></i></span><h3>Asistente a medida</h3><p>Tus horarios, precios, normas y forma de hablar. Probado con cientos de conversaciones antes de estrenarlo.</p></div>
           <div class="servicio luz" style="--k:var(--auto)"><i class="ic fondo-i" style="--i:url(iconos/h02-04.png)"></i><span class="cuadro"><i class="ic" style="--i:url(iconos/h02-04.png)"></i></span><h3>Panel para tu equipo</h3><p>Desde el ordenador o el móvil: lo de hoy, agenda, avisos y quién hizo cada cosa.</p></div>
@@ -644,10 +657,28 @@ form.demo .boton{justify-content:center;margin-top:4px}
         </ol>
         <p class="nota"><i class="ic" style="--i:url(iconos/h02-14.png)"></i><span>El asistente <b>no sustituye a tu equipo</b>: se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</span></p>
       </div>
-      <div class="cierre luz" id="contacto">
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · solicitar el servicio -->
+  <section class="seccion" id="contacto">
+    <span class="palabra" aria-hidden="true">tu negocio · tu negocio</span>
+    <div class="env solicitar">
+      <div class="sol-texto">
+        <span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-05.png)"></i>Solicitar el servicio</span>
+        <h2>Solicita el servicio para tu negocio.</h2>
+        <p class="entradilla">Cuéntanos qué negocio tienes y te escribimos por WhatsApp. Antes de nada, te enseñamos el asistente funcionando con tus horarios y tus precios.</p>
+        <ul class="ventajas">
+          <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h02-01.png)"></i></span><span><b>Con tus datos</b>Tus horarios, precios y normas desde el primer día.</span></li>
+          <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Sin compromiso</b>Decides después de verlo funcionando.</span></li>
+          <li><span class="cuadro" style="--k:var(--auto)"><i class="ic" style="--i:url(iconos/h02-05.png)"></i></span><span><b>Sin riesgos</b>Primero con un número de prueba; después, con tus clientes.</span></li>
+        </ul>
+        <div class="plantillas-mini" aria-label="Plantillas disponibles"><span style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h04-01.png)"></i>Gimnasio</span><span style="--k:var(--auto)"><i class="ic" style="--i:url(iconos/h05-01.png)"></i>Autoescuela</span><span style="--k:var(--rest)"><i class="ic" style="--i:url(iconos/h06-01.png)"></i>Restaurante</span><span style="--k:var(--pelu)"><i class="ic" style="--i:url(iconos/h07-01.png)"></i>Peluquería</span></div>
+      </div>
+      <div class="cierre luz">
         <i class="ic avion" style="--i:url(iconos/h01-05.png)" aria-hidden="true"></i>
-        <h2>Solicita el servicio para tu negocio</h2>
-        <p class="entradilla">Cuéntanos qué negocio tienes. Te enseñamos el asistente con tus horarios y precios antes de nada, sin compromiso.</p>
+        <h3>Tus datos</h3>
         <form class="demo" id="formDemo" novalidate>
           <label for="fNombre">Tu nombre<input id="fNombre" name="nombre" autocomplete="name" required maxlength="60" placeholder="Por ejemplo, Marta…"></label>
           <fieldset><legend class="leyenda">Tipo de negocio</legend><div class="tipos" id="tipos"></div></fieldset>
@@ -660,7 +691,6 @@ form.demo .boton{justify-content:center;margin-top:4px}
           </div>
           <p class="form-nota" id="formNota" aria-live="polite">Te preparamos el mensaje con tu solicitud; tú decides si enviarlo.</p>
         </form>
-      </div>
       </div>
     </div>
   </section>
@@ -714,7 +744,7 @@ const DEMOS = {
     ['yo', 'y la cuota de este mes la tengo pagada?'],
     ['bot', 'Lucía, tu cuota de diciembre figura *pagada* ✅ ¡Gracias!'],
   ], panel: ['Reservas', 'Lucía reserva Pilates del martes a las 18:00 (quedan 2 plazas).'],
-  prueba: [['h03-07', '¿Cuánto cuesta?', 'Solo sala, *31 € al mes*. Con clases en grupo, desde *36,50 €* (2 por semana). La matrícula son 12 €, una vez.'], ['h04-05', '¿Hay clase de prueba?', 'Puedes venir un día a la sala por *5 €*, o pedir una visita y te enseñamos el centro 😊'], ['h01-13', 'Quiero hablar con alguien', 'Claro 👍 Aviso a recepción y te escriben por este mismo chat.']] },
+  prueba: [['h03-07', '¿Cuánto cuesta?', 'Solo sala, *31 € al mes*. Con clases en grupo, desde *36,50 €* (2 por semana). La matrícula son 12 €, una vez.'], ['h04-05', '¿Hay clase de prueba?', 'Puedes venir un día a la sala por *5 €*, o pedir una visita y te enseñamos el centro 😊'], ['h01-13', 'Quiero hablar con alguien', 'Claro 👍 Aviso a recepción y te escriben por este mismo chat.'], ['h02-01', '¿Qué horario tenéis?', 'De lunes a viernes de *8:00 a 22:00* y los sábados de *9:30 a 13:30*.']] },
   auto: { titulo: 'Autoescuela · oficina', pasos: [
     ['yo', 'quiero una practica el jueves por la mañana'],
     ['bot', 'Jueves 11/12 con *Marta*, tu profesora:', ['09:00', '10:00', '12:00'], 1],
@@ -722,7 +752,7 @@ const DEMOS = {
     ['yo', 'cuando es mi examen?'],
     ['bot', 'Tu examen práctico es el *martes 16/12 a las 08:30*. ¡Mucho ánimo! 🍀'],
   ], panel: ['Agenda de prácticas', 'Alberto, jueves 10:00 con Marta. Bono: 4 restantes.'],
-  prueba: [['h05-08', '¿Qué papeles necesito?', 'Para matricularte: *DNI*, una foto y el *certificado médico*. Te lo mando en una lista.'], ['h03-06', '¿Cuánto vale el bono?', 'El bono de *10 prácticas* sale más barato que sueltas. Te paso los precios de la oficina.'], ['h02-01', 'Cancelar mi práctica', 'Hecho ✅ Cancelada la del jueves a las 10:00. La práctica vuelve a tu bono.']] },
+  prueba: [['h05-08', '¿Qué papeles necesito?', 'Para matricularte: *DNI*, una foto y el *certificado médico*. Te lo mando en una lista.'], ['h03-06', '¿Cuánto vale el bono?', 'El bono de *10 prácticas* sale más barato que sueltas. Te paso los precios de la oficina.'], ['h02-01', 'Cancelar mi práctica', 'Hecho ✅ Cancelada la del jueves a las 10:00. La práctica vuelve a tu bono.'], ['h01-10', '¿Cuánto dura una práctica?', 'Cada práctica dura *45 minutos*. Si te viene mejor, reservas dos seguidas.']] },
   rest: { titulo: 'Casa Encina · restaurante', pasos: [
     ['yo', 'mesa para 4 el viernes a las 21:30?'],
     ['bot', 'El viernes a las 21:30 tengo mesa para 4 🍽️ ¿A qué nombre la pongo?'],
@@ -730,14 +760,14 @@ const DEMOS = {
     ['bot', '✅ Reserva confirmada: viernes 21:30, 4 personas, a nombre de *Nuria*.\nHe anotado lo del celíaco para cocina.', ['Ver la carta', 'Menú'], -1],
     ['yo', 'genial gracias!'],
   ], panel: ['Reservas', 'Viernes 21:30 · Nuria Campos · 4 pers. · nota: celíaco'],
-  prueba: [['h06-14', '¿Qué hay de menú hoy?', 'Hoy: *crema de calabaza* o *ensalada templada*, y de segundo *merluza* o *carrillera*. Postre o café.'], ['h02-01', '¿Abrís el lunes?', 'Los lunes descansamos 😴 Abrimos de martes a domingo.'], ['h02-14', 'Somos 12, ¿cabemos?', 'Para grupos de más de 8 lo confirma el encargado. Le paso tu mensaje y te contesta aquí.']] },
+  prueba: [['h06-14', '¿Qué hay de menú hoy?', 'Hoy: *crema de calabaza* o *ensalada templada*, y de segundo *merluza* o *carrillera*. Postre o café.'], ['h02-01', '¿Abrís el lunes?', 'Los lunes descansamos 😴 Abrimos de martes a domingo.'], ['h02-14', 'Somos 12, ¿cabemos?', 'Para grupos de más de 8 lo confirma el encargado. Le paso tu mensaje y te contesta aquí.'], ['h06-12', '¿Hay platos sin gluten?', 'Sí 🌾 Varios platos se pueden hacer *sin gluten*. Avísanos al reservar y cocina lo tiene en cuenta.']] },
   pelu: { titulo: 'Malva · peluquería', pasos: [
     ['yo', 'quiero cita para corte y color'],
     ['bot', 'Corte + color dura *1 h 45 min*. ¿Con quién?', ['Con Irene', 'Con Sara', 'Me da igual'], 2],
     ['bot', 'Primeros huecos para 1 h 45 min:', ['Mañana 10:00', 'Jueves 16:30', 'Viernes 09:30'], 1],
     ['bot', '✅ Cita el *jueves a las 16:30* con Sara: corte + color.\nTe recordamos la víspera.'],
   ], panel: ['Agenda', 'Jueves 16:30–18:15 · Sara · corte + color'],
-  prueba: [['h01-10', '¿Cuánto tarda un corte?', 'Un corte de señora dura unos *45 minutos*; de caballero, *30*. Te busco hueco cuando quieras.'], ['h02-01', 'Cambiar mi cita', 'Tu cita es el *jueves a las 16:30*. ¿A qué día la paso?'], ['h07-16', '¿Hacéis mechas?', 'Sí ✨ Las mechas duran unas *2 h*. Dime qué día te viene bien y te enseño los huecos.']] },
+  prueba: [['h01-10', '¿Cuánto tarda un corte?', 'Un corte de señora dura unos *45 minutos*; de caballero, *30*. Te busco hueco cuando quieras.'], ['h02-01', 'Cambiar mi cita', 'Tu cita es el *jueves a las 16:30*. ¿A qué día la paso?'], ['h07-16', '¿Hacéis mechas?', 'Sí ✨ Las mechas duran unas *2 h*. Dime qué día te viene bien y te enseño los huecos.'], ['h03-07', '¿Cuánto cuesta el tinte?', 'El *tinte* va desde *35 €*, según el largo. Te digo el precio exacto al elegir el servicio.']] },
 };
 
 // color activo de la página (velo, móvil, órbita, aviso, iconos del fondo)
@@ -843,7 +873,7 @@ async function teclea(mia, texto) {
   return mia === vuelta;
 }
 function mostrarPanel(d) { $('avisoTit').textContent = `Panel · ${d.panel[0]}`; $('avisoTxt').textContent = d.panel[1]; $('avisoPanel').classList.add('visible'); }
-function chipsPrueba(k) { $('prueba').innerHTML = `<span>${ic('h01-13')}Pruébalo tú: pregúntale</span>` + DEMOS[k].prueba.map(([f, q], i) => `<button type="button" data-i="${i}">${ic(f)}${esc(q)}</button>`).join(''); }
+function chipsPrueba(k) { $('prueba').innerHTML = DEMOS[k].prueba.map(([f, q], i) => `<button type="button" data-i="${i}">${ic(f)}${esc(q)}</button>`).join(''); }
 async function escribeBot(mia, texto, botones) {
   $('estadoWa').textContent = 'escribiendo…';
   $('chat').insertAdjacentHTML('beforeend', '<div class="escribiendo" id="esc"><i></i><i></i><i></i></div>');
@@ -992,11 +1022,28 @@ function alScroll() {
 addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: true }); alScroll();
 
 // ---------- menú: la píldora sigue a la sección en pantalla ----------
-const enlaces = [...document.querySelectorAll('.menu-cab a:not(.demo-m)')];
+const enlaces = [...document.querySelectorAll('.menu-cab a')];
+const SECCIONES = ['inicio', 'plantillas', 'panel', 'trato', 'contacto'];
+let seccionActual = '';
 function pildora(a) { const p = $('pildora'); if (!a) { p.style.opacity = 0; return; } p.style.opacity = 1; p.style.left = a.offsetLeft + 'px'; p.style.width = a.offsetWidth + 'px'; }
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { let activo = null; enlaces.forEach((a) => { const si = a.hash === '#' + e.target.id; a.setAttribute('aria-current', String(si)); if (si) activo = a; }); pildora(activo); } }), { rootMargin: '-45% 0px -50% 0px' });
-['inicio', 'plantillas', 'panel', 'trato'].forEach((id) => io.observe($(id)));
-addEventListener('resize', () => pildora(enlaces.find((a) => a.getAttribute('aria-current') === 'true')));
+function marcar(id) {
+  if (id === seccionActual) return; seccionActual = id;
+  let activo = null;
+  enlaces.forEach((a) => { const si = a.hash === '#' + id; a.setAttribute('aria-current', String(si)); if (si && getComputedStyle(a).display !== 'none') activo = a; });
+  pildora(activo); document.querySelector('.acciones-cab .boton')?.classList.toggle('marcado', id === 'contacto');
+}
+// la sección activa es la última cuyo principio ya ha pasado el 40 % de la pantalla; al final de la página, la última
+function seccionEnPantalla() {
+  const linea = $('cab').getBoundingClientRect().bottom + (innerHeight - $('cab').getBoundingClientRect().bottom) * .4;
+  if (innerHeight + scrollY >= raiz.scrollHeight - 4) return SECCIONES[SECCIONES.length - 1];
+  let id = SECCIONES[0];
+  for (const s of SECCIONES) if ($(s).getBoundingClientRect().top <= linea) id = s;
+  return id;
+}
+let pendM = false;
+addEventListener('scroll', () => { if (!pendM) { pendM = true; requestAnimationFrame(() => { pendM = false; marcar(seccionEnPantalla()); }); } }, { passive: true });
+addEventListener('resize', () => { seccionActual = ''; marcar(seccionEnPantalla()); });
+marcar(seccionEnPantalla());
 
 // ---------- arranque ----------
 prepara('gym');
