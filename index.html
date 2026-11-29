@@ -211,6 +211,7 @@ main,.cab,.pie{position:relative;z-index:1}
 @keyframes llama{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 60%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent}}
 .pantalla-v .velo-v:hover>span{transform:scale(1.05)}
 .pantalla-v.suena .velo-v{opacity:0;pointer-events:none}
+.pantalla-v .aviso-v{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:10px 14px;border-radius:12px;background:#05080Fe6;border:1px solid var(--linea2);font-size:14px;color:var(--tinta);text-align:center;pointer-events:none}
 .pantalla-v .sello{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:7px;background:#05080Fd0;border:1px solid var(--linea2);border-radius:99px;padding:6px 11px 6px 8px;font-size:12.5px;font-weight:700;color:var(--tinta);pointer-events:none}
 .pantalla-v .sello .ic{color:var(--k);font-size:15px}
 .ficha{border:1px solid var(--linea);background:var(--fondo2);border-radius:18px;padding:22px 24px 18px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
@@ -590,7 +591,8 @@ form.demo .boton{justify-content:center;margin-top:4px}
       <div class="pl-tabs" role="tablist" aria-label="Plantillas" id="plTabs"></div>
       <div class="teatro">
         <div class="pantalla-v" role="tabpanel" id="plPanel" aria-labelledby="pl-gym" style="--k:var(--gym)">
-          <video id="plVideo" playsinline preload="none" poster="video/gimnasio.jpg" src="video/gimnasio.mp4"></video>
+          <video id="plVideo" playsinline webkit-playsinline preload="none" poster="video/gimnasio.jpg" src="video/gimnasio.mp4"></video>
+          <p class="aviso-v" id="plAviso" role="status" hidden></p>
           <span class="sello" id="plSello"><i class="ic" style="--i:url(iconos/h04-01.png)"></i>Gimnasio · 3 min</span>
           <button class="velo-v" type="button" id="plPlay"><span><i><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b id="plPlayTxt">Ver el vídeo</b></span></button>
         </div>
@@ -931,7 +933,7 @@ function plantilla(k, sinVideo) {
   $('plSello').innerHTML = `${ic(p.icono)}${p.nombre} · ${p.dur}`;
   $('plPlayTxt').textContent = `Ver el vídeo de ${p.nombre.toLowerCase()}`;
   const v = $('plVideo'); v.setAttribute('aria-label', `Vídeo de la plantilla de ${p.nombre.toLowerCase()}, ${p.dur}`);
-  if (!sinVideo) { panel.classList.add('cambia'); setTimeout(() => { v.pause(); v.removeAttribute('controls'); panel.classList.remove('suena'); v.poster = `video/${p.video}.jpg`; v.src = `video/${p.video}.mp4`; panel.classList.remove('cambia'); }, 200); }
+  if (!sinVideo) { panel.classList.add('cambia'); setTimeout(() => { v.pause(); v.removeAttribute('controls'); $('plAviso').hidden = true; panel.classList.remove('suena'); v.poster = `video/${p.video}.jpg`; v.src = `video/${p.video}.mp4`; panel.classList.remove('cambia'); }, 200); }
 }
 function eligePlantilla(k) { plantilla(k); colorActivo(k); }
 $('plTabs').addEventListener('click', (e) => { const b = e.target.closest('.pl-tab'); if (b) eligePlantilla(b.dataset.k); });
@@ -940,7 +942,30 @@ $('plTabs').addEventListener('keydown', (e) => {
   const i = ORDEN.indexOf(document.activeElement.dataset.k); const n = ORDEN[(i + (e.key === 'ArrowRight' ? 1 : 3)) % 4];
   $(`pl-${n}`).focus(); eligePlantilla(n);
 });
-$('plPlay').addEventListener('click', () => { const v = $('plVideo'); v.controls = true; $('plPanel').classList.add('suena'); v.play().catch(() => {}); });
+/* El iPhone pide los vídeos por trozos; si el alojamiento no los da así, se descarga entero y se reproduce desde memoria. */
+let videoMemoria = null;
+async function videoDesdeMemoria(v) {
+  if (v.dataset.memoria === v.getAttribute('src')) return false;
+  const pista = $('plAviso'); pista.textContent = 'Cargando el vídeo…'; pista.hidden = false;
+  try {
+    const r = await fetch(v.getAttribute('src')); if (!r.ok) throw 0;
+    const b = await r.blob(); if (videoMemoria) URL.revokeObjectURL(videoMemoria);
+    videoMemoria = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' }));
+    const original = v.getAttribute('src'); v.src = videoMemoria; v.dataset.memoria = original;
+    pista.textContent = 'Listo: pulsa ▶ para verlo.';
+    await v.play().catch(() => {}); if (!v.paused) pista.hidden = true;
+    return true;
+  } catch (e) {
+    pista.innerHTML = 'Este visor no deja reproducir el vídeo. Abre el enlace en Safari o Chrome (no dentro de WhatsApp o Instagram).';
+    return false;
+  }
+}
+$('plVideo').addEventListener('error', () => { const v = $('plVideo'); if ($('plPanel').classList.contains('suena') && !v.src.startsWith('blob:')) videoDesdeMemoria(v); });
+$('plVideo').addEventListener('playing', () => { $('plAviso').hidden = true; });
+$('plPlay').addEventListener('click', () => {
+  const v = $('plVideo'); v.controls = true; $('plPanel').classList.add('suena');
+  v.play().catch((e) => { if (e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') videoDesdeMemoria(v); });
+});
 $('plFicha').addEventListener('click', (e) => { const b = e.target.closest('[data-conv]'); if (!b) return; $('escena').scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' }); reproducir(b.dataset.conv); });
 plantilla('gym', true);
 
