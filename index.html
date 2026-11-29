@@ -157,8 +157,64 @@ form.demo .boton{justify-content:center;margin-top:6px}
 .pie .envoltura{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
 
 /* aparición suave al llegar a cada sección (una sola vez) */
-.revela{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.revela.dentro{opacity:1;transform:none}
+.portada .envoltura>div:first-child>*{animation:entra .7s cubic-bezier(.2,.8,.2,1) both}
+.portada .envoltura>div:first-child>:nth-child(2){animation-delay:.08s}
+.portada .envoltura>div:first-child>:nth-child(3){animation-delay:.16s}
+.portada .envoltura>div:first-child>:nth-child(4){animation-delay:.24s}
+.portada .escena{animation:entra .9s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entra{from{opacity:0;transform:translateY(24px)}}
+
+/* ---------- respuesta al pasar el ratón ---------- */
+.plantilla{transition:transform .2s,background .2s;border-radius:0 0 14px 14px}
+.plantilla:hover{transform:translateY(-4px);background:linear-gradient(color-mix(in srgb,var(--c) 9%,transparent),transparent 70%)}
+.plantilla .icono{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.plantilla:hover .icono{transform:rotate(-6deg) scale(1.08)}
+.plantilla .ver{text-decoration:none!important;background:linear-gradient(currentColor,currentColor) left bottom/100% 2px no-repeat;padding-bottom:3px!important;transition:background-size .2s}
+.plantilla .ver:hover{background-size:0 2px;background-position:right bottom}
+.menu-cab a{background:linear-gradient(var(--led),var(--led)) left bottom/0 2px no-repeat;padding:6px 0;transition:background-size .2s,color .2s}
+.menu-cab a:hover{background-size:100% 2px}
+.boton.secundario{transition:transform .15s,background .15s,color .15s}
+.boton.secundario:hover{transform:translateY(-2px)}
+.boton.secundario:active{transform:translateY(2px)}
+
+/* ---------- el panel, en marcha ---------- */
+.panel-sec{background:var(--papel2)}
+.panel-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px;align-items:center;margin-top:44px}
+.ventana{position:relative;background:var(--blanco);border-radius:16px;box-shadow:0 40px 70px -40px #17203380,0 0 0 1px var(--linea);overflow:hidden}
+.v-barra{display:flex;align-items:center;gap:7px;padding:12px 16px;background:var(--tinta);color:#ffffffb0;font-size:13px}
+.v-barra i{width:10px;height:10px;border-radius:50%;background:#ffffff38}
+.v-barra span{margin-left:10px}
+.v-cuerpo{display:grid;grid-template-columns:168px minmax(0,1fr);height:392px}
+.v-menu{border-right:1px solid var(--linea);padding:16px 12px;display:grid;gap:4px;align-content:start;font-size:14.5px;color:var(--gris)}
+.v-menu span,.v-menu b{padding:9px 12px;border-radius:9px;display:flex;justify-content:space-between;align-items:center}
+.v-menu b{background:var(--tinta);color:#fff}
+.v-menu em{font-style:normal;background:var(--led);color:#fff;border-radius:99px;min-width:22px;text-align:center;font-size:12.5px;padding:1px 6px;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.v-menu em.salta{transform:scale(1.35)}
+.v-lista{padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tarea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border:1px solid var(--linea);border-left:4px solid var(--c);border-radius:11px;padding:11px 14px;background:#fff;max-height:130px;transition:opacity .35s,transform .35s,max-height .4s .15s,padding .4s .15s,margin .4s .15s,border-color .3s,background .3s}
+.tarea.nueva{animation:llega .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes llega{from{opacity:0;transform:translateY(-16px) scale(.97);max-height:0;padding-top:0;padding-bottom:0}}
+.tarea small{grid-column:1;font-weight:700;font-size:12.5px;color:var(--c)}
+.tarea p{grid-column:1;margin:0;font-size:14.5px;line-height:1.35}
+.tarea button{grid-column:2;grid-row:1/3;border:0;border-radius:9px;background:var(--tinta);color:#fff;font:700 13px/1 var(--t);padding:10px 12px;white-space:nowrap;transition:transform .12s,background .2s}
+.tarea button.pulsa{transform:scale(.92)}
+.tarea.hecha{background:#EAF6EF;border-color:#9CCFB2}
+.tarea.hecha button{background:#0B6E58}
+.tarea.fuera{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-top:-10px;border-width:0}
+.v-toast{position:absolute;left:184px;right:16px;bottom:14px;background:var(--tinta);color:#fff;border-radius:11px;padding:11px 14px;font-size:14px;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s;display:flex;gap:10px;align-items:center}
+.v-toast::before{content:"";width:9px;height:9px;border-radius:50%;background:#25D366;flex:none}
+.v-toast.visible{opacity:1;transform:none}
+.cursor{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.2,1);z-index:4;transform:translate(420px,330px)}
+.panel-puntos{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.panel-puntos h3{font-size:22px;font-weight:800}
+.panel-puntos p{margin:6px 0 0;color:var(--gris)}
+
+/* ---------- vídeos reales ---------- */
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:44px}
+.videos h3{font-size:22px;font-weight:800;margin-bottom:6px}
+.videos p{margin:0 0 14px;color:var(--gris);font-size:15.5px}
+.videos video{display:block;width:100%;aspect-ratio:16/9;background:var(--tinta);border-radius:14px;box-shadow:0 30px 50px -34px #172033aa;transition:transform .25s,box-shadow .25s}
+.videos video:hover{transform:translateY(-3px);box-shadow:0 36px 56px -30px #172033bb}
 
 @media (max-width:980px){
   .portada .envoltura,.dos-col,.cierre{grid-template-columns:1fr}
@@ -182,8 +238,9 @@ form.demo .boton{justify-content:center;margin-top:6px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
-  .revela{opacity:1;transform:none}
 }
+@media (max-width:980px){.panel-g,.videos{grid-template-columns:1fr;gap:32px}}
+@media (max-width:620px){.v-cuerpo{grid-template-columns:1fr;height:400px}.v-menu{display:none}.v-toast{left:16px}.tarea button{padding:9px 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -195,6 +252,8 @@ form.demo .boton{justify-content:center;margin-top:6px}
     </a>
     <nav class="menu-cab" aria-label="Secciones">
       <a href="#plantillas">Plantillas</a>
+      <a href="#panel">El panel</a>
+      <a href="#videos">Vídeos</a>
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#servicios">Qué hacemos</a>
     </nav>
@@ -237,31 +296,31 @@ form.demo .boton{justify-content:center;margin-top:6px}
   <!-- ===================== plantillas ===================== -->
   <section class="seccion" id="plantillas">
     <div class="envoltura">
-      <h2 class="revela">Cuatro plantillas, una forma de trabajar.</h2>
-      <p class="entradilla revela">Cada una empieza con lo que más se repite en ese negocio. Después la adaptamos a tus horarios, precios y textos, y le añadimos lo que te haga falta.</p>
+      <h2>Cuatro plantillas, una forma de trabajar.</h2>
+      <p class="entradilla">Cada una empieza con lo que más se repite en ese negocio. Después la adaptamos a tus horarios, precios y textos, y le añadimos lo que te haga falta.</p>
       <div class="plantillas">
-        <article class="plantilla revela" style="--c:var(--gym)">
+        <article class="plantilla" style="--c:var(--gym)">
           <div class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 11v6M7 8v12M21 8v12M24 11v6M7 14h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></div>
           <h3>Gimnasio</h3>
           <p>Para socios y para quien aún no lo es.</p>
           <ul><li>Reservas de clases con plazas y lista de espera</li><li>Cuota del mes y pago con código para recepción</li><li>Altas, visitas al centro y entrenamiento personal</li></ul>
           <button class="ver" data-plantilla="gym">Verla en el móvil</button>
         </article>
-        <article class="plantilla revela" style="--c:var(--auto)">
+        <article class="plantilla" style="--c:var(--auto)">
           <div class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="14" cy="14" r="2.6" fill="#fff"/><path d="M4.5 12.5c6-2 13-2 19 0M14 16.6V24" stroke="#fff" stroke-width="2.6" fill="none"/></svg></div>
           <h3>Autoescuela</h3>
           <p>Para alumnos y familias que preguntan.</p>
           <ul><li>Prácticas reservadas con su profesor</li><li>Teórico, exámenes y documentación</li><li>Bonos, saldo y matrícula</li></ul>
           <button class="ver" data-plantilla="auto">Verla en el móvil</button>
         </article>
-        <article class="plantilla revela" style="--c:var(--rest)">
+        <article class="plantilla" style="--c:var(--rest)">
           <div class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 4v8a3 3 0 0 0 6 0V4M12 4v20M20 4c-2.5 2-3 6-3 9h3v11" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
           <h3>Restaurante</h3>
           <p>Para llenar mesas sin coger el teléfono.</p>
           <ul><li>Mesa para cuántos, qué día y a qué hora</li><li>Lista de espera cuando un día está lleno</li><li>Menú del día y novedades que cambias tú</li></ul>
           <button class="ver" data-plantilla="rest">Verla en el móvil</button>
         </article>
-        <article class="plantilla revela" style="--c:var(--pelu)">
+        <article class="plantilla" style="--c:var(--pelu)">
           <div class="icono"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="7.5" cy="20.5" r="3.5" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="20.5" cy="20.5" r="3.5" stroke="#fff" stroke-width="2.6" fill="none"/><path d="M10 18L22 4M18 18L6 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
           <h3>Peluquería</h3>
           <p>Citas por servicio y por profesional.</p>
@@ -272,12 +331,48 @@ form.demo .boton{justify-content:center;margin-top:6px}
     </div>
   </section>
 
+  <!-- ===================== el panel ===================== -->
+  <section class="seccion panel-sec" id="panel">
+    <div class="envoltura">
+      <h2>Lo que el bot no decide, le llega a tu equipo.</h2>
+      <p class="entradilla">Un panel en el navegador, sin instalar nada. Cada aviso trae lo que el cliente estaba haciendo, y lo resuelves con un botón.</p>
+      <div class="panel-g">
+        <div class="ventana" id="ventana" aria-hidden="true">
+          <div class="v-barra"><i></i><i></i><i></i><span>Panel de tu negocio</span></div>
+          <div class="v-cuerpo">
+            <div class="v-menu"><b>Hoy <em id="pCuenta">0</em></b><span>Agenda</span><span>Conversaciones</span><span>Avisos</span><span>Quién hizo qué</span></div>
+            <div class="v-lista" id="pLista"></div>
+          </div>
+          <div class="v-toast" id="pToast"></div>
+          <svg class="cursor" id="pCursor" viewBox="0 0 22 22"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <ul class="panel-puntos">
+          <li><h3>Primero, lo de hoy</h3><p>Pagos por confirmar, gente que pide hablar con alguien, huecos que se liberan. En orden y sin buscar.</p></li>
+          <li><h3>Contestas por el mismo chat</h3><p>Escribes desde el panel y al cliente le llega por WhatsApp. El bot se aparta mientras hablas tú.</p></li>
+          <li><h3>Los imprevistos, con un botón</h3><p>Una clase que no se da, un día que cierras: avisa a los apuntados y deja de ofrecerlo.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== vídeos ===================== -->
+  <section class="seccion" id="videos">
+    <div class="envoltura">
+      <h2>Míralo funcionando, sin montajes.</h2>
+      <p class="entradilla">Grabaciones de pantalla de dos plantillas, con datos de demostración.</p>
+      <div class="videos">
+        <div><h3>Restaurante</h3><p>El bot y el panel por dentro, paso a paso.</p><video controls preload="none" poster="video/restaurante.jpg" src="video/restaurante.mp4"></video></div>
+        <div><h3>Peluquería</h3><p>Una tarde de citas simulada de principio a fin.</p><video controls preload="none" poster="video/peluqueria.jpg" src="video/peluqueria.mp4"></video></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===================== cómo funciona ===================== -->
   <section class="seccion funciona" id="como-funciona">
     <div class="envoltura">
-      <h2 class="revela">Tu cliente escribe. El bot resuelve. Tu equipo lo ve todo.</h2>
-      <p class="entradilla revela">Funciona en el WhatsApp de tu negocio, sin apps nuevas para tus clientes. Lo que el bot no debe decidir solo, como confirmar un pago o atender una queja, llega al panel para que lo haga una persona.</p>
-      <figure class="flujo revela">
+      <h2>Tu cliente escribe. El bot resuelve. Tu equipo lo ve todo.</h2>
+      <p class="entradilla">Funciona en el WhatsApp de tu negocio, sin apps nuevas para tus clientes. Lo que el bot no debe decidir solo, como confirmar un pago o atender una queja, llega al panel para que lo haga una persona.</p>
+      <figure class="flujo">
         <svg viewBox="0 0 1100 320" role="img" aria-label="El cliente escribe por WhatsApp, el asistente contesta o reserva y el panel del negocio recibe los avisos y las operaciones">
           <defs>
             <marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a4a6e"/></marker>
@@ -320,9 +415,9 @@ form.demo .boton{justify-content:center;margin-top:6px}
         </svg>
       </figure>
       <div class="leyenda-f">
-        <div class="revela"><h3>Contesta al momento</h3><p>Horarios, precios, carta, plazas libres, citas. Con botones y listas, como un WhatsApp normal.</p></div>
-        <div class="revela"><h3>Hace las gestiones</h3><p>Reserva, cambia y cancela con las reglas de tu negocio: plazas, duraciones, días cerrados.</p></div>
-        <div class="revela"><h3>Tu equipo decide</h3><p>Pagos, quejas y casos raros llegan al panel con lo que el cliente estaba haciendo. Nadie queda sin respuesta.</p></div>
+        <div><h3>Contesta al momento</h3><p>Horarios, precios, carta, plazas libres, citas. Con botones y listas, como un WhatsApp normal.</p></div>
+        <div><h3>Hace las gestiones</h3><p>Reserva, cambia y cancela con las reglas de tu negocio: plazas, duraciones, días cerrados.</p></div>
+        <div><h3>Tu equipo decide</h3><p>Pagos, quejas y casos raros llegan al panel con lo que el cliente estaba haciendo. Nadie queda sin respuesta.</p></div>
       </div>
     </div>
   </section>
@@ -330,21 +425,21 @@ form.demo .boton{justify-content:center;margin-top:6px}
   <!-- ===================== servicios y forma de trabajar ===================== -->
   <section class="seccion" id="servicios">
     <div class="envoltura">
-      <h2 class="revela">Lo hacemos contigo, no te damos un programa y adiós.</h2>
+      <h2>Lo hacemos contigo, no te damos un programa y adiós.</h2>
       <div class="dos-col">
-        <ul class="servicios revela">
+        <ul class="servicios">
           <li><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="5" width="24" height="18" rx="5" fill="none" stroke="#172033" stroke-width="2.4"/><path d="M9 23l-2 5 7-5" fill="#172033"/><path d="M9 12h12M9 16h8" stroke="#FF4D3D" stroke-width="2.4" stroke-linecap="round"/></svg><div><h3>Asistente a medida</h3><p>Con tus horarios, precios, normas y forma de hablar. Probado con cientos de conversaciones antes de estrenarlo.</p></div></li>
           <li><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="4" width="24" height="18" rx="3" fill="none" stroke="#172033" stroke-width="2.4"/><path d="M3 9h24M10 26h10M15 22v4" stroke="#172033" stroke-width="2.4" stroke-linecap="round"/><path d="M8 14h6M8 18h10" stroke="#FF4D3D" stroke-width="2.4" stroke-linecap="round"/></svg><div><h3>Panel para tu equipo</h3><p>Desde el ordenador o el móvil: lo que hay que hacer hoy, agenda, avisos y un registro de quién hizo cada cosa.</p></div></li>
           <li><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3l10 4v7c0 7-5 11-10 13-5-2-10-6-10-13V7z" fill="none" stroke="#172033" stroke-width="2.4" stroke-linejoin="round"/><path d="M10.5 15l3 3 6-6.5" stroke="#FF4D3D" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><h3>Puesta en marcha</h3><p>Lo conectamos al WhatsApp oficial de tu negocio, con contraseña, copias de seguridad y una prueba con un número real antes de abrirlo a clientes.</p></div></li>
           <li><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25l6-1 13-13-5-5L6 19z" fill="none" stroke="#172033" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 9l5 5" stroke="#FF4D3D" stroke-width="2.4"/></svg><div><h3>Ajustes y mejoras</h3><p>Lo que el bot no supo contestar se revisa y se le enseña. Si necesitas algo nuevo, como pedidos a domicilio o recordatorios, se añade.</p></div></li>
         </ul>
         <div>
-          <ol class="pasos revela">
+          <ol class="pasos">
             <li><h3>Te lo enseñamos con tu negocio</h3><p>Una demo con tus horarios y precios para que veas cómo contestaría a tus clientes.</p></li>
             <li><h3>Lo ajustamos contigo</h3><p>Revisamos textos, casos especiales y qué debe pasar siempre por una persona.</p></li>
             <li><h3>Lo encendemos y lo seguimos</h3><p>Primero con un número de prueba, después con tus clientes. Y lo vamos mejorando con lo que pregunten.</p></li>
           </ol>
-          <p class="nota-honesta revela">El asistente <b>no sustituye a tu equipo</b>: se queda con lo repetitivo y deja a las personas lo que necesita criterio. Puedes pausarlo cuando quieras y todo pasa a una persona por el mismo chat.</p>
+          <p class="nota-honesta">El asistente <b>no sustituye a tu equipo</b>: se queda con lo repetitivo y deja a las personas lo que necesita criterio. Puedes pausarlo cuando quieras y todo pasa a una persona por el mismo chat.</p>
         </div>
       </div>
     </div>
@@ -353,7 +448,7 @@ form.demo .boton{justify-content:center;margin-top:6px}
   <!-- ===================== contacto ===================== -->
   <section class="contacto" id="contacto">
     <div class="envoltura">
-      <div class="cierre revela">
+      <div class="cierre">
         <div>
           <h2>¿Lo vemos con tu negocio?</h2>
           <p class="entradilla">Cuéntanos qué negocio tienes y te preparamos una demo con tus datos. Sin compromiso.</p>
@@ -479,9 +574,40 @@ function mostrarPanel(d) { $('avisoTit').textContent = `Panel · ${d.panel[0]}`;
 let empezado = false;
 new IntersectionObserver((es) => { if (es[0].isIntersecting && !empezado) { empezado = true; reproducir('gym'); } }, { threshold: .3 }).observe(document.querySelector('.movil'));
 
-// apariciones al llegar a cada sección
-const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('dentro'); obs.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll('.revela').forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; obs.observe(el); });
+// ---------- el panel en marcha: llegan avisos, alguien los resuelve y el cliente recibe su WhatsApp ----------
+const TAREAS = [
+  ['var(--gym)', 'Pago por confirmar', 'Lucía · cuota de diciembre · dice que hizo el Bizum', 'Confirmar pago', 'Lucía recibe: «Pago confirmado ✅ ¡Gracias!»'],
+  ['var(--rest)', 'Quiere hablar con una persona', 'Nuria · reserva del viernes, pregunta por alergias', 'Contestar', 'Le contestas desde aquí y le llega por el mismo chat'],
+  ['var(--pelu)', 'Se ha liberado un hueco', 'Jueves 16:30 con Sara · hay 2 en lista de espera', 'Avisar al siguiente', 'Aviso enviado a la primera de la lista'],
+  ['var(--auto)', 'Pregunta que el bot no supo', '«¿puedo llevar mi coche al examen?» · 3 veces esta semana', 'Enseñar respuesta', 'Hecho: la próxima vez contesta él solo'],
+  ['var(--gym)', 'Clase que no se da', 'Pilates del sábado · la monitora no puede', 'Avisar a los 8 apuntados', '8 avisos enviados; la clase ya no se ofrece'],
+];
+let iTarea = 0; let panelVivo = false;
+function nuevaTarea(animada) {
+  const [c, tipo, txt, btn, toast] = TAREAS[iTarea++ % TAREAS.length];
+  const el = document.createElement('div'); el.className = 'tarea' + (animada ? ' nueva' : ''); el.style.setProperty('--c', c); el.dataset.toast = toast;
+  el.innerHTML = `<small>${esc(tipo)}</small><p>${esc(txt)}</p><button tabindex="-1">${esc(btn)}</button>`;
+  $('pLista').prepend(el); cuenta();
+}
+function cuenta() { const n = $('pLista').querySelectorAll('.tarea:not(.hecha)').length; const e = $('pCuenta'); if (e.textContent !== String(n)) { e.textContent = n; e.classList.add('salta'); setTimeout(() => e.classList.remove('salta'), 260); } }
+async function cicloPanel() {
+  if (panelVivo) return; panelVivo = true;
+  while (panelVivo) {
+    const fila = [...$('pLista').querySelectorAll('.tarea:not(.hecha)')].pop(); const b = fila.querySelector('button');
+    const v = $('ventana').getBoundingClientRect(); const r = b.getBoundingClientRect();
+    $('pCursor').style.transform = `translate(${r.left - v.left + r.width / 2 - 4}px,${r.top - v.top + r.height / 2 - 2}px)`;
+    await espera(1000); b.classList.add('pulsa'); await espera(160); b.classList.remove('pulsa');
+    fila.classList.add('hecha'); b.textContent = 'Hecho ✓'; cuenta();
+    $('pToast').textContent = fila.dataset.toast; $('pToast').classList.add('visible');
+    await espera(1900); fila.classList.add('fuera'); $('pToast').classList.remove('visible');
+    await espera(650); fila.remove(); nuevaTarea(true); await espera(1500);
+  }
+}
+for (let i = 0; i < 3; i++) nuevaTarea(false);
+if (!reducido) new IntersectionObserver((es) => { if (es[0].isIntersecting) cicloPanel(); else panelVivo = false; }, { threshold: .35 }).observe($('ventana'));
+
+// los vídeos: solo suena uno a la vez
+document.querySelectorAll('.videos video').forEach((v) => v.addEventListener('play', () => document.querySelectorAll('.videos video').forEach((o) => { if (o !== v) o.pause(); })));
 
 // línea bajo la cabecera al bajar
 addEventListener('scroll', () => $('cab').classList.toggle('con-linea', scrollY > 10), { passive: true });
