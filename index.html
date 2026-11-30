@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>ImpactWere · Chatbots, apps y páginas web para tu negocio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="ImpactWere: haz más fácil tu negocio. Asistentes de WhatsApp, apps y páginas web para gimnasios, autoescuelas, restaurantes y peluquerías. Escríbenos a impactwere@gmail.com.">
@@ -736,14 +737,16 @@ form.demo .boton{justify-content:center;margin-top:4px}
           <label for="fNombre">Tu nombre<input id="fNombre" name="nombre" autocomplete="name" required maxlength="60" placeholder="Por ejemplo, Marta…"></label>
           <fieldset><legend class="leyenda">Tipo de negocio</legend><div class="tipos" id="tipos"></div></fieldset>
           <label for="fDonde">Nombre del negocio y pueblo<input id="fDonde" name="donde" maxlength="80" autocomplete="off" placeholder="Opcional…"></label>
-          <button class="boton p" type="submit"><i class="ic" style="--i:url(iconos/h01-05.png)"></i>Preparar mi solicitud</button>
+          <label for="fContacto">Tu teléfono o correo<input id="fContacto" name="contacto" required maxlength="80" autocomplete="tel" placeholder="Para poder contestarte…"></label>
+          <input type="text" name="_honey" id="fMiel" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <button class="boton p" type="submit" id="fEnviar"><i class="ic" style="--i:url(iconos/h01-05.png)"></i>Enviar solicitud</button>
           <div class="resultado" id="resultado" hidden>
             <p id="mensaje"></p>
             <a class="boton s" id="abrirCorreo" href="mailto:impactwere@gmail.com" hidden>Enviar por correo</a>
             <a class="boton s" id="abrirWa" href="#contacto" target="_blank" rel="noopener" hidden>Abrir WhatsApp con el mensaje</a>
             <button class="boton s" type="button" id="copiar"><i class="ic" style="--i:url(iconos/h02-12.png)"></i>Copiar el mensaje</button>
           </div>
-          <p class="form-nota" id="formNota" aria-live="polite">Te preparamos el mensaje con tu solicitud; tú decides si enviarlo.</p>
+          <p class="form-nota" id="formNota" aria-live="polite">Nos llega a impactwere@gmail.com y te contestamos nosotros. Solo usamos tus datos para responderte.</p>
         </form>
       </div>
     </div>
@@ -1072,16 +1075,37 @@ for (let i = 0; i < 3; i++) nuevaTarea(false);
 
 // ---------- formulario ----------
 $('tipos').innerHTML = [...ORDEN.map((k) => [PLANTILLAS[k].nombre, PLANTILLAS[k].color, PLANTILLAS[k].icono]), ['Otro', '--led', 'h03-10']].map(([n, c, f], i) => `<label style="--k:var(${c})"><input type="radio" name="negocio" value="${n}" ${i === 0 ? 'checked' : ''}><span>${ic(f)}${n}</span></label>`).join('');
-$('formDemo').addEventListener('submit', (e) => {
+// el formulario llega directamente a impactwere@gmail.com a través de FormSubmit (gratis, sin cuenta)
+const DESTINO = 'https://formsubmit.co/ajax/impactwere@gmail.com';
+const ARTICULO = { gimnasio: 'un gimnasio', autoescuela: 'una autoescuela', restaurante: 'un restaurante', 'peluquería': 'una peluquería', otro: 'un negocio' };
+$('formDemo').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = new FormData(e.target); const nombre = String(f.get('nombre') || '').trim();
   if (!nombre) { $('formNota').textContent = 'Escribe tu nombre para que sepamos quién eres.'; $('fNombre').focus(); return; }
-  const donde = String(f.get('donde') || '').trim();
-  const texto = `Hola, soy ${nombre}. Tengo un/a ${String(f.get('negocio')).toLowerCase()}${donde ? ` (${donde})` : ''} y me interesa lo que hacéis en ImpactWere para mi negocio.`;
-  $('mensaje').textContent = texto; $('resultado').hidden = false;
-  if (CONFIG.whatsapp) { $('abrirWa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`; $('abrirWa').hidden = false; $('formNota').textContent = 'Listo: ábrelo en WhatsApp y envíalo tú.'; }
-  else $('formNota').textContent = 'Listo: envíanoslo por correo a impactwere@gmail.com (o cópialo).';
-  $('abrirCorreo').href = `mailto:impactwere@gmail.com?subject=${encodeURIComponent('Solicitud de ' + nombre)}&body=${encodeURIComponent(texto)}`; $('abrirCorreo').hidden = false;
+  const contacto = String(f.get('contacto') || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(contacto) && contacto.replace(/\D/g, '').length < 9) {
+    $('formNota').textContent = 'Déjanos un teléfono o un correo para poder contestarte.'; $('fContacto').focus(); return;
+  }
+  if (f.get('_honey')) return; // un robot ha rellenado el campo invisible
+  const donde = String(f.get('donde') || '').trim(); const tipo = String(f.get('negocio') || 'Otro');
+  const texto = `Hola, soy ${nombre}. Tengo ${ARTICULO[tipo.toLowerCase()] || 'un negocio'}${donde ? ` (${donde})` : ''} y me interesa lo que hacéis en ImpactWere para mi negocio. Mi contacto: ${contacto}.`;
+  $('mensaje').textContent = texto;
+  const boton = $('fEnviar'); boton.disabled = true; $('formNota').textContent = 'Enviando…';
+  try {
+    const r = await fetch(DESTINO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: `Solicitud web: ${nombre}${donde ? ` · ${donde}` : ''}`, _template: 'table', _captcha: 'false',
+        Nombre: nombre, Contacto: contacto, 'Tipo de negocio': tipo, 'Negocio y pueblo': donde || '—', Mensaje: texto }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
+    $('resultado').hidden = true; e.target.reset(); document.querySelector('#tipos input')?.click();
+    $('formNota').textContent = `¡Recibido, ${nombre.split(' ')[0]}! Te contestaremos lo antes posible.`;
+  } catch {
+    // plan B: que lo mande desde su correo o lo copie
+    $('resultado').hidden = false;
+    $('abrirCorreo').href = `mailto:impactwere@gmail.com?subject=${encodeURIComponent('Solicitud de ' + nombre)}&body=${encodeURIComponent(texto)}`; $('abrirCorreo').hidden = false;
+    if (CONFIG.whatsapp) { $('abrirWa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`; $('abrirWa').hidden = false; }
+    $('formNota').textContent = 'No hemos podido enviarlo ahora. Mándanoslo desde tu correo con el botón de abajo, o cópialo.';
+  } finally { boton.disabled = false; }
 });
 $('copiar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('mensaje').textContent); $('formNota').textContent = 'Mensaje copiado.'; }
