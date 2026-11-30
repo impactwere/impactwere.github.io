@@ -1,7 +1,7 @@
-<title>Asistentes de WhatsApp para negocios</title>
+<title>ImpactWere · Chatbots, apps y páginas web para tu negocio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Asistentes de WhatsApp para gimnasios, autoescuelas, restaurantes y peluquerías, con un panel para tu equipo.">
-<meta name="theme-color" content="#05080F">
+<meta name="description" content="ImpactWere: haz más fácil tu negocio. Asistentes de WhatsApp, apps y páginas web para gimnasios, autoescuelas, restaurantes y peluquerías. Escríbenos a impactwere@gmail.com.">
+<meta name="theme-color" content="#06040C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -10,9 +10,9 @@
    Cuatro pantallas: portada con el móvil en órbita · plantillas con sus vídeos · el panel y cómo funciona · cómo trabajamos y contacto.
    Fondo: rejilla de puntos y burbujas de chat. Iconos propios (iconos/*.png) en la órbita, la cinta y las tarjetas, teñidos con CSS. */
 :root{
-  --fondo:#05080F; --fondo2:#090E19; --capa:#0E1525; --capa2:#131C31; --linea:#1A253D; --linea2:#26355A;
-  --tinta:#EAF0F8; --suave:#93A2BF; --tenue:#5F6E8C;
-  --led:#FF5A47; --led2:#FF8A7A; --wa:#25D366;
+  --fondo:#06040C; --fondo2:#0B0716; --capa:#120C22; --capa2:#19112E; --linea:#251A3F; --linea2:#36265C;
+  --tinta:#F1EDFA; --suave:#A99CC4; --tenue:#6E6290;
+  --led:#9D4DFF; --led2:#C59BFF; --wa:#25D366;
   --gym:#A07BE0; --auto:#5B9BF2; --rest:#52BE7E; --pelu:#E07CC0;
   --wa-fondo:#0B141A; --wa-capa:#1F2C34; --wa-yo:#005C4B; --wa-txt:#E9EDEF; --wa-gris:#8696A0; --wa-link:#53BDEB;
   --d:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif; --t:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
@@ -50,10 +50,11 @@ main,.cab,.pie{position:relative;z-index:1}
 .barra{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:9px 10px 9px 12px;border-radius:20px;background:color-mix(in srgb,#0D1426 86%,transparent);border:1px solid #2A3A60;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 18px 40px -18px #000,0 0 0 1px #ffffff06 inset,0 1px 0 #ffffff12 inset;overflow:hidden}
 .barra::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 140% at 50% -40%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);transition:background .6s}
 .marca{display:flex;align-items:center;gap:11px;text-decoration:none;justify-self:start}
-.marca .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#FF6B58,#D93A28);box-shadow:0 8px 20px -8px #FF5A47aa,inset 0 1px 0 #ffffff40;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.marca .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#B57BFF,#6A1FE0);box-shadow:0 8px 20px -8px #9D4DFFaa,inset 0 1px 0 #ffffff40;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .marca:hover .logo{transform:rotate(-8deg) scale(1.06)}
 .marca .logo svg{width:22px;height:22px}
 .marca b{display:block;font:800 16px/1.05 var(--d);letter-spacing:-.01em}
+.nombre-iw em{font-style:normal;background:linear-gradient(90deg,#B57BFF,#7B2FF7);-webkit-background-clip:text;background-clip:text;color:transparent}
 .marca small{display:block;font-size:12px;color:var(--tenue);margin-top:2px}
 .menu-cab{display:flex;gap:2px;padding:4px;border-radius:14px;background:#05080F80;border:1px solid var(--linea);position:relative}
 .menu-cab a{position:relative;z-index:1;display:flex;align-items:center;gap:8px;text-decoration:none;color:#B9C5DC;font-size:15px;padding:10px 16px 10px 13px;border-radius:11px;transition:color .2s}
@@ -70,9 +71,9 @@ main,.cab,.pie{position:relative;z-index:1}
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;text-decoration:none;font:700 15.5px/1 var(--t);border-radius:12px;padding:15px 22px;transition:transform .15s,box-shadow .15s,background .2s,color .2s}
 .boton svg{width:17px;height:17px;transition:transform .25s}
 .boton:hover svg{transform:translateX(3px)}
-.boton.p{position:relative;overflow:hidden;background:linear-gradient(180deg,#FF7462,#F2412D);color:#fff;box-shadow:0 12px 28px -12px #FF5A47,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f;text-shadow:0 1px 0 #0000002a}
+.boton.p{position:relative;overflow:hidden;background:linear-gradient(180deg,#B57BFF,#6A1FE0);color:#fff;box-shadow:0 12px 28px -12px #9D4DFF,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f;text-shadow:0 1px 0 #0000002a}
 .boton.p::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-18deg);transition:left .6s}
-.boton.p:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px #FF5A47,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f}
+.boton.p:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px #9D4DFF,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f}
 .boton.p:hover::after{left:130%}
 .boton.p:active{transform:translateY(1px) scale(.98)}
 .boton .flecha{display:grid;place-items:center;width:26px;height:26px;margin-right:-8px;border-radius:50%;background:#ffffff2e;transition:transform .25s,background .25s}
@@ -84,7 +85,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .boton.s:active{transform:translateY(2px)}
 .boton .ic{font-size:18px}
 .cab .boton{padding:11px 16px 11px 18px;font-size:14.5px;border-radius:12px}
-.cab .boton.marcado{box-shadow:0 0 0 3px #FF5A4755,0 12px 28px -12px #FF5A47,inset 0 1px 0 #ffffff59}
+.cab .boton.marcado{box-shadow:0 0 0 3px #9D4DFF55,0 12px 28px -12px #9D4DFF,inset 0 1px 0 #ffffff59}
 
 /* tarjetas que se iluminan donde pasa el ratón */
 .luz{position:relative;isolation:isolate}
@@ -332,7 +333,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .plantillas-mini .ic{font-size:16px;color:var(--k)}
 .cierre h3{font-size:22px;font-weight:800;margin-bottom:14px}
 .cierre{position:relative;border-radius:20px;padding:28px;background:linear-gradient(160deg,var(--capa2),var(--fondo2));border:1px solid var(--linea2);overflow:hidden;scroll-margin-top:96px;--k:var(--led)}
-.cierre::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#FF5A4738,transparent 70%);pointer-events:none;animation:respira 6s ease-in-out infinite}
+.cierre::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#9D4DFF38,transparent 70%);pointer-events:none;animation:respira 6s ease-in-out infinite}
 @keyframes respira{50%{transform:scale(1.25);opacity:.7}}
 .cierre .avion{position:absolute;right:26px;top:26px;font-size:34px;color:var(--led);opacity:.9;animation:vuela 5s ease-in-out infinite}
 @keyframes vuela{50%{transform:translate(-6px,-8px) rotate(-6deg)}}
@@ -344,7 +345,7 @@ form.demo fieldset{border:0;margin:0;padding:0;min-width:0}
 .leyenda{padding:0;margin-bottom:6px}
 form.demo input:not([type=radio]){font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--linea2);border-radius:12px;background:var(--fondo);color:var(--tinta);transition:border-color .2s,box-shadow .2s;width:100%}
 form.demo input::placeholder{color:var(--tenue)}
-form.demo input:focus{outline:none;border-color:var(--led);box-shadow:0 0 0 4px #FF5A4722}
+form.demo input:focus{outline:none;border-color:var(--led);box-shadow:0 0 0 4px #9D4DFF22}
 form.demo .boton{justify-content:center;margin-top:4px}
 .tipos{display:flex;flex-wrap:wrap;gap:6px}
 .tipos label{cursor:pointer}
@@ -516,6 +517,21 @@ form.demo .boton{justify-content:center;margin-top:4px}
   h2{font-size:30px}
   .cabeza{margin-bottom:18px}
 }
+/* Quiénes somos (ImpactWere) */
+.nosotros{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.lineas-iw{display:grid;gap:12px}
+.linea-iw{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:18px;background:linear-gradient(160deg,var(--capa2),var(--capa));border:1px solid var(--linea2)}
+.linea-iw .cuadro,.correo-iw .cuadro{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#B57BFF,#6A1FE0);box-shadow:0 10px 24px -10px #9D4DFFcc}
+.linea-iw .cuadro svg,.correo-iw .cuadro svg{width:24px;height:24px}
+.linea-iw h3{font-size:19px;margin-bottom:3px}
+.linea-iw p{margin:0;color:var(--suave);font-size:15px;line-height:1.45}
+.correo-iw{margin-top:14px;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;text-decoration:none;background:linear-gradient(120deg,#2A1352,#170C2E);border:1px solid #9D4DFF66;box-shadow:0 0 0 1px #9D4DFF22,0 18px 40px -18px #9D4DFFaa;transition:transform .25s,box-shadow .25s}
+.correo-iw:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #9D4DFF55,0 22px 50px -18px #9D4DFF}
+.correo-iw small{display:block;color:var(--led2);font-size:13px}
+.correo-iw b{font:700 clamp(16px,2vw,20px)/1.2 var(--d);word-break:break-all}
+.correo-iw .flecha{margin-left:auto;width:22px;height:22px;flex:none}
+.pie a{color:var(--led2)}
+@media (max-width:980px){.nosotros{grid-template-columns:1fr;gap:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
 </style>
 
@@ -525,8 +541,8 @@ form.demo .boton{justify-content:center;margin-top:4px}
 <header class="cab" id="cab">
   <div class="env"><div class="barra">
     <div class="marca">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="#fff"/><path d="M7.5 11.2l2.4 2.3 5-5" stroke="#D93A28" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span><b>Asistentes</b><small>de WhatsApp para negocios</small></span>
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.2 6h2.6l-1.4 12H2.8z" fill="#fff"/><path d="M8 6h2.5l1 7.6L14 6h2l2.5 7.6L19.6 6h2.4l-2.6 12h-2.2L14.9 10.6 12.6 18h-2.2z" fill="#fff"/></svg></span>
+      <span><b class="nombre-iw">Impact<em>Were</em></b><small>Haz más fácil tu negocio</small></span>
     </div>
     <nav class="menu-cab" aria-label="Secciones" id="menu">
       <span class="pildora" id="pildora" aria-hidden="true"></span>
@@ -534,6 +550,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
       <a href="#plantillas" aria-label="Plantillas"><i class="ic" style="--i:url(iconos/h01-02.png)"></i><b>Plantillas</b></a>
       <a href="#panel" aria-label="El panel"><i class="ic" style="--i:url(iconos/h02-04.png)"></i><b>El panel</b></a>
       <a href="#trato" aria-label="Cómo trabajamos"><i class="ic" style="--i:url(iconos/h01-15.png)"></i><b><span class="largo">Cómo trabajamos</span><span class="corto">Contigo</span></b></a>
+      <a href="#nosotros" aria-label="Quiénes somos"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM14.5 19c.1-2-.6-3.7-1.8-4.9 3.7-.8 8.3.8 8.3 4.9z" fill="currentColor"/></svg><b>Nosotros</b></a>
       <a href="#contacto" class="demo-m" aria-label="Solicita el servicio"><i class="ic" style="--i:url(iconos/h01-05.png)"></i><b>Solicitar</b></a>
     </nav>
     <div class="acciones-cab"><a class="boton p" href="#contacto">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
@@ -663,14 +680,39 @@ form.demo .boton{justify-content:center;margin-top:4px}
     </div>
   </section>
 
-  <!-- 5 · solicitar el servicio -->
+  <!-- 5 · quiénes somos -->
+  <section class="seccion" id="nosotros">
+    <span class="palabra" aria-hidden="true">impactwere · impactwere</span>
+    <div class="env nosotros">
+      <div class="nos-texto">
+        <span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-15.png)"></i>Quiénes somos</span>
+        <h2>Somos ImpactWere. Hacemos más fácil tu negocio.</h2>
+        <p class="entradilla">Un equipo pequeño de Guadalajara que construye herramientas digitales para negocios de barrio: gimnasios, autoescuelas, restaurantes, peluquerías y centros de estética. Nada de programas genéricos: cada cosa se hace con tus horarios, tus precios y tu forma de hablar, y se prueba antes de que la vea un cliente.</p>
+        <ul class="ventajas">
+          <li><span class="cuadro" style="--k:var(--led)"><i class="ic" style="--i:url(iconos/h02-14.png)"></i></span><span><b>Trato directo</b>Hablas siempre con quien lo construye, sin centralitas.</span></li>
+          <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h02-08.png)"></i></span><span><b>Probado a fondo</b>Cientos de conversaciones simuladas antes de encenderlo.</span></li>
+          <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Tus datos, tuyos</b>Panel con contraseña, copias de seguridad y nada de vender datos.</span></li>
+        </ul>
+      </div>
+      <div class="nos-lado">
+        <div class="lineas-iw">
+          <div class="linea-iw luz"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="11" r="1.3" fill="currentColor"/><circle cx="16" cy="11" r="1.3" fill="currentColor"/></svg></span><div><h3>Chatbots</h3><p>Asistentes de WhatsApp que reservan, cobran por código y resuelven las dudas de siempre.</p></div></div>
+          <div class="linea-iw luz"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h3>Apps</h3><p>Paneles para tu equipo y apps sencillas para tus clientes, en el móvil o el ordenador.</p></div></div>
+          <div class="linea-iw luz"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 19.5h21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h6M12 7c1.2 1.6 1.2 4.4 0 6" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></span><div><h3>Páginas web</h3><p>Webs rápidas y claras que se ven bien en el móvil, con tus datos para Google.</p></div></div>
+        </div>
+        <a class="correo-iw luz" href="mailto:impactwere@gmail.com?subject=Quiero%20saber%20m%C3%A1s%20de%20ImpactWere"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><small>Escríbenos</small><b>impactwere@gmail.com</b></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · solicitar el servicio -->
   <section class="seccion" id="contacto">
     <span class="palabra" aria-hidden="true">tu negocio · tu negocio</span>
     <div class="env solicitar">
       <div class="sol-texto">
         <span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-05.png)"></i>Solicitar el servicio</span>
         <h2>Solicita el servicio para tu negocio.</h2>
-        <p class="entradilla">Cuéntanos qué negocio tienes y te escribimos por WhatsApp. Antes de nada, te enseñamos el asistente funcionando con tus horarios y tus precios.</p>
+        <p class="entradilla">Cuéntanos qué negocio tienes y te contestamos (también puedes escribirnos a <a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a>). Antes de nada, te enseñamos el asistente funcionando con tus horarios y tus precios.</p>
         <ul class="ventajas">
           <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h02-01.png)"></i></span><span><b>Con tus datos</b>Tus horarios, precios y normas desde el primer día.</span></li>
           <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Sin compromiso</b>Decides después de verlo funcionando.</span></li>
@@ -688,6 +730,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
           <button class="boton p" type="submit"><i class="ic" style="--i:url(iconos/h01-05.png)"></i>Preparar mi solicitud</button>
           <div class="resultado" id="resultado" hidden>
             <p id="mensaje"></p>
+            <a class="boton s" id="abrirCorreo" href="mailto:impactwere@gmail.com" hidden>Enviar por correo</a>
             <a class="boton s" id="abrirWa" href="#contacto" target="_blank" rel="noopener" hidden>Abrir WhatsApp con el mensaje</a>
             <button class="boton s" type="button" id="copiar"><i class="ic" style="--i:url(iconos/h02-12.png)"></i>Copiar el mensaje</button>
           </div>
@@ -700,7 +743,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
 
 <footer class="pie">
   <div class="env">
-    <span>Asistentes de WhatsApp para negocios de barrio</span>
+    <span><b>ImpactWere</b> · Chatbots, apps y páginas web · <a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a></span>
     <span class="iconos-pie" aria-hidden="true"><i class="ic" style="--i:url(iconos/h04-01.png)"></i><i class="ic" style="--i:url(iconos/h05-01.png)"></i><i class="ic" style="--i:url(iconos/h06-01.png)"></i><i class="ic" style="--i:url(iconos/h07-01.png)"></i></span>
     <span>Las conversaciones y los vídeos son de las plantillas, con datos de demostración.</span>
   </div>
@@ -817,7 +860,7 @@ const campo = (() => {
       const p = burbujas[i], q = burbujas[j]; const d = Math.hypot(p.x - q.x, p.y - q.y);
       if (d < 190) { cx.globalAlpha = (1 - d / 190) * .11 * Math.min(p.a, q.a); cx.beginPath(); cx.moveTo(p.x + p.ox + p.w / 2, p.y + p.oy + p.h / 2); cx.lineTo(q.x + q.ox + q.w / 2, q.y + q.oy + q.h / 2); cx.stroke(); }
     }
-    if (destello > 0) { cx.globalAlpha = destello * .12; const g = cx.createRadialGradient(W * .78, H * .45, 0, W * .78, H * .45, W * .5); g.addColorStop(0, '#FF5A47'); g.addColorStop(1, 'rgba(255,90,71,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); destello = Math.max(0, destello - .02); }
+    if (destello > 0) { cx.globalAlpha = destello * .12; const g = cx.createRadialGradient(W * .78, H * .45, 0, W * .78, H * .45, W * .5); g.addColorStop(0, '#9D4DFF'); g.addColorStop(1, 'rgba(255,90,71,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); destello = Math.max(0, destello - .02); }
     cx.globalAlpha = 1;
     for (let i = burbujas.length - 1; i >= 0; i--) if (burbujas[i].y < -60) burbujas.splice(i, 1);
     if (!reducido && burbujas.length < (W < 720 ? 8 : 12) && Math.random() < .012) nueva(Math.random() < .5, true);
@@ -1025,10 +1068,11 @@ $('formDemo').addEventListener('submit', (e) => {
   const f = new FormData(e.target); const nombre = String(f.get('nombre') || '').trim();
   if (!nombre) { $('formNota').textContent = 'Escribe tu nombre para que sepamos quién eres.'; $('fNombre').focus(); return; }
   const donde = String(f.get('donde') || '').trim();
-  const texto = `Hola, soy ${nombre}. Tengo un/a ${String(f.get('negocio')).toLowerCase()}${donde ? ` (${donde})` : ''} y me interesa vuestro asistente de WhatsApp para mi negocio.`;
+  const texto = `Hola, soy ${nombre}. Tengo un/a ${String(f.get('negocio')).toLowerCase()}${donde ? ` (${donde})` : ''} y me interesa lo que hacéis en ImpactWere para mi negocio.`;
   $('mensaje').textContent = texto; $('resultado').hidden = false;
   if (CONFIG.whatsapp) { $('abrirWa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`; $('abrirWa').hidden = false; $('formNota').textContent = 'Listo: ábrelo en WhatsApp y envíalo tú.'; }
-  else $('formNota').textContent = 'Copia el mensaje y mándanoslo por WhatsApp.';
+  else $('formNota').textContent = 'Listo: envíanoslo por correo a impactwere@gmail.com (o cópialo).';
+  $('abrirCorreo').href = `mailto:impactwere@gmail.com?subject=${encodeURIComponent('Solicitud de ' + nombre)}&body=${encodeURIComponent(texto)}`; $('abrirCorreo').hidden = false;
 });
 $('copiar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('mensaje').textContent); $('formNota').textContent = 'Mensaje copiado.'; }
@@ -1048,7 +1092,7 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
 
 // ---------- menú: la píldora sigue a la sección en pantalla ----------
 const enlaces = [...document.querySelectorAll('.menu-cab a')];
-const SECCIONES = ['inicio', 'plantillas', 'panel', 'trato', 'contacto'];
+const SECCIONES = ['inicio', 'plantillas', 'panel', 'trato', 'nosotros', 'contacto'];
 let seccionActual = '';
 function pildora(a) { const p = $('pildora'); if (!a) { p.style.opacity = 0; return; } p.style.opacity = 1; p.style.left = a.offsetLeft + 'px'; p.style.width = a.offsetWidth + 'px'; }
 function marcar(id) {
