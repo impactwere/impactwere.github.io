@@ -1090,7 +1090,7 @@ $('formDemo').addEventListener('submit', async (e) => {
   const donde = String(f.get('donde') || '').trim(); const tipo = String(f.get('negocio') || 'Otro');
   const texto = `Hola, soy ${nombre}. Tengo ${ARTICULO[tipo.toLowerCase()] || 'un negocio'}${donde ? ` (${donde})` : ''} y me interesa lo que hacéis en ImpactWere para mi negocio. Mi contacto: ${contacto}.`;
   $('mensaje').textContent = texto;
-  const boton = $('fEnviar'); boton.disabled = true; $('formNota').textContent = 'Enviando…';
+  const boton = $('fEnviar'); boton.disabled = true; $('formNota').textContent = 'Enviando… puede tardar unos segundos, no cierres la página.';
   try {
     const r = await fetch(DESTINO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: `Solicitud web: ${nombre}${donde ? ` · ${donde}` : ''}`, _template: 'table', _captcha: 'false',
