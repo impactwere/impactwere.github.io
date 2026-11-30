@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <title>ImpactWere · Chatbots, apps y páginas web para tu negocio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="ImpactWere: haz más fácil tu negocio. Asistentes de WhatsApp, apps y páginas web para gimnasios, autoescuelas, restaurantes y peluquerías. Escríbenos a impactwere@gmail.com.">
+<meta name="description" content="ImpactWere: haz más fácil tu negocio. Asistentes de WhatsApp, apps y páginas web para gimnasios, autoescuelas, restaurantes, peluquerías, centros de estética, clínicas, academias, ópticas, talleres y escuelas infantiles. Escríbenos a impactwere@gmail.com.">
 <meta name="theme-color" content="#06040C">
 <link rel="icon" type="image/png" sizes="32x32" href="marca/icono-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="marca/icono-512.png">
@@ -20,6 +20,7 @@
   --tinta:#F1EDFA; --suave:#A99CC4; --tenue:#6E6290;
   --led:#9D4DFF; --led2:#C59BFF; --wa:#25D366;
   --gym:#A07BE0; --auto:#5B9BF2; --rest:#52BE7E; --pelu:#E07CC0;
+  --este:#F4A38C; --fisio:#3CC6C0; --dental:#8ED8F8; --vet:#E5B567; --clin:#F07070; --acad:#C9E26A; --opt:#9C8CFF; --taller:#FF8A3D; --escuela:#FFD84D;
   --wa-fondo:#0B141A; --wa-capa:#1F2C34; --wa-yo:#005C4B; --wa-txt:#E9EDEF; --wa-gris:#8696A0; --wa-link:#53BDEB;
   --d:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif; --t:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
   --ancho:1180px; --c:var(--gym); --mx:50vw; --my:30vh;
@@ -109,7 +110,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .etiqueta i{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:latido 2s infinite}
 @keyframes latido{0%{box-shadow:0 0 0 0 #25D36677}70%{box-shadow:0 0 0 9px #25D36600}100%{box-shadow:0 0 0 0 #25D36600}}
 .portada h1{font-size:clamp(38px,4.4vw,62px);font-weight:800;max-width:15ch}
-.portada h1 .rota{display:inline-flex;align-items:center;gap:.12em;color:var(--c);transition:color .5s}
+.portada h1 .rota{display:inline-flex;align-items:center;gap:.12em;white-space:nowrap;color:var(--c);transition:color .5s}
 .portada h1 .rota .ic{font-size:.78em;animation:palabraEntra .55s cubic-bezier(.3,1.5,.5,1) both}
 .portada h1 .rota span{display:inline-block;animation:palabraEntra .55s .05s cubic-bezier(.2,.8,.2,1) both}
 @keyframes palabraEntra{from{opacity:0;transform:translateY(.35em) rotate(4deg) scale(.9)}}
@@ -131,7 +132,9 @@ main,.cab,.pie{position:relative;z-index:1}
 .ondas{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:0}
 .ondas i{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;border:1.5px solid var(--c);opacity:0;animation:onda 2.4s cubic-bezier(.2,.6,.3,1) forwards}
 @keyframes onda{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.9);opacity:0}}
-.selector{display:flex;gap:4px;background:var(--fondo2);border:1px solid var(--linea);border-radius:99px;padding:4px;margin-bottom:16px;justify-content:center;max-width:100%}
+.selector{display:flex;gap:4px;background:var(--fondo2);border:1px solid var(--linea);border-radius:99px;padding:4px;margin-bottom:16px;justify-content:flex-start;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 90%,transparent);mask:linear-gradient(90deg,#000 90%,transparent)}
+.selector::-webkit-scrollbar{display:none}
+.selector button{flex:none}
 .selector button{display:flex;align-items:center;gap:6px;border:0;background:none;font:700 13.5px/1 var(--t);color:var(--suave);padding:9px 13px 9px 10px;border-radius:99px;cursor:pointer;position:relative;overflow:hidden;transition:color .2s,background .3s;white-space:nowrap}
 .selector button .ic{font-size:15px}
 .selector button:hover{color:var(--tinta)}
@@ -200,7 +203,8 @@ main,.cab,.pie{position:relative;z-index:1}
 .antetitulo .ic{font-size:18px}
 
 /* ---------- 2 · plantillas y vídeos ---------- */
-.pl-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.pl-tabs{display:flex;gap:10px;margin-bottom:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--linea2) transparent;padding-bottom:6px}
+.pl-tabs .pl-tab{flex:0 0 238px;scroll-snap-align:start}
 .pl-tab{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--linea);background:var(--fondo2);border-radius:14px;padding:13px 14px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;min-width:0}
 .pl-tab:hover{transform:translateY(-2px);border-color:var(--linea2)}
 .pl-tab[aria-selected="true"]{border-color:var(--k);background:color-mix(in srgb,var(--k) 11%,var(--fondo2));box-shadow:0 14px 30px -18px var(--k)}
@@ -585,7 +589,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
           <li><i class="ic" style="--i:url(iconos/h02-06.png)"></i>Nunca cobra por su cuenta</li>
         </ul>
       </div>
-      <div class="escena" id="escena" aria-label="Conversaciones de ejemplo de las cuatro plantillas">
+      <div class="escena" id="escena" aria-label="Conversaciones de ejemplo de las plantillas">
         <div class="selector" role="tablist" aria-label="Conversación de ejemplo" id="selector"></div>
         <div class="escenario">
           <div class="ondas" id="ondas" aria-hidden="true"></div>
@@ -611,7 +615,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
     <span class="palabra" aria-hidden="true">plantillas · plantillas</span>
     <div class="env">
       <div class="cabeza">
-        <div><span class="antetitulo"><i class="ic" style="--i:url(iconos/h02-16.png)"></i>Listas para adaptar</span><h2>Cuatro plantillas, grabadas funcionando.</h2></div>
+        <div><span class="antetitulo"><i class="ic" style="--i:url(iconos/h02-16.png)"></i>Listas para adaptar</span><h2>Trece plantillas, grabadas funcionando.</h2></div>
         <p class="entradilla">Grabaciones de pantalla sin montajes, con datos de demostración. Cada plantilla se adapta luego a tus horarios, precios y forma de hablar.</p>
       </div>
       <div class="pl-tabs" role="tablist" aria-label="Plantillas" id="plTabs"></div>
@@ -696,7 +700,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
       <div class="nos-texto">
         <span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-15.png)"></i>Quiénes somos</span>
         <h2>Somos ImpactWere. Hacemos más fácil tu negocio.</h2>
-        <p class="entradilla">Un equipo pequeño de Guadalajara que construye herramientas digitales para negocios de barrio: gimnasios, autoescuelas, restaurantes, peluquerías y centros de estética. Nada de programas genéricos: cada cosa se hace con tus horarios, tus precios y tu forma de hablar, y se prueba antes de que la vea un cliente.</p>
+        <p class="entradilla">Un equipo pequeño de Guadalajara que construye herramientas digitales para negocios de barrio: gimnasios, autoescuelas, restaurantes, peluquerías, centros de estética, clínicas, academias, ópticas, talleres y escuelas infantiles. Nada de programas genéricos: cada cosa se hace con tus horarios, tus precios y tu forma de hablar, y se prueba antes de que la vea un cliente.</p>
         <ul class="ventajas">
           <li><span class="cuadro" style="--k:var(--led)"><i class="ic" style="--i:url(iconos/h02-14.png)"></i></span><span><b>Trato directo</b>Hablas siempre con quien lo construye, sin centralitas.</span></li>
           <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h02-08.png)"></i></span><span><b>Probado a fondo</b>Cientos de conversaciones simuladas antes de encenderlo.</span></li>
@@ -728,7 +732,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
           <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Sin compromiso</b>Decides después de verlo funcionando.</span></li>
           <li><span class="cuadro" style="--k:var(--auto)"><i class="ic" style="--i:url(iconos/h02-05.png)"></i></span><span><b>Sin riesgos</b>Primero con un número de prueba; después, con tus clientes.</span></li>
         </ul>
-        <div class="plantillas-mini" aria-label="Plantillas disponibles"><span style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h04-01.png)"></i>Gimnasio</span><span style="--k:var(--auto)"><i class="ic" style="--i:url(iconos/h05-01.png)"></i>Autoescuela</span><span style="--k:var(--rest)"><i class="ic" style="--i:url(iconos/h06-01.png)"></i>Restaurante</span><span style="--k:var(--pelu)"><i class="ic" style="--i:url(iconos/h07-01.png)"></i>Peluquería</span></div>
+        <div class="plantillas-mini" aria-label="Plantillas disponibles" id="plMini"></div>
       </div>
       <div class="cierre luz">
         <i class="ic avion" style="--i:url(iconos/h01-05.png)" aria-hidden="true"></i>
@@ -775,7 +779,7 @@ const raiz = document.documentElement;
 const css = (v) => getComputedStyle(raiz).getPropertyValue(v).trim();
 const ic = (f, extra = '') => `<i class="ic ${extra}" style="--i:url(iconos/${f}.png)" aria-hidden="true"></i>`;
 
-// ---------- las cuatro plantillas ----------
+// ---------- las plantillas (una por sector) ----------
 const PLANTILLAS = {
   gym: { nombre: 'Gimnasio', palabra: 'gimnasio', color: '--gym', icono: 'h04-01', quien: 'Para socios y para quien aún no lo es', video: 'gimnasio', dur: '3 min', que: 'alta, pago, reservas, baja e imprevistos',
     orbita: ['h04-01', 'h04-02', 'h04-03', 'h04-05', 'h04-09', 'h04-10', 'h04-14', 'h04-15'],
@@ -789,8 +793,35 @@ const PLANTILLAS = {
   pelu: { nombre: 'Peluquería', palabra: 'peluquería', color: '--pelu', icono: 'h07-01', quien: 'Citas por servicio y por profesional', video: 'peluqueria', dur: '1 min 55 s', que: 'una tarde de citas simulada',
     orbita: ['h07-01', 'h07-02', 'h07-03', 'h07-04', 'h07-06', 'h07-07', 'h07-13', 'h07-16'],
     puntos: [['h01-10', 'Huecos reales según lo que dura cada servicio'], ['h02-13', 'Con quién quiere la cita, o con cualquiera'], ['h01-03', 'Cambiar o anular sin llamar'], ['h07-14', 'La agenda del salón, por profesional']] },
+  este: { nombre: 'Estética', palabra: 'centro de estética', color: '--este', icono: 'h09-01', quien: 'Citas por tratamiento y por profesional', video: 'estetica', dur: '1 min 35 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-01', 'h09-02', 'h01-01', 'h02-01', 'h03-07', 'h03-08', 'h01-10', 'h01-15'],
+    puntos: [['h01-10', 'Cada tratamiento con su duración real'], ['h02-13', 'Con quién quiere la cita, o con cualquiera'], ['h03-09', 'Bonos y ofertas que cambias tú'], ['h01-13', 'Embarazo, alergias o dudas de salud: a una persona']] },
+  fisio: { nombre: 'Fisioterapia', palabra: 'clínica de fisio', color: '--fisio', icono: 'h09-03', quien: 'Sesiones, valoraciones y mutuas', video: 'fisioterapia', dur: '1 min 29 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-03', 'h09-04', 'h01-01', 'h02-01', 'h02-05', 'h01-10', 'h03-07', 'h01-14'],
+    puntos: [['h02-01', 'Sesiones con el fisio que elijan, sin solapes'], ['h03-06', 'Precios, bonos y mutuas sin repetirlos'], ['h01-13', 'Dolor fuerte o caídas: siempre a una persona'], ['h02-15', 'Recordatorio la víspera, aprobado por ti']] },
+  dental: { nombre: 'Clínica dental', palabra: 'clínica dental', color: '--dental', icono: 'h09-05', quien: 'Revisiones, limpiezas y urgencias', video: 'dental', dur: '1 min 30 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-05', 'h09-06', 'h01-01', 'h02-01', 'h02-05', 'h03-03', 'h01-10', 'h01-15'],
+    puntos: [['h02-01', 'La agenda de cada doctor e higienista'], ['h03-03', 'Financiación y presupuestos, bien explicados'], ['h01-07', 'Dolor o un diente roto: pasa a la clínica'], ['h02-15', 'Revisiones y recordatorios sin llamar']] },
+  vet: { nombre: 'Veterinaria', palabra: 'clínica veterinaria', color: '--vet', icono: 'h09-07', quien: 'Consultas, vacunas y urgencias', video: 'veterinaria', dur: '1 min 34 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-07', 'h09-08', 'h01-01', 'h02-01', 'h01-07', 'h01-15', 'h01-10', 'h02-05'],
+    puntos: [['h09-07', 'Consulta, vacuna o peluquería, con su veterinario'], ['h01-07', 'Urgencias: directas al teléfono de guardia'], ['h02-01', 'Cuándo toca vacuna o desparasitar'], ['h02-14', 'Perros, gatos y exóticos, cada uno a su sitio']] },
+  clin: { nombre: 'Clínica', palabra: 'consulta', color: '--clin', icono: 'h09-09', quien: 'Podología, psicología, nutrición, logopedia', video: 'clinica', dur: '1 min 32 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-09', 'h09-10', 'h01-01', 'h02-01', 'h02-06', 'h02-13', 'h01-10', 'h01-15'],
+    puntos: [['h02-13', 'Cada especialista con su agenda'], ['h02-06', 'Nada de datos clínicos por el chat'], ['h01-04', 'Sesiones online cuando se pueda'], ['h01-13', 'Lo delicado, siempre a una persona']] },
+  acad: { nombre: 'Academia', palabra: 'academia', color: '--acad', icono: 'h09-11', quien: 'Pruebas de nivel, grupos y precios', video: 'academia', dur: '1 min 38 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-11', 'h09-12', 'h01-01', 'h02-01', 'h02-14', 'h03-13', 'h01-10', 'h01-16'],
+    puntos: [['h09-11', 'Pruebas de nivel y clases de prueba'], ['h02-14', 'Grupos, horarios y precios sin repetirlos'], ['h03-13', 'Exámenes oficiales que preparáis'], ['h02-10', 'Bajas y devoluciones, a secretaría']] },
+  opt: { nombre: 'Óptica', palabra: 'óptica', color: '--opt', icono: 'h09-13', quien: 'Graduación, lentillas y audición', video: 'optica', dur: '1 min 31 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-13', 'h09-14', 'h01-01', 'h02-01', 'h03-09', 'h01-07', 'h01-10', 'h01-14'],
+    puntos: [['h09-14', 'Citas de graduación con el optometrista'], ['h01-07', '«¿Están mis gafas?», directo a una persona'], ['h01-10', 'Plazos de gafas y progresivas'], ['h03-09', 'Ofertas que cambias tú']] },
+  taller: { nombre: 'Taller', palabra: 'taller', color: '--taller', icono: 'h09-15', quien: 'Revisiones, ITV y averías', video: 'taller', dur: '1 min 32 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-15', 'h09-16', 'h01-01', 'h02-01', 'h02-08', 'h03-06', 'h01-10', 'h01-07'],
+    puntos: [['h09-16', 'Citas por servicio y por mecánico'], ['h01-07', '«¿Está mi coche?», directo al taller'], ['h02-08', 'Luces del salpicadero y averías, bien explicadas'], ['h03-06', 'Presupuestos y coche de sustitución']] },
+  escuela: { nombre: 'Escuela infantil', palabra: 'escuela infantil', color: '--escuela', icono: 'h09-17', quien: 'Visitas, plazas y familias', video: 'escuela-infantil', dur: '1 min 26 s', que: 'una tarde de visitas simulada',
+    orbita: ['h09-17', 'h09-18', 'h01-01', 'h02-01', 'h01-15', 'h02-14', 'h01-10', 'h03-01'],
+    puntos: [['h02-01', 'Visitas a la escuela con día y hora'], ['h03-01', 'Cuotas, cheque guardería y ayudas'], ['h01-07', 'Ausencias y recogidas, directas a la escuela'], ['h02-14', 'Plazas por aula, sin repetirlo cada día']] },
 };
-const ORDEN = ['gym', 'auto', 'rest', 'pelu'];
+const ORDEN = ['gym', 'auto', 'rest', 'pelu', 'este', 'fisio', 'dental', 'vet', 'clin', 'acad', 'opt', 'taller', 'escuela'];
 
 // ---------- conversaciones del móvil (de los bots de demostración) y preguntas para «Pruébalo tú» ----------
 const DEMOS = {
@@ -825,12 +856,86 @@ const DEMOS = {
     ['bot', '✅ Cita el *jueves a las 16:30* con Sara: corte + color.\nTe recordamos la víspera.'],
   ], panel: ['Agenda', 'Jueves 16:30–18:15 · Sara · corte + color'],
   prueba: [['h01-10', '¿Cuánto tarda un corte?', 'Un corte de señora dura unos *45 minutos*; de caballero, *30*. Te busco hueco cuando quieras.'], ['h02-01', 'Cambiar mi cita', 'Tu cita es el *jueves a las 16:30*. ¿A qué día la paso?'], ['h07-16', '¿Hacéis mechas?', 'Sí ✨ Las mechas duran unas *2 h*. Dime qué día te viene bien y te enseño los huecos.'], ['h03-07', '¿Cuánto cuesta el tinte?', 'El *tinte* va desde *35 €*, según el largo. Te digo el precio exacto al elegir el servicio.']] },
+  este: { titulo: 'Centro de estética · recepción', pasos: [
+    ['yo', 'cuanto cuesta la manicura semipermanente?'],
+    ['bot', '*Manicura semipermanente*: *20 €*, unos 45 minutos. Dura unas 3 semanas.\nLo hace Irene.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', 'Viernes con Irene. ¿A qué hora?', ['16:00', '17:00', '18:00'], 1],
+    ['bot', '✅ Cita confirmada: *viernes a las 17:00* con Irene.\nTe recordamos la víspera.'],
+    ['yo', 'perfecto, gracias!'],
+  ], panel: ['Agenda', 'Viernes 17:00–17:45 · Irene · manicura semipermanente'],
+  prueba: [['h03-08', '¿Tenéis bonos?', 'Tenemos bonos de *5 y 10 sesiones* para láser y masajes, con un *10 %* y un *15 %* de descuento.'], ['h09-02', 'Estoy embarazada, ¿puedo hacerme el láser?', 'Durante el embarazo no hacemos láser. *Masajes adaptados y uñas sí*: coméntalo al pedir la cita y lo tenemos en cuenta.'], ['h03-07', '¿Cuánto cuesta el láser?', '*Depilación láser*: *desde 39 €* la zona pequeña, unos 30 minutos. Lo hace Lucía.'], ['h02-01', '¿Qué horario tenéis?', 'De lunes a viernes de *10:00 a 14:00 y de 16:00 a 20:30*. Sábados de 10:00 a 14:00.']] },
+  fisio: { titulo: 'Fisioterapia · recepción', pasos: [
+    ['yo', 'hola, haceis puncion seca?'],
+    ['bot', 'Sí 🙂 *Punción seca*: 35 €, unos 30 min.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', '*Punción seca*. ¿Con quién?', ['Javier', 'Marta', 'Me da igual'], 0],
+    ['bot', '✅ Cita confirmada: *jueves a las 10:00* con Javier.\nTe recordamos la víspera.'],
+    ['yo', 'trabajais con sanitas?'],
+    ['bot', 'Trabajamos con *Asisa, DKV y Sanitas* (mira si tu póliza cubre fisioterapia). Si no, te damos factura para tu seguro.'],
+  ], panel: ['Agenda', 'Jueves 10:00 · Javier · punción seca'],
+  prueba: [['h03-07', '¿Cuánto cuesta una sesión?', '*Sesión de fisioterapia*: *40 €*, 45 min. Con bono de 5 sesiones, sale a *36 €*.'], ['h02-12', '¿Necesito volante del médico?', 'No hace falta volante ni receta para venir a fisioterapia. Si tu seguro te lo pide, eso sí, tráelo.'], ['h01-13', 'Me he caído y me duele mucho', 'Si el dolor es muy fuerte o has perdido fuerza, ve antes a urgencias 🙏 Una persona de la clínica te contesta por aquí.'], ['h02-01', '¿Qué horario tenéis?', 'De lunes a viernes de *8:30 a 14:00 y de 16:00 a 21:00*.']] },
+  dental: { titulo: 'Clínica dental · recepción', pasos: [
+    ['yo', 'la revision cuesta algo?'],
+    ['bot', '*Revisión y diagnóstico*: *gratis*, unos 30 minutos.\nLo hacen la Dra. Elena y el Dr. Raúl.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', 'Revisión el martes. ¿A qué hora?', ['10:00', '11:30', '17:00'], 1],
+    ['bot', '✅ Cita confirmada: *martes a las 11:30* con la Dra. Elena.'],
+    ['yo', 'teneis financiacion?'],
+    ['bot', 'Sí: financiamos *sin intereses hasta 12 meses* (y con intereses hasta 48). Te lo explicamos con el presupuesto.'],
+  ], panel: ['Agenda', 'Martes 11:30 · Dra. Elena · revisión'],
+  prueba: [['h03-07', '¿Cuánto cuesta una limpieza?', '*Limpieza dental* con ultrasonidos y pulido: *50 €*, unos 45 minutos.'], ['h09-05', '¿Hacéis ortodoncia invisible?', 'Sí, trabajamos con *alineadores invisibles*. En la primera visita de ortodoncia (gratis) vemos si son buena opción para ti.'], ['h01-07', 'Me duele mucho una muela', 'Si tienes mucho dolor o se te ha roto un diente, *te buscamos hueco hoy mismo*: llama al 949 000 303 🙏'], ['h02-01', '¿Qué horario tenéis?', 'De lunes a jueves de *9:30 a 14:00 y de 16:00 a 20:30*. Viernes de 9:30 a 15:00.']] },
+  vet: { titulo: 'Clínica veterinaria · recepción', pasos: [
+    ['yo', 'cuanto cuesta vacunar a mi perro?'],
+    ['bot', '*Vacunación* (anual o de cachorro, con revisión): *desde 30 €*, unos 20 minutos.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', 'Vacuna el viernes. ¿Con quién?', ['Sergio', 'Paula', 'Me da igual'], 2],
+    ['bot', '✅ Cita confirmada: *viernes a las 17:30* con Paula.\nTe avisaremos cuando le toque la siguiente 🐾'],
+    ['yo', 'genial!'],
+  ], panel: ['Agenda', 'Viernes 17:30 · Paula · vacuna'],
+  prueba: [['h09-08', '¿Atendéis exóticos?', 'Sí, atendemos *conejos, hurones, cobayas y aves pequeñas*. Para reptiles, pregúntanos antes.'], ['h09-07', '¿Cada cuánto hay que desparasitar?', 'La interna (pastilla), *cada 3 meses* en adultos y cada mes en cachorros. La externa, según el producto: pipeta mensual o collar.'], ['h01-07', 'Mi perro ha comido chocolate', '🚨 Si es una urgencia, *llama ya al teléfono de urgencias 24 h* y ven directamente a la clínica. No esperes a la respuesta por aquí.'], ['h03-07', '¿Cuánto cuesta castrar a mi gato?', '*Consulta de esterilización*: *gratis*, unos 20 minutos. Ahí te damos el presupuesto de la operación.']] },
+  clin: { titulo: 'Centro de salud · recepción', pasos: [
+    ['yo', 'cuanto cuesta la sesion de psicologia?'],
+    ['bot', '*Sesión de psicología* (adultos: ansiedad, estrés, duelo…): *55 €*, unos 50 minutos.\nLo hace Sonia.', ['Pedir cita', 'Todos los precios'], 0],
+    ['yo', 'haceis sesiones online?'],
+    ['bot', 'Psicología y nutrición también pueden ser *online*, por videollamada, al mismo precio. Indícalo en la nota al pedir cita.'],
+    ['bot', '✅ Cita confirmada: *miércoles a las 18:00* con Sonia (online).'],
+  ], panel: ['Agenda', 'Miércoles 18:00 · Sonia · psicología (online)'],
+  prueba: [['h02-14', '¿Qué profesionales tenéis?', '*Andrés*, podólogo · *Sonia*, psicóloga · *Laura*, nutricionista · *Inés*, logopeda. Puedes elegir con quién o el primer hueco.'], ['h02-12', 'Necesito un informe', 'Si necesitas informe o justificante de asistencia, pídeselo al profesional en la consulta.'], ['h01-04', '¿Hacéis sesiones online?', 'Psicología y nutrición también pueden ser *online*, al mismo precio.'], ['h03-07', '¿Cuánto cuesta el podólogo?', '*Podología* (uñas, durezas y callos): *30 €*, unos 30 minutos. Lo hace Andrés.']] },
+  acad: { titulo: 'Academia · secretaría', pasos: [
+    ['yo', 'cuanto cuesta el curso al mes?'],
+    ['bot', 'Grupos de 2 horas a la semana: *65 €/mes*. De 3 horas: *85 €/mes*. Matrícula de 30 €.'],
+    ['yo', 'haceis clase de prueba?'],
+    ['bot', 'Sí 🙂 *Clase de prueba*: gratis, unos 60 min, con el grupo que te corresponde.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', '✅ Clase de prueba el *viernes a las 17:00* con David.'],
+  ], panel: ['Agenda', 'Viernes 17:00 · David · clase de prueba'],
+  prueba: [['h02-14', '¿Cuántos alumnos por clase?', 'Los grupos son de *6 a 8 alumnos* como máximo.'], ['h03-13', '¿Preparáis el B2 de Cambridge?', 'Preparamos exámenes oficiales de *Cambridge (B1 a C2)*, Aptis y la Escuela Oficial de Idiomas.'], ['h02-10', 'Quiero dar de baja a mi hijo', 'Las bajas y las devoluciones las gestiona *secretaría*: una persona de la academia te contesta por aquí 🙂'], ['h09-11', '¿Hacéis prueba de nivel?', 'Sí 🙂 *Prueba de nivel*: *gratis*, unos 30 min. Escrita y oral, para saber en qué grupo entrar.']] },
+  opt: { titulo: 'Óptica · tienda', pasos: [
+    ['yo', 'cuanto cuesta graduarse la vista?'],
+    ['bot', '*Revisión de la vista* con optometrista: *gratis*, unos 30 minutos.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', '✅ Cita confirmada: *jueves a las 11:00* con Alberto.'],
+    ['yo', 'y cuanto tardan las gafas?'],
+    ['bot', 'Las graduadas, *5 a 7 días laborables*; las progresivas, 7 a 10. Te avisamos por aquí en cuanto estén.'],
+  ], panel: ['Agenda', 'Jueves 11:00 · Alberto · revisión de la vista'],
+  prueba: [['h09-14', '¿Hacéis lentillas?', 'Sí 🙂 *Adaptación de lentillas*: 25 €, unos 45 min, con enseñanza de uso.'], ['h01-07', '¿Están ya mis gafas?', 'Lo miro con la óptica: *una persona te contesta por aquí* si ya están (y te avisamos en cuanto lleguen).'], ['h01-10', '¿Cuánto tardan las progresivas?', 'Las progresivas suelen estar en *7 a 10 días laborables*.'], ['h03-07', '¿Cuánto cuesta graduarse?', 'La *revisión de la vista* es *gratis*, unos 30 minutos.']] },
+  taller: { titulo: 'Taller · recepción', pasos: [
+    ['yo', 'cuanto cuesta el cambio de aceite?'],
+    ['bot', '*Cambio de aceite y filtro*: *desde 60 €*, unos 45 minutos.', ['Pedir cita', 'Todos los precios'], 0],
+    ['bot', '✅ Cita confirmada: *jueves a las 10:00* con Manolo.'],
+    ['yo', 'me dejais coche de sustitucion?'],
+    ['bot', 'Tenemos *dos coches de sustitución* para reparaciones de más de un día (pídelo al pedir cita).'],
+  ], panel: ['Agenda', 'Jueves 10:00 · Manolo · cambio de aceite'],
+  prueba: [['h02-08', 'Se me ha encendido una luz naranja', 'Si es *naranja*, normalmente puedes circular con cuidado hasta el taller; si es *roja o parpadea*, para en cuanto puedas. Pide una diagnosis.'], ['h01-07', '¿Está listo mi coche?', 'Lo consulto con el taller: *una persona te contesta por aquí* cómo va tu coche 🔧'], ['h03-06', '¿Me dejáis coche de sustitución?', 'Tenemos *dos coches de sustitución* para reparaciones de más de un día.'], ['h03-07', '¿Cuánto cuesta el aceite?', '*Cambio de aceite y filtro*: *desde 60 €*, unos 45 minutos.']] },
+  escuela: { titulo: 'Escuela infantil · familias', pasos: [
+    ['yo', 'quedan plazas para el curso que viene?'],
+    ['bot', 'Abrimos la reserva en marzo. Ahora quedan plazas en el aula de *2-3 años* y lista de espera en bebés.', ['Pedir visita'], 0],
+    ['bot', '✅ Visita confirmada: *viernes a las 11:00* con María, la directora 🧸'],
+    ['yo', 'aceptais el cheque guarderia?'],
+    ['bot', 'Sí: puedes usar el *cheque guardería* de tu empresa y la deducción en la renta. El aula de 2-3 años tiene ayuda de la Junta.'],
+  ], panel: ['Agenda', 'Viernes 11:00 · María · visita de familia'],
+  prueba: [['h03-01', '¿Cuánto cuesta al mes?', 'Jornada completa: *380 €/mes*. Media jornada: *260 €/mes*. Comedor: 95 €/mes.'], ['h09-17', '¿Qué edades tenéis?', 'Desde las *16 semanas hasta los 3 años*, en aulas de 0-1, 1-2 y 2-3 años.'], ['h01-07', 'Hoy no va, tiene fiebre', 'Gracias por avisar 🧸 *Se lo pasamos a su educadora*. ¡Que se mejore!'], ['h02-01', '¿Qué horario tenéis?', 'De lunes a viernes de *7:30 a 17:30*. Visitas de 10:00 a 12:30 y de 15:30 a 17:00.']] },
 };
 
 // color activo de la página (velo, móvil, órbita, aviso, iconos del fondo)
 let colorFondo = css('--gym') || '#A07BE0'; let plantillaActiva = 'gym';
 function colorActivo(k) { plantillaActiva = k; raiz.style.setProperty('--c', `var(${PLANTILLAS[k].color})`); colorFondo = css(PLANTILLAS[k].color) || colorFondo; }
-function palabraTitular(k) { $('rota').innerHTML = `${ic(PLANTILLAS[k].icono)}<span>${PLANTILLAS[k].palabra}</span>`; }
+function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').style.fontSize = w.length > 15 ? '.68em' : w.length > 11 ? '.8em' : ''; $('rota').innerHTML = `${ic(PLANTILLAS[k].icono)}<span>${w}</span>`; }
 
 // ---------- cinta de funciones ----------
 const CINTA = [['h02-01', 'Reservas', '--gym'], ['h03-01', 'Pagos por Bizum', '--led'], ['h01-11', 'Listas de espera', '--auto'], ['h01-07', 'Recordatorios', '--rest'], ['h02-10', 'Avisos al equipo', '--pelu'], ['h05-01', 'Prácticas', '--auto'], ['h06-14', 'Menú del día', '--rest'], ['h07-01', 'Citas por profesional', '--pelu'], ['h04-05', 'Clases con plazas', '--gym'], ['h02-15', 'Bajas apuntadas', '--led'], ['h01-16', 'Lo que no sabe, lo pregunta', '--auto'], ['h01-13', 'También en inglés', '--rest']];
@@ -940,6 +1045,7 @@ async function escribeBot(mia, texto, botones) {
 function prepara(k) {
   const d = DEMOS[k]; const p = PLANTILLAS[k]; colorActivo(k); palabraTitular(k); chipsPrueba(k); orbita.pon(k);
   document.querySelectorAll('#selector button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.k === k)); b.querySelector('.progreso').style.cssText = 'width:0;transition:none'; });
+  { const sel = $('selector'); const b = sel.querySelector(`[data-k="${k}"]`); if (b && sel.scrollWidth > sel.clientWidth) sel.scrollTo({ left: b.offsetLeft - sel.offsetLeft - 40, behavior: reducido ? 'auto' : 'smooth' }); }
   $('foto').innerHTML = ic(p.icono); $('negocio').textContent = d.titulo; $('chat').innerHTML = ''; $('avisoPanel').classList.remove('visible');
 }
 async function reproducir(k) {
@@ -970,13 +1076,14 @@ $('prueba').addEventListener('click', async (e) => {
   $('avisoPanel').classList.remove('visible');
   if (!(await teclea(mia, q))) return; burbuja('yo', q); await espera(reducido ? 0 : 350); if (mia !== vuelta) return;
   if (!(await escribeBot(mia, r))) return;
-  if (!reducido) mano = setTimeout(() => { if (mia === vuelta) reproducir(ORDEN[(ORDEN.indexOf(plantillaActiva) + 1) % 4]); }, 14000);
+  if (!reducido) mano = setTimeout(() => { if (mia === vuelta) reproducir(ORDEN[(ORDEN.indexOf(plantillaActiva) + 1) % ORDEN.length]); }, 14000);
 });
 // el móvil se inclina un poco hacia el ratón
 if (fino && !reducido) $('escena').addEventListener('pointermove', (e) => { const r = $('movil').getBoundingClientRect(); $('movil').style.setProperty('--rx', Math.max(-.8, Math.min(.8, (e.clientX - r.left) / r.width - .5)).toFixed(3)); $('movil').style.setProperty('--ry', Math.max(-.8, Math.min(.8, (e.clientY - r.top) / r.height - .5)).toFixed(3)); });
 $('escena').addEventListener('pointerleave', () => { $('movil').style.setProperty('--rx', 0); $('movil').style.setProperty('--ry', 0); });
 
 // ---------- plantillas con sus vídeos ----------
+$('plMini').innerHTML = ORDEN.map((k) => `<span style="--k:var(${PLANTILLAS[k].color})">${ic(PLANTILLAS[k].icono)}${PLANTILLAS[k].nombre}</span>`).join('');
 $('plTabs').innerHTML = ORDEN.map((k) => { const p = PLANTILLAS[k]; return `<button class="pl-tab luz" role="tab" id="pl-${k}" aria-controls="plPanel" aria-selected="${k === 'gym'}" tabindex="${k === 'gym' ? 0 : -1}" data-k="${k}" style="--k:var(${p.color})"><span class="cuadro">${ic(p.icono)}</span><span><b>${p.nombre}</b><small>${esc(p.quien)}</small></span></button>`; }).join('');
 function plantilla(k, sinVideo) {
   const p = PLANTILLAS[k];
@@ -994,7 +1101,7 @@ function eligePlantilla(k) { plantilla(k); colorActivo(k); }
 $('plTabs').addEventListener('click', (e) => { const b = e.target.closest('.pl-tab'); if (b) eligePlantilla(b.dataset.k); });
 $('plTabs').addEventListener('keydown', (e) => {
   if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-  const i = ORDEN.indexOf(document.activeElement.dataset.k); const n = ORDEN[(i + (e.key === 'ArrowRight' ? 1 : 3)) % 4];
+  const i = ORDEN.indexOf(document.activeElement.dataset.k); const n = ORDEN[(i + (e.key === 'ArrowRight' ? 1 : ORDEN.length - 1)) % ORDEN.length];
   $(`pl-${n}`).focus(); eligePlantilla(n);
 });
 /* El iPhone pide los vídeos por trozos; si el alojamiento no los da así, se descarga entero y se reproduce desde memoria. */
@@ -1023,6 +1130,12 @@ $('plPlay').addEventListener('click', () => {
 });
 $('plFicha').addEventListener('click', (e) => { const b = e.target.closest('[data-conv]'); if (!b) return; $('escena').scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'center' }); reproducir(b.dataset.conv); });
 plantilla('gym', true);
+// enlace directo a una plantilla (los correos llevan impactwere.github.io/#taller, #veterinaria…)
+function plantillaDelEnlace() {
+  const h = decodeURIComponent(location.hash.slice(1)); const k = ORDEN.find((x) => PLANTILLAS[x].video === h || x === h);
+  if (!k) return; eligePlantilla(k); $('plantillas').scrollIntoView({ behavior: 'auto', block: 'start' });
+}
+plantillaDelEnlace(); addEventListener('hashchange', plantillaDelEnlace);
 
 // ---------- el panel: llegan avisos; el cursor los resuelve, o el visitante con sus clics ----------
 const TAREAS = [
@@ -1077,7 +1190,7 @@ for (let i = 0; i < 3; i++) nuevaTarea(false);
 $('tipos').innerHTML = [...ORDEN.map((k) => [PLANTILLAS[k].nombre, PLANTILLAS[k].color, PLANTILLAS[k].icono]), ['Otro', '--led', 'h03-10']].map(([n, c, f], i) => `<label style="--k:var(${c})"><input type="radio" name="negocio" value="${n}" ${i === 0 ? 'checked' : ''}><span>${ic(f)}${n}</span></label>`).join('');
 // el formulario llega directamente a impactwere@gmail.com a través de FormSubmit (gratis, sin cuenta)
 const DESTINO = 'https://formsubmit.co/ajax/impactwere@gmail.com';
-const ARTICULO = { gimnasio: 'un gimnasio', autoescuela: 'una autoescuela', restaurante: 'un restaurante', 'peluquería': 'una peluquería', otro: 'un negocio' };
+const ARTICULO = { gimnasio: 'un gimnasio', autoescuela: 'una autoescuela', restaurante: 'un restaurante', 'peluquería': 'una peluquería', 'estética': 'un centro de estética', fisioterapia: 'una clínica de fisioterapia', 'clínica dental': 'una clínica dental', veterinaria: 'una clínica veterinaria', 'clínica': 'una consulta o centro de salud', academia: 'una academia', 'óptica': 'una óptica', taller: 'un taller', 'escuela infantil': 'una escuela infantil', otro: 'un negocio' };
 $('formDemo').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = new FormData(e.target); const nombre = String(f.get('nombre') || '').trim();
