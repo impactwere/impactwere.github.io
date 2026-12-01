@@ -17,7 +17,7 @@
    Fondo: rejilla de puntos y burbujas de chat. Iconos propios (iconos/*.png) en la órbita, la cinta y las tarjetas, teñidos con CSS. */
 :root{
   --fondo:#06040C; --fondo2:#0B0716; --capa:#120C22; --capa2:#19112E; --linea:#251A3F; --linea2:#36265C;
-  --tinta:#F1EDFA; --suave:#A99CC4; --tenue:#6E6290;
+  --tinta:#F1EDFA; --suave:#A99CC4; --tenue:#8C80B0;
   --led:#9D4DFF; --led2:#C59BFF; --wa:#25D366;
   --gym:#A07BE0; --auto:#5B9BF2; --rest:#52BE7E; --pelu:#E07CC0;
   --este:#F4A38C; --fisio:#3CC6C0; --dental:#8ED8F8; --vet:#E5B567; --clin:#F07070; --acad:#C9E26A; --opt:#9C8CFF; --taller:#FF8A3D; --escuela:#FFD84D;
@@ -79,7 +79,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;text-decoration:none;font:700 15.5px/1 var(--t);border-radius:12px;padding:15px 22px;transition:transform .15s,box-shadow .15s,background .2s,color .2s}
 .boton svg{width:17px;height:17px;transition:transform .25s}
 .boton:hover svg{transform:translateX(3px)}
-.boton.p{position:relative;overflow:hidden;background:linear-gradient(180deg,#B57BFF,#6A1FE0);color:#fff;box-shadow:0 12px 28px -12px #9D4DFF,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f;text-shadow:0 1px 0 #0000002a}
+.boton.p{position:relative;overflow:hidden;background:linear-gradient(180deg,#A566FF,#6A1FE0);color:#fff;box-shadow:0 12px 28px -12px #9D4DFF,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f;text-shadow:0 1px 0 #0000002a}
 .boton.p::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-18deg);transition:left .6s}
 .boton.p:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px #9D4DFF,inset 0 1px 0 #ffffff59,inset 0 -2px 0 #0000001f}
 .boton.p:hover::after{left:130%}
@@ -184,6 +184,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .aviso-panel .t{display:flex;gap:8px;align-items:center;font:700 12.5px/1 var(--t);margin-bottom:6px;color:var(--c)}
 .aviso-panel .t .ic{font-size:15px}
 .aviso-panel p{margin:0;color:var(--suave)}
+
 
 /* ---------- cinta de funciones entre secciones ---------- */
 .cinta{position:relative;z-index:1;overflow:hidden;padding-block:18px;margin-block:4px;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
@@ -374,6 +375,30 @@ form.demo .boton{justify-content:center;margin-top:4px}
 .pie .iconos-pie{display:flex;gap:10px;font-size:16px;color:var(--linea2)}
 
 /* ---------- una sección por pantalla, sin cortes: todo se mide con el alto de la ventana ---------- */
+/* selector de sector: fila de iconos; el activo se rellena con su color y una barra marca el tiempo de la conversación */
+.selector{flex-wrap:wrap;justify-content:center;gap:3px;padding:4px;border-radius:22px;width:max-content;margin-inline:auto;overflow:visible;-webkit-mask:none;mask:none;max-width:none;background:color-mix(in srgb,var(--fondo2) 88%,transparent);backdrop-filter:blur(8px)}
+.selector button{width:32px;height:32px;padding:0;justify-content:center;border-radius:50%;overflow:hidden;color:var(--tenue);transition:background .25s,color .25s,transform .2s cubic-bezier(.3,1.5,.5,1)}
+.selector button .ic{font-size:17px}
+.selector button:hover{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);transform:translateY(-2px)}
+.selector button[aria-selected="true"]{background:var(--c);color:#05080F;transform:none;box-shadow:0 6px 18px -6px var(--c)}
+.selector button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.selector .progreso{height:3px}
+.selector button::after{content:attr(data-nombre);position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,4px);white-space:nowrap;font:700 12px/1 var(--t);padding:6px 9px;border-radius:8px;background:var(--capa2);color:var(--tinta);border:1px solid var(--linea2);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+.selector button{overflow:visible}
+.selector button .progreso{left:50%;margin-left:-10px;right:auto;bottom:-5px;border-radius:2px;background:var(--c);max-width:20px}
+.selector button:hover::after{opacity:1;transform:translate(-50%,0)}
+
+/* plantillas: las trece a la vista, en rejilla */
+.pl-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:visible;padding-bottom:0}
+.pl-tabs .pl-tab{flex:none}
+.pl-tab{padding:8px 10px 8px 8px;gap:10px;border-radius:12px;min-width:0}
+.pl-tab .cuadro{width:32px;height:32px;border-radius:9px}
+.pl-tab .cuadro .ic{font-size:19px}
+.pl-tab b{font:700 14.5px/1.15 var(--t);letter-spacing:0}
+.pl-tab small{display:none}
+.pl-tab:hover{transform:translateY(-1px)}
+.pl-tab:hover .cuadro,.pl-tab[aria-selected="true"] .cuadro{transform:rotate(-6deg)}
+
 @media (min-width:981px){
   :root{--cab:74px;--alto:calc(100svh - var(--cab))}
   html{scroll-padding-top:var(--cab)}
@@ -393,8 +418,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .pantalla{border-radius:calc(var(--tel) * .066)}
   .wa-cab{padding-top:calc(var(--tel) * .085)}
   .movil::before{top:calc(var(--tel) * .03);height:calc(var(--tel) * .042)}
-  .selector{margin-bottom:10px}
-  .selector button{padding:8px 12px 8px 9px}
+  .selector{margin-bottom:14px}
   .prueba{margin-top:12px}
   .prueba button{padding:7px 12px 7px 9px}
   .aviso-panel{bottom:28%}
@@ -407,7 +431,10 @@ form.demo .boton{justify-content:center;margin-top:4px}
   /* plantillas */
   .pl-tabs{margin-bottom:clamp(8px,1.4vh,14px)}
   .pl-tab{padding:10px 12px}
-  .teatro{height:clamp(250px,calc(var(--alto) - 300px),540px)}
+  .teatro{height:clamp(250px,calc(var(--alto) - 320px),540px)}
+  .pl-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .logo-iw{max-height:calc(var(--alto) * .3);object-fit:contain;background:#000}
+  .linea-iw{padding-block:clamp(10px,1.6vh,16px)}
   .pantalla-v{aspect-ratio:auto;height:100%}
   .pantalla-v video{object-fit:contain}
   .ficha{padding:clamp(14px,2.2vh,22px) 22px;overflow:hidden}
@@ -469,9 +496,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .hilo{width:2px;height:20px;margin-left:30px;background:repeating-linear-gradient(180deg,var(--linea2) 0 6px,transparent 6px 11px)}
   .hilo::after{left:-4px;animation-name:baja}
   .palabra{font-size:120px}
-  .pl-tabs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-22px;padding-inline:22px;scroll-padding-inline:22px}
-  .pl-tabs::-webkit-scrollbar{display:none}
-  .pl-tab{flex:0 0 auto;scroll-snap-align:start}
+  .pl-tabs{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 }
 /* ---------- móvil ---------- */
 @media (max-width:720px){
@@ -487,7 +512,6 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .menu-cab a .ic,.menu-cab a .ic-svg{font-size:21px;width:21px;height:21px}
   .menu-cab a.demo-m{display:flex;background:var(--led);color:#1A0603}
   .menu-cab .largo{display:none}.menu-cab .corto{display:inline}
-  .selector button{flex:none}
   .menu-cab .pildora{border-radius:14px;top:6px;bottom:6px}
   .pie{padding-bottom:100px}
   .portada{min-height:0;padding-block:26px 30px}
@@ -496,23 +520,24 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .portada .sub{font-size:17px}
   .botones .boton{flex:1 1 auto}
   .garantias{gap:8px 16px;font-size:13.5px}
-  .selector{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:calc(100vw - 32px);-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
-  .selector::-webkit-scrollbar{display:none}
-  .selector{border-radius:16px}
+  .selector{display:grid;grid-template-columns:repeat(7,32px);gap:6px 4px;justify-content:center}
+  .selector button::after{display:none}
   .prueba button{font-size:12.5px;padding:8px 8px;white-space:normal;text-align:left}
   .cinta span{font-size:14px;padding:9px 14px 9px 10px}
   .cinta span .ic{font-size:17px}
 }
 @media (max-width:620px){
   .env{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .pl-tabs{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+  .pl-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .pl-tabs .pl-tab{flex-direction:column;justify-content:flex-start;text-align:center;gap:6px;padding:9px 4px 8px}
+  .pl-tab b{font-size:11.5px;line-height:1.15;hyphens:auto}
+  .pl-tabs .pl-tab:last-child{grid-column:1/-1;flex-direction:row;justify-content:center;padding-block:7px}
   .movil{width:270px;height:500px;border-radius:42px;transform:none}
   .pantalla{border-radius:33px}
   .wa-cab{padding-top:44px}
   .orbita .ic{font-size:24px;margin:-12px 0 0 -12px}
   .aviso-panel{display:none}
-  .pl-tab small{display:none}
-  .pl-tab{padding:10px 14px 10px 10px}
+
   .ficha{padding:20px 18px 16px}
   .ficha h3{font-size:24px}
   .ficha .pie-f{flex-wrap:wrap}
@@ -732,7 +757,6 @@ form.demo .boton{justify-content:center;margin-top:4px}
           <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Sin compromiso</b>Decides después de verlo funcionando.</span></li>
           <li><span class="cuadro" style="--k:var(--auto)"><i class="ic" style="--i:url(iconos/h02-05.png)"></i></span><span><b>Sin riesgos</b>Primero con un número de prueba; después, con tus clientes.</span></li>
         </ul>
-        <div class="plantillas-mini" aria-label="Plantillas disponibles" id="plMini"></div>
       </div>
       <div class="cierre luz">
         <i class="ic avion" style="--i:url(iconos/h01-05.png)" aria-hidden="true"></i>
@@ -1014,7 +1038,7 @@ const orbita = (() => {
 })();
 
 // ---------- el móvil ----------
-$('selector').innerHTML = ORDEN.map((k) => `<button role="tab" aria-selected="false" data-k="${k}" style="--c:var(${PLANTILLAS[k].color})">${ic(PLANTILLAS[k].icono)}${PLANTILLAS[k].nombre}<span class="progreso"></span></button>`).join('');
+$('selector').innerHTML = ORDEN.map((k) => `<button role="tab" aria-selected="false" data-k="${k}" aria-label="${PLANTILLAS[k].nombre}" data-nombre="${PLANTILLAS[k].nombre}" style="--c:var(${PLANTILLAS[k].color})">${ic(PLANTILLAS[k].icono)}<span class="progreso"></span></button>`).join('');
 let vuelta = 0; let mano = 0;
 $('selector').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) reproducir(b.dataset.k); };
 function onda() { if (reducido) return; const i = document.createElement('i'); $('ondas').append(i); setTimeout(() => i.remove(), 2500); }
@@ -1045,7 +1069,6 @@ async function escribeBot(mia, texto, botones) {
 function prepara(k) {
   const d = DEMOS[k]; const p = PLANTILLAS[k]; colorActivo(k); palabraTitular(k); chipsPrueba(k); orbita.pon(k);
   document.querySelectorAll('#selector button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.k === k)); b.querySelector('.progreso').style.cssText = 'width:0;transition:none'; });
-  { const sel = $('selector'); const b = sel.querySelector(`[data-k="${k}"]`); if (b && sel.scrollWidth > sel.clientWidth) sel.scrollTo({ left: b.offsetLeft - sel.offsetLeft - 40, behavior: reducido ? 'auto' : 'smooth' }); }
   $('foto').innerHTML = ic(p.icono); $('negocio').textContent = d.titulo; $('chat').innerHTML = ''; $('avisoPanel').classList.remove('visible');
 }
 async function reproducir(k) {
@@ -1083,12 +1106,10 @@ if (fino && !reducido) $('escena').addEventListener('pointermove', (e) => { cons
 $('escena').addEventListener('pointerleave', () => { $('movil').style.setProperty('--rx', 0); $('movil').style.setProperty('--ry', 0); });
 
 // ---------- plantillas con sus vídeos ----------
-$('plMini').innerHTML = ORDEN.map((k) => `<span style="--k:var(${PLANTILLAS[k].color})">${ic(PLANTILLAS[k].icono)}${PLANTILLAS[k].nombre}</span>`).join('');
 $('plTabs').innerHTML = ORDEN.map((k) => { const p = PLANTILLAS[k]; return `<button class="pl-tab luz" role="tab" id="pl-${k}" aria-controls="plPanel" aria-selected="${k === 'gym'}" tabindex="${k === 'gym' ? 0 : -1}" data-k="${k}" style="--k:var(${p.color})"><span class="cuadro">${ic(p.icono)}</span><span><b>${p.nombre}</b><small>${esc(p.quien)}</small></span></button>`; }).join('');
 function plantilla(k, sinVideo) {
   const p = PLANTILLAS[k];
   document.querySelectorAll('.pl-tab').forEach((b) => { const si = b.dataset.k === k; b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; });
-  { const t = $(`pl-${k}`); const c = $('plTabs'); if (c.scrollWidth > c.clientWidth) c.scrollTo({ left: t.offsetLeft - c.offsetLeft - 16, behavior: reducido ? 'auto' : 'smooth' }); }
   const panel = $('plPanel'); panel.setAttribute('aria-labelledby', `pl-${k}`); panel.style.setProperty('--k', `var(${p.color})`);
   const f = $('plFicha'); f.style.setProperty('--k', `var(${p.color})`);
   f.innerHTML = `${ic(p.icono, 'marca-f')}<div class="cambia"><span class="quien">${esc(p.quien)}</span><h3>${p.nombre}</h3></div><ul>${p.puntos.map(([i, x]) => `<li class="cambia">${ic(i)}${esc(x)}</li>`).join('')}</ul><div class="pie-f cambia"><span>En el vídeo: ${esc(p.que)} · ${p.dur}</span><button class="ver" type="button" data-conv="${k}">${ic('h01-01')}Su conversación</button></div>`;
@@ -1100,8 +1121,8 @@ function plantilla(k, sinVideo) {
 function eligePlantilla(k) { plantilla(k); colorActivo(k); }
 $('plTabs').addEventListener('click', (e) => { const b = e.target.closest('.pl-tab'); if (b) eligePlantilla(b.dataset.k); });
 $('plTabs').addEventListener('keydown', (e) => {
-  if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-  const i = ORDEN.indexOf(document.activeElement.dataset.k); const n = ORDEN[(i + (e.key === 'ArrowRight' ? 1 : ORDEN.length - 1)) % ORDEN.length];
+  if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault();
+  const i = ORDEN.indexOf(document.activeElement.dataset.k); const n = ORDEN[(i + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ORDEN.length - 1)) % ORDEN.length];
   $(`pl-${n}`).focus(); eligePlantilla(n);
 });
 /* El iPhone pide los vídeos por trozos; si el alojamiento no los da así, se descarga entero y se reproduce desde memoria. */
