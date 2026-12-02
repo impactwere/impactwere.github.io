@@ -29,6 +29,7 @@ MARCAS = ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "LifePro", "IO 
 
 def aj7_productos():
     crudo = json.load(open(os.path.join(AQUI, "datos", "aj7-productos.json"), encoding="utf-8"))
+    det = json.load(open(os.path.join(AQUI, "datos", "aj7-detalles.json"), encoding="utf-8"))
     out = []
     for p in crudo:
         cat = next((cid for pref, cid, *_ in CATS_AJ7 if any(c.startswith(pref) for c in p["cats"])), None)
@@ -47,6 +48,11 @@ def aj7_productos():
         d = {"id": f"p{p['id']}", "cat": cat, "nombre": nombre, "precio": p["precio"], "img": p["img"], "grande": p.get("grande") or p["img"], "objetivos": obj}
         if marca: d["marca"] = marca
         if len(partes) > 1: d["detalle"] = " · ".join(x for x in partes[1:] if x)
+        x = det.get(p["id"], {})
+        if x.get("d") and len(x["d"]) > 25:
+            t2 = x["d"]; d["detalle"] = t2[0].upper() + t2[1:].lower() if t2.isupper() else t2
+        ops = [o[0].upper() + o[1:].lower() if o.isupper() else o for o in x.get("ops", [])]
+        if len(ops) >= 2: d["variantes"] = {"nombre": (x.get("var") or "Sabor").capitalize(), "opciones": ops[:12]}
         if p.get("antes") and p["antes"] > p["precio"]: d["antes"] = p["antes"]
         if any("Nuevo" in f for f in p.get("flags", [])): d["nuevo"] = True
         if cat == "planes": d["servicio"] = True; d["detalle"] = "Rutina personalizada según tu nivel, tu objetivo y los días que entrenas. Te la prepara el equipo de AJ7 Fitness."
@@ -100,6 +106,8 @@ AJ7 = {
             ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco."],
             ["Asesoramiento de verdad", "Desde 2016 ayudando a cada persona con su objetivo. Pregunta por WhatsApp y te contesta el equipo."],
             ["Marcas exclusivas", "GN Nutrition, Vitobest, Amix, BIG, Life Pro, IO Genix y más, a los mejores precios de la zona."]]},
+        {"tipo": "destacado", "h2": "Moda AJ7: viste tu pasión", "p": "Camisetas «One More Rep» y «AJ7 Bodybuilding Club», y los accesorios que usas cada día en el gimnasio: guantes, straps, cinturón y shaker.", "cat": "ropa", "cta": "Ver ropa y accesorios"},
+        {"tipo": "marcas", "clase": "tinte", "h2": "Las marcas que mueven la tienda", "p": "Toca una marca para ver solo sus productos.", "marcas": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"]},
         {"tipo": "planes", "h2": "Planes personalizados", "p": "No es una plantilla: el equipo te prepara la rutina según tu nivel, tu objetivo y los días que puedes entrenar.", "ids": "planes"},
         {"tipo": "tienda", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
          "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara"], ["Teléfono", "949 028 282"], ["WhatsApp", "624 025 626"], ["Correo", "info@aj7fitness.com"], ["Horario", "El de la tienda (se pone el definitivo, con festivos)"]]},
@@ -110,7 +118,8 @@ AJ7 = {
             ["¿Cómo puedo pagar?", "Con tarjeta, Bizum, PayPal, contra reembolso (en efectivo al repartidor) o transferencia bancaria. Con transferencia, el pedido sale cuando recibimos el ingreso."],
             ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos por WhatsApp cuando esté listo."],
             ["¿Puedo devolver un producto?", "Tienes 7 días desde que lo recibes, sin usar y con su embalaje original. En ropa se puede cambiar la talla. Si llega con algún desperfecto, envíanos una foto y nos hacemos cargo."],
-            ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]}],
+            ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]},
+        {"tipo": "boletin", "h2": "Ofertas antes que nadie", "p": "Una vez por semana: lo nuevo, lo que vuelve a haber y los descuentos. Sin spam."}],
 }
 
 # ------------------------------------------------------------------ plantillas
@@ -315,9 +324,17 @@ def bloque(b, c):
     if b["tipo"] == "tienda":
         from urllib.parse import quote
         datos = "".join(f"<li><b>{e(k)}</b><span>{e(v)}</span></li>" for k, v in b["datos"])
-        return f'<section class="bloque" id="tienda"><div class="env partido"><div><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
+        return f'<section class="bloque" id="tienda"><div class="env partido"><div><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul><p style="margin-top:20px"><a class="btn sec" href="https://www.google.com/maps/search/?api=1&query={quote(b["mapa"])}" target="_blank" rel="noopener">Cómo llegar</a></p></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
     if b["tipo"] == "opiniones":
         return f'<section class="{cl}" id="opiniones"><div class="env"><h2>{e(b["h2"])}</h2><div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
+    if b["tipo"] == "marcas":
+        return f'<section class="{cl}" id="marcas-b"><div class="env"><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><div class="marcas-b">' + "".join(f'<button data-marca="{e(m)}">{e(m)}</button>' for m in b["marcas"]) + "</div></div></section>"
+    if b["tipo"] == "destacado":
+        ps = [p for p in c["productos"] if p["cat"] == b["cat"] and p.get("img")][:4]
+        fotos = "".join(f'<img src="{e(p["grande"])}" alt="{e(p["nombre"])}" loading="lazy" width="400" height="400">' for p in ps)
+        return f'<section class="{cl}"><div class="env partido"><div><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><p style="margin-top:22px"><button class="btn grande" data-cat="{e(b["cat"])}">{e(b["cta"])}</button></p></div><div class="foto-b">{fotos}</div></div></section>'
+    if b["tipo"] == "boletin":
+        return f'<section class="bloque oscuro"><div class="env"><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><form class="boletin" id="fBoletin"><label class="sr" for="boletinCorreo">Tu correo</label><input id="boletinCorreo" type="email" required placeholder="tu@correo.com" autocomplete="email"><button class="btn grande" style="background:var(--fondo);color:var(--tinta)">Apuntarme</button></form></div></section>'
     if b["tipo"] == "faq":
         return f'<section class="{cl}" id="faq"><div class="env"><h2>{e(b["h2"])}</h2><div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in b["items"]) + "</div></div></section>"
     return ""
@@ -383,9 +400,11 @@ def pagina_tienda(c, prof):
   <div id="heroVisual" aria-label="Productos destacados"></div>
 </div></section>
 {objs}
+<section id="inicio" aria-label="Categorías y destacados"></section>
 <section id="catalogo"><div class="env">
   <div class="barra-cat"><div><h2 id="tituloCat">{e(c["textos"]["todo"])}</h2><p id="cuenta"></p></div>
     <label>Ordenar por <select id="orden"><option value="destacados">Destacados</option><option value="precio">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="ofertas">Ofertas</option></select></label></div>
+  <div id="marcas" hidden></div>
   <div id="grid" aria-live="polite"></div>
 </div></section>
 {"".join(bloque(b, c) for b in c["bloques"])}

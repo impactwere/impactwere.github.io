@@ -23,14 +23,16 @@ for (const [ruta, c] of TIENDAS) {
   await p.goto(`${base}/${ruta}/`, { waitUntil: 'networkidle2', timeout: 60000 });
   await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'networkidle2', timeout: 60000 }); await espera(600);
   const n = await p.$$eval('#grid .prod', (l) => l.length);
-  ok(n >= 12, `catálogo con ${n} productos`);
+  ok(n >= 12, `catálogo con ${n} productos a la vista`);
+  if (await p.$('[data-mas]')) { await p.evaluate(() => document.querySelector('[data-mas]').click()); await espera(300); const n2 = await p.$$eval('#grid .prod', (l) => l.length); ok(n2 > n, `«Ver más productos» carga más (${n2})`); }
+  ok(await p.$$eval('#inicio .tile', (l) => l.length) >= 4, 'portada con categorías');
   await p.screenshot({ path: path.join(salida, `${id}-1-portada.png`) });
   await p.evaluate(() => document.getElementById('catalogo').scrollIntoView()); await espera(900);
   await p.screenshot({ path: path.join(salida, `${id}-2-catalogo.png`) });
   // buscador
   await p.type('#busca', c.busca); await p.keyboard.press('Enter'); await espera(400);
   const nb = await p.$$eval('#grid .prod', (l) => l.length);
-  ok(nb >= 1 && nb < n, `buscar «${c.busca}» filtra (${nb})`);
+  ok(nb >= 1 && nb <= n, `buscar «${c.busca}» filtra (${nb})`);
   // ficha y carrito: el primer producto con stock
   await p.evaluate(() => document.querySelector('#grid .prod:not(.agotado) [data-ver]').click()); await espera(400);
   ok(await p.$('.ficha'), 'se abre la ficha de producto');
