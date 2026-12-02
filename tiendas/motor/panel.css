@@ -301,3 +301,36 @@ input.uds:focus{outline:2px solid var(--marca);outline-offset:1px;border-color:t
 .pill.seg-ok{background:color-mix(in srgb,#16a34a 22%,transparent);color:#22c55e;width:auto;height:auto;display:inline-block;border-radius:99px}
 .pill.seg-mal{background:color-mix(in srgb,#dc2626 20%,transparent);color:#f87171}
 .pill.seg-neutro{background:color-mix(in srgb,var(--suave) 22%,transparent);color:var(--tinta)}
+
+/* ---- estados legibles en claro y en oscuro ---- */
+.e-pagado{background:color-mix(in srgb,#3b82f6 20%,transparent);color:color-mix(in srgb,#3b82f6 62%,var(--tinta))}
+.e-preparado{background:color-mix(in srgb,#8b5cf6 22%,transparent);color:color-mix(in srgb,#8b5cf6 58%,var(--tinta))}
+.e-enviado,.e-listo,.s-bajo{background:color-mix(in srgb,#f59e0b 22%,transparent);color:color-mix(in srgb,#f59e0b 62%,var(--tinta))}
+.e-entregado,.s-ok{background:color-mix(in srgb,#22c55e 20%,transparent);color:color-mix(in srgb,#22c55e 62%,var(--tinta))}
+.e-pendiente{background:color-mix(in srgb,#f97316 22%,transparent);color:color-mix(in srgb,#f97316 62%,var(--tinta))}
+.e-anulado{background:color-mix(in srgb,var(--suave) 22%,transparent);color:var(--suave)}
+.s-agotado{background:color-mix(in srgb,#ef4444 22%,transparent);color:color-mix(in srgb,#ef4444 62%,var(--tinta))}
+.pill{background:color-mix(in srgb,var(--suave) 20%,transparent)}
+/* ---- cabecera de cada sección y pestañas con icono ---- */
+.cont-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cont-cab h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.cont-cab span{color:var(--suave);font-size:13.5px}.cont-cab span::first-letter{text-transform:uppercase}
+.panel-col .cont-cab{display:none}
+.t-ico{flex:none;opacity:.85}
+.kpi b{font-variant-numeric:tabular-nums}
+.tabla{overscroll-behavior-x:contain}
+dialog.editor .ed-cuerpo{overscroll-behavior:contain}
+/* ---- panel como aplicación: menú lateral en pantallas anchas ---- */
+@media (min-width:1000px){
+  body.app .cuerpo{display:grid;grid-template-columns:228px minmax(0,1fr);gap:16px;align-items:start;width:min(1500px,100% - 32px);background:none;border:0;border-radius:0;overflow:visible}
+  body.app .pest{position:sticky;top:16px;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--linea);border-radius:16px;background:var(--capa);overflow:visible}
+  body.app .pest button{justify-content:flex-start;gap:11px;width:100%;padding:11px 12px;border-radius:10px;font-size:14.5px;transition:background-color .15s,color .15s}
+  body.app .pest button.sel{background:color-mix(in srgb,var(--marca) 16%,var(--capa))}
+  body.app .pest button.sel .t-ico{color:var(--marca);opacity:1}
+  body.app .pest button.sel::after{left:0;right:auto;top:9px;bottom:9px;width:3px;height:auto;border-radius:0 3px 3px 0}
+  body.app .pest .n{margin-left:auto}
+  body.app .cont{background:var(--capa);border:1px solid var(--linea);border-radius:16px;min-height:calc(100dvh - 130px)}
+}
+@media (hover:hover) and (min-width:1000px){body.app .pest button:not(.sel):hover{background:color-mix(in srgb,var(--tinta) 6%,transparent)}}
+@media (max-width:700px){.barra{flex-wrap:wrap;padding:10px 14px;gap:8px 10px}.barra>div:nth-child(2){flex:1;min-width:0}.barra h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.barra p,.barra .hueco{display:none}.barra a,.barra button{padding:7px 10px;font-size:12.5px;white-space:nowrap}#usuario{margin-right:auto}.cont-cab h2{font-size:21px}}
+@media (max-width:700px){.barra>div:nth-child(2){flex:1 1 100%;order:-1}.barra .logo{order:-2}.barra{row-gap:10px}.barra>div:nth-child(2){flex:1 1 60%}}

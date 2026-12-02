@@ -124,7 +124,7 @@ AJ7 = {
              {"id": "g-salud", "nombre": "Salud y vitaminas", "cats": ["vitaminas", "salud"], "descripcion": "Vitaminas, minerales, omega 3, descanso, articulaciones y digestión."},
              {"id": "alimentacion", "nombre": "Alimentación", "cats": ["alimentacion"]}, {"id": "ropa", "nombre": "Ropa", "cats": ["ropa"]}, {"id": "planes", "nombre": "Rutinas", "cats": ["planes"]}],
     "cupones": [{"codigo": "AJ7-10", "pct": 10, "nota": "Clientes con descuento del 10 %"}, {"codigo": "VUELTAALGYM", "pct": 10, "nota": "Promo vuelta al gym (Instagram)", "caduca": "2027-01-31"}],
-    "complementos": True, "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"],
+    "complementos": True, "serviciosIncluye": ["Adaptada a tu nivel y a tu objetivo", "Según los días que puedes entrenar", "La prepara el equipo de AJ7 Fitness"], "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"],
     "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
     "pagos": ["tarjeta", "bizum", "paypal", "reembolso", "transferencia"],
     "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d, **({"explica": EXPLICA_AJ7[cid]} if cid in EXPLICA_AJ7 else {}), "icono": ICONO_CAT_AJ7.get(cid)} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
@@ -592,7 +592,7 @@ def pagina_panel(c, prof):
 <link rel="icon" href="{prof}marca/icono-32.png">
 <link rel="stylesheet" href="{prof}tiendas/motor/panel.css">
 </head>
-<body>
+<body class="app">
 {aviso(c, True)}
 <header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{"Pedidos, productos, stock y atención en un sitio" if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
   <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>

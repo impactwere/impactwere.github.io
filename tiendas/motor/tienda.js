@@ -44,12 +44,21 @@
         ${c === 'agotado' ? `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>` : `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button>`}
       </div></article>`;
   }
+  function tarjetaServ(p, i) {
+    const dto = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
+    return `<article class="serv" ${C.icoBase ? `style="--ico:url(${C.icoBase}${i % 2 ? 'sil-sentadilla' : 'sil-biceps'}.png)"` : ''}><span class="serv-deco" aria-hidden="true"></span>
+      <span class="kicker">Plan personalizado${dto ? ` · −${dto} %` : ''}</span><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle || '')}</p>
+      <ul>${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="serv-pie"><span class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><button class="btn grande" data-add="${esc(p.id)}">Contratar</button></div></article>`;
+  }
+  const servMedida = () => `<article class="serv medida"><span class="kicker">A tu medida</span><h3>¿Algo más concreto?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><div class="serv-pie"><button class="btn sec grande" data-abre-chat>Hablar con el equipo</button></div></article>`;
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     $('tituloCat').textContent = F.q ? `Resultados para «${F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
     $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>No hay nada con ese filtro.</b><p>Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.</p><button class="btn" data-limpia>Ver todo el catálogo</button></div>`;
+    { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = l.map(tarjetaServ).join('') + servMedida(); $('marcas').hidden = true; } }
     document.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.cat === F.cat && !F.objetivo && !F.q)));
     document.querySelectorAll('[data-obj]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.obj === F.objetivo)));
   }
@@ -68,7 +77,7 @@
     const carril = (titulo, l, extra = '') => (l.length >= 3 ? `<div class="carril"><div class="carril-cab"><h2>${titulo}</h2>${extra}</div><div class="carril-f">${l.slice(0, 10).map(tarjeta).join('')}</div></div>` : '');
     const ofertas = C.productos.filter((p) => p.antes && stock(p.id) > 0);
     const nuevos = C.productos.filter((p) => p.nuevo && stock(p.id) > 0);
-    el.innerHTML = `<div class="env"><h2 class="sr">Categorías</h2><div class="tiles">${tiles}</div>${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
+    el.innerHTML = `<div class="env"><h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
   }
   function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); pintaCatalogo(); if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
@@ -183,7 +192,7 @@
   function pintaChat() {
     const l = window.TO.chatDe('web');
     $('chatCuerpo').innerHTML = l.length ? l.map((m, i) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Una persona del equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div>${m.botones?.length && i === l.length - 1 ? `<div class="bts">${m.botones.map(([id, t]) => `<button data-bot="${esc(id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
-      : `<div class="chat-vacio"><p>Pregúntame como en WhatsApp. Por ejemplo:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+      : `<div class="m out"><div class="b">¡Hola! 👋 Soy el asistente de <b>${esc(C.nombre)}</b>. Te digo precios y stock, cómo va tu pedido o qué tomar según tu objetivo.</div></div><div class="chat-sug"><p>Prueba con una de estas:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}"><span>${esc(s)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
     $('chatCuerpo').scrollTop = 1e9;
   }
   function accionChat(a) {
@@ -246,7 +255,7 @@
   // ---------------------------------------------------------------- arranque
   $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', ICO.wa);
   document.querySelector('#fBusca button').innerHTML = ICO.lupa;
-  const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}</button>`).join('');
+  const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button class="hv" data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`).join('');
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
   preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (h.get('p')) abreProducto(h.get('p'));

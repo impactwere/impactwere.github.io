@@ -118,3 +118,45 @@
 @media (prefers-reduced-motion:reduce){.objetivos.grande .obj-t,.obj-fondo,.obj-ok{transition:none}}
 @media (max-width:1000px){.obj-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){.obj-g{grid-template-columns:1fr 1fr;gap:8px}.objetivos.grande .obj-t{min-height:0;padding:14px 12px 12px;gap:4px}.objetivos.grande .obj-t small{display:none}.objetivos.grande .obj-t b{font-size:22px}.obj-i{width:36px;height:36px;margin-bottom:2px}.obj-i::before{width:21px;height:21px}.obj-fondo{width:96px;height:96px;right:-16px;bottom:-16px}.obj-g>:last-child:nth-child(odd){grid-column:1/-1}}
+/* ---- portada: productos en tarjetas con pie, en abanico ---- */
+.hero.portada-m #heroVisual{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:center;min-height:0;padding:30px 10px}
+.hero.portada-m #heroVisual .hv{position:relative;max-width:none;filter:none;border-radius:20px;overflow:hidden;background:#fff;aspect-ratio:4/5;border:1px solid transparent;box-shadow:0 0 0 1px #ffffff26,0 30px 60px -24px #000,0 0 70px -30px var(--marca);transform:rotate(-5deg) translateX(14px) scale(.94);transition:transform .35s cubic-bezier(.2,0,0,1),box-shadow .25s}
+.hero.portada-m #heroVisual .hv:nth-child(2){transform:translateY(-10px) scale(1.08);z-index:2;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--marca) 70%,transparent),0 40px 70px -24px #000,0 0 90px -24px var(--marca)}
+.hero.portada-m #heroVisual .hv:nth-child(3){transform:rotate(5deg) translateX(-14px) scale(.94)}
+.hero.portada-m #heroVisual .hv img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;background:#fff}
+.hv-pie{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:34px 12px 11px;background:linear-gradient(transparent,rgb(4 8 16/.92) 62%);color:#fff;text-align:left}
+.hv-pie b{font-size:12.5px;line-height:1.2;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hv-pie em{font:var(--t-peso) 24px/1 var(--f-titulo);font-style:normal;color:var(--marca2,var(--marca));white-space:nowrap}
+@media (hover:hover){.hero.portada-m #heroVisual .hv:hover{transform:translateY(-14px) scale(1.06);z-index:3}.hero.portada-m #heroVisual .hv:nth-child(2):hover{transform:translateY(-18px) scale(1.12)}}
+@media (max-width:900px){.hero.portada-m #heroVisual{padding:16px 6px 6px}.hv-pie b{display:none}.hv-pie em{font-size:19px}}
+/* ---- portada de la tienda: secciones separadas ---- */
+.objetivos.grande{padding-bottom:36px}
+#inicio .env{border-top:1px solid var(--linea);padding-top:34px}
+.sec-t{font:var(--t-peso) clamp(30px,3.4vw,44px)/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.01em;margin:0 0 16px}
+#inicio .carril{margin-top:44px}
+/* ---- chat con los colores de la marca ---- */
+:root:has(.portada-m) #chat{background:#070b14;box-shadow:0 0 0 1px #ffffff1f,0 30px 70px -24px rgb(0 0 0/.75)}
+:root:has(.portada-m) #chatCuerpo{background:#070b14 radial-gradient(color-mix(in srgb,var(--marca) 12%,transparent) 1px,transparent 1px) 0 0/20px 20px;padding:16px 12px}
+:root:has(.portada-m) .chat-cab{background:linear-gradient(120deg,#0e1a2e,#0a1222);border-bottom:1px solid #ffffff14;padding:14px 16px}
+:root:has(.portada-m) .chat-cab .av{background:#fff;position:relative;overflow:visible}
+:root:has(.portada-m) .chat-cab .av img{border-radius:50%;object-fit:contain}
+:root:has(.portada-m) .chat-cab .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #0b1424}
+:root:has(.portada-m) .chat-cab small{color:#8fa3bd}
+:root:has(.portada-m) #chat .m.out .b{background:#111c2e;box-shadow:0 0 0 1px #ffffff12}
+:root:has(.portada-m) #chat .m.in .b{background:var(--marca);color:var(--sobre-marca)}
+:root:has(.portada-m) #chat .m.in .b .h{color:color-mix(in srgb,var(--sobre-marca) 70%,transparent)}
+:root:has(.portada-m) .chat-sug button{background:#0e1727}
+:root:has(.portada-m) .chat-sug button i{color:var(--marca)}
+:root:has(.portada-m) #chat .bts button{background:#0e1727;color:var(--marca2,var(--marca));box-shadow:0 0 0 1px #ffffff14}
+:root:has(.portada-m) #fChat{background:#0a1222;border-top:1px solid #ffffff14}
+:root:has(.portada-m) #fChat input{background:#111c2e}
+:root:has(.portada-m) #fChat input:focus{outline-color:var(--marca)}
+:root:has(.portada-m) #fChat button{background:var(--marca);color:var(--sobre-marca)}
+:root:has(.portada-m) .chat-priv{background:#0a1222;margin:0;padding:0 10px 10px;color:#7f93ad}
+:root:has(.portada-m) #chatBtn{background:var(--marca);color:var(--sobre-marca)}
+.hero.portada-m #heroVisual{width:100%;max-width:640px;margin-left:auto}
+.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie b{display:none}
+.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie{justify-content:flex-end}
+#inicio .tiles:has(.con-ico){grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1000px){#inicio .tiles:has(.con-ico){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){#inicio .tiles:has(.con-ico){grid-template-columns:repeat(3,minmax(0,1fr))}}
