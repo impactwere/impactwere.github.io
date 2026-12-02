@@ -243,16 +243,19 @@
   const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
   const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
   function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t)) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
+  let frecCache = null, frecDe = null;
+  const frecClave = () => { if (frecDe !== C.productos) { frecCache = {}; for (const p of C.productos) for (const k of new Set((p.claves || []).map(norm))) frecCache[k] = (frecCache[k] || 0) + 1; frecDe = C.productos; } return frecCache; };
   function buscarProducto(t) {
     let mejor = null, puntos = 0;
     for (const p of C.productos) {
       { const tw = t.split(' '), nn = norm(p.nombre); if (tw.some((w, i) => w === 'con' && tw[i + 1] && nn.includes('sin ' + tw[i + 1]))) continue; }
       const claves = [p.nombre, ...(p.claves || [])];
-      for (const k of claves) { const n = norm(k); if (n.length > 2 && palabra(n).test(t) && n.length + 100 > puntos) { mejor = p; puntos = n.length + 100; } }
+      for (const k of claves) { const n = norm(k); if (n.length > 2 && (k === p.nombre || (frecClave()[n] || 0) <= 1) && palabra(n).test(t) && n.length + 100 > puntos) { mejor = p; puntos = n.length + 100; } }
       if (puntos < 100) { // por palabras sueltas del nombre (marca, formato)
-        const pal = norm(p.nombre).split(' ').filter((w) => w.length > 3 && !/^(para|con|sin|los|las|del|gramos|caps|capsulas)$/.test(w));
-        const n = pal.filter((w) => t.split(' ').includes(w)).length;
-        const sc = n + n / (pal.length + 1); // a igualdad de palabras gana el nombre que mejor encaja (no un pack que lo menciona)
+        const pal = [...new Set([...norm(p.nombre).split(' '), ...(p.claves || []).flatMap((k) => norm(k).split(' '))])].filter((w) => (w.length > 3 || /^[a-z]{3}$/.test(w)) && !/^(para|con|sin|los|las|del|gramos|caps|capsulas|proteina|proteinas|que|una|uno|por|mas|kgs|pre|pro|gym|top|bio|zer)$/.test(w));
+        const tw = new Set(t.split(' ').map((w) => w.replace(/(es|s)$/, '')));
+        const n = pal.filter((w) => tw.has(w.replace(/(es|s)$/, ''))).length;
+        const sc = n + n / (pal.length + 1) - (/^pack\b/.test(norm(p.nombre)) && !/\bpack/.test(t) ? 0.5 : 0); // a igualdad de palabras gana el nombre que mejor encaja (no un pack que lo menciona)
         if (n >= 2 && sc > puntos) { mejor = p; puntos = sc; }
       }
     }
@@ -262,6 +265,10 @@
   const objetivoEnTexto = (t) => (C.objetivos || []).find((o) => [o.nombre, ...o.claves].some((k) => palabra(k).test(t)));
   const linea = (p) => { const [c, tx] = estadoStock(p.id); return `• *${p.nombre}*: ${euro(p.precio)} · ${c === 'agotado' ? 'agotado' : tx.toLowerCase()}`; };
   function ficha(p) {
+    if (/melatonina/i.test(p.nombre)) { const f = ficha0(p); return { ...f, texto: `${f.texto}\n\nℹ️ Si el insomnio es habitual o tomas medicación, coméntalo antes con tu médico.` }; }
+    return ficha0(p);
+  }
+  function ficha0(p) {
     const [c] = estadoStock(p.id);
     if (c === 'agotado') return { accion: { mira: p.id }, ...B(`*${p.nombre}* (${euro(p.precio)}) está *agotado* ahora mismo 😕\n¿Quieres que te avise por aquí en cuanto llegue?`, [[`esp_${p.id}`, 'Avísame cuando llegue'], ['m_cat', 'Ver otros productos']]) };
     return { accion: { mira: p.id }, ...B(`*${p.nombre}*\n${euro(p.precio)}${p.antes ? ` (antes ${euro(p.antes)})` : ''}${p.detalle ? `\n${p.detalle}` : ''}\n${c === 'bajo' ? `⚠️ Quedan ${stock(p.id)}.` : '✅ En stock.'}${p.servicio ? '' : ` Envío en ${C.envio.plazo}${C.tiendaFisica ? ' o recogida en tienda' : ''}.`}`, p.servicio ? [[`ver_${p.id}`, 'Verlo en la web'], ['m_humano', 'Hablar con nosotros']] : [[`ver_${p.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${p.id}`, 'Apártamelo en tienda']] : [])]) };
@@ -269,8 +276,8 @@
   function menu() { return B(`¡Hola! 👋 Soy el asistente de *${C.nombre}*. Te digo precios y si hay stock, te recomiendo según tu objetivo, miro cómo va tu pedido${C.tiendaFisica ? ' y te aparto lo que quieras para recoger en tienda' : ''}.\n¿Qué necesitas?${C.bot.privacidad ? `\n\n${C.bot.privacidad}` : ''}`, [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido'], ['m_envio', 'Envíos y pagos']]); }
   function catalogo(cat) {
     if (!cat) return B(`Tenemos esto:\n${C.categorias.map((c) => `• ${c.nombre}`).join('\n')}\n\nDime qué buscas (por ejemplo «${C.bot.ejemplo}») y te digo precio y stock.`, C.categorias.slice(0, 3).map((c) => [`c_${c.id}`, c.nombre]));
-    const l = C.productos.filter((p) => p.cat === cat.id).slice(0, 7);
-    return { accion: { miraCat: cat.id }, ...B(`*${cat.nombre}*\n${l.map(linea).join('\n')}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]) };
+    const todos = C.productos.filter((p) => p.cat === cat.id); const l = todos.slice(0, 7);
+    return { accion: { miraCat: cat.id }, ...B(`*${cat.nombre}*\n${l.map(linea).join('\n')}${todos.length > l.length ? `\n…y ${todos.length - l.length} más en la web.` : ''}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]) };
   }
   function estadoDe(t, queja = false) {
     const m = t.toUpperCase().match(new RegExp(`${C.prefijo}[- ]?(\\d{3,6})`));
@@ -278,9 +285,10 @@
     const ses = (E.sesion[canalAct] ||= {});
     if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número (viene en el correo de confirmación) o dime el nombre con el que se hizo y lo mira el equipo.`, [['m_humano', 'Hablar con nosotros']]); }
     if (m && ped.cliente.canal !== canalAct) { // el número solo no basta: los detalles se dan desde el contacto que hizo el pedido
-      aviso('humano', `Preguntan por el pedido ${ped.id} desde otro número. Comprobar quién es antes de dar datos.`);
+      aviso('humano', `Preguntan por el pedido ${ped.id} desde otro número. Comprobar quién es antes de dar datos.`); ses.pedidoConsultado = ped.id;
       return B(`Por seguridad, los detalles de un pedido solo los doy desde el mismo número con el que se hizo 🔒 Le paso tu consulta sobre *${ped.id}* al equipo y te contestan por aquí.`, [['m_humano', 'Hablar con nosotros']]);
     }
+    if (!ped && ses.pedidoConsultado) { if (queja) aviso('humano', `Reclamación: dicen que el pedido ${ses.pedidoConsultado} no ha llegado (consultado desde otro número).`); return B(`${queja ? 'Lo siento 😕 ' : ''}Ya tiene el equipo tu consulta sobre *${ses.pedidoConsultado}*${queja ? ' y les he añadido que no te ha llegado' : ''}. Te contestan por este chat en cuanto lo comprueben${C.telefono ? `; si te corre prisa, llama al ${C.telefono}` : ''}.`, [['m_humano', 'Hablar con nosotros']]); }
     if (!ped) {
       ses.pendiente = 'buscar tu pedido';
       if (queja) aviso('humano', 'Un cliente dice que su pedido no ha llegado y no aparece ningún pedido con su número.');
@@ -353,14 +361,21 @@
     return C.productos.filter((x) => !x.servicio && stock(x.id) > 0 && (!f.cat || x.cat === f.cat) && (!f.marca || x.marca === f.marca) && (!f.sabor || tieneSabor(x, f.sabor)) && (!f.max || x.precio <= f.max) && (!f.min || x.precio >= f.min) && (!f.oferta || x.antes))
       .sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || a.precio - b.precio);
   }
-  function porPalabra(t) {
+  function porClave(t) { // palabra clave que comparten varios productos («articulaciones», «calambres»): se enseñan todos
+    const f = frecClave(); let mejor = null;
+    for (const [k, n] of Object.entries(f)) { if (n < 2 || n > 6 || k.length < 5 || !palabra(k).test(t)) continue; const l = C.productos.filter((p) => (p.claves || []).some((x) => norm(x) === k)); if (!mejor || k.length > mejor.k.length) mejor = { k, l }; }
+    return mejor?.l || null;
+  }
+  function porPalabra(t, conCat = true) {
     const evita = new Set([...(C.objetivos || []).flatMap((o) => [o.nombre, ...o.claves]), ...marcasTienda()].flatMap((k) => norm(k).split(' ')));
-    let mejor = null;
+    let mejor = null; let palabraMejor = '';
     for (const w of t.split(' ')) {
       if (w.length < 5 || COMUNES.has(w) || evita.has(w)) continue;
       const l = C.productos.filter((p) => norm(p.nombre).split(' ').some((x) => x === w || x === `${w}s` || `${x}s` === w));
-      if (l.length && l.length <= 4 && (!mejor || l.length < mejor.length)) mejor = l;
+      if (l.length && l.length <= 4 && (!mejor || l.length < mejor.length)) { mejor = l; palabraMejor = w; }
     }
+    // «qué gainer tenéis»: si la palabra es el nombre de una categoría más completa, se enseña la categoría entera
+    if (mejor && conCat) { const c = categoriaEnTexto(t); if (c && norm(c.nombre).split(' ').some((y) => sing(y) === sing(palabraMejor)) && C.productos.filter((x) => x.cat === c.id).length > mejor.length) return null; }
     return mejor;
   }
   // afina una lista con las palabras sueltas que quedan («la whey de GN» → la Premium Whey, no todas las de GN)
@@ -387,33 +402,112 @@
       aviso('noentiendo', `Busca ${desc.toLowerCase()} y no hay nada que encaje`);
       return B(`Ahora mismo no tengo ${desc.charAt(0).toLowerCase() + desc.slice(1)} 😕${alt2.length ? `\nEn ese sabor tengo:\n${alt2.map(linea).join('\n')}` : alt.length ? `\nLo más parecido:\n${alt.map(linea).join('\n')}` : ''}`, [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]);
     }
-    s.busca = f; s.lista = l.slice(0, 6).map((x) => x.id); if (c1) s.cat = c1.id; if (l.length === 1) s.prod = l[0].id; guardar();
+    s.busca = f; recuerdaLista(s, l); if (l.length === 1) s.ultimo = 'prod';
+    if (l.length === 1 && sab) { const op = (l[0].variantes?.opciones || []).find((o) => norm(o).includes(sab.n)); if (op && norm(op) !== sab.n) return { accion: { mira: l[0].id }, ...B(`*${l[0].nombre}*: ${euro(l[0].precio)}. En ese sabor lo tenemos como *${op}*. El sabor lo eliges al añadirlo al carrito.`, [[`ver_${l[0].id}`, 'Ver la ficha'], ...(C.tiendaFisica ? [[`ap_${l[0].id}`, 'Apártamelo en tienda']] : [])]) }; } if (c1) s.cat = c1.id; if (l.length === 1) s.prod = l[0].id; guardar();
     const unico = l.length === 1;
     return { accion: unico ? { mira: l[0].id } : { busca: f }, ...B(`*${desc}*${barato && !unico ? ', de más barato a más caro' : ''} (${l.length}):\n${l.slice(0, 6).map(linea).join('\n')}${l.length > 6 ? `\n…y ${l.length - 6} más: te los dejo todos en la web 👉` : ''}\n\nDime cuál te interesa y te doy el detalle.`, unico ? [[`ver_${l[0].id}`, 'Ver la ficha'], ...(C.tiendaFisica ? [[`ap_${l[0].id}`, 'Apártamelo en tienda']] : [])] : [['webbusca', 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) };
   }
+  // ---------------------------------------------------------------- conversación sobre una lista recién enseñada
+  // «¿cuánto la de chocolate?», «y en cápsulas?», «la más barata», «el segundo», «apártamela», «pillo 2»: se refiere a esa lista
+  const sing = (w) => w.replace(/(es|s)$/, '');
+  const PALABRAS_VACIAS = new Set('y de en el la lo los las un una unos unas sabor sabores pues vale ok entonces quiero me mejor porfa esa ese esas esos esta este cual cuanto cuesta cuestan vale sale precio la de el de que tal hay teneis tienes tenes algo alguno alguna otro otra mas muy no si pero tambien'.split(' '));
+  function recuerdaLista(s, l) { s.lista = l.slice(0, 40).map((x) => x.id); s.ultimo = 'lista'; s.listaTs = Date.now(); }
+  function eligeDe(l, t) { // «el primero», «la 2», «el último»
+    const m = t.match(/\b(?:el|la|los|las|numero|num|n)?\s*(1|2|3|4|5|6|primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|ultim[oa])\b/);
+    if (!m || !/\b(el|la|numero|num|primer|segund|tercer|cuart|quint|ultim)/.test(t)) return null;
+    const k = { primero: 0, primera: 0, primer: 0, segundo: 1, segunda: 1, tercero: 2, tercera: 2, tercer: 2, cuarto: 3, cuarta: 3, quinto: 4, quinta: 4, ultimo: l.length - 1, ultima: l.length - 1 }[m[1]];
+    const i = k ?? Number(m[1]) - 1; return l[i] || null;
+  }
+  function sobreLista(t, s, pal, aparta, cant) {
+    if (!s.lista?.length || s.ultimo !== 'lista' || Date.now() - (s.listaTs || 0) > 30 * 60e3 || pal.length > 10) return null;
+    const l = s.lista.map(prodCfg).filter((x) => x && !x.oculto); if (!l.length) return null;
+    const cat = categoriaEnTexto(t); const marca = marcaEnTexto(t);
+    if ((cat && !l.some((x) => x.cat === cat.id)) || (marca && !l.some((x) => x.marca === marca))) return null; // habla de otra cosa
+    const uno = (x, intro = '') => { s.prod = x.id; s.cat = x.cat; s.ultimo = 'prod'; guardar(); const f = ficha(x); return { ...f, texto: intro + f.texto }; };
+    const lista = (sub, titulo) => { recuerdaLista(s, sub); guardar(); return { accion: sub.every((x) => x.cat === sub[0].cat) ? { miraCat: sub[0].cat } : null, ...B(`${titulo}\n${sub.slice(0, 6).map(linea).join('\n')}\n\nDime cuál te interesa.`, sub.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])) }; };
+    const barato = /\b(mas barat\w*|la barata|el barato|mas economic\w*|la mas economica)\b/.test(t);
+    const elegido = eligeDe(l, t) || (barato ? [...l].sort((a, b) => a.precio - b.precio)[0] : null);
+    if ((aparta || /\b(pillo|me lo llevo|me la llevo|lo compro|la compro|me lo quedo|me la quedo)\b/.test(t)) && !elegido) {
+      if (l.length === 1) { s.cant = cant; s.prod = l[0].id; guardar(); return C.tiendaFisica && aparta ? responder({ id: `ap_${l[0].id}` }) : uno(l[0]); }
+      return B(`¿Cuál de estos? Dime el nombre o el número:\n${l.slice(0, 6).map((x, i) => `${i + 1}. *${x.nombre}* · ${euro(x.precio)}`).join('\n')}`, l.slice(0, 3).map((x) => [C.tiendaFisica && aparta ? `ap_${x.id}` : `ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]));
+    }
+    if (elegido) { if (aparta && C.tiendaFisica) { s.cant = cant; s.prod = elegido.id; guardar(); return responder({ id: `ap_${elegido.id}` }); } return uno(elegido, barato ? 'La más económica de esas 👇\n' : ''); }
+    const sb = saborEnTexto(t);
+    if (sb) {
+      const sub = l.filter((x) => tieneSabor(x, sb.n));
+      if (sub.length === 1) { const op = (sub[0].variantes?.opciones || []).find((o) => norm(o).includes(sb.n)) || sb.txt; s.prod = sub[0].id; s.ultimo = 'prod'; guardar(); return { accion: { mira: sub[0].id }, ...B(`*${sub[0].nombre}* en sabor *${op}*: ${euro(sub[0].precio)}. El sabor lo eliges al añadirlo al carrito.`, [[`ver_${sub[0].id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${sub[0].id}`, 'Apártamelo en tienda']] : [])]) }; }
+      if (sub.length > 1) return lista(sub, `De esos, en sabor *${sb.txt}*:`);
+      return null; // ninguno de la lista: búsqueda normal por ese sabor
+    }
+    const palabras = t.split(' ').filter((w) => w.length >= 4 && !PALABRAS_VACIAS.has(w)); // «cápsulas», «polvo»… sí sirven para elegir dentro de la lista
+    let mejor = null;
+    for (const w of palabras) { const sub = l.filter((x) => norm(`${x.nombre} ${(x.claves || []).join(' ')}`).split(' ').some((y) => sing(y) === sing(w) || y.startsWith(w))); if (sub.length && sub.length < l.length && (!mejor || sub.length < mejor.length)) mejor = sub; }
+    if (mejor) return mejor.length === 1 ? uno(mejor[0]) : lista(mejor, 'De esos:');
+    return null;
+  }
+  // varias cosas en un mensaje («colágeno y vitamina D», «avena y salsas sin azúcar»): una sección por cada una
+  function variasCosas(t, s) {
+    if (!/ (y|e|ademas|tambien) |,/.test(` ${t} `) || t.split(' ').length > 16) return null;
+    const partes = t.split(/,| y | e | ademas | tambien /).map((x) => x.trim()).filter((x) => x.split(' ').some((w) => w.length >= 4));
+    if (partes.length < 2) return null;
+    const sec = [];
+    for (const parte of partes.slice(0, 4)) {
+      { const v = parte.match(/\bvitamina ([a-z])\s*(\d)?\b/); if (v) { const l = C.productos.filter((x) => new RegExp(`\\bvitamin[ao]? ${v[1]}\\s*\\d?\\b`).test(norm(x.nombre))); if (l.length) { sec.push({ t: `Vitamina ${v[1].toUpperCase()}`, l: l.slice(0, 3) }); continue; } } }
+      const p = buscarProducto(parte); if (p) { sec.push({ t: p.nombre, l: [p] }); continue; }
+      const pp = porPalabra(parte, false); if (pp) { sec.push({ t: pp.length === 1 ? pp[0].nombre : catDe(pp[0])?.nombre || parte, l: pp.slice(0, 3) }); continue; }
+      const ws = parte.split(' ').filter((w) => w.length >= 4 && !PALABRAS_VACIAS.has(w) && !COMUNES.has(w)).map(sing);
+      { const c0 = categoriaEnTexto(parte); if (c0 && norm(c0.nombre).split(' ').some((y) => y.length >= 4 && ws.includes(sing(y)))) { sec.push({ t: c0.nombre, gen: true, l: C.productos.filter((x) => x.cat === c0.id && stock(x.id) > 0).slice(0, 3) }); continue; } } // «una creatina» → Creatinas
+      const l = ws.length ? C.productos.filter((x) => stock(x.id) > 0 && norm(`${x.nombre} ${(x.claves || []).join(' ')}`).split(' ').some((y) => ws.includes(sing(y)))) : [];
+      if (l.length && l.length <= 12) { sec.push({ t: l.length === 1 ? l[0].nombre : catDe(l[0])?.nombre || parte, l: l.slice(0, 3) }); continue; }
+      const c = categoriaEnTexto(parte); if (c) { sec.push({ t: c.nombre, gen: true, l: C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 3) }); continue; }
+      if (l.length) sec.push({ t: parte, l: l.slice(0, 3) });
+    }
+    const buenas = sec.filter((x) => x.l.length);
+    if (buenas.length < 2 || new Set(buenas.map((x) => x.l[0].id)).size < 2 || (new Set(buenas.flatMap((x) => x.l.map((y) => y.cat))).size < 2 && buenas.some((x) => x.gen))) return null; // todo de lo mismo: es un solo tema
+    recuerdaLista(s, buenas.flatMap((x) => x.l)); guardar();
+    return B(`${buenas.map((x) => `*${x.t.charAt(0).toUpperCase() + x.t.slice(1)}*\n${x.l.map(linea).join('\n')}`).join('\n\n')}\n\nDime cuál te interesa y te doy el detalle.`, buenas.slice(0, 3).map((x) => [`ver_${x.l[0].id}`, x.l[0].nombre.length > 24 ? `${x.l[0].nombre.slice(0, 22)}…` : x.l[0].nombre]));
+  }
+  // de una lista larga, la parte que encaja con la palabra más concreta del mensaje («proteína whey barata» → las whey)
+  function afinaConcreto(l, t, excluir) {
+    let mejor = l;
+    for (const w of t.split(' ')) { if (w.length < 4 || COMUNES.has(w) || PALABRAS_VACIAS.has(w) || excluir.has(sing(w))) continue; const sub = l.filter((x) => norm(x.nombre).split(' ').some((y) => sing(y) === sing(w))); if (sub.length && sub.length < mejor.length) mejor = sub; }
+    return mejor;
+  }
   function responder(ent) {
-    const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || 'Cliente de la web', tel: s.tel || per.tel || '600 111 222', canal: canalAct };
+    const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || (canalAct === 'web' ? 'Cliente de la web' : 'Cliente de WhatsApp'), tel: s.tel || per.tel || (/^\+?\d{9,15}$/.test(canalAct) ? canalAct : ''), canal: canalAct };
     if (ent.id) {
       const id = ent.id;
       if (id === 'm_cat') return catalogo();
       if (id === 'm_pedido') return estadoDe('');
       if (id.startsWith('ver_') || id.startsWith('esp_')) s.prod = id.slice(4);
       if (id === 'm_envio') return B(C.bot.envios);
-      if (id === 'm_humano') { aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
+      if (id === 'm_humano') { if (E.avisos.some((a) => a.tipo === 'humano' && a.canal === canalAct && !a.hecho && Date.now() - a.ts < 30 * 60e3)) return B(`Ya se lo he pasado al equipo 👍 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
       if (id.startsWith('c_')) return catalogo(C.categorias.find((c) => c.id === id.slice(2)));
       if (id === 'webbusca') return { ...B('Te los enseño en la tienda 👇'), accion: { busca: s.busca || {} } };
       if (id.startsWith('web_')) return { ...B('Te lo abro en la tienda 👇'), accion: { cat: id.slice(4) } };
       if (id.startsWith('ver_')) return { ...B('Te lo abro en la tienda 👇'), accion: { producto: id.slice(4) } };
-      if (id.startsWith('esp_')) { const p = prodCfg(id.slice(4)); if (p && !E.espera.some((e) => e.canal === canalAct && e.producto === p.id)) E.espera.push({ ...yo, producto: p.id, ts: Date.now() }); return B(`Hecho 👍 En cuanto llegue *${p?.nombre}* te escribo por aquí.`, [['m_cat', 'Ver otros productos']]); }
+      if (id.startsWith('esp_')) { const p = prodCfg(id.slice(4)); if (!p) return menu();
+        if (!yo.tel && !s.correo) { s.esperaPend = p.id; guardar(); return B(`Te aviso en cuanto llegue *${p.nombre}* 👍 Déjame un teléfono o un correo para avisarte.`); }
+        if (!E.espera.some((e) => e.canal === canalAct && e.producto === p.id)) E.espera.push({ ...yo, ...(s.correo ? { correo: s.correo } : {}), producto: p.id, ts: Date.now() }); return B(`Hecho 👍 En cuanto llegue *${p.nombre}* te aviso${yo.tel ? ` (${yo.tel})` : ''}.`, [['m_cat', 'Ver otros productos']]); }
       if (id.startsWith('ap_')) {
         const p = prodCfg(id.slice(3)); if (!p || stock(p.id) <= 0) return p ? ficha(p) : menu();
+        if ((s.cant || 1) > stock(p.id)) { const hay = stock(p.id); const pidio = s.cant; s.cant = hay; guardar(); return B(`Me pides ${pidio}, pero de *${p.nombre}* solo quedan *${hay}*. ¿Te aparto las ${hay}?${pidio > 10 ? ' Para cantidades grandes, el equipo también puede pedir más al proveedor.' : ''}`, [[`ap_${p.id}`, `Sí, apartar ${hay}`], ['m_humano', 'Hablar con el equipo']]); }
+        if ((s.cant || 1) > 10) { aviso('humano', `Quiere apartar ${s.cant} × ${p.nombre}`); }
+        const ya = E.pedidos.find((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado) && x.lineas.some((l) => l.id === p.id) && Date.now() - x.ts < 48 * 3600e3);
+        if (ya) { s.apartado = ya.id; s.prod = p.id; return B(`Ya lo tienes apartado 👍 Pedido *${ya.id}*: ${ya.lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}. Te lo guardamos hasta el ${new Date(ya.ts + 48 * 3600e3).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}.`, [['m_pedido', 'Mi pedido'], [`can_${ya.id}`, 'Cancelar el apartado']]); }
         const ped = crearPedido({ origen: 'whatsapp', cliente: yo, lineas: [{ id: p.id, cant: Math.min(s.cant || 1, stock(p.id)), precio: p.precio }], envio: 'tienda', pago: 'tienda' });
         s.cant = 1; s.apartado = ped.id; s.prod = p.id;
-        return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando']]);
+        return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando'], [`can_${ped.id}`, 'Cancelar el apartado']]);
       }
+      if (id.startsWith('can_')) { // el cliente cancela su propio apartado (solo los suyos y sin recoger)
+        const ped = E.pedidos.find((x) => x.id === id.slice(4) && x.cliente.canal === canalAct && x.envio === 'tienda' && ['listo', 'pendiente'].includes(x.estado));
+        if (!ped) return B('Ese apartado ya no está activo (o no es de este número). Si necesitas algo, dímelo.', [['m_humano', 'Hablar con nosotros']]);
+        estadoPedido(ped.id, 'anulado'); if (s.apartado === ped.id) delete s.apartado; return B(`Hecho: he cancelado el apartado *${ped.id}* y las unidades vuelven a la tienda. ¿Te busco otra cosa?`, [['m_cat', 'Ver productos']]); }
       return menu();
     }
     const crudo = String(ent.texto || ''); const propios = crudo.split(/[ ,.;:!?¿¡]+/).slice(1).filter((w) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/.test(w)); // nombres propios («Marta») no se tocan
+    if (/https?:\/\/|\bbit\.ly\b|\bwww\./i.test(crudo) && !/impactwere\.github\.io|aj7fitness\.com/i.test(crudo)) { aviso('humano', `Han enviado un enlace por el chat (revisar si es un intento de engaño): «${crudo.slice(0, 120)}»`); return B('No abro enlaces que lleguen por el chat 🔒 Nosotros nunca pedimos pagos ni datos por enlaces acortados: si te ha llegado algo así en nombre de la tienda, no lo abras. Se lo paso al equipo por si acaso. ¿En qué te ayudo?', [['m_humano', 'Hablar con nosotros']]); }
+    if (/\b(do you|how much|shipping|please|thanks|hello|price|bonjour|je veux|merci|combien|livraison)\b/i.test(crudo) && !/\b(hola|teneis|tienes|cuanto|quiero|gracias|por favor|envio|precio)\b/i.test(norm(crudo))) return B(`Sorry, for now I can only help in Spanish 🙏 You can write to us in Spanish or call +34 ${C.telefono || ''}.\n\nPor ahora solo atiendo en español. Escríbeme en español y te ayudo al momento.`, [['m_humano', 'Hablar con nosotros']]);
     const t = corrige(norm(crudo), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
     if (!t) return menu();
     const pal = t.split(' ');
@@ -423,7 +517,7 @@
     // 1) salud: siempre lo primero, y nunca se recomienda producto
     const edad = Number((t.match(/(?:^| )(\d{1,2}) anos(?: |$)/) || [])[1]) || 0;
     const cuidado = (C.bot.cuidado || []).find((f) => f.claves.some((k) => casa(k, t))) || (edad >= 8 && edad <= 17 && !/hace \d+ anos/.test(t) ? (C.bot.cuidado || []).find((f) => f.menor) : null);
-    if (cuidado) { s.delicado = cuidado.motivo || 'salud'; guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
+    if (cuidado) { s.delicado = cuidado.motivo || 'salud'; s.delicadoTs = Date.now(); guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
     const noRecomiendo = () => { if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Sigue preguntando por productos tras una consulta delicada (${s.delicado}): «${ent.texto}»`); } guardar(); return B(C.bot.delicado || 'Por lo que me has contado, prefiero no recomendarte productos por este chat 🙏 Eso tiene que verlo antes tu médico, y el equipo ya tiene tu consulta para orientarte después.', [['m_humano', 'Hablar con nosotros']]); };
     if (s.delicado && pal.length <= 7 && /\b(lo compro|me lo tomo|lo tomo|puedo|entonces|igual|da igual|pasa algo)\b/.test(t)) return B('Eso te lo tiene que decir tu médico, no nosotros 🙏 Si te da el visto bueno, aquí te ayudamos a elegir. Mientras, el equipo ya tiene tu consulta.', [['m_humano', 'Hablar con nosotros']]);
 
@@ -435,6 +529,10 @@
     if (telDado) { s.tel = telDado; yo.tel = telDado; }
     if (correo) s.correo = correo;
     const contacto = [s.nombre, s.tel, s.correo].filter(Boolean).join(' · ');
+    { const nombreSuelto = (ent.texto.match(/,\s*([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\s*$/) || [])[1]; if ((telDado || correo) && nombreSuelto && !s.nombre) { s.nombre = nombreSuelto; yo.nombre = nombreSuelto; } }
+    if ((telDado || correo) && s.esperaPend) { const pe = prodCfg(s.esperaPend); delete s.esperaPend; if (pe && !E.espera.some((e) => e.canal === canalAct && e.producto === pe.id)) E.espera.push({ ...yo, ...(correo ? { correo } : {}), producto: pe.id, ts: Date.now() }); guardar(); return B(`Apuntado 👍 En cuanto llegue *${pe?.nombre}* te aviso${telDado ? ` al ${telDado}` : ` en ${correo}`}.`, [['m_cat', 'Ver otros productos']]); }
+    if ((telDado || correo) && /\b(avis\w*|cuando llegue|cuando vuelva|cuando haya)\b/.test(t)) { const pe = (s.ultimo === 'prod' && prodCfg(s.prod)) || null; if (pe && stock(pe.id) <= 0) { if (!E.espera.some((e) => e.canal === canalAct && e.producto === pe.id)) E.espera.push({ ...yo, ...(correo ? { correo } : {}), producto: pe.id, ts: Date.now() }); guardar(); return B(`Apuntado 👍 En cuanto llegue *${pe.nombre}* te aviso${telDado ? ` al ${telDado}` : ` en ${correo}`}.`); } if (!pe && !s.pedia) { s.contactoAviso = true; guardar(); return B(`Apuntado tu contacto 👍 ¿De qué producto quieres que te avise cuando llegue? Dime el nombre.`); } }
+    if ((telDado || correo) && pal.length <= 8 && !/\?/.test(ent.texto) && !buscarProducto(t)) { guardar(); return B(`Apuntado: ${[s.nombre, telDado || s.tel, correo || s.correo].filter(Boolean).join(' · ')} 👍 ¿En qué te ayudo?`); }
 
     if (/\b(que me llamen|que me llameis|llamadme|llamarme|me llamais|me podeis llamar|me llaman)\b/.test(t)) {
       aviso('humano', `Pide que le llamen${contacto ? `: ${contacto}` : ' (no ha dejado teléfono)'}.`); guardar();
@@ -453,13 +551,21 @@
     const responderFaq = (f0) => { const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) }; if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
+    { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
+      if (misAp.length && !numPed && /\b(cancela\w*|anula\w*|ya no lo quiero|ya no la quiero|quita el apartado|borra el apartado)\b/.test(t)) { if (misAp.length === 1) return responder({ id: `can_${misAp[0].id}` }); return B(`Tienes ${misAp.length} apartados. ¿Cuál cancelo?\n${misAp.map((x) => `• *${x.id}*: ${x.lineas.map((l) => prodCfg(l.id)?.nombre).join(', ')}`).join('\n')}`, misAp.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])); }
+      if (/\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
     if (faq && faq.prio && !numPed) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     const dePedido = /\bpedido\b/.test(t) && /\b(cuando|sale|salio|salido|llega|llegado|estado|como va|confirm\w*|pague|pagado|buscad\w*|buscar\w*|numero|donde)\b/.test(t);
-    if (numPed || queja || dePedido || /\b(mi pedido|donde esta mi pedido|como va (mi|el) pedido|seguimiento|cuando llega mi pedido|estado del pedido)\b/.test(t)) return estadoDe(ent.texto, queja);
+    if (numPed || queja || dePedido || /\b(mi pedido|donde esta mi pedido|como va (mi|el) pedido|seguimiento|cuando llega mi pedido|estado del pedido|que tengo pendiente|tengo algo pendiente|mis pedidos|mi apartado|que tengo apartado|lo que tengo apartado)\b/.test(t)) return estadoDe(ent.texto, queja);
     // 5) cortesía
-    if (pal.length <= 6 && !/\?/.test(ent.texto) && /^(muchas gracias|gracias|vale|ok|okey|perfecto|genial|estupendo|de acuerdo|entendido|guay|adios|hasta luego|chao|nada mas)\b/.test(t)) return B(/gracias/.test(t) ? '¡A ti! 🙌 Si necesitas algo más, aquí estoy.' : /adios|hasta luego|chao/.test(t) ? '¡Hasta pronto! 👋' : 'Perfecto 👍 ¿Te ayudo con algo más?');
+    if (pal.length <= 6 && !/\?/.test(ent.texto) && /^(muchas gracias|gracias|vale|ok|okey|perfecto|genial|estupendo|de acuerdo|entendido|guay|adios|hasta luego|chao|nada mas)\b/.test(t) && !/\b(apa?e?r?t\w*|reserv\w*|guarda\w*|pillo|compro|llevo|quiero|barat\w*|primer\w*|segund\w*|tercer\w*|ultim\w*|sabor|talla)\b/.test(t)) return B(/gracias/.test(t) ? '¡A ti! 🙌 Si necesitas algo más, aquí estoy.' : /adios|hasta luego|chao/.test(t) ? '¡Hasta pronto! 👋' : 'Perfecto 👍 ¿Te ayudo con algo más?');
     if (/\b(inutil|inutiles|idiota|idiotas|tonto|tontos|mierda|estafa|estafadores|verguenza|imbecil|imbeciles|payasos)\b/.test(t)) { aviso('humano', `Cliente molesto en el chat: «${ent.texto}»`); return B('Siento que estés molesto, de verdad. Cuéntame qué ha pasado y lo arreglamos; si lo prefieres, te atiende una persona del equipo.', [['m_humano', 'Hablar con nosotros']]); }
     if (nomDado && s.apartado && !/\?/.test(ent.texto)) { aviso('humano', `Apartado ${s.apartado}: a nombre de ${nomDado}. «${ent.texto}»`); guardar(); return B(`Apuntado, a nombre de *${nomDado}* 👍 El pedido *${s.apartado}* te espera en tienda 48 h; si vas a tardar más, dímelo y se lo dejo anotado al equipo.`); }
+    { const ap = s.apartado && E.pedidos.find((x) => x.id === s.apartado && ['listo', 'pendiente'].includes(x.estado));
+      const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
+      if (ap && /\b(hasta cuando|cuanto tiempo|cuantos dias|me lo guardais|me la guardais|lo guardais|la guardais|que pasa si no|y si no (vengo|voy|paso|lo recojo|la recojo)|no puedo ir|no llego)\b/.test(t)) { const hasta = new Date(ap.ts + 48 * 3600e3).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); if (/no puedo|no llego|que pasa si no|y si no/.test(t)) aviso('humano', `Apartado ${ap.id}: «${ent.texto}»`); return B(`Te lo guardamos *48 h*, hasta el ${hasta} (pedido *${ap.id}*). Si no puedes venir antes, dímelo y se lo anoto al equipo para que te lo mantengan; si no se recoge, las unidades vuelven a la tienda y no pagas nada.`, [['m_pedido', 'Mi pedido'], [`can_${ap.id}`, 'Cancelar el apartado']]); }
+      if (misAp.length && /\b(cancela\w*|anula\w*|ya no lo quiero|ya no la quiero|no lo quiero|quita el apartado|borra el apartado)\b/.test(t)) { if (misAp.length === 1) return responder({ id: `can_${misAp[0].id}` }); return B(`Tienes ${misAp.length} apartados. ¿Cuál cancelo?\n${misAp.map((x) => `• *${x.id}*: ${x.lineas.map((l) => prodCfg(l.id)?.nombre).join(', ')}`).join('\n')}`, misAp.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])); }
+      const sbC = saborEnTexto(t); if (ap && sbC && /\b(mejor|cambia\w*|en vez|en lugar|la otra|el otro|prefiero)\b/.test(t)) { const l0 = ap.lineas[0]; const pr = prodCfg(l0.id); const op = (pr?.variantes?.opciones || []).find((o) => norm(o).includes(sbC.n)); if (op) { l0.var = op; mover(`Apartado ${ap.id}: el cliente lo cambia a ${op}`); cambio(); return B(`Cambiado 👍 Tu apartado *${ap.id}* ahora es *${pr.nombre}* sabor *${op}*. Te lo guardamos igual, 48 h.`, [['m_pedido', 'Mi pedido']]); } } }
     if (s.apartado && /\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|pasado manana|la semana que viene)\b/.test(t) && /\b(paso|voy|recojo|ire|pasare|guardais|guardas|hasta cuando)\b/.test(t)) { aviso('humano', `Apartado ${s.apartado}: «${ent.texto}»`); return B(`Lo guardamos *48 h*. Le dejo anotado al equipo cuándo pasas (pedido *${s.apartado}*) para que te lo mantengan.`); }
 
     // 6) orientación con el peso (g de proteína al día)
@@ -470,16 +576,19 @@
     // 7) preguntas frecuentes, producto, objetivo y categoría
     const quierePrecio = /\b(cuanto|precio|vale|cuesta|sale|apart\w*|reserv\w*|quiero|teneis|hay|queda|guarda\w*|stock)\b/.test(t);
     const p = buscarProducto(t);
-    const aparta = /\b(apart\w*|reserv\w*|guardame\w*|guardais|paso a por|me lo quedo|me la quedo|lo quiero en tienda|la quiero en tienda|lo recojo|la recojo|lo recogo|paso a recogerlo|paso a recogerla)\b/.test(t);
+    const aparta = /\b(apa?e?r?t\w*|aprt\w*|apar\w*ame\w*|reserv\w*|guardame\w*|guardais|paso a por|me lo quedo|me la quedo|lo quiero en tienda|la quiero en tienda|lo recojo|la recojo|lo recogo|paso a recogerlo|paso a recogerla)\b/.test(t);
     const previo = prodCfg(s.prod);
     if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
     if (/\b(en oferta|ofertas|rebajad\w*|rebajas)\b/.test(t) && (categoriaEnTexto(t) || marcaEnTexto(t))) { const r = busquedaFiltrada(t, s); if (r) return r; }
     if (faq && (faq.gana || !p || !quierePrecio)) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return responder({ id: 'm_humano' });
+    if (s.delicado && s.delicadoTs && Date.now() - s.delicadoTs > 30 * 60e3) { delete s.delicado; delete s.delicadoTs; delete s.avisoDelicado; }
+    if (s.delicado && p && !objetivoEnTexto(t) && !/\b(recomienda\w*|que tomo|que me tomo|me sirve|me va bien|es bueno|puedo tomar)\b/.test(t)) { s.prod = p.id; guardar(); const f = ficha(p); return { ...f, texto: `${f.texto}\n\nℹ️ Por lo que me contaste antes, consúltalo con tu médico antes de tomarlo.` }; }
     if (s.delicado && (p || objetivoEnTexto(t) || categoriaEnTexto(t) || (C.bot.dietas || []).some((d) => d.claves.some((k) => casa(k, t))))) return noRecomiendo();
     // «¿qué es…?», «¿para qué sirve…?», «¿gainer o proteína?»: se explica antes de enseñar precios
     const cats = C.categorias.filter((c) => c.explica && [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
     if (cats.length && (/\b(que es|que son|para que|sirve|sirven|que hace|que hacen|diferencia|cual es mejor|que es mejor|mejor|eso de)\b/.test(t) || (cats.length >= 2 && / (o|vs|u) /.test(` ${t} `)))) { s.cat = cats[0].id; guardar(); return B(`${cats.slice(0, 3).map((c) => `*${c.nombre}*: ${c.explica}`).join('\n\n')}\n\nSi me cuentas tu objetivo y cómo entrenas, te digo cuál te encaja.`, cats.slice(0, 2).map((c) => [`c_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
+    { const r = variasCosas(t, s); if (r) return r; }
     // dietas y alergias: solo se enseña lo que encaja; si no hay, se dice
     const dieta = (C.bot.dietas || []).find((d) => d.claves.some((k) => casa(k, t))) || (!p && categoriaEnTexto(t) && (C.bot.dietas || []).find((d) => d.id === s.dieta));
     if (dieta && (!p || !quierePrecio)) {
@@ -494,15 +603,21 @@
     const pideVar = /\b(sabor|sabores|talla|tallas|formato|formatos|tamano|tamanos|colores)\b/.test(t);
     if (pideVar && !p && !previo && s.lista?.length) { const l = s.lista.map(prodCfg).filter(Boolean); return B(l.map((x) => `*${x.nombre}*: ${x.variantes ? x.variantes.opciones.join(', ') : 'un solo formato'}`).join('\n') + '\n\nDime cuál quieres y en qué sabor.'); }
     if (pideVar && (p || previo) && (p || !saborEnTexto(t))) { const x = p || previo; s.prod = x.id; guardar(); return x.variantes ? { accion: { mira: x.id }, ...B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) } : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
+    if (p) s.ultimo = 'prod';
+    if (!p && previo && s.ultimo === 'prod' && stock(previo.id) <= 0 && /\b(pillo|me lo llevo|me la llevo|lo compro|la compro|lo quiero|la quiero|me quedo|si la quiero|si lo quiero|apart\w*)\b/.test(t)) return B(`*${previo.nombre}* está agotado ahora mismo 😕 ¿Te aviso en cuanto llegue?`, [[`esp_${previo.id}`, 'Avísame cuando llegue'], ['m_cat', 'Ver otros productos']]);
+    if (!p && previo && s.ultimo === 'prod' && /\b(pillo|me lo llevo|me la llevo|lo compro|la compro|lo quiero|la quiero|me quedo)\b/.test(t) && !aparta) { s.cant = cant; guardar(); return { accion: { mira: previo.id }, ...B(`Perfecto: ${cant > 1 ? `${cant} × ` : ''}*${previo.nombre}*${cant > 1 ? ` = ${euro(previo.precio * cant)}` : ` · ${euro(previo.precio)}`}. Lo compras en la web (envío ${C.envio.plazo}, gratis desde ${euro(C.envio.gratisDesde)})${C.tiendaFisica ? ' o te lo aparto en la tienda y pagas al recogerlo' : ''}.`, [[`ver_${previo.id}`, 'Comprar en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; }
+    if (/\b(barat\w*|economic\w*|no sea (muy )?car[oa]|que no sea car[oa]|poco precio)\b/.test(t)) { const ws = pal.filter((w) => w.length >= 4 && !PALABRAS_VACIAS.has(w) && !COMUNES.has(w) && !/barat|economic|caro|cara/.test(w)).map(sing); const l = ws.length >= 2 ? C.productos.filter((x) => stock(x.id) > 0 && ws.every((w) => norm(x.nombre).split(' ').some((y) => sing(y) === w))).sort((a, b) => a.precio - b.precio) : []; if (l.length >= 2) { recuerdaLista(s, l); guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`De más barato a más caro:\n${l.slice(0, 6).map(linea).join('\n')}\n\nDime cuál te interesa.`, l.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])) }; } }
+    { const r = !p && sobreLista(t, s, pal, aparta, cant); if (r) return r; }
     if (p) { const pend = s.apartar; delete s.apartar; s.cant = pend && cant === 1 ? pend : cant; s.prod = p.id; s.cat = p.cat; guardar(); return (aparta || pend) && C.tiendaFisica ? responder({ id: `ap_${p.id}` }) : ficha(p); }
     { const c0 = categoriaEnTexto(t); if (aparta && c0 && C.tiendaFisica) { s.apartar = cant; s.cat = c0.id; guardar(); return B(`Te ${cant > 1 ? `aparto ${cant}` : 'lo aparto'} 👍 ¿Cuál exactamente? Dime el nombre y lo dejo guardado en tienda:\n${C.productos.filter((x) => x.cat === c0.id && stock(x.id) > 0).slice(0, 6).map(linea).join('\n')}\n\nEl sabor, si hay varios, lo eliges al recogerlo o me lo dices.`, [[`web_${c0.id}`, 'Verlos en la web']]); } }
-    if (previo && !pal.includes('pedido') && pal.length <= 8 && /\b(cuanto (sale|vale|cuesta|es)|que precio|precio|queda|quedan|hay stock)\b/.test(t)) return ficha(previo);
+    if (previo && !pal.includes('pedido') && pal.length <= 8 && !categoriaEnTexto(t) && !marcaEnTexto(t) && !porPalabra(t) && /\b(cuanto (sale|vale|cuesta|es)|que precio|precio|queda|quedan|hay stock)\b/.test(t)) return ficha(previo);
     { const sb = saborEnTexto(t); const ops = previo?.variantes?.opciones || [];
-      if (sb && previo && pal.length <= 5 && !categoriaEnTexto(t) && !marcaEnTexto(t) && ops.some((o) => norm(o) === sb.n)) { s.prod = previo.id; guardar(); return { accion: { mira: previo.id }, ...B(`Perfecto: *${previo.nombre}* en sabor *${ops.find((o) => norm(o) === sb.n)}*, ${euro(previo.precio)}. El sabor lo eliges al añadirlo al carrito.`, [[`ver_${previo.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; } }
+      const resto = sb ? pal.filter((w) => !PALABRAS_VACIAS.has(w) && !sb.n.split(' ').includes(w)) : [];
+      if (sb && previo && s.ultimo !== 'lista' && !resto.length && !/\b(teneis|tienes|tenes|tienen|hay|algo|alguno|alguna|otros?|otras?|busco|algun)\b/.test(t) && !categoriaEnTexto(t) && !marcaEnTexto(t) && ops.some((o) => norm(o).includes(sb.n))) { s.prod = previo.id; guardar(); return { accion: { mira: previo.id }, ...B(`Perfecto: *${previo.nombre}* en sabor *${ops.find((o) => norm(o) === sb.n) || ops.find((o) => norm(o).includes(sb.n))}*, ${euro(previo.precio)}. El sabor lo eliges al añadirlo al carrito.`, [[`ver_${previo.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; } }
     { const r = busquedaFiltrada(t, s); if (r) return r; }
-    { const l = !dieta && porPalabra(t); if (l) { s.lista = l.map((x) => x.id); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: { busca: { q: '' } }, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
+    { const l = !dieta && (porPalabra(t) || porClave(t)); if (l) { recuerdaLista(s, l); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
-    if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0).sort((a, b) => a.precio - b.precio).slice(0, 3); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
+    if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = afinaConcreto(C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0), t, new Set(norm(cat.nombre).split(' ').map(sing))).sort((a, b) => a.precio - b.precio).slice(0, 3); recuerdaLista(s, l); guardar(); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
     { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos)/) || [])[1]) || 0;
       if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*)\b/.test(t)) {
         const base = C.productos.filter((x) => !x.servicio && x.precio <= tope && stock(x.id) > 0 && (!cat || x.cat === cat.id));
@@ -512,8 +627,8 @@
     { const varias = C.categorias.filter((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
       if (varias.length >= 2) return B(`${varias.slice(0, 3).map((c) => `*${c.nombre}*\n${C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2).map(linea).join('\n')}`).join('\n\n')}\n\nDime cuál te interesa y te doy el detalle${C.tiendaFisica ? ' o te lo aparto en tienda' : ''}. Para comprarlo ya, lo tienes en la web con envío en ${C.envio.plazo}.`, varias.slice(0, 2).map((c) => [`web_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
     const obj = objetivoEnTexto(t);
-    if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); return { ...B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) }; }
-    if (cat) { s.cat = cat.id; guardar(); return catalogo(cat); }
+    if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); recuerdaLista(s, l); guardar(); return { ...B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) }; }
+    if (cat) { s.cat = cat.id; recuerdaLista(s, C.productos.filter((x) => x.cat === cat.id && !x.oculto)); guardar(); return catalogo(cat); }
     if (/\b(que teneis|catalogo|productos|precios|que vendeis)\b/.test(t)) return catalogo();
     if (previo && pal.length <= 18 && /\b(lo|la|los|las|trae|lleva|llevan|tomas|dosis|se toma|tomarlo|tomarla|dura|rinde|en tienda)\b/.test(t)) {
       aviso('noentiendo', `Duda sobre ${previo.nombre} que el asistente no sabe: «${ent.texto}»`); s.pendiente = `tu duda sobre ${previo.nombre}`; guardar();
@@ -553,6 +668,15 @@
     if (!ent.id && r.texto.includes('\n• ') && chatDe(canal).slice(-7).some((m) => m.dir === 'out' && m.txt === r.texto)) {
       aviso('humano', `El asistente estaba repitiendo la misma lista. Última pregunta: «${ent.texto}»`);
       r = B(`Te estoy repitiendo lo mismo y no es lo que me preguntas, perdona 🙏 Se lo paso a una persona del equipo, que te contesta por este chat${C.telefono ? ` (o en el ${C.telefono})` : ''}.`, [['m_humano', 'Hablar con nosotros']]);
+    }
+    if (ent.texto && String(ent.texto).split(/\s+/).length >= 14 && !(E.sesion[canal] || {}).delicado) {
+      const extra = [];
+      for (const fr of String(ent.texto).split(/[?¿.!\n;,:]+| tambien | también | ademas | además | y si | y cuanto | y cuánto /i).map((x) => x.trim()).filter((x) => x.split(/\s+/).length >= 3)) {
+        const tf = corrige(norm(fr)); const f = mejorFaq(tf);
+        if (f && !f.avisa && !f.consejo && !r.texto.includes(f.texto.slice(0, 40)) && !extra.some((x) => x.startsWith(f.texto.slice(0, 30)))) { extra.push(f.texto); continue; }
+        const c = categoriaEnTexto(tf); if (c && !r.texto.includes(c.nombre)) { const l = C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2); if (l.length) extra.push(`*${c.nombre}*\n${l.map(linea).join('\n')}`); }
+      }
+      if (extra.length) r = { ...r, texto: `${r.texto}\n\nY sobre lo demás que me preguntas:\n${extra.slice(0, 2).join('\n\n')}` };
     }
     r = conEnlace(r, canal);
     chatDe(canal).push({ dir: 'out', txt: r.texto, botones: r.botones, ts: Date.now() });
