@@ -1,0 +1,443 @@
+# Genera las tiendas de ejemplo (tienda + panel) con el mismo motor:  python tiendas/crear.py
+#   propuestas/aj7/      propuesta para AJ7 Fitness con su catálogo real (datos/aj7-productos.json, sacado de su web)
+#   tiendas/<id>/        plantillas: suplementos, moda, perfumeria, alimentacion
+#   tiendas/index.html   galería con todos los ejemplos
+import json, os, re, html
+
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
+e = html.escape
+
+def faq(claves, texto): return {"claves": claves, "texto": texto}
+
+# ------------------------------------------------------------------ AJ7 Fitness (catálogo real)
+CATS_AJ7 = [  # (prefijo en su web, id, nombre, claves del asistente, descripción)
+    ("133-", "planes", "Planes personalizados", ["plan", "planes", "rutina", "rutinas", "entrenamiento personalizado", "dieta", "asesoria"], "Rutina de entrenamiento hecha para ti por el equipo de AJ7 Fitness."),
+    ("117-", "ropa", "Ropa y accesorios", ["ropa", "camiseta", "camisetas", "guantes", "cinturon", "shaker", "straps", "accesorios", "moda"], "Moda AJ7 Fitness y accesorios para entrenar."),
+    ("20-", "proteinas", "Proteínas", ["proteina", "proteinas", "whey", "iso", "isolate", "aislado", "caseina", "batido"], "Aislados, concentrados, caseínas, veganas y proteína bovina."),
+    ("16-", "creatinas", "Creatinas", ["creatina", "creatinas", "creapure", "kre alkalyn", "monohidrato"], "Monohidrato Creapure®, Kre-Alkalyn y creatinas con sabor."),
+    ("26-", "preentrenos", "Pre-entrenos", ["pre entreno", "preentreno", "pre entrenos", "pre workout", "cafeina", "oxido nitrico"], "Con y sin estimulantes."),
+    ("15-", "aminoacidos", "Aminoácidos", ["aminoacidos", "bcaa", "bcaas", "glutamina", "eaa", "esenciales", "citrulina", "beta alanina", "arginina"], "BCAA, glutamina, esenciales y precursores."),
+    ("14-", "gainers", "Gainers", ["gainer", "gainers", "ganador de peso", "carbohidratos", "amilopectina", "subir de peso"], "Fórmulas 50/50, carbohidratos y ganadores de peso."),
+    ("30-", "endurance", "Endurance", ["geles", "gel", "isotonico", "sales", "recuperador", "resistencia", "endurance", "running", "ciclismo"], "Geles, isotónicos, sales y recuperadores."),
+    ("23-", "mujer", "Especial mujer", ["mujer", "quemador", "quemadores", "carnitina", "l carnitina", "reductor", "drenante"], "Quemadores, L-carnitina y productos pensados para ella."),
+    ("22-", "vitaminas", "Vitaminas y minerales", ["vitamina", "vitaminas", "minerales", "magnesio", "multivitaminico", "vitamina d", "zinc"], "Multivitamínicos, vitamina D, magnesio y más."),
+    ("110-", "salud", "Salud y bienestar", ["salud", "omega", "omega 3", "colageno", "probioticos", "dormir", "sueno", "melatonina", "articulaciones", "ashwagandha", "higado"], "Digestivo, descanso, articulaciones y bienestar general."),
+    ("100-", "alimentacion", "Alimentación saludable", ["avena", "harina de avena", "crema de arroz", "crema de cacahuete", "barritas", "barrita", "salsas", "sirope", "siropes", "galletas", "comida fit", "tortitas"], "Harinas de avena, cremas, barritas, salsas y siropes sin azúcar."),
+]
+ORDEN_AJ7 = ["proteinas", "creatinas", "preentrenos", "aminoacidos", "gainers", "endurance", "mujer", "vitaminas", "salud", "alimentacion", "ropa", "planes"]  # orden en la tienda
+MARCAS = ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "LifePro", "IO Genix", "Iogenix", "American Nutrition", "Pro Nutrition", "Sauzero", "Servivita", "Gorila", "Harlems", "Cacaolat", "Conguitos", "Dynamix", "Competition", "Minidona", "Greenday", "SIS", "Blackmax", "Vulco", "NPRO"]
+
+def aj7_productos():
+    crudo = json.load(open(os.path.join(AQUI, "datos", "aj7-productos.json"), encoding="utf-8"))
+    out = []
+    for p in crudo:
+        cat = next((cid for pref, cid, *_ in CATS_AJ7 if any(c.startswith(pref) for c in p["cats"])), None)
+        if not cat: continue
+        partes = [x.strip() for x in p["nombre"].split("|")]
+        nombre = partes[0] + (f" · {partes[1]}" if len(partes) > 1 and re.search(r"\d", partes[1]) else "")
+        nombre = re.sub(r"\s+", " ", nombre).strip()
+        if nombre.isupper() or sum(c.isupper() for c in nombre) > len(nombre) * 0.6:  # todo en mayúsculas: se suaviza
+            nombre = " ".join(w.lower() if w.lower() in ("de", "y", "con", "sin", "en", "la", "el", "para", "del") and i else w if (w.isupper() and len(w) <= 4) or any(ch.isdigit() for ch in w) else w.capitalize() for i, w in enumerate(nombre.split()))
+        t = nombre.lower()
+        marca = next((m for m in MARCAS if m.lower() in p["nombre"].lower()), "")
+        marca = {"LifePro": "Life Pro", "Iogenix": "IO Genix"}.get(marca, marca)
+        obj = {"proteinas": ["musculo"], "creatinas": ["musculo", "rendimiento"], "gainers": ["musculo"], "preentrenos": ["rendimiento"], "aminoacidos": ["rendimiento", "musculo"],
+               "endurance": ["rendimiento"], "vitaminas": ["salud"], "salud": ["salud"], "alimentacion": ["comer"], "mujer": ["definir"]}.get(cat, [])
+        if re.search(r"thermo|lipidrol|carnitin|quemad|fat burner|diet shake|cla\b", t): obj = ["definir"]
+        d = {"id": f"p{p['id']}", "cat": cat, "nombre": nombre, "precio": p["precio"], "img": p["img"], "grande": p.get("grande") or p["img"], "objetivos": obj}
+        if marca: d["marca"] = marca
+        if len(partes) > 1: d["detalle"] = " · ".join(x for x in partes[1:] if x)
+        if p.get("antes") and p["antes"] > p["precio"]: d["antes"] = p["antes"]
+        if any("Nuevo" in f for f in p.get("flags", [])): d["nuevo"] = True
+        if cat == "planes": d["servicio"] = True; d["detalle"] = "Rutina personalizada según tu nivel, tu objetivo y los días que entrenas. Te la prepara el equipo de AJ7 Fitness."
+        if cat == "ropa" and "camiseta" in t: d["variantes"] = {"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}
+        if re.search(r"premium isolate 100% 2kg|creapure monohidrato 500g|premium whey 100% 2kg", t): d["destacado"] = True
+        out.append(d)
+    out.sort(key=lambda x: (not x.get("destacado"), ORDEN_AJ7.index(x["cat"]), not x.get("nuevo")))
+    return out
+
+AJ7 = {
+    "id": "aj7", "carpeta": "propuestas/aj7", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
+    "logo": "https://aj7fitness.com/img/demo4-logo-1587672960.jpg", "propuesta": True, "noindex": True,
+    "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva, envío en 24-48 h y planes personalizados",
+    "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
+    "fuentes": "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap",
+    "tema": {"--marca": "#1e4fd8", "--marca2": "#163ca8", "--tinta": "#0c0d10", "--suave": "#575c69", "--fondo": "#ffffff", "--capa": "#f2f3f5", "--linea": "#e1e3e8", "--radio": "10px",
+             "--f-titulo": "Archivo,system-ui,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "900", "--t-caja": "uppercase", "--t-espacio": "-.01em", "--t-ancho": "68%",
+             "--cab-fondo": "#0c0d10", "--cab-tinta": "#ffffff", "--hero-fondo": "#0c0d10", "--hero-tinta": "#ffffff", "--hero-acento": "#5b8cff"},
+    "hero": {"h1": "Eat. Sleep. Train. <em>Repeat.</em>", "p": "La tienda de suplementación de Guadalajara desde 2016: marcas exclusivas, los mejores precios de la zona y un equipo que te asesora de verdad.",
+             "cta": ["Ver el catálogo", "#catalogo"], "cta2": "Pregunta al asistente", "datos": ["Envío en 24-48 h con MRW", "Gratis desde 29,90 €", "Recogida en tienda"]},
+    "textos": {"todo": "Todo el catálogo"},
+    "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "email": "info@aj7fitness.com", "tiendaFisica": True,
+    "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
+    "pagos": ["tarjeta", "bizum", "paypal", "reembolso", "transferencia"],
+    "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
+    "objetivos": [
+        {"id": "musculo", "nombre": "Ganar músculo", "claves": ["ganar musculo", "ganar masa", "volumen", "hipertrofia", "ponerme fuerte", "masa muscular", "crecer"], "consejo": "Para ganar músculo, lo que más se nota es llegar a la proteína diaria y la creatina (3–5 g al día). Esto es lo que más se lleva la gente:"},
+        {"id": "definir", "nombre": "Perder grasa", "claves": ["perder grasa", "definir", "definicion", "adelgazar", "bajar de peso", "perder peso", "quemar grasa"], "consejo": "Para definir manda la dieta; los suplementos ayudan a aguantar el déficit. Lo más pedido:"},
+        {"id": "rendimiento", "nombre": "Rendir más", "claves": ["rendimiento", "energia", "aguantar mas", "rendir", "fuerza", "resistencia"], "consejo": "Para rendir más en el entreno: pre-entreno antes, creatina a diario y aminoácidos o sales si la sesión es larga."},
+        {"id": "salud", "nombre": "Salud y descanso", "claves": ["salud", "dormir mejor", "descanso", "defensas", "articulaciones", "bienestar"], "consejo": "Para cuidarte por dentro, lo básico:"},
+        {"id": "comer", "nombre": "Comer fit", "claves": ["desayuno", "comer sano", "cocinar", "merienda", "snack", "picar algo"], "consejo": "Para comer rico sin salirte del plan:"}],
+    "bot": {
+        "ejemplo": "creatina Creapure",
+        "envios": "🚚 *Envíos*: con MRW en 24-48 h laborables. Sale el mismo día si pides antes de las 18:00. *Gratis desde 29,90 €*; si no, 5,50 €.\n🏬 *Recogida gratis* en tienda: Bulevar del Alto Tajo, 2 (Guadalajara).\n💳 *Pagos*: tarjeta, Bizum, PayPal, contra reembolso o transferencia.\n↩️ *Devoluciones*: 7 días desde que lo recibes, sin usar y con su embalaje.",
+        "sugerencias": ["¿Tenéis creatina Creapure?", "Quiero ganar músculo, ¿qué me recomiendas?", "¿Cuánto tarda el envío?", "Mi pedido", "¿Hacéis rutinas personalizadas?"],
+        "cuidado": [
+            {"claves": ["embarazada", "embarazo", "lactancia", "medicacion", "medicamento", "tension alta", "diabetes", "enfermedad", "rinon", "higado enfermo", "corazon", "operado", "anticoagulante"], "texto": "Con temas de salud (embarazo, medicación, una enfermedad…) lo primero es tu médico: por aquí no damos consejo médico 🙏 Te paso con el equipo por si quieres que te orienten sobre el producto."},
+            {"claves": ["menor", "tengo 14", "tengo 15", "tengo 16", "tengo 17", "mi hijo de"], "texto": "A menores no les recomendamos pre-entrenos ni productos con estimulantes. Para proteína o creatina, mejor consultarlo antes con su médico o nutricionista. Si quieres, te atiende una persona del equipo."}],
+        "faqs": [
+            faq(["envio", "envios", "tarda", "cuando llega", "gastos de envio", "mrw", "a domicilio", "portes"], "🚚 Enviamos con *MRW en 24-48 h* laborables. Si pides antes de las 18:00, sale hoy. *Gratis desde 29,90 €*; por debajo, 5,50 €. También puedes recoger gratis en tienda."),
+            faq(["pago", "pagos", "pagar", "tarjeta", "bizum", "paypal", "contrareembolso", "contra reembolso", "transferencia"], "💳 Puedes pagar con *tarjeta*, *Bizum*, *PayPal*, *contra reembolso* (en efectivo al repartidor) o *transferencia* (sale al recibir el ingreso)."),
+            faq(["devolucion", "devolver", "devoluciones", "cambio de talla", "cambiar la talla", "defectuoso", "roto"], "↩️ Tienes *7 días* desde que lo recibes para devolverlo, sin usar y con su embalaje. En ropa se puede cambiar la talla. Si llega con algún desperfecto, mándanos una foto y nos hacemos cargo de los portes."),
+            faq(["horario", "abris", "abierto", "cerrais", "donde estais", "direccion", "ubicacion", "tienda fisica"], "📍 *Bulevar del Alto Tajo, 2 · Guadalajara*. Teléfono 949 028 282 y WhatsApp 624 025 626. (En la versión final aquí va vuestro horario, con festivos.)"),
+            faq(["como se toma la creatina", "como tomar creatina", "cuanta creatina", "fase de carga"], "Como orientación general: *3–5 g de creatina al día*, todos los días, a la hora que te venga bien. No hace falta fase de carga. Manda la etiqueta del producto y, si tienes alguna condición de salud, tu médico."),
+            faq(["cuanta proteina", "cuando tomar la proteina", "como tomar proteina"], "Como orientación general: una toma (25–30 g) después de entrenar o para completar la proteína del día. Lo que cuenta es el total diario; si quieres afinar, el equipo te prepara un plan."),
+            faq(["descuento", "cupon", "codigo", "oferta", "ofertas", "promocion"], "Las ofertas activas salen marcadas en la tienda (ordena por «Ofertas»). Y si te suscribes al boletín te llegan antes."),
+            faq(["factura"], "Sí, te hacemos factura: pídela con tu pedido y los datos fiscales.")]},
+    "bloques": [
+        {"tipo": "cols", "clase": "tinte", "h2": "Por qué comprar aquí", "items": [
+            ["Sale hoy, llega en 24-48 h", "Con MRW, y gratis a partir de 29,90 €. Si estás en Guadalajara, lo recoges en tienda sin coste."],
+            ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco."],
+            ["Asesoramiento de verdad", "Desde 2016 ayudando a cada persona con su objetivo. Pregunta por WhatsApp y te contesta el equipo."],
+            ["Marcas exclusivas", "GN Nutrition, Vitobest, Amix, BIG, Life Pro, IO Genix y más, a los mejores precios de la zona."]]},
+        {"tipo": "planes", "h2": "Planes personalizados", "p": "No es una plantilla: el equipo te prepara la rutina según tu nivel, tu objetivo y los días que puedes entrenar.", "ids": "planes"},
+        {"tipo": "tienda", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
+         "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara"], ["Teléfono", "949 028 282"], ["WhatsApp", "624 025 626"], ["Correo", "info@aj7fitness.com"], ["Horario", "El de la tienda (se pone el definitivo, con festivos)"]]},
+        {"tipo": "opiniones", "clase": "tinte", "h2": "Lo que más valoran vuestros clientes", "puntos": [["Calidad-precio", "Lo primero que destacan en las opiniones públicas."], ["Variedad y sabores", "Con mención a las proteínas ISO+."], ["Envío en menos de 24 h", "Y las incidencias, resueltas rápido."], ["La atención del equipo", "El motivo por el que repiten."]],
+         "nota": "En la web final aquí se cargan solas vuestras reseñas reales de Google, con su nota y su número de opiniones (eso también ayuda a salir más arriba en las búsquedas). En esta propuesta solo resumimos lo que ya dicen las opiniones públicas de la tienda."},
+        {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [
+            ["¿Cuánto tarda el envío y cuánto cuesta?", "Enviamos con MRW en 24-48 h laborables. Los pedidos hechos antes de las 18:00 salen el mismo día. El envío es gratis a partir de 29,90 €; por debajo cuesta 5,50 €."],
+            ["¿Cómo puedo pagar?", "Con tarjeta, Bizum, PayPal, contra reembolso (en efectivo al repartidor) o transferencia bancaria. Con transferencia, el pedido sale cuando recibimos el ingreso."],
+            ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos por WhatsApp cuando esté listo."],
+            ["¿Puedo devolver un producto?", "Tienes 7 días desde que lo recibes, sin usar y con su embalaje original. En ropa se puede cambiar la talla. Si llega con algún desperfecto, envíanos una foto y nos hacemos cargo."],
+            ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]}],
+}
+
+# ------------------------------------------------------------------ plantillas
+def P(id, cat, nombre, precio, forma, color, color2="#1b1b1f", **k): return {"id": id, "cat": cat, "nombre": nombre, "precio": precio, "forma": forma, "color": color, "color2": color2, **k}
+
+SUPLEMENTOS = {
+    "id": "suplementos", "carpeta": "tiendas/suplementos", "nombre": "Forja Nutrición", "marcaCorta": "Forja", "prefijo": "FJ", "sub": "Suplementación deportiva",
+    "titulo": "Forja Nutrición | Tienda de suplementación deportiva online", "desc": "Plantilla de tienda online de suplementación: catálogo con stock real, compra con tarjeta, Bizum y PayPal, asistente de WhatsApp y panel.",
+    "fuentes": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&display=swap",
+    "tema": {"--marca": "#e8501a", "--marca2": "#c33f10", "--tinta": "#17191c", "--suave": "#5d626b", "--fondo": "#ffffff", "--capa": "#f4f3f1", "--linea": "#e4e2de", "--radio": "8px",
+             "--f-titulo": "'Barlow Condensed',system-ui,sans-serif", "--f-texto": "Barlow,system-ui,sans-serif", "--t-peso": "800", "--t-caja": "uppercase", "--t-espacio": "0", "--prod-fondo": "#f4f3f1",
+             "--cab-fondo": "#17191c", "--cab-tinta": "#fff", "--hero-fondo": "#17191c", "--hero-tinta": "#fff", "--hero-acento": "#ff7a45"},
+    "hero": {"h1": "Lo que entrenas <em>se forja</em> aquí", "p": "Proteínas, creatina y todo lo que necesitas para rendir, con asesoramiento antes de comprar y envío en 24 h.", "cta": ["Ver el catálogo", "#catalogo"], "cta2": "Pregunta al asistente", "datos": ["Envío en 24 h", "Gratis desde 35 €", "Pago con tarjeta, Bizum o PayPal"]},
+    "textos": {"todo": "Todo el catálogo"}, "direccion": "Calle del Deporte, 14 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "envio": {"empresa": "mensajería", "plazo": "24 h", "coste": 4.9, "gratisDesde": 35, "nota": "Sale hoy si pides antes de las 17:00."}, "pagos": ["tarjeta", "bizum", "paypal", "reembolso"],
+    "categorias": [
+        {"id": "proteinas", "nombre": "Proteínas", "claves": ["proteina", "whey", "isolate", "batido", "caseina"], "descripcion": "Concentrados, aislados y veganas."},
+        {"id": "creatina", "nombre": "Creatina y fuerza", "claves": ["creatina", "fuerza", "creapure"], "descripcion": "Creatina monohidrato y apoyo a la fuerza."},
+        {"id": "pre", "nombre": "Pre-entreno y energía", "claves": ["pre entreno", "preentreno", "energia", "cafeina", "bcaa", "aminoacidos"], "descripcion": "Energía, foco y aminoácidos."},
+        {"id": "salud", "nombre": "Salud", "claves": ["vitaminas", "omega", "omega 3", "magnesio", "colageno", "salud"], "descripcion": "Vitaminas, omega 3 y descanso."},
+        {"id": "snacks", "nombre": "Barritas y accesorios", "claves": ["barritas", "barrita", "shaker", "crema de cacahuete", "accesorios", "snack"], "descripcion": "Para picar bien y entrenar cómodo."}],
+    "objetivos": [
+        {"id": "musculo", "nombre": "Ganar músculo", "claves": ["ganar musculo", "volumen", "masa muscular", "hipertrofia"], "consejo": "Para ganar músculo, proteína suficiente cada día y creatina (3–5 g). Empieza por aquí:"},
+        {"id": "definir", "nombre": "Perder grasa", "claves": ["perder grasa", "definir", "adelgazar", "bajar de peso"], "consejo": "Para definir manda la dieta. Esto te ayuda a mantener la proteína alta y el hambre a raya:"},
+        {"id": "rendimiento", "nombre": "Rendir más", "claves": ["rendimiento", "energia", "aguantar mas", "rendir"], "consejo": "Para rendir más en el entreno:"},
+        {"id": "salud", "nombre": "Cuidarme", "claves": ["salud", "dormir", "articulaciones", "defensas"], "consejo": "Lo básico para cuidarte por dentro:"}],
+    "productos": [
+        P("whey-choco", "proteinas", "Whey Forja 1 kg · chocolate", 32.9, "bote", "#e8501a", marca="Forja", destacado=True, objetivos=["musculo", "definir"], detalle="24 g de proteína por toma, 33 tomas. Se mezcla sin grumos.", claves=["whey", "whey de chocolate", "proteina de chocolate"], variantes={"nombre": "Sabor", "opciones": ["Chocolate", "Vainilla", "Fresa", "Cookies"]}),
+        P("whey-2kg", "proteinas", "Whey Forja 2 kg · vainilla", 56.9, "bote", "#f0b429", marca="Forja", antes=64.9, objetivos=["musculo"], detalle="El formato que más sale a cuenta: 66 tomas.", claves=["whey 2 kg", "whey de vainilla"]),
+        P("isolate", "proteinas", "Isolate Zero 900 g · sin lactosa", 44.5, "bote", "#1f6feb", marca="Forja", destacado=True, objetivos=["musculo", "definir"], detalle="90 % de proteína, sin azúcar ni lactosa.", claves=["isolate", "aislado", "proteina sin lactosa", "sin lactosa"]),
+        P("vegana", "proteinas", "Proteína vegana 1 kg · guisante y arroz", 34.9, "bolsa", "#3f8f4f", marca="Verde Vivo", objetivos=["musculo"], stock=0, detalle="Sin lactosa ni gluten.", claves=["proteina vegana", "vegana", "proteina vegetal"]),
+        P("caseina", "proteinas", "Caseína micelar 900 g", 38.9, "bote", "#6b4fbb", marca="Forja", objetivos=["musculo"], detalle="Liberación lenta, para antes de dormir.", claves=["caseina"]),
+        P("creatina", "creatina", "Creatina Creapure® 500 g", 29.9, "bote", "#17191c", "#e8501a", marca="Forja", destacado=True, objetivos=["musculo", "rendimiento"], detalle="100 % monohidrato Creapure®. 3–5 g al día: 100 tomas.", claves=["creatina", "creapure", "creatina monohidrato"]),
+        P("creatina-caps", "creatina", "Creatina en cápsulas · 180 uds", 22.5, "tarro", "#444b55", marca="Forja", objetivos=["musculo", "rendimiento"], claves=["creatina en capsulas"]),
+        P("pre", "pre", "Pre-entreno Fragua 300 g · frutos rojos", 27.9, "bote", "#c81e3a", marca="Forja", nuevo=True, objetivos=["rendimiento"], detalle="Con cafeína y citrulina. No recomendado por la tarde ni para menores.", claves=["pre entreno", "preentreno", "pre workout"]),
+        P("bcaa", "pre", "BCAA 2:1:1 · 300 g · limón", 21.9, "bote", "#d4b106", marca="Forja", objetivos=["rendimiento"], claves=["bcaa", "aminoacidos"]),
+        P("cafeina", "pre", "Cafeína 200 mg · 120 cápsulas", 10.9, "tarro", "#5a3b22", marca="Forja", objetivos=["rendimiento", "definir"], stock=3, minimo=5, claves=["cafeina"]),
+        P("omega", "salud", "Omega 3 · 120 perlas", 16.5, "tarro", "#2a7fb8", marca="Forja Salud", objetivos=["salud"], claves=["omega 3", "omega"]),
+        P("magnesio", "salud", "Magnesio bisglicinato · 120 cáps.", 18.9, "tarro", "#2f9e8f", marca="Forja Salud", objetivos=["salud"], claves=["magnesio"]),
+        P("multi", "salud", "Multivitamínico diario · 90 cáps.", 14.9, "tarro", "#e07b00", marca="Forja Salud", objetivos=["salud"], claves=["multivitaminico", "vitaminas"]),
+        P("barritas", "snacks", "Barritas proteicas · caja de 12", 23.9, "caja", "#7a4a2b", marca="Forja", objetivos=["definir"], detalle="20 g de proteína por barrita. Chocolate y avellana.", claves=["barritas", "barritas proteicas"]),
+        P("cacahuete", "snacks", "Crema de cacahuete 100 % · 1 kg", 8.9, "tarro", "#b9772e", marca="Forja", claves=["crema de cacahuete", "mantequilla de cacahuete"]),
+        P("shaker", "snacks", "Shaker 700 ml", 5.9, "botella", "#17191c", "#e8501a", marca="Forja", claves=["shaker", "mezclador"])],
+    "bot": {"ejemplo": "creatina", "envios": "🚚 Envío en 24 h, gratis desde 35 € (si no, 4,90 €).\n🏬 Recogida gratis en tienda.\n💳 Tarjeta, Bizum, PayPal o contra reembolso.\n↩️ 14 días para devoluciones.",
+            "sugerencias": ["¿Tenéis creatina?", "Quiero ganar músculo", "Algo sin lactosa", "¿Cuánto tarda el envío?", "Mi pedido"],
+            "cuidado": [{"claves": ["embarazada", "embarazo", "medicacion", "medicamento", "diabetes", "enfermedad", "tension alta"], "texto": "Con temas de salud lo primero es tu médico: por aquí no damos consejo médico 🙏 Te paso con el equipo."}],
+            "faqs": [faq(["envio", "envios", "tarda", "cuando llega", "portes"], "🚚 Enviamos en *24 h*. Gratis desde 35 €; por debajo, 4,90 €. También puedes recoger en tienda."),
+                     faq(["pago", "pagar", "tarjeta", "bizum", "paypal", "contra reembolso"], "💳 Tarjeta, Bizum, PayPal o contra reembolso."),
+                     faq(["devolucion", "devolver"], "↩️ Tienes 14 días para devolverlo sin abrir."),
+                     faq(["como se toma la creatina", "cuanta creatina"], "Como orientación: 3–5 g de creatina al día, todos los días. Manda la etiqueta y, si tienes alguna condición de salud, tu médico."),
+                     faq(["horario", "donde estais", "direccion"], "📍 Calle del Deporte, 14. De lunes a sábado, de 10:00 a 14:00 y de 17:00 a 21:00.")]},
+    "bloques": [
+        {"tipo": "cols", "clase": "tinte", "h2": "Compras con cabeza", "items": [["Te decimos qué te hace falta (y qué no)", "El asistente te orienta según tu objetivo y, si quieres, te atiende una persona."], ["Stock real", "Lo que ves disponible, lo hay. Si se agota, te avisamos cuando vuelve."], ["En casa en 24 h", "Gratis desde 35 €, o lo recoges en tienda."], ["Paga como quieras", "Tarjeta, Bizum, PayPal o contra reembolso."]]},
+        {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cuánto tarda el envío?", "24 h en península. Gratis desde 35 €."], ["¿Cómo puedo pagar?", "Tarjeta, Bizum, PayPal o contra reembolso."], ["¿Puedo devolverlo?", "Sí, tienes 14 días si no lo has abierto."]]}],
+}
+
+MODA = {
+    "id": "moda", "carpeta": "tiendas/moda", "nombre": "Lona & Hilo", "marcaCorta": "L&H", "prefijo": "LH", "sub": "Ropa hecha para durar",
+    "titulo": "Lona & Hilo | Tienda de ropa online", "desc": "Plantilla de tienda online de moda: tallas, stock real, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
+    "fuentes": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap",
+    "tema": {"--marca": "#23392d", "--marca2": "#16261d", "--tinta": "#1d1b18", "--suave": "#6a655c", "--fondo": "#faf8f4", "--capa": "#f0ece4", "--linea": "#e2dccf", "--radio": "4px",
+             "--f-titulo": "Fraunces,Georgia,serif", "--f-texto": "'DM Sans',system-ui,sans-serif", "--t-peso": "500", "--t-caja": "none", "--t-espacio": "-.02em", "--prod-fondo": "#f0ece4",
+             "--cab-fondo": "#faf8f4", "--cab-tinta": "#1d1b18", "--hero-fondo": "#e6dfd2", "--hero-tinta": "#1d1b18", "--hero-acento": "#23392d"},
+    "hero": {"h1": "Ropa que aguanta <em>más de una temporada</em>", "p": "Básicos de algodón orgánico y lino, hechos cerca y pensados para que no tengas que volver a comprarlos el año que viene.", "cta": ["Ver la colección", "#catalogo"], "cta2": "¿Dudas con la talla?", "datos": ["Cambios de talla gratis", "Envío en 24-48 h", "Hecho en España y Portugal"]},
+    "textos": {"todo": "Toda la colección"}, "direccion": "Calle de los Tintes, 9 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "envio": {"empresa": "mensajería", "plazo": "24-48 h", "coste": 3.95, "gratisDesde": 60, "nota": "Con seguimiento por WhatsApp."}, "pagos": ["tarjeta", "bizum", "paypal"],
+    "categorias": [
+        {"id": "camisetas", "nombre": "Camisetas", "claves": ["camiseta", "camisetas"], "descripcion": "Algodón orgánico de 180 g."},
+        {"id": "sudaderas", "nombre": "Sudaderas y punto", "claves": ["sudadera", "sudaderas", "jersey", "punto"], "descripcion": "Felpa perchada y lana merina."},
+        {"id": "pantalones", "nombre": "Pantalones", "claves": ["pantalon", "pantalones", "vaqueros", "chinos"], "descripcion": "Lona, sarga y lino."},
+        {"id": "complementos", "nombre": "Complementos", "claves": ["gorra", "bolsa", "calcetines", "complementos", "tote"], "descripcion": "Lo que remata el conjunto."}],
+    "productos": [
+        P("cam-blanca", "camisetas", "Camiseta de algodón orgánico · crudo", 29, "camiseta", "#efe9dc", tinta="#1d1b18", destacado=True, etiqueta="L&H", detalle="180 g, corte recto. No encoge.", variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}, claves=["camiseta blanca", "camiseta cruda"]),
+        P("cam-verde", "camisetas", "Camiseta de algodón orgánico · verde botella", 29, "camiseta", "#23392d", destacado=True, etiqueta="L&H", variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}, claves=["camiseta verde"]),
+        P("cam-raya", "camisetas", "Camiseta marinera de rayas", 35, "camiseta", "#22324d", etiqueta="MARINERA", nuevo=True, variantes={"nombre": "Talla", "opciones": ["S", "M", "L"]}, claves=["marinera", "camiseta de rayas"]),
+        P("sud-gris", "sudaderas", "Sudadera de felpa · gris piedra", 65, "camiseta", "#8a8880", etiqueta="FELPA", antes=79, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}, claves=["sudadera gris"]),
+        P("sud-teja", "sudaderas", "Sudadera de felpa · teja", 79, "camiseta", "#a8452c", etiqueta="FELPA", destacado=True, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}, claves=["sudadera teja", "sudadera roja"]),
+        P("jersey", "sudaderas", "Jersey de lana merina · marino", 95, "camiseta", "#1f2a44", etiqueta="MERINO", stock=2, minimo=3, variantes={"nombre": "Talla", "opciones": ["M", "L"]}, claves=["jersey", "jersey de lana"]),
+        P("chino", "pantalones", "Pantalón chino de sarga · arena", 69, "prenda", "#c9b48e", "#6a5a3c", variantes={"nombre": "Talla", "opciones": ["38", "40", "42", "44", "46"]}, claves=["chino", "pantalon chino"]),
+        P("lona", "pantalones", "Pantalón de lona · negro lavado", 75, "prenda", "#2b2a28", "#8a8880", nuevo=True, variantes={"nombre": "Talla", "opciones": ["38", "40", "42", "44"]}, claves=["pantalon negro", "pantalon de lona"]),
+        P("lino", "pantalones", "Pantalón de lino · crudo", 72, "prenda", "#e4dcc9", "#6a655c", stock=0, variantes={"nombre": "Talla", "opciones": ["38", "40", "42"]}, claves=["pantalon de lino", "lino"]),
+        P("gorra", "complementos", "Gorra de lona encerada", 28, "caja", "#3c4a35", "#1d1b18", etiqueta="GORRA", claves=["gorra"]),
+        P("tote", "complementos", "Bolsa tote de lona gruesa", 24, "bolsa", "#d9cdb4", "#1d1b18", etiqueta="TOTE", claves=["bolsa", "tote"]),
+        P("calcetines", "complementos", "Calcetines de algodón · pack de 3", 15, "caja", "#a8452c", "#1d1b18", etiqueta="PACK 3", claves=["calcetines"])],
+    "bot": {"ejemplo": "sudadera teja", "envios": "🚚 Envío en 24-48 h, gratis desde 60 € (si no, 3,95 €).\n↔️ Cambios de talla gratis durante 30 días.\n💳 Tarjeta, Bizum o PayPal.",
+            "sugerencias": ["¿Tenéis la sudadera teja en M?", "¿Cómo tallan las camisetas?", "¿Puedo cambiar la talla?", "¿Cuánto tarda el envío?", "Mi pedido"],
+            "faqs": [faq(["talla", "tallan", "tallaje", "que talla", "guia de tallas", "me queda"], "Tallamos normal: si dudas entre dos, coge la grande en sudaderas y la tuya de siempre en camisetas. Dime tu altura y lo que sueles llevar y te digo. Y el cambio de talla es gratis."),
+                     faq(["cambio", "cambiar", "devolucion", "devolver"], "↔️ Tienes 30 días. El cambio de talla es gratis (te mandamos la nueva y recogemos la otra); la devolución, también."),
+                     faq(["envio", "envios", "tarda", "cuando llega"], "🚚 24-48 h. Gratis desde 60 €; por debajo, 3,95 €."),
+                     faq(["pago", "pagar", "tarjeta", "bizum", "paypal"], "💳 Tarjeta, Bizum o PayPal."),
+                     faq(["lavar", "lavado", "encoge", "secadora"], "Lava a 30 °C y tiende a la sombra. El algodón viene prelavado: no encoge. La lana merina, mejor a mano o en programa de lana.")]},
+    "bloques": [
+        {"tipo": "cols", "clase": "tinte", "h2": "Menos ropa, mejor hecha", "items": [["Tejidos que duran", "Algodón orgánico de 180 g, felpa perchada, lino europeo y lana merina."], ["Hecho cerca", "Talleres pequeños en España y Portugal que conocemos por su nombre."], ["Cambios de talla gratis", "Durante 30 días. Te mandamos la nueva antes de recoger la otra."], ["Reparamos lo nuestro", "Si se descose, nos lo mandas y lo arreglamos."]]},
+        {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cómo sé mi talla?", "Cada prenda tiene sus medidas. Si dudas, pregunta al asistente con tu altura y lo que sueles llevar."], ["¿Puedo cambiar la talla?", "Sí, gratis, durante 30 días."], ["¿Cuánto tarda el envío?", "24-48 h. Gratis desde 60 €."]]}],
+}
+
+PERFUMERIA = {
+    "id": "perfumeria", "carpeta": "tiendas/perfumeria", "nombre": "Ámbar y Lirio", "marcaCorta": "Á&L", "prefijo": "AL", "sub": "Perfumería de autor",
+    "titulo": "Ámbar y Lirio | Perfumería online", "desc": "Plantilla de tienda online de perfumería: catálogo por familia olfativa, muestras, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
+    "fuentes": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap",
+    "tema": {"--marca": "#6b1e3a", "--marca2": "#4f1429", "--tinta": "#211a1c", "--suave": "#6d6266", "--fondo": "#fcf9f5", "--capa": "#f4ede4", "--linea": "#e8ddd0", "--radio": "2px",
+             "--f-titulo": "'Cormorant Garamond',Georgia,serif", "--f-texto": "Jost,system-ui,sans-serif", "--t-peso": "600", "--t-caja": "none", "--t-espacio": "-.01em", "--prod-fondo": "#f4ede4",
+             "--cab-fondo": "#fcf9f5", "--cab-tinta": "#211a1c", "--hero-fondo": "#3a1322", "--hero-tinta": "#fbeee6", "--hero-acento": "#e9b98f"},
+    "hero": {"h1": "Un perfume que <em>no lleva todo el mundo</em>", "p": "Casas pequeñas, composiciones con carácter y muestras para probar en casa antes de decidirte.", "cta": ["Descubrir perfumes", "#catalogo"], "cta2": "Te ayudo a elegir", "datos": ["Muestras de 2 ml", "Envuelto para regalo", "Envío en 24-48 h"]},
+    "textos": {"todo": "Todos los perfumes"}, "direccion": "Pasaje de las Flores, 3 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "envio": {"empresa": "mensajería", "plazo": "24-48 h", "coste": 4.5, "gratisDesde": 70, "nota": "Protegido y envuelto para regalo sin coste."}, "pagos": ["tarjeta", "bizum", "paypal"],
+    "categorias": [
+        {"id": "citricos", "nombre": "Cítricos y frescos", "claves": ["citrico", "citricos", "fresco", "frescos", "limpio", "verano"], "descripcion": "Bergamota, neroli, té verde."},
+        {"id": "florales", "nombre": "Florales", "claves": ["floral", "florales", "rosa", "jazmin", "flores"], "descripcion": "Rosa, iris, azahar."},
+        {"id": "amaderados", "nombre": "Amaderados y especiados", "claves": ["amaderado", "amaderados", "madera", "especiado", "oud", "intenso", "invierno"], "descripcion": "Cedro, sándalo, ámbar."},
+        {"id": "hogar", "nombre": "Hogar y muestras", "claves": ["vela", "velas", "mikado", "hogar", "muestra", "muestras", "regalo"], "descripcion": "Velas, difusores y sets de prueba."}],
+    "objetivos": [
+        {"id": "regalo", "nombre": "Para regalar", "claves": ["regalo", "regalar", "para mi madre", "para mi novia", "para mi novio", "para mi padre"], "consejo": "Para regalar sin fallar, lo más agradecido son los que gustan a casi todo el mundo, y el set de muestras si no conoces sus gustos:"},
+        {"id": "diario", "nombre": "Para el día a día", "claves": ["diario", "oficina", "trabajo", "discreto", "suave"], "consejo": "Para llevar a diario, mejor frescos y limpios, que no cansen:"},
+        {"id": "noche", "nombre": "Para la noche", "claves": ["noche", "salir", "cena", "especial"], "consejo": "Para la noche, con más cuerpo y estela:"}],
+    "productos": [
+        P("neroli", "citricos", "Neroli de Sevilla · eau de parfum 50 ml", 78, "frasco", "#f1d9a3", "#6b1e3a", marca="Casa Azahar", destacado=True, objetivos=["diario", "regalo"], detalle="Flor de naranjo, bergamota y almizcle blanco. Luminoso y limpio.", variantes={"nombre": "Tamaño", "opciones": ["50 ml", "100 ml"]}, claves=["neroli", "azahar"]),
+        P("te-verde", "citricos", "Té Verde y Yuzu · eau de toilette 100 ml", 54, "frasco", "#cfe0b8", "#2f4a2a", marca="Atelier Norte", objetivos=["diario"], detalle="Fresco, ligero, para todos los días.", claves=["te verde", "yuzu"]),
+        P("higuera", "citricos", "Higuera al sol · eau de parfum 50 ml", 82, "frasco", "#b9c98a", "#3a4a22", marca="Casa Azahar", nuevo=True, objetivos=["diario"], claves=["higuera", "higo"]),
+        P("rosa", "florales", "Rosa de Damasco · eau de parfum 50 ml", 92, "frasco", "#e7a3ae", "#6b1e3a", marca="Maison Lirio", destacado=True, objetivos=["regalo", "noche"], detalle="Rosa, pimienta rosa y pachulí. Elegante, nada empalagoso.", claves=["rosa", "rosa de damasco"]),
+        P("iris", "florales", "Iris Empolvado · eau de parfum 50 ml", 98, "frasco", "#c9bfe0", "#3a2d5c", marca="Maison Lirio", objetivos=["regalo"], stock=2, minimo=3, claves=["iris"]),
+        P("jazmin", "florales", "Jazmín de noche · extracto 30 ml", 110, "frasco", "#f4ead2", "#211a1c", marca="Maison Lirio", objetivos=["noche"], antes=125, claves=["jazmin"]),
+        P("ambar", "amaderados", "Ámbar Negro · eau de parfum 50 ml", 105, "frasco", "#6b3a1e", "#211a1c", marca="Ámbar y Lirio", destacado=True, objetivos=["noche"], detalle="Ámbar, vainilla ahumada y cedro. Con mucha estela.", claves=["ambar", "ambar negro"]),
+        P("sandalo", "amaderados", "Sándalo y Cardamomo · eau de parfum 50 ml", 96, "frasco", "#c8a777", "#4a3418", marca="Atelier Norte", objetivos=["noche", "regalo"], claves=["sandalo", "cardamomo"]),
+        P("oud", "amaderados", "Oud Real · extracto 30 ml", 145, "frasco", "#3a1322", "#e9b98f", marca="Ámbar y Lirio", objetivos=["noche"], stock=0, claves=["oud"]),
+        P("muestras", "hogar", "Set de 6 muestras de 2 ml", 18, "caja", "#e9b98f", "#6b1e3a", marca="Ámbar y Lirio", etiqueta="6 MUESTRAS", objetivos=["regalo", "diario"], detalle="Elige seis perfumes y pruébalos en casa. Te descontamos los 18 € si luego compras uno.", claves=["muestras", "set de muestras", "probar"]),
+        P("vela", "hogar", "Vela perfumada · higuera · 220 g", 34, "tarro", "#f4ede4", "#6b1e3a", marca="Ámbar y Lirio", etiqueta="HIGUERA", objetivos=["regalo"], claves=["vela", "velas"]),
+        P("mikado", "hogar", "Difusor mikado · ámbar · 200 ml", 39, "botella", "#a8683a", "#211a1c", marca="Ámbar y Lirio", etiqueta="ÁMBAR", claves=["mikado", "difusor"])],
+    "bot": {"ejemplo": "algo fresco para diario", "envios": "🚚 Envío en 24-48 h, gratis desde 70 € (si no, 4,50 €).\n🎁 Envuelto para regalo sin coste.\n💳 Tarjeta, Bizum o PayPal.\n↩️ 14 días si no se ha abierto.",
+            "sugerencias": ["Busco un regalo para mi madre", "Algo fresco para diario", "¿Tenéis muestras?", "¿Lo envolvéis para regalo?", "Mi pedido"],
+            "faqs": [faq(["muestra", "muestras", "probar antes"], "Sí: el *set de 6 muestras* (18 €) te deja probar en casa, y te descontamos esos 18 € si luego compras un perfume."),
+                     faq(["envolver", "envuelto", "para regalo", "tarjeta dedicada"], "🎁 Lo envolvemos para regalo sin coste y puedes añadir una nota escrita a mano."),
+                     faq(["envio", "envios", "tarda", "cuando llega"], "🚚 24-48 h. Gratis desde 70 €; por debajo, 4,50 €."),
+                     faq(["original", "originales", "autentico", "imitacion"], "Todo es original y viene de la propia casa perfumista, con su lote. No vendemos equivalencias."),
+                     faq(["devolucion", "devolver", "cambio"], "↩️ 14 días si el perfume no se ha abierto. Por eso recomendamos empezar por las muestras."),
+                     faq(["dura", "duracion", "fijacion"], "Depende de la concentración: un *extracto* dura 8-10 h, un *eau de parfum* 6-8 h y un *eau de toilette* 3-4 h. En piel hidratada dura más.")]},
+    "bloques": [
+        {"tipo": "cols", "clase": "tinte", "h2": "Elegir perfume sin oler, bien hecho", "items": [["Te ayudamos a acertar", "Cuéntale al asistente qué te gusta y para cuándo lo quieres. Si prefieres, te atiende una persona."], ["Prueba antes", "Seis muestras por 18 €, que te descontamos si compras."], ["Para regalar", "Envuelto y con una nota a mano, sin coste."], ["Casas pequeñas", "Perfumistas independientes que no verás en todas partes."]]},
+        {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Puedo probar antes de comprar?", "Sí, con el set de 6 muestras de 2 ml. Te descontamos su precio si luego compras un perfume."], ["¿Lo envolvéis para regalo?", "Sí, sin coste, con nota a mano si quieres."], ["¿Cuánto tarda?", "24-48 h. Gratis desde 70 €."]]}],
+}
+
+ALIMENTACION = {
+    "id": "alimentacion", "carpeta": "tiendas/alimentacion", "nombre": "La Despensa de Olmo", "marcaCorta": "Olmo", "prefijo": "DO", "sub": "Productos de pequeños productores",
+    "titulo": "La Despensa de Olmo | Tienda de alimentación online", "desc": "Plantilla de tienda online de alimentación: productos por peso y formato, lotes, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
+    "fuentes": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap",
+    "tema": {"--marca": "#2f5d3a", "--marca2": "#214429", "--tinta": "#22201b", "--suave": "#69645a", "--fondo": "#fffaf0", "--capa": "#f6eddb", "--linea": "#eadfc8", "--radio": "16px", "--oferta": "#c8432b",
+             "--f-titulo": "'Bricolage Grotesque',system-ui,sans-serif", "--f-texto": "'Bricolage Grotesque',system-ui,sans-serif", "--t-peso": "800", "--t-caja": "none", "--t-espacio": "-.03em", "--prod-fondo": "#f6eddb",
+             "--cab-fondo": "#fffaf0", "--cab-tinta": "#22201b", "--hero-fondo": "#f3d98b", "--hero-tinta": "#22201b", "--hero-acento": "#c8432b"},
+    "hero": {"h1": "De quien lo hace, <em>a tu cocina</em>", "p": "Aceite, quesos, conservas y miel de productores pequeños. Lo pides hoy y mañana lo tienes, con la cadena de frío que haga falta.", "cta": ["Llenar la despensa", "#catalogo"], "cta2": "¿Qué me recomiendas?", "datos": ["Envío refrigerado", "Gratis desde 49 €", "Lotes para regalar"]},
+    "textos": {"todo": "Toda la despensa"}, "direccion": "Plaza del Mercado, 5 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "envio": {"empresa": "mensajería refrigerada", "plazo": "24 h", "coste": 5.9, "gratisDesde": 49, "nota": "Los frescos viajan en caja isotérmica."}, "pagos": ["tarjeta", "bizum", "paypal", "reembolso"],
+    "categorias": [
+        {"id": "aceites", "nombre": "Aceites y vinagres", "claves": ["aceite", "aceites", "aove", "vinagre", "oliva"], "descripcion": "AOVE de cosecha temprana y vinagres de Jerez."},
+        {"id": "quesos", "nombre": "Quesos y embutidos", "claves": ["queso", "quesos", "embutido", "embutidos", "jamon", "chorizo", "lomo"], "descripcion": "De rebaño propio y curación lenta."},
+        {"id": "conservas", "nombre": "Conservas", "claves": ["conserva", "conservas", "bonito", "anchoas", "esparragos", "pimientos", "tomate"], "descripcion": "Del Cantábrico y de la huerta."},
+        {"id": "dulce", "nombre": "Miel y dulces", "claves": ["miel", "mermelada", "chocolate", "dulce", "dulces", "turron"], "descripcion": "Miel cruda, mermeladas y chocolate."},
+        {"id": "lotes", "nombre": "Lotes", "claves": ["lote", "lotes", "cesta", "cestas", "regalo de empresa"], "descripcion": "Para regalar o para probar un poco de todo."}],
+    "objetivos": [
+        {"id": "regalo", "nombre": "Para regalar", "claves": ["regalo", "regalar", "detalle", "navidad", "empresa"], "consejo": "Para regalar, los lotes van en caja de madera con nota. Y si quieres algo más pequeño:"},
+        {"id": "picoteo", "nombre": "Para un picoteo", "claves": ["picoteo", "aperitivo", "picar", "tapeo", "cena con amigos"], "consejo": "Para un picoteo que quede bien sin cocinar:"},
+        {"id": "diario", "nombre": "Para el día a día", "claves": ["diario", "cocinar", "despensa", "basicos"], "consejo": "Lo básico que mejora cualquier plato:"}],
+    "productos": [
+        P("aove", "aceites", "AOVE cosecha temprana · picual · 500 ml", 14.9, "botella", "#55702a", "#22201b", marca="Finca La Loma", destacado=True, objetivos=["diario", "regalo"], detalle="Recogida en octubre, en frío. Verde, con picor al final.", variantes={"nombre": "Formato", "opciones": ["500 ml", "Lata de 2,5 l"]}, claves=["aceite", "aove", "aceite de oliva"]),
+        P("aove-arbe", "aceites", "AOVE arbequina · 500 ml", 12.5, "botella", "#8a9a3a", "#22201b", marca="Finca La Loma", objetivos=["diario"], detalle="Suave y afrutado: el de las tostadas.", claves=["arbequina"]),
+        P("vinagre", "aceites", "Vinagre de Jerez reserva · 250 ml", 8.9, "botella", "#6b2a1c", "#f3d98b", marca="Bodega Olmo", objetivos=["diario"], claves=["vinagre", "vinagre de jerez"]),
+        P("manchego", "quesos", "Queso manchego curado · cuña de 400 g", 13.8, "queso", "#e3b94d", "#6b4a12", marca="Quesería El Cerro", etiqueta="MANCHEGO", destacado=True, objetivos=["picoteo", "regalo"], detalle="Leche cruda de oveja, 12 meses de curación.", claves=["queso manchego", "manchego", "queso curado"]),
+        P("cabra", "quesos", "Queso de cabra con pimentón · 300 g", 9.5, "queso", "#d2603a", "#22201b", marca="Quesería El Cerro", etiqueta="CABRA", objetivos=["picoteo"], stock=3, minimo=4, claves=["queso de cabra"]),
+        P("lomo", "quesos", "Lomo ibérico de bellota · 250 g", 19.9, "caja", "#8a2a22", "#f6eddb", marca="Dehesa Vieja", etiqueta="LOMO", objetivos=["picoteo", "regalo"], antes=23.5, claves=["lomo", "lomo iberico"]),
+        P("bonito", "conservas", "Bonito del norte en aceite de oliva · 250 g", 9.9, "lata", "#2a5a8a", "#f6eddb", marca="Conservas Mar Adentro", destacado=True, objetivos=["picoteo", "diario"], claves=["bonito", "bonito del norte", "atun"]),
+        P("anchoas", "conservas", "Anchoas del Cantábrico · 10 filetes", 12.9, "lata", "#b8862a", "#22201b", marca="Conservas Mar Adentro", objetivos=["picoteo"], nuevo=True, claves=["anchoas"]),
+        P("piquillo", "conservas", "Pimientos del piquillo asados a leña · 290 g", 5.9, "tarro", "#c8432b", "#22201b", marca="Huerta de Olmo", objetivos=["picoteo", "diario"], claves=["pimientos", "piquillo"]),
+        P("esparragos", "conservas", "Espárragos blancos extra gruesos · 6-8 frutos", 11.5, "tarro", "#e9e2c4", "#2f5d3a", marca="Huerta de Olmo", stock=0, claves=["esparragos"]),
+        P("miel", "dulce", "Miel cruda de romero · 500 g", 9.8, "tarro", "#e0a82e", "#22201b", marca="Colmenar del Valle", objetivos=["diario", "regalo"], claves=["miel", "miel de romero"]),
+        P("mermelada", "dulce", "Mermelada de higo · 280 g", 5.5, "tarro", "#6b2a4a", "#f6eddb", marca="Huerta de Olmo", objetivos=["picoteo"], claves=["mermelada", "mermelada de higo"]),
+        P("chocolate", "dulce", "Chocolate 72 % con almendra marcona · 150 g", 6.9, "caja", "#4a2a1a", "#f3d98b", marca="Obrador Cacao", etiqueta="72 %", objetivos=["regalo"], claves=["chocolate"]),
+        P("lote-picoteo", "lotes", "Lote Picoteo · 6 productos", 49, "caja", "#2f5d3a", "#f3d98b", marca="La Despensa de Olmo", etiqueta="PICOTEO", objetivos=["regalo", "picoteo"], detalle="Manchego, lomo, bonito, piquillos, AOVE y picos. En caja de madera.", claves=["lote picoteo", "lote", "cesta"]),
+        P("lote-despensa", "lotes", "Lote Despensa · 9 productos", 79, "caja", "#c8432b", "#fffaf0", marca="La Despensa de Olmo", etiqueta="DESPENSA", objetivos=["regalo"], detalle="Un poco de todo, para regalar o regalarte. Con nota escrita a mano.", claves=["lote despensa", "lote grande"])],
+    "bot": {"ejemplo": "queso manchego", "envios": "🚚 Envío en 24 h, gratis desde 49 € (si no, 5,90 €). Los frescos van en caja isotérmica.\n🏬 Recogida gratis en la tienda.\n💳 Tarjeta, Bizum, PayPal o contra reembolso.",
+            "sugerencias": ["¿Tenéis queso manchego?", "Quiero un lote para regalar", "Algo para un picoteo", "¿Cómo enviáis los quesos?", "Mi pedido"],
+            "cuidado": [{"claves": ["alergia", "alergico", "alergica", "celiaco", "celiaca", "intolerancia", "intolerante", "sin gluten", "frutos secos"], "texto": "Con alergias e intolerancias no nos la jugamos: cada producto lleva su ficha de alérgenos, y te la confirma una persona del equipo antes de que compres 🙏"}],
+            "faqs": [faq(["frio", "refrigerado", "como enviais", "llega bien", "cadena de frio"], "🧊 Los quesos y embutidos viajan en *caja isotérmica con acumuladores de frío* y llegan en 24 h. En verano no enviamos frescos en viernes."),
+                     faq(["envio", "envios", "tarda", "cuando llega"], "🚚 24 h. Gratis desde 49 €; por debajo, 5,90 €."),
+                     faq(["empresa", "empresas", "muchos lotes", "regalo de empresa", "navidad"], "Para lotes de empresa (a partir de 10) te hacemos precio y personalizamos la nota. Te paso con el equipo si quieres presupuesto."),
+                     faq(["caduca", "caducidad", "conservar", "cuanto dura"], "Las conservas duran años; el aceite, mejor en 18 meses y lejos de la luz; los quesos, envasados al vacío aguantan 3 meses en nevera."),
+                     faq(["pago", "pagar", "tarjeta", "bizum"], "💳 Tarjeta, Bizum, PayPal o contra reembolso.")]},
+    "bloques": [
+        {"tipo": "cols", "clase": "tinte", "h2": "Sabemos quién lo hace", "items": [["Productores con nombre", "Cada producto viene de una finca, una quesería o un obrador que hemos visitado."], ["Llega como sale", "Frescos en caja isotérmica, en 24 h."], ["Lotes a tu gusto", "Para regalar o para empresa, con nota escrita a mano."], ["Lo que hay, lo hay", "Stock real: si se acaba la añada, te avisamos cuando llega la nueva."]]},
+        {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cómo enviáis los frescos?", "En caja isotérmica con frío, en 24 h."], ["¿Hacéis lotes para empresas?", "Sí, a partir de 10 unidades, con precio especial y nota personalizada."], ["¿Cuánto cuesta el envío?", "Gratis desde 49 €; por debajo, 5,90 €."]]}],
+}
+
+# ------------------------------------------------------------------ páginas
+def estilo(t): return ";".join(f"{k}:{v}" for k, v in t.items())
+
+def bloque(b, c):
+    cl = f"bloque {b.get('clase', '')}".strip()
+    if b["tipo"] == "cols":
+        return f'<section class="{cl}"><div class="env"><h2>{e(b["h2"])}</h2><div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["items"]) + "</div></div></section>"
+    if b["tipo"] == "planes":
+        ps = [p for p in c["productos"] if p["cat"] == b["ids"]]
+        tarj = "".join(f'<div class="plan"><h3>{e(p["nombre"])}</h3><p>{e(p.get("detalle", ""))}</p><span class="precio">{str("%.2f" % p["precio"]).replace(".", ",")} €' + (f'<s>{str("%.2f" % p["antes"]).replace(".", ",")} €</s>' if p.get("antes") else "") + f'</span><button class="btn" data-ver="{e(p["id"])}">Quiero el mío</button></div>' for p in ps)
+        return f'<section class="bloque oscuro" id="planes"><div class="env"><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><button class="btn" data-abre-chat>Hablar con el equipo</button></div></div></div></section>'
+    if b["tipo"] == "tienda":
+        from urllib.parse import quote
+        datos = "".join(f"<li><b>{e(k)}</b><span>{e(v)}</span></li>" for k, v in b["datos"])
+        return f'<section class="bloque" id="tienda"><div class="env partido"><div><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
+    if b["tipo"] == "opiniones":
+        return f'<section class="{cl}" id="opiniones"><div class="env"><h2>{e(b["h2"])}</h2><div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
+    if b["tipo"] == "faq":
+        return f'<section class="{cl}" id="faq"><div class="env"><h2>{e(b["h2"])}</h2><div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in b["items"]) + "</div></div></section>"
+    return ""
+
+def aviso(c, panel=False):
+    if c.get("propuesta"): return f'<div class="aviso-demo">Propuesta de <a href="https://impactwere.github.io/">ImpactWere</a> para {e(c["nombre"])} · demostración: no es la web oficial y no se cobra nada.</div>'
+    return '<div class="aviso-demo">Plantilla de <a href="https://impactwere.github.io/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada. <a href="../">Ver más ejemplos</a></div>'
+
+def jsonld(c):
+    d = {"@context": "https://schema.org", "@type": "Store", "name": c["nombre"], "description": c["desc"], "telephone": c.get("telefono", ""),
+         "address": {"@type": "PostalAddress", "streetAddress": c["direccion"].split(" · ")[0], "addressLocality": c["direccion"].split(" · ")[-1], "addressCountry": "ES"},
+         "paymentAccepted": "Tarjeta, Bizum, PayPal", "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Catálogo", "itemListElement": [
+             {"@type": "Offer", "price": p["precio"], "priceCurrency": "EUR", "itemOffered": {"@type": "Product", "name": p["nombre"], **({"brand": p["marca"]} if p.get("marca") else {}), **({"image": p["grande"]} if p.get("grande") else {})}} for p in c["productos"][:24]]}}
+    return json.dumps(d, ensure_ascii=False)
+
+def cfg_js(c):
+    quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex"}
+    return json.dumps({k: v for k, v in c.items() if k not in quita}, ensure_ascii=False, separators=(",", ":"))
+
+def pagina_tienda(c, prof):
+    h = c["hero"]; logo = f'<img src="{e(c["logo"])}" alt="" width="46" height="46">' if c.get("logo") else ""
+    cats = "".join(f'<button data-cat="{e(k["id"])}">{e(k["nombre"])}</button>' for k in c["categorias"])
+    objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
+    datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"])
+    gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
+    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p>Envíos y gastos</p><p>Formas de pago</p><p>Devoluciones</p><p>Seguimiento del pedido</p></div><div><b>Legal</b><p>Aviso legal y privacidad</p><p>Cookies</p><p>Condiciones de compra</p></div><div><b>Hecho por ImpactWere</b><p>Tienda online, asistente de WhatsApp y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div></div></footer>'
+    return f"""<!doctype html>
+<html lang="es" style="{e(estilo(c["tema"]))}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(c["titulo"])}</title>
+<meta name="description" content="{e(c["desc"])}">
+{'<meta name="robots" content="noindex,nofollow">' if c.get("noindex") else ''}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(c["titulo"])}">
+<meta property="og:description" content="{e(c["desc"])}">
+<meta property="og:image" content="https://impactwere.github.io/marca/logo-horizontal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#fff")}">
+<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{e(c["fuentes"])}">
+<link rel="stylesheet" href="{prof}tiendas/motor/tienda.css">
+<script type="application/ld+json">{jsonld(c)}</script>
+</head>
+<body>
+{aviso(c)}
+<div class="promo">Envío gratis a partir de {gratis} € · {e(c["envio"]["plazo"])} · Pago seguro</div>
+<header class="cab">
+  <div class="env cab-f">
+    <a class="logo" href="#" aria-label="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
+    <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
+    <div class="cab-acc"><a href="panel.html" title="El panel que usa la tienda por dentro">Panel de la tienda</a><button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
+  </div>
+  <nav class="cats" aria-label="Categorías"><div class="env"><button data-cat="">Todo</button>{cats}</div></nav>
+</header>
+<main>
+<section class="hero"><div class="env">
+  <div><h1>{h["h1"]}</h1><p>{e(h["p"])}</p>
+    <div class="botones"><a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a><button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
+    <ul class="hero-datos">{datos}</ul></div>
+  <div id="heroVisual" aria-label="Productos destacados"></div>
+</div></section>
+{objs}
+<section id="catalogo"><div class="env">
+  <div class="barra-cat"><div><h2 id="tituloCat">{e(c["textos"]["todo"])}</h2><p id="cuenta"></p></div>
+    <label>Ordenar por <select id="orden"><option value="destacados">Destacados</option><option value="precio">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="ofertas">Ofertas</option></select></label></div>
+  <div id="grid" aria-live="polite"></div>
+</div></section>
+{"".join(bloque(b, c) for b in c["bloques"])}
+</main>
+{pie}
+<div id="velo" data-cierra-velo></div>
+<aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
+<div id="modal"></div>
+<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>
+<section id="chat" aria-label="Asistente de WhatsApp">
+  <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>Asistente de WhatsApp · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="chatCuerpo" aria-live="polite"></div>
+  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+</section>
+<div id="toast" role="status"></div>
+<script>window.TIENDA = {cfg_js(c)};</script>
+<script src="{prof}tiendas/motor/comun.js"></script>
+<script src="{prof}tiendas/motor/tienda.js"></script>
+</body>
+</html>
+"""
+
+def pagina_panel(c, prof):
+    logo = f'<img src="{e(c["logo"])}" alt="">' if c.get("logo") else e(c["marcaCorta"])
+    return f"""<!doctype html>
+<html lang="es" style="--marca:{c["tema"]["--marca"]};--marca2:{c["tema"]["--marca2"]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel · {e(c["nombre"])}</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="stylesheet" href="{prof}tiendas/motor/panel.css">
+</head>
+<body>
+{aviso(c, True)}
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>Pedidos, stock y atención en un sitio · datos de ejemplo</p></div><span class="hueco"></span>
+  <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
+<main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
+<div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
+<script>window.TIENDA = {cfg_js(c)};</script>
+<script src="{prof}tiendas/motor/comun.js"></script>
+<script src="{prof}tiendas/motor/panel.js"></script>
+</body>
+</html>
+"""
+
+AJ7["productos"] = aj7_productos()
+TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
+for c in TODAS:
+    destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)
+    prof = "../" * len(c["carpeta"].split("/"))
+    for nombre, texto in (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof))):
+        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
+    print("ok", c["carpeta"], len(c["productos"]), "productos")

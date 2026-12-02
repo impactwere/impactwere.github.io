@@ -1,0 +1,137 @@
+/* Panel de la tienda: lo de hoy, pedidos, stock, atención y estadísticas. Lee el mismo estado que la tienda:
+   un pedido hecho en la web (en otra pestaña) aparece aquí al momento, con el stock ya descontado. */
+(() => {
+  const { C, esc, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, stock, estadoStock, estadoPedido, entrada, ajuste, responderDesdePanel, alCambiar, imagen } = window.TO;
+  const E = () => window.TO.E();
+  const $ = (id) => document.getElementById(id);
+  let pest = new URLSearchParams(location.hash.slice(1)).get('p') || 'hoy'; let fStock = 'todos'; let qStock = ''; let fPed = 'abiertos';
+  const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
+  const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
+  const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
+  const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const ventas = (p) => p.estado !== 'anulado' && p.estado !== 'pendiente';
+
+  function filaPedido(p, corto = false) {
+    const sig = p.estado === 'preparado' ? (p.envio === 'tienda' ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
+    return `<tr class="${p.estado}"><td><b>${p.id}</b><small>${fechaCorta(p.ts)} · ${hora(p.ts)}</small></td>
+      <td>${esc(p.cliente.nombre)}<small>${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'} · ${p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
+      ${corto ? '' : `<td>${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</td>`}
+      <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></td>
+      <td><span class="pill e-${p.estado}">${ESTADOS[p.estado]}</span>${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
+      <td class="acc">${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}</td></tr>`;
+  }
+  // ---- gráficas (SVG a mano, con etiqueta al pasar)
+  function barrasDias(dias) {
+    const W = 720, H = 200, iz = 44, ab = 24, ar = 14, n = dias.length, paso = (W - iz - 8) / n; const max = Math.max(1, ...dias.map((d) => d.total));
+    const tope = Math.ceil(max / 100) * 100; let g = '';
+    for (const v of [0, tope / 2, tope]) { const y = ar + (1 - v / tope) * (H - ab - ar); g += `<line class="rej" x1="${iz}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${iz - 6}" y="${y + 4}" text-anchor="end">${v} €</text>`; }
+    dias.forEach((d, i) => { const h = (d.total / tope) * (H - ab - ar); const x = iz + i * paso + paso * 0.18; const w = paso * 0.64;
+      g += `<rect x="${x}" y="${H - ab - h}" width="${w}" height="${Math.max(h, 1)}" rx="3" class="bar${i === n - 1 ? ' hoy' : ''}" data-tip="${esc(`${d.etq}\n${euro(d.total)} · ${d.n} ${d.n === 1 ? 'pedido' : 'pedidos'}`)}" tabindex="0"/>`;
+      if (i % 2 === 0 || i === n - 1) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${d.corta}</text>`; });
+    return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas por día">${g}</svg>`;
+  }
+  const barraH = (l, max, fm = (v) => v) => l.map(([k, v]) => `<div class="bh"><span>${esc(k)}</span><b>${fm(v)}</b><div><i style="width:${(v / max) * 100}%"></i></div></div>`).join('');
+
+  function vista() {
+    const S = E(); const peds = S.pedidos;
+    const bajos = C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo);
+    const ab = abiertos(); const deHoy = peds.filter((p) => p.ts >= hoy0() && ventas(p));
+    const avisos = S.avisos.filter((a) => !a.hecho);
+    if (pest === 'hoy') {
+      const porHacer = [...ab.filter((p) => p.estado === 'pagado').map((p) => ({ t: 'Preparar', txt: `${p.id} · ${p.cliente.nombre} · ${p.lineas.length} ${p.lineas.length === 1 ? 'producto' : 'productos'}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="preparado">Preparado</button>` })),
+        ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de recogida' : `Dar a ${C.envio.empresa}`, txt: `${p.id} · ${p.cliente.nombre}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">Hecho</button>` })),
+        ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${p.cliente.nombre} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` })),
+        ...avisos.filter((a) => a.tipo !== 'stock').map((a) => ({ t: a.tipo === 'humano' ? 'Quieren hablar con vosotros' : 'El asistente no supo contestar', txt: a.txt, btn: '<button data-p="atencion">Ver chat</button>', cls: 'at' }))];
+      return `<div class="kpis">
+          <div class="kpi"><b>${euro(deHoy.reduce((t, p) => t + p.total, 0))}</b><span>Vendido hoy · ${deHoy.length} ${deHoy.length === 1 ? 'pedido' : 'pedidos'}</span></div>
+          <div class="kpi"><b>${ab.length}</b><span>Pedidos en marcha</span></div>
+          <div class="kpi ${bajos.length ? 'mal' : ''}"><b>${bajos.length}</b><span>Productos bajo mínimo</span></div>
+          <div class="kpi"><b>${S.espera.length}</b><span>Clientes esperando reposición</span></div></div>
+        <div class="dos-col"><div><h3>Para hacer ahora <span class="cuenta">${porHacer.length}</span></h3>
+          ${porHacer.length ? porHacer.slice(0, 9).map((x) => `<div class="tarea ${x.cls || ''}"><div><b>${x.t}</b><p>${esc(x.txt)}</p></div>${x.btn}</div>`).join('') : '<div class="vacio">Todo al día. Aquí salen los pedidos por preparar, los envíos por entregar al transportista y quien pide hablar con vosotros.</div>'}</div>
+        <div><h3>Reponer <span class="cuenta ${bajos.length ? 'mal' : ''}">${bajos.length}</span></h3>
+          ${bajos.length ? bajos.slice(0, 8).map((p) => { const esp = S.espera.filter((e) => e.producto === p.id).length; return `<div class="tarea st"><div><b>${esc(p.nombre)}</b><p>${stock(p.id) ? `Quedan ${stock(p.id)}` : 'Agotado'} · mínimo ${S.productos[p.id].minimo}${esp ? ` · ${esp} ${esp === 1 ? 'cliente esperando' : 'clientes esperando'}` : ''}</p></div><button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></div>`; }).join('') : '<div class="vacio">Todo el catálogo está por encima de su mínimo.</div>'}</div></div>`;
+    }
+    if (pest === 'pedidos') {
+      const l = fPed === 'abiertos' ? ab : fPed === 'web' ? peds.filter((p) => p.origen === 'web') : fPed === 'whatsapp' ? peds.filter((p) => p.origen === 'whatsapp') : peds;
+      return `<p class="intro">Los pedidos de la tienda online y los que se apartan por WhatsApp, en una sola lista. Cada cambio de estado avisa al cliente por WhatsApp; anular devuelve las unidades al stock.</p>
+        <div class="filtros">${[['abiertos', `En marcha (${ab.length})`], ['todos', 'Todos'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}</div>
+        ${l.length ? `<div class="tabla"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th class="n">Total</th><th>Estado</th><th></th></tr></thead><tbody>${l.slice(0, 60).map((p) => filaPedido(p)).join('')}</tbody></table></div>` : '<div class="vacio">No hay pedidos con ese filtro.</div>'}`;
+    }
+    if (pest === 'stock') {
+      const q = window.TO.norm(qStock);
+      const l = C.productos.filter((p) => !p.servicio && (!q || window.TO.norm(`${p.nombre} ${p.marca || ''}`).includes(q)) && (fStock === 'todos' || (fStock === 'bajo' ? S.productos[p.id].stock <= S.productos[p.id].minimo : p.cat === fStock)));
+      const valor = C.productos.reduce((t, p) => t + (p.servicio ? 0 : S.productos[p.id].stock * p.precio * 0.6), 0);
+      return `<p class="intro">Es el mismo stock que usan la tienda online y el asistente: lo que se vende en la web o se aparta por WhatsApp se descuenta solo. Valor aproximado del inventario a coste: <b>${euro(valor)}</b>.</p>
+        <div class="filtros"><input class="buscar" id="qStock" placeholder="Buscar producto…" value="${esc(qStock)}" aria-label="Buscar producto">
+          ${[['todos', 'Todo'], ['bajo', `Bajo mínimo (${bajos.length})`], ...C.categorias.filter((c) => C.productos.some((p) => p.cat === c.id && !p.servicio)).map((c) => [c.id, c.nombre])].map(([k, t]) => `<button class="chip ${fStock === k ? 'sel' : ''}" data-fstock="${esc(k)}">${esc(t)}</button>`).join('')}</div>
+        <div class="tabla"><table><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">Stock</th><th>Estado</th><th></th></tr></thead><tbody>
+        ${l.slice(0, 80).map((p) => { const s = S.productos[p.id]; const [c, tx] = estadoStock(p.id); const esp = S.espera.filter((e) => e.producto === p.id).length;
+          return `<tr><td class="con-img"><span class="mini">${imagen(p)}</span><span><b>${esc(p.nombre)}</b><small>${esc(C.categorias.find((x) => x.id === p.cat)?.nombre || '')}${esp ? ` · ${esp} esperando` : ''}</small></span></td><td class="n">${euro(p.precio)}</td>
+            <td class="n"><b>${s.stock}</b><small>mín. ${s.minimo}</small><div class="medidor ${c}"><i style="width:${Math.min(100, (s.stock / Math.max(s.minimo * 3, 1)) * 100)}%"></i></div></td>
+            <td><span class="pill s-${c}">${c === 'bajo' ? 'Bajo mínimo' : tx}</span></td>
+            <td class="acc"><button data-a="menos" data-id="${esc(p.id)}" title="Recuento: una menos" aria-label="Una menos">−</button><button data-a="mas" data-id="${esc(p.id)}" title="Recuento: una más" aria-label="Una más">+</button><button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></td></tr>`; }).join('')}
+        </tbody></table></div>${l.length > 80 ? `<p class="intro">Se muestran 80 de ${l.length}. Usa el buscador para afinar.</p>` : ''}`;
+    }
+    if (pest === 'atencion') {
+      const chat = S.chat;
+      return `<div class="dos-col"><div><h3>Chat de la web</h3><p class="intro">Lo que el cliente habla con el asistente. Si pide una persona o el asistente no sabe, contestáis vosotros desde aquí y le llega al mismo chat.</p>
+          <div class="chat-p">${chat.length ? chat.slice(-30).map((m) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div></div>`).join('') : '<div class="vacio">Aún no ha escrito nadie. Abre la tienda y prueba el asistente.</div>'}</div>
+          <form id="fResp" class="resp"><input id="resp" placeholder="Escribe como persona del equipo…" aria-label="Respuesta" autocomplete="off"><button class="p">Enviar</button></form></div>
+        <div><h3>Esperando reposición <span class="cuenta">${S.espera.length}</span></h3>
+          ${S.espera.length ? S.espera.map((e) => `<div class="tarea"><div><b>${esc(e.nombre)}</b><p>${esc(prodCfg(e.producto)?.nombre)}</p></div><span class="sec">se le avisa al pulsar «Ha llegado»</span></div>`).join('') : '<div class="vacio">Nadie esperando.</div>'}
+          <h3>Avisos del asistente</h3>
+          ${avisos.filter((a) => a.tipo !== 'stock').length ? avisos.filter((a) => a.tipo !== 'stock').map((a) => `<div class="tarea at"><div><b>${a.tipo === 'humano' ? 'Pide una persona' : 'No supo contestar'}</b><p>${esc(a.txt)}</p></div><button data-a="hecho" data-id="${a.id}">Hecho</button></div>`).join('') : '<div class="vacio">Sin avisos.</div>'}</div></div>`;
+    }
+    if (pest === 'cifras') {
+      const dias = []; for (let i = 13; i >= 0; i--) { const a = hoy0() - i * DIA; const l = peds.filter((p) => p.ts >= a && p.ts < a + DIA && ventas(p)); const d = new Date(a); dias.push({ total: l.reduce((t, p) => t + p.total, 0), n: l.length, corta: `${d.getDate()}/${d.getMonth() + 1}`, etq: d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) }); }
+      const d30 = peds.filter((p) => p.ts >= hoy0() - 20 * DIA && ventas(p));
+      const total = d30.reduce((t, p) => t + p.total, 0);
+      const porProd = {}; const porCat = {}; const porPago = {};
+      for (const p of d30) { porPago[PAGOS[p.pago].replace(' (TPV Redsys)', '')] = (porPago[PAGOS[p.pago].replace(' (TPV Redsys)', '')] || 0) + 1; for (const l of p.lineas) { const c = prodCfg(l.id); if (!c) continue; porProd[c.nombre] = (porProd[c.nombre] || 0) + l.cant; const cn = C.categorias.find((x) => x.id === c.cat)?.nombre || 'Otros'; porCat[cn] = (porCat[cn] || 0) + l.precio * l.cant; } }
+      const top = Object.entries(porProd).sort((a, b) => b[1] - a[1]).slice(0, 7); const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 7); const pagos = Object.entries(porPago).sort((a, b) => b[1] - a[1]);
+      const wa = d30.filter((p) => p.origen === 'whatsapp').length;
+      return `<div class="kpis">
+          <div class="kpi"><b>${euro(total)}</b><span>Vendido en 3 semanas</span></div>
+          <div class="kpi"><b>${d30.length}</b><span>Pedidos</span></div>
+          <div class="kpi"><b>${euro(d30.length ? total / d30.length : 0)}</b><span>Tique medio</span></div>
+          <div class="kpi"><b>${d30.length ? Math.round((wa / d30.length) * 100) : 0} %</b><span>Pedidos que entran por WhatsApp</span></div></div>
+        <div class="bloque"><h3>Ventas por día <span class="sec">últimos 14 días · hoy, más claro</span></h3>${barrasDias(dias)}</div>
+        <div class="tres-col"><div class="bloque"><h3>Lo que más se vende <span class="sec">unidades</span></h3>${barraH(top, top[0]?.[1] || 1)}</div>
+          <div class="bloque"><h3>Ventas por categoría</h3>${barraH(cats, cats[0]?.[1] || 1, euro)}</div>
+          <div class="bloque"><h3>Cómo pagan <span class="sec">pedidos</span></h3>${barraH(pagos, pagos[0]?.[1] || 1)}</div></div>`;
+    }
+    return `<p class="intro">Todo lo que cambia el stock o un pedido, con su hora: ventas de la web, apartados por WhatsApp, entradas y recuentos.</p><div class="lista">${S.mov.slice(0, 80).map((m) => `<div class="fila-m"><span class="sec">${fechaCorta(m.ts)} ${hora(m.ts)}</span><span>${esc(m.txt)}</span></div>`).join('')}</div>`;
+  }
+  function pintar(conservaFoco = false) {
+    const S = E(); const n = { hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos']].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${t}${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
+    const foco = conservaFoco && document.activeElement?.id === 'qStock';
+    $('cont').innerHTML = vista();
+    if (foco) { const i = $('qStock'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    const cp = $('cont').querySelector('.chat-p'); if (cp) cp.scrollTop = 1e9;
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
+    if (d.fped) { fPed = d.fped; pintar(); return; }
+    if (d.fstock) { fStock = d.fstock; pintar(); return; }
+    if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado por WhatsApp.`); }
+    if (d.a === 'llega') { const p = prodCfg(d.id); const n = Number(prompt(`¿Cuántas unidades de «${p.nombre}» han llegado?`, '12')); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados por WhatsApp: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
+    if (d.a === 'mas') ajuste(d.id, 1);
+    if (d.a === 'menos') ajuste(d.id, -1);
+    if (d.a === 'hecho') { const a = E().avisos.find((x) => x.id === d.id); if (a) { a.hecho = true; window.TO.cambio(); } }
+    if (d.a === 'reiniciar' && confirm('¿Volver a los datos de ejemplo? Se borran los pedidos y el chat de esta demo.')) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
+  });
+  document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } });
+  document.addEventListener('submit', (e) => { if (e.target.id !== 'fResp') return; e.preventDefault(); const t = $('resp').value.trim(); if (!t) return; responderDesdePanel(t); toast('Enviado al chat del cliente.'); });
+  // etiqueta flotante de las gráficas
+  const tip = $('tip'); let act = null;
+  const coloca = (x, y) => { const r = tip.getBoundingClientRect(); tip.style.transform = `translate(${Math.round(Math.min(x + 14, innerWidth - r.width - 8))}px,${Math.round(Math.max(8, y - r.height - 12))}px)`; };
+  document.addEventListener('pointerover', (e) => { const el = e.target.closest?.('[data-tip]'); if (el === act) return; act = el; if (!el) { tip.classList.remove('ver'); return; } tip.textContent = el.dataset.tip; tip.classList.add('ver'); coloca(e.clientX, e.clientY); });
+  document.addEventListener('pointermove', (e) => { if (act) coloca(e.clientX, e.clientY); }, { passive: true });
+  document.addEventListener('focusin', (e) => { const el = e.target.closest?.('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.classList.add('ver'); coloca(r.left, r.top); });
+  document.addEventListener('focusout', () => tip.classList.remove('ver'));
+  alCambiar(() => pintar(true));
+  $('cont').classList.add('entra'); pintar();
+})();
