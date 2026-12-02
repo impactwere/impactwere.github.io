@@ -74,13 +74,101 @@
     el.innerHTML = `<span>Marca</span><button data-marca="" aria-pressed="${!F.marca}">Todas</button>${l.map(([m, k]) => `<button data-marca="${esc(m)}" aria-pressed="${F.marca === m}">${esc(m)} <small>${k}</small></button>`).join('')}`;
   }
   // portada: categorías con foto y carruseles de ofertas y novedades
+  // ---------------------------------------------------------------- fichas flotantes (tienda, Instagram, chat) encima de su botón
+  let popAbierto = null; let popBoton = null;
+  function ancla(el, btn, alIzq) {
+    if (!el || !btn) return;
+    const r = btn.getBoundingClientRect(); const w = el.offsetWidth;
+    const x = Math.round(Math.min(Math.max(12, alIzq ? r.left : r.left + r.width / 2 - w / 2), innerWidth - w - 12));
+    el.style.left = x + 'px'; el.style.right = 'auto'; el.style.bottom = Math.round(innerHeight - r.top + 12) + 'px';
+    el.style.setProperty('--fx', Math.round(r.left + r.width / 2 - x) + 'px');
+  }
+  function cierraPop(foco) {
+    if (!popAbierto) return; popAbierto.hidden = true; popBoton?.setAttribute('aria-expanded', 'false');
+    if (foco) popBoton?.focus(); popAbierto = null; popBoton = null;
+  }
+  function abrePop(el, btn) {
+    const mismo = popAbierto === el && popBoton === btn; cierraPop(false); if (mismo) return;
+    abreChat(false); el.hidden = false; ancla(el, btn); btn.setAttribute('aria-expanded', 'true'); popAbierto = el; popBoton = btn;
+    el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true });
+  }
+  const DIAS = { Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6, Su: 0 };
+  function estadoTienda() {
+    const tramos = (C.horarioLD || []).map((t) => { const m = t.match(/^(\w\w)(?:-(\w\w))? (\d\d):(\d\d)-(\d\d):(\d\d)$/); if (!m) return null; const a = DIAS[m[1]]; const b = DIAS[m[2] || m[1]]; const dias = []; for (let d = a; ; d = (d + 1) % 7) { dias.push(d); if (d === b) break; } return { dias, ini: +m[3] * 60 + +m[4], fin: +m[5] * 60 + +m[6], txt: `${m[3]}:${m[4]}`, txtFin: `${m[5]}:${m[6]}` }; }).filter(Boolean);
+    if (!tramos.length) return null;
+    const ahora = new Date(); const d = ahora.getDay(); const min = ahora.getHours() * 60 + ahora.getMinutes();
+    const hoy = tramos.filter((t) => t.dias.includes(d)).sort((x, y) => x.ini - y.ini);
+    const dentro = hoy.find((t) => min >= t.ini && min < t.fin);
+    if (dentro) return { abierto: true, txt: `Abierto ahora · cierra a las ${dentro.txtFin}` };
+    const luego = hoy.find((t) => t.ini > min);
+    if (luego) return { abierto: false, txt: `Cerrado · abre hoy a las ${luego.txt}` };
+    for (let k = 1; k <= 7; k++) { const dd = (d + k) % 7; const t = tramos.filter((x) => x.dias.includes(dd)).sort((x, y) => x.ini - y.ini)[0]; if (t) return { abierto: false, txt: `Cerrado · abre ${k === 1 ? 'mañana' : ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado'][dd]} a las ${t.txt}` }; }
+    return null;
+  }
+  function pintaIg(i) {
+    const x = (C.instagram || [])[i]; const el = $('igPop'); if (!x || !el) return;
+    const av = x.avatar === 'logo' && C.logo ? `<img src="${esc(C.logo)}" alt="" width="64" height="64">` : `<i class="ig-sil" style="--ico:url(${C.icoBase}${esc(x.avatar)}.png)"></i>`;
+    el.innerHTML = `<button class="pop-x" data-pop-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="ig-cab"><span class="ig-anillo">${av}</span><div><b id="igT">${esc(x.nombre)}</b><span class="ig-user">@${esc(x.u)}</span><small>${esc(x.rol)}</small></div></div>
+      <p class="ig-que">Qué vas a encontrar</p><ul class="ig-lista">${x.puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      <div class="pop-acc"><a class="btn ig-ver" href="https://www.instagram.com/${esc(x.u)}/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>Ver perfil en Instagram</a><button class="btn sec" data-copia-ig="${esc(x.u)}">Copiar @usuario</button></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-pop-cierra]')) return cierraPop(true);
+    const ub = t.closest('#ubiBtn'); if (ub) { const est = estadoTienda(); const s = $('ubiEstado'); if (s) { s.textContent = est ? est.txt : ''; s.classList.toggle('abierto', !!est?.abierto); } return abrePop($('ubi'), ub); }
+    const ib = t.closest('[data-ig]'); if (ib) { if (popBoton !== ib) pintaIg(Number(ib.dataset.ig)); return abrePop($('igPop'), ib); }
+    const cp = t.closest('[data-copia-ig]'); if (cp) { navigator.clipboard?.writeText('@' + cp.dataset.copiaIg).then(() => toast(`Copiado: @${cp.dataset.copiaIg}`), () => toast(`@${cp.dataset.copiaIg}`)); return; }
+    if (popAbierto && !popAbierto.contains(t) && !t.closest('#flot')) cierraPop(false);
+  });
+  addEventListener('resize', () => { if (popAbierto) ancla(popAbierto, popBoton); if ($('chat')?.classList.contains('abierto')) ancla($('chat'), $('chatBtn'), true); });
+  // ---------------------------------------------------------------- calculadora de proteína (portada de las tiendas con marca)
+  const OBJ_PROT = [['mantener', 'Mantenerme', 1.4], ['ganar', 'Ganar músculo', 1.8], ['definir', 'Definir', 2]];
+  const EQUIV = [['pollo', 'Filetes de pollo', 'unos 20 g cada uno', 20], ['huevo', 'Huevos', 'unos 6 g cada uno', 6], ['batido', 'Batidos de proteína', 'un cacito de 30 g, unos 24 g', 24]];
+  const calc = { peso: 75, obj: 'ganar', visto: false };
+  function calcHtml() {
+    const gProt = (C.menu || []).find((g) => g.cats.includes('proteinas'))?.id || 'proteinas';
+    return `<section class="calc rev" id="calc" aria-labelledby="calcT"><div class="calc-izq">
+      <span class="kicker">Calculadora</span><h2 class="sec-t" id="calcT">¿Cuánta proteína necesitas al día?</h2>
+      <p>Pon tu peso y tu objetivo. Te decimos los gramos y a cuánta comida equivalen.</p>
+      <label class="calc-peso" for="cPeso"><span>Tu peso</span><output id="cPesoV" for="cPeso">${calc.peso} kg</output></label>
+      <input type="range" id="cPeso" min="40" max="140" step="1" value="${calc.peso}">
+      <div class="calc-obj" role="radiogroup" aria-label="Tu objetivo">${OBJ_PROT.map(([id, t]) => `<button role="radio" data-cobj="${id}" aria-checked="${id === calc.obj}">${t}</button>`).join('')}</div>
+      <p class="calc-nota">Orientativo para adultos sanos que entrenan (entre 1,4 y 2 g por kilo). Si tienes alguna enfermedad, sobre todo de riñón, consúltalo antes con tu médico.</p>
+    </div><div class="calc-der">
+      <div class="calc-num"><b id="cG">0</b><span>gramos de proteína al día</span><small id="cRat"></small></div>
+      <p class="calc-sub">Para llegar solo con…</p>
+      <ul class="calc-barras">${EQUIV.map(([id, t, d]) => `<li data-eq="${id}"><div class="cb-txt"><b>${t}</b><small>${d}</small></div><div class="cb-pista"><i></i></div><em>0</em></li>`).join('')}</ul>
+      <button class="btn" data-cat="${esc(gProt)}">Ver proteínas</button>
+    </div></section>`;
+  }
+  function pintaCalc(animar) {
+    const el = $('calc'); if (!el) return;
+    const k = OBJ_PROT.find((o) => o[0] === calc.obj)[2]; const g = Math.round(calc.peso * k);
+    $('cPesoV').textContent = `${calc.peso} kg`; $('cRat').textContent = `${String(k).replace('.', ',')} g por kilo · ${OBJ_PROT.find((o) => o[0] === calc.obj)[1].toLowerCase()}`;
+    el.querySelectorAll('[data-cobj]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.cobj === calc.obj)));
+    const n = EQUIV.map((q) => Math.ceil(g / q[3])); const max = Math.max(...n);
+    el.querySelectorAll('[data-eq]').forEach((li, i) => { li.querySelector('i').style.width = (calc.visto ? (n[i] / max) * 100 : 0) + '%'; li.querySelector('em').textContent = calc.visto ? n[i] : 0; });
+    const out = $('cG'); const de = Number(out.textContent) || 0;
+    if (!calc.visto) { out.textContent = '0'; return; }
+    if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = g; return; }
+    const t0 = performance.now(); cancelAnimationFrame(pintaCalc.raf);
+    const paso = (t) => { const p = Math.min(1, (t - t0) / 600); out.textContent = Math.round(de + (g - de) * (1 - Math.pow(1 - p, 3))); if (p < 1) pintaCalc.raf = requestAnimationFrame(paso); };
+    pintaCalc.raf = requestAnimationFrame(paso);
+  }
+  document.addEventListener('input', (e) => { if (e.target.id === 'cPeso') { calc.peso = Number(e.target.value); pintaCalc(false); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-cobj]'); if (b) { calc.obj = b.dataset.cobj; pintaCalc(true); } });
+  // las secciones entran con un pequeño desplazamiento al aparecer en pantalla
+  const vigia = 'IntersectionObserver' in window ? new IntersectionObserver((ls) => ls.forEach((x) => { if (!x.isIntersecting) return; x.target.classList.add('visto'); vigia.unobserve(x.target); if (x.target.id === 'calc' && !calc.visto) { calc.visto = true; pintaCalc(true); } }), { threshold: 0.18 }) : null;
+  const observa = (raiz) => { if (!vigia) { raiz.querySelectorAll('.rev').forEach((x) => x.classList.add('visto')); calc.visto = true; pintaCalc(false); return; } raiz.querySelectorAll('.rev:not(.visto)').forEach((x) => vigia.observe(x)); };
   function pintaInicio() {
     const el = $('inicio'); if (!el) return;
     const tiles = C.categorias.map((c) => { const ps = C.productos.filter((p) => p.cat === c.id); const p = ps.find((x) => x.destacado) || ps.find((x) => stock(x.id) > 0) || ps[0]; return p ? `<button class="tile ${c.icono && C.icoBase ? 'con-ico' : ''}" data-cat="${esc(c.id)}">${c.icono && C.icoBase ? `<span class="tile-ico"><i class="ico" style="--ico:url(${C.icoBase}${c.icono}.png)"></i></span>` : `<span class="tile-img">${imagen(p)}</span>`}<b>${esc(c.nombre)}</b><small>${ps.length} ${ps.length === 1 ? 'producto' : 'productos'}</small></button>` : ''; }).join('');
-    const carril = (titulo, l, extra = '') => (l.length >= 3 ? `<div class="carril"><div class="carril-cab"><h2>${titulo}</h2>${extra}</div><div class="carril-f">${l.slice(0, 10).map(tarjeta).join('')}</div></div>` : '');
+    const carril = (titulo, l, extra = '') => (l.length >= 3 ? `<div class="carril rev"><div class="carril-cab"><h2>${titulo}</h2>${extra}</div><div class="carril-f">${l.slice(0, 10).map(tarjeta).join('')}</div></div>` : '');
     const ofertas = C.productos.filter((p) => p.antes && stock(p.id) > 0);
     const nuevos = C.productos.filter((p) => p.nuevo && stock(p.id) > 0);
-    el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
+    el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${C.marca ? calcHtml() : ''}${carril('Recién llegado', nuevos)}</div>`;
+    pintaCalc(false); observa(el);
   }
   function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, baja); else if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
@@ -208,7 +296,7 @@
     if (a.objetivo) { abreChat(false); filtra({ objetivo: a.objetivo, cat: '', q: '' }); }
   }
   const dice = (ent, titulo) => { const a = recibir(ent, titulo); pintaChat(); pintaCatalogo(); if (a) setTimeout(() => accionChat(a), 650); };
-  const abreChat = (si = true) => { $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
+  const abreChat = (si = true) => { if (si && $('flot')) ancla($('chat'), $('chatBtn'), true); $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
 
   // ---------------------------------------------------------------- eventos
   // lleva la página hasta un producto y lo resalta (lo usa el asistente al hablar de él)
@@ -261,12 +349,10 @@
     if ((C.marcasDest || []).length) S.push({ k: 'Marcas', t: 'Las marcas que mueven la tienda', c: 'Marcas', h: `<div class="cs-marcas">${C.marcasDest.map((m) => `<button data-marca="${esc(m)}"><b>${esc(m)}</b><small>${C.productos.filter((p) => p.marca === m).length} productos</small></button>`).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo el catálogo</button>' });
     if (S.length < 2) return false;
     el.classList.add('car'); el.setAttribute('aria-roledescription', 'carrusel');
-    const n2 = (n) => String(n).padStart(2, '0');
     el.innerHTML = `<div class="car-cab"><span class="kicker" id="carK"></span><h2 id="carT"></h2></div>
       <div class="car-esc">${S.map((s, i) => `<div class="car-s" data-i="${i}" ${i ? 'inert' : ''}>${s.h}</div>`).join('')}</div>
-      <div class="car-pie"><div class="car-cta" id="carCta"></div>
-        <div class="car-nav"><button class="car-fl" data-car-paso="-1" aria-label="Anterior">‹</button><span class="car-num" aria-live="polite"><b id="carN">01</b> / ${n2(S.length)}</span><button class="car-fl" data-car-paso="1" aria-label="Siguiente">›</button></div></div>
-      <div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div>`;
+      <div class="car-cta" id="carCta"></div>
+      <div class="car-nav"><button class="car-fl" data-car-paso="-1" aria-label="Anterior">‹</button><div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div><button class="car-fl" data-car-paso="1" aria-label="Siguiente">›</button></div>`;
     let act = 0; let reloj = null; let dentro = false;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const programa = () => { clearTimeout(reloj); if (!quieto && !dentro && !document.hidden) reloj = setTimeout(() => pon(act + 1), 7000); };
@@ -275,7 +361,7 @@
       el.querySelectorAll('.car-s').forEach((x, k) => { x.classList.toggle('act', k === act); x.toggleAttribute('inert', k !== act); });
       el.querySelectorAll('[data-car]').forEach((x, k) => { x.classList.toggle('act', k === act); x.setAttribute('aria-selected', String(k === act)); });
       const cab = el.querySelector('.car-cab'); cab.classList.remove('cambia'); void cab.offsetWidth; cab.classList.add('cambia');
-      $('carK').textContent = S[act].k; $('carT').textContent = S[act].t; $('carN').textContent = n2(act + 1); $('carCta').innerHTML = S[act].cta;
+      $('carK').textContent = S[act].k; $('carT').textContent = S[act].t; $('carCta').innerHTML = S[act].cta;
       programa();
     };
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-car]'); if (b) return pon(Number(b.dataset.car)); const f = e.target.closest('[data-car-paso]'); if (f) pon(act + Number(f.dataset.carPaso)); });
@@ -309,8 +395,6 @@
     const t = ev.target.closest('button,a,[data-cierra-velo]'); if (!t) return;
     const d = t.dataset;
     if ('inicio' in d) { ev.preventDefault(); Object.assign(F, { n: 20, cat: '', objetivo: '', q: '', marca: '' }); $('busca').value = ''; pintaCatalogo(); ver('inicio'); }
-    else if ('ubiCierra' in d) { $('ubi').hidden = true; $('ubiBtn').setAttribute('aria-expanded', 'false'); $('ubiBtn').focus(); }
-    else if (t.id === 'ubiBtn') { const u = $('ubi'); u.hidden = !u.hidden; if (!u.hidden) abreChat(false); t.setAttribute('aria-expanded', String(!u.hidden)); }
     else if (d.cat !== undefined) { ev.preventDefault(); cierraSiModal(); filtra({ cat: d.cat, objetivo: '', q: '', marca: '' }); $('busca').value = ''; }
     else if (d.marca !== undefined) { cierraSiModal(); const dentro = !!t.closest('#marcas'); filtra(dentro ? { marca: d.marca } : { marca: d.marca, cat: '', objetivo: '', q: '' }, !dentro); if (!dentro) $('busca').value = ''; }
     else if ('ofertas' in d) { $('orden').value = 'ofertas'; filtra({ cat: '', objetivo: '', q: '', marca: '', orden: 'ofertas' }); }
@@ -331,14 +415,14 @@
     else if (d.paso) pasoCompra(Number(d.paso));
     else if ('ejemplo' in d) { Object.assign(D, { nombre: 'Laura Gómez Ruiz', email: 'laura@ejemplo.com', tel: '600 111 222', dir: 'Calle Mayor 14, 2.º B', cp: '19001', ciudad: 'Guadalajara' }); pasoCompra(1); }
     else if ('cierraModal' in d) cierraModal();
-    else if (t.id === 'chatBtn') { if ($('ubi')) { $('ubi').hidden = true; $('ubiBtn').setAttribute('aria-expanded', 'false'); } abreChat(!$('chat').classList.contains('abierto')); }
+    else if (t.id === 'chatBtn') { cierraPop(false); abreChat(!$('chat').classList.contains('abierto')); }
     else if (t.id === 'chatCierra') abreChat(false);
     else if (d.bot) dice({ id: d.bot }, t.textContent);
     else if (d.sug) dice({ texto: d.sug });
     else if ('abreChat' in d) { ev.preventDefault(); abreChat(); }
   });
   $('modal').addEventListener('mousedown', (e) => { if (e.target === $('modal')) cierraModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('modal').classList.contains('ver')) cierraModal(); else if ($('carro').classList.contains('abierto')) abreCarro(false); else abreChat(false); });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (popAbierto) cierraPop(true); else if ($('modal').classList.contains('ver')) cierraModal(); else if ($('carro').classList.contains('abierto')) abreCarro(false); else abreChat(false); });
   document.addEventListener('submit', (ev) => {
     ev.preventDefault(); const f = ev.target;
     if (f.id === 'fBoletin') { if (f.web?.value) return; if (f.consiente && !f.consiente.checked) { toast('Marca la casilla para aceptar recibir ofertas.'); return; } f.reset(); toast('Casi listo: te hemos enviado un correo para confirmar la suscripción.'); }

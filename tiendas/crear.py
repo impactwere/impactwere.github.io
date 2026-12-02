@@ -111,7 +111,7 @@ AJ7 = {
     "fuentes": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap",
     "tema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--tinta": "#070b14", "--suave": "#566176", "--fondo": "#ffffff", "--capa": "#f0f4f9", "--linea": "#dde4ee", "--radio": "6px",
              "--f-titulo": "'Bebas Neue',Impact,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "400", "--t-caja": "uppercase", "--t-espacio": ".01em",
-             "--cab-fondo": "#070b14", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
+             "--cab-fondo": "#04060c", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
     "panelTema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--fondo": "#060a12", "--capa": "#0e1624", "--linea": "#1e2a3f", "--tinta": "#eef3fb", "--suave": "#93a2ba", "--barra": "#03060c", "--sobre-tinta": "#070b14"},
     "hero": {"kicker": "Suplementación deportiva · Guadalajara", "eco": "AJ7", "h1": "Te decimos qué necesitas, <em>y qué no</em>",
              "p": "Suplementación deportiva con envíos a toda España y tienda física en Guadalajara. Te escuchamos antes de venderte.",
@@ -125,7 +125,11 @@ AJ7 = {
              {"id": "alimentacion", "icono": "avena", "nombre": "Alimentación", "cats": ["alimentacion"]}, {"id": "ropa", "icono": "tirantes", "nombre": "Ropa", "cats": ["ropa"]}, {"id": "planes", "icono": "plan", "nombre": "Rutinas", "cats": ["planes"]}],
     "cupones": [{"codigo": "AJ7-10", "pct": 10, "nota": "Clientes con descuento del 10 %"}, {"codigo": "VUELTAALGYM", "pct": 10, "nota": "Promo vuelta al gym (Instagram)", "caduca": "2027-01-31"}],
     "pestanas": True, "marcasDest": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"], "fotoFondo": "/propuestas/aj7/arte/fondo-portada.jpg",
-    "instagram": [["aj7.fitness", "AJ7", "Instagram de la tienda"], ["chechu.aj7fitness", "Chechu", "Instagram de Chechu, entrenador personal"]],
+    "instagram": [
+        {"u": "aj7.fitness", "corto": "AJ7", "nombre": "AJ7 Fitness", "rol": "Tienda de suplementación · Guadalajara", "avatar": "logo",
+         "puntos": ["Novedades que llegan a la tienda", "Ofertas y códigos cuando los hay", "Consejos para elegir bien tu suplementación"]},
+        {"u": "chechu.aj7fitness", "corto": "Chechu", "nombre": "Chechu", "rol": "Entrenador personal · AJ7 Fitness", "avatar": "sil-biceps",
+         "puntos": ["Rutinas y técnica de entrenamiento", "Asesorías personalizadas", "Consejos de nutrición y entrenamiento"]}],
     "resenas": {"nota": 5.0, "n": 87, "fuente": "Google", "destacan": ["Calidad-precio", "Variedad y sabores", "Envío en menos de 24 h", "La atención del equipo"]},
     "packBarras": ["Proteína ISO 90 % + creatina Creapure", "Shaker de regalo y envío gratis"],
     "complementos": True, "serviciosIncluye": ["Adaptada a tu nivel y a tu objetivo", "Según los días que puedes entrenar", "La prepara el equipo de AJ7 Fitness"], "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"], "horarioTexto": "Lunes a viernes: 10:00–14:00 y 17:00–20:00",
@@ -445,7 +449,7 @@ def _bloque(b, c):
         return f'<section class="bloque oscuro" id="meta"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="metas">{tarj}</div><p style="margin-top:26px"><button class="btn grande" data-abre-chat>{e(b["cta"])}</button></p></div></section>'
     if b["tipo"] == "manifiesto":
         cr = "".join(f"<div>{ico(c, (x2 or [None])[0], 'ico crit-i')}<b>{e(t)}</b><p>{e(x)}</p></div>" for t, x, *x2 in b["criterios"])
-        return f'<section class="bloque oscuro manifiesto"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="criterios">{cr}</div></div></section>'
+        return f'<section class="bloque oscuro{" gris" if b.get("clase") == "gris" else ""} manifiesto"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="criterios">{cr}</div></div></section>'
     if b["tipo"] == "guia":
         tarj = "".join(f'<article class="guia-c {"osc" if g.get("osc") else ""}" data-eco="{e(g["eco"])}">{ico(c, g.get("icono"), "ico guia-i")}<span class="kicker">{e(g["kicker"])}</span><h3>{e(g["t1"])}<em>{e(g["t2"])}</em></h3><p>{e(g["p"])}</p><button data-cat="{e(g["cat"])}">{e(g["cta"])}</button></article>' for g in b["items"])
         return f'<section class="{cl}" id="guia"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="guias">{tarj}</div></div></section>'
@@ -516,17 +520,30 @@ def pagina_tienda(c, prof):
     bloques_abajo = list(c["bloques"]); cinta_arriba = ""
     if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
         cinta_arriba = bloque(bloques_abajo.pop(0), c).replace('class="cinta-m"', 'class="cinta-m arriba"')
+        bloques_abajo = [b for b in bloques_abajo if b["tipo"] not in ("opiniones", "cinta")]
+        finales = [dict(b, clase="gris") for b in bloques_abajo if b["tipo"] in ("manifiesto", "faq")]
+        bloques_abajo = [b for b in bloques_abajo if b["tipo"] not in ("manifiesto", "faq")] + finales
     ubi = ""
     flot_ini = flot_fin = ""
     if c.get("tiendaFisica") and c.get("pestanas"):
         mapa = "https://www.google.com/maps/search/?api=1&query=" + _q(c["nombre"] + ", " + c["direccion"].replace(" · ", ", "))
-        ig = "".join(f'<a class="ig-btn" href="https://www.instagram.com/{e(u)}/" target="_blank" rel="noopener" aria-label="{e(d)} (@{e(u)})" title="@{e(u)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r=".600" fill="currentColor"/></svg><span>{e(t)}</span></a>' for u, t, d in c.get("instagram", []))
-        flot_ini = ('<div id="flot"><button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Tienda</span></button>' + ig)
-        flot_fin = "</div>"
-        ubi = (f'<div id="ubi" role="dialog" aria-label="Dónde estamos" hidden><button class="ubi-x" data-ubi-cierra aria-label="Cerrar">✕</button><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>'
-               + (f'<p class="ubi-h">{e(c["horarioTexto"])}</p>' if c.get("horarioTexto") else "")
-               + (f'<p>Tel. <a href="tel:+34{e(c["telefono"].replace(" ", ""))}">{e(c["telefono"])}</a></p>' if c.get("telefono") else "")
-               + f'<a class="btn ancho" href="{e(mapa)}" target="_blank" rel="noopener">Ver la tienda en Google Maps</a></div>')
+        svg = lambda d, w=2: f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+        PIN = '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+        IG = '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>'
+        ig = "".join(f'<button class="ig-btn" data-ig="{k}" aria-expanded="false" aria-controls="igPop" aria-label="Instagram de {e(x["nombre"])} (@{e(x["u"])})">{svg(IG)}<span>{e(x["corto"])}</span></button>' for k, x in enumerate(c.get("instagram", [])))
+        flot_ini = '<div id="flot">'
+        flot_fin = f'<button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos">{svg(PIN, 2.2)}<span>Tienda</span></button>{ig}</div>'
+        tel = c.get("telefono", "")
+        ubi = (f'<div id="ubi" class="pop" role="dialog" aria-labelledby="ubiT" hidden>'
+               f'<button class="pop-x" data-pop-cierra aria-label="Cerrar">{svg("<path d=\"M6 6l12 12M18 6L6 18\"/>", 2.4)}</button>'
+               f'<div class="pop-cab"><span class="pop-av">' + (f'<img src="{e(c["logo"])}" alt="" width="52" height="52">' if c.get("logo") else "") + f'</span>'
+               f'<div><b id="ubiT">{e(c["nombre"])}</b><span class="ubi-estado" id="ubiEstado"></span></div></div>'
+               f'<ul class="pop-datos"><li>{svg(PIN)}<span>{e(c["direccion"])}</span></li>'
+               + (f'<li>{svg("<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>")}<span>{e(c["horarioTexto"])}</span></li>' if c.get("horarioTexto") else "")
+               + (f'<li>{svg("<path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z\"/>")}<a href="tel:+34{e(tel.replace(" ", ""))}">{e(tel)}</a></li>' if tel else "")
+               + f'</ul><div class="pop-acc"><a class="btn" href="{e(mapa)}" target="_blank" rel="noopener">{svg(PIN, 2.2)}Ver en Google Maps</a>'
+               + (f'<a class="btn sec" href="tel:+34{e(tel.replace(" ", ""))}">Llamar</a>' if tel else "") + '</div></div>'
+               '<div id="igPop" class="pop ig" role="dialog" aria-labelledby="igT" hidden></div>')
     return f"""<!doctype html>
 <html lang="es" style="{e(estilo(c["tema"]))}">
 <head>
@@ -570,7 +587,7 @@ def pagina_tienda(c, prof):
 {objs}
 <section id="inicio" aria-label="Categorías y destacados"></section>
 <section id="catalogo"><div class="env">
-  <div class="barra-cat"><span class="cat-ico" id="catIco" aria-hidden="true" hidden></span><div><h2 id="tituloCat">{e(c["textos"]["todo"])}</h2><p id="catDesc" class="cat-desc"></p><p id="cuenta"></p></div>
+  <div class="barra-cat"><div><div class="bc-tit"><span class="cat-ico" id="catIco" aria-hidden="true" hidden></span><h2 id="tituloCat">{e(c["textos"]["todo"])}</h2></div><p id="catDesc" class="cat-desc"></p><p id="cuenta"></p></div>
     <label>Ordenar por <select id="orden"><option value="destacados">Destacados</option><option value="precio">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="ofertas">Ofertas</option></select></label></div>
   <div id="marcas" hidden></div>
   <div id="grid" aria-live="polite"></div>

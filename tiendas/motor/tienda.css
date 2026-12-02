@@ -447,3 +447,44 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 @media (prefers-reduced-motion:no-preference){.resalta{animation:resalta 3s ease-out}}
 .resalta{outline:3px solid var(--marca);outline-offset:3px;border-radius:calc(var(--radio) * 1.5)}
 @keyframes resalta{0%,35%{box-shadow:0 0 0 10px color-mix(in srgb,var(--marca) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+/* ---- fichas flotantes encima de su botón (tienda e Instagram) ---- */
+#chat{transform-origin:var(--fx,50%) 100%}
+.pop{position:fixed;right:20px;bottom:84px;z-index:37;width:min(340px,calc(100vw - 24px));display:grid;gap:14px;padding:18px;border-radius:20px;background:#0c1320;color:#eef3fb;font-size:14.5px;border:1px solid transparent;box-shadow:0 0 0 1px #ffffff1f,0 30px 70px -20px rgb(0 0 0/.75);transform-origin:var(--fx,50%) 100%}
+.pop[hidden]{display:none}
+.pop::after{content:"";position:absolute;bottom:-7px;left:calc(var(--fx,50%) - 7px);width:14px;height:14px;background:#0c1320;transform:rotate(45deg);box-shadow:1px 1px 0 #ffffff1f}
+@media (prefers-reduced-motion:no-preference){.pop:not([hidden]){animation:entra-pop .22s ease-out}}
+@keyframes entra-pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.pop-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#ffffffb8;background:#ffffff10;transition:background-color .15s,color .15s}
+@media (hover:hover){.pop-x:hover{background:#ffffff22;color:#fff}}
+.pop-cab,.ig-cab{display:flex;gap:14px;align-items:center;padding-right:38px}
+.pop-av{width:54px;height:54px;border-radius:14px;overflow:hidden;background:#fff;flex:none;box-shadow:0 0 0 1px #ffffff26}
+.pop-av img{width:100%;height:100%;object-fit:cover}
+.pop-cab b,.ig-cab b{display:block;font-size:17.5px;line-height:1.2}
+.ubi-estado{display:inline-flex;align-items:center;gap:7px;margin-top:4px;font-size:13px;font-weight:700;color:#fca5a5}
+.ubi-estado:empty{display:none}
+.ubi-estado::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.ubi-estado.abierto{color:#4ade80}
+.pop-datos{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid #ffffff14;display:grid;gap:11px;color:#c9d3e0;line-height:1.4}
+.pop-datos li{display:grid;grid-template-columns:18px 1fr;gap:11px;align-items:start}
+.pop-datos svg{color:var(--marca);margin-top:1px}
+.pop-datos a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pop-acc{display:flex;gap:8px;flex-wrap:wrap}
+.pop-acc .btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;font-size:14px;white-space:nowrap}
+.pop .btn.sec{background:transparent;color:#fff;border:0;box-shadow:inset 0 0 0 1.5px #ffffff40}
+.ig-anillo{width:70px;height:70px;border-radius:50%;padding:3px;flex:none;display:grid;background:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
+.ig-anillo>img,.ig-anillo>.ig-sil{width:100%;height:100%;border-radius:50%;border:3px solid #0c1320;object-fit:cover;background:#fff}
+.ig-sil{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#16345a,#08101d)!important}
+.ig-sil::before{content:"";width:72%;height:72%;background:linear-gradient(160deg,#fff,var(--marca));-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.ig-user{display:block;margin-top:2px;font-weight:700;font-size:14px;color:#f9a8d4}
+.ig-cab small{display:block;margin-top:3px;font-size:12.5px;color:#93a2ba}
+.ig-que{margin:0;padding-top:12px;border-top:1px solid #ffffff14;font:700 11px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#93a2ba}
+.ig-lista{list-style:none;margin:-4px 0 0;padding:0;display:grid;gap:8px;color:#dfe6ef}
+.ig-lista li{display:flex;gap:10px}.ig-lista li::before{content:"✓";color:#f472b6;font-weight:800}
+.pop .btn.ig-ver{background:linear-gradient(90deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border:0}
+@media (hover:hover){.pop .btn.ig-ver:hover{filter:brightness(1.08)}}
+.ig-btn{cursor:pointer}
+.ig-btn[aria-expanded="true"],#ubiBtn[aria-expanded="true"]{box-shadow:0 0 0 2px var(--marca),0 14px 30px -12px rgb(0 0 0/.5)}
+#ubi.pop{background:#0c1320;color:#eef3fb;border:1px solid transparent;padding:18px;gap:14px;font-size:14.5px;display:grid;width:min(340px,calc(100vw - 24px))}
+#ubi.pop[hidden]{display:none}
+#ubi.pop .btn{margin-top:0}
+.pop:focus{outline:none}
