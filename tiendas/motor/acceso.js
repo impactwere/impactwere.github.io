@@ -2,7 +2,7 @@
    panel real: mensaje de error que no dice si la cuenta existe, comprobación anti-bots tras varios fallos,
    bloqueo temporal tras 5 intentos y registro de accesos (pestaña «Seguridad»).
    Simulado en el navegador: en la versión real lo comprueba el servidor y la contraseña nunca se guarda aquí.
-   En esta demostración, cualquier correo con una contraseña de 8 caracteres o más entra; una más corta cuenta como fallo. */
+   En esta demostración entra cualquier correo con una contraseña fuerte (10 caracteres o más, con letras y números); otra cuenta como fallo. */
 (() => {
   const C = window.TIENDA;
   const CLAVE = `acceso-panel-${C.id}`; const INT = `acceso-intentos-${C.id}`; const LOG = `accesos-${C.id}`;
@@ -12,6 +12,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nombreDe = (correo) => { const n = correo.split('@')[0].split(/[._-]/)[0]; return n.charAt(0).toUpperCase() + n.slice(1); };
   const logo = C.logo ? `<img src="${esc(C.logo)}" alt="">` : esc(C.marcaCorta || C.nombre);
+  const fuerte = (c) => c.length >= 10 && /[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(c) && /\d/.test(c); // política: 10+ caracteres, letras y números
   const intentos = () => leer(INT) || { fallos: 0, hasta: 0 };
   const guardaInt = (x) => localStorage.setItem(INT, JSON.stringify(x));
   const dispositivo = () => { const u = navigator.userAgent; return `${/Mobile|Android|iPhone/.test(u) ? 'Móvil' : 'Ordenador'} · ${/Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador'}`; };
@@ -34,7 +35,7 @@
       <p class="acc-sub">Entra para gestionar pedidos, productos, stock y la atención por WhatsApp.</p>
       <form id="fAcceso" novalidate>
         <label class="campo">Correo<input name="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></label>
-        <label class="campo">Contraseña<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
+        <label class="campo">Contraseña<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" placeholder="10+ caracteres, letras y números" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
         <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="acc-fila"><label class="recuerda"><input type="checkbox" name="recordar"><span>Recordarme en este equipo</span></label><button type="button" class="enl-acc" data-acc="olvido">¿Has olvidado la contraseña?</button></div>
         <div class="captcha-c" id="accCaptcha" hidden><button type="button" class="captcha" role="checkbox" aria-checked="false" data-acc="captcha"><i></i><span>Confirmo que soy una persona</span></button><small>Protección anti-bots</small></div>
@@ -77,7 +78,7 @@
       if (!capt.hidden && !verificado) { msg('Antes de seguir, confirma que eres una persona.'); capt.querySelector('button').focus(); return; }
       const b = f.querySelector('.acc-entrar'); b.disabled = true; b.textContent = 'Entrando…';
       setTimeout(() => {
-        if (clave.length >= 8) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
+        if (fuerte(clave)) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
         const x = intentos(); x.fallos++; b.disabled = false; b.textContent = 'Entrar';
         if (x.fallos >= MAX) { x.hasta = Date.now() + BLOQUEO; guardaInt(x); registra(correo, 'bloqueado'); bloqueado(); return; }
         guardaInt(x); registra(correo, 'fallo'); f.clave.value = ''; f.clave.focus(); verificado = false;
@@ -170,29 +171,86 @@
     else bloqueaDatos(g);
   });
 
+  // ---------------------------------------------------------------- copias de seguridad cifradas (AES-256-GCM con clave derivada de una contraseña, PBKDF2)
+  const DATOS = `impactwere-tienda-${C.id}-v4`; const ULT = `ultima-copia-${C.id}`;
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const deB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  async function llave(clave, sal) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+  async function cifra(clave) {
+    const sal = crypto.getRandomValues(new Uint8Array(16)); const iv = crypto.getRandomValues(new Uint8Array(12));
+    const datos = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await llave(clave, sal), new TextEncoder().encode(localStorage.getItem(DATOS) || '{}')));
+    return { formato: 'impactwere-copia', v: 1, tienda: C.id, fecha: new Date().toISOString(), sal: b64(sal), iv: b64(iv), datos: b64(datos) };
+  }
+  async function descifra(copia, clave) {
+    if (copia?.formato !== 'impactwere-copia') throw new Error('Ese archivo no es una copia de seguridad de la tienda.');
+    if (copia.tienda !== C.id) throw new Error('Esa copia es de otra tienda.');
+    let txt; try { txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(copia.iv) }, await llave(clave, deB64(copia.sal)), deB64(copia.datos))); } catch { throw new Error('No se puede abrir: la contraseña no es la de esa copia o el archivo está dañado.'); }
+    const d = JSON.parse(txt); if (d.v !== 4 || !Array.isArray(d.pedidos)) throw new Error('La copia se abre pero no tiene el formato de la tienda.');
+    return { d, txt };
+  }
+  const resumen = (d, fecha) => `Copia válida del ${new Date(fecha).toLocaleString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}: ${d.pedidos.length} pedidos, ${Object.keys(d.productos || {}).length} productos con stock, ${Object.values(d.chats || {}).reduce((t, l) => t + l.length, 0)} mensajes.`;
+  let copiaLeida = null; let ultimoMsg = null; // el mensaje se conserva aunque el panel se refresque solo
+  function bloqueCopias() {
+    const u = Number(localStorage.getItem(ULT)) || 0; const dias = u ? Math.floor((Date.now() - u) / 864e5) : null;
+    return `<div class="bloque" id="copias"><h3>Copias de seguridad <span class="sec">cifradas con contraseña · AES-256</span></h3>
+      <p class="intro">Descarga una copia de todos los datos (pedidos, productos, stock, cupones y chats) cifrada: sin la contraseña no se puede abrir. Guárdala fuera del ordenador de la tienda (por ejemplo, en el Drive de la empresa) y comprueba de vez en cuando que se puede restaurar.</p>
+      <p class="${dias == null || dias > 7 ? 'seg-alerta' : 'seg-bien'}">${u ? `Última copia descargada: ${fecha(u)}${dias > 7 ? ` (hace ${dias} días: toca hacer otra)` : ''}.` : 'Aún no se ha descargado ninguna copia desde este equipo.'}</p>
+      <div class="copias-f"><label class="campo">Contraseña para la copia<input id="cpClave" type="password" autocomplete="new-password" placeholder="10+ caracteres, letras y números"></label><button class="p" data-copia="baja">Descargar copia cifrada</button></div>
+      <div class="copias-f"><label class="campo">Comprobar o restaurar una copia<input id="cpArchivo" type="file" accept=".json,application/json"></label><label class="campo">Su contraseña<input id="cpClave2" type="password" autocomplete="off"></label><button data-copia="prueba">Comprobar</button>${copiaLeida ? '<button class="peligro" data-copia="restaura">Restaurar esta copia</button>' : ''}</div>
+      <p id="cpMsg" class="cp-msg ${ultimoMsg ? (ultimoMsg.bien ? 'bien' : 'mal') : ''}" role="status" aria-live="polite">${ultimoMsg ? esc(ultimoMsg.t) : ''}</p></div>`;
+  }
+  const cpMsg = (t, bien) => { ultimoMsg = { t, bien: !!bien }; const m = document.getElementById('cpMsg'); if (m) { m.textContent = t; m.className = `cp-msg ${bien ? 'bien' : 'mal'}`; } };
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copia]'); if (!b) return;
+    if (ses?.rol !== 'admin') return;
+    const accion = b.dataset.copia;
+    try {
+      if (accion === 'baja') {
+        const clave = document.getElementById('cpClave').value;
+        if (!fuerte(clave)) { cpMsg('Pon una contraseña fuerte para la copia: 10 caracteres o más, con letras y números. Apúntala en un sitio seguro: sin ella la copia no se puede abrir.'); return; }
+        b.disabled = true; b.textContent = 'Cifrando…';
+        const copia = await cifra(clave); const blob = new Blob([JSON.stringify(copia)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `copia-${C.id}-${copia.fecha.slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        localStorage.setItem(ULT, String(Date.now())); registra(ses.correo || ses.nombre, 'copia-baja'); window.SEGURIDAD.ultimaCopia = copia;
+        window.TO?.cambio?.(); cpMsg('Copia descargada y cifrada. Guárdala fuera de este ordenador.', true);
+      } else if (accion === 'prueba') {
+        const f = document.getElementById('cpArchivo').files?.[0]; const clave = document.getElementById('cpClave2').value;
+        if (!f) { cpMsg('Elige el archivo de la copia.'); return; }
+        const copia = JSON.parse(await f.text()); const { d, txt } = await descifra(copia, clave);
+        copiaLeida = { txt, fecha: copia.fecha }; registra(ses.correo || ses.nombre, 'copia-prueba');
+        const m = resumen(d, copia.fecha) + ' Se puede restaurar.';
+        window.TO?.cambio?.(); setTimeout(() => cpMsg(m, true), 50);
+      } else if (accion === 'restaura' && copiaLeida) {
+        if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Sustituye los datos actuales'; return; }
+        localStorage.setItem(DATOS, copiaLeida.txt); registra(ses.correo || ses.nombre, 'copia-restaura'); copiaLeida = null; location.reload();
+      }
+    } catch (err) { cpMsg(err.message || 'No se ha podido completar.'); b.disabled = false; if (accion === 'baja') b.textContent = 'Descargar copia cifrada'; }
+  });
   // ---------------------------------------------------------------- pestaña «Seguridad»
-  const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'], 'rgpd-exporta': ['Descargó datos de un cliente', 'neutro'], 'rgpd-borra': ['Borró datos de un cliente', 'neutro'] };
+  const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'], 'rgpd-exporta': ['Descargó datos de un cliente', 'neutro'], 'copia-baja': ['Descargó una copia de seguridad', 'neutro'], 'copia-prueba': ['Comprobó una copia de seguridad', 'neutro'], 'copia-restaura': ['Restauró una copia de seguridad', 'mal'], 'Sesión cerrada por inactividad': ['Sesión cerrada por inactividad', 'neutro'], 'rgpd-borra': ['Borró datos de un cliente', 'neutro'] };
   const fecha = (ts) => new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   function vista() {
     const l = leer(LOG) || semillaLog(); const x = intentos();
     const tarj = [
       ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura del banco (Redsys) o de PayPal. La tienda nunca la ve ni la guarda: así se cumple PCI DSS.'],
       ['Cortafuegos y anti-bots', 'Todo el tráfico pasa por un cortafuegos (WAF) que frena ataques, bots y avalanchas de visitas antes de llegar a la web, para que no se caiga.'],
-      ['Acceso al panel protegido', `Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. Contraseñas cifradas y verificación en dos pasos.`],
+      ['Acceso al panel protegido', `Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
       ['Formularios a prueba de bots', 'Compra, boletín y códigos de descuento llevan trampas para bots y límite de intentos (nadie puede probar cupones a lo loco).'],
       ['Datos de clientes cuidados', 'Conexión cifrada (HTTPS), servidores en la UE, solo el equipo con cuenta ve los datos y queda registro de quién entra (RGPD).'],
-      ['Copias y vigilancia', 'Copia de seguridad diaria cifrada y aviso si la web o el asistente dejan de responder.'],
+      ['Copias y vigilancia', 'Copias de seguridad cifradas (AES-256) que se pueden descargar y comprobar aquí abajo, y aviso si la web o el asistente dejan de responder.'],
+      ['Pedidos comprobados', 'Cada pedido lleva número único y huella: el panel avisa si falta un número, si hay uno repetido o si alguien lo ha cambiado por fuera.'],
     ];
     return `<p class="intro">Cómo está protegida la tienda. Lo de abajo es el registro de quién ha intentado entrar al panel.</p>
       <div class="seg-g">${tarj.map(([t, p]) => `<div class="seg-c"><span class="seg-ok" aria-hidden="true">✓</span><div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div>
       ${x.hasta > Date.now() ? '<p class="seg-alerta">Hay un bloqueo activo en el acceso por demasiados intentos fallidos.</p>' : ''}
+      ${ses?.rol === 'admin' ? bloqueCopias() : ''}
       ${ses?.rol === 'admin' ? bloqueRgpd() : '<div class="bloque"><h3>Derechos de los clientes (RGPD)</h3><p class="intro">Solo el equipo con cuenta puede buscar, descargar o borrar los datos de un cliente.</p></div>'}
       <div class="bloque"><h3>Accesos al panel <span class="sec">últimos intentos</span></h3>
       <div class="tabla"><table><thead><tr><th>Cuándo</th><th>Cuenta</th><th>Resultado</th><th>Dispositivo</th></tr></thead><tbody>
       ${l.slice(0, 20).map((a) => { const [t, c] = RES[a.resultado] || [a.resultado, 'neutro']; return `<tr><td>${fecha(a.ts)}</td><td>${esc(a.correo)}</td><td><span class="pill seg-${c}">${t}</span></td><td><small>${esc(a.disp)}</small></td></tr>`; }).join('')}
       </tbody></table></div></div>`;
   }
-  window.SEGURIDAD = { vista, repinta() {} };
+  window.SEGURIDAD = { vista, repinta() {}, cifra, descifra, fuerte };
   // sesión cerrada sola tras 20 minutos sin tocar nada (si alguien deja el ordenador abierto en la tienda)
   { const INACT = 20 * 60e3; let ultimo = Date.now(); const toca = () => { ultimo = Date.now(); };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
