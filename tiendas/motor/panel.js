@@ -16,7 +16,7 @@
     return `<tr class="${p.estado}"><td><b>${p.id}</b><small>${fechaCorta(p.ts)} · ${hora(p.ts)}</small></td>
       <td>${esc(p.cliente.nombre)}<small>${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'} · ${p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
       ${corto ? '' : `<td>${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</td>`}
-      <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></td>
+      <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small>${p.cupon ? `<small class="cup-p">Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</td>
       <td><span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
       <td class="acc">${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}</td></tr>`;
   }
@@ -34,6 +34,7 @@
 
   function vista() {
     if (pest === 'productos' && window.ADMIN) return window.ADMIN.vista();
+    if (pest === 'seguridad' && window.SEGURIDAD) return window.SEGURIDAD.vista();
     const S = E(); const peds = S.pedidos;
     const bajos = C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo);
     const ab = abiertos(); const deHoy = peds.filter((p) => p.ts >= hoy0() && ventas(p));
@@ -69,9 +70,9 @@
         <div class="tabla"><table><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">Stock</th><th>Estado</th><th></th></tr></thead><tbody>
         ${l.slice(0, 80).map((p) => { const s = S.productos[p.id]; const [c, tx] = estadoStock(p.id); const esp = S.espera.filter((e) => e.producto === p.id).length;
           return `<tr><td class="con-img"><span class="mini">${imagen(p)}</span><span><b>${esc(p.nombre)}</b><small>${esc(C.categorias.find((x) => x.id === p.cat)?.nombre || '')}${esp ? ` · ${esp} esperando` : ''}</small></span></td><td class="n">${euro(p.precio)}</td>
-            <td class="n"><b>${s.stock}</b><small>mín. ${s.minimo}</small><div class="medidor ${c}"><i style="width:${Math.min(100, (s.stock / Math.max(s.minimo * 3, 1)) * 100)}%"></i></div></td>
+            <td class="n"><input class="uds" type="number" min="0" step="1" inputmode="numeric" value="${s.stock}" data-uds="${esc(p.id)}" aria-label="Unidades de ${esc(p.nombre)}"><small>mín. ${s.minimo}</small><div class="medidor ${c}"><i style="width:${Math.min(100, (s.stock / Math.max(s.minimo * 3, 1)) * 100)}%"></i></div></td>
             <td><span class="pill s-${c}">${c === 'bajo' ? 'Bajo mínimo' : tx}</span></td>
-            <td class="acc"><button data-a="menos" data-id="${esc(p.id)}" title="Recuento: una menos" aria-label="Una menos">−</button><button data-a="mas" data-id="${esc(p.id)}" title="Recuento: una más" aria-label="Una más">+</button><button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></td></tr>`; }).join('')}
+            <td class="acc"><button data-a="menos" data-id="${esc(p.id)}" title="Recuento: una menos" aria-label="Una menos">−</button><button data-a="mas" data-id="${esc(p.id)}" title="Recuento: una más" aria-label="Una más">+</button>${s.stock > 0 ? `<button data-adm="sin-stock" data-id="${esc(p.id)}">Sin stock</button>` : ''}<button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></td></tr>`; }).join('')}
         </tbody></table></div>${l.length > 80 ? `<p class="intro">Se muestran 80 de ${l.length}. Usa el buscador para afinar.</p>` : ''}`;
     }
     if (pest === 'atencion') {
@@ -108,7 +109,7 @@
   }
   function pintar(conservaFoco = false) {
     const S = E(); const n = { hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos']] : []), ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos']].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${t}${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos']] : []), ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${t}${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
     const foco = conservaFoco && ['qStock', 'qProd'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     $('cont').innerHTML = vista();
     if (foco && $(foco)) { const i = $(foco); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
@@ -139,6 +140,7 @@
   document.addEventListener('focusin', (e) => { const el = e.target.closest?.('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.classList.add('ver'); coloca(r.left, r.top); });
   document.addEventListener('focusout', () => tip.classList.remove('ver'));
   if (window.ADMIN) window.ADMIN.repinta = () => pintar(true);
+  if (window.SEGURIDAD) window.SEGURIDAD.repinta = () => { if (pest === 'seguridad') pintar(true); };
   alCambiar(() => pintar(true));
   $('cont').classList.add('entra'); pintar();
 })();

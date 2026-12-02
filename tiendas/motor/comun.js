@@ -55,7 +55,7 @@
     return { v: 4, productos, pedidos, seq, espera, avisos: [], chats: { web: [] }, canal: 'web', sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Inventario sincronizado con la tienda online' }] };
   }
   let E;
-  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); guardar(); } aplicaCatalogo(); return E; }
+  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); guardar(); } aplicaCatalogo(); cupones(); return E; }
   const chatDe = (c = 'web') => (E.chats[c] ||= []);
   let canalAct = 'web';
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } }
@@ -90,6 +90,7 @@
     if (limpio.precio != null) limpio.precio = redondea(Number(limpio.precio));
     if (limpio.antes != null) limpio.antes = Number(limpio.antes) > limpio.precio ? redondea(Number(limpio.antes)) : null;
     if (limpio.img && !limpio.grande) limpio.grande = limpio.img;
+    if ('precio' in limpio || 'antes' in limpio) limpio.previo = null;
     let id = d.id; const antes = id ? prodCfg(id) : null;
     if (!id) {
       id = `n${Date.now().toString(36)}`;
@@ -123,11 +124,15 @@
   }
   /** Rebaja un porcentaje (o la quita, con pct = 0) a los productos que cumplen el filtro. */
   function rebaja(filtro, pct) {
-    const l = C.todos.filter(filtro); let n = 0;
+    const l = C.todos.filter(filtro); let n = 0; const hayPromo = l.some((p) => p.previo);
     for (const p of l) {
-      const base = p.antes || p.precio;
-      if (pct > 0) guardarSilencio(p.id, { precio: redondea(base * (1 - pct / 100)), antes: base });
-      else if (p.antes) guardarSilencio(p.id, { precio: p.antes, antes: null });
+      if (pct > 0) {
+        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const base = prev.antes || prev.precio;
+        const nuevo = redondea(base * (1 - pct / 100));
+        if (nuevo >= prev.precio) { if (p.previo) guardarSilencio(p.id, { precio: prev.precio, antes: prev.antes, previo: null }); continue; } // su oferta ya es mejor
+        guardarSilencio(p.id, { precio: nuevo, antes: base, previo: prev });
+      } else if (p.previo) guardarSilencio(p.id, { precio: p.previo.precio, antes: p.previo.antes, previo: null });
+      else if (p.antes && !hayPromo) guardarSilencio(p.id, { precio: p.antes, antes: null });
       else continue;
       n++;
     }
@@ -136,12 +141,48 @@
   }
   function guardarSilencio(id, campos) { const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
 
+  // ---------------------------------------------------------------- cupones de descuento
+  // Un código por pedido. Por defecto no se acumula con ofertas: el descuento solo se aplica a lo que no está rebajado.
+  const normCod = (s) => String(s || '').toUpperCase().replace(/\s+/g, '');
+  function cupones() { return (E.cupones ||= (C.cupones || []).map((c) => ({ usos: 0, activo: true, acumulable: false, ...c }))); }
+  /** Comprueba un código con las líneas del carrito. Devuelve { ok, msg, cupon, base, descuento }. */
+  function validarCupon(codigo, lineas, cliente = {}) {
+    const k = normCod(codigo); if (!k) return { ok: false, msg: 'Escribe el código.' };
+    const c = cupones().find((x) => x.codigo === k);
+    if (!c) return { ok: false, msg: 'Ese código no existe. Revisa que esté bien escrito.' };
+    if (!c.activo) return { ok: false, msg: 'Ese código ya no está activo.' };
+    if (c.caduca && Date.now() > new Date(`${c.caduca}T23:59:59`).getTime()) return { ok: false, msg: 'Ese código ha caducado.' };
+    if (c.max && c.usos >= c.max) return { ok: false, msg: 'Ese código ya se ha usado todas las veces permitidas.' };
+    if (c.para) { const quien = norm(`${cliente.email || ''} ${cliente.tel || ''}`).replace(/\s/g, ''); const para = norm(c.para).replace(/\s/g, ''); if (quien && !quien.includes(para)) return { ok: false, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
+    const lin = lineas.map((l) => ({ ...l, p: prodCfg(l.id) })).filter((l) => l.p);
+    const sub = lin.reduce((t, l) => t + l.precio * l.cant, 0);
+    if (c.minimo && sub < c.minimo) return { ok: false, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
+    const valen = lin.filter((l) => c.acumulable || !l.p.antes);
+    const base = valen.reduce((t, l) => t + l.precio * l.cant, 0);
+    if (!base) return { ok: false, msg: 'Todo lo del carrito ya está de oferta, y este código no se acumula con otras ofertas.' };
+    const descuento = redondea(base * c.pct / 100);
+    const parte = valen.length < lin.length;
+    return { ok: true, cupon: c, base, descuento, msg: `Código ${c.codigo}: −${c.pct} %${parte ? ' (solo en lo que no está de oferta: no se acumula)' : ''}.` };
+  }
+  function guardarCupon(d, original) {
+    const l = cupones(); const cod = normCod(d.codigo);
+    if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.';
+    if (l.some((x) => x.codigo === cod && x.codigo !== original)) return 'Ya hay un cupón con ese código.';
+    const nuevo = { usos: 0, activo: true, acumulable: false, ...(l.find((x) => x.codigo === original) || {}), ...d, codigo: cod };
+    const i = l.findIndex((x) => x.codigo === original); if (i >= 0) l[i] = nuevo; else l.unshift(nuevo);
+    mover(`${i >= 0 ? 'Cupón editado' : 'Cupón nuevo'}: ${cod} (−${d.pct} %)`); cambio(); return '';
+  }
+  function borrarCupon(codigo) { E.cupones = cupones().filter((x) => x.codigo !== codigo); mover(`Cupón eliminado: ${codigo}`); cambio(); }
+
   /** Crea un pedido (de la web o del asistente), descuenta el stock y avisa si algo queda bajo mínimo. */
-  function crearPedido({ origen, cliente, lineas, envio, pago }) {
-    const sub = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
+  function crearPedido({ origen, cliente, lineas, envio, pago, cupon }) {
+    const sub0 = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
+    const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
+    if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`); }
+    const sub = redondea(sub0 - desc);
     const gastos = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const estado = pago === 'transferencia' ? 'pendiente' : pago === 'tienda' ? 'listo' : 'pagado';
-    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: sub + gastos, estado };
+    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}) };
     E.pedidos.unshift(ped);
     for (const l of lineas) {
       const p = E.productos[l.id]; const cfg = prodCfg(l.id); if (!p || cfg?.servicio) continue;
@@ -160,6 +201,11 @@
     const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa} (seguimiento ${p.seguimiento}). Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
+  }
+  function ponerStock(id, n) {
+    const s = E.productos[id]; if (!s) return; const v = Math.max(0, Math.round(Number(n) || 0)); if (v === s.stock) return [];
+    if (v > s.stock) return entrada(id, v - s.stock);
+    mover(`Stock corregido: ${prodCfg(id).nombre} ${s.stock} → ${v}`); s.stock = v; cambio(); return [];
   }
   function entrada(id, n) {
     const p = E.productos[id]; const cfg = prodCfg(id); p.stock += n;
@@ -387,6 +433,6 @@
   const _imagenVieja = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    guardarProducto, borrarProducto, rebaja, aplicaCatalogo,
+    ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); } };
 })();

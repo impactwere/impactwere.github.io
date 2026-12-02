@@ -12,6 +12,38 @@
   const toast = (t) => { const el = $('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const sinFoto = (p) => !p.img || p.img === C.sinFoto;
 
+  // ---------------------------------------------------------------- cupones (en la pestaña Productos)
+  let cuponesAbierto = false; let cupEdit = null;
+  const fechaC = (f) => (f ? new Date(`${f}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  function panelCupones() {
+    const l = TO.cupones(); const c = (cupEdit && l.find((x) => x.codigo === cupEdit)) || {};
+    const caducado = (x) => x.caduca && Date.now() > new Date(`${x.caduca}T23:59:59`).getTime();
+    return `<div class="bloque adm-cup"><div class="cup-cab"><div><h3>Cupones de descuento</h3><p class="intro">Códigos que el cliente escribe en el carrito. Solo vale uno por pedido y, salvo que lo marques, no se suma a productos que ya están de oferta.</p></div></div>
+      <form id="fCuponAdm" class="cup-form" novalidate>
+        <label>Código<input name="codigo" value="${esc(c.codigo || '')}" maxlength="24" autocomplete="off" placeholder="AJ7-10" required></label>
+        <label>Descuento<span class="con-ud"><input name="pct" type="number" min="1" max="90" step="1" value="${esc(c.pct ?? 10)}" inputmode="numeric"><span>%</span></span></label>
+        <label>Solo para <small>(correo o teléfono, opcional)</small><input name="para" value="${esc(c.para || '')}" autocomplete="off" placeholder="Cualquier cliente"></label>
+        <label>Usos máximos<input name="max" type="number" min="1" step="1" value="${esc(c.max || '')}" placeholder="Sin límite" inputmode="numeric"></label>
+        <label>Caduca<input name="caduca" type="date" value="${esc(c.caduca || '')}"></label>
+        <label>Pedido mínimo<span class="con-ud"><input name="minimo" type="number" min="0" step="0.01" value="${esc(c.minimo || '')}" placeholder="Sin mínimo" inputmode="decimal"><span>€</span></span></label>
+        <label class="chk cup-chk"><input type="checkbox" name="acumulable" ${c.acumulable ? 'checked' : ''}><span>También en productos de oferta</span></label>
+        <label class="cup-nota">Nota interna<input name="nota" value="${esc(c.nota || '')}" maxlength="80" autocomplete="off" placeholder="Para quién es o por qué"></label>
+        <p class="error" id="cupErr" role="alert" hidden></p>
+        <div class="cup-acc"><button class="p">${cupEdit ? 'Guardar cambios' : 'Crear cupón'}</button>${cupEdit ? '<button type="button" data-adm="cup-nuevo">Cancelar</button>' : ''}</div>
+      </form>
+      ${l.length ? `<div class="tabla"><table class="cup-t"><thead><tr><th>Código</th><th class="n">Descuento</th><th>Condiciones</th><th class="n">Usado</th><th>Activo</th><th></th></tr></thead><tbody>
+      ${l.map((x) => `<tr class="${!x.activo || caducado(x) ? 'oculto' : ''}"><td><b class="cod">${esc(x.codigo)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</td><td class="n"><b>−${x.pct} %</b></td>
+        <td><small>${[x.para ? `Solo ${esc(x.para)}` : 'Cualquier cliente', x.acumulable ? 'se suma a ofertas' : 'no se suma a ofertas', x.minimo ? `desde ${euro(x.minimo)}` : '', x.caduca ? `${caducado(x) ? 'caducó' : 'hasta'} el ${fechaC(x.caduca)}` : ''].filter(Boolean).join(' · ')}</small></td>
+        <td class="n">${x.usos}${x.max ? ` / ${x.max}` : ''}</td>
+        <td><button class="interr" role="switch" aria-checked="${!!x.activo}" data-adm="cup-activo" data-cod="${esc(x.codigo)}" aria-label="${x.activo ? 'Desactivar' : 'Activar'} ${esc(x.codigo)}"><i></i><span>${x.activo ? 'Sí' : 'No'}</span></button></td>
+        <td class="acc"><button data-adm="cup-editar" data-cod="${esc(x.codigo)}">Editar</button><button data-adm="cup-borrar" data-cod="${esc(x.codigo)}">Borrar</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Todavía no hay cupones.</div>'}</div>`;
+  }
+  function guardaCupon(f) {
+    const d = { codigo: f.codigo.value, pct: Math.round(Number(f.pct.value)), para: f.para.value.trim(), max: f.max.value ? Math.round(Number(f.max.value)) : null, caduca: f.caduca.value || null, minimo: f.minimo.value ? Number(f.minimo.value) : 0, acumulable: f.acumulable.checked, nota: f.nota.value.trim() };
+    const err = TO.guardarCupon(d, cupEdit); if (err) { const e = $('cupErr'); e.textContent = err; e.hidden = false; return; }
+    toast(cupEdit ? `Cupón ${d.codigo.toUpperCase()} guardado.` : `Cupón ${d.codigo.toUpperCase()} creado: ya se puede usar en la tienda.`); cupEdit = null; window.ADMIN.repinta();
+  }
+
   function lista() {
     const w = norm(q);
     return C.todos.filter((p) => !p.servicio || filtro === 'todos')
@@ -30,10 +62,10 @@
     const nOfe = T.filter((p) => p.antes).length; const nOc = T.filter((p) => p.oculto).length;
     const chips = [['todos', `Todos (${T.length})`], ['oferta', `En oferta (${nOfe})`], ['nuevos', 'Novedades'], ['agotados', 'Agotados'], ['sinfoto', 'Sin foto'], ['ocultos', `Ocultos (${nOc})`]];
     return `<p class="intro">Aquí cambias lo que se ve en la tienda: precios, rebajas, fotos, descripciones, sabores y productos nuevos. Al guardar, la web y el asistente de WhatsApp lo usan al momento.</p>
-      <div class="adm-barra"><button class="p" data-adm="nuevo">+ Nuevo producto</button><button class="sec-b ${rebajasAbierto ? 'sel' : ''}" data-adm="rebajas" aria-expanded="${rebajasAbierto}">Rebajas</button>
+      <div class="adm-barra"><button class="p" data-adm="nuevo">+ Nuevo producto</button><button class="sec-b ${rebajasAbierto ? 'sel' : ''}" data-adm="rebajas" aria-expanded="${rebajasAbierto}">Rebajas</button><button class="sec-b ${cuponesAbierto ? 'sel' : ''}" data-adm="cupones" aria-expanded="${cuponesAbierto}">Cupones (${TO.cupones().filter((x) => x.activo).length})</button>
         <input class="buscar" id="qProd" placeholder="Buscar por nombre, marca o categoría…" value="${esc(q)}" aria-label="Buscar producto">
         <select id="fCatProd" class="sel-c" aria-label="Categoría"><option value="">Todas las categorías</option>${C.categorias.map((c) => `<option value="${esc(c.id)}" ${fCat === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
-      ${rebajasAbierto ? panelRebajas() : ''}
+      ${rebajasAbierto ? panelRebajas() : ''}${cuponesAbierto ? panelCupones() : ''}
       <div class="filtros">${chips.map(([k, t]) => `<button class="chip ${filtro === k ? 'sel' : ''}" data-fprod="${k}">${t}</button>`).join('')}</div>
       ${l.length ? `<div class="tabla"><table class="adm-t"><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">Stock</th><th>En la tienda</th><th></th></tr></thead><tbody>
       ${l.slice(0, limite).map(fila).join('')}</tbody></table></div>${l.length > limite ? `<p class="mas-p"><button data-adm="mas">Ver ${Math.min(60, l.length - limite)} más (quedan ${l.length - limite})</button></p>` : ''}`
@@ -43,7 +75,7 @@
     const [c, tx] = estadoStock(p.id); const s = E().productos[p.id] || { stock: 0 };
     return `<tr class="${p.oculto ? 'oculto' : ''}"><td class="con-img"><span class="mini">${imagen(p)}</span><span><b>${esc(p.nombre)}</b><small>${esc([p.marca, nombreCat(p.cat)].filter(Boolean).join(' · '))}${p.nuevo ? ' · <em class="et">Novedad</em>' : ''}${p.destacado ? ' · <em class="et">Destacado</em>' : ''}${sinFoto(p) ? ' · <em class="et aviso">Sin foto</em>' : ''}</small></span></td>
       <td class="n"><b>${euro(p.precio)}</b>${p.antes ? `<small><s>${euro(p.antes)}</s> <span class="pill s-oferta">−${pct(p)} %</span></small>` : ''}</td>
-      <td class="n">${p.servicio ? '<small>Servicio</small>' : `<b>${s.stock}</b><small class="st-${c}">${c === 'ok' ? 'en stock' : tx.toLowerCase()}</small>`}</td>
+      <td class="n">${p.servicio ? '<small>Servicio</small>' : `<span class="uds-c"><input class="uds" type="number" min="0" step="1" inputmode="numeric" value="${s.stock}" data-uds="${esc(p.id)}" aria-label="Unidades de ${esc(p.nombre)}">${s.stock > 0 ? `<button class="sin-st" data-adm="sin-stock" data-id="${esc(p.id)}" title="Poner sin stock">Sin stock</button>` : ''}</span><small class="st-${c}">${c === 'ok' ? 'en stock' : tx.toLowerCase()}</small>`}</td>
       <td><button class="interr" role="switch" aria-checked="${!p.oculto}" data-adm="visible" data-id="${esc(p.id)}" aria-label="${p.oculto ? 'Mostrar' : 'Ocultar'} ${esc(p.nombre)} en la tienda"><i></i><span>${p.oculto ? 'Oculto' : 'Visible'}</span></button></td>
       <td class="acc"><a class="enl" href="./#p=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" ${p.oculto ? 'hidden' : ''}>Ver</a><button class="p" data-adm="editar" data-id="${esc(p.id)}">Editar</button></td></tr>`;
   }
@@ -163,6 +195,12 @@
       if (n) { f.antes.value = base.toFixed(2); f.precio.value = (Math.round(base * (1 - n / 100) * 100) / 100).toFixed(2); } else if (f.antes.value) { f.precio.value = Number(f.antes.value).toFixed(2); f.antes.value = ''; } previa(); return true; }
     if (!d.adm) return false;
     const a = d.adm;
+    if (a === 'cupones') { cuponesAbierto = !cuponesAbierto; cupEdit = null; window.ADMIN.repinta(); return true; }
+    if (a === 'cup-nuevo') { cupEdit = null; window.ADMIN.repinta(); return true; }
+    if (a === 'cup-editar') { cupEdit = d.cod; window.ADMIN.repinta(); document.querySelector('#fCuponAdm [name=codigo]')?.focus(); return true; }
+    if (a === 'cup-activo') { const x = TO.cupones().find((c) => c.codigo === d.cod); TO.guardarCupon({ ...x, activo: !x.activo }, x.codigo); toast(x.activo ? `Cupón ${x.codigo} desactivado.` : `Cupón ${x.codigo} activo.`); return true; }
+    if (a === 'cup-borrar') { if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro?'; return true; } TO.borrarCupon(d.cod); toast(`Cupón ${d.cod} borrado.`); return true; }
+    if (a === 'sin-stock') { const p = TO.prodCfg(d.id); TO.ponerStock(d.id, 0); toast(`«${p.nombre}» sin stock: en la tienda sale agotado y se puede pedir aviso.`); return true; }
     if (a === 'nuevo') abre(null);
     else if (a === 'editar') abre(d.id);
     else if (a === 'cerrar') dlg.close();
@@ -175,6 +213,13 @@
     else if (a === 'quitar-rebajas') { const f = $('fRebaja'); const n = TO.rebaja(filtroAmbito(f.ambito.value), 0); toast(n ? `Rebaja quitada de ${n} productos.` : 'Ese grupo no tenía rebajas.'); }
     return true;
   }
+  document.addEventListener('submit', (e) => { if (e.target.id === 'fCuponAdm') { e.preventDefault(); guardaCupon(e.target); } });
+  document.addEventListener('change', (e) => {
+    const i = e.target.closest?.('[data-uds]'); if (!i) return; const p = TO.prodCfg(i.dataset.uds); const n = Number(i.value);
+    if (!(n >= 0) || i.value === '') { i.value = i.defaultValue; return; }
+    const av = TO.ponerStock(p.id, n) || []; toast(`«${p.nombre}»: ${Math.round(n)} unidades.${av.length ? ` Avisados por WhatsApp: ${av.join(', ')}.` : ''}`);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-uds]')) { e.preventDefault(); e.target.blur(); } });
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'fRebaja') return; e.preventDefault(); const f = e.target; const n = Math.round(Number(f.pct.value));
     if (!(n >= 1 && n <= 90)) { $('rebCuenta').textContent = 'Pon un descuento entre 1 y 90 %.'; return; }

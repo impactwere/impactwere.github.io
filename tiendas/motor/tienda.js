@@ -14,6 +14,12 @@
   let carro = []; try { carro = JSON.parse(localStorage.getItem(`carro-${C.id}`)) || []; } catch { carro = []; }
   const guardaCarro = () => localStorage.setItem(`carro-${C.id}`, JSON.stringify(carro));
   const subtotal = () => carro.reduce((t, l) => t + prodCfg(l.id).precio * l.cant, 0);
+  let codigo = localStorage.getItem(`cupon-${C.id}`) || '';
+  const lineasCarro = () => carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio }));
+  const cuponAct = () => (codigo && window.TO.validarCupon ? window.TO.validarCupon(codigo, lineasCarro(), { email: D.email, tel: D.tel }) : null);
+  const descuento = () => { const v = cuponAct(); return v?.ok ? v.descuento : 0; };
+  const bloqueCupon = () => { if (!window.TO.validarCupon || !(C.cuponesEnTienda ?? (window.TO.cupones().length > 0))) return ''; const v = cuponAct();
+    return `<form class="cupon" id="fCupon"><label for="cuponCod">Código de descuento</label><div><input id="cuponCod" value="${esc(codigo)}" autocomplete="off" autocapitalize="characters" placeholder="Ej.: AJ7-10"><button class="btn sec">${codigo ? 'Cambiar' : 'Aplicar'}</button></div>${codigo ? `<p class="cupon-msg ${v?.ok ? 'ok' : 'mal'}" role="status">${esc(v?.msg || '')}${v?.ok ? ` <b>−${euro(v.descuento)}</b>` : ''} <button type="button" class="enlace" data-quita-cupon>Quitar</button></p>` : ''}</form>`; };
   const unidades = () => carro.reduce((t, l) => t + l.cant, 0);
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 3200); };
 
@@ -98,7 +104,8 @@
       ${(() => { if (falta <= 0) return ''; const s = C.productos.filter((p) => !p.servicio && stock(p.id) > 0 && p.precio >= falta && !carro.some((l) => l.id === p.id)).sort((a, b) => a.precio - b.precio)[0]; return s ? `<div class="sugiere"><span class="mini">${imagen(s)}</span><span>Añade <b>${esc(s.nombre)}</b> (${euro(s.precio)}) y el envío te sale gratis</span><button class="btn" data-add="${esc(s.id)}">Añadir</button></div>` : ''; })()}
       <ul class="lineas">${carro.map((l, i) => { const p = prodCfg(l.id); return `<li><div class="mini">${imagen(p)}</div><div><b>${esc(p.nombre)}</b>${l.var ? `<small>${esc(l.var)}</small>` : ''}<div class="cant peq"><button data-c="${i}" data-d="-1" aria-label="Una menos">−</button><output>${l.cant}</output><button data-c="${i}" data-d="1" aria-label="Una más">+</button></div></div><div class="imp">${euro(p.precio * l.cant)}<button class="enlace" data-quita="${i}">Quitar</button></div></li>`; }).join('')}</ul>`
       : `<div class="carro-vacio"><b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
-    $('carroPie').innerHTML = carro.length ? `<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div><p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
+    const dto = descuento();
+    $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
   }
   const abreCarro = (si = true) => { $('carro').classList.toggle('abierto', si); $('velo').classList.toggle('ver', si); if (si) $('carro').querySelector('button')?.focus(); };
 
@@ -107,15 +114,16 @@
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   function pasoCompra(n = 1) {
     if (!carro.length) return;
-    const sub = subtotal(); const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
+    const bruto = subtotal(); const dto = descuento(); const sub = bruto - dto; const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const pasos = `<ol class="pasos">${['Tus datos', 'Envío', 'Pago'].map((t, i) => `<li class="${i + 1 === n ? 'act' : i + 1 < n ? 'hecho' : ''}"><span>${i + 1 < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>`;
-    const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}</ul><div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div><div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">IVA incluido.</p></aside>`;
+    const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">IVA incluido.</p></aside>`;
     let cuerpo = '';
     if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
       <label>Nombre y apellidos<input name="nombre" autocomplete="name" required value="${esc(D.nombre)}"></label>
       <div class="dos"><label>Correo<input name="email" type="email" autocomplete="email" required value="${esc(D.email)}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" required value="${esc(D.tel)}"></label></div>
       <label>Dirección<input name="dir" autocomplete="street-address" required value="${esc(D.dir)}"></label>
       <div class="dos"><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" value="${esc(D.cp)}"></label><label>Población<input name="ciudad" autocomplete="address-level2" required value="${esc(D.ciudad)}"></label></div>
+      <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="error" id="eDatos" role="alert" hidden></p>
       <div class="acciones"><button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button><button class="btn grande">Continuar</button></div></form>`;
     if (n === 2) cuerpo = `<form id="fEnvio" class="form"><h2 id="mTit">¿Cómo lo quieres recibir?</h2>
@@ -132,7 +140,7 @@
   function pasarela(total, hecho) {
     const tel = D.tel || '600 111 222';
     const P = {
-      tarjeta: `<div class="tpv"><header><b>TPV Virtual</b><span>Redsys · entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><p class="com">${esc(C.nombre)}</p><label>Número de tarjeta<input value="4548 81•• •••• 0004" readonly></label><div class="dos"><label>Caducidad<input value="12/34" readonly></label><label>CVV<input value="•••" readonly></label></div><p class="nota">Tarjeta de pruebas del banco: en esta demo no se introduce ni se cobra nada.</p><button class="btn ancho grande" data-pagar>Pagar ${euro(total)}</button></div>`,
+      tarjeta: `<div class="tpv"><div class="tpv-url"><span aria-hidden="true">🔒</span>sis.redsys.es · página segura del banco</div><header><b>TPV Virtual</b><span>Redsys · entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><p class="com">${esc(C.nombre)}</p><label>Número de tarjeta<input value="4548 81•• •••• 0004" readonly></label><div class="dos"><label>Caducidad<input value="12/34" readonly></label><label>CVV<input value="•••" readonly></label></div><p class="nota">Estás en la página del banco: ${esc(C.nombre)} no ve ni guarda los datos de tu tarjeta. Tu banco te pedirá confirmarlo en su app.</p><button class="btn ancho grande" data-pagar>Pagar ${euro(total)}</button></div>`,
       bizum: `<div class="tpv bizum"><header><b>Bizum</b><span>entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><label>Tu móvil<input value="${esc(tel)}" readonly></label><p class="nota">Te llegaría un aviso a la app de tu banco para confirmar. En esta demo se confirma solo.</p><button class="btn ancho grande" data-pagar>Enviar aviso al banco</button></div>`,
       paypal: `<div class="tpv paypal"><header><b>PayPal</b><span>sandbox</span></header><p class="imp-t">${euro(total)}</p><p class="nota">Aquí se abriría PayPal para que entres con tu cuenta. En esta demo se aprueba solo.</p><button class="btn ancho grande" data-pagar>Pagar con PayPal</button></div>`,
     }[D.pago];
@@ -141,9 +149,10 @@
     document.querySelector('[data-pagar]').onclick = (e) => { e.target.disabled = true; e.target.textContent = 'Autorizando con el banco…'; setTimeout(hecho, 1300); };
   }
   function terminaCompra() {
-    const sub = subtotal(); const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
+    const sub = subtotal() - descuento(); const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     pasarela(sub + gastos, () => {
-      const ped = crearPedido({ origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago });
+      const ped = crearPedido({ origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null });
+      codigo = ''; localStorage.removeItem(`cupon-${C.id}`);
       (window.TO.E().sesion.web ||= {}).nombre = D.nombre; window.TO.chatDe('web').push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
       carro = []; guardaCarro(); pintaCarro(); pintaCatalogo();
       modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${ped.id}</p>
@@ -199,6 +208,7 @@
     else if (t.id === 'carroBtn') abreCarro();
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
+    else if (t.hasAttribute('data-quita-cupon')) { codigo = ''; localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); }
     else if (d.quita !== undefined) { carro.splice(Number(d.quita), 1); guardaCarro(); pintaCarro(); }
     else if ('comprar' in d) { abreCarro(false); pasoCompra(1); }
     else if (d.paso) pasoCompra(Number(d.paso));
@@ -214,10 +224,12 @@
   document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('modal').classList.contains('ver')) cierraModal(); else if ($('carro').classList.contains('abierto')) abreCarro(false); else abreChat(false); });
   document.addEventListener('submit', (ev) => {
     ev.preventDefault(); const f = ev.target;
-    if (f.id === 'fBoletin') { f.reset(); toast('Apuntado. En la tienda real recibirías las ofertas por correo.'); }
+    if (f.id === 'fBoletin') { if (f.web?.value) return; f.reset(); toast('Apuntado. En la tienda real recibirías las ofertas por correo.'); }
+    if (f.id === 'fCupon') { const ic = JSON.parse(sessionStorage.getItem('cupon-intentos') || '{"n":0,"t":0}'); if (ic.t > Date.now()) { toast(`Demasiados códigos probados. Espera ${Math.ceil((ic.t - Date.now()) / 1000)} segundos.`); return; }
+      codigo = $('cuponCod').value.trim().toUpperCase().replace(/\s+/g, ''); if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); const v = cuponAct(); if (codigo && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); toast(v?.ok ? `Descuento aplicado: −${euro(v.descuento)}` : v?.msg || 'Código quitado.'); return; }
     if (f.id === 'fBusca') { filtra({ q: $('busca').value.trim(), cat: '', objetivo: '' }); }
     if (f.id === 'fChat') { const t = $('chatTexto').value.trim(); if (!t) return; $('chatTexto').value = ''; dice({ texto: t }); }
-    if (f.id === 'fDatos') { const v = Object.fromEntries(new FormData(f)); Object.assign(D, v); const falta = !v.nombre.trim() ? 'tu nombre' : !/^\S+@\S+\.\S+$/.test(v.email) ? 'un correo válido' : v.tel.replace(/\D/g, '').length < 9 ? 'un teléfono de 9 cifras' : !v.dir.trim() ? 'la dirección' : !/^\d{5}$/.test(v.cp) ? 'un código postal de 5 cifras' : !v.ciudad.trim() ? 'la población' : ''; if (falta) { const e = $('eDatos'); e.hidden = false; e.textContent = `Falta ${falta}.`; return; } pasoCompra(2); }
+    if (f.id === 'fDatos') { const v = Object.fromEntries(new FormData(f)); if (v.web) return; delete v.web; Object.assign(D, v); const falta = !v.nombre.trim() ? 'tu nombre' : !/^\S+@\S+\.\S+$/.test(v.email) ? 'un correo válido' : v.tel.replace(/\D/g, '').length < 9 ? 'un teléfono de 9 cifras' : !v.dir.trim() ? 'la dirección' : !/^\d{5}$/.test(v.cp) ? 'un código postal de 5 cifras' : !v.ciudad.trim() ? 'la población' : ''; if (falta) { const e = $('eDatos'); e.hidden = false; e.textContent = `Falta ${falta}.`; return; } pasoCompra(2); }
     if (f.id === 'fEnvio') { D.envio = new FormData(f).get('envio'); if (D.envio === 'tienda' && D.pago === 'reembolso') D.pago = C.pagos[0]; pasoCompra(3); }
     if (f.id === 'fPago') { const v = new FormData(f); D.pago = v.get('pago'); if (!v.get('legal')) { const e = $('ePago'); e.hidden = false; e.textContent = 'Marca la casilla de condiciones para continuar.'; return; } terminaCompra(); }
   });

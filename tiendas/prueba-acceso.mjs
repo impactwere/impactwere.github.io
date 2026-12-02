@@ -27,6 +27,30 @@ await clic('.ver-clave'); ok(await p.$eval('#fAcceso [name=clave]', (e) => e.typ
 await clic('[data-acc="olvido"]'); await espera(100);
 ok(/no parece válido|Escribe tu correo/.test(await texto('#accMsg')) || /enlace/.test(await texto('#accMsg')), '«¿Has olvidado la contraseña?» responde');
 
+// contraseña mal, anti-bots y bloqueo
+const vacia = async (sel) => p.$eval(sel, (e) => { e.value = ''; });
+await vacia('#fAcceso [name=correo]'); await vacia('#fAcceso [name=clave]');
+await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com');
+for (let i = 1; i <= 2; i++) { await vacia('#fAcceso [name=clave]'); await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(900); }
+ok(/Correo o contraseña incorrectos/.test(await texto('#accMsg')), 'contraseña mal: dice «Correo o contraseña incorrectos» (sin desvelar si la cuenta existe)');
+ok(await p.$eval('#accCaptcha', (e) => e.hidden), 'con 2 fallos todavía no pide la comprobación anti-bots');
+await vacia('#fAcceso [name=clave]'); await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(900);
+ok(!(await p.$eval('#accCaptcha', (e) => e.hidden)), 'al 3.er fallo pide confirmar que es una persona');
+ok(/quedan 2 intentos/.test(await texto('#accMsg')), 'avisa de cuántos intentos quedan');
+await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(300);
+ok(/confirma que eres una persona/.test(await texto('#accMsg')), 'sin la comprobación no deja intentarlo');
+await foto('1b-captcha');
+await clic('#accCaptcha .captcha'); await espera(1100);
+ok(await p.$eval('#accCaptcha .captcha', (e) => e.getAttribute('aria-checked') === 'true'), 'la comprobación anti-bots se marca como verificada');
+await clic('#fAcceso .acc-entrar'); await espera(900);
+await clic('#accCaptcha .captcha'); await espera(1100);
+await vacia('#fAcceso [name=clave]'); await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(900);
+ok(/Bloqueado/.test(await texto('#fAcceso .acc-entrar')) && await p.$eval('#fAcceso .acc-entrar', (e) => e.disabled), 'al 5.º fallo el acceso queda bloqueado con cuenta atrás');
+await foto('1c-bloqueo');
+await p.reload({ waitUntil: 'networkidle2' }); await espera(400);
+ok(/Bloqueado/.test(await texto('#fAcceso .acc-entrar')), 'recargar la página no quita el bloqueo');
+await p.evaluate(() => localStorage.removeItem('acceso-intentos-aj7')); await p.reload({ waitUntil: 'networkidle2' }); await espera(400);
+
 // invitado
 await clic('[data-acc="invitado"]'); await espera(400);
 ok(!(await p.$('#acceso')), 'como invitado entra al panel');
@@ -54,6 +78,11 @@ ok(/Entrando/.test(await texto('#fAcceso .acc-entrar')), 'el botón dice «Entra
 await espera(900);
 ok(!(await p.$('#acceso')), 'con correo y contraseña entra');
 ok(/Chechu/.test(await texto('#usuario')) && /Administrador/.test(await texto('#usuario')), 'la cabecera dice «Chechu · Administrador»');
+await clic('[data-p="seguridad"]'); await espera(300);
+const seg = await texto('#cont');
+ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
+ok(/Bloqueado/.test(seg) && /Contraseña incorrecta/.test(seg) && /Invitado/.test(seg) && /Correcto/.test(seg), 'y registra los accesos: correctos, fallidos, bloqueos e invitados');
+await foto('4-seguridad');
 await clic('[data-p="productos"]'); await espera(300); await clic('.adm-t [data-adm="editar"]'); await espera(400);
 ok(await p.$('dialog.editor[open]'), 'ya puede editar productos');
 await foto('3-admin');

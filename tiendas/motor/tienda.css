@@ -319,3 +319,13 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
   .modal-c{padding:18px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* cupón en el carrito */
+.cupon{display:grid;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--linea)}
+.cupon label{font-size:13px;font-weight:700}
+.cupon>div{display:flex;gap:6px}
+.cupon input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:var(--radio);padding:9px 11px;font:inherit;text-transform:uppercase;letter-spacing:.04em;background:var(--fondo);color:var(--tinta)}
+.cupon .btn{padding-inline:14px}
+.cupon-msg{margin:0;font-size:13px}.cupon-msg.ok{color:#15803d}.cupon-msg.mal{color:#b91c1c}
+.tot.dto b{color:#15803d}
+.trampa{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.tpv-url{display:flex;gap:6px;align-items:center;margin:-4px 0 10px;padding:6px 10px;border-radius:8px;background:#eef2f6;color:#334155;font-size:12.5px;font-weight:600}

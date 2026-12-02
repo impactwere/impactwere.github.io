@@ -1,15 +1,31 @@
-/* Acceso al panel: inicio de sesión del equipo o entrada como invitado (solo mirar).
-   Simulado en el navegador: en la versión real lo comprueba el servidor y la contraseña nunca se guarda aquí. */
+/* Acceso al panel: inicio de sesión del equipo o entrada como invitado (solo mirar), con las protecciones del
+   panel real: mensaje de error que no dice si la cuenta existe, comprobación anti-bots tras varios fallos,
+   bloqueo temporal tras 5 intentos y registro de accesos (pestaña «Seguridad»).
+   Simulado en el navegador: en la versión real lo comprueba el servidor y la contraseña nunca se guarda aquí.
+   En esta demostración, cualquier correo con una contraseña de 8 caracteres o más entra; una más corta cuenta como fallo. */
 (() => {
   const C = window.TIENDA;
-  const CLAVE = `acceso-panel-${C.id}`;
-  const leer = () => { try { return JSON.parse(sessionStorage.getItem(CLAVE) || localStorage.getItem(CLAVE)); } catch { return null; } };
-  let ses = leer();
+  const CLAVE = `acceso-panel-${C.id}`; const INT = `acceso-intentos-${C.id}`; const LOG = `accesos-${C.id}`;
+  const MAX = 5; const CAPTCHA_DESDE = 3; const BLOQUEO = 5 * 60e3;
+  const leer = (k, s = localStorage) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
+  let ses = leer(CLAVE, sessionStorage) || leer(CLAVE);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nombreDe = (correo) => { const n = correo.split('@')[0].split(/[._-]/)[0]; return n.charAt(0).toUpperCase() + n.slice(1); };
   const logo = C.logo ? `<img src="${esc(C.logo)}" alt="">` : esc(C.marcaCorta || C.nombre);
+  const intentos = () => leer(INT) || { fallos: 0, hasta: 0 };
+  const guardaInt = (x) => localStorage.setItem(INT, JSON.stringify(x));
+  const dispositivo = () => { const u = navigator.userAgent; return `${/Mobile|Android|iPhone/.test(u) ? 'Móvil' : 'Ordenador'} · ${/Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador'}`; };
+  function registra(correo, resultado) {
+    const l = leer(LOG) || semillaLog(); l.unshift({ ts: Date.now(), correo, resultado, disp: dispositivo() }); localStorage.setItem(LOG, JSON.stringify(l.slice(0, 40)));
+  }
+  function semillaLog() { // accesos de ejemplo de los últimos días
+    const h = Date.now(); const d = 864e5; const c = (C.email || 'info@tienda.com').replace(/^[^@]+/, 'chechu');
+    return [{ ts: h - 3 * 36e5, correo: c, resultado: 'ok', disp: 'Ordenador · Chrome' }, { ts: h - d - 2 * 36e5, correo: c, resultado: 'ok', disp: 'Móvil · Safari' },
+      { ts: h - d - 5 * 36e5, correo: 'admin@admin.com', resultado: 'bloqueado', disp: 'Bot automático · bloqueado por el cortafuegos' }, { ts: h - 2 * d, correo: c, resultado: 'fallo', disp: 'Móvil · Safari' }, { ts: h - 2 * d + 6e4, correo: c, resultado: 'ok', disp: 'Móvil · Safari' }];
+  }
 
   // ---------------------------------------------------------------- pantalla de acceso
+  let reloj = null;
   function pantalla() {
     const d = document.createElement('div'); d.id = 'acceso'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'accTit');
     d.innerHTML = `<div class="acc-caja">
@@ -19,38 +35,64 @@
       <form id="fAcceso" novalidate>
         <label class="campo">Correo<input name="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></label>
         <label class="campo">Contraseña<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
+        <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="acc-fila"><label class="recuerda"><input type="checkbox" name="recordar"><span>Recordarme en este equipo</span></label><button type="button" class="enl-acc" data-acc="olvido">¿Has olvidado la contraseña?</button></div>
+        <div class="captcha-c" id="accCaptcha" hidden><button type="button" class="captcha" role="checkbox" aria-checked="false" data-acc="captcha"><i></i><span>Confirmo que soy una persona</span></button><small>Protección anti-bots</small></div>
         <p class="acc-msg" id="accMsg" role="alert" hidden></p>
         <button class="p acc-entrar" type="submit">Entrar</button>
       </form>
       <div class="acc-o"><span>o</span></div>
       <button class="acc-invitado" data-acc="invitado">Continuar como invitado</button>
       <p class="acc-nota">Como invitado puedes ver el panel, pero no cambiar nada.</p>
+      <p class="acc-seg">🔒 Conexión cifrada · acceso protegido contra intentos automáticos</p>
     </div>`;
     document.body.append(d); document.body.classList.add('con-acceso');
     const f = d.querySelector('#fAcceso'); setTimeout(() => f.correo.focus(), 50);
     const msg = (t, tipo = 'error') => { const m = d.querySelector('#accMsg'); m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; };
-    d.addEventListener('input', () => msg(''));
+    const capt = d.querySelector('#accCaptcha'); let verificado = false;
+    const pideCaptcha = () => { capt.hidden = intentos().fallos < CAPTCHA_DESDE; };
+    function bloqueado() {
+      const x = intentos(); const btn = f.querySelector('.acc-entrar'); clearInterval(reloj);
+      if (x.hasta <= Date.now()) { btn.disabled = false; btn.textContent = 'Entrar'; return false; }
+      const pinta = () => { const r = x.hasta - Date.now(); if (r <= 0) { clearInterval(reloj); guardaInt({ fallos: 0, hasta: 0 }); btn.disabled = false; btn.textContent = 'Entrar'; msg(''); pideCaptcha(); return; }
+        const m = Math.floor(r / 6e4); const s = String(Math.floor((r % 6e4) / 1e3)).padStart(2, '0'); btn.disabled = true; btn.textContent = `Bloqueado · ${m}:${s}`;
+        msg(`Demasiados intentos fallidos. Por seguridad, el acceso queda bloqueado unos minutos. Si no has sido tú, avisa al equipo.`); };
+      pinta(); reloj = setInterval(pinta, 1000); return true;
+    }
+    d.addEventListener('input', () => { if (intentos().hasta <= Date.now()) msg(''); });
     d.querySelector('.ver-clave').addEventListener('click', (e) => { const b = e.currentTarget; const v = f.clave.type === 'password'; f.clave.type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Ver'; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); });
     d.addEventListener('click', (e) => {
-      const a = e.target.closest('[data-acc]')?.dataset.acc; if (!a) return;
-      if (a === 'invitado') entra({ nombre: 'Invitado', rol: 'invitado' }, false);
-      if (a === 'olvido') { const c = f.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) { msg('Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.'); f.correo.focus(); } else msg(`Te hemos enviado un enlace a ${c} para cambiar la contraseña.`, 'ok'); }
+      const el = e.target.closest('[data-acc]'); const a = el?.dataset.acc; if (!a) return;
+      if (a === 'invitado') { registra('—', 'invitado'); entra({ nombre: 'Invitado', rol: 'invitado' }, false); }
+      if (a === 'olvido') { const c = f.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) { msg('Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.'); f.correo.focus(); } else msg('Si ese correo tiene cuenta, le llegará un enlace para cambiar la contraseña.', 'ok'); }
+      if (a === 'captcha' && !verificado) { el.classList.add('comprueba'); el.querySelector('span').textContent = 'Comprobando…'; setTimeout(() => { verificado = true; el.classList.remove('comprueba'); el.classList.add('hecho'); el.setAttribute('aria-checked', 'true'); el.querySelector('span').textContent = 'Verificado'; msg(''); }, 900); }
     });
     f.addEventListener('submit', (e) => {
-      e.preventDefault(); const correo = f.correo.value.trim(); const clave = f.clave.value;
+      e.preventDefault(); if (bloqueado()) return;
+      if (f.web.value) return; // campo trampa: solo lo rellenan los bots
+      const correo = f.correo.value.trim(); const clave = f.clave.value;
       if (!correo && !clave) { msg('Escribe tu correo y tu contraseña.'); f.correo.focus(); return; }
       if (!/^\S+@\S+\.\S+$/.test(correo)) { msg('Ese correo no parece válido. Revísalo.'); f.correo.focus(); return; }
-      if (clave.length < 4) { msg('Escribe tu contraseña.'); f.clave.focus(); return; }
+      if (!clave) { msg('Escribe tu contraseña.'); f.clave.focus(); return; }
+      if (!capt.hidden && !verificado) { msg('Antes de seguir, confirma que eres una persona.'); capt.querySelector('button').focus(); return; }
       const b = f.querySelector('.acc-entrar'); b.disabled = true; b.textContent = 'Entrando…';
-      setTimeout(() => entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked), 650);
+      setTimeout(() => {
+        if (clave.length >= 8) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
+        const x = intentos(); x.fallos++; b.disabled = false; b.textContent = 'Entrar';
+        if (x.fallos >= MAX) { x.hasta = Date.now() + BLOQUEO; guardaInt(x); registra(correo, 'bloqueado'); bloqueado(); return; }
+        guardaInt(x); registra(correo, 'fallo'); f.clave.value = ''; f.clave.focus(); verificado = false;
+        const cb = capt.querySelector('button'); cb.classList.remove('hecho'); cb.setAttribute('aria-checked', 'false'); cb.querySelector('span').textContent = 'Confirmo que soy una persona';
+        pideCaptcha(); const quedan = MAX - x.fallos;
+        msg(`Correo o contraseña incorrectos.${quedan <= 3 ? ` Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`} antes de un bloqueo temporal.` : ''}`);
+      }, 650);
     });
+    pideCaptcha(); bloqueado();
   }
   function entra(s, recordar) {
-    ses = s; const txt = JSON.stringify(s);
+    clearInterval(reloj); ses = s; const txt = JSON.stringify(s);
     sessionStorage.setItem(CLAVE, txt); if (recordar) localStorage.setItem(CLAVE, txt); else localStorage.removeItem(CLAVE);
     const d = document.getElementById('acceso'); d.classList.add('sale'); setTimeout(() => { d.remove(); document.body.classList.remove('con-acceso'); }, 220);
-    pintaUsuario();
+    pintaUsuario(); window.SEGURIDAD?.repinta?.();
     if (s.rol === 'admin') aviso(`Hola, ${s.nombre}. Ya puedes gestionar la tienda.`);
   }
   function sale() { sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); ses = null; pintaUsuario(); pantalla(); }
@@ -68,7 +110,7 @@
   document.addEventListener('click', (e) => { if (e.target.closest('[data-acc-salir]')) sale(); });
 
   // ---------------------------------------------------------------- invitado: puede mirar, no cambiar
-  const CAMBIA = '[data-adm]:not([data-adm="rebajas"]):not([data-adm="mas"]):not([data-adm="cerrar"]), [data-a="estado"], [data-a="llega"], [data-a="mas"], [data-a="menos"], [data-a="hecho"], [data-a="reiniciar"], [data-rapida]';
+  const CAMBIA = '[data-adm]:not([data-adm="rebajas"]):not([data-adm="cupones"]):not([data-adm="cup-nuevo"]):not([data-adm="mas"]):not([data-adm="cerrar"]), [data-a="estado"], [data-a="llega"], [data-a="mas"], [data-a="menos"], [data-a="hecho"], [data-a="reiniciar"], [data-rapida]';
   function pideAcceso() {
     let p = document.getElementById('pideAcceso');
     if (!p) { p = document.createElement('div'); p.id = 'pideAcceso'; p.setAttribute('role', 'alert'); document.body.append(p); }
@@ -78,8 +120,32 @@
   }
   const bloquea = (e) => { if (ses?.rol !== 'invitado') return false; e.preventDefault(); e.stopImmediatePropagation(); pideAcceso(); return true; };
   document.addEventListener('click', (e) => { if (e.target.closest(CAMBIA)) bloquea(e); }, true);
-  document.addEventListener('submit', (e) => { if (['fResp', 'fRebaja', 'fProd'].includes(e.target.id)) bloquea(e); }, true);
+  document.addEventListener('submit', (e) => { if (['fResp', 'fRebaja', 'fProd', 'fCuponAdm'].includes(e.target.id)) bloquea(e); }, true);
+  document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-uds]'); if (i && bloquea(e)) i.value = i.defaultValue; }, true);
   function aviso(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); setTimeout(() => el.classList.remove('ver'), 3500); }
+
+  // ---------------------------------------------------------------- pestaña «Seguridad»
+  const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'] };
+  const fecha = (ts) => new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function vista() {
+    const l = leer(LOG) || semillaLog(); const x = intentos();
+    const tarj = [
+      ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura del banco (Redsys) o de PayPal. La tienda nunca la ve ni la guarda: así se cumple PCI DSS.'],
+      ['Cortafuegos y anti-bots', 'Todo el tráfico pasa por un cortafuegos (WAF) que frena ataques, bots y avalanchas de visitas antes de llegar a la web, para que no se caiga.'],
+      ['Acceso al panel protegido', `Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. Contraseñas cifradas y verificación en dos pasos.`],
+      ['Formularios a prueba de bots', 'Compra, boletín y códigos de descuento llevan trampas para bots y límite de intentos (nadie puede probar cupones a lo loco).'],
+      ['Datos de clientes cuidados', 'Conexión cifrada (HTTPS), servidores en la UE, solo el equipo con cuenta ve los datos y queda registro de quién entra (RGPD).'],
+      ['Copias y vigilancia', 'Copia de seguridad diaria cifrada y aviso si la web o el asistente dejan de responder.'],
+    ];
+    return `<p class="intro">Cómo está protegida la tienda. Lo de abajo es el registro de quién ha intentado entrar al panel.</p>
+      <div class="seg-g">${tarj.map(([t, p]) => `<div class="seg-c"><span class="seg-ok" aria-hidden="true">✓</span><div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div>
+      ${x.hasta > Date.now() ? '<p class="seg-alerta">Hay un bloqueo activo en el acceso por demasiados intentos fallidos.</p>' : ''}
+      <div class="bloque"><h3>Accesos al panel <span class="sec">últimos intentos</span></h3>
+      <div class="tabla"><table><thead><tr><th>Cuándo</th><th>Cuenta</th><th>Resultado</th><th>Dispositivo</th></tr></thead><tbody>
+      ${l.slice(0, 20).map((a) => { const [t, c] = RES[a.resultado] || [a.resultado, 'neutro']; return `<tr><td>${fecha(a.ts)}</td><td>${esc(a.correo)}</td><td><span class="pill seg-${c}">${t}</span></td><td><small>${esc(a.disp)}</small></td></tr>`; }).join('')}
+      </tbody></table></div></div>`;
+  }
+  window.SEGURIDAD = { vista, repinta() {} };
 
   const arranca = () => { pintaUsuario(); if (!ses) pantalla(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
