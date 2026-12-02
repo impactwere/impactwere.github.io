@@ -33,6 +33,7 @@
   const barraH = (l, max, fm = (v) => v) => l.map(([k, v]) => `<div class="bh"><span>${esc(k)}</span><b>${fm(v)}</b><div><i style="width:${(v / max) * 100}%"></i></div></div>`).join('');
 
   function vista() {
+    if (pest === 'productos' && window.ADMIN) return window.ADMIN.vista();
     const S = E(); const peds = S.pedidos;
     const bajos = C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo);
     const ab = abiertos(); const deHoy = peds.filter((p) => p.ts >= hoy0() && ventas(p));
@@ -107,14 +108,16 @@
   }
   function pintar(conservaFoco = false) {
     const S = E(); const n = { hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos']].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${t}${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
-    const foco = conservaFoco && document.activeElement?.id === 'qStock';
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos']] : []), ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos']].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${t}${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
+    const foco = conservaFoco && ['qStock', 'qProd'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     $('cont').innerHTML = vista();
-    if (foco) { const i = $('qStock'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    if (foco && $(foco)) { const i = $(foco); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    if (pest === 'productos') window.ADMIN?.despues();
     const cp = $('cont').querySelector('.chat-p'); if (cp) cp.scrollTop = 1e9;
   }
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (window.ADMIN?.click(b, d)) return;
     if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
     if (d.fped) { fPed = d.fped; pintar(); return; }
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
@@ -135,6 +138,7 @@
   document.addEventListener('pointermove', (e) => { if (act) coloca(e.clientX, e.clientY); }, { passive: true });
   document.addEventListener('focusin', (e) => { const el = e.target.closest?.('[data-tip]'); if (!el) return; const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.classList.add('ver'); coloca(r.left, r.top); });
   document.addEventListener('focusout', () => tip.classList.remove('ver'));
+  if (window.ADMIN) window.ADMIN.repinta = () => pintar(true);
   alCambiar(() => pintar(true));
   $('cont').classList.add('entra'); pintar();
 })();

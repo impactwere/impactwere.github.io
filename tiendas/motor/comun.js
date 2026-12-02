@@ -4,6 +4,7 @@
 (() => {
   const C = window.TIENDA;
   const CLAVE = `impactwere-tienda-${C.id}-v4`;
+  const BASE = C.productos.map((p) => ({ ...p })); // catálogo de partida (los cambios del panel van encima)
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ%+ ]/g, ' ').replace(/\s+/g, ' ').trim();
   const euro = (n) => `${(Math.round(n * 100) / 100).toFixed(2).replace('.', ',')} €`;
@@ -16,19 +17,19 @@
 
   const PAGOS = { tarjeta: 'Tarjeta (TPV Redsys)', bizum: 'Bizum', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'En tienda' };
   const ESTADOS = { pendiente: 'Pendiente de pago', pagado: 'Pagado', preparado: 'Preparado', enviado: 'Enviado', listo: 'Listo para recoger', entregado: 'Entregado', anulado: 'Anulado' };
-  const prodCfg = (id) => C.productos.find((p) => p.id === id);
+  const prodCfg = (id) => (C.todos || C.productos).find((p) => p.id === id);
   const catDe = (p) => C.categorias.find((c) => c.id === p.cat);
 
   // ---------------------------------------------------------------- estado
   function inicial() {
     const r = azarDe(C.id);
     const productos = {};
-    for (const p of C.productos) {
+    for (const p of BASE) {
       const minimo = p.minimo ?? (p.precio > 40 ? 3 : p.precio > 15 ? 5 : 8);
       const t = r();
       productos[p.id] = { stock: p.stock ?? (p.destacado ? minimo * 3 + Math.floor(r() * 12) : t < 0.07 ? 0 : t < 0.2 ? Math.ceil(r() * minimo) : minimo + 2 + Math.floor(r() * minimo * 4)), minimo };
     }
-    const vendibles = C.productos.filter((p) => !p.servicio);
+    const vendibles = BASE.filter((p) => !p.servicio);
     const pedidos = []; let seq = 1000;
     const NOMBRES = ['Laura Gómez', 'Marcos Ruiz', 'Nerea Vidal', 'Sergio Pastor', 'Elena Marín', 'Iván Soto', 'Paula Sanz', 'Diego León', 'Carmen Nieto', 'Álvaro Cano', 'Sara Ortiz', 'Rubén Gil'];
     const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
@@ -48,13 +49,13 @@
       }
     }
     pedidos.sort((a, b) => b.ts - a.ts);
-    const agot = C.productos.filter((p) => productos[p.id].stock === 0 && !p.servicio);
+    const agot = BASE.filter((p) => productos[p.id].stock === 0 && !p.servicio);
     const espera = agot.slice(0, 2).map((p, i) => ({ tel: `60011122${i}`, nombre: NOMBRES[i + 3].split(' ')[0], producto: p.id, ts: Date.now() - (i + 2) * 3600e3 }));
     { const hab = (C.personas || {}).habitual; const pv = hab && pedidos.find((p) => p.estado === 'enviado' || p.estado === 'listo'); if (pv) pv.cliente = { nombre: hab.nombre, tel: hab.tel, canal: 'habitual' }; }
     return { v: 4, productos, pedidos, seq, espera, avisos: [], chats: { web: [] }, canal: 'web', sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Inventario sincronizado con la tienda online' }] };
   }
   let E;
-  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); guardar(); } return E; }
+  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); guardar(); } aplicaCatalogo(); return E; }
   const chatDe = (c = 'web') => (E.chats[c] ||= []);
   let canalAct = 'web';
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } }
@@ -68,6 +69,72 @@
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };
   function aviso(tipo, txt, extra = {}) { E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, canal: canalAct, ...extra }); }
   function mover(txt) { E.mov.unshift({ ts: Date.now(), txt }); if (E.mov.length > 200) E.mov.length = 200; }
+
+  // ---------------------------------------------------------------- catálogo editable desde el panel
+  // Los cambios del equipo (precios, rebajas, fotos, productos nuevos, ocultos…) se guardan aparte y se aplican
+  // encima del catálogo de partida. C.todos tiene todo; C.productos, solo lo que se ve en la tienda.
+  const redondea = (n) => Math.round(n * 100) / 100;
+  function aplicaCatalogo() {
+    const k = (E.cat ||= { mod: {}, nuevos: [], borrados: [] });
+    const borr = new Set(k.borrados);
+    const todos = [...BASE.filter((p) => !borr.has(p.id)), ...k.nuevos].map((p) => (k.mod[p.id] ? { ...p, ...k.mod[p.id] } : p));
+    C.todos = todos;
+    C.productos.length = 0; C.productos.push(...todos.filter((p) => !p.oculto));
+    for (const p of todos) if (!E.productos[p.id]) E.productos[p.id] = { stock: 0, minimo: 3 };
+  }
+  const CAMPOS = ['nombre', 'marca', 'cat', 'precio', 'antes', 'detalle', 'img', 'grande', 'variantes', 'objetivos', 'destacado', 'nuevo', 'oculto'];
+  /** Crea o actualiza un producto. Devuelve su id. */
+  function guardarProducto(d) {
+    const k = E.cat; const limpio = {};
+    for (const c of CAMPOS) if (c in d) limpio[c] = d[c];
+    if (limpio.precio != null) limpio.precio = redondea(Number(limpio.precio));
+    if (limpio.antes != null) limpio.antes = Number(limpio.antes) > limpio.precio ? redondea(Number(limpio.antes)) : null;
+    if (limpio.img && !limpio.grande) limpio.grande = limpio.img;
+    let id = d.id; const antes = id ? prodCfg(id) : null;
+    if (!id) {
+      id = `n${Date.now().toString(36)}`;
+      k.nuevos.push({ id, objetivos: [], ...limpio, creado: Date.now() });
+      mover(`Producto nuevo: ${limpio.nombre} · ${euro(limpio.precio)}`);
+    } else if (k.nuevos.some((p) => p.id === id)) {
+      Object.assign(k.nuevos.find((p) => p.id === id), limpio);
+    } else {
+      k.mod[id] = { ...(k.mod[id] || {}), ...limpio };
+    }
+    if (d.stock != null || d.minimo != null) {
+      const s = (E.productos[id] ||= { stock: 0, minimo: 3 });
+      if (d.stock != null && Number(d.stock) !== s.stock) { if (antes) mover(`Stock corregido: ${limpio.nombre || antes.nombre} ${s.stock} → ${Number(d.stock)}`); s.stock = Math.max(0, Math.round(Number(d.stock))); }
+      if (d.minimo != null) s.minimo = Math.max(0, Math.round(Number(d.minimo)));
+    }
+    if (antes) {
+      const cambios = [];
+      if (limpio.precio != null && limpio.precio !== antes.precio) cambios.push(`precio ${euro(antes.precio)} → ${euro(limpio.precio)}`);
+      if ('oculto' in limpio && !!limpio.oculto !== !!antes.oculto) cambios.push(limpio.oculto ? 'oculto en la tienda' : 'visible en la tienda');
+      if (limpio.nombre && limpio.nombre !== antes.nombre) cambios.push('nombre');
+      if ('img' in limpio && limpio.img !== antes.img) cambios.push('foto');
+      if ('detalle' in limpio && limpio.detalle !== antes.detalle) cambios.push('descripción');
+      mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`);
+    }
+    aplicaCatalogo(); cambio(); return id;
+  }
+  function borrarProducto(id) {
+    const p = prodCfg(id); if (!p) return; const k = E.cat;
+    if (k.nuevos.some((x) => x.id === id)) k.nuevos = k.nuevos.filter((x) => x.id !== id); else k.borrados.push(id);
+    delete k.mod[id]; mover(`Producto eliminado: ${p.nombre}`); aplicaCatalogo(); cambio();
+  }
+  /** Rebaja un porcentaje (o la quita, con pct = 0) a los productos que cumplen el filtro. */
+  function rebaja(filtro, pct) {
+    const l = C.todos.filter(filtro); let n = 0;
+    for (const p of l) {
+      const base = p.antes || p.precio;
+      if (pct > 0) guardarSilencio(p.id, { precio: redondea(base * (1 - pct / 100)), antes: base });
+      else if (p.antes) guardarSilencio(p.id, { precio: p.antes, antes: null });
+      else continue;
+      n++;
+    }
+    mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos` : `Rebajas quitadas de ${n} productos`);
+    aplicaCatalogo(); cambio(); return n;
+  }
+  function guardarSilencio(id, campos) { const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
 
   /** Crea un pedido (de la web o del asistente), descuenta el stock y avisa si algo queda bajo mínimo. */
   function crearPedido({ origen, cliente, lineas, envio, pago }) {
@@ -316,8 +383,10 @@
     };
     return `<svg viewBox="0 0 220 220" width="${t}" height="${t}" role="img" aria-label="${esc(p.nombre)}" style="font-family:inherit"><defs><linearGradient id="brillo" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><ellipse cx="110" cy="200" rx="64" ry="7" fill="#000" opacity=".08"/>${F[p.forma] || F.bote}</svg>`;
   }
-  const imagen = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
+  const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
+  const _imagenVieja = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    reiniciar() { E = inicial(); cambio(); } };
+    guardarProducto, borrarProducto, rebaja, aplicaCatalogo,
+    reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); } };
 })();

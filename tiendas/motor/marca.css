@@ -66,3 +66,31 @@
 @media (prefers-reduced-motion:reduce){.cinta-m div{animation:none}}
 @media (max-width:600px){.metas{grid-template-columns:1fr 1fr;gap:8px}.meta{padding:14px 12px}.meta b{font-size:23px}.meta span{font-size:13px}.meta em{font-size:10px;letter-spacing:.14em}.metas>:last-child:nth-child(odd){grid-column:1/-1}.guia-c{min-height:0}.guia-c h3{font-size:30px}.criterios{gap:18px}}
 @media (max-width:900px){.pack{grid-template-columns:1fr}.eco::before{font-size:1.7em}.hero.portada-m h1{font-size:clamp(42px,13vw,64px)}}
+/* ---- iconos de la marca (siluetas teñidas con el color de la marca) ---- */
+.ico{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.deco{position:absolute;z-index:-1;pointer-events:none;width:min(46vw,560px);aspect-ratio:1;bottom:-6%;background:currentColor;opacity:.06;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.deco.der{right:-4%}.deco.izq{left:-6%;bottom:-14%;width:min(34vw,420px)}
+.oscuro .deco{color:var(--marca);opacity:.11}
+#pack .deco{color:var(--marca);opacity:.07}
+/* portada con la foto del gimnasio */
+.hero.portada-m{background:var(--hero-fondo) var(--fondo-hero,none) right center/cover no-repeat}
+.hero.portada-m::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--hero-fondo) 30%,color-mix(in srgb,var(--hero-fondo) 55%,transparent) 62%,transparent)}
+@media (max-width:900px){.hero.portada-m{background-position:70% center}.hero.portada-m::before{background:color-mix(in srgb,var(--hero-fondo) 78%,transparent)}}
+/* categorías con icono */
+.tile.con-ico{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.tile.con-ico:hover{border-color:var(--marca);box-shadow:0 14px 28px -18px color-mix(in srgb,var(--marca) 70%,transparent)}
+.tile.con-ico small{color:color-mix(in srgb,#fff 60%,transparent)}
+.tile.con-ico b{font:var(--t-peso) 21px/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.02em}
+.tile-ico{display:grid;place-items:center;width:100%;aspect-ratio:4/3;margin-bottom:8px;color:var(--marca);font-size:clamp(44px,5vw,64px);border-radius:calc(var(--radio) * .6);background:radial-gradient(closest-side,color-mix(in srgb,var(--marca) 18%,transparent),transparent)}
+@media (prefers-reduced-motion:no-preference){.tile.con-ico .ico{transition:transform .25s cubic-bezier(.2,0,0,1)}.tile.con-ico:hover .ico{transform:scale(1.08) rotate(-4deg)}}
+/* iconos en bloques */
+.meta-i{font-size:38px;color:var(--marca);margin-bottom:6px}
+.guia-i{font-size:34px;color:var(--marca)}
+.guia-c.osc .guia-i{color:var(--marca)}
+.crit-i{display:block;font-size:40px;color:var(--marca);margin-bottom:12px}
+.col-i{display:block;font-size:42px;color:var(--marca);margin-bottom:12px}
+.datos-t li{grid-template-columns:22px 100px 1fr;align-items:baseline}
+.dato-i{font-size:19px;color:var(--marca);align-self:center}
+.op-i{font-size:28px;color:var(--marca)}
+.opcion:has(.op-i){grid-template-columns:auto auto 1fr auto!important}
+@media (max-width:600px){.datos-t li{grid-template-columns:22px 1fr}.datos-t li span{grid-column:2}.meta-i{font-size:30px}.tile.con-ico b{font-size:17px}}

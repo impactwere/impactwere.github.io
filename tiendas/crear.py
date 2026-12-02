@@ -33,6 +33,8 @@ EXPLICA_AJ7 = {
     "endurance": "geles, sales e isotónicos para reponer energía y sales en esfuerzos largos (carrera, bici). Los geles se toman durante el esfuerzo, con agua.",
     "vitaminas": "cubren lo que a veces no llega con la dieta (vitamina D, magnesio, zinc…). No sustituyen a comer bien.",
 }
+SIN_FOTO_AJ7 = {"98", "96", "5", "212", "12"}
+ICONO_CAT_AJ7 = {"planes": "plan", "ropa": "tirantes", "proteinas": "proteina", "creatinas": "creatina", "preentrenos": "preentreno", "aminoacidos": "capsulas", "gainers": "gainer", "endurance": "gel", "mujer": "mujer", "vitaminas": "vitaminas", "salud": "salud", "alimentacion": "avena"}
 ORDEN_AJ7 = ["proteinas", "creatinas", "preentrenos", "aminoacidos", "gainers", "endurance", "mujer", "vitaminas", "salud", "alimentacion", "ropa", "planes"]  # orden en la tienda
 MARCAS = ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "LifePro", "IO Genix", "Iogenix", "American Nutrition", "Pro Nutrition", "Sauzero", "Servivita", "Gorila", "Harlems", "Cacaolat", "Conguitos", "Dynamix", "Competition", "Minidona", "Greenday", "SIS", "Blackmax", "Vulco", "NPRO"]
 
@@ -55,6 +57,7 @@ def aj7_productos():
                "endurance": ["rendimiento"], "vitaminas": ["salud"], "salud": ["salud"], "alimentacion": ["comer"]}.get(cat, [])
         if re.search(r"thermo|lipidrol|carnitin|quemad|fat burner|diet shake|cla\b", t): obj = ["definir"]
         d = {"id": f"p{p['id']}", "cat": cat, "nombre": nombre, "precio": p["precio"], "img": p["img"], "grande": p.get("grande") or p["img"], "objetivos": obj}
+        if p["id"] in SIN_FOTO_AJ7: d["img"] = d["grande"] = "arte/producto-sin-foto.jpg"  # en su web salen con «Nueva imagen próximamente»
         if marca: d["marca"] = marca
         if len(partes) > 1: d["detalle"] = " · ".join(x for x in partes[1:] if x)
         x = det.get(p["id"], {})
@@ -87,18 +90,19 @@ AJ7 = {
     "panelTema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--fondo": "#060a12", "--capa": "#0e1624", "--linea": "#1e2a3f", "--tinta": "#eef3fb", "--suave": "#93a2ba", "--barra": "#03060c", "--sobre-tinta": "#070b14"},
     "hero": {"kicker": "Suplementación deportiva · Guadalajara", "eco": "AJ7", "h1": "Te decimos qué necesitas, <em>y qué no</em>",
              "p": "Suplementación deportiva con envíos a toda España y tienda física en Guadalajara. Te escuchamos antes de venderte.",
-             "cta": ["Ver el catálogo", "#catalogo"], "cta2": "¿Qué tomar según tu meta?", "datos": [], "barras": ["Mándanos tu objetivo", "Te decimos qué necesitas", "Sin coste y sin cita"]},
+             "fondo": "/propuestas/aj7/arte/fondo-portada.jpg", "cta": ["Ver el catálogo", "#catalogo"], "cta2": "¿Qué tomar según tu meta?", "datos": [], "barras": ["Mándanos tu objetivo", "Te decimos qué necesitas", "Sin coste y sin cita"]},
     "textos": {"todo": "Todo el catálogo"},
-    "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "email": "info@aj7fitness.com", "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"],
+    "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "email": "info@aj7fitness.com", "icoBase": "/propuestas/aj7/arte/i/", "sinFoto": "arte/producto-sin-foto.jpg", "iconosPago": {"tarjeta": "tarjeta", "bizum": "bizum", "paypal": "paypal", "reembolso": "reembolso", "transferencia": "transferencia", "mrw": "envio", "tienda": "tienda"},
+    "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"],
     "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
     "pagos": ["tarjeta", "bizum", "paypal", "reembolso", "transferencia"],
-    "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d, **({"explica": EXPLICA_AJ7[cid]} if cid in EXPLICA_AJ7 else {})} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
+    "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d, **({"explica": EXPLICA_AJ7[cid]} if cid in EXPLICA_AJ7 else {}), "icono": ICONO_CAT_AJ7.get(cid)} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
     "objetivos": [
-        {"id": "musculo", "resumen": "Proteína suficiente cada día y creatina. Lo demás, después.", "nombre": "Ganar músculo", "claves": ["ganar musculo", "ganar masa", "volumen", "hipertrofia", "ponerme fuerte", "masa muscular", "crecer"], "consejo": "Para ganar músculo, lo que más se nota es llegar a la proteína diaria y la creatina (3–5 g al día). Esto es lo que más se lleva la gente:"},
-        {"id": "definir", "resumen": "Manda la dieta. Te ayudamos a aguantar el déficit sin perder músculo.", "nombre": "Perder grasa", "claves": ["perder grasa", "definir", "definicion", "adelgazar", "bajar de peso", "perder peso", "quemar grasa"], "consejo": "Para definir manda la dieta; los suplementos ayudan a aguantar el déficit. Lo más pedido:"},
-        {"id": "rendimiento", "resumen": "Pre-entreno, creatina y lo que pide una sesión larga.", "nombre": "Rendir más", "claves": ["rendimiento", "energia", "aguantar mas", "rendir", "fuerza", "resistencia"], "consejo": "Para rendir más en el entreno: pre-entreno antes, creatina a diario y aminoácidos o sales si la sesión es larga."},
-        {"id": "salud", "resumen": "Omega 3, magnesio, vitaminas: la base que casi nadie cubre.", "nombre": "Salud y descanso", "claves": ["salud", "dormir mejor", "descanso", "defensas", "articulaciones", "bienestar"], "consejo": "Para cuidarte por dentro, lo básico:"},
-        {"id": "comer", "resumen": "Avena, cremas, salsas sin azúcar y barritas para no salirte del plan.", "nombre": "Comer fit", "claves": ["desayuno", "comer sano", "cocinar", "merienda", "snack", "picar algo"], "consejo": "Para comer rico sin salirte del plan:"}],
+        {"id": "musculo", "icono": "musculo", "resumen": "Proteína suficiente cada día y creatina. Lo demás, después.", "nombre": "Ganar músculo", "claves": ["ganar musculo", "ganar masa", "volumen", "hipertrofia", "ponerme fuerte", "masa muscular", "crecer"], "consejo": "Para ganar músculo, lo que más se nota es llegar a la proteína diaria y la creatina (3–5 g al día). Esto es lo que más se lleva la gente:"},
+        {"id": "definir", "icono": "grasa", "resumen": "Manda la dieta. Te ayudamos a aguantar el déficit sin perder músculo.", "nombre": "Perder grasa", "claves": ["perder grasa", "definir", "definicion", "adelgazar", "bajar de peso", "perder peso", "quemar grasa"], "consejo": "Para definir manda la dieta; los suplementos ayudan a aguantar el déficit. Lo más pedido:"},
+        {"id": "rendimiento", "icono": "rendir", "resumen": "Pre-entreno, creatina y lo que pide una sesión larga.", "nombre": "Rendir más", "claves": ["rendimiento", "energia", "aguantar mas", "rendir", "fuerza", "resistencia"], "consejo": "Para rendir más en el entreno: pre-entreno antes, creatina a diario y aminoácidos o sales si la sesión es larga."},
+        {"id": "salud", "icono": "descanso", "resumen": "Omega 3, magnesio, vitaminas: la base que casi nadie cubre.", "nombre": "Salud y descanso", "claves": ["salud", "dormir mejor", "descanso", "defensas", "articulaciones", "bienestar"], "consejo": "Para cuidarte por dentro, lo básico:"},
+        {"id": "comer", "icono": "comer", "resumen": "Avena, cremas, salsas sin azúcar y barritas para no salirte del plan.", "nombre": "Comer fit", "claves": ["desayuno", "comer sano", "cocinar", "merienda", "snack", "picar algo"], "consejo": "Para comer rico sin salirte del plan:"}],
     "bot": {
         "ejemplo": "creatina Creapure", "proteinaKg": True,
         "envios": "🚚 *Envíos*: con MRW en 24-48 h laborables. Sale el mismo día si pides antes de las 18:00. *Gratis desde 29,90 €*; si no, 5,50 €.\n🏬 *Recogida gratis* en tienda: Bulevar del Alto Tajo, 2 (Guadalajara).\n💳 *Pagos*: tarjeta, Bizum, PayPal, contra reembolso o transferencia.\n↩️ *Devoluciones*: 7 días desde que lo recibes, sin usar y con su embalaje.",
@@ -161,28 +165,28 @@ AJ7 = {
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]},
         {"tipo": "meta", "kicker": "Ayuda · sin cita", "eco": "META", "h2html": "¿Qué tomar según <em style=\"font-style:normal;color:var(--marca)\">tu meta</em>?", "h2": "¿Qué tomar según tu meta?",
          "p": "Elige tu objetivo y te enseñamos lo que de verdad ayuda. Si prefieres, cuéntaselo al asistente: te contesta al momento y, si hace falta, te atiende una persona del equipo.", "cta": "Cuéntanos tu objetivo"},
-        {"tipo": "pack", "kicker": "Pack especial", "eco": "PACK", "h2html": "Pack <em>definición</em>", "h2": "Pack definición", "producto": "pack-def",
+        {"tipo": "pack", "deco": "sil-agarre", "decoLado": "izq", "kicker": "Pack especial", "eco": "PACK", "h2html": "Pack <em>definición</em>", "h2": "Pack definición", "producto": "pack-def",
          "barras": ["Proteína ISO 90 % + creatina Creapure", "Shaker de regalo y envío gratis"], "p": "El pack que anunciáis en Instagram, comprable en dos toques y con su stock controlado."},
         {"tipo": "guia", "clase": "tinte", "kicker": "Guía AJ7", "eco": "GUÍA", "h2": "Antes de comprar, entiende qué compras",
          "p": "Lo mismo que contáis en Instagram, en la tienda y junto al producto: quien entiende lo que toma, repite.", "items": [
-            {"kicker": "Errores comunes", "eco": "PROTEÍNA", "t1": "Te faltan 100 g", "t2": "de proteína", "p": "Un filete de pollo lleva unos 20 g. Si tu objetivo son 120 g al día, la cuenta no sale.", "cat": "proteinas", "cta": "Ver proteínas"},
-            {"kicker": "Guía AJ7", "eco": "CASEÍNA", "osc": True, "t1": "ISO vs caseína:", "t2": "esta es la diferencia", "p": "Las dos son buenas. Lo que cambia es cuándo y para qué: el aislado, rápido, después de entrenar; la caseína, lenta, antes de dormir.", "cat": "proteinas", "cta": "Comparar"},
-            {"kicker": "Guía AJ7", "eco": "CREATINA", "t1": "Creatina:", "t2": "3–5 g al día", "p": "Todos los días, a la hora que quieras y sin fase de carga. Es de lo más estudiado que hay.", "cat": "creatinas", "cta": "Ver creatinas"},
-            {"kicker": "Guía AJ7", "eco": "OMEGA3", "osc": True, "t1": "Todos hablan de proteína,", "t2": "casi nadie de omega 3", "p": "Salud cardiovascular, articulaciones, recuperación. No es una moda, es una base que casi nadie cubre.", "cat": "salud", "cta": "Ver salud"},
-            {"kicker": "Guía AJ7", "eco": "MAGNESIO", "t1": "Magnesio:", "t2": "todo lo que necesitas saber", "p": "Participa en la contracción muscular y en el descanso. Si entrenas fuerte y duermes regular, pregúntanos por él.", "cat": "vitaminas", "cta": "Ver vitaminas"},
-            {"kicker": "Guía AJ7", "eco": "BETA", "osc": True, "t1": "Beta-alanina:", "t2": "para qué sirve", "p": "Ayuda a aguantar las series largas e intensas. El hormigueo es normal y se pasa solo.", "cat": "aminoacidos", "cta": "Ver aminoácidos"}]},
-        {"tipo": "manifiesto", "kicker": "Manifiesto", "eco": "MANIFIESTO", "h2html": "No vamos a decirte que este bote te va a cambiar <em>la vida</em>", "h2": "Manifiesto",
-         "p": "Te vamos a decir si lo necesitas o no.", "criterios": [["Ningún bote construye músculo solo", "Sin comer bien, descansar y entrenar no hay nada que hacer."], ["Te escuchamos antes de venderte", "Cuéntanos tu objetivo y te decimos qué necesitas. Sin coste y sin cita."], ["Solo lo que necesitas", "Marcas exclusivas y los mejores precios de la zona, desde 2016."]]},
+            {"kicker": "Errores comunes", "eco": "PROTEÍNA", "icono": "balanza", "t1": "Te faltan 100 g", "t2": "de proteína", "p": "Un filete de pollo lleva unos 20 g. Si tu objetivo son 120 g al día, la cuenta no sale.", "cat": "proteinas", "cta": "Ver proteínas"},
+            {"kicker": "Guía AJ7", "eco": "CASEÍNA", "icono": "etiqueta", "osc": True, "t1": "ISO vs caseína:", "t2": "esta es la diferencia", "p": "Las dos son buenas. Lo que cambia es cuándo y para qué: el aislado, rápido, después de entrenar; la caseína, lenta, antes de dormir.", "cat": "proteinas", "cta": "Comparar"},
+            {"kicker": "Guía AJ7", "eco": "CREATINA", "icono": "cacito", "t1": "Creatina:", "t2": "3–5 g al día", "p": "Todos los días, a la hora que quieras y sin fase de carga. Es de lo más estudiado que hay.", "cat": "creatinas", "cta": "Ver creatinas"},
+            {"kicker": "Guía AJ7", "eco": "OMEGA3", "icono": "omega", "osc": True, "t1": "Todos hablan de proteína,", "t2": "casi nadie de omega 3", "p": "Salud cardiovascular, articulaciones, recuperación. No es una moda, es una base que casi nadie cubre.", "cat": "salud", "cta": "Ver salud"},
+            {"kicker": "Guía AJ7", "eco": "MAGNESIO", "icono": "descanso", "t1": "Magnesio:", "t2": "todo lo que necesitas saber", "p": "Participa en la contracción muscular y en el descanso. Si entrenas fuerte y duermes regular, pregúntanos por él.", "cat": "vitaminas", "cta": "Ver vitaminas"},
+            {"kicker": "Guía AJ7", "eco": "BETA", "icono": "rendir", "osc": True, "t1": "Beta-alanina:", "t2": "para qué sirve", "p": "Ayuda a aguantar las series largas e intensas. El hormigueo es normal y se pasa solo.", "cat": "aminoacidos", "cta": "Ver aminoácidos"}]},
+        {"tipo": "manifiesto", "deco": "sil-biceps", "kicker": "Manifiesto", "eco": "MANIFIESTO", "h2html": "No vamos a decirte que este bote te va a cambiar <em>la vida</em>", "h2": "Manifiesto",
+         "p": "Te vamos a decir si lo necesitas o no.", "criterios": [["Ningún bote construye músculo solo", "Sin comer bien, descansar y entrenar no hay nada que hacer.", "lonecesitas"], ["Te escuchamos antes de venderte", "Cuéntanos tu objetivo y te decimos qué necesitas. Sin coste y sin cita.", "escucha"], ["Solo lo que necesitas", "Marcas exclusivas y los mejores precios de la zona, desde 2016.", "medalla"]]},
         {"tipo": "cols", "kicker": "Comprar en AJ7", "eco": "ENVÍO", "h2": "Rápido, seguro y cerca", "items": [
-            ["Sale hoy, llega en 24-48 h", "Con MRW, y gratis a partir de 29,90 €. Si estás en Guadalajara, lo recoges en tienda sin coste."],
-            ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco."],
-            ["Asesoramiento de verdad", "Pregunta por WhatsApp: el asistente contesta al momento y el equipo, cuando hace falta."],
-            ["Stock real", "Lo que ves disponible, lo hay. Y si se agota, te avisamos cuando vuelve."]]},
+            ["Sale hoy, llega en 24-48 h", "Con MRW, y gratis a partir de 29,90 €. Si estás en Guadalajara, lo recoges en tienda sin coste.", "envio"],
+            ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco.", "seguro"],
+            ["Asesoramiento de verdad", "Pregunta por WhatsApp: el asistente contesta al momento y el equipo, cuando hace falta.", "chat"],
+            ["Stock real", "Lo que ves disponible, lo hay. Y si se agota, te avisamos cuando vuelve.", "preparado"]]},
         {"tipo": "destacado", "clase": "tinte", "kicker": "Moda AJ7", "eco": "ROPA", "h2": "Viste tu pasión, marca tu estilo", "p": "Camisetas «One More Rep» y «AJ7 Bodybuilding Club», y los accesorios que usas cada día en el gimnasio: guantes, straps, cinturón y shaker.", "cat": "ropa", "cta": "Ver ropa y accesorios"},
         {"tipo": "marcas", "kicker": "Marcas", "eco": "MARCAS", "h2": "Las marcas que mueven la tienda", "p": "Toca una marca para ver solo sus productos.", "marcas": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"]},
-        {"tipo": "planes", "kicker": "Rutina AJ7", "eco": "RUTINA", "h2": "Planes personalizados", "p": "No es una plantilla: te preparamos la rutina según tu nivel, tu objetivo y los días que puedes entrenar. Sigue a Chechu en Instagram: @chechu.aj7fitness.", "ids": "planes"},
+        {"tipo": "planes", "deco": "sil-sentadilla", "kicker": "Rutina AJ7", "eco": "RUTINA", "h2": "Planes personalizados", "p": "No es una plantilla: te preparamos la rutina según tu nivel, tu objetivo y los días que puedes entrenar. Sigue a Chechu en Instagram: @chechu.aj7fitness.", "ids": "planes"},
         {"tipo": "tienda", "kicker": "Tienda física", "eco": "TIENDA", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba. En Instagram: @aj7.fitness.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
-         "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara"], ["Teléfono", "949 028 282"], ["WhatsApp", "624 025 626"], ["Correo", "info@aj7fitness.com"], ["Horario", "Lunes a viernes: 10:00–14:00 y 17:00–20:00 · Sábados y domingos: cerrado"]]},
+         "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "mapa"], ["Teléfono", "949 028 282", "persona"], ["WhatsApp", "624 025 626", "chat"], ["Correo", "info@aj7fitness.com", "trato"], ["Horario", "Lunes a viernes: 10:00–14:00 y 17:00–20:00 · Sábados y domingos: cerrado", "reloj"]]},
         {"tipo": "opiniones", "clase": "tinte", "kicker": "Opiniones", "eco": "5/5", "h2": "Lo que más valoran vuestros clientes", "puntos": [["Calidad-precio", "Lo primero que destacan en las opiniones públicas."], ["Variedad y sabores", "Con mención a las proteínas ISO+."], ["Envío en menos de 24 h", "Y las incidencias, resueltas rápido."], ["La atención del equipo", "El motivo por el que repiten."]],
          "nota": "En la web final aquí se cargan solas vuestras reseñas reales de Google, con su nota y su número de opiniones (eso también ayuda a salir más arriba en las búsquedas). En esta propuesta solo resumimos lo que ya dicen las opiniones públicas de la tienda."},
         {"tipo": "faq", "kicker": "Dudas", "eco": "FAQ", "h2": "Preguntas frecuentes", "items": [
@@ -191,7 +195,7 @@ AJ7 = {
             ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos por WhatsApp cuando esté listo."],
             ["¿Puedo devolver un producto?", "Tienes 7 días desde que lo recibes, sin usar y con su embalaje original. En ropa se puede cambiar la talla. Si llega con algún desperfecto, envíanos una foto y nos hacemos cargo."],
             ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]},
-        {"tipo": "boletin", "kicker": "Boletín", "h2": "Ofertas antes que nadie", "p": "Una vez por semana: lo nuevo, lo que vuelve a haber y los descuentos. Sin spam."},
+        {"tipo": "boletin", "deco": "sil-arrancada", "kicker": "Boletín", "h2": "Ofertas antes que nadie", "p": "Una vez por semana: lo nuevo, lo que vuelve a haber y los descuentos. Sin spam."},
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]}],
 }
 
@@ -386,38 +390,49 @@ ALIMENTACION = {
 # ------------------------------------------------------------------ páginas
 def estilo(t): return ";".join(f"{k}:{v}" for k, v in t.items())
 
+def ico(c, nombre, clase="ico"):
+    if not nombre or not c.get("icoBase"): return ""
+    return f'<i class="{clase}" style="--ico:url({c["icoBase"]}{nombre}.png)" aria-hidden="true"></i>'
+
 def titulo(b):
     k = f'<span class="kicker">{e(b["kicker"])}</span>' if b.get("kicker") else ""
     eco = f' class="eco" data-eco="{e(b["eco"])}"' if b.get("eco") else ""
     return f'{k}<h2{eco}>{b.get("h2html") or e(b["h2"])}</h2>'
 
 def bloque(b, c):
+    h = _bloque(b, c)
+    if b.get("deco") and c.get("icoBase"):  # silueta grande de fondo
+        i = h.index(">") + 1
+        h = h[:i] + f'<span class="deco {e(b.get("decoLado", "der"))}" style="--ico:url({c["icoBase"]}{b["deco"]}.png)" aria-hidden="true"></span>' + h[i:]
+    return h
+
+def _bloque(b, c):
     cl = f"bloque {b.get('clase', '')}".strip()
     if b["tipo"] == "cinta":
         t = "".join(f"<span>{e(x)}</span>" for x in b["palabras"] * 6)
         return f'<div class="cinta-m" aria-hidden="true"><div>{t}{t}</div></div>'
     if b["tipo"] == "meta":
-        tarj = "".join(f'<button class="meta" data-obj="{e(o["id"])}"><b>{e(o["nombre"])}</b><span>{e(o["resumen"])}</span><em>Ver qué tomar</em></button>' for o in c["objetivos"])
+        tarj = "".join(f'<button class="meta" data-obj="{e(o["id"])}">{ico(c, o.get("icono"), "ico meta-i")}<b>{e(o["nombre"])}</b><span>{e(o["resumen"])}</span><em>Ver qué tomar</em></button>' for o in c["objetivos"])
         return f'<section class="bloque oscuro" id="meta"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="metas">{tarj}</div><p style="margin-top:26px"><button class="btn grande" data-abre-chat>{e(b["cta"])}</button></p></div></section>'
     if b["tipo"] == "manifiesto":
-        cr = "".join(f"<div><b>{e(t)}</b><p>{e(x)}</p></div>" for t, x in b["criterios"])
+        cr = "".join(f"<div>{ico(c, (x2 or [None])[0], 'ico crit-i')}<b>{e(t)}</b><p>{e(x)}</p></div>" for t, x, *x2 in b["criterios"])
         return f'<section class="bloque oscuro manifiesto"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="criterios">{cr}</div></div></section>'
     if b["tipo"] == "guia":
-        tarj = "".join(f'<article class="guia-c {"osc" if g.get("osc") else ""}" data-eco="{e(g["eco"])}"><span class="kicker">{e(g["kicker"])}</span><h3>{e(g["t1"])}<em>{e(g["t2"])}</em></h3><p>{e(g["p"])}</p><button data-cat="{e(g["cat"])}">{e(g["cta"])}</button></article>' for g in b["items"])
+        tarj = "".join(f'<article class="guia-c {"osc" if g.get("osc") else ""}" data-eco="{e(g["eco"])}">{ico(c, g.get("icono"), "ico guia-i")}<span class="kicker">{e(g["kicker"])}</span><h3>{e(g["t1"])}<em>{e(g["t2"])}</em></h3><p>{e(g["p"])}</p><button data-cat="{e(g["cat"])}">{e(g["cta"])}</button></article>' for g in b["items"])
         return f'<section class="{cl}" id="guia"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="guias">{tarj}</div></div></section>'
     if b["tipo"] == "pack":
         pr = next(x for x in c["productos"] if x["id"] == b["producto"])
         f2 = lambda n: str("%.2f" % n).replace(".", ",").replace(",00", "")
-        return f'<section class="{cl}" id="pack"><div class="env pack"><div>{titulo(b)}<ul class="barras" style="margin-top:18px">' + "".join(f"<li>{e(x)}</li>" for x in b["barras"]) + f'</ul><p class="precio-p">{f2(pr["precio"])} €<s>{f2(pr["antes"])} €</s></p><p class="entrada">{e(b["p"])}</p><p style="margin-top:22px"><button class="btn grande" data-add="{e(pr["id"])}">Añadir el pack al carrito</button></p></div><div class="pack-img"><img src="{e(pr["grande"])}" alt="{e(pr["nombre"])}" loading="lazy" width="380" height="380"></div></div></section>'
+        return f'<section class="{cl}" id="pack"><div class="env pack"><div>{titulo(b)}<ul class="barras" style="margin-top:18px">' + "".join(f"<li>{e(x)}</li>" for x in b["barras"]) + f'</ul><p class="precio-p" data-precio-de="{e(pr["id"])}">{f2(pr["precio"])} €<s>{f2(pr["antes"])} €</s></p><p class="entrada">{e(b["p"])}</p><p style="margin-top:22px"><button class="btn grande" data-add="{e(pr["id"])}">Añadir el pack al carrito</button></p></div><div class="pack-img"><img src="{e(pr["grande"])}" alt="{e(pr["nombre"])}" loading="lazy" width="380" height="380"></div></div></section>'
     if b["tipo"] == "cols":
-        return f'<section class="{cl}"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["items"]) + "</div></div></section>"
+        return f'<section class="{cl}"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div>{ico(c, (x2 or [None])[0], 'ico col-i')}<h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p, *x2 in b["items"]) + "</div></div></section>"
     if b["tipo"] == "planes":
         ps = [p for p in c["productos"] if p["cat"] == b["ids"]]
         tarj = "".join(f'<div class="plan"><h3>{e(p["nombre"])}</h3><p>{e(p.get("detalle", ""))}</p><span class="precio">{str("%.2f" % p["precio"]).replace(".", ",")} €' + (f'<s>{str("%.2f" % p["antes"]).replace(".", ",")} €</s>' if p.get("antes") else "") + f'</span><button class="btn" data-ver="{e(p["id"])}">Quiero el mío</button></div>' for p in ps)
         return f'<section class="bloque oscuro" id="planes"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><button class="btn" data-abre-chat>Hablar con el equipo</button></div></div></div></section>'
     if b["tipo"] == "tienda":
         from urllib.parse import quote
-        datos = "".join(f"<li><b>{e(k)}</b><span>{e(v)}</span></li>" for k, v in b["datos"])
+        datos = "".join(f"<li>{ico(c, (x2 or [None])[0], 'ico dato-i')}<b>{e(k)}</b><span>{e(v)}</span></li>" for k, v, *x2 in b["datos"])
         return f'<section class="bloque" id="tienda"><div class="env partido"><div>{titulo(b)}<p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul><p style="margin-top:20px"><a class="btn sec" href="https://www.google.com/maps/search/?api=1&query={quote(b["mapa"])}" target="_blank" rel="noopener">Cómo llegar</a></p></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
     if b["tipo"] == "opiniones":
         return f'<section class="{cl}" id="opiniones"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
@@ -445,7 +460,7 @@ def jsonld(c):
     return json.dumps(d, ensure_ascii=False)
 
 def cfg_js(c):
-    quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}
+    quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
     return json.dumps({k: v for k, v in c.items() if k not in quita}, ensure_ascii=False, separators=(",", ":"))
 
 def pagina_tienda(c, prof):
@@ -488,7 +503,7 @@ def pagina_tienda(c, prof):
   <nav class="cats" aria-label="Categorías"><div class="env"><button data-cat="">Todo</button>{cats}</div></nav>
 </header>
 <main>
-<section class="hero{' portada-m' if c.get('marca') else ''}"><div class="env">
+<section class="hero{' portada-m' if c.get('marca') else ''}"{f' style="--fondo-hero:url({h["fondo"]})"' if h.get("fondo") else ''}><div class="env">
   <div>{f'<span class="kicker">{e(h["kicker"])}</span>' if h.get("kicker") else ''}<h1{f' class="eco" data-eco="{e(h["eco"])}"' if h.get("eco") else ''}>{h["h1"]}</h1><p>{e(h["p"])}</p>
     <div class="botones"><a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a><button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
     {'<ul class="barras">' + "".join(f"<li>{e(x)}</li>" for x in h["barras"]) + '</ul>' if h.get("barras") else f'<ul class="hero-datos">{datos}</ul>'}</div>
@@ -542,6 +557,7 @@ def pagina_panel(c, prof):
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js"></script>
+<script src="{prof}tiendas/motor/admin.js"></script>
 <script src="{prof}tiendas/motor/panel.js"></script>
 </body>
 </html>
@@ -577,6 +593,7 @@ def pagina_demo(c, prof):
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js"></script>
+<script src="{prof}tiendas/motor/admin.js"></script>
 <script src="{prof}tiendas/motor/panel.js"></script>
 <script src="{prof}tiendas/motor/demo.js"></script>
 </body>
