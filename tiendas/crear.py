@@ -118,7 +118,7 @@ def aj7_productos():
     return out
 
 AJ7 = {
-    "id": "aj7", "carpeta": "propuestas/aj7", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
+    "id": "aj7", "carpeta": "propuestas/aj7", "gestion": "propuestas/aj7-gestion", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
     "logo": "https://aj7fitness.com/img/demo4-logo-1587672960.jpg", "propuesta": True, "noindex": True,
     "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva, envío en 24-48 h y planes personalizados",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
@@ -599,7 +599,7 @@ def pagina_tienda(c, prof):
   <div class="env cab-f">
     <a class="logo" href="#" aria-label="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
-    <div class="cab-acc"><a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a><button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
+    <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a>'}<button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
   <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env">{cats}</div></nav>
 </header>
@@ -657,7 +657,7 @@ def pagina_panel(c, prof):
 <body class="app">
 {aviso(c, True)}
 <header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{"Pedidos, productos, stock y atención en un sitio" if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
-  <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
+  {'<a class="p" href="./">Ver el WhatsApp</a>' if c.get("_portal") else ''}<a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
 <main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
@@ -677,7 +677,7 @@ def pagina_demo(c, prof):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(c["nombre"])} · asistente de WhatsApp y panel</title>
+<title>{"Portal de gestión" if c.get("_portal") else "Asistente de WhatsApp y panel"} · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Demostración del asistente de WhatsApp de {e(c["nombre"])} y del panel de la tienda: pedidos, stock y atención.">
 <link rel="icon" href="{prof}marca/icono-32.png">
@@ -685,20 +685,21 @@ def pagina_demo(c, prof):
 </head>
 <body>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>Asistente de WhatsApp y panel de la tienda</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
-  <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button><button data-a="reiniciar">Reiniciar demo</button></header>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{"Portal de gestión · WhatsApp, pedidos, productos y stock" if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
+  <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button><button data-a="reiniciar">Reiniciar demo</button></header>
 <main class="area-demo">
-  <section class="col" aria-label="Quién escribe"><h2>Chats</h2><p class="nota">Elige quién escribe a la tienda.</p><div class="contactos" id="contactos"></div></section>
-  <section class="col tel" aria-label="Conversación de WhatsApp">
-    <div class="tel-cab"><div class="av">{logo}</div><div><b>{e(c["nombre"])}</b><small id="quien"></small></div></div>
+  <section class="col" aria-label="Chats"><h2>Chats</h2><p class="nota">Conversaciones de WhatsApp. El asistente contesta solo; si escribes tú, se pausa en ese chat.</p><div class="contactos" id="contactos"></div></section>
+  <section class="col tel" aria-label="WhatsApp de la tienda">
+    <div class="tel-cab"><div class="av cli-av" aria-hidden="true">👤</div><div class="tel-q"><b id="quien"></b><small>WhatsApp de {e(c["nombre"])} · lo ves como la tienda</small></div><button type="button" id="botEstado" class="bot-estado activo"></button></div>
     <div id="chat" aria-live="polite"></div>
-    <form id="fMovil"><input id="texto" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>
+    <form id="fMovil"><div class="quien-escribe" role="group" aria-label="Quién escribe"><button type="button" data-escribe="cliente" aria-pressed="true">Cliente</button><button type="button" data-escribe="equipo" aria-pressed="false">{e(c["marcaCorta"])}</button></div><input id="texto" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>
   </section>
   <section class="col panel-col" aria-label="Panel de la tienda"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></section>
 </main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js"></script>
+{f'<script src="{prof}tiendas/motor/acceso.js"></script>' if c.get("_portal") else ''}
 <script src="{prof}tiendas/motor/admin.js"></script>
 <script src="{prof}tiendas/motor/panel.js"></script>
 <script src="{prof}tiendas/motor/demo.js"></script>
@@ -715,7 +716,21 @@ for c in TODAS:
     destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)
     prof = "../" * len(c["carpeta"].split("/"))
     c.setdefault("personas", PERSONAS)
-    for nombre, texto in (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof))):
+    if c.get("gestion"):
+        g = c["gestion"]; gdest = os.path.join(RAIZ, *g.split("/")); os.makedirs(gdest, exist_ok=True)
+        gprof = "../" * len(g.split("/")); hacia = "../" * len(g.split("/")) + c["carpeta"] + "/"
+        cp = dict(c, _portal=True, _tienda=hacia, panelUrl=None)
+        for nombre, texto in (("index.html", pagina_demo(cp, gprof)), ("panel.html", pagina_panel(cp, gprof))):
+            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
+        rel = "../" * len(c["carpeta"].split("/")) + g + "/"
+        c["panelUrl"] = rel + "panel.html"
+        for nombre, dst in (("panel.html", "panel.html"), ("asistente.html", "index.html")):
+            with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f:
+                f.write(f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Portal de gestión</title><script>location.replace("{rel}{dst}" + location.hash)</script><a href="{rel}{dst}">Ir al portal de gestión</a>')
+        paginas = (("index.html", pagina_tienda(c, prof)),)
+    else:
+        paginas = (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof)))
+    for nombre, texto in paginas:
         with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
     for nombre, texto in paginas_legales(c, prof).items():
         with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto.replace('cookies.js" defer>', f'cookies.js" data-id="{c["id"]}" defer>'))

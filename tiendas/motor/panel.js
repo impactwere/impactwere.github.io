@@ -36,6 +36,14 @@
   }
   const barraH = (l, max, fm = (v) => v) => l.map(([k, v]) => `<div class="bh"><span>${esc(k)}</span><b>${fm(v)}</b><div><i style="width:${(v / max) * 100}%"></i></div></div>`).join('');
 
+  // control de pedidos: numeración sin saltos, sin duplicados y sin pedidos alterados (lo que pedía AJ7: «pasa del 1935 al 1937»)
+  function controlHTML() {
+    const k = window.TO.controlPedidos(); if (!k.total) return '';
+    const viejas = k.sinPagoViejo.length ? ` · <b>${k.sinPagoViejo.length}</b> ${k.sinPagoViejo.length === 1 ? 'transferencia' : 'transferencias'} sin confirmar desde hace más de 3 días` : '';
+    if (k.ok) return `<div class="control ok" role="status"><span class="c-ico" aria-hidden="true">✓</span><div><b>Pedidos comprobados: todo en orden</b><small>${k.total} pedidos · numeración completa del ${esc(k.desde)} al ${esc(k.hasta)} · sin duplicados · ninguno alterado${viejas}</small></div></div>`;
+    const qué = [k.huecos.length ? `${k.huecos.length === 1 ? 'falta el' : 'faltan los'} ${k.huecos.slice(0, 6).map(esc).join(', ')}${k.huecos.length > 6 ? '…' : ''}` : '', k.duplicados.length ? `repetidos: ${k.duplicados.slice(0, 4).map(esc).join(', ')}` : '', k.alterados.length ? `con datos cambiados por fuera: ${k.alterados.slice(0, 4).map(esc).join(', ')}` : ''].filter(Boolean).join(' · ');
+    return `<div class="control mal" role="alert"><span class="c-ico" aria-hidden="true">!</span><div><b>Revisa los pedidos: ${qué}</b><small>Un número saltado puede ser un pedido que no ha llegado al panel: búscalo en la pasarela de pago antes de darlo por perdido.</small></div></div>`;
+  }
   function vista() {
     if (pest === 'productos' && window.ADMIN) return window.ADMIN.vista();
     if (pest === 'seguridad' && window.SEGURIDAD) return window.SEGURIDAD.vista();
@@ -48,7 +56,7 @@
         ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de recogida' : `Dar a ${C.envio.empresa}`, txt: `${p.id} · ${nomCli(p.cliente)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">Hecho</button>` })),
         ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` })),
         ...avisos.filter((a) => a.tipo !== 'stock').map((a) => ({ t: a.tipo === 'humano' ? 'Quieren hablar con vosotros' : 'El asistente no supo contestar', txt: a.txt, btn: '<button data-p="atencion">Ver chat</button>', cls: 'at' }))];
-      return `<div class="kpis">
+      return `${controlHTML()}<div class="kpis">
           <div class="kpi"><b>${euro(deHoy.reduce((t, p) => t + p.total, 0))}</b><span>Vendido hoy · ${deHoy.length} ${deHoy.length === 1 ? 'pedido' : 'pedidos'}</span></div>
           <div class="kpi"><b>${ab.length}</b><span>Pedidos en marcha</span></div>
           <div class="kpi ${bajos.length ? 'mal' : ''}"><b>${bajos.length}</b><span>Productos bajo mínimo</span></div>
@@ -60,7 +68,7 @@
     }
     if (pest === 'pedidos') {
       const l = fPed === 'abiertos' ? ab : fPed === 'web' ? peds.filter((p) => p.origen === 'web') : fPed === 'whatsapp' ? peds.filter((p) => p.origen === 'whatsapp') : peds;
-      return `<p class="intro">Los pedidos de la tienda online y los que se apartan por WhatsApp, en una sola lista. Cada cambio de estado avisa al cliente por WhatsApp; anular devuelve las unidades al stock.</p>
+      return `${controlHTML()}<p class="intro">Los pedidos de la tienda online y los que se apartan por WhatsApp, en una sola lista. Cada cambio de estado avisa al cliente por WhatsApp; anular devuelve las unidades al stock.</p>
         <div class="filtros">${[['abiertos', `En marcha (${ab.length})`], ['todos', 'Todos'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}</div>
         ${l.length ? `<div class="tabla"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th class="n">Total</th><th>Estado</th><th></th></tr></thead><tbody>${l.slice(0, 60).map((p) => filaPedido(p)).join('')}</tbody></table></div>` : '<div class="vacio">No hay pedidos con ese filtro.</div>'}`;
     }
@@ -113,6 +121,12 @@
     return `<p class="intro">Todo lo que cambia el stock o un pedido, con su hora: ventas de la web, apartados por WhatsApp, entradas y recuentos.</p><div class="lista">${S.mov.slice(0, 80).map((m) => `<div class="fila-m"><span class="sec">${fechaCorta(m.ts)} ${hora(m.ts)}</span><span>${esc(m.txt)}</span></div>`).join('')}</div>`;
   }
   function pintar(conservaFoco = false) {
+    try { pintar0(conservaFoco); } catch (err) {
+      console.error(err);
+      $('cont').innerHTML = `<div class="vacio fallo" role="alert"><b>No se ha podido mostrar esta pestaña.</b><p>Los datos están a salvo. Prueba otra vez; si se repite, recarga la página.</p><button class="p" data-a="reintentar">Reintentar</button></div>`;
+    }
+  }
+  function pintar0(conservaFoco = false) {
     const S = E(); const n = { hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
     $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos']] : []), ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
     const foco = conservaFoco && ['qStock', 'qProd'].includes(document.activeElement?.id) ? document.activeElement.id : null;
@@ -128,6 +142,7 @@
     if (d.fped) { fPed = d.fped; pintar(); return; }
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
+    if (d.a === 'reintentar') { pintar(); return; }
     if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado por WhatsApp.`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = Number(prompt(`¿Cuántas unidades de «${p.nombre}» han llegado?`, '12')); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados por WhatsApp: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
@@ -155,5 +170,19 @@
   for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { apretado = false; setTimeout(alDia, 60); }, true);
   document.addEventListener('focusout', () => setTimeout(alDia, 60));
   alCambiar(() => { if (window.TO.esExterno() && (apretado || escribiendo())) { pendiente = true; return; } pendiente = false; pintar(true); });
+  { const vivo = document.createElement('span'); vivo.id = 'vivo'; vivo.className = 'vivo'; vivo.setAttribute('role', 'status'); vivo.title = 'El panel se actualiza solo: lee los pedidos y mensajes nuevos cada pocos segundos';
+    document.querySelector('.barra .hueco')?.before(vivo);
+    const tit = document.title; let sinVer = 0; let seq = E().seq; let msgs = Object.values(E().chats || {}).reduce((t, l) => t + l.filter((m) => m.dir === 'in').length, 0);
+    const pinta = () => { const s = Math.max(0, Math.round((Date.now() - window.TO.ultimaLectura()) / 1000)); vivo.innerHTML = `<i aria-hidden="true"></i>En directo · ${s < 5 ? 'al día' : `hace ${s} s`}`; };
+    pinta(); setInterval(pinta, 1000);
+    alCambiar(() => {
+      const S = E(); const m = Object.values(S.chats || {}).reduce((t, l) => t + l.filter((x) => x.dir === 'in').length, 0);
+      if (S.seq > seq) { const nuevos = S.pedidos.filter((p) => Number(String(p.id).split('-').pop()) > seq); sinVer += nuevos.length; const p = nuevos[0]; if (p) toast(`🛒 Pedido nuevo ${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`); }
+      else if (m > msgs && window.TO.esExterno()) { sinVer++; toast('💬 Mensaje nuevo por WhatsApp'); }
+      seq = S.seq; msgs = m;
+      document.title = sinVer && document.hidden ? `(${sinVer}) ${tit}` : tit;
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { sinVer = 0; document.title = tit; } });
+  }
   $('cont').classList.add('entra'); pintar();
 })();

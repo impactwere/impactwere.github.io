@@ -9,7 +9,7 @@ const path = require('path');
 const raiz = path.join(__dirname, '..');
 const [carpeta, cliente, ...resto] = process.argv.slice(2);
 if (!carpeta || !cliente) { console.log('Uso: node tiendas/simular.cjs <carpeta> <cliente> "<mensaje>"'); process.exit(1); }
-const html = fs.readFileSync(path.join(raiz, carpeta, 'asistente.html'), 'utf8');
+const html = fs.readFileSync(path.join(raiz, carpeta, 'index.html'), 'utf8');
 const ini = html.indexOf('window.TIENDA = ') + 16; const fin = html.indexOf(';</script>', ini);
 const dir = path.join(__dirname, '.sim'); fs.mkdirSync(dir, { recursive: true });
 const fich = path.join(dir, carpeta.replace(/[\\/]/g, '_') + '.json');

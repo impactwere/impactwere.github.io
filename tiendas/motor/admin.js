@@ -5,7 +5,7 @@
   const TO = window.TO; const { C, esc, euro, imagen, norm, estadoStock } = TO;
   const E = () => TO.E();
   const $ = (id) => document.getElementById(id);
-  let q = ''; let filtro = 'todos'; let fCat = ''; let limite = 60; let rebajasAbierto = false;
+  let q = ''; let filtro = 'todos'; let fCat = ''; let fMarca = ''; let orden = 'recientes'; let limite = 60; let rebajasAbierto = false; let corregida = '';
   const pct = (p) => (p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0);
   const nombreCat = (id) => C.categorias.find((c) => c.id === id)?.nombre || '';
   const marcas = () => [...new Set(C.todos.map((p) => p.marca).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -44,13 +44,23 @@
     toast(cupEdit ? `Cupón ${d.codigo.toUpperCase()} guardado.` : `Cupón ${d.codigo.toUpperCase()} creado: ya se puede usar en la tienda.`); cupEdit = null; window.ADMIN.repinta();
   }
 
+  // búsqueda: nombre, marca, categoría, sabores/tallas, palabras clave, descripción y referencia; aguanta faltas («protiena», «saucero»)
+  const textoDe = (p) => norm(`${p.nombre} ${p.marca || ''} ${nombreCat(p.cat)} ${(p.variantes?.opciones || []).join(' ')} ${(p.claves || []).join(' ')} ${p.id}`);
+  const conDetalle = (p) => `${textoDe(p)} ${norm(p.detalle || '')}`;
+  const bajo = (p) => !p.servicio && TO.stock(p.id) <= (TO.E().productos[p.id]?.minimo ?? 0);
   function lista() {
-    const w = norm(q);
-    return C.todos.filter((p) => !p.servicio || filtro === 'todos')
+    const base = C.todos.filter((p) => !p.servicio || filtro === 'todos')
       .filter((p) => !fCat || p.cat === fCat)
-      .filter((p) => filtro === 'todos' || (filtro === 'oferta' ? p.antes : filtro === 'ocultos' ? p.oculto : filtro === 'nuevos' ? p.nuevo : filtro === 'sinfoto' ? sinFoto(p) : filtro === 'agotados' ? !p.servicio && TO.stock(p.id) <= 0 : true))
-      .filter((p) => !w || w.split(' ').every((x) => norm(`${p.nombre} ${p.marca || ''} ${nombreCat(p.cat)}`).includes(x)))
-      .sort((a, b) => (b.creado || 0) - (a.creado || 0)); // lo recién creado, arriba
+      .filter((p) => !fMarca || p.marca === fMarca)
+      .filter((p) => filtro === 'todos' || (filtro === 'oferta' ? p.antes : filtro === 'ocultos' ? p.oculto : filtro === 'nuevos' ? p.nuevo : filtro === 'sinfoto' ? sinFoto(p) : filtro === 'agotados' ? !p.servicio && TO.stock(p.id) <= 0 : filtro === 'bajo' ? bajo(p) : true));
+    const busca = (w, tx = textoDe) => base.filter((p) => !w || w.split(' ').every((x) => tx(p).includes(x) || tx(p).includes(x.replace(/e?s$/, ''))));
+    let w = norm(q); let l = busca(w); corregida = '';
+    if (w && !l.length) l = busca(w, conDetalle); // si no sale por nombre, marca, sabor o referencia, se mira la descripción
+    if (w && !l.length && TO.corrige) { const c = TO.corrige(w); if (c !== w) { corregida = c; l = busca(c); } }
+    const nom = (p) => norm(p.nombre);
+    const peso = (p) => (w && nom(p).startsWith(norm(corregida || w)) ? 0 : 1); // lo que empieza por lo buscado, primero
+    return l.sort((a, b) => orden === 'nombre' ? nom(a).localeCompare(nom(b)) : orden === 'precio' ? a.precio - b.precio : orden === 'precio-desc' ? b.precio - a.precio : orden === 'stock' ? TO.stock(a.id) - TO.stock(b.id)
+      : peso(a) - peso(b) || (b.creado || 0) - (a.creado || 0)); // por defecto: lo recién creado, arriba
   }
   function ambitos() {
     return [['todo', 'Todo el catálogo'], ...C.categorias.filter((c) => C.todos.some((p) => p.cat === c.id && !p.servicio)).map((c) => [`cat:${c.id}`, `Categoría: ${c.nombre}`]), ...marcas().map((m) => [`marca:${m}`, `Marca: ${m}`])];
@@ -60,13 +70,16 @@
   function vista() {
     const l = lista(); const T = C.todos;
     const nOfe = T.filter((p) => p.antes).length; const nOc = T.filter((p) => p.oculto).length;
-    const chips = [['todos', `Todos (${T.length})`], ['oferta', `En oferta (${nOfe})`], ['nuevos', 'Novedades'], ['agotados', 'Agotados'], ['sinfoto', 'Sin foto'], ['ocultos', `Ocultos (${nOc})`]];
+    const chips = [['todos', `Todos (${T.length})`], ['oferta', `En oferta (${nOfe})`], ['nuevos', 'Novedades'], ['bajo', `Stock bajo (${T.filter(bajo).length})`], ['agotados', 'Agotados'], ['sinfoto', 'Sin foto'], ['ocultos', `Ocultos (${nOc})`]];
     return `<p class="intro">Aquí cambias lo que se ve en la tienda: precios, rebajas, fotos, descripciones, sabores y productos nuevos. Al guardar, la web y el asistente de WhatsApp lo usan al momento.</p>
       <div class="adm-barra"><button class="p" data-adm="nuevo">+ Nuevo producto</button><button class="sec-b ${rebajasAbierto ? 'sel' : ''}" data-adm="rebajas" aria-expanded="${rebajasAbierto}">Rebajas</button><button class="sec-b ${cuponesAbierto ? 'sel' : ''}" data-adm="cupones" aria-expanded="${cuponesAbierto}">Cupones (${TO.cupones().filter((x) => x.activo).length})</button>
-        <input class="buscar" id="qProd" placeholder="Buscar por nombre, marca o categoría…" value="${esc(q)}" aria-label="Buscar producto">
+        <span class="busca-c"><input class="buscar" id="qProd" type="search" placeholder="Buscar: nombre, marca, sabor, referencia… (tecla /)" value="${esc(q)}" aria-label="Buscar producto" autocomplete="off"></span>
+        <select id="fMarcaProd" class="sel-c" aria-label="Marca"><option value="">Todas las marcas</option>${marcas().map((m) => `<option ${fMarca === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+        <select id="ordenProd" class="sel-c" aria-label="Ordenar">${[['recientes', 'Recientes primero'], ['nombre', 'Nombre (A-Z)'], ['precio', 'Precio: de menor a mayor'], ['precio-desc', 'Precio: de mayor a menor'], ['stock', 'Menos stock primero']].map(([k, t]) => `<option value="${k}" ${orden === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <select id="fCatProd" class="sel-c" aria-label="Categoría"><option value="">Todas las categorías</option>${C.categorias.map((c) => `<option value="${esc(c.id)}" ${fCat === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
       ${rebajasAbierto ? panelRebajas() : ''}${cuponesAbierto ? panelCupones() : ''}
       <div class="filtros">${chips.map(([k, t]) => `<button class="chip ${filtro === k ? 'sel' : ''}" data-fprod="${k}">${t}</button>`).join('')}</div>
+      <p class="res-busca" aria-live="polite">${q || fMarca || fCat || filtro !== 'todos' ? `<b>${l.length}</b> ${l.length === 1 ? 'producto' : 'productos'}${q ? ` para «${esc(q)}»` : ''}${corregida ? ` · buscando «<b>${esc(corregida)}</b>» (corregido)` : ''} <button class="enl-limpia" data-adm="limpia-busca">Quitar filtros</button>` : `${T.length} productos en el catálogo`}</p>
       ${l.length ? `<div class="tabla"><table class="adm-t"><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">Stock</th><th>En la tienda</th><th></th></tr></thead><tbody>
       ${l.slice(0, limite).map(fila).join('')}</tbody></table></div>${l.length > limite ? `<p class="mas-p"><button data-adm="mas">Ver ${Math.min(60, l.length - limite)} más (quedan ${l.length - limite})</button></p>` : ''}`
       : `<div class="vacio">No hay productos con ese filtro.${q ? ' Prueba con otra palabra.' : ''}</div>`}`;
@@ -191,6 +204,7 @@
 
   // ---------------------------------------------------------------- eventos (los llama el panel)
   function click(b, d) {
+    if (d.adm === 'limpia-busca') { q = ''; fCat = ''; fMarca = ''; filtro = 'todos'; limite = 60; window.ADMIN.repinta(); return true; }
     if (d.fprod) { filtro = d.fprod; limite = 60; window.ADMIN.repinta(); return true; }
     if (d.rapida != null) { const f = $('fProd'); const n = Number(d.rapida); const base = Number(f.antes.value) || Number(f.precio.value); if (!(base > 0)) return true;
       if (n) { f.antes.value = base.toFixed(2); f.precio.value = (Math.round(base * (1 - n / 100) * 100) / 100).toFixed(2); } else if (f.antes.value) { f.precio.value = Number(f.antes.value).toFixed(2); f.antes.value = ''; } previa(); return true; }
@@ -231,7 +245,8 @@
     if (e.target.id === 'qProd') { q = e.target.value; limite = 60; window.ADMIN.repinta(); }
     if (e.target.closest?.('#fRebaja')) cuentaRebaja();
   });
-  document.addEventListener('change', (e) => { if (e.target.id === 'fCatProd') { fCat = e.target.value; limite = 60; window.ADMIN.repinta(); } if (e.target.closest?.('#fRebaja')) cuentaRebaja(); });
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && document.getElementById('qProd')) { e.preventDefault(); document.getElementById('qProd').focus(); } });
+  document.addEventListener('change', (e) => { if (e.target.id === 'fMarcaProd') { fMarca = e.target.value; limite = 60; window.ADMIN.repinta(); } if (e.target.id === 'ordenProd') { orden = e.target.value; window.ADMIN.repinta(); } if (e.target.id === 'fCatProd') { fCat = e.target.value; limite = 60; window.ADMIN.repinta(); } if (e.target.closest?.('#fRebaja')) cuentaRebaja(); });
 
   window.ADMIN = { vista, click, repinta() {}, despues: cuentaRebaja, get editando() { return actual; } };
 })();

@@ -64,12 +64,15 @@
   const cambio = () => { guardar(); oyentes.forEach((f) => f()); };
   let externo = false; // true mientras se avisa de un cambio que viene de otra pestaña
   addEventListener('storage', (e) => { if (e.key === CLAVE) { cargar(); externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } } });
+  let ultimaLectura = Date.now(); let firma = '';
+  const firmaDe = () => { try { return localStorage.getItem(CLAVE)?.length + ':' + (E.seq || 0) + ':' + Object.values(E.chats || {}).reduce((t, l) => t + l.length, 0); } catch { return ''; } };
+  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.addEventListener) setInterval(() => { if (document.hidden) return; ultimaLectura = Date.now(); const f = firmaDe(); if (firma && f !== firma) { cargar(); externo = true; try { oyentes.forEach((x) => x()); } finally { externo = false; } } firma = firmaDe(); }, 4000)?.unref?.(); // en Node (simulaciones) no mantiene vivo el proceso
   cargar();
 
   const stock = (id) => E.productos[id]?.stock ?? 0;
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };
   function aviso(tipo, txt, extra = {}) { E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, canal: canalAct, ...extra }); }
-  function mover(txt) { E.mov.unshift({ ts: Date.now(), txt }); if (E.mov.length > 200) E.mov.length = 200; }
+  function mover(txt) { const q = quienSoy(); E.mov.unshift({ ts: Date.now(), txt, ...(q ? { quien: q } : {}) }); if (E.mov.length > 200) E.mov.length = 200; }
 
   // ---------------------------------------------------------------- catálogo editable desde el panel
   // Los cambios del equipo (precios, rebajas, fotos, productos nuevos, ocultos…) se guardan aparte y se aplican
@@ -176,14 +179,19 @@
   function borrarCupon(codigo) { E.cupones = cupones().filter((x) => x.codigo !== codigo); mover(`Cupón eliminado: ${codigo}`); cambio(); }
 
   /** Crea un pedido (de la web o del asistente), descuenta el stock y avisa si algo queda bajo mínimo. */
-  function crearPedido({ origen, cliente, lineas, envio, pago, cupon }) {
+  // huella de un pedido: si alguien cambia líneas, total o cliente sin pasar por el sistema, deja de cuadrar
+  function huellaDe(p) { const t = JSON.stringify([p.id, p.lineas.map((l) => [l.id, l.cant, l.precio, l.var || '']), p.total, p.cliente?.nombre || '', p.ts]); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+  const quienSoy = () => { try { return JSON.parse(sessionStorage.getItem(`acceso-panel-${C.id}`) || localStorage.getItem(`acceso-panel-${C.id}`) || 'null')?.nombre || ''; } catch { return ''; } };
+  function crearPedido({ origen, cliente, lineas, envio, pago, cupon, clave }) {
+    if (clave) { const ya = E.pedidos.find((x) => x.clave === clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
     const sub0 = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
     const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
     if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`); }
     const sub = redondea(sub0 - desc);
     const gastos = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const estado = pago === 'transferencia' ? 'pendiente' : pago === 'tienda' ? 'listo' : 'pagado';
-    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}) };
+    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(clave ? { clave } : {}), ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}) };
+    ped.huella = huellaDe(ped);
     E.pedidos.unshift(ped);
     for (const l of lineas) {
       const p = E.productos[l.id]; const cfg = prodCfg(l.id); if (!p || cfg?.servicio) continue;
@@ -193,6 +201,16 @@
     mover(`${origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${ped.id} · ${cliente.nombre} · ${lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}`);
     cambio();
     return ped;
+  }
+  function controlPedidos() {
+    const nums = E.pedidos.map((p) => Number(String(p.id).split('-').pop())).filter((n) => Number.isFinite(n));
+    const vistos = new Map(); const duplicados = [];
+    for (const p of E.pedidos) { if (vistos.has(p.id)) duplicados.push(p.id); vistos.set(p.id, p); }
+    const min = nums.length ? Math.min(...nums) : 0; const max = nums.length ? Math.max(...nums) : 0; const hay = new Set(nums);
+    const huecos = []; for (let n = min; n <= max && huecos.length < 50; n++) if (!hay.has(n)) huecos.push(`${C.prefijo}-${n}`);
+    const alterados = E.pedidos.filter((p) => p.huella && p.huella !== huellaDe(p)).map((p) => p.id);
+    const sinPagoViejo = E.pedidos.filter((p) => p.estado === 'pendiente' && Date.now() - p.ts > 3 * 86400e3).map((p) => p.id);
+    return { total: E.pedidos.length, desde: min ? `${C.prefijo}-${min}` : '', hasta: max ? `${C.prefijo}-${max}` : '', huecos, duplicados, alterados, sinPagoViejo, ultimo: E.pedidos.reduce((m, p) => Math.max(m, p.ts), 0), ok: !huecos.length && !duplicados.length && !alterados.length };
   }
   function estadoPedido(id, estado) {
     const p = E.pedidos.find((x) => x.id === id); if (!p || p.estado === estado) return;
@@ -526,8 +544,11 @@
     const texto = r.texto.replace('Te lo abro en la tienda 👇', 'Aquí lo tienes 👇').replace('Te los enseño en la tienda 👇', 'Aquí los tienes 👇');
     return { ...r, texto: `${texto}\n\n👉 ${uno ? 'Ver y comprar en la web' : 'Verlos en la web'}: ${u}`, botones: (r.botones || []).filter(([id]) => !/^(ver_|web_|webobj_|webbusca)/.test(id)) };
   }
+  const botEnPausa = (canal) => (E.pausas?.[canal] || 0) > Date.now();
+  function pausaBot(canal, ms) { E.pausas = E.pausas || {}; if (ms) E.pausas[canal] = Date.now() + ms; else delete E.pausas[canal]; mover(ms ? `Asistente en pausa en un chat: responde una persona` : 'Asistente reactivado en un chat'); cambio(); }
   function recibir(ent, titulo, canal = 'web') {
     canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
+    if (botEnPausa(canal)) { if (!E.avisos.some((a) => a.tipo === 'humano' && a.canal === canal && !a.hecho)) aviso('humano', `Mensaje nuevo en un chat que atiende una persona: «${String(titulo || ent.texto || '').slice(0, 80)}»`); cambio(); return null; }
     let r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent);
     if (!ent.id && r.texto.includes('\n• ') && chatDe(canal).slice(-7).some((m) => m.dir === 'out' && m.txt === r.texto)) {
       aviso('humano', `El asistente estaba repitiendo la misma lista. Última pregunta: «${ent.texto}»`);
@@ -538,7 +559,7 @@
     cambio();
     return r.accion || null;
   }
-  function responderDesdePanel(txt, canal = E.canal || 'web') { chatDe(canal).push({ dir: 'out', txt, persona: true, ts: Date.now() }); for (const a of E.avisos) if (a.tipo !== 'stock') a.hecho = true; mover('Respuesta de una persona en el chat de la web'); cambio(); }
+  function responderDesdePanel(txt, canal = E.canal || 'web', quien = quienSoy()) { chatDe(canal).push({ dir: 'out', txt, persona: true, ...(quien ? { quien } : {}), ts: Date.now() }); for (const a of E.avisos) if (a.tipo !== 'stock') a.hecho = true; mover('Respuesta de una persona en el chat de la web'); cambio(); }
 
   // ---------------------------------------------------------------- envases dibujados (para las tiendas de plantilla, sin fotos)
   function envase(p, t = 220) {
@@ -564,6 +585,6 @@
   const _imagenVieja = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    esExterno: () => externo, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
+    esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); } };
 })();

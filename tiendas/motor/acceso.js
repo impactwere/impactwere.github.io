@@ -193,6 +193,10 @@
       </tbody></table></div></div>`;
   }
   window.SEGURIDAD = { vista, repinta() {} };
+  // sesión cerrada sola tras 20 minutos sin tocar nada (si alguien deja el ordenador abierto en la tienda)
+  { const INACT = 20 * 60e3; let ultimo = Date.now(); const toca = () => { ultimo = Date.now(); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
+    setInterval(() => { if (ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
   window.ACCESO = { invitado: () => ses?.rol === 'invitado' };
 
   const arranca = () => { pintaUsuario(); if (!ses) pantalla(); };

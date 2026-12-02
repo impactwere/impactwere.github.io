@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const raiz = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(raiz, 'propuestas/aj7/asistente.html'), 'utf8');
+const html = fs.readFileSync(path.join(raiz, 'propuestas/aj7/index.html'), 'utf8');
 const ini = html.indexOf('window.TIENDA = ') + 16; const fin = html.indexOf(';</script>', ini);
 const almacen = {};
 global.window = { TIENDA: JSON.parse(html.slice(ini, fin)), addEventListener() {}, dispatchEvent() {} };

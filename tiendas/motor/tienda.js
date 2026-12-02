@@ -264,15 +264,16 @@
   }
   function terminaCompra() {
     const sub = subtotal() - descuento(); const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
+    const clave = D.clave || (D.clave = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`); // un pedido por compra aunque se pulse dos veces o se reintente
     pasarela(sub + gastos, () => {
-      const ped = crearPedido({ origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null });
-      codigo = ''; localStorage.removeItem(`cupon-${C.id}`);
+      const ped = crearPedido({ clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null });
+      D.clave = ''; codigo = ''; localStorage.removeItem(`cupon-${C.id}`);
       (window.TO.E().sesion.web ||= {}).nombre = D.nombre; window.TO.chatDe('web').push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
       carro = []; guardaCarro(); pintaCarro(); pintaCatalogo();
       modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${ped.id}</p>
         <p>${D.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. El pedido sale al recibir el ingreso.' : D.envio === 'tienda' ? `Te avisamos por WhatsApp cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
         <p class="nota">Esto es una demostración: no se ha cobrado nada. El pedido ya aparece en el panel de la tienda, con el stock descontado, y el asistente te lo acaba de confirmar por el chat.</p>
-        <div class="acciones centro"><a class="btn" href="panel.html" target="_blank" rel="noopener">Verlo en el panel</a><button class="btn sec" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
+        <div class="acciones centro"><a class="btn" href="${esc(C.panelUrl || 'panel.html')}" target="_blank" rel="noopener">Verlo en el panel</a><button class="btn sec" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
       pintaChat(); $('chatBtn').classList.add('nuevo');
     });
   }

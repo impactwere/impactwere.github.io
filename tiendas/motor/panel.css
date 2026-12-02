@@ -334,3 +334,52 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 @media (hover:hover) and (min-width:1000px){body.app .pest button:not(.sel):hover{background:color-mix(in srgb,var(--tinta) 6%,transparent)}}
 @media (max-width:700px){.barra{flex-wrap:wrap;padding:10px 14px;gap:8px 10px}.barra>div:nth-child(2){flex:1;min-width:0}.barra h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.barra p,.barra .hueco{display:none}.barra a,.barra button{padding:7px 10px;font-size:12.5px;white-space:nowrap}#usuario{margin-right:auto}.cont-cab h2{font-size:21px}}
 @media (max-width:700px){.barra>div:nth-child(2){flex:1 1 100%;order:-1}.barra .logo{order:-2}.barra{row-gap:10px}.barra>div:nth-child(2){flex:1 1 60%}}
+/* ---- WhatsApp visto desde la tienda: el cliente a la izquierda, nosotros a la derecha ---- */
+.m.in,.m.cli{align-self:flex-start;align-items:flex-start}
+.m.in .b,.m.cli .b{background:#202c33}
+.m.out,.m.nos{align-self:flex-end;align-items:flex-end}
+.m.out .b,.m.nos .b{background:#005c4b}
+.m.nos .bts{width:auto;min-width:72%}
+.quien.bot{color:#7fe0c4;font-weight:700}
+.tk{font-style:normal;margin-left:4px;letter-spacing:-.18em;color:#ffffff99}.tk.leido{color:#53bdeb}
+.tel-cab{position:relative}
+.tel-q{flex:1;min-width:0}.tel-q b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli-av{background:#6b7c85!important;color:#fff;font-size:18px}
+.bot-estado{flex:none;border:0;border-radius:99px;padding:6px 10px;font:700 11.5px/1 inherit;cursor:pointer;transition:background-color .15s}
+.bot-estado.activo{background:#0f3d33;color:#7fe0c4}
+.bot-estado.pausa{background:#4a3a0c;color:#ffd75e}
+@media (hover:hover){.bot-estado:hover{filter:brightness(1.2)}}
+.quien-escribe{display:flex;background:#111b21;border-radius:99px;padding:3px;flex:none}
+.quien-escribe button{border:0;background:none;color:#8696a0;font:700 12px/1 inherit;padding:8px 10px;border-radius:99px;cursor:pointer}
+.quien-escribe button[aria-pressed="true"]{background:#2a3942;color:#e9edef}
+#fMovil.como-equipo .quien-escribe button[aria-pressed="true"]{background:#00a884;color:#06281f}
+#fMovil.como-equipo input{box-shadow:inset 0 0 0 1.5px #00a884}
+#fMovil{gap:6px;align-items:center}
+/* ---- control de pedidos y «en directo» ---- */
+.control{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-bottom:14px;border:1px solid transparent}
+.control .c-ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px}
+.control b{display:block;font-size:14px}.control small{display:block;font-size:12.5px;color:var(--suave);margin-top:2px;line-height:1.45}
+.control.ok{background:color-mix(in srgb,#16a34a 9%,var(--fondo));border-color:color-mix(in srgb,#16a34a 30%,transparent)}
+.control.ok .c-ico{background:#16a34a;color:#fff}
+.control.mal{background:color-mix(in srgb,#dc2626 10%,var(--fondo));border-color:color-mix(in srgb,#dc2626 45%,transparent)}
+.control.mal .c-ico{background:#dc2626;color:#fff}
+.vivo{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#bfe9cf;padding:6px 10px;border-radius:99px;background:#ffffff12;white-space:nowrap}
+.vivo i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e80}
+@media (prefers-reduced-motion:no-preference){.vivo i{animation:latido 2s infinite}}
+@keyframes latido{0%{box-shadow:0 0 0 0 #22c55e80}70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+.vacio.fallo{display:grid;gap:8px;justify-items:start;text-align:left}
+/* ---- buscador de productos ---- */
+.busca-c{flex:1 1 260px;min-width:200px;display:flex}
+.busca-c .buscar{flex:1;width:100%}
+.res-busca{margin:4px 0 10px;font-size:13px;color:var(--suave)}
+.res-busca b{color:var(--tinta)}
+.enl-limpia{border:0;background:none;color:var(--marca);font:inherit;font-weight:700;cursor:pointer;margin-left:6px;text-decoration:underline;text-underline-offset:2px}
+/* cabecera del móvil en dos filas: quién es el cliente y, debajo, el estado del asistente */
+.tel-cab{flex-wrap:wrap;row-gap:8px}
+.tel-q b{display:block}.tel-q small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot-estado{order:3;flex:1 1 100%;text-align:center;padding:8px 10px;border-radius:9px}
+/* selector «quién escribe»: no hereda el botón redondo de enviar */
+#fMovil .quien-escribe button{width:auto;height:auto;min-width:0;border-radius:99px;background:none;color:#8696a0;font:700 12px/1 inherit;padding:9px 11px;box-shadow:none;display:inline-flex;align-items:center}
+#fMovil .quien-escribe button[aria-pressed="true"]{background:#2a3942;color:#e9edef}
+#fMovil.como-equipo .quien-escribe button[aria-pressed="true"]{background:#00a884;color:#06281f}
+#chat .b a{color:#9fe7ff;word-break:break-all}
