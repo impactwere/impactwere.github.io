@@ -13,6 +13,8 @@
   const F = { cat: '', objetivo: '', q: '', marca: '', orden: 'destacados', n: 20 };
   let carro = []; try { carro = JSON.parse(localStorage.getItem(`carro-${C.id}`)) || []; } catch { carro = []; }
   const guardaCarro = () => localStorage.setItem(`carro-${C.id}`, JSON.stringify(carro));
+  // el menú puede agrupar categorías (p. ej. «Proteínas y gainers»): una entrada filtra todas las suyas
+  const enCat = (p, id) => !id || p.cat === id || !!(C.menu || []).find((g) => g.id === id)?.cats.includes(p.cat);
   const subtotal = () => carro.reduce((t, l) => t + prodCfg(l.id).precio * l.cant, 0);
   let codigo = localStorage.getItem(`cupon-${C.id}`) || '';
   const lineasCarro = () => carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio }));
@@ -26,7 +28,7 @@
   // ---------------------------------------------------------------- catálogo
   function lista() {
     const q = norm(F.q);
-    let l = C.productos.filter((p) => (!F.cat || p.cat === F.cat) && (!F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!q || q.split(' ').every((w) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')}`).includes(w))));
+    let l = C.productos.filter((p) => enCat(p, F.cat) && (!F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!q || q.split(' ').every((w) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')}`).includes(w))));
     if (F.orden === 'precio') l = [...l].sort((a, b) => a.precio - b.precio);
     else if (F.orden === 'precio-desc') l = [...l].sort((a, b) => b.precio - a.precio);
     else if (F.orden === 'ofertas') l = [...l].sort((a, b) => (b.antes ? 1 : 0) - (a.antes ? 1 : 0));
@@ -43,7 +45,7 @@
       </div></article>`;
   }
   function pintaCatalogo() {
-    const l = lista(); const cat = C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
+    const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     $('tituloCat').textContent = F.q ? `Resultados para «${F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
@@ -53,7 +55,7 @@
   }
   function pintaMarcas() {
     const el = $('marcas'); if (!el) return;
-    const base = C.productos.filter((p) => (!F.cat || p.cat === F.cat) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)));
+    const base = C.productos.filter((p) => enCat(p, F.cat) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)));
     const n = {}; for (const p of base) if (p.marca) n[p.marca] = (n[p.marca] || 0) + 1;
     const l = Object.entries(n).filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]).slice(0, 9);
     el.hidden = l.length < 2 && !F.marca;
@@ -71,11 +73,14 @@
   function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); pintaCatalogo(); if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   // ---------------------------------------------------------------- ficha de producto
+  const fotoVar = (p, v) => p.variantes?.fotos?.[v];
+  const imagenVar = (p, v, grande) => { const f = fotoVar(p, v); return f ? `<img src="${esc(f)}" alt="${esc(p.nombre)} · ${esc(v)}" loading="lazy" decoding="async" width="250" height="250">` : imagen(p, grande); };
+  document.addEventListener('change', (e) => { const r = e.target.closest?.('.ficha input[name="var"]'); if (!r) return; const p = prodCfg(r.closest('.ficha').dataset.prod); const f = fotoVar(p, r.value); const img = document.querySelector('.ficha-img img'); if (f && img) { img.src = f; img.alt = `${p.nombre} · ${r.value}`; } else if (img && p.grande) { img.src = p.grande; img.alt = p.nombre; } });
   function abreProducto(id) {
     const p = prodCfg(id); if (!p) return;
     const [c, tx] = estadoStock(id); const s = stock(id); const cat = C.categorias.find((x) => x.id === p.cat);
     const vars = p.variantes ? `<fieldset class="vars"><legend>${esc(p.variantes.nombre)}</legend>${p.variantes.opciones.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</fieldset>` : '';
-    modal(`<div class="ficha"><div class="ficha-img">${imagen(p, true)}</div>
+    modal(`<div class="ficha" data-prod="${esc(p.id)}"><div class="ficha-img">${p.variantes ? imagenVar(p, p.variantes.opciones[0], true) : imagen(p, true)}</div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>
         <p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p>
@@ -102,7 +107,7 @@
     $('carroCuerpo').innerHTML = carro.length ? `
       <div class="envio-barra"><p>${falta > 0 ? `Te faltan <b>${euro(falta)}</b> para el envío gratis` : '<b>Tienes el envío gratis</b>'}</p><div class="barra"><i style="width:${Math.min(100, (sub / C.envio.gratisDesde) * 100)}%"></i></div></div>
       ${(() => { if (falta <= 0) return ''; const s = C.productos.filter((p) => !p.servicio && stock(p.id) > 0 && p.precio >= falta && !carro.some((l) => l.id === p.id)).sort((a, b) => a.precio - b.precio)[0]; return s ? `<div class="sugiere"><span class="mini">${imagen(s)}</span><span>Añade <b>${esc(s.nombre)}</b> (${euro(s.precio)}) y el envío te sale gratis</span><button class="btn" data-add="${esc(s.id)}">Añadir</button></div>` : ''; })()}
-      <ul class="lineas">${carro.map((l, i) => { const p = prodCfg(l.id); return `<li><div class="mini">${imagen(p)}</div><div><b>${esc(p.nombre)}</b>${l.var ? `<small>${esc(l.var)}</small>` : ''}<div class="cant peq"><button data-c="${i}" data-d="-1" aria-label="Una menos">−</button><output>${l.cant}</output><button data-c="${i}" data-d="1" aria-label="Una más">+</button></div></div><div class="imp">${euro(p.precio * l.cant)}<button class="enlace" data-quita="${i}">Quitar</button></div></li>`; }).join('')}</ul>`
+      <ul class="lineas">${carro.map((l, i) => { const p = prodCfg(l.id); return `<li><div class="mini">${imagenVar(p, l.var)}</div><div><b>${esc(p.nombre)}</b>${l.var ? `<small>${esc(l.var)}</small>` : ''}<div class="cant peq"><button data-c="${i}" data-d="-1" aria-label="Una menos">−</button><output>${l.cant}</output><button data-c="${i}" data-d="1" aria-label="Una más">+</button></div></div><div class="imp">${euro(p.precio * l.cant)}<button class="enlace" data-quita="${i}">Quitar</button></div></li>`; }).join('')}</ul>`
       : `<div class="carro-vacio"><b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
     const dto = descuento();
     $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';

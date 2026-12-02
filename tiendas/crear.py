@@ -39,6 +39,30 @@ ICONO_CAT_AJ7 = {"planes": "plan", "ropa": "tirantes", "proteinas": "proteina", 
 ORDEN_AJ7 = ["proteinas", "creatinas", "preentrenos", "aminoacidos", "gainers", "endurance", "mujer", "vitaminas", "salud", "alimentacion", "ropa", "planes"]  # orden en la tienda
 MARCAS = ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "LifePro", "IO Genix", "Iogenix", "American Nutrition", "Pro Nutrition", "Sauzero", "Servivita", "Gorila", "Harlems", "Cacaolat", "Conguitos", "Dynamix", "Competition", "Minidona", "Greenday", "SIS", "Blackmax", "Vulco", "NPRO"]
 
+def slug_foto(t):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:60]
+
+def fotos_mejoradas(out, carpeta_web):
+    """Foto principal en fotos/<id>.(webp|jpg|png) y una por opción en fotos/<id>/<opción>.(webp|jpg|png)."""
+    base = os.path.join(os.path.dirname(AQUI), carpeta_web, "fotos")
+    if not os.path.isdir(base): return 0
+    n = 0
+    def busca(ruta):
+        for ext in ("webp", "jpg", "png"):
+            if os.path.exists(f"{ruta}.{ext}"): return ext
+    for p in out:
+        ext = busca(os.path.join(base, p["id"]))
+        if ext: p["img"] = p["grande"] = f'fotos/{p["id"]}.{ext}'; n += 1
+        if p.get("variantes"):
+            fv = {}
+            for o in p["variantes"]["opciones"]:
+                e2 = busca(os.path.join(base, p["id"], slug_foto(o)))
+                if e2: fv[o] = f'fotos/{p["id"]}/{slug_foto(o)}.{e2}'; n += 1
+            if fv: p["variantes"]["fotos"] = fv
+    return n
+
 def aj7_productos():
     crudo = json.load(open(os.path.join(AQUI, "datos", "aj7-productos.json"), encoding="utf-8"))
     det = json.load(open(os.path.join(AQUI, "datos", "aj7-detalles.json"), encoding="utf-8"))
@@ -94,6 +118,11 @@ AJ7 = {
              "fondo": "/propuestas/aj7/arte/fondo-portada.jpg", "cta": ["Ver el catálogo", "#catalogo"], "cta2": "¿Qué tomar según tu meta?", "datos": [], "barras": ["Mándanos tu objetivo", "Te decimos qué necesitas", "Sin coste y sin cita"]},
     "textos": {"todo": "Todo el catálogo"},
     "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "email": "info@aj7fitness.com", "icoBase": "/propuestas/aj7/arte/i/", "sinFoto": "arte/producto-sin-foto.jpg", "iconosPago": {"tarjeta": "tarjeta", "bizum": "bizum", "paypal": "paypal", "reembolso": "reembolso", "transferencia": "transferencia", "mrw": "envio", "tienda": "tienda"},
+    "menu": [{"id": "g-proteinas", "nombre": "Proteínas y gainers", "cats": ["proteinas", "gainers"], "descripcion": "Aislados, concentrados, caseínas, veganas y ganadores de peso."},
+             {"id": "g-creatinas", "nombre": "Creatina y aminos", "cats": ["creatinas", "aminoacidos"], "descripcion": "Creatina Creapure®, BCAA, glutamina y aminoácidos esenciales."},
+             {"id": "preentrenos", "nombre": "Pre-entreno", "cats": ["preentrenos"]}, {"id": "endurance", "nombre": "Endurance", "cats": ["endurance"]}, {"id": "mujer", "nombre": "Mujer", "cats": ["mujer"]},
+             {"id": "g-salud", "nombre": "Salud y vitaminas", "cats": ["vitaminas", "salud"], "descripcion": "Vitaminas, minerales, omega 3, descanso, articulaciones y digestión."},
+             {"id": "alimentacion", "nombre": "Alimentación", "cats": ["alimentacion"]}, {"id": "ropa", "nombre": "Ropa", "cats": ["ropa"]}, {"id": "planes", "nombre": "Rutinas", "cats": ["planes"]}],
     "cupones": [{"codigo": "AJ7-10", "pct": 10, "nota": "Clientes con descuento del 10 %"}, {"codigo": "VUELTAALGYM", "pct": 10, "nota": "Promo vuelta al gym (Instagram)", "caduca": "2027-01-31"}],
     "complementos": True, "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"],
     "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
@@ -469,8 +498,16 @@ def cfg_js(c):
 
 def pagina_tienda(c, prof):
     h = c["hero"]; logo = f'<img src="{e(c["logo"])}" alt="" width="46" height="46">' if c.get("logo") else ""
-    cats = "".join(f'<button data-cat="{e(k["id"])}">{e(k["nombre"])}</button>' for k in c["categorias"])
-    objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
+    cats = "".join(f'<button data-cat="{e(g["id"])}">{e(g["nombre"])}</button>' for g in c["menu"]) if c.get("menu") else "".join(f'<button data-cat="{e(k["id"])}">{e(k["nombre"])}</button>' for k in c["categorias"])
+    if c.get("objetivos") and c.get("icoBase"):  # fichas grandes con icono y fondo (tiendas con arte de marca)
+        cuenta = lambda oid: sum(1 for x in c["productos"] if oid in (x.get("objetivos") or []))
+        objs = ('<section class="objetivos grande"><div class="env"><h2>¿Qué buscas?</h2><div class="obj-g">' + "".join(
+            f'<button class="obj-t" data-obj="{e(o["id"])}" aria-pressed="false" style="--ico:url({c["icoBase"]}{o.get("icono", "diana")}.png)">'
+            f'<span class="obj-fondo" aria-hidden="true"></span><span class="obj-i" aria-hidden="true"></span>'
+            f'<b>{e(o["nombre"])}</b><small>{e(o.get("resumen", ""))}</small><em>{cuenta(o["id"])} productos</em><span class="obj-ok" aria-hidden="true">✓</span></button>'
+            for o in c["objetivos"]) + "</div></div></section>")
+    else:
+        objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"])
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
     pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía de 3 años</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div><div><b>Hecho por ImpactWere</b><p>Tienda online, asistente de WhatsApp y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div></div></footer>'
@@ -504,7 +541,7 @@ def pagina_tienda(c, prof):
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
     <div class="cab-acc"><a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a><button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
-  <nav class="cats" aria-label="Categorías"><div class="env"><button data-cat="">Todo</button>{cats}</div></nav>
+  <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env"><button data-cat="">Todo</button>{cats}</div></nav>
 </header>
 <main>
 <section class="hero{' portada-m' if c.get('marca') else ''}"{f' style="--fondo-hero:url({h["fondo"]})"' if h.get("fondo") else ''}><div class="env">
@@ -609,6 +646,8 @@ def pagina_demo(c, prof):
 
 PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
+_n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
+if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
 for c in TODAS:
     destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)
