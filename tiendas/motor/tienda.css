@@ -488,3 +488,17 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 #ubi.pop[hidden]{display:none}
 #ubi.pop .btn{margin-top:0}
 .pop:focus{outline:none}
+/* ---- Instagram: vista previa con datos del perfil ---- */
+.pop.ig{width:min(370px,calc(100vw - 24px));gap:12px}
+.ig-cab b{font-size:17px}
+.ig-cifras{list-style:none;margin:0;padding:11px 0;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #ffffff14;text-align:center}
+.ig-cifras li{display:grid;gap:2px}.ig-cifras b{font-size:17px;font-variant-numeric:tabular-nums}.ig-cifras span{font-size:12px;color:#93a2ba}
+.ig-bio{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:#dfe6ef;font-size:14px;line-height:1.35}
+.ig-bio li{display:flex;gap:9px}.ig-bio li::before{content:"✓";color:#f472b6;font-weight:800}
+.ig-posts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ig-posts a{display:block;border-radius:7px;overflow:hidden;background:#111a2a}
+.ig-posts img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;transition:transform .25s cubic-bezier(.2,0,0,1)}
+@media (hover:hover){.ig-posts a:hover img{transform:scale(1.05)}}
+.pop.ig .pop-acc{flex-direction:column}
+.pop.ig .pop-acc .btn{white-space:normal}
+.pop .btn.wa-ver{background:#1fa855;color:#fff;border:0}

@@ -107,11 +107,16 @@
   }
   function pintaIg(i) {
     const x = (C.instagram || [])[i]; const el = $('igPop'); if (!x || !el) return;
-    const av = x.avatar === 'logo' && C.logo ? `<img src="${esc(C.logo)}" alt="" width="64" height="64">` : `<i class="ig-sil" style="--ico:url(${C.icoBase}${esc(x.avatar)}.png)"></i>`;
+    const av = x.avatar === 'logo' ? (C.logo ? `<img src="${esc(C.logo)}" alt="" width="64" height="64">` : '') : `<img src="${esc(x.avatar)}" alt="" width="64" height="64">`;
+    const IGI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
+    const WA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/></svg>';
+    el.classList.toggle('con-posts', (x.posts || []).length > 0);
     el.innerHTML = `<button class="pop-x" data-pop-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="ig-cab"><span class="ig-anillo">${av}</span><div><b id="igT">${esc(x.nombre)}</b><span class="ig-user">@${esc(x.u)}</span><small>${esc(x.rol)}</small></div></div>
-      <p class="ig-que">Qué vas a encontrar</p><ul class="ig-lista">${x.puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      <div class="pop-acc"><a class="btn ig-ver" href="https://www.instagram.com/${esc(x.u)}/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>Ver perfil en Instagram</a><button class="btn sec" data-copia-ig="${esc(x.u)}">Copiar @usuario</button></div>`;
+      <div class="ig-cab"><span class="ig-anillo">${av}</span><div><b id="igT">${esc(x.u)}</b><small>${esc(x.nombre)}</small></div></div>
+      <ul class="ig-cifras">${(x.cifras || []).map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>
+      <ul class="ig-bio">${(x.bio || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      ${(x.posts || []).length ? `<div class="ig-posts">${x.posts.map((p) => `<a href="https://www.instagram.com/${esc(x.u)}/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(p)}" alt="" loading="lazy" width="120" height="160"></a>`).join('')}</div>` : ''}
+      <div class="pop-acc"><a class="btn ig-ver" href="https://www.instagram.com/${esc(x.u)}/" target="_blank" rel="noopener">${IGI}Ver perfil en Instagram</a>${(x.enlaces || []).map(([tx, u]) => `<a class="btn wa-ver" href="${esc(u)}" target="_blank" rel="noopener">${WA}${esc(tx)}</a>`).join('')}</div>`;
   }
   document.addEventListener('click', (e) => {
     const t = e.target;
@@ -167,8 +172,8 @@
     const carril = (titulo, l, extra = '') => (l.length >= 3 ? `<div class="carril rev"><div class="carril-cab"><h2>${titulo}</h2>${extra}</div><div class="carril-f">${l.slice(0, 10).map(tarjeta).join('')}</div></div>` : '');
     const ofertas = C.productos.filter((p) => p.antes && stock(p.id) > 0);
     const nuevos = C.productos.filter((p) => p.nuevo && stock(p.id) > 0);
-    el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${C.marca ? calcHtml() : ''}${carril('Recién llegado', nuevos)}</div>`;
-    pintaCalc(false); observa(el);
+    el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
+    observa(el);
   }
   function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, baja); else if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
