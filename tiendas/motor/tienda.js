@@ -296,8 +296,8 @@
     if (a.mira) enfoca(a.mira);
     if (a.miraCat) { const g = (C.menu || []).find((x) => x.cats.includes(a.miraCat))?.id || a.miraCat; filtra({ cat: g, objetivo: '', q: '', marca: '' }); }
     if (a.miraObj) filtra({ objetivo: a.miraObj, cat: '', q: '', marca: '' });
-    if (a.producto) { abreChat(false); abreProducto(a.producto); }
-    if (a.cat) { abreChat(false); filtra({ cat: a.cat, objetivo: '', q: '' }); }
+    if (a.producto) { abreChat(false); enfoca(a.producto); setTimeout(() => abreProducto(a.producto), matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 750); }
+    if (a.cat) { abreChat(false); filtra({ cat: (C.menu || []).find((x) => x.cats.includes(a.cat))?.id || a.cat, objetivo: '', q: '', marca: '' }); }
     if (a.objetivo) { abreChat(false); filtra({ objetivo: a.objetivo, cat: '', q: '' }); }
   }
   const dice = (ent, titulo) => { const a = recibir(ent, titulo); pintaChat(); pintaCatalogo(); if (a) setTimeout(() => accionChat(a), 650); };

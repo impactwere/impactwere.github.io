@@ -241,7 +241,7 @@
     return mejor;
   }
   const categoriaEnTexto = (t) => C.categorias.find((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
-  const objetivoEnTexto = (t) => (C.objetivos || []).find((o) => o.claves.some((k) => palabra(k).test(t)));
+  const objetivoEnTexto = (t) => (C.objetivos || []).find((o) => [o.nombre, ...o.claves].some((k) => palabra(k).test(t)));
   const linea = (p) => { const [c, tx] = estadoStock(p.id); return `• *${p.nombre}*: ${euro(p.precio)} · ${c === 'agotado' ? 'agotado' : tx.toLowerCase()}`; };
   function ficha(p) {
     const [c] = estadoStock(p.id);
@@ -369,7 +369,7 @@
     }
     const cant = Number((t.match(/\b(\d{1,2}) (?:unidades|uds?|botes|cajas|de )?/) || [])[1]) || 1;
     const pideVar = /\b(sabor|sabores|talla|tallas|formato|formatos|tamano|tamanos|colores)\b/.test(t);
-    if (pideVar && (p || previo)) { const x = p || previo; s.prod = x.id; guardar(); return x.variantes ? B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
+    if (pideVar && (p || previo)) { const x = p || previo; s.prod = x.id; guardar(); return x.variantes ? { accion: { mira: x.id }, ...B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) } : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
     if (p) { const pend = s.apartar; delete s.apartar; s.cant = pend && cant === 1 ? pend : cant; s.prod = p.id; s.cat = p.cat; guardar(); return (aparta || pend) && C.tiendaFisica ? responder({ id: `ap_${p.id}` }) : ficha(p); }
     { const c0 = categoriaEnTexto(t); if (aparta && c0 && C.tiendaFisica) { s.apartar = cant; s.cat = c0.id; guardar(); return B(`Te ${cant > 1 ? `aparto ${cant}` : 'lo aparto'} 👍 ¿Cuál exactamente? Dime el nombre y lo dejo guardado en tienda:\n${C.productos.filter((x) => x.cat === c0.id && stock(x.id) > 0).slice(0, 6).map(linea).join('\n')}\n\nEl sabor, si hay varios, lo eliges al recogerlo o me lo dices.`, [[`web_${c0.id}`, 'Verlos en la web']]); } }
     if (previo && !pal.includes('pedido') && pal.length <= 8 && /\b(cuanto (sale|vale|cuesta|es)|que precio|precio|queda|quedan|hay stock)\b/.test(t)) return ficha(previo);
@@ -384,7 +384,7 @@
     { const varias = C.categorias.filter((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
       if (varias.length >= 2) return B(`${varias.slice(0, 3).map((c) => `*${c.nombre}*\n${C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2).map(linea).join('\n')}`).join('\n\n')}\n\nDime cuál te interesa y te doy el detalle${C.tiendaFisica ? ' o te lo aparto en tienda' : ''}. Para comprarlo ya, lo tienes en la web con envío en ${C.envio.plazo}.`, varias.slice(0, 2).map((c) => [`web_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
     const obj = objetivoEnTexto(t);
-    if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); return { accion: { miraObj: obj.id }, ...B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) }; }
+    if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); return { ...B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) }; }
     if (cat) { s.cat = cat.id; guardar(); return catalogo(cat); }
     if (/\b(que teneis|catalogo|productos|precios|que vendeis)\b/.test(t)) return catalogo();
     if (previo && pal.length <= 18 && /\b(lo|la|los|las|trae|lleva|llevan|tomas|dosis|se toma|tomarlo|tomarla|dura|rinde|en tienda)\b/.test(t)) {
