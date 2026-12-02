@@ -12,7 +12,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let mal = 0, n = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
 const errores = [];
 const panel = await b.newPage(); panel.on('pageerror', (e) => errores.push('panel: ' + e.message)); await panel.setViewport({ width: 1440, height: 900 });
-await panel.goto(`${base}/panel.html#p=productos`, { waitUntil: 'networkidle2' });
+await panel.evaluateOnNewDocument(() => { for (const id of ['aj7', 'suplementos', 'moda', 'perfumeria', 'alimentacion']) sessionStorage.setItem(`acceso-panel-${id}`, JSON.stringify({ nombre: 'Prueba', rol: 'admin' })); }); await panel.goto(`${base}/panel.html#p=productos`, { waitUntil: 'networkidle2' });
 await panel.evaluate(() => localStorage.clear()); await panel.reload({ waitUntil: 'networkidle2' }); await espera(400);
 const tienda = await b.newPage(); tienda.on('pageerror', (e) => errores.push('tienda: ' + e.message)); await tienda.setViewport({ width: 1366, height: 860 });
 await tienda.goto(`${base}/`, { waitUntil: 'networkidle2' }); await espera(300);

@@ -77,7 +77,7 @@ for (const [ruta, c] of TIENDAS) {
   ok(ancho <= 392, `en el móvil no hay desplazamiento horizontal (${ancho}px)`);
   // panel
   await p.setViewport({ width: 1440, height: 900 });
-  await p.goto(`${base}/${ruta}/panel.html`, { waitUntil: 'networkidle2' }); await espera(500);
+  await p.evaluateOnNewDocument(() => { for (const id of ['aj7', 'suplementos', 'moda', 'perfumeria', 'alimentacion']) sessionStorage.setItem(`acceso-panel-${id}`, JSON.stringify({ nombre: 'Prueba', rol: 'admin' })); }); await p.goto(`${base}/${ruta}/panel.html`, { waitUntil: 'networkidle2' }); await espera(500);
   ok((await p.$eval('#cont', (e) => e.innerText)).includes(num), 'el pedido aparece en «Hoy» del panel');
   await p.screenshot({ path: path.join(salida, `${id}-p1-hoy.png`) });
   await p.evaluate((n2) => document.querySelector(`[data-a="estado"][data-id="${n2}"]`).click(), num); await espera(300);

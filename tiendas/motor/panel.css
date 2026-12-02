@@ -221,3 +221,43 @@ dialog.editor::backdrop{background:rgb(3 6 12/.55)}
 .ed-pie .peligro[data-seguro]{background:#dc2626;color:#fff}
 @media (max-width:760px){.ed-cuerpo{grid-template-columns:1fr}.ed-lado{order:-1;grid-template-columns:1fr 1fr}.dos{grid-template-columns:1fr}.adm-reb{grid-template-columns:1fr}}
 .st-ok{color:var(--suave)}.st-bajo{color:#d97706;font-weight:700}.st-agotado{color:#dc2626;font-weight:700}
+
+/* ---- acceso al panel ---- */
+body.con-acceso{overflow:hidden}
+#acceso{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at 80% 0%,color-mix(in srgb,var(--marca) 22%,transparent),transparent 55%),var(--fondo)}
+@media (prefers-reduced-motion:no-preference){#acceso .acc-caja{animation:acc-entra .4s cubic-bezier(.2,0,0,1)}#acceso.sale{transition:opacity .2s ease-out;opacity:0}}
+@keyframes acc-entra{from{opacity:0;transform:translateY(12px)}}
+.acc-caja{width:min(420px,100%);background:var(--capa);border:1px solid var(--linea);border-radius:18px;padding:30px 28px 24px;box-shadow:0 30px 80px -30px rgb(0 0 0/.6)}
+.acc-logo{width:60px;height:60px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;margin-bottom:16px;font-weight:800;color:#111}
+.acc-logo img{width:100%;height:100%;object-fit:contain}
+.acc-caja h1{margin:0;font-size:22px}
+.acc-sub{margin:6px 0 20px;color:var(--suave);font-size:14.5px;line-height:1.45}
+#fAcceso{display:grid;gap:14px}
+#fAcceso .campo input{background:var(--fondo)}
+.con-ver{display:flex;border:1px solid var(--linea);border-radius:9px;background:var(--fondo);overflow:hidden}
+.con-ver input{border:0!important;flex:1;min-width:0;outline:0}
+.con-ver:focus-within{outline:2px solid var(--marca);outline-offset:1px}
+.ver-clave{border:0;background:none;color:var(--suave);font-weight:700;font-size:12.5px;padding:0 12px}
+.acc-fila{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.recuerda{display:flex;gap:7px;align-items:center;cursor:pointer;color:var(--suave)}.recuerda input{accent-color:var(--marca);width:16px;height:16px;margin:0}
+.enl-acc{border:0;background:none;color:var(--marca);font-weight:700;font-size:13px;padding:4px 0}
+.acc-msg{margin:0;padding:9px 12px;border-radius:9px;font-size:13.5px;font-weight:600}
+.acc-msg.error{background:#fde8e8;color:#9b1c1c}.acc-msg.ok{background:color-mix(in srgb,var(--marca) 16%,var(--capa));color:var(--tinta)}
+.acc-entrar{width:100%;padding:12px!important;font-size:15px!important;border-radius:11px!important}
+.acc-entrar:disabled{opacity:.7}
+.acc-o{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--suave);font-size:13px}.acc-o::before,.acc-o::after{content:"";flex:1;height:1px;background:var(--linea)}
+.acc-invitado{width:100%;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);border-radius:11px;padding:11px;font-weight:700;font-size:14.5px;transition:border-color .15s}
+.acc-invitado:hover{border-color:var(--tinta)}
+.acc-nota{margin:10px 0 0;text-align:center;color:var(--suave);font-size:12.5px}
+#usuario{display:flex;align-items:center;gap:9px;margin-right:6px}
+#usuario:empty{display:none}
+.u-av{width:34px;height:34px;border-radius:50%;background:var(--marca);color:var(--sobre-marca);display:grid;place-items:center;font-weight:800}
+.u-av.inv{background:#ffffff26;color:#fff}
+.u-txt{display:grid;line-height:1.15}.u-txt b{font-size:13.5px}.u-txt small{font-size:11.5px;opacity:.7}
+#usuario button{margin-left:4px}
+body.invitado [data-adm="nuevo"],body.invitado .adm-t [data-adm="editar"]{opacity:.55}
+#pideAcceso{position:fixed;left:50%;top:18px;z-index:90;display:flex;gap:10px;align-items:center;padding:10px 10px 10px 16px;border-radius:12px;background:var(--tinta);color:var(--sobre-tinta);font-size:14px;font-weight:600;box-shadow:0 18px 40px -16px rgb(0 0 0/.5);transform:translate(-50%,-140%);transition:transform .25s cubic-bezier(.2,0,0,1)}
+#pideAcceso.ver{transform:translate(-50%,0)}
+#pideAcceso button{border:0;border-radius:8px;padding:7px 12px;font-weight:700;background:var(--marca);color:var(--sobre-marca)}
+#pideAcceso .x{background:none;color:inherit;padding:7px 8px}
+@media (max-width:700px){.u-txt{display:none}#pideAcceso{width:calc(100% - 24px);flex-wrap:wrap}}

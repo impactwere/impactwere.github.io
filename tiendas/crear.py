@@ -449,7 +449,7 @@ def _bloque(b, c):
     return ""
 
 def aviso(c, panel=False):
-    if c.get("propuesta"): return f'<div class="aviso-demo">Propuesta de <a href="https://impactwere.github.io/">ImpactWere</a> para {e(c["nombre"])} · demostración: no es la web oficial y no se cobra nada.</div>'
+    if c.get("propuesta"): return ""  # la propuesta va sin franja: ya se sabe que es una demostración
     return '<div class="aviso-demo">Plantilla de <a href="https://impactwere.github.io/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada. <a href="../">Ver más ejemplos</a></div>'
 
 def jsonld(c):
@@ -551,12 +551,13 @@ def pagina_panel(c, prof):
 </head>
 <body>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>Pedidos, stock y atención en un sitio · datos de ejemplo</p></div><span class="hueco"></span>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{"Pedidos, productos, stock y atención en un sitio" if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
   <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
 <main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js"></script>
+<script src="{prof}tiendas/motor/acceso.js"></script>
 <script src="{prof}tiendas/motor/admin.js"></script>
 <script src="{prof}tiendas/motor/panel.js"></script>
 </body>
@@ -579,7 +580,7 @@ def pagina_demo(c, prof):
 </head>
 <body>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>Asistente de WhatsApp y panel de la tienda</p></div><span class="chip-demo">Datos de demostración</span><span class="hueco"></span>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>Asistente de WhatsApp y panel de la tienda</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
   <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button><button data-a="reiniciar">Reiniciar demo</button></header>
 <main class="area-demo">
   <section class="col" aria-label="Quién escribe"><h2>Chats</h2><p class="nota">Elige quién escribe a la tienda.</p><div class="contactos" id="contactos"></div></section>

@@ -52,7 +52,7 @@ for (const c of casos) {
 }
 // en el panel: el pedido por transferencia espera el ingreso y el de contra reembolso avisa de que se cobra al entregar
 const q = await b.newPage(); await q.setViewport({ width: 1366, height: 800 });
-await q.goto(`${base}/panel.html`, { waitUntil: 'networkidle2' }); await q.click('[data-p="pedidos"]'); await espera(400);
+await q.evaluateOnNewDocument(() => { for (const id of ['aj7', 'suplementos', 'moda', 'perfumeria', 'alimentacion']) sessionStorage.setItem(`acceso-panel-${id}`, JSON.stringify({ nombre: 'Prueba', rol: 'admin' })); }); await q.goto(`${base}/panel.html`, { waitUntil: 'networkidle2' }); await q.click('[data-p="pedidos"]'); await espera(400);
 const tabla = await q.$eval('#cont', (e) => e.innerText);
 if (cfg.pagos.includes('transferencia')) ok(/Pendiente de pago/.test(tabla), 'panel: la transferencia aparece como pendiente de pago');
 if (cfg.pagos.includes('reembolso')) ok(/Se cobra al entregar/.test(tabla), 'panel: el contra reembolso avisa de que se cobra al entregar');
