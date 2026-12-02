@@ -430,3 +430,5 @@
 .car-esc{height:clamp(220px,35vh,430px)}
 .car-cab h2{font-size:clamp(28px,min(2.9vw,5.4vh),50px)}
 .hero.portada-m #heroVisual.car{max-width:680px}
+/* portada exacta a la pantalla: alto visible − cabecera − cinta (medidas reales) */
+@media (min-width:901px){.hero.portada-m{min-height:calc(100vh - var(--arriba,156px) - var(--cinta,50px))}}

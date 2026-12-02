@@ -455,7 +455,11 @@
   document.querySelector('#fBusca button').innerHTML = ICO.lupa;
   const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button class="hv" data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`).join('');
   if (PEST && visual && montaCarrusel(visual)) preciosFijos();
-  if (PEST) { const mide = () => { const hero = document.querySelector('.hero'); if (hero) document.documentElement.style.setProperty('--arriba', `${Math.round(hero.getBoundingClientRect().top + scrollY)}px`); }; mide(); addEventListener('resize', mide); document.fonts?.ready.then(mide); }
+  if (PEST) { // la portada ocupa justo la pantalla: se mide la cabecera y la cinta reales (y se vuelve a medir cuando cargan fuentes e imágenes)
+    const raizEl = document.documentElement;
+    const mide = () => { const hero = document.querySelector('.hero'); const cinta = document.querySelector('.cinta-m.arriba'); if (!hero) return; raizEl.style.setProperty('--arriba', `${Math.round(hero.getBoundingClientRect().top + scrollY)}px`); raizEl.style.setProperty('--cinta', `${cinta ? Math.round(cinta.getBoundingClientRect().height) : 0}px`); };
+    mide(); addEventListener('resize', mide); addEventListener('load', mide); document.fonts?.ready.then(mide); [150, 500, 1200, 2500, 5000].forEach((ms) => setTimeout(mide, ms));
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => requestAnimationFrame(mide)); ['.cab', '.promo', '.cinta-m.arriba'].forEach((sel) => { const el = document.querySelector(sel); if (el) ro.observe(el); }); } }
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
   preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (PEST) aplicaHash(); else if (h.get('p')) abreProducto(h.get('p'));
