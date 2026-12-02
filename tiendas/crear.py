@@ -537,8 +537,8 @@ def pagina_tienda(c, prof):
         PIN = '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
         IG = '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>'
         ig = "".join(f'<button class="ig-btn" data-ig="{k}" aria-expanded="false" aria-controls="igPop" aria-label="Instagram de {e(x["nombre"])} (@{e(x["u"])})">{svg(IG)}<span>{e(x["corto"])}</span></button>' for k, x in enumerate(c.get("instagram", [])))
-        flot_ini = '<div id="flot">'
-        flot_fin = f'<button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos">{svg(PIN, 2.2)}<span>Tienda</span></button>{ig}</div>'
+        flot_ini = f'<div id="flot"><button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos">{svg(PIN, 2.2)}<span>Tienda</span></button>{ig}'
+        flot_fin = '</div>'
         tel = c.get("telefono", "")
         ubi = (f'<div id="ubi" class="pop" role="dialog" aria-labelledby="ubiT" hidden>'
                f'<button class="pop-x" data-pop-cierra aria-label="Cerrar">{svg("<path d=\"M6 6l12 12M18 6L6 18\"/>", 2.4)}</button>'
@@ -607,7 +607,7 @@ def pagina_tienda(c, prof):
 {ubi}
 {flot_ini}<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>{flot_fin}
 <section id="chat" aria-label="Asistente de WhatsApp">
-  <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>Asistente de WhatsApp · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>En línea · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chatCuerpo" aria-live="polite"></div>
   <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar">➤</button></form>
   <p class="chat-priv">No compartas datos de salud ni de pago. <a href="privacidad.html">Cómo tratamos tus datos</a></p>

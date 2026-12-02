@@ -126,7 +126,7 @@
     const cp = t.closest('[data-copia-ig]'); if (cp) { navigator.clipboard?.writeText('@' + cp.dataset.copiaIg).then(() => toast(`Copiado: @${cp.dataset.copiaIg}`), () => toast(`@${cp.dataset.copiaIg}`)); return; }
     if (popAbierto && !popAbierto.contains(t) && !t.closest('#flot')) cierraPop(false);
   });
-  addEventListener('resize', () => { if (popAbierto) ancla(popAbierto, popBoton); if ($('chat')?.classList.contains('abierto')) ancla($('chat'), $('chatBtn'), true); });
+  addEventListener('resize', () => { if (popAbierto) ancla(popAbierto, popBoton); if ($('chat')?.classList.contains('abierto')) ancla($('chat'), $('chatBtn')); });
   // ---------------------------------------------------------------- calculadora de proteína (portada de las tiendas con marca)
   const OBJ_PROT = [['mantener', 'Mantenerme', 1.4], ['ganar', 'Ganar músculo', 1.8], ['definir', 'Definir', 2]];
   const EQUIV = [['pollo', 'Filetes de pollo', 'unos 20 g cada uno', 20], ['huevo', 'Huevos', 'unos 6 g cada uno', 6], ['batido', 'Batidos de proteína', 'un cacito de 30 g, unos 24 g', 24]];
@@ -301,7 +301,7 @@
     if (a.objetivo) { abreChat(false); filtra({ objetivo: a.objetivo, cat: '', q: '' }); }
   }
   const dice = (ent, titulo) => { const a = recibir(ent, titulo); pintaChat(); pintaCatalogo(); if (a) setTimeout(() => accionChat(a), 650); };
-  const abreChat = (si = true) => { if (si && $('flot')) ancla($('chat'), $('chatBtn'), true); $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
+  const abreChat = (si = true) => { if (si && $('flot')) ancla($('chat'), $('chatBtn')); $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
 
   // ---------------------------------------------------------------- eventos
   // lleva la página hasta un producto y lo resalta (lo usa el asistente al hablar de él)
