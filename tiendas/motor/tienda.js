@@ -27,8 +27,11 @@
 
   // ---------------------------------------------------------------- catálogo
   function lista() {
-    const q = norm(F.q);
-    let l = C.productos.filter((p) => enCat(p, F.cat) && (!F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!q || q.split(' ').every((w) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')}`).includes(w))));
+    const base = C.productos.filter((p) => enCat(p, F.cat) && (!F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!F.sabor || window.TO.tieneSabor(p, F.sabor)) && (!F.max || p.precio <= F.max) && (!F.min || p.precio >= F.min) && (!F.oferta || p.antes));
+    const texto = (p) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')} ${(p.variantes?.opciones || []).join(' ')}${' '}${window.TO.catDe(p)?.nombre || ''}`);
+    const busca = (q) => base.filter((p) => !q || q.split(' ').every((w) => texto(p).includes(w.replace(/e?s$/, '')) || texto(p).includes(w)));
+    let q = norm(F.q); let l = busca(q);
+    if (q && !l.length) { q = window.TO.corrige(q); l = busca(q); F.qCorregida = q; } else F.qCorregida = '';
     if (F.orden === 'precio') l = [...l].sort((a, b) => a.precio - b.precio);
     else if (F.orden === 'precio-desc') l = [...l].sort((a, b) => b.precio - a.precio);
     else if (F.orden === 'ofertas') l = [...l].sort((a, b) => (b.antes ? 1 : 0) - (a.antes ? 1 : 0));
@@ -57,7 +60,8 @@
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     if (PEST) { const g = (C.menu || []).find((x) => x.id === F.cat); const libre = F.q || F.marca; const ic = libre ? '' : obj ? obj.icono : g?.icono || cat?.icono || (F.cat ? '' : 'disco'); const ci = $('catIco'); if (ci) { ci.hidden = !ic || !C.icoBase; ci.style.setProperty('--ico', `url(${C.icoBase}${ic}.png)`); } const cd = $('catDesc'); if (cd) cd.textContent = libre ? '' : obj ? obj.resumen || '' : g?.descripcion || cat?.descripcion || ''; }
-    $('tituloCat').textContent = F.q ? `Resultados para «${F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
+    lista(); $('tituloCat').textContent = F.q ? `Resultados para «${F.qCorregida || F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
+    { const g = (C.menu || []).find((x) => x.id === F.cat); const extra = [F.marca && (g || cat) ? `de ${F.marca}` : '', F.saborTxt ? `sabor ${F.saborTxt}` : '', F.min && F.max ? `entre ${euro(F.min)} y ${euro(F.max)}` : F.max ? `hasta ${euro(F.max)}` : F.min ? `desde ${euro(F.min)}` : '', F.oferta ? 'en oferta' : ''].filter(Boolean); if (extra.length) $('tituloCat').textContent = `${F.marca && (g || cat) ? (g?.nombre || cat.nombre) : $('tituloCat').textContent} ${extra.join(' ')}`; }
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
     $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>No hay nada con ese filtro.</b><p>Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.</p><button class="btn" data-limpia>Ver todo el catálogo</button></div>`;
@@ -175,7 +179,7 @@
     el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
     observa(el);
   }
-  function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, baja); else if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function filtra(cambios, baja = true) { Object.assign(F, { n: 20, sabor: '', saborTxt: '', min: 0, max: 0, oferta: false }, cambios); if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, baja); else if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   // ---------------------------------------------------------------- ficha de producto
   const fotoVar = (p, v) => p.variantes?.fotos?.[v];
@@ -295,6 +299,7 @@
     if (!a) return;
     if (a.mira) enfoca(a.mira);
     if (a.miraCat) { const g = (C.menu || []).find((x) => x.cats.includes(a.miraCat))?.id || a.miraCat; filtra({ cat: g, objetivo: '', q: '', marca: '' }); }
+    if (a.busca) { const f = a.busca; abreChat(false); filtra({ cat: (C.menu || []).find((x) => x.cats.includes(f.cat))?.id || f.cat || '', objetivo: '', q: '', marca: f.marca || '', sabor: f.sabor || '', saborTxt: f.saborTxt || '', min: f.min || 0, max: f.max || 0, oferta: !!f.oferta }); }
     if (a.miraObj) filtra({ objetivo: a.miraObj, cat: '', q: '', marca: '' });
     if (a.producto) { abreChat(false); enfoca(a.producto); setTimeout(() => abreProducto(a.producto), matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 750); }
     if (a.cat) { abreChat(false); filtra({ cat: (C.menu || []).find((x) => x.cats.includes(a.cat))?.id || a.cat, objetivo: '', q: '', marca: '' }); }
@@ -308,7 +313,7 @@
   function enfoca(id) {
     const p = prodCfg(id); if (!p || p.oculto) return;
     const g = (C.menu || []).find((x) => x.cats.includes(p.cat))?.id || p.cat;
-    Object.assign(F, { cat: g, objetivo: '', q: '', marca: '', orden: 'destacados', n: 999 }); if ($('orden')) $('orden').value = 'destacados';
+    Object.assign(F, { cat: g, objetivo: '', q: '', marca: '', sabor: '', saborTxt: '', min: 0, max: 0, oferta: false, orden: 'destacados', n: 999 }); if ($('orden')) $('orden').value = 'destacados';
     if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, false);
     requestAnimationFrame(() => { const t = [...document.querySelectorAll('#grid [data-p]')].find((x) => x.dataset.p === id); if (!t) return;
       t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -348,7 +353,7 @@
     const S = [];
     if (top.length >= 3) S.push({ k: 'Top ventas', t: 'Los más vendidos', c: 'Más vendidos', h: `<div class="abanico">${top.map(hv).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo el catálogo</button>' });
     if (pack) S.push({ k: `Pack especial · −${Math.round((1 - pack.precio / pack.antes) * 100)} %`, t: pack.nombre.split(' · ')[0], c: 'Pack', h: `<div class="cs-dos"><button class="hv solo" data-ver="${esc(pack.id)}" aria-label="${esc(pack.nombre)}">${imagen(pack, true)}</button><div class="cs-txt"><ul class="barras">${(C.packBarras || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio" data-precio-de="${esc(pack.id)}">${f2(pack.precio)}<s>${f2(pack.antes)}</s></p></div></div>`, cta: `<button class="btn" data-add="${esc(pack.id)}">Añadir el pack al carrito</button>` });
-    if (serv.length) S.push({ k: 'Rutina a tu medida', t: '¿Necesitas asesoramiento personal?', c: 'Asesoramiento', h: `<div class="cs-dos"><span class="cs-sil" ${C.icoBase ? `style="--ico:url(${C.icoBase}sil-arrancada.png)"` : ''} aria-hidden="true"></span><div class="cs-txt"><ul class="cs-lista">${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio"><small>desde</small> ${f2(Math.min(...serv.map((p) => p.precio)))}</p></div></div>`, cta: `<button class="btn" data-cat="${esc(serv[0].cat)}">Ver las rutinas</button><button class="btn sec" data-abre-chat>Hablar con el equipo</button>` });
+    if (serv.length) S.push({ k: 'Rutina a tu medida', t: '¿Necesitas asesoramiento personal?', c: 'Asesoramiento', h: `<div class="cs-dos"><span class="cs-sil" ${C.icoBase ? `style="--ico:url(${C.icoBase}sil-arrancada.png)"` : ''} aria-hidden="true"></span><div class="cs-txt"><ul class="cs-lista">${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio"><small>desde</small> ${f2(Math.min(...serv.map((p) => p.precio)))}</p></div></div>`, cta: `<button class="btn" data-cat="${esc(serv[0].cat)}">Ver las rutinas</button>` });
     if (ofe.length >= 3) S.push({ k: 'Esta semana', t: 'Ofertas', c: 'Ofertas', h: `<div class="abanico">${ofe.map(hv).join('')}</div>`, cta: '<button class="btn" data-ofertas>Ver todas las ofertas</button>' });
     if (ropa3.length >= 3) S.push({ k: 'Moda AJ7', t: 'Viste tu pasión, marca tu estilo', c: 'Ropa', h: `<div class="abanico">${ropa3.map(hv).join('')}</div>`, cta: '<button class="btn" data-cat="ropa">Ver ropa y accesorios</button>' });
     if ((C.marcasDest || []).length) S.push({ k: 'Marcas', t: 'Las marcas que mueven la tienda', c: 'Marcas', h: `<div class="cs-marcas">${C.marcasDest.map((m) => `<button data-marca="${esc(m)}"><b>${esc(m)}</b><small>${C.productos.filter((p) => p.marca === m).length} productos</small></button>`).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo el catálogo</button>' });
@@ -357,7 +362,7 @@
     el.innerHTML = `<div class="car-cab"><span class="kicker" id="carK"></span><h2 id="carT"></h2></div>
       <div class="car-esc">${S.map((s, i) => `<div class="car-s" data-i="${i}" ${i ? 'inert' : ''}>${s.h}</div>`).join('')}</div>
       <div class="car-cta" id="carCta"></div>
-      <div class="car-nav"><button class="car-fl" data-car-paso="-1" aria-label="Anterior">‹</button><div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div><button class="car-fl" data-car-paso="1" aria-label="Siguiente">›</button></div>`;
+      <div class="car-nav"><div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div></div>`;
     let act = 0; let reloj = null; let dentro = false;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const programa = () => { clearTimeout(reloj); if (!quieto && !dentro && !document.hidden) reloj = setTimeout(() => pon(act + 1), 7000); };
