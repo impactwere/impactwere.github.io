@@ -1,12 +1,12 @@
 // Iconos silueta de los sectores nuevos (hoja 9): dibujados en SVG aquí y pasados a PNG blanco con fondo transparente,
 // igual que los de iconos.mjs, para que la web los tiña con el color de cada plantilla.
-//   node iconos-sectores.mjs        (usa el Chrome que encuentra ../_citas/scripts/navegador.js)
+//   node iconos-sectores.mjs        (usa el Chrome que encuentra Plantillas/_Base de los bots de citas/scripts/navegador.js)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const { buscarChrome, puppeteer: cargar } = await import(pathToFileURL(path.join(AQUI, '..', '_citas', 'scripts', 'navegador.js')).href);
+const { buscarChrome, puppeteer: cargar } = await import(pathToFileURL(path.join(AQUI, '..', '..', 'Plantillas', '_Base de los bots de citas', 'scripts', 'navegador.js')).href);
 
 // viewBox 0 0 24 24, relleno sólido
 export const ICONOS = {
