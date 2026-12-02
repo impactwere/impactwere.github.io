@@ -124,7 +124,9 @@ AJ7 = {
              {"id": "g-salud", "icono": "salud", "nombre": "Salud y vitaminas", "cats": ["vitaminas", "salud"], "descripcion": "Vitaminas, minerales, omega 3, descanso, articulaciones y digestión."},
              {"id": "alimentacion", "icono": "avena", "nombre": "Alimentación", "cats": ["alimentacion"]}, {"id": "ropa", "icono": "tirantes", "nombre": "Ropa", "cats": ["ropa"]}, {"id": "planes", "icono": "plan", "nombre": "Rutinas", "cats": ["planes"]}],
     "cupones": [{"codigo": "AJ7-10", "pct": 10, "nota": "Clientes con descuento del 10 %"}, {"codigo": "VUELTAALGYM", "pct": 10, "nota": "Promo vuelta al gym (Instagram)", "caduca": "2027-01-31"}],
-    "pestanas": True, "resenas": {"nota": 5.0, "n": 87, "fuente": "Google", "destacan": ["Calidad-precio", "Variedad y sabores", "Envío en menos de 24 h", "La atención del equipo"]},
+    "pestanas": True, "marcasDest": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"], "fotoFondo": "/propuestas/aj7/arte/fondo-portada.jpg",
+    "instagram": [["aj7.fitness", "AJ7", "Instagram de la tienda"], ["chechu.aj7fitness", "Chechu", "Instagram de Chechu, entrenador personal"]],
+    "resenas": {"nota": 5.0, "n": 87, "fuente": "Google", "destacan": ["Calidad-precio", "Variedad y sabores", "Envío en menos de 24 h", "La atención del equipo"]},
     "packBarras": ["Proteína ISO 90 % + creatina Creapure", "Shaker de regalo y envío gratis"],
     "complementos": True, "serviciosIncluye": ["Adaptada a tu nivel y a tu objetivo", "Según los días que puedes entrenar", "La prepara el equipo de AJ7 Fitness"], "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"], "horarioTexto": "Lunes a viernes: 10:00–14:00 y 17:00–20:00",
     "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
@@ -182,7 +184,7 @@ AJ7 = {
             faq(["sin tomar nada", "sin suplementos", "solo dieta", "solo con dieta"], "Perfecto, de hecho es lo primero: sin la dieta, ningún bote funciona. Por este chat no hacemos dietas, pero el equipo te puede preparar un plan a tu medida.", gana=True, botones=[["c_planes", "Ver planes"], ["m_humano", "Hablar con nosotros"]]),
             faq(["que incluye", "incluye+dieta", "hacen la dieta", "haceis dietas", "haceis dieta", "plan+dieta"], "Los planes de la web son *rutinas de entrenamiento personalizadas* según tu nivel, tu objetivo y los días que entrenas. Si además quieres dieta, le paso la pregunta al equipo y te dicen qué te pueden preparar.", gana=True, avisa="Pregunta si el plan incluye dieta", botones=[["c_planes", "Ver planes"]]),
             faq(["descuento+compro", "descuento+llevo", "descuento+cantidad", "compro 2", "compro dos", "por cantidad", "al por mayor", "si me llevo", "me lo llevo todo"], "Los precios de la web ya son los finales y por este chat no puedo hacer descuentos. Si vas a llevarte bastante cantidad, se lo paso al equipo y te dicen.", gana=True, avisa="Pide descuento por cantidad"),
-            faq(["descuento", "descuentos", "cupon", "codigo", "oferta", "ofertas", "promocion", "rebaja", "rebajas"], "Las ofertas activas salen en la tienda con su precio anterior tachado (ahora, por ejemplo, el *Pack Definición*: 90 € en vez de 116 €). Si tienes un *código de descuento*, escríbelo en el carrito antes de pagar: vale uno por pedido y no se suma a productos que ya están de oferta. Los códigos nuevos se publican en Instagram (@aj7.fitness) y en el boletín; por este chat no puedo crear descuentos.", gana=True),
+            faq(["descuento", "descuentos", "cupon", "codigo", "oferta", "ofertas", "promocion", "rebaja", "rebajas"], "Las ofertas activas salen en la tienda con su precio anterior tachado (ahora, por ejemplo, el *Pack Definición*: 90 € en vez de 116 €). Si tienes un *código de descuento*, escríbelo en el carrito antes de pagar: vale uno por pedido y no se suma a productos que ya están de oferta. Los códigos nuevos se publican en Instagram (@aj7.fitness); por este chat no puedo crear descuentos.", gana=True),
             faq(["talla", "tallas", "tallaje", "queda grande", "queda pequena", "xl", "xxl"], "La talla se elige en la ficha de cada prenda. Si dudas entre dos, dinos tu altura y peso y el equipo te aconseja; y si no aciertas, se cambia en 14 días."),
             faq(["cuando vuelve", "cuanto tarda en volver", "cuando reponeis", "cuando entra", "cuando lo teneis", "tarda+volver"], "No tengo fecha de reposición por aquí. Si me dices el producto, te apunto en la lista y te aviso en cuanto llegue.", gana=True),
             faq(["error+pagar", "error+pago", "error+tarjeta", "da error", "no me deja pagar", "no puedo pagar", "pago rechazado", "tarjeta rechazada", "me han cobrado", "me ha cobrado", "se me ha cobrado", "me habeis cobrado", "cobrado dos veces", "cobro duplicado", "cobrado"], "Desde este chat no puedo ver los cobros, así que no te voy a decir si se ha cobrado o no: lo comprueba el equipo y te contesta. Lo habitual es que, si la pasarela da error, el banco no llegue a cobrar. Mientras, puedes repetir el pedido con Bizum, PayPal o transferencia.", prio=True, gana=True, avisa="Error al pagar / duda sobre un cobro", pideTel=True),
@@ -213,8 +215,6 @@ AJ7 = {
             ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco.", "seguro"],
             ["Asesoramiento de verdad", "Pregunta por WhatsApp: el asistente contesta al momento y el equipo, cuando hace falta.", "chat"],
             ["Stock real", "Lo que ves disponible, lo hay. Y si se agota, te avisamos cuando vuelve.", "preparado"]]},
-        {"tipo": "destacado", "clase": "tinte", "kicker": "Moda AJ7", "eco": "ROPA", "h2": "Viste tu pasión, marca tu estilo", "p": "Camisetas «One More Rep» y «AJ7 Bodybuilding Club», y los accesorios que usas cada día en el gimnasio: guantes, straps, cinturón y shaker.", "cat": "ropa", "cta": "Ver ropa y accesorios"},
-        {"tipo": "marcas", "kicker": "Marcas", "eco": "MARCAS", "h2": "Las marcas que mueven la tienda", "p": "Toca una marca para ver solo sus productos.", "marcas": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"]},
         {"tipo": "tienda", "kicker": "Tienda física", "eco": "TIENDA", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba. En Instagram: @aj7.fitness.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
          "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "mapa"], ["Teléfono", "949 028 282", "persona"], ["WhatsApp", "624 025 626", "chat"], ["Correo", "info@aj7fitness.com", "trato"], ["Horario", "Lunes a viernes: 10:00–14:00 y 17:00–20:00 · Sábados y domingos: cerrado", "reloj"]]},
         {"tipo": "opiniones", "clase": "tinte", "kicker": "Opiniones", "eco": "5/5", "h2": "Lo que más valoran vuestros clientes", "puntos": [["Calidad-precio", "Lo primero que destacan en las opiniones públicas."], ["Variedad y sabores", "Con mención a las proteínas ISO+."], ["Envío en menos de 24 h", "Y las incidencias, resueltas rápido."], ["La atención del equipo", "El motivo por el que repiten."]],
@@ -438,7 +438,7 @@ def bloque(b, c):
 def _bloque(b, c):
     cl = f"bloque {b.get('clase', '')}".strip()
     if b["tipo"] == "cinta":
-        t = "".join(f"<span>{e(x)}</span>" for x in b["palabras"] * 6)
+        t = "".join(f'<span class="{"sep" if x == "·" else ""}">{e(x)}</span>' for x in b["palabras"] * 6)
         return f'<div class="cinta-m" aria-hidden="true"><div>{t}{t}</div></div>'
     if b["tipo"] == "meta":
         tarj = "".join(f'<button class="meta" data-obj="{e(o["id"])}">{ico(c, o.get("icono"), "ico meta-i")}<b>{e(o["nombre"])}</b><span>{e(o["resumen"])}</span><em>Ver qué tomar</em></button>' for o in c["objetivos"])
@@ -513,14 +513,20 @@ def pagina_tienda(c, prof):
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
     pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía de 3 años</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div><div><b>Hecho por ImpactWere</b><p>Tienda online, asistente de WhatsApp y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div></div></footer>'
     from urllib.parse import quote as _q
+    bloques_abajo = list(c["bloques"]); cinta_arriba = ""
+    if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
+        cinta_arriba = bloque(bloques_abajo.pop(0), c).replace('class="cinta-m"', 'class="cinta-m arriba"')
     ubi = ""
+    flot_ini = flot_fin = ""
     if c.get("tiendaFisica") and c.get("pestanas"):
-        mapa = "https://www.google.com/maps/dir/?api=1&destination=" + _q(c["nombre"] + ", " + c["direccion"].replace(" · ", ", "))
-        ubi = (f'<button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Tienda</span></button>'
-               f'<div id="ubi" role="dialog" aria-label="Dónde estamos" hidden><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>'
+        mapa = "https://www.google.com/maps/search/?api=1&query=" + _q(c["nombre"] + ", " + c["direccion"].replace(" · ", ", "))
+        ig = "".join(f'<a class="ig-btn" href="https://www.instagram.com/{e(u)}/" target="_blank" rel="noopener" aria-label="{e(d)} (@{e(u)})" title="@{e(u)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r=".600" fill="currentColor"/></svg><span>{e(t)}</span></a>' for u, t, d in c.get("instagram", []))
+        flot_ini = ('<div id="flot"><button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Tienda</span></button>' + ig)
+        flot_fin = "</div>"
+        ubi = (f'<div id="ubi" role="dialog" aria-label="Dónde estamos" hidden><button class="ubi-x" data-ubi-cierra aria-label="Cerrar">✕</button><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>'
                + (f'<p class="ubi-h">{e(c["horarioTexto"])}</p>' if c.get("horarioTexto") else "")
                + (f'<p>Tel. <a href="tel:+34{e(c["telefono"].replace(" ", ""))}">{e(c["telefono"])}</a></p>' if c.get("telefono") else "")
-               + f'<a class="btn ancho" href="{e(mapa)}" target="_blank" rel="noopener">Cómo llegar</a></div>')
+               + f'<a class="btn ancho" href="{e(mapa)}" target="_blank" rel="noopener">Ver la tienda en Google Maps</a></div>')
     return f"""<!doctype html>
 <html lang="es" style="{e(estilo(c["tema"]))}">
 <head>
@@ -560,6 +566,7 @@ def pagina_tienda(c, prof):
     {'<ul class="barras">' + "".join(f"<li>{e(x)}</li>" for x in h["barras"]) + '</ul>' if h.get("barras") else f'<ul class="hero-datos">{datos}</ul>'}</div>
   <div id="heroVisual" aria-label="Productos destacados"></div>
 </div></section>
+{cinta_arriba}
 {objs}
 <section id="inicio" aria-label="Categorías y destacados"></section>
 <section id="catalogo"><div class="env">
@@ -568,14 +575,14 @@ def pagina_tienda(c, prof):
   <div id="marcas" hidden></div>
   <div id="grid" aria-live="polite"></div>
 </div></section>
-{"".join(bloque(b, c) for b in c["bloques"])}
+{"".join(bloque(b, c) for b in bloques_abajo)}
 </main>
 {pie}
 <div id="velo" data-cierra-velo></div>
 <aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
 <div id="modal"></div>
 {ubi}
-<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>
+{flot_ini}<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>{flot_fin}
 <section id="chat" aria-label="Asistente de WhatsApp">
   <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>Asistente de WhatsApp · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chatCuerpo" aria-live="polite"></div>

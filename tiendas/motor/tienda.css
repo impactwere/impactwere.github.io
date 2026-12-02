@@ -431,3 +431,19 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 .serv-datos.ver .sd-lista li{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.sd-aro,.sd-linea,.sd-area,.sd-p,.sd-lista li{transition:none}}
 @media (max-width:1000px){.serv-datos{grid-template-columns:1fr}}
+/* ---- botones flotantes en fila: tienda, Instagram y WhatsApp ---- */
+#flot{position:fixed;right:20px;bottom:20px;z-index:35;display:flex;align-items:center;gap:8px}
+#flot #chatBtn,#flot #ubiBtn{position:static}
+.ig-btn{display:flex;align-items:center;gap:7px;padding:12px 14px 12px 12px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:800;font-size:14px;text-decoration:none;border:1px solid transparent;box-shadow:0 0 0 1px #ffffff26,0 14px 30px -12px rgb(0 0 0/.5);transition:transform .2s var(--ease)}
+.ig-btn svg{color:#f472b6}
+#ubiBtn{padding:12px 14px 12px 12px;font-size:14px}
+@media (hover:hover){.ig-btn:hover{transform:translateY(-2px)}}
+.ig-btn:active,#ubiBtn:active{transform:scale(.96)}
+@media (max-width:900px){.ig-btn span,#ubiBtn span{display:none}.ig-btn,#ubiBtn{padding:13px}#flot{right:12px;bottom:12px;gap:6px}}
+#ubi{padding-top:18px}
+.ubi-x{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--suave);font-size:14px}
+@media (hover:hover){.ubi-x:hover{background:var(--capa);color:var(--tinta)}}
+/* producto al que lleva el asistente */
+@media (prefers-reduced-motion:no-preference){.resalta{animation:resalta 3s ease-out}}
+.resalta{outline:3px solid var(--marca);outline-offset:3px;border-radius:calc(var(--radio) * 1.5)}
+@keyframes resalta{0%,35%{box-shadow:0 0 0 10px color-mix(in srgb,var(--marca) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}

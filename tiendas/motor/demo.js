@@ -19,7 +19,7 @@
   }
   function dice(ent, titulo) {
     const a = recibir(ent, titulo, canal);
-    if (a) { const txt = a.producto ? `En la tienda se abriría la ficha de «${prodCfg(a.producto)?.nombre}».` : 'En la tienda se abriría esa sección del catálogo.'; const t = $('toast'); t.textContent = txt; t.classList.add('ver'); setTimeout(() => t.classList.remove('ver'), 3500); }
+    if (a && (a.producto || a.cat || a.objetivo)) { const txt = a.producto ? `En la tienda se abriría la ficha de «${prodCfg(a.producto)?.nombre}».` : 'En la tienda se abriría esa sección del catálogo.'; const t = $('toast'); t.textContent = txt; t.classList.add('ver'); setTimeout(() => t.classList.remove('ver'), 3500); }
   }
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;

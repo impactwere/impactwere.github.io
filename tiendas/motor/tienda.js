@@ -46,12 +46,14 @@
   }
   function tarjetaServ(p, i) {
     const dto = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
-    return `<article class="serv" ${C.icoBase ? `style="--ico:url(${C.icoBase}${i % 2 ? 'sil-sentadilla' : 'sil-biceps'}.png)"` : ''}><span class="serv-deco" aria-hidden="true"></span>
-      <span class="kicker">Plan personalizado${dto ? ` · −${dto} %` : ''}</span><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle || '')}</p>
+    return `<article class="serv" data-p="${esc(p.id)}" ${C.icoBase ? `style="--ico:url(${C.icoBase}${i % 2 ? 'sil-sentadilla' : 'sil-biceps'}.png)"` : ''}><span class="serv-deco" aria-hidden="true"></span>
+      <div class="serv-cab"><span class="serv-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${dto ? `<span class="sello oferta">−${dto} %</span>` : ''}</div>
+      <span class="kicker">Plan personalizado</span><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle || '')}</p>
       <ul>${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="serv-pie"><span class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><button class="btn grande" data-add="${esc(p.id)}">Contratar</button></div></article>`;
   }
-  const servMedida = () => `<article class="serv medida"><span class="kicker">A tu medida</span><h3>¿Algo más concreto?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><div class="serv-pie"><button class="btn sec grande" data-abre-chat>Hablar con el equipo</button></div></article>`;
+  const servMedida = () => `<article class="serv medida"><div class="serv-cab"><span class="serv-n" aria-hidden="true">+</span></div><span class="kicker">A tu medida</span><h3>¿Algo más concreto?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><div class="serv-pie"><button class="btn sec grande" data-abre-chat>Hablar con el equipo</button></div></article>`;
+  const servPasos = () => `<ol class="rut-pasos">${[['Eliges tu plan', 'Rutina de hombre, de mujer o algo a tu medida.'], ['Nos cuentas tu caso', 'Tu nivel, tu objetivo y los días que puedes entrenar.'], ['Recibes tu rutina', 'Preparada para ti por el equipo de la tienda.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ol>`;
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     if (PEST) { const g = (C.menu || []).find((x) => x.id === F.cat); const libre = F.q || F.marca; const ic = libre ? '' : obj ? obj.icono : g?.icono || cat?.icono || (F.cat ? '' : 'disco'); const ci = $('catIco'); if (ci) { ci.hidden = !ic || !C.icoBase; ci.style.setProperty('--ico', `url(${C.icoBase}${ic}.png)`); } const cd = $('catDesc'); if (cd) cd.textContent = libre ? '' : obj ? obj.resumen || '' : g?.descripcion || cat?.descripcion || ''; }
@@ -59,7 +61,7 @@
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
     $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>No hay nada con ese filtro.</b><p>Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.</p><button class="btn" data-limpia>Ver todo el catálogo</button></div>`;
-    { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = l.map(tarjetaServ).join('') + servMedida() + datosServ(); $('marcas').hidden = true; animaDatos(); } }
+    { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); $('catalogo').classList.toggle('rut', serv); if (serv && C.fotoFondo) $('catalogo').style.setProperty('--foto', `url(${C.fotoFondo})`); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = servPasos() + l.map(tarjetaServ).join('') + servMedida() + datosServ(); $('marcas').hidden = true; animaDatos(); } }
     marcaNav();
     document.querySelectorAll('[data-obj]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.obj === F.objetivo)));
   }
@@ -78,7 +80,7 @@
     const carril = (titulo, l, extra = '') => (l.length >= 3 ? `<div class="carril"><div class="carril-cab"><h2>${titulo}</h2>${extra}</div><div class="carril-f">${l.slice(0, 10).map(tarjeta).join('')}</div></div>` : '');
     const ofertas = C.productos.filter((p) => p.antes && stock(p.id) > 0);
     const nuevos = C.productos.filter((p) => p.nuevo && stock(p.id) > 0);
-    el.innerHTML = `<div class="env"><h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
+    el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
   }
   function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, baja); else if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
@@ -198,6 +200,9 @@
   }
   function accionChat(a) {
     if (!a) return;
+    if (a.mira) enfoca(a.mira);
+    if (a.miraCat) { const g = (C.menu || []).find((x) => x.cats.includes(a.miraCat))?.id || a.miraCat; filtra({ cat: g, objetivo: '', q: '', marca: '' }); }
+    if (a.miraObj) filtra({ objetivo: a.miraObj, cat: '', q: '', marca: '' });
     if (a.producto) { abreChat(false); abreProducto(a.producto); }
     if (a.cat) { abreChat(false); filtra({ cat: a.cat, objetivo: '', q: '' }); }
     if (a.objetivo) { abreChat(false); filtra({ objetivo: a.objetivo, cat: '', q: '' }); }
@@ -206,6 +211,16 @@
   const abreChat = (si = true) => { $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
 
   // ---------------------------------------------------------------- eventos
+  // lleva la página hasta un producto y lo resalta (lo usa el asistente al hablar de él)
+  function enfoca(id) {
+    const p = prodCfg(id); if (!p || p.oculto) return;
+    const g = (C.menu || []).find((x) => x.cats.includes(p.cat))?.id || p.cat;
+    Object.assign(F, { cat: g, objetivo: '', q: '', marca: '', orden: 'destacados', n: 999 }); if ($('orden')) $('orden').value = 'destacados';
+    if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, false);
+    requestAnimationFrame(() => { const t = [...document.querySelectorAll('#grid [data-p]')].find((x) => x.dataset.p === id); if (!t) return;
+      t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      t.classList.remove('resalta'); void t.offsetWidth; t.classList.add('resalta'); setTimeout(() => t.classList.remove('resalta'), 3200); });
+  }
   // ---------------------------------------------------------------- pestañas: Inicio y una vista propia por categoría
   const PEST = !!C.pestanas;
   let vistaAct = 'inicio';
@@ -236,26 +251,36 @@
     const top = C.productos.filter((p) => p.destacado && !p.servicio && p !== pack).slice(0, 3);
     const serv = C.productos.filter((p) => p.servicio);
     const ofe = C.productos.filter((p) => p.antes && !p.servicio && p !== pack && stock(p.id) > 0).slice(0, 3);
+    const ropa = C.productos.filter((p) => p.cat === 'ropa' && stock(p.id) > 0); const ropa3 = [...ropa.filter((p) => /camiseta/i.test(p.nombre)), ...ropa.filter((p) => !/camiseta/i.test(p.nombre))].slice(0, 3);
     const S = [];
-    if (top.length >= 3) S.push({ k: 'Top ventas', t: 'Los más vendidos', c: 'Más vendidos', h: `<div class="abanico">${top.map(hv).join('')}</div>` });
-    if (pack) S.push({ k: `Pack especial · −${Math.round((1 - pack.precio / pack.antes) * 100)} %`, t: pack.nombre.split(' · ')[0], c: 'Pack', h: `<div class="cs-dos"><button class="hv solo" data-ver="${esc(pack.id)}" aria-label="${esc(pack.nombre)}">${imagen(pack, true)}</button><div class="cs-txt"><ul class="barras">${(C.packBarras || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio" data-precio-de="${esc(pack.id)}">${f2(pack.precio)}<s>${f2(pack.antes)}</s></p><button class="btn" data-add="${esc(pack.id)}">Añadir al carrito</button></div></div>` });
-    if (serv.length) S.push({ k: 'Rutina a tu medida', t: '¿Necesitas asesoramiento personal?', c: 'Asesoramiento', h: `<div class="cs-dos"><span class="cs-sil" ${C.icoBase ? `style="--ico:url(${C.icoBase}sil-biceps.png)"` : ''} aria-hidden="true"></span><div class="cs-txt"><p>Te preparamos la rutina según tu nivel, tu objetivo y los días que entrenas.</p><p class="cs-precio"><small>desde</small> ${f2(Math.min(...serv.map((p) => p.precio)))}</p><div class="cs-bt"><button class="btn" data-cat="${esc(serv[0].cat)}">Ver rutinas</button><button class="btn sec" data-abre-chat>Hablar con el equipo</button></div></div></div>` });
-    if (ofe.length >= 3) S.push({ k: 'Esta semana', t: 'Ofertas', c: 'Ofertas', h: `<div class="abanico">${ofe.map(hv).join('')}</div>` });
+    if (top.length >= 3) S.push({ k: 'Top ventas', t: 'Los más vendidos', c: 'Más vendidos', h: `<div class="abanico">${top.map(hv).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo el catálogo</button>' });
+    if (pack) S.push({ k: `Pack especial · −${Math.round((1 - pack.precio / pack.antes) * 100)} %`, t: pack.nombre.split(' · ')[0], c: 'Pack', h: `<div class="cs-dos"><button class="hv solo" data-ver="${esc(pack.id)}" aria-label="${esc(pack.nombre)}">${imagen(pack, true)}</button><div class="cs-txt"><ul class="barras">${(C.packBarras || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio" data-precio-de="${esc(pack.id)}">${f2(pack.precio)}<s>${f2(pack.antes)}</s></p></div></div>`, cta: `<button class="btn" data-add="${esc(pack.id)}">Añadir el pack al carrito</button>` });
+    if (serv.length) S.push({ k: 'Rutina a tu medida', t: '¿Necesitas asesoramiento personal?', c: 'Asesoramiento', h: `<div class="cs-dos"><span class="cs-sil" ${C.icoBase ? `style="--ico:url(${C.icoBase}sil-arrancada.png)"` : ''} aria-hidden="true"></span><div class="cs-txt"><ul class="cs-lista">${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio"><small>desde</small> ${f2(Math.min(...serv.map((p) => p.precio)))}</p></div></div>`, cta: `<button class="btn" data-cat="${esc(serv[0].cat)}">Ver las rutinas</button><button class="btn sec" data-abre-chat>Hablar con el equipo</button>` });
+    if (ofe.length >= 3) S.push({ k: 'Esta semana', t: 'Ofertas', c: 'Ofertas', h: `<div class="abanico">${ofe.map(hv).join('')}</div>`, cta: '<button class="btn" data-ofertas>Ver todas las ofertas</button>' });
+    if (ropa3.length >= 3) S.push({ k: 'Moda AJ7', t: 'Viste tu pasión, marca tu estilo', c: 'Ropa', h: `<div class="abanico">${ropa3.map(hv).join('')}</div>`, cta: '<button class="btn" data-cat="ropa">Ver ropa y accesorios</button>' });
+    if ((C.marcasDest || []).length) S.push({ k: 'Marcas', t: 'Las marcas que mueven la tienda', c: 'Marcas', h: `<div class="cs-marcas">${C.marcasDest.map((m) => `<button data-marca="${esc(m)}"><b>${esc(m)}</b><small>${C.productos.filter((p) => p.marca === m).length} productos</small></button>`).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo el catálogo</button>' });
     if (S.length < 2) return false;
     el.classList.add('car'); el.setAttribute('aria-roledescription', 'carrusel');
+    const n2 = (n) => String(n).padStart(2, '0');
     el.innerHTML = `<div class="car-cab"><span class="kicker" id="carK"></span><h2 id="carT"></h2></div>
       <div class="car-esc">${S.map((s, i) => `<div class="car-s" data-i="${i}" ${i ? 'inert' : ''}>${s.h}</div>`).join('')}</div>
-      <div class="car-bar" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}"><i aria-hidden="true"></i><span>${esc(s.c)}</span></button>`).join('')}</div>`;
-    let act = 0;
+      <div class="car-pie"><div class="car-cta" id="carCta"></div>
+        <div class="car-nav"><button class="car-fl" data-car-paso="-1" aria-label="Anterior">‹</button><span class="car-num" aria-live="polite"><b id="carN">01</b> / ${n2(S.length)}</span><button class="car-fl" data-car-paso="1" aria-label="Siguiente">›</button></div></div>
+      <div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div>`;
+    let act = 0; let reloj = null; let dentro = false;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const programa = () => { clearTimeout(reloj); if (!quieto && !dentro && !document.hidden) reloj = setTimeout(() => pon(act + 1), 7000); };
     const pon = (i) => {
       act = (i + S.length) % S.length;
       el.querySelectorAll('.car-s').forEach((x, k) => { x.classList.toggle('act', k === act); x.toggleAttribute('inert', k !== act); });
-      el.querySelectorAll('[data-car]').forEach((x, k) => { x.classList.remove('act'); void x.offsetWidth; x.classList.toggle('act', k === act); x.setAttribute('aria-selected', String(k === act)); });
+      el.querySelectorAll('[data-car]').forEach((x, k) => { x.classList.toggle('act', k === act); x.setAttribute('aria-selected', String(k === act)); });
       const cab = el.querySelector('.car-cab'); cab.classList.remove('cambia'); void cab.offsetWidth; cab.classList.add('cambia');
-      $('carK').textContent = S[act].k; $('carT').textContent = S[act].t;
+      $('carK').textContent = S[act].k; $('carT').textContent = S[act].t; $('carN').textContent = n2(act + 1); $('carCta').innerHTML = S[act].cta;
+      programa();
     };
-    el.addEventListener('click', (e) => { const b = e.target.closest('[data-car]'); if (b) pon(Number(b.dataset.car)); });
-    el.addEventListener('animationend', (e) => { if (e.animationName === 'car-prog') pon(act + 1); }); // el relleno de la barra marca el paso; sin animaciones no avanza solo
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-car]'); if (b) return pon(Number(b.dataset.car)); const f = e.target.closest('[data-car-paso]'); if (f) pon(act + Number(f.dataset.carPaso)); });
+    for (const [ev, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) el.addEventListener(ev, () => { dentro = v; programa(); });
+    document.addEventListener('visibilitychange', programa);
     pon(0); return true;
   }
   // gráficas de la pestaña de rutinas: nota real de las reseñas y un ejemplo de progresión
@@ -284,6 +309,7 @@
     const t = ev.target.closest('button,a,[data-cierra-velo]'); if (!t) return;
     const d = t.dataset;
     if ('inicio' in d) { ev.preventDefault(); Object.assign(F, { n: 20, cat: '', objetivo: '', q: '', marca: '' }); $('busca').value = ''; pintaCatalogo(); ver('inicio'); }
+    else if ('ubiCierra' in d) { $('ubi').hidden = true; $('ubiBtn').setAttribute('aria-expanded', 'false'); $('ubiBtn').focus(); }
     else if (t.id === 'ubiBtn') { const u = $('ubi'); u.hidden = !u.hidden; if (!u.hidden) abreChat(false); t.setAttribute('aria-expanded', String(!u.hidden)); }
     else if (d.cat !== undefined) { ev.preventDefault(); cierraSiModal(); filtra({ cat: d.cat, objetivo: '', q: '', marca: '' }); $('busca').value = ''; }
     else if (d.marca !== undefined) { cierraSiModal(); const dentro = !!t.closest('#marcas'); filtra(dentro ? { marca: d.marca } : { marca: d.marca, cat: '', objetivo: '', q: '' }, !dentro); if (!dentro) $('busca').value = ''; }

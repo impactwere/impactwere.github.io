@@ -25,7 +25,7 @@ for (const [ruta, c] of TIENDAS) {
   const n = await p.$$eval('#grid .prod', (l) => l.length);
   ok(n >= 12, `catálogo con ${n} productos a la vista`);
   if (await p.$('[data-mas]')) { await p.evaluate(() => document.querySelector('[data-mas]').click()); await espera(300); const n2 = await p.$$eval('#grid .prod', (l) => l.length); ok(n2 > n, `«Ver más productos» carga más (${n2})`); }
-  ok(await p.$$eval('#inicio .tile', (l) => l.length) >= 4, 'portada con categorías');
+  ok(await p.evaluate(() => document.querySelectorAll('#inicio .tile').length >= 4 || document.querySelectorAll('#heroVisual [data-car]').length >= 4), 'portada con categorías o carrusel');
   await p.screenshot({ path: path.join(salida, `${id}-1-portada.png`) });
   await p.evaluate(() => document.getElementById('catalogo').scrollIntoView()); await espera(900);
   await p.screenshot({ path: path.join(salida, `${id}-2-catalogo.png`) });

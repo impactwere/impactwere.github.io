@@ -245,14 +245,14 @@
   const linea = (p) => { const [c, tx] = estadoStock(p.id); return `• *${p.nombre}*: ${euro(p.precio)} · ${c === 'agotado' ? 'agotado' : tx.toLowerCase()}`; };
   function ficha(p) {
     const [c] = estadoStock(p.id);
-    if (c === 'agotado') return B(`*${p.nombre}* (${euro(p.precio)}) está *agotado* ahora mismo 😕\n¿Quieres que te avise por aquí en cuanto llegue?`, [[`esp_${p.id}`, 'Avísame cuando llegue'], ['m_cat', 'Ver otros productos']]);
-    return B(`*${p.nombre}*\n${euro(p.precio)}${p.antes ? ` (antes ${euro(p.antes)})` : ''}${p.detalle ? `\n${p.detalle}` : ''}\n${c === 'bajo' ? `⚠️ Quedan ${stock(p.id)}.` : '✅ En stock.'}${p.servicio ? '' : ` Envío en ${C.envio.plazo}${C.tiendaFisica ? ' o recogida en tienda' : ''}.`}`, p.servicio ? [[`ver_${p.id}`, 'Verlo en la web'], ['m_humano', 'Hablar con nosotros']] : [[`ver_${p.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${p.id}`, 'Apártamelo en tienda']] : [])]);
+    if (c === 'agotado') return { accion: { mira: p.id }, ...B(`*${p.nombre}* (${euro(p.precio)}) está *agotado* ahora mismo 😕\n¿Quieres que te avise por aquí en cuanto llegue?`, [[`esp_${p.id}`, 'Avísame cuando llegue'], ['m_cat', 'Ver otros productos']]) };
+    return { accion: { mira: p.id }, ...B(`*${p.nombre}*\n${euro(p.precio)}${p.antes ? ` (antes ${euro(p.antes)})` : ''}${p.detalle ? `\n${p.detalle}` : ''}\n${c === 'bajo' ? `⚠️ Quedan ${stock(p.id)}.` : '✅ En stock.'}${p.servicio ? '' : ` Envío en ${C.envio.plazo}${C.tiendaFisica ? ' o recogida en tienda' : ''}.`}`, p.servicio ? [[`ver_${p.id}`, 'Verlo en la web'], ['m_humano', 'Hablar con nosotros']] : [[`ver_${p.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${p.id}`, 'Apártamelo en tienda']] : [])]) };
   }
   function menu() { return B(`¡Hola! 👋 Soy el asistente de *${C.nombre}*. Te digo precios y si hay stock, te recomiendo según tu objetivo, miro cómo va tu pedido${C.tiendaFisica ? ' y te aparto lo que quieras para recoger en tienda' : ''}.\n¿Qué necesitas?${C.bot.privacidad ? `\n\n${C.bot.privacidad}` : ''}`, [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido'], ['m_envio', 'Envíos y pagos']]); }
   function catalogo(cat) {
     if (!cat) return B(`Tenemos esto:\n${C.categorias.map((c) => `• ${c.nombre}`).join('\n')}\n\nDime qué buscas (por ejemplo «${C.bot.ejemplo}») y te digo precio y stock.`, C.categorias.slice(0, 3).map((c) => [`c_${c.id}`, c.nombre]));
     const l = C.productos.filter((p) => p.cat === cat.id).slice(0, 7);
-    return B(`*${cat.nombre}*\n${l.map(linea).join('\n')}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]);
+    return { accion: { miraCat: cat.id }, ...B(`*${cat.nombre}*\n${l.map(linea).join('\n')}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]) };
   }
   function estadoDe(t, queja = false) {
     const m = t.toUpperCase().match(new RegExp(`${C.prefijo}[- ]?(\\d{3,6})`));
@@ -384,7 +384,7 @@
     { const varias = C.categorias.filter((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
       if (varias.length >= 2) return B(`${varias.slice(0, 3).map((c) => `*${c.nombre}*\n${C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2).map(linea).join('\n')}`).join('\n\n')}\n\nDime cuál te interesa y te doy el detalle${C.tiendaFisica ? ' o te lo aparto en tienda' : ''}. Para comprarlo ya, lo tienes en la web con envío en ${C.envio.plazo}.`, varias.slice(0, 2).map((c) => [`web_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
     const obj = objetivoEnTexto(t);
-    if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); return B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]); }
+    if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); return { accion: { miraObj: obj.id }, ...B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) }; }
     if (cat) { s.cat = cat.id; guardar(); return catalogo(cat); }
     if (/\b(que teneis|catalogo|productos|precios|que vendeis)\b/.test(t)) return catalogo();
     if (previo && pal.length <= 18 && /\b(lo|la|los|las|trae|lleva|llevan|tomas|dosis|se toma|tomarlo|tomarla|dura|rinde|en tienda)\b/.test(t)) {
