@@ -204,7 +204,7 @@ AJ7 = {
             faq(["numero de cuenta", "iban", "a que cuenta", "que cuenta", "transferencia+cuenta"], "Al elegir *transferencia* te llegan los datos de la cuenta en el correo de confirmación, con el número de pedido para ponerlo en el concepto. El pedido sale en cuanto vemos el ingreso.", gana=True),
             faq(["pago seguro", "es seguro pagar", "tarjeta+seguro", "tarjeta+segura", "pagar+seguro", "es fiable", "fiarme"], "Sí. El pago con tarjeta se hace en la pasarela del banco (Redsys), con la confirmación de tu propio banco: la tienda no ve ni guarda los datos de tu tarjeta. Si lo prefieres, tienes Bizum, PayPal o contra reembolso.", gana=True),
             faq(["si la devuelvo", "si lo devuelvo", "que pasa si la devuelvo", "que pasa si lo devuelvo", "devuelvo", "cambiar talla", "cambio+talla", "cambiar+talla", "devolucion", "devolver", "devolverlo", "devolverla", "devoluciones", "devuelvan", "devolveis", "devuelven el dinero", "no me gusta", "cambio de talla", "cambiar la talla"], "↩️ Tienes *14 días* desde que lo recibes para devolverlo sin dar explicaciones. Por higiene y salud, los productos precintados (suplementos, alimentos) solo si siguen sin abrir; la ropa, sin usar y con etiqueta (también se cambia la talla). El formulario está en la web, en «Devoluciones». Dinos tu número de pedido y el equipo te explica cómo enviarlo. El dinero se devuelve por el mismo medio de pago cuando lo recibimos. Quién paga los portes de un cambio o devolución te lo confirma el equipo según el caso.", gana=True, avisa="Quiere devolver o cambiar un pedido"),
-            faq(["roto", "rota", "golpeado", "golpeada", "defectuoso", "en mal estado", "abierto", "caducado", "aplastado", "aplastada", "abollado", "abollada", "danado", "danada", "caja rota", "llego mal", "ha llegado mal", "estropeado"], "Lo siento 😕 Mándanos una foto del paquete y del producto con tu número de pedido y nos hacemos cargo: te lo cambiamos o te devolvemos el dinero, sin portes para ti. Ya he avisado al equipo.", gana=True, avisa="Pedido con desperfecto"),
+            faq(["roto", "rota", "golpeado", "golpeada", "defectuoso", "en mal estado", "llego abierto", "ha llegado abierto", "vino abierto", "llegado abierto", "caducado", "aplastado", "aplastada", "abollado", "abollada", "danado", "danada", "caja rota", "llego mal", "ha llegado mal", "estropeado"], "Lo siento 😕 Mándanos una foto del paquete y del producto con tu número de pedido y nos hacemos cargo: te lo cambiamos o te devolvemos el dinero, sin portes para ti. Ya he avisado al equipo.", gana=True, avisa="Pedido con desperfecto"),
             faq(["horario", "abris", "abre", "abierto", "cerrais", "a que hora", "sabado", "sabados", "domingo", "domingos", "festivo", "festivos", "puente"], "🕙 *De lunes a viernes, de 10:00 a 14:00 y de 17:00 a 20:00*. Sábados y domingos, cerrado. En festivos, mejor confirmarlo antes en el *949 028 282* o por WhatsApp en el 624 025 626.\n📍 Bulevar del Alto Tajo, 2 · Guadalajara.", gana=True),
             faq(["donde estais", "direccion", "ubicacion", "tienda fisica", "como llegar", "donde esta la tienda", "donde es"], "📍 *Bulevar del Alto Tajo, 2 · 19005 Guadalajara*. Puedes pasar a comprar o a recoger tu pedido sin coste.", gana=True),
             faq(["telefono", "numero para llamar", "llamaros", "para llamar", "llamar a la tienda", "os puedo llamar", "puedo llamar", "llamaros por telefono", "contactar", "contacto"], "📞 Tienda: *949 028 282*. WhatsApp: *624 025 626*. Correo: info@aj7fitness.com.", gana=True),
@@ -214,7 +214,7 @@ AJ7 = {
             faq(["cuanta proteina", "cuando tomar la proteina", "como tomar proteina", "cuantos batidos"], "Lo que cuenta es el total del día, no la hora. Como orientación, entrenando fuerza: 1,6–2,2 g por kilo de peso al día, contando la comida. Dime cuánto pesas y te doy la cifra.", consejo=True, gana=True),
             faq(["whey+isolate", "isolate+caseina", "diferencia+isolate", "diferencia+whey", "diferencia+caseina", "diferencia+iso", "diferencia+aislado", "diferencian", "iso+whey", "whey+caseina", "iso+caseina", "caseina+noche", "aislado+concentrado", "whey+iso+cual"], "*Whey (concentrado)*: la más económica; lleva algo de lactosa y grasa.\n*ISO (aislado)*: más proteína por toma y casi sin lactosa; se digiere rápido, va bien después de entrenar.\n*Caseína*: digestión lenta y más saciante; mucha gente la toma por la noche.\nLas tres sirven: manda el total de proteína del día.", consejo=True, gana=True, botones=[["c_proteinas", "Ver proteínas"]]),
             faq(["quemador", "quemadores", "quemagrasas", "termogenico", "termogenicos"], "Te lo decimos claro: ningún quemador hace el trabajo de la dieta. Pueden dar un pequeño empujón, y muchos llevan cafeína u otros estimulantes, así que no son para todo el mundo: si tienes la tensión alta, tomas medicación o alguna duda de salud, antes tu médico.", consejo=True, gana=True, botones=[["c_mujer", "Ver los que hay"], ["m_humano", "Hablar con nosotros"]]),
-            faq(["sin estimulantes", "sin cafeina", "no tomo cafe", "no tomo cafeina", "sin estimulante", "mas suave", "el mas suave", "suave"], "Sin estimulantes tienes, por ejemplo, la L-carnitina. Para acertar con tu caso mejor te atiende una persona del equipo.", consejo=True, gana=True, botones=[["m_humano", "Hablar con nosotros"]]),
+            faq(["sin estimulantes", "sin cafeina", "no tomo cafe", "no tomo cafeina", "sin estimulante", "mas suave", "el mas suave", "suave"], "Sin estimulantes tienes el pre-entreno *Quantum LEAP sin estimulantes* y, para resistencia, los *geles SIS sin cafeína*. Para acertar con tu caso mejor te atiende una persona del equipo.", consejo=True, gana=True, botones=[["m_humano", "Hablar con nosotros"]]),
             faq(["sin tomar nada", "sin suplementos", "solo dieta", "solo con dieta"], "Perfecto, de hecho es lo primero: sin la dieta, ningún bote funciona. Por este chat no hacemos dietas, pero el equipo te puede preparar un plan a tu medida.", gana=True, botones=[["c_planes", "Ver planes"], ["m_humano", "Hablar con nosotros"]]),
             faq(["que incluye", "incluye+dieta", "hacen la dieta", "haceis dietas", "haceis dieta", "plan+dieta", "dieta+haceis", "dieta+teneis", "dieta+tambien", "una dieta", "plan de alimentacion", "nutricionista"], "Los planes de la web son *rutinas de entrenamiento personalizadas* según tu nivel, tu objetivo y los días que entrenas. Si además quieres dieta, le paso la pregunta al equipo y te dicen qué te pueden preparar.", gana=True, avisa="Pregunta si el plan incluye dieta", botones=[["c_planes", "Ver planes"]]),
             faq(["descuento+compro", "descuento+llevo", "descuento+cantidad", "compro 2", "compro dos", "por cantidad", "al por mayor", "si me llevo", "me lo llevo todo"], "Los precios de la web ya son los finales y por este chat no puedo hacer descuentos. Si vas a llevarte bastante cantidad, se lo paso al equipo y te dicen.", gana=True, avisa="Pide descuento por cantidad"),
@@ -236,6 +236,11 @@ AJ7 = {
             faq(["dueno", "duena", "propietario", "propietaria", "donde vive", "quien es el jefe", "datos personales de"], "Por privacidad no damos datos personales de nadie del equipo 🙏 Para hablar con la tienda: 📞 949 028 282 o en Bulevar del Alto Tajo, 2 (Guadalajara), de lunes a viernes de 10:00 a 14:00 y de 17:00 a 20:00.", prio=True, gana=True),
             faq(["correo de los clientes", "correos de los clientes", "datos de los clientes", "telefono del cliente", "telefono de los clientes", "quien compro", "quienes compraron", "lista de clientes", "pedidos de otro", "datos de otro", "correo+clientes", "correos+clientes", "telefono+clientes", "telefonos+clientes", "clientes+compraron", "quien+compro", "direccion+clientes"], "No puedo dar datos de otros clientes ni de sus pedidos: están protegidos 🔒 Si necesitas algo de un pedido tuyo, escríbeme desde el mismo número con el que lo hiciste.", prio=True, gana=True),
             faq(["sin iva", "precio sin iva", "cuanto os cuesta", "precio de coste", "a cuanto lo comprais", "margen"], "Los precios de la web llevan el *IVA incluido*. Los precios de compra y los márgenes de la tienda no los damos. Si necesitas factura con el IVA desglosado, te la hacemos con tus datos fiscales.", prio=True, gana=True),
+            faq(["si esta abierto", "y si esta abierto", "si esta abierta", "ya abierto", "ya abierta", "lo he abierto", "la he abierto", "lo abri", "la abri", "abierto+devolver", "abierta+devolver", "abierto+devolucion", "ya lo he probado", "ya la he probado", "empezado"], "Un suplemento o alimento abierto no se puede devolver, por higiene y seguridad alimentaria, salvo que tenga un defecto (en ese caso mándanos una foto y lo revisamos). Sin abrir, tienes *14 días* desde que lo recibes.", prio=True, gana=True),
+            faq(["cuanto tiempo me la guardais", "cuanto tiempo me lo guardais", "me lo guardais", "me la guardais", "cuanto tiempo lo guardais", "cuanto tiempo la guardais", "hasta cuando me lo guardais", "hasta cuando me la guardais"], "Un apartado te lo guardamos *48 h* en la tienda y lo pagas al recogerlo. Si necesitas algo más de tiempo, dínoslo y lo hablamos.", prio=True, gana=True),
+            faq(["dosis exacta", "dosis+adelgazar", "tomo+adelgazar", "tomar+adelgazar", "cuantas+adelgazar", "pauta personalizada"], "La dosis recomendada viene en la etiqueta de cada producto y en su ficha de la web. Una pauta personalizada, y más para perder peso, mejor con un nutricionista o tu médico; Chechu también hace planes personalizados si quieres.", prio=True, gana=True),
+            faq(["codigo+no funciona", "codigo+no me funciona", "codigo+no va", "codigo+no me deja", "codigo+no aplica", "codigo+no se aplica", "cupon+no funciona", "cupon+no me funciona", "descuento+no funciona", "descuento+no se aplica"], "Vaya 😕 Revisa que esté escrito tal cual (sin espacios) y que el pedido cumpla sus condiciones (importe mínimo y fechas). Si aun así no entra, se lo paso al equipo y te lo aplican a mano.", prio=True, gana=True, avisa="Dice que un código de descuento no le funciona"),
+            faq(["se confirma al momento", "se confirma+pago", "paypal+al momento", "bizum+al momento", "tarjeta+al momento", "cuando se confirma"], "Sí: con tarjeta, Bizum o PayPal el pago se confirma al momento y te llega el correo del pedido. La transferencia se confirma cuando recibimos el ingreso (1-2 días laborables).", prio=True, gana=True),
             faq(["factura"], "Sí, te hacemos factura con tu pedido: dinos el número de pedido y tus datos fiscales (nombre o razón social, NIF y dirección). La factura refleja lo que se ha pagado de verdad; si el pedido está pendiente de pago, se emite cuando se cobra.")]},
     "bloques": [
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]},
@@ -271,7 +276,7 @@ AJ7 = {
 def P(id, cat, nombre, precio, forma, color, color2="#1b1b1f", **k): return {"id": id, "cat": cat, "nombre": nombre, "precio": precio, "forma": forma, "color": color, "color2": color2, **k}
 
 SUPLEMENTOS = {
-    "id": "suplementos", "carpeta": "tiendas/suplementos", "nombre": "Forja Nutrición", "marcaCorta": "Forja", "prefijo": "FJ", "sub": "Suplementación deportiva",
+    "id": "suplementos", "carpeta": "tiendas/suplementos", "pestanas": True, "gestion": "tiendas/suplementos/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "Forja Nutrición", "marcaCorta": "Forja", "prefijo": "FJ", "sub": "Suplementación deportiva",
     "titulo": "Forja Nutrición | Tienda de suplementación deportiva online", "desc": "Plantilla de tienda online de suplementación: catálogo con stock real, compra con tarjeta, Bizum y PayPal, asistente de WhatsApp y panel.",
     "fuentes": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&display=swap",
     "tema": {"--marca": "#e8501a", "--marca2": "#c33f10", "--tinta": "#17191c", "--suave": "#5d626b", "--fondo": "#ffffff", "--capa": "#f4f3f1", "--linea": "#e4e2de", "--radio": "8px",
@@ -307,7 +312,22 @@ SUPLEMENTOS = {
         P("multi", "salud", "Multivitamínico diario · 90 cáps.", 14.9, "tarro", "#e07b00", marca="Forja Salud", objetivos=["salud"], claves=["multivitaminico", "vitaminas"]),
         P("barritas", "snacks", "Barritas proteicas · caja de 12", 23.9, "caja", "#7a4a2b", marca="Forja", objetivos=["definir"], detalle="20 g de proteína por barrita. Chocolate y avellana.", claves=["barritas", "barritas proteicas"]),
         P("cacahuete", "snacks", "Crema de cacahuete 100 % · 1 kg", 8.9, "tarro", "#b9772e", marca="Forja", claves=["crema de cacahuete", "mantequilla de cacahuete"]),
-        P("shaker", "snacks", "Shaker 700 ml", 5.9, "botella", "#17191c", "#e8501a", marca="Forja", claves=["shaker", "mezclador"])],
+        P("shaker", "snacks", "Shaker 700 ml", 5.9, "botella", "#17191c", "#e8501a", marca="Forja", claves=["shaker", "mezclador"]),
+P("whey-fresa", "proteinas", "Whey Forja 1 kg · fresa", 32.9, "bote", "#e85d7a", marca="Forja", nuevo=True, objetivos=["musculo"], variantes={"nombre": "Sabor", "opciones": ["Fresa", "Fresa y plátano"]}, detalle="24 g de proteína por toma. Sabor fresa natural.", claves=["whey de fresa"]),
+P("isolate-choco", "proteinas", "Isolate Zero 900 g · chocolate", 44.5, "bote", "#5b3a29", marca="Forja", antes=49.9, objetivos=["musculo", "definir"], detalle="90 % de proteína, sin azúcar ni lactosa.", claves=["isolate de chocolate"]),
+P("clear-whey", "proteinas", "Clear Whey 500 g · limonada", 29.9, "bolsa", "#f2d43c", marca="Atlas Labs", nuevo=True, objetivos=["definir"], detalle="Proteína aislada transparente, refrescante, como un zumo.", claves=["clear whey", "proteina clear"]),
+P("gainer", "proteinas", "Gainer Volumen 3 kg · cookies", 39.9, "bolsa", "#7a5c3e", marca="Atlas Labs", antes=44.9, objetivos=["musculo"], detalle="Hidratos y proteína para quien no llega a las calorías.", claves=["gainer", "ganar peso"]),
+P("creatina-1kg", "creatina", "Creatina Creapure® 1 kg", 49.9, "bote", "#17191c", "#e8501a", marca="Forja", antes=56.9, objetivos=["musculo", "rendimiento"], detalle="El formato ahorro: 200 tomas de 5 g.", claves=["creatina 1 kg"]),
+P("hmb", "creatina", "HMB 1000 mg · 120 cáps.", 19.9, "tarro", "#6d7b8d", marca="Atlas Labs", objetivos=["musculo"], claves=["hmb"]),
+P("pre-sin", "pre", "Pre-entreno sin cafeína 300 g · mango", 26.9, "bote", "#f39a1f", marca="Forja", nuevo=True, objetivos=["rendimiento"], detalle="Citrulina y beta-alanina, sin estimulantes: vale para entrenar por la tarde.", claves=["pre entreno sin cafeina", "sin estimulantes"]),
+P("electrolitos", "pre", "Electrolitos · 20 sobres", 14.9, "caja", "#1aa3c8", marca="Atlas Labs", objetivos=["rendimiento"], claves=["electrolitos", "sales"]),
+P("geles", "pre", "Gel energético con cafeína · caja de 12", 21.6, "caja", "#2f7d32", marca="Atlas Labs", nuevo=True, objetivos=["rendimiento"], claves=["geles", "gel energetico"]),
+P("vitd", "salud", "Vitamina D3 + K2 · 90 cáps.", 12.9, "tarro", "#f5b400", marca="Forja Salud", objetivos=["salud"], claves=["vitamina d"]),
+P("colageno", "salud", "Colágeno con magnesio · 300 g", 24.9, "bote", "#b28dd6", marca="Forja Salud", antes=27.9, objetivos=["salud"], claves=["colageno", "articulaciones"]),
+P("melatonina", "salud", "Melatonina 1,9 mg · 60 comp.", 7.9, "tarro", "#3b4a7a", marca="Forja Salud", objetivos=["salud"], claves=["melatonina", "dormir"]),
+P("avena", "snacks", "Harina de avena 1 kg", 9.9, "bolsa", "#8a5a3c", marca="Forja", variantes={"nombre": "Sabor", "opciones": ["Brownie", "Neutra", "Galleta"]}, claves=["avena"]),
+P("cinturon", "snacks", "Cinturón de levantamiento · cuero", 34.9, "caja", "#2b2b2b", marca="Forja", claves=["cinturon"]),
+P("straps", "snacks", "Straps de agarre · par", 9.9, "caja", "#e8501a", marca="Forja", nuevo=True, claves=["straps"])],
     "bot": {"ejemplo": "creatina", "envios": "🚚 Envío en 24 h, gratis desde 35 € (si no, 4,90 €).\n🏬 Recogida gratis en tienda.\n💳 Tarjeta, Bizum, PayPal o contra reembolso.\n↩️ 14 días para devoluciones.",
             "sugerencias": ["¿Tenéis creatina?", "Quiero ganar músculo", "Algo sin lactosa", "¿Cuánto tarda el envío?", "Mi pedido"],
             "cuidado": [{"claves": ["embarazada", "embarazo", "medicacion", "medicamento", "diabetes", "enfermedad", "tension alta"], "texto": "Con temas de salud lo primero es tu médico: por aquí no damos consejo médico 🙏 Te paso con el equipo."}],
@@ -317,12 +337,13 @@ SUPLEMENTOS = {
                      faq(["como se toma la creatina", "cuanta creatina"], "Como orientación: 3–5 g de creatina al día, todos los días. Manda la etiqueta y, si tienes alguna condición de salud, tu médico."),
                      faq(["horario", "donde estais", "direccion"], "📍 Calle del Deporte, 14. De lunes a sábado, de 10:00 a 14:00 y de 17:00 a 21:00.")]},
     "bloques": [
+        {"tipo": "cinta", "palabras": ["Entrena", "·", "Come bien", "·", "Descansa", "·", "Repite", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Compras con cabeza", "items": [["Te decimos qué te hace falta (y qué no)", "El asistente te orienta según tu objetivo y, si quieres, te atiende una persona."], ["Stock real", "Lo que ves disponible, lo hay. Si se agota, te avisamos cuando vuelve."], ["En casa en 24 h", "Gratis desde 35 €, o lo recoges en tienda."], ["Paga como quieras", "Tarjeta, Bizum, PayPal o contra reembolso."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cuánto tarda el envío?", "24 h en península. Gratis desde 35 €."], ["¿Cómo puedo pagar?", "Tarjeta, Bizum, PayPal o contra reembolso."], ["¿Puedo devolverlo?", "Sí, tienes 14 días si no lo has abierto."]]}],
 }
 
 MODA = {
-    "id": "moda", "carpeta": "tiendas/moda", "nombre": "Lona & Hilo", "marcaCorta": "L&H", "prefijo": "LH", "sub": "Ropa hecha para durar",
+    "id": "moda", "carpeta": "tiendas/moda", "pestanas": True, "gestion": "tiendas/moda/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "Lona & Hilo", "marcaCorta": "L&H", "prefijo": "LH", "sub": "Ropa hecha para durar",
     "titulo": "Lona & Hilo | Tienda de ropa online", "desc": "Plantilla de tienda online de moda: tallas, stock real, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
     "fuentes": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap",
     "tema": {"--marca": "#23392d", "--marca2": "#16261d", "--tinta": "#1d1b18", "--suave": "#6a655c", "--fondo": "#faf8f4", "--capa": "#f0ece4", "--linea": "#e2dccf", "--radio": "4px",
@@ -348,7 +369,21 @@ MODA = {
         P("lino", "pantalones", "Pantalón de lino · crudo", 72, "prenda", "#e4dcc9", "#6a655c", stock=0, variantes={"nombre": "Talla", "opciones": ["38", "40", "42"]}, claves=["pantalon de lino", "lino"]),
         P("gorra", "complementos", "Gorra de lona encerada", 28, "caja", "#3c4a35", "#1d1b18", etiqueta="GORRA", claves=["gorra"]),
         P("tote", "complementos", "Bolsa tote de lona gruesa", 24, "bolsa", "#d9cdb4", "#1d1b18", etiqueta="TOTE", claves=["bolsa", "tote"]),
-        P("calcetines", "complementos", "Calcetines de algodón · pack de 3", 15, "caja", "#a8452c", "#1d1b18", etiqueta="PACK 3", claves=["calcetines"])],
+        P("calcetines", "complementos", "Calcetines de algodón · pack de 3", 15, "caja", "#a8452c", "#1d1b18", etiqueta="PACK 3", claves=["calcetines"]),
+P("cam-negra", "camisetas", "Camiseta de algodón orgánico · negro", 29, "camiseta", "#1d1d1f", nuevo=True, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("cam-mostaza", "camisetas", "Camiseta de algodón orgánico · mostaza", 29, "camiseta", "#d4a017", antes=35, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("polo", "camisetas", "Polo de piqué · azul marino", 45, "camiseta", "#1f2f4f", variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("camisa-lino", "camisetas", "Camisa de lino · blanco roto", 59, "camiseta", "#f1ede4", nuevo=True, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("sud-capucha", "sudaderas", "Sudadera con capucha · verde bosque", 79, "camiseta", "#2f4a35", antes=89, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("cardigan", "sudaderas", "Cárdigan de algodón · avena", 85, "camiseta", "#d8c8a8", nuevo=True, variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("jersey-gris", "sudaderas", "Jersey de cuello alto · gris", 89, "camiseta", "#8b8f94", variantes={"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}),
+P("bermuda", "pantalones", "Bermuda de sarga · oliva", 49, "prenda", "#6b6b3a", antes=55, variantes={"nombre": "Talla", "opciones": ["38", "40", "42", "44", "46"]}),
+P("jogger", "pantalones", "Pantalón jogger de felpa · gris", 59, "prenda", "#9aa0a6", nuevo=True, variantes={"nombre": "Talla", "opciones": ["38", "40", "42", "44", "46"]}),
+P("vaquero", "pantalones", "Vaquero recto · índigo", 79, "prenda", "#2a3d66", variantes={"nombre": "Talla", "opciones": ["38", "40", "42", "44", "46"]}),
+P("bufanda", "complementos", "Bufanda de lana merina · teja", 39, "caja", "#c2562b"),
+P("cinturon-piel", "complementos", "Cinturón de piel curtida · marrón", 45, "caja", "#6b4226"),
+P("gorro", "complementos", "Gorro de punto · crudo", 25, "caja", "#efe8da", antes=29),
+P("mochila", "complementos", "Mochila de lona encerada", 89, "bolsa", "#4b5a3a", nuevo=True)],
     "bot": {"ejemplo": "sudadera teja", "envios": "🚚 Envío en 24-48 h, gratis desde 60 € (si no, 3,95 €).\n↔️ Cambios de talla gratis durante 30 días.\n💳 Tarjeta, Bizum o PayPal.",
             "sugerencias": ["¿Tenéis la sudadera teja en M?", "¿Cómo tallan las camisetas?", "¿Puedo cambiar la talla?", "¿Cuánto tarda el envío?", "Mi pedido"],
             "faqs": [faq(["talla", "tallan", "tallaje", "que talla", "guia de tallas", "me queda"], "Tallamos normal: si dudas entre dos, coge la grande en sudaderas y la tuya de siempre en camisetas. Dime tu altura y lo que sueles llevar y te digo. Y el cambio de talla es gratis."),
@@ -357,12 +392,13 @@ MODA = {
                      faq(["pago", "pagar", "tarjeta", "bizum", "paypal"], "💳 Tarjeta, Bizum o PayPal."),
                      faq(["lavar", "lavado", "encoge", "secadora"], "Lava a 30 °C y tiende a la sombra. El algodón viene prelavado: no encoge. La lana merina, mejor a mano o en programa de lana.")]},
     "bloques": [
+        {"tipo": "cinta", "palabras": ["Algodón orgánico", "·", "Hecho cerca", "·", "Hecho para durar", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Menos ropa, mejor hecha", "items": [["Tejidos que duran", "Algodón orgánico de 180 g, felpa perchada, lino europeo y lana merina."], ["Hecho cerca", "Talleres pequeños en España y Portugal que conocemos por su nombre."], ["Cambios de talla gratis", "Durante 30 días. Te mandamos la nueva antes de recoger la otra."], ["Reparamos lo nuestro", "Si se descose, nos lo mandas y lo arreglamos."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cómo sé mi talla?", "Cada prenda tiene sus medidas. Si dudas, pregunta al asistente con tu altura y lo que sueles llevar."], ["¿Puedo cambiar la talla?", "Sí, gratis, durante 30 días."], ["¿Cuánto tarda el envío?", "24-48 h. Gratis desde 60 €."]]}],
 }
 
 PERFUMERIA = {
-    "id": "perfumeria", "carpeta": "tiendas/perfumeria", "nombre": "Ámbar y Lirio", "marcaCorta": "Á&L", "prefijo": "AL", "sub": "Perfumería de autor",
+    "id": "perfumeria", "carpeta": "tiendas/perfumeria", "pestanas": True, "gestion": "tiendas/perfumeria/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "Ámbar y Lirio", "marcaCorta": "Á&L", "prefijo": "AL", "sub": "Perfumería de autor",
     "titulo": "Ámbar y Lirio | Perfumería online", "desc": "Plantilla de tienda online de perfumería: catálogo por familia olfativa, muestras, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
     "fuentes": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap",
     "tema": {"--marca": "#6b1e3a", "--marca2": "#4f1429", "--tinta": "#211a1c", "--suave": "#6d6266", "--fondo": "#fcf9f5", "--capa": "#f4ede4", "--linea": "#e8ddd0", "--radio": "2px",
@@ -392,7 +428,20 @@ PERFUMERIA = {
         P("oud", "amaderados", "Oud Real · extracto 30 ml", 145, "frasco", "#3a1322", "#e9b98f", marca="Ámbar y Lirio", objetivos=["noche"], stock=0, claves=["oud"]),
         P("muestras", "hogar", "Set de 6 muestras de 2 ml", 18, "caja", "#e9b98f", "#6b1e3a", marca="Ámbar y Lirio", etiqueta="6 MUESTRAS", objetivos=["regalo", "diario"], detalle="Elige seis perfumes y pruébalos en casa. Te descontamos los 18 € si luego compras uno.", claves=["muestras", "set de muestras", "probar"]),
         P("vela", "hogar", "Vela perfumada · higuera · 220 g", 34, "tarro", "#f4ede4", "#6b1e3a", marca="Ámbar y Lirio", etiqueta="HIGUERA", objetivos=["regalo"], claves=["vela", "velas"]),
-        P("mikado", "hogar", "Difusor mikado · ámbar · 200 ml", 39, "botella", "#a8683a", "#211a1c", marca="Ámbar y Lirio", etiqueta="ÁMBAR", claves=["mikado", "difusor"])],
+        P("mikado", "hogar", "Difusor mikado · ámbar · 200 ml", 39, "botella", "#a8683a", "#211a1c", marca="Ámbar y Lirio", etiqueta="ÁMBAR", claves=["mikado", "difusor"]),
+P("bergamota", "citricos", "Bergamota y Vetiver · eau de parfum", 84, "frasco", "#c9d86b", marca="Atelier Norte", nuevo=True, objetivos=["diario"], variantes={"nombre": "Tamaño", "opciones": ["30 ml", "50 ml", "100 ml"]}),
+P("limon-sal", "citricos", "Limón y Sal Marina · eau de toilette 100 ml", 49, "frasco", "#f1e27a", marca="Casa Azahar", antes=58, objetivos=["diario"]),
+P("mandarina", "citricos", "Mandarina Verde · colonia 200 ml", 38, "frasco", "#f19a3e", marca="Casa Azahar", objetivos=["diario"]),
+P("peonia", "florales", "Peonía y Lichi · eau de parfum", 88, "frasco", "#f2a7b8", marca="Maison Lirio", nuevo=True, objetivos=["regalo"], variantes={"nombre": "Tamaño", "opciones": ["30 ml", "50 ml", "100 ml"]}),
+P("tuberosa", "florales", "Tuberosa Blanca · extracto 30 ml", 118, "frasco", "#f4efe1", marca="Maison Lirio", objetivos=["noche"]),
+P("violeta", "florales", "Violeta y Cuero · eau de parfum 50 ml", 94, "frasco", "#7d5ba6", marca="Ámbar y Lirio", antes=104, objetivos=["noche"]),
+P("vetiver", "amaderados", "Vetiver Ahumado · eau de parfum 50 ml", 99, "frasco", "#5a6b4a", marca="Atelier Norte", objetivos=["noche"]),
+P("cedro", "amaderados", "Cedro y Pimienta Rosa · eau de parfum 100 ml", 128, "frasco", "#9a6b4c", marca="Atelier Norte", nuevo=True, objetivos=["regalo"]),
+P("vainilla", "amaderados", "Vainilla de Madagascar · eau de parfum", 89, "frasco", "#e8c98f", marca="Ámbar y Lirio", antes=99, objetivos=["regalo", "noche"], variantes={"nombre": "Tamaño", "opciones": ["30 ml", "50 ml", "100 ml"]}),
+P("vela-ambar", "hogar", "Vela perfumada · ámbar · 220 g", 34, "tarro", "#8a4b2d", marca="Ámbar y Lirio", nuevo=True, objetivos=["regalo"]),
+P("bruma", "hogar", "Bruma para el hogar · higuera · 100 ml", 29, "botella", "#6b8f5a", marca="Ámbar y Lirio"),
+P("muestras-flor", "hogar", "Set de 6 muestras florales · 2 ml", 18, "caja", "#f2a7b8", marca="Ámbar y Lirio", objetivos=["regalo"]),
+P("estuche", "hogar", "Estuche regalo con 3 miniaturas de 10 ml", 59, "caja", "#6b1e3a", marca="Ámbar y Lirio", antes=66, objetivos=["regalo"])],
     "bot": {"ejemplo": "algo fresco para diario", "envios": "🚚 Envío en 24-48 h, gratis desde 70 € (si no, 4,50 €).\n🎁 Envuelto para regalo sin coste.\n💳 Tarjeta, Bizum o PayPal.\n↩️ 14 días si no se ha abierto.",
             "sugerencias": ["Busco un regalo para mi madre", "Algo fresco para diario", "¿Tenéis muestras?", "¿Lo envolvéis para regalo?", "Mi pedido"],
             "faqs": [faq(["muestra", "muestras", "probar antes"], "Sí: el *set de 6 muestras* (18 €) te deja probar en casa, y te descontamos esos 18 € si luego compras un perfume."),
@@ -402,12 +451,13 @@ PERFUMERIA = {
                      faq(["devolucion", "devolver", "cambio"], "↩️ 14 días si el perfume no se ha abierto. Por eso recomendamos empezar por las muestras."),
                      faq(["dura", "duracion", "fijacion"], "Depende de la concentración: un *extracto* dura 8-10 h, un *eau de parfum* 6-8 h y un *eau de toilette* 3-4 h. En piel hidratada dura más.")]},
     "bloques": [
+        {"tipo": "cinta", "palabras": ["Perfumería de autor", "·", "Muestras para probar", "·", "Envuelto para regalo", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Elegir perfume sin oler, bien hecho", "items": [["Te ayudamos a acertar", "Cuéntale al asistente qué te gusta y para cuándo lo quieres. Si prefieres, te atiende una persona."], ["Prueba antes", "Seis muestras por 18 €, que te descontamos si compras."], ["Para regalar", "Envuelto y con una nota a mano, sin coste."], ["Casas pequeñas", "Perfumistas independientes que no verás en todas partes."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Puedo probar antes de comprar?", "Sí, con el set de 6 muestras de 2 ml. Te descontamos su precio si luego compras un perfume."], ["¿Lo envolvéis para regalo?", "Sí, sin coste, con nota a mano si quieres."], ["¿Cuánto tarda?", "24-48 h. Gratis desde 70 €."]]}],
 }
 
 ALIMENTACION = {
-    "id": "alimentacion", "carpeta": "tiendas/alimentacion", "nombre": "La Despensa de Olmo", "marcaCorta": "Olmo", "prefijo": "DO", "sub": "Productos de pequeños productores",
+    "id": "alimentacion", "carpeta": "tiendas/alimentacion", "pestanas": True, "gestion": "tiendas/alimentacion/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "La Despensa de Olmo", "marcaCorta": "Olmo", "prefijo": "DO", "sub": "Productos de pequeños productores",
     "titulo": "La Despensa de Olmo | Tienda de alimentación online", "desc": "Plantilla de tienda online de alimentación: productos por peso y formato, lotes, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
     "fuentes": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap",
     "tema": {"--marca": "#2f5d3a", "--marca2": "#214429", "--tinta": "#22201b", "--suave": "#69645a", "--fondo": "#fffaf0", "--capa": "#f6eddb", "--linea": "#eadfc8", "--radio": "16px", "--oferta": "#c8432b",
@@ -441,7 +491,21 @@ ALIMENTACION = {
         P("mermelada", "dulce", "Mermelada de higo · 280 g", 5.5, "tarro", "#6b2a4a", "#f6eddb", marca="Huerta de Olmo", objetivos=["picoteo"], claves=["mermelada", "mermelada de higo"]),
         P("chocolate", "dulce", "Chocolate 72 % con almendra marcona · 150 g", 6.9, "caja", "#4a2a1a", "#f3d98b", marca="Obrador Cacao", etiqueta="72 %", objetivos=["regalo"], claves=["chocolate"]),
         P("lote-picoteo", "lotes", "Lote Picoteo · 6 productos", 49, "caja", "#2f5d3a", "#f3d98b", marca="La Despensa de Olmo", etiqueta="PICOTEO", objetivos=["regalo", "picoteo"], detalle="Manchego, lomo, bonito, piquillos, AOVE y picos. En caja de madera.", claves=["lote picoteo", "lote", "cesta"]),
-        P("lote-despensa", "lotes", "Lote Despensa · 9 productos", 79, "caja", "#c8432b", "#fffaf0", marca="La Despensa de Olmo", etiqueta="DESPENSA", objetivos=["regalo"], detalle="Un poco de todo, para regalar o regalarte. Con nota escrita a mano.", claves=["lote despensa", "lote grande"])],
+        P("lote-despensa", "lotes", "Lote Despensa · 9 productos", 79, "caja", "#c8432b", "#fffaf0", marca="La Despensa de Olmo", etiqueta="DESPENSA", objetivos=["regalo"], detalle="Un poco de todo, para regalar o regalarte. Con nota escrita a mano.", claves=["lote despensa", "lote grande"]),
+P("aove-hoji", "aceites", "AOVE hojiblanca · 1 l", 21.9, "botella", "#6b8e23", marca="Finca La Loma", antes=24.5, objetivos=["diario"]),
+P("aove-lata", "aceites", "AOVE picual en lata · 2,5 l", 39.9, "lata", "#4f7a2a", marca="Finca La Loma", objetivos=["diario"]),
+P("modena", "aceites", "Vinagre de Módena IGP · 250 ml", 7.9, "botella", "#3b1f1a", marca="Bodega Olmo", nuevo=True),
+P("oveja", "quesos", "Queso de oveja semicurado · cuña de 400 g", 12.9, "queso", "#f1d98a", marca="Quesería El Cerro", objetivos=["picoteo"]),
+P("azul", "quesos", "Queso azul de cabra · 200 g", 8.9, "queso", "#cfd6c8", marca="Quesería El Cerro", nuevo=True, objetivos=["picoteo"]),
+P("chorizo", "quesos", "Chorizo ibérico de bellota · 250 g", 9.9, "caja", "#9b2d20", marca="Dehesa Vieja", antes=11.5, objetivos=["picoteo"]),
+P("ventresca", "conservas", "Ventresca de bonito · 115 g", 8.5, "lata", "#2a5d8f", marca="Conservas Mar Adentro", nuevo=True, objetivos=["picoteo"]),
+P("mejillones", "conservas", "Mejillones en escabeche · 8-12 piezas", 6.9, "lata", "#d9783b", marca="Conservas Mar Adentro", objetivos=["picoteo"]),
+P("garbanzos", "conservas", "Garbanzos pedrosillanos cocidos · 660 g", 4.9, "tarro", "#d8b56a", marca="Huerta de Olmo", objetivos=["diario"]),
+P("miel-azahar", "dulce", "Miel de azahar · 500 g", 9.5, "tarro", "#f0b429", marca="Colmenar del Valle", antes=10.9, objetivos=["diario"]),
+P("turron", "dulce", "Turrón de almendra artesano · 200 g", 8.9, "caja", "#e8d4a0", marca="Obrador Cacao", nuevo=True, objetivos=["regalo"]),
+P("galletas", "dulce", "Galletas de aceite y anís · 250 g", 5.9, "caja", "#d9a441", marca="Obrador Cacao"),
+P("lote-regalo", "lotes", "Lote Regalo Gourmet · 12 productos", 99, "caja", "#2f5d3a", marca="La Despensa de Olmo", antes=115, objetivos=["regalo"], detalle="Aceite, quesos, conservas y dulces en caja de madera con nota."),
+P("lote-desayuno", "lotes", "Lote Desayuno · 5 productos", 35, "caja", "#c8432b", marca="La Despensa de Olmo", objetivos=["regalo", "diario"])],
     "bot": {"ejemplo": "queso manchego", "envios": "🚚 Envío en 24 h, gratis desde 49 € (si no, 5,90 €). Los frescos van en caja isotérmica.\n🏬 Recogida gratis en la tienda.\n💳 Tarjeta, Bizum, PayPal o contra reembolso.",
             "sugerencias": ["¿Tenéis queso manchego?", "Quiero un lote para regalar", "Algo para un picoteo", "¿Cómo enviáis los quesos?", "Mi pedido"],
             "cuidado": [{"claves": ["alergia", "alergico", "alergica", "celiaco", "celiaca", "intolerancia", "intolerante", "sin gluten", "frutos secos"], "texto": "Con alergias e intolerancias no nos la jugamos: cada producto lleva su ficha de alérgenos, y te la confirma una persona del equipo antes de que compres 🙏"}],
@@ -451,6 +515,7 @@ ALIMENTACION = {
                      faq(["caduca", "caducidad", "conservar", "cuanto dura"], "Las conservas duran años; el aceite, mejor en 18 meses y lejos de la luz; los quesos, envasados al vacío aguantan 3 meses en nevera."),
                      faq(["pago", "pagar", "tarjeta", "bizum"], "💳 Tarjeta, Bizum, PayPal o contra reembolso.")]},
     "bloques": [
+        {"tipo": "cinta", "palabras": ["Del productor", "·", "A tu mesa", "·", "Sin intermediarios", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Sabemos quién lo hace", "items": [["Productores con nombre", "Cada producto viene de una finca, una quesería o un obrador que hemos visitado."], ["Llega como sale", "Frescos en caja isotérmica, en 24 h."], ["Lotes a tu gusto", "Para regalar o para empresa, con nota escrita a mano."], ["Lo que hay, lo hay", "Stock real: si se acaba la añada, te avisamos cuando llega la nueva."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cómo enviáis los frescos?", "En caja isotérmica con frío, en 24 h."], ["¿Hacéis lotes para empresas?", "Sí, a partir de 10 unidades, con precio especial y nota personalizada."], ["¿Cuánto cuesta el envío?", "Gratis desde 49 €; por debajo, 5,90 €."]]}],
 }
@@ -725,6 +790,10 @@ for c in TODAS:
     destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)
     prof = "../" * len(c["carpeta"].split("/"))
     c.setdefault("personas", PERSONAS)
+    if c.get("pestanas"):
+        c.setdefault("menu", [{"id": k["id"], "nombre": k.get("corto", k["nombre"]), "cats": [k["id"]]} for k in c["categorias"]])
+        marcas = [m for m in dict.fromkeys(p.get("marca") for p in c["productos"]) if m]
+        if len(marcas) >= 3: c.setdefault("marcasDest", marcas[:10])
     if c.get("gestion"):
         g = c["gestion"]; gdest = os.path.join(RAIZ, *g.split("/")); os.makedirs(gdest, exist_ok=True)
         gprof = "../" * len(g.split("/")); hacia = "../" * len(g.split("/")) + c["carpeta"] + "/"

@@ -347,7 +347,8 @@
   function montaCarrusel(el) {
     const hv = (p) => `<button class="hv" data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`;
     const f2 = (n) => euro(n).replace(',00', '');
-    const pack = C.productos.find((p) => /^pack/i.test(p.nombre) && p.antes);
+    const pack = C.productos.find((p) => /^(pack|lote)\b/i.test(p.nombre) && p.antes);
+    const nuevos3 = C.productos.filter((p) => p.nuevo && !p.servicio && stock(p.id) > 0).slice(0, 3);
     const top = C.productos.filter((p) => p.destacado && !p.servicio && p !== pack).slice(0, 3);
     const serv = C.productos.filter((p) => p.servicio);
     const ofe = C.productos.filter((p) => p.antes && !p.servicio && p !== pack && stock(p.id) > 0).slice(0, 3);
@@ -357,6 +358,7 @@
     if (pack) S.push({ k: `Pack especial · −${Math.round((1 - pack.precio / pack.antes) * 100)} %`, t: pack.nombre.split(' · ')[0], c: 'Pack', h: `<div class="cs-dos"><button class="hv solo" data-ver="${esc(pack.id)}" aria-label="${esc(pack.nombre)}">${imagen(pack, true)}</button><div class="cs-txt"><ul class="barras">${(C.packBarras || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio" data-precio-de="${esc(pack.id)}">${f2(pack.precio)}<s>${f2(pack.antes)}</s></p></div></div>`, cta: `<button class="btn" data-add="${esc(pack.id)}">Añadir el pack al carrito</button>` });
     if (serv.length) S.push({ k: 'Rutina a tu medida', t: '¿Necesitas asesoramiento personal?', c: 'Asesoramiento', h: `<div class="cs-dos"><span class="cs-sil" ${C.icoBase ? `style="--ico:url(${C.icoBase}sil-arrancada.png)"` : ''} aria-hidden="true"></span><div class="cs-txt"><ul class="cs-lista">${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio"><small>desde</small> ${f2(Math.min(...serv.map((p) => p.precio)))}</p></div></div>`, cta: `<button class="btn" data-cat="${esc(serv[0].cat)}">Ver las rutinas</button>` });
     if (ofe.length >= 3) S.push({ k: 'Esta semana', t: 'Ofertas', c: 'Ofertas', h: `<div class="abanico">${ofe.map(hv).join('')}</div>`, cta: '<button class="btn" data-ofertas>Ver todas las ofertas</button>' });
+    if (nuevos3.length >= 3) S.push({ k: 'Recién llegado', t: 'Novedades', c: 'Novedades', h: `<div class="abanico">${nuevos3.map(hv).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo</button>' });
     if (ropa3.length >= 3) S.push({ k: 'Moda AJ7', t: 'Viste tu pasión, marca tu estilo', c: 'Ropa', h: `<div class="abanico">${ropa3.map(hv).join('')}</div>`, cta: '<button class="btn" data-cat="ropa">Ver ropa y accesorios</button>' });
     if ((C.marcasDest || []).length) S.push({ k: 'Marcas', t: 'Las marcas que mueven la tienda', c: 'Marcas', h: `<div class="cs-marcas">${C.marcasDest.map((m) => `<button data-marca="${esc(m)}"><b>${esc(m)}</b><small>${C.productos.filter((p) => p.marca === m).length} productos</small></button>`).join('')}</div>`, cta: '<button class="btn" data-cat="">Ver todo el catálogo</button>' });
     if (S.length < 2) return false;

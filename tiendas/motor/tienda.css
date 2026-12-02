@@ -513,3 +513,51 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 #fChat input{font-size:14px;padding:10px 14px}
 .chat-priv{font-size:11px}
 #chat .chat-cab small{white-space:nowrap}
+/* ==== Plantillas con el repertorio de AJ7 (sin marca.css): carrusel de portada, cinta y etiquetas, con los colores de cada tienda ==== */
+.cinta-m{overflow:hidden;white-space:nowrap;background:var(--tinta);color:var(--fondo);padding:11px 0;font:var(--t-peso,800) 18px/1 var(--f-titulo);letter-spacing:.2em;text-transform:uppercase}
+.cinta-m div{display:inline-flex;animation:cinta 42s linear infinite}
+.cinta-m span{padding-inline:1.1em}.cinta-m span.sep{color:var(--marca);padding-inline:.5em}
+@keyframes cinta{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.cinta-m div{animation:none}}
+.hero:not(.portada-m) #heroVisual.car{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:0;width:100%;max-width:640px;margin-left:auto;padding:0}
+.hero:not(.portada-m) #heroVisual.car button{filter:none;max-width:none;transform:none}
+.hero:not(.portada-m) .car-cab .kicker{display:block;margin:0 0 6px;font:700 11.5px/1 var(--f-texto);letter-spacing:.16em;text-transform:uppercase;color:var(--hero-acento,var(--marca))}
+.hero:not(.portada-m) .car-cab h2{margin:0;font:var(--t-peso,800) clamp(26px,2.6vw,38px)/1.05 var(--f-titulo);text-transform:var(--t-caja,none);color:var(--hero-tinta);text-wrap:balance}
+.hero:not(.portada-m) .car-esc{position:relative;height:clamp(230px,38vh,360px)}
+.hero:not(.portada-m) .car-s{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:translateX(16px);pointer-events:none;transition:opacity .15s ease-out,transform .15s ease-out}
+.hero:not(.portada-m) .car-s.act{opacity:1;transform:none;pointer-events:auto;transition:opacity .3s ease-out .1s,transform .35s cubic-bezier(.2,0,0,1) .1s}
+.hero:not(.portada-m) .abanico{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:100%;height:100%;padding:10px 6px}
+.hero:not(.portada-m) .abanico .hv{position:relative;height:84%;border-radius:calc(var(--radio) * 2);overflow:hidden;background:var(--prod-fondo,#fff);border:1px solid transparent;box-shadow:0 0 0 1px color-mix(in srgb,var(--hero-tinta) 14%,transparent),0 26px 46px -26px rgb(0 0 0/.55);transition:transform .25s cubic-bezier(.2,0,0,1)}
+.hero:not(.portada-m) .abanico .hv:nth-child(1){transform:rotate(-5deg) translateX(14px) scale(.93)}
+.hero:not(.portada-m) .abanico .hv:nth-child(2){height:96%;z-index:2;transform:translateY(-6px)}
+.hero:not(.portada-m) .abanico .hv:nth-child(3){transform:rotate(5deg) translateX(-14px) scale(.93)}
+@media (hover:hover){.hero:not(.portada-m) .abanico .hv:hover{transform:translateY(-10px) scale(1.03);z-index:3}}
+.hero:not(.portada-m) .hv svg,.hero:not(.portada-m) .hv img{display:block;width:100%;height:100%;object-fit:contain;padding:10% 8% 26%}
+.hero:not(.portada-m) .hv-pie{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:26px 12px 10px;background:linear-gradient(transparent,color-mix(in srgb,var(--tinta) 88%,transparent) 62%);color:#fff;text-align:left}
+.hero:not(.portada-m) .hv-pie b{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero:not(.portada-m) .hv-pie em{font:var(--t-peso,800) 20px/1 var(--f-titulo);font-style:normal;white-space:nowrap}
+.hero:not(.portada-m) .abanico .hv:not(:nth-child(2)) .hv-pie b{display:none}
+.hero:not(.portada-m) .cs-dos{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:center;width:100%;height:100%}
+.hero:not(.portada-m) .hv.solo{position:relative;height:90%;border-radius:calc(var(--radio) * 2);overflow:hidden;background:var(--prod-fondo,#fff);transform:rotate(-3deg)}
+.hero:not(.portada-m) .cs-txt{display:grid;gap:10px;justify-items:start;color:var(--hero-tinta)}
+.hero:not(.portada-m) .cs-precio{margin:0;font:var(--t-peso,800) clamp(36px,4vw,56px)/1 var(--f-titulo);display:flex;align-items:baseline;gap:10px;color:var(--hero-tinta)}
+.hero:not(.portada-m) .cs-precio s{font-size:.42em;opacity:.6}
+.hero:not(.portada-m) .cs-marcas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;width:100%;align-content:center;height:100%}
+.hero:not(.portada-m) .cs-marcas button{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 8px;border-radius:calc(var(--radio) * 1.5);color:var(--hero-tinta);background:color-mix(in srgb,var(--hero-tinta) 7%,transparent);border:1px solid transparent;box-shadow:0 0 0 1px color-mix(in srgb,var(--hero-tinta) 16%,transparent);transition:background-color .15s,box-shadow .15s}
+.hero:not(.portada-m) .cs-marcas b{font:var(--t-peso,800) 17px/1.1 var(--f-titulo)}
+.hero:not(.portada-m) .cs-marcas small{font-size:11.5px;opacity:.7}
+@media (hover:hover){.hero:not(.portada-m) .cs-marcas button:hover{box-shadow:0 0 0 1.5px var(--marca);background:color-mix(in srgb,var(--marca) 14%,transparent)}}
+.hero:not(.portada-m) .car-cta{display:flex;gap:8px;flex-wrap:wrap}
+.hero:not(.portada-m) .car-nav{display:flex;align-items:center;gap:8px;width:100%;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--hero-tinta) 16%,transparent)}
+.hero:not(.portada-m) .car-tabs{flex:1;display:flex;gap:2px;flex-wrap:wrap;justify-content:space-between}
+.hero:not(.portada-m) #heroVisual.car .car-tabs button{position:relative;padding:8px 10px;white-space:nowrap;font:700 14px/1 var(--f-texto);color:color-mix(in srgb,var(--hero-tinta) 62%,transparent);background:none;border:0;border-radius:8px;cursor:pointer}
+.hero:not(.portada-m) #heroVisual.car .car-tabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:1px;height:2px;border-radius:2px;background:var(--marca);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,0,0,1)}
+.hero:not(.portada-m) #heroVisual.car .car-tabs button.act{color:var(--hero-tinta)}
+.hero:not(.portada-m) #heroVisual.car .car-tabs button.act::after{transform:scaleX(1)}
+@media (hover:hover){.hero:not(.portada-m) #heroVisual.car .car-tabs button:not(.act):hover{color:var(--hero-tinta);background:color-mix(in srgb,var(--hero-tinta) 8%,transparent)}}
+@media (prefers-reduced-motion:no-preference){.hero:not(.portada-m) .car-cab.cambia>*{animation:sube .35s cubic-bezier(.2,0,0,1) both}}
+@media (max-width:900px){.hero:not(.portada-m) #heroVisual.car{max-width:none}.hero:not(.portada-m) .car-esc{height:280px}.hero:not(.portada-m) .car-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}}
+/* etiquetas «Nuevo» y «−X %» más vistosas en todas las tiendas */
+.prod .sello{font-weight:800;letter-spacing:.04em;padding:5px 9px;border-radius:6px;box-shadow:0 6px 14px -8px rgb(0 0 0/.5)}
+.prod .sello:not(.oferta){background:linear-gradient(135deg,#ffe36e,#f5b400);color:#1d1500}
+.prod .sello.oferta{background:linear-gradient(135deg,#ff5a36,#e11d48);color:#fff}
