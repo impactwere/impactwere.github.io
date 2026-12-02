@@ -33,13 +33,13 @@ n++; if (est.pedidos.length !== 1 || est.pedidos[0].pago !== 'tienda') { mal++; 
 const num = est.pedidos[0]?.id || 'AJ-0';
 caso('p2', `es el pedido ${num}`, /Por seguridad/, /Total/);
 caso('p2', 'hice un pedido hace 2 semanas y no ha llegado nada!!', /siento/i, NOSE);
-caso('p2', 'quiero devolverlo y que me devuelvan el dinero ya', /7 días/, NOSE);
+caso('p2', 'quiero devolverlo y que me devuelvan el dinero ya', /14 días/, NOSE);
 caso('p2', 'me ha llegado el bote roto', /foto/);
 caso('p3', 'el pedido AJ-999999', /No encuentro/);
 // envíos y pagos
 caso('e1', 'cuanto cuesta enviar a sevilla?', /5,50/, NOSE);
 caso('e1', 'cuanto tarda, es que lo necesito para el lunes', /prometer/);
-caso('e1', 'si no me gusta lo que llega puedo devolverlo?', /7 días/);
+caso('e1', 'si no me gusta lo que llega puedo devolverlo?', /14 días/);
 caso('e2', 'y a plazos, 3 cuotas sin intereses?', /no hay pago a plazos/);
 caso('e2', 'transferencia, a que cuenta mando el dinero', /correo de confirmación/);
 caso('e2', 'si pago con tarjeta es seguro?', /Redsys/);

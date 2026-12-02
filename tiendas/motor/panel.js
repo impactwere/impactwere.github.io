@@ -9,12 +9,14 @@
   const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
   const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
   const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  // confidencialidad: el invitado no ve nombres completos; los datos borrados por RGPD no se enseñan
+  const nomCli = (c) => (c.bloqueado ? 'Datos borrados (RGPD)' : window.ACCESO?.invitado() ? String(c.nombre).split(' ').map((w) => `${w[0]}•••`).join(' ') : c.nombre);
   const ventas = (p) => p.estado !== 'anulado' && p.estado !== 'pendiente';
 
   function filaPedido(p, corto = false) {
     const sig = p.estado === 'preparado' ? (p.envio === 'tienda' ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
     return `<tr class="${p.estado}"><td><b>${p.id}</b><small>${fechaCorta(p.ts)} · ${hora(p.ts)}</small></td>
-      <td>${esc(p.cliente.nombre)}<small>${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'} · ${p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
+      <td>${esc(nomCli(p.cliente))}<small>${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'} · ${p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
       ${corto ? '' : `<td>${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</td>`}
       <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small>${p.cupon ? `<small class="cup-p">Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</td>
       <td><span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
@@ -40,9 +42,9 @@
     const ab = abiertos(); const deHoy = peds.filter((p) => p.ts >= hoy0() && ventas(p));
     const avisos = S.avisos.filter((a) => !a.hecho);
     if (pest === 'hoy') {
-      const porHacer = [...ab.filter((p) => p.estado === 'pagado').map((p) => ({ t: 'Preparar', txt: `${p.id} · ${p.cliente.nombre} · ${p.lineas.length} ${p.lineas.length === 1 ? 'producto' : 'productos'}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="preparado">Preparado</button>` })),
-        ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de recogida' : `Dar a ${C.envio.empresa}`, txt: `${p.id} · ${p.cliente.nombre}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">Hecho</button>` })),
-        ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${p.cliente.nombre} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` })),
+      const porHacer = [...ab.filter((p) => p.estado === 'pagado').map((p) => ({ t: 'Preparar', txt: `${p.id} · ${nomCli(p.cliente)} · ${p.lineas.length} ${p.lineas.length === 1 ? 'producto' : 'productos'}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="preparado">Preparado</button>` })),
+        ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de recogida' : `Dar a ${C.envio.empresa}`, txt: `${p.id} · ${nomCli(p.cliente)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">Hecho</button>` })),
+        ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` })),
         ...avisos.filter((a) => a.tipo !== 'stock').map((a) => ({ t: a.tipo === 'humano' ? 'Quieren hablar con vosotros' : 'El asistente no supo contestar', txt: a.txt, btn: '<button data-p="atencion">Ver chat</button>', cls: 'at' }))];
       return `<div class="kpis">
           <div class="kpi"><b>${euro(deHoy.reduce((t, p) => t + p.total, 0))}</b><span>Vendido hoy · ${deHoy.length} ${deHoy.length === 1 ? 'pedido' : 'pedidos'}</span></div>
@@ -75,6 +77,7 @@
             <td class="acc"><button data-a="menos" data-id="${esc(p.id)}" title="Recuento: una menos" aria-label="Una menos">−</button><button data-a="mas" data-id="${esc(p.id)}" title="Recuento: una más" aria-label="Una más">+</button>${s.stock > 0 ? `<button data-adm="sin-stock" data-id="${esc(p.id)}">Sin stock</button>` : ''}<button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></td></tr>`; }).join('')}
         </tbody></table></div>${l.length > 80 ? `<p class="intro">Se muestran 80 de ${l.length}. Usa el buscador para afinar.</p>` : ''}`;
     }
+    if (pest === 'atencion' && window.ACCESO?.invitado()) return '<div class="vacio">Las conversaciones con clientes solo las ve el equipo con cuenta. Inicia sesión para verlas.</div>';
     if (pest === 'atencion') {
       const canales = Object.keys(S.chats).filter((k) => S.chats[k].length); const canal = S.chats[S.canal]?.length ? S.canal : canales[0] || 'web'; S.canal = canal; const chat = window.TO.chatDe(canal);
       const nombreCanal = (k) => (C.personas || {})[k]?.nombre || 'Chat de la web';

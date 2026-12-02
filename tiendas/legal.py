@@ -1,0 +1,144 @@
+# Páginas legales de una tienda online en España: aviso legal (LSSI), privacidad (RGPD y LOPDGDD), cookies,
+# condiciones de compra (Ley General de Consumidores: desistimiento de 14 días, garantía de 3 años) y formulario
+# de desistimiento. Los datos que solo puede dar la empresa (razón social, NIF, registro) van marcados para completar.
+from html import escape as e
+
+def _falta(t): return f'<mark class="falta" title="Dato que tiene que facilitar la empresa">{e(t)}</mark>'
+
+def _datos(c):
+    L = c.get("legal", {})
+    titular = e(L["titular"]) if L.get("titular") else _falta("Nombre o razón social del titular")
+    nif = e(L["nif"]) if L.get("nif") else _falta("NIF / CIF")
+    reg = e(L["registro"]) if L.get("registro") else _falta("Datos de inscripción en el Registro Mercantil (solo si es una sociedad)")
+    return titular, nif, reg
+
+def _pagina(c, prof, titulo, cuerpo, actual):
+    enlaces = [("aviso-legal.html", "Aviso legal"), ("privacidad.html", "Privacidad"), ("cookies.html", "Cookies"), ("condiciones.html", "Condiciones de compra"), ("desistimiento.html", "Devoluciones")]
+    nav = "".join(f'<a href="{h}"{" aria-current=page" if h == actual else ""}>{t}</a>' for h, t in enlaces)
+    logo = f'<img src="{e(c["logo"])}" alt="" width="40" height="40">' if c.get("logo") else ""
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(titulo)} · {e(c["nombre"])}</title>
+{'<meta name="robots" content="noindex,nofollow">' if c.get("noindex") else ''}
+<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
+</head>
+<body>
+<header class="lg-cab"><a class="lg-marca" href="./">{logo}<span>{e(c["nombre"])}</span></a><a class="lg-volver" href="./">Volver a la tienda</a></header>
+<nav class="lg-nav" aria-label="Textos legales">{nav}</nav>
+<main class="lg-cuerpo"><h1>{e(titulo)}</h1><p class="lg-fecha">Última actualización: 2 de diciembre de 2026</p>
+{cuerpo}
+</main>
+<footer class="lg-pie"><span>{e(c["nombre"])} · {e(c["direccion"])}</span><span>{e(c.get("email", ""))}</span></footer>
+<script src="{prof}tiendas/motor/cookies.js" defer></script>
+</body>
+</html>
+"""
+
+def paginas_legales(c, prof):
+    titular, nif, reg = _datos(c)
+    nom = e(c["nombre"]); dire = e(c["direccion"]); mail = e(c.get("email", "")); tel = e(c.get("telefono", ""))
+    env = c["envio"]; gr = f'{env["gratisDesde"]:.2f}'.replace(".", ",").replace(",00", ""); co = f'{env["coste"]:.2f}'.replace(".", ",")
+    complementos = c.get("complementos", False)
+    p = {}
+    p["aviso-legal.html"] = _pagina(c, prof, "Aviso legal", f"""
+<h2>Quién está detrás de esta web</h2>
+<p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), estos son los datos del titular de esta tienda online:</p>
+<ul class="lg-datos"><li><b>Titular:</b> {titular}</li><li><b>Nombre comercial:</b> {nom}</li><li><b>NIF:</b> {nif}</li><li><b>Domicilio:</b> {dire}</li><li><b>Correo:</b> {mail}</li><li><b>Teléfono:</b> {tel}</li><li><b>Registro:</b> {reg}</li></ul>
+<h2>Uso de la web</h2>
+<p>Al navegar por esta web aceptas usarla de forma lícita y no realizar acciones que puedan dañarla, sobrecargarla o impedir su uso normal (por ejemplo, ataques, envío masivo de peticiones automáticas o intentos de acceso no autorizados). Para proteger la tienda, el tráfico pasa por un cortafuegos que bloquea los accesos automatizados y maliciosos.</p>
+<h2>Propiedad intelectual</h2>
+<p>Los textos, diseños, logotipos e imágenes de esta web pertenecen a {nom} o a sus legítimos propietarios (por ejemplo, las fotos de producto de cada marca). No se pueden copiar ni usar con fines comerciales sin permiso.</p>
+<h2>Responsabilidad</h2>
+<p>Ponemos todo el cuidado en que la información (precios, stock, descripciones) sea correcta y esté al día. Si detectas un error, escríbenos y lo corregimos. {"La información sobre suplementos es orientativa y no sustituye el consejo de un profesional sanitario." if complementos else ""}</p>
+<h2>Ley aplicable</h2>
+<p>Esta web se rige por la ley española. Para cualquier conflicto con consumidores serán competentes los juzgados del domicilio del consumidor.</p>""", "aviso-legal.html")
+
+    p["privacidad.html"] = _pagina(c, prof, "Política de privacidad", f"""
+<p class="lg-resumen"><b>En resumen:</b> usamos tus datos solo para atender tus pedidos y tus consultas, y para enviarte ofertas si nos lo pides. No los vendemos ni los cedemos para publicidad. Los datos de tu tarjeta nunca llegan a nosotros: los recibe directamente tu banco o PayPal. Puedes pedirnos en cualquier momento ver, corregir o borrar tus datos.</p>
+<h2>Responsable del tratamiento</h2>
+<p>{titular} ({nom}), NIF {nif}, {dire}. Contacto para todo lo relacionado con tus datos: <b>{mail}</b>.</p>
+<h2>Qué datos tratamos, para qué y por qué podemos hacerlo</h2>
+<div class="lg-tabla"><table><thead><tr><th>Para qué</th><th>Qué datos</th><th>Base legal</th><th>Cuánto tiempo</th></tr></thead><tbody>
+<tr><td>Gestionar tu pedido, el envío, la recogida, las devoluciones y la factura</td><td>Nombre, correo, teléfono, dirección y productos comprados</td><td>Ejecución del contrato de compra (art. 6.1.b RGPD) y obligaciones legales fiscales y mercantiles (art. 6.1.c)</td><td>Mientras dure la relación y después 6 años por obligación mercantil (art. 30 del Código de Comercio)</td></tr>
+<tr><td>Atenderte por WhatsApp, por el chat de la web, por teléfono o por correo</td><td>Nombre, teléfono y lo que nos escribas</td><td>Tu solicitud (art. 6.1.b) y nuestro interés legítimo en atenderte (art. 6.1.f)</td><td>Hasta resolver tu consulta y como máximo 1 año</td></tr>
+<tr><td>Avisarte cuando vuelva un producto agotado</td><td>Teléfono o correo y el producto</td><td>Tu consentimiento (art. 6.1.a)</td><td>Hasta que te avisemos o lo canceles</td></tr>
+<tr><td>Enviarte ofertas y novedades (boletín)</td><td>Correo</td><td>Tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD y art. 21 LSSI)</td><td>Hasta que te des de baja</td></tr>
+<tr><td>Proteger la tienda frente a fraudes, bots y ataques</td><td>Dirección IP, datos técnicos de la conexión e intentos de acceso</td><td>Interés legítimo en la seguridad de la web y de los clientes (art. 6.1.f y considerando 49 RGPD)</td><td>Hasta 90 días, salvo que haga falta para una investigación</td></tr>
+</tbody></table></div>
+<p>No tomamos decisiones automatizadas que te afecten de forma significativa. El asistente de WhatsApp solo responde preguntas sobre la tienda: no da consejo médico y, si le cuentas algo de salud, pasa la conversación a una persona del equipo. Te pedimos que no nos envíes datos de salud que no sean necesarios.</p>
+<h2>Pagos: no vemos tu tarjeta</h2>
+<p>Los pagos con tarjeta y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys) y los de PayPal, en PayPal. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho.</p>
+<h2>Quién más trata tus datos (encargados del tratamiento)</h2>
+<p>Solo los proveedores necesarios para que la tienda funcione, con contrato que les obliga a proteger tus datos y a usarlos únicamente para lo que les encargamos:</p>
+<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> ImpactWere. Servidores en la Unión Europea.</li>
+<li><b>Protección frente a ataques y red de distribución:</b> proveedor de cortafuegos y CDN, adherido al Marco de Privacidad de Datos UE-EE. UU.</li>
+<li><b>Pagos:</b> nuestro banco a través de Redsys, y PayPal (Europe) S.à r.l. et Cie, S.C.A.</li>
+<li><b>Envíos:</b> MRW, que recibe tu nombre, dirección y teléfono para entregarte el pedido.</li>
+<li><b>Mensajería:</b> WhatsApp Business (Meta Platforms Ireland Ltd.), si nos escribes por WhatsApp. Puede implicar transferencias a EE. UU. amparadas en el Marco de Privacidad de Datos UE-EE. UU.</li></ul>
+<p>No cedemos tus datos a nadie más, salvo obligación legal (por ejemplo, a Hacienda o a un juzgado).</p>
+<h2>Cómo protegemos tus datos</h2>
+<ul><li>Toda la web va cifrada (HTTPS).</li><li>Solo el personal autorizado de la tienda accede a los datos de clientes, con contraseña y verificación en dos pasos, y queda registro de cada acceso.</li><li>Copias de seguridad diarias y cifradas.</li><li>Cortafuegos y protección anti-bots delante de la web.</li><li>Pedimos solo los datos imprescindibles.</li></ul>
+<p>Si alguna vez hubiera una brecha de seguridad que afecte a tus datos, lo comunicaríamos a la Agencia Española de Protección de Datos en un máximo de 72 horas y, si supone un riesgo alto para ti, también a ti.</p>
+<h2>Tus derechos</h2>
+<p>Puedes pedirnos <b>acceder</b> a tus datos, <b>corregirlos</b>, <b>borrarlos</b>, <b>oponerte</b> a que los usemos, <b>limitar</b> su uso o <b>llevártelos</b> en un archivo (portabilidad), y retirar tu consentimiento cuando quieras, sin que eso afecte a lo hecho antes. Escribe a <b>{mail}</b> indicando qué derecho quieres ejercer; te contestamos en un máximo de un mes. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>).</p>
+<h2>Menores</h2>
+<p>Para comprar en la tienda tienes que ser mayor de edad. Los menores de 14 años no pueden darnos sus datos sin el consentimiento de sus padres o tutores (art. 7 LOPDGDD).</p>""", "privacidad.html")
+
+    p["cookies.html"] = _pagina(c, prof, "Política de cookies", f"""
+<p class="lg-resumen"><b>En resumen:</b> solo usamos las cookies imprescindibles para que la tienda funcione (tu carrito, tu sesión y tu elección sobre cookies). No usamos cookies de publicidad. El mapa de Google solo se carga si lo aceptas.</p>
+<h2>Qué son</h2>
+<p>Las cookies y tecnologías parecidas (como el almacenamiento local del navegador) son pequeños archivos que la web guarda en tu dispositivo para recordar cosas, como lo que llevas en el carrito.</p>
+<h2>Cuáles usamos</h2>
+<div class="lg-tabla"><table><thead><tr><th>Nombre</th><th>Para qué</th><th>Tipo</th><th>Duración</th></tr></thead><tbody>
+<tr><td>carro-…, cupon-…</td><td>Recordar lo que llevas en el carrito y el código de descuento</td><td>Técnica, propia (no necesita consentimiento)</td><td>Hasta que la borres</td></tr>
+<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
+<tr><td>cookies-…</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
+<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>
+<tr><td>Google Maps</td><td>Mostrar el mapa de la tienda física</td><td>De terceros (Google). <b>Solo si aceptas</b></td><td>Según la política de Google</td></tr>
+</tbody></table></div>
+<h2>Cómo cambiar tu elección</h2>
+<p>Puedes aceptar o rechazar las cookies opcionales en el aviso que aparece al entrar, y cambiar de opinión cuando quieras aquí: <button class="lg-btn" data-cookies-config>Configurar cookies</button>. También puedes borrarlas desde los ajustes de tu navegador.</p>""", "cookies.html")
+
+    salud = """<h2>Sobre los complementos alimenticios</h2>
+<p>Los complementos alimenticios no deben utilizarse como sustituto de una dieta equilibrada y un estilo de vida saludable. No superes la dosis diaria recomendada en la etiqueta y mantén los productos fuera del alcance de los niños. Si estás embarazada, en periodo de lactancia, tomas medicación o tienes alguna enfermedad, consulta antes con tu médico.</p>""" if complementos else ""
+    p["condiciones.html"] = _pagina(c, prof, "Condiciones de compra", f"""
+<p class="lg-resumen"><b>En resumen:</b> precios con IVA incluido; envío con {e(env["empresa"])} en {e(env["plazo"])}, gratis desde {gr} € (si no, {co} €) o recogida gratis en tienda; <b>14 días para desistir</b> de la compra; <b>3 años de garantía</b> legal.</p>
+<h2>Quién vende</h2>
+<p>{titular} ({nom}), NIF {nif}, {dire}, {mail}, {tel}. Estas condiciones se aplican a las compras en esta web. Al confirmar el pedido declaras ser mayor de edad y aceptarlas.</p>
+<h2>Cómo se hace un pedido</h2>
+<p>Añades los productos al carrito, rellenas tus datos, eliges envío y forma de pago y confirmas con el botón de pago. Antes de pagar ves el resumen con el precio total, los gastos de envío y los descuentos. Te enviamos la confirmación del pedido por correo, con estas condiciones. Puedes corregir cualquier dato antes de pagar con el botón «Volver».</p>
+<h2>Precios, cupones y pagos</h2>
+<p>Todos los precios incluyen el IVA. Los gastos de envío se indican antes de pagar. Los códigos de descuento valen uno por pedido y no se suman a productos que ya estén de oferta, salvo que el código diga lo contrario. Puedes pagar con tarjeta o Bizum (en la pasarela segura de nuestro banco), PayPal, contra reembolso o transferencia. Nunca vemos ni guardamos los datos de tu tarjeta.</p>
+<h2 id="envio">Envío y entrega</h2>
+<p>Enviamos con {e(env["empresa"])} en {e(env["plazo"])} desde que sale el pedido (los pedidos hechos antes de las 18:00 salen el mismo día laborable). Los pedidos por transferencia salen cuando recibimos el ingreso. Si eliges recogida en tienda, te avisamos cuando esté listo. El plazo máximo legal de entrega es de 30 días; si no pudiéramos cumplirlo, te avisaríamos y podrías cancelar el pedido con reembolso completo.</p>
+<h2>Derecho de desistimiento: 14 días</h2>
+<p>Puedes desistir de la compra sin dar explicaciones en un plazo de <b>14 días naturales</b> desde que recibes el producto (arts. 102 y siguientes de la Ley General para la Defensa de los Consumidores y Usuarios). Para hacerlo, avísanos por correo a {mail}, por WhatsApp o con el <a href="desistimiento.html">formulario de desistimiento</a>, y devuélvenos el producto en un máximo de 14 días desde tu aviso. Te devolvemos todo lo pagado, incluido el envío inicial estándar, en un máximo de 14 días desde tu aviso, por el mismo medio de pago; podemos esperar a recibir el producto antes de reembolsar. Los gastos de devolver el producto corren de tu cuenta, salvo que sea un error nuestro.</p>
+<p><b>Excepción:</b> por razones de protección de la salud y de higiene, no se puede desistir de los productos precintados que se hayan desprecintado después de la entrega (art. 103.e de la misma ley), como suplementos, alimentos o bebidas abiertos. La ropa se puede devolver o cambiar de talla si está sin usar y con su etiqueta.</p>
+<h2>Garantía y productos defectuosos</h2>
+<p>Todos los productos tienen la garantía legal de conformidad: <b>3 años</b> desde la entrega (arts. 114 y siguientes de la Ley General para la Defensa de los Consumidores y Usuarios); en los productos con fecha de consumo preferente, se aplica hasta esa fecha. Si un producto llega dañado, no es lo que pediste o tiene un defecto, escríbenos con una foto y lo cambiamos o te devolvemos el dinero, sin coste para ti.</p>
+{salud}
+<h2>Reclamaciones</h2>
+<p>Si algo no ha ido bien, escríbenos a {mail}: contestamos en un máximo de 30 días. Tenemos hojas de reclamaciones a tu disposición en la tienda física, y también puedes acudir a la oficina de consumo de tu municipio o comunidad autónoma.</p>
+<h2>Ley aplicable</h2>
+<p>Estas condiciones se rigen por la ley española. Nada de lo que dicen limita los derechos que te da la ley como consumidor.</p>""", "condiciones.html")
+
+    p["desistimiento.html"] = _pagina(c, prof, "Devoluciones y formulario de desistimiento", f"""
+<p class="lg-resumen">Tienes <b>14 días</b> desde que recibes el pedido para devolverlo sin dar explicaciones. Rellena este formulario (o escríbenos a {mail}) y te decimos cómo enviarlo. Los productos precintados que se hayan abierto no se pueden devolver por motivos de salud e higiene, salvo que estén defectuosos.</p>
+<form class="lg-form" id="fDesist" novalidate>
+  <p class="lg-a">A la atención de {titular} ({nom}), {dire}, {mail}:</p>
+  <p>Por la presente le comunico que desisto de mi contrato de venta de los siguientes bienes:</p>
+  <label>Productos que devuelves<textarea name="productos" rows="3" required></textarea></label>
+  <div class="lg-dos"><label>Número de pedido<input name="pedido" required placeholder="{e(c["prefijo"])}-1234"></label><label>Fecha en que lo recibiste<input name="fecha" type="date" required></label></div>
+  <div class="lg-dos"><label>Nombre y apellidos<input name="nombre" required autocomplete="name"></label><label>Correo<input name="correo" type="email" required autocomplete="email"></label></div>
+  <label>Dirección<input name="direccion" autocomplete="street-address"></label>
+  <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="lg-chk"><input type="checkbox" name="priv" required><span>He leído la <a href="privacidad.html">política de privacidad</a>. Usaremos estos datos solo para gestionar tu devolución.</span></label>
+  <p class="lg-err" id="desErr" role="alert" hidden></p>
+  <button class="lg-btn">Enviar el desistimiento</button>
+  <p class="lg-ok" id="desOk" role="status" hidden></p>
+</form>""", "desistimiento.html")
+    return p

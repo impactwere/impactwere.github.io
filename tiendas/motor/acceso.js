@@ -124,8 +124,54 @@
   document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-uds]'); if (i && bloquea(e)) i.value = i.defaultValue; }, true);
   function aviso(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); setTimeout(() => el.classList.remove('ver'), 3500); }
 
+  // ---------------------------------------------------------------- derechos de los clientes (RGPD)
+  let qRgpd = '';
+  const normT = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '');
+  function clientes(q) {
+    const T = window.TO; if (!T || normT(q).length < 3) return [];
+    const k = normT(q); const grupos = new Map();
+    for (const p of T.E().pedidos) {
+      const c = p.cliente; if (c.bloqueado) continue;
+      if (![c.nombre, c.tel, c.email].some((x) => normT(x).includes(k))) continue;
+      const clave = c.email || c.tel || c.nombre; const g = grupos.get(clave) || { cliente: c, pedidos: [] }; g.pedidos.push(p); grupos.set(clave, g);
+    }
+    return [...grupos.values()];
+  }
+  function exporta(g) {
+    const T = window.TO; const c = g.cliente;
+    const datos = { responsable: C.nombre, generado: new Date().toISOString(), cliente: { nombre: c.nombre, telefono: c.tel || null, correo: c.email || null, direccion: c.dir || null },
+      pedidos: g.pedidos.map((p) => ({ pedido: p.id, fecha: new Date(p.ts).toISOString(), productos: p.lineas.map((l) => ({ producto: T.prodCfg(l.id)?.nombre || l.id, unidades: l.cant, precio: l.precio })), total: p.total, pago: p.pago, estado: p.estado })),
+      avisos_de_stock: T.E().espera.filter((e) => c.tel && e.tel === c.tel).map((e) => T.prodCfg(e.producto)?.nombre) };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));
+    a.download = `datos-${normT(c.nombre).slice(0, 20) || 'cliente'}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    registra(ses?.correo || ses?.nombre || '—', 'rgpd-exporta'); aviso(`Datos de ${c.nombre} descargados para enviárselos.`);
+  }
+  function bloqueaDatos(g) {
+    const T = window.TO; const c = g.cliente; const nombre = c.nombre;
+    for (const p of g.pedidos) p.cliente = { nombre: p.cliente.nombre, bloqueado: true, canal: p.cliente.canal }; // se borra el contacto; nombre e importes quedan bloqueados para la contabilidad
+    T.E().espera = T.E().espera.filter((e) => !(c.tel && e.tel === c.tel));
+    T.E().mov.unshift({ ts: Date.now(), txt: `Datos de un cliente borrados a petición suya (RGPD): ${g.pedidos.length} pedidos con el contacto eliminado` });
+    registra(ses?.correo || ses?.nombre || '—', 'rgpd-borra'); T.cambio(); aviso(`Datos de ${nombre} borrados. Sus pedidos quedan sin datos de contacto, solo para la contabilidad.`);
+  }
+  function bloqueRgpd() {
+    const l = clientes(qRgpd);
+    return `<div class="bloque"><h3>Derechos de los clientes <span class="sec">RGPD · responder en menos de un mes</span></h3>
+      <p class="intro">Si un cliente pide sus datos o que los borréis, búscalo aquí. «Descargar» genera el archivo para enviárselo; «Borrar» quita su teléfono, correo y dirección de todos sus pedidos (los importes se conservan bloqueados porque Hacienda obliga a guardar la facturación).</p>
+      <input class="buscar" id="qRgpd" placeholder="Nombre, teléfono o correo del cliente" value="${esc(qRgpd)}" aria-label="Buscar cliente" autocomplete="off">
+      ${qRgpd.trim().length < 3 ? '' : l.length ? `<div class="tabla" style="margin-top:10px"><table><thead><tr><th>Cliente</th><th class="n">Pedidos</th><th></th></tr></thead><tbody>${l.slice(0, 10).map((g, i) => `<tr><td><b>${esc(g.cliente.nombre)}</b><small>${esc([g.cliente.tel, g.cliente.email].filter(Boolean).join(' · '))}</small></td><td class="n">${g.pedidos.length}</td><td class="acc"><button data-rgpd="exporta" data-i="${i}">Descargar sus datos</button><button data-rgpd="borra" data-i="${i}">Borrar sus datos</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio" style="margin-top:10px">No hay ningún cliente con esos datos.</p>'}</div>`;
+  }
+  document.addEventListener('input', (e) => { if (e.target.id !== 'qRgpd') return; qRgpd = e.target.value; window.SEGURIDAD.repinta(); const i = document.getElementById('qRgpd'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rgpd]'); if (!b) return;
+    if (ses?.rol !== 'admin') { e.preventDefault(); pideAcceso(); return; }
+    const g = clientes(qRgpd)[Number(b.dataset.i)]; if (!g) return;
+    if (b.dataset.rgpd === 'exporta') exporta(g);
+    else if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? No se puede deshacer'; }
+    else bloqueaDatos(g);
+  });
+
   // ---------------------------------------------------------------- pestaña «Seguridad»
-  const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'] };
+  const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'], 'rgpd-exporta': ['Descargó datos de un cliente', 'neutro'], 'rgpd-borra': ['Borró datos de un cliente', 'neutro'] };
   const fecha = (ts) => new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   function vista() {
     const l = leer(LOG) || semillaLog(); const x = intentos();
@@ -140,12 +186,14 @@
     return `<p class="intro">Cómo está protegida la tienda. Lo de abajo es el registro de quién ha intentado entrar al panel.</p>
       <div class="seg-g">${tarj.map(([t, p]) => `<div class="seg-c"><span class="seg-ok" aria-hidden="true">✓</span><div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div>
       ${x.hasta > Date.now() ? '<p class="seg-alerta">Hay un bloqueo activo en el acceso por demasiados intentos fallidos.</p>' : ''}
+      ${ses?.rol === 'admin' ? bloqueRgpd() : '<div class="bloque"><h3>Derechos de los clientes (RGPD)</h3><p class="intro">Solo el equipo con cuenta puede buscar, descargar o borrar los datos de un cliente.</p></div>'}
       <div class="bloque"><h3>Accesos al panel <span class="sec">últimos intentos</span></h3>
       <div class="tabla"><table><thead><tr><th>Cuándo</th><th>Cuenta</th><th>Resultado</th><th>Dispositivo</th></tr></thead><tbody>
       ${l.slice(0, 20).map((a) => { const [t, c] = RES[a.resultado] || [a.resultado, 'neutro']; return `<tr><td>${fecha(a.ts)}</td><td>${esc(a.correo)}</td><td><span class="pill seg-${c}">${t}</span></td><td><small>${esc(a.disp)}</small></td></tr>`; }).join('')}
       </tbody></table></div></div>`;
   }
   window.SEGURIDAD = { vista, repinta() {} };
+  window.ACCESO = { invitado: () => ses?.rol === 'invitado' };
 
   const arranca = () => { pintaUsuario(); if (!ses) pantalla(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();

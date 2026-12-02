@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devoluciones y formulario de desistimiento · Forja Nutrición</title>
+
+<link rel="icon" href="../../marca/icono-32.png">
+<link rel="stylesheet" href="../../tiendas/motor/legal.css">
+</head>
+<body>
+<header class="lg-cab"><a class="lg-marca" href="./"><span>Forja Nutrición</span></a><a class="lg-volver" href="./">Volver a la tienda</a></header>
+<nav class="lg-nav" aria-label="Textos legales"><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="condiciones.html">Condiciones de compra</a><a href="desistimiento.html" aria-current=page>Devoluciones</a></nav>
+<main class="lg-cuerpo"><h1>Devoluciones y formulario de desistimiento</h1><p class="lg-fecha">Última actualización: 2 de diciembre de 2026</p>
+
+<p class="lg-resumen">Tienes <b>14 días</b> desde que recibes el pedido para devolverlo sin dar explicaciones. Rellena este formulario (o escríbenos a ) y te decimos cómo enviarlo. Los productos precintados que se hayan abierto no se pueden devolver por motivos de salud e higiene, salvo que estén defectuosos.</p>
+<form class="lg-form" id="fDesist" novalidate>
+  <p class="lg-a">A la atención de <mark class="falta" title="Dato que tiene que facilitar la empresa">Nombre o razón social del titular</mark> (Forja Nutrición), Calle del Deporte, 14 · Tu ciudad, :</p>
+  <p>Por la presente le comunico que desisto de mi contrato de venta de los siguientes bienes:</p>
+  <label>Productos que devuelves<textarea name="productos" rows="3" required></textarea></label>
+  <div class="lg-dos"><label>Número de pedido<input name="pedido" required placeholder="FJ-1234"></label><label>Fecha en que lo recibiste<input name="fecha" type="date" required></label></div>
+  <div class="lg-dos"><label>Nombre y apellidos<input name="nombre" required autocomplete="name"></label><label>Correo<input name="correo" type="email" required autocomplete="email"></label></div>
+  <label>Dirección<input name="direccion" autocomplete="street-address"></label>
+  <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="lg-chk"><input type="checkbox" name="priv" required><span>He leído la <a href="privacidad.html">política de privacidad</a>. Usaremos estos datos solo para gestionar tu devolución.</span></label>
+  <p class="lg-err" id="desErr" role="alert" hidden></p>
+  <button class="lg-btn">Enviar el desistimiento</button>
+  <p class="lg-ok" id="desOk" role="status" hidden></p>
+</form>
+</main>
+<footer class="lg-pie"><span>Forja Nutrición · Calle del Deporte, 14 · Tu ciudad</span><span></span></footer>
+<script src="../../tiendas/motor/cookies.js" data-id="suplementos" defer></script>
+</body>
+</html>
