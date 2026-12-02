@@ -146,6 +146,14 @@
   document.addEventListener('focusout', () => tip.classList.remove('ver'));
   if (window.ADMIN) window.ADMIN.repinta = () => pintar(true);
   if (window.SEGURIDAD) window.SEGURIDAD.repinta = () => { if (pest === 'seguridad') pintar(true); };
-  alCambiar(() => pintar(true));
+  // Si el cambio viene de otra pestaña (un pedido nuevo, un mensaje) y aquí se está pulsando o escribiendo,
+  // el panel espera a que se termine para repintarse: así no se pierde un clic ni lo que se teclea.
+  let apretado = false; let pendiente = false;
+  const escribiendo = () => { const a = document.activeElement; return !!a && $('cont').contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); };
+  const alDia = () => { if (pendiente && !apretado && !escribiendo()) { pendiente = false; pintar(true); } };
+  document.addEventListener('pointerdown', () => { apretado = true; }, true);
+  for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { apretado = false; setTimeout(alDia, 60); }, true);
+  document.addEventListener('focusout', () => setTimeout(alDia, 60));
+  alCambiar(() => { if (window.TO.esExterno() && (apretado || escribiendo())) { pendiente = true; return; } pendiente = false; pintar(true); });
   $('cont').classList.add('entra'); pintar();
 })();

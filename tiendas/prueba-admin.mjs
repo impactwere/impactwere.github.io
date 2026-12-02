@@ -16,6 +16,8 @@ await panel.evaluateOnNewDocument(() => { for (const id of ['aj7', 'suplementos'
 await panel.evaluate(() => localStorage.clear()); await panel.reload({ waitUntil: 'networkidle2' }); await espera(400);
 const tienda = await b.newPage(); tienda.on('pageerror', (e) => errores.push('tienda: ' + e.message)); await tienda.setViewport({ width: 1366, height: 860 });
 await tienda.goto(`${base}/`, { waitUntil: 'networkidle2' }); await espera(300);
+// abre el editor de un producto y espera a que esté abierto de verdad
+const abreEditor = async (sel) => { for (let k = 0; k < 3; k++) { await panel.evaluate((s) => document.querySelector(s).click(), sel); try { await panel.waitForSelector('dialog.editor[open]', { timeout: 1500 }); await espera(250); return; } catch { console.log('  (el editor no se abrió a la primera; reintento)'); } } throw new Error('el editor no se abre: ' + sel); };
 const foto = async (nom) => { if (salida) await panel.screenshot({ path: path.join(salida, `adm-${nom}.png`) }); };
 
 ok(await panel.$('[data-p="productos"][aria-selected="true"]'), 'el panel tiene la pestaña «Productos»');
@@ -54,7 +56,7 @@ ok(/Glaciar/.test(bot) && /24,90/.test(bot), 'el asistente de WhatsApp lo conoce
 ok(await tienda.evaluate((i) => TO.stock(i), id) === 15, 'stock inicial guardado (15)');
 
 // editar: precio y rebaja rápida
-await panel.$eval(`[data-adm="editar"][data-id="${id}"]`, (e) => e.click()); await espera(450);
+await abreEditor(`[data-adm="editar"][data-id="${id}"]`);
 await panel.$eval('#fProd [data-rapida="20"]', (e) => e.click()); await espera(150);
 ok(await panel.$eval('#fProd [name=precio]', (e) => e.value) === '19.92' && await panel.$eval('#fProd [name=antes]', (e) => e.value) === '24.90', 'rebaja rápida del 20 % calcula precio y precio anterior');
 await panel.$eval('#fProd button[type=submit]', (e) => e.click()); await espera(500);
@@ -100,7 +102,7 @@ ok(await panel.evaluate(() => TO.E().mov.slice(0, 8).some((m) => /Producto edita
 
 // eliminar (pide confirmación)
 await panel.evaluate(() => { const q = document.getElementById('qProd'); q.value = 'glaciar'; q.dispatchEvent(new Event('input', { bubbles: true })); }); await espera(300);
-await panel.$eval(`[data-adm="editar"][data-id="${id}"]`, (e) => e.click()); await espera(450);
+await abreEditor(`[data-adm="editar"][data-id="${id}"]`);
 await panel.$eval('#fProd [data-adm="borrar"]', (e) => e.click()); await espera(150);
 ok(await panel.$('dialog.editor[open]') && await panel.$eval('#fProd [data-adm="borrar"]', (e) => /Seguro/.test(e.textContent)), 'eliminar pide confirmación');
 await panel.$eval('#fProd [data-adm="borrar"]', (e) => e.click()); await espera(500);

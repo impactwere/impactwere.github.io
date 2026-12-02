@@ -62,7 +62,8 @@
   const oyentes = [];
   const alCambiar = (f) => oyentes.push(f);
   const cambio = () => { guardar(); oyentes.forEach((f) => f()); };
-  addEventListener('storage', (e) => { if (e.key === CLAVE) { cargar(); oyentes.forEach((f) => f()); } });
+  let externo = false; // true mientras se avisa de un cambio que viene de otra pestaña
+  addEventListener('storage', (e) => { if (e.key === CLAVE) { cargar(); externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } } });
   cargar();
 
   const stock = (id) => E.productos[id]?.stock ?? 0;
@@ -433,6 +434,6 @@
   const _imagenVieja = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
+    esExterno: () => externo, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); } };
 })();

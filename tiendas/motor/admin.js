@@ -135,7 +135,7 @@
     dlg.addEventListener('input', () => { $('edErr').hidden = true; previa(); });
     dlg.addEventListener('change', (e) => { if (e.target.name === 'archivo') subeFoto(e.target.files[0]); if (e.target.name === 'url') { foto = e.target.value.trim(); previa(); } });
     dlg.addEventListener('submit', (e) => { e.preventDefault(); guarda(); });
-    dlg.addEventListener('close', () => { actual = null; });
+    // «actual» solo se fija al abrir: el aviso de cierre del navegador llega con retraso y podía borrar el producto en edición
   }
   function abre(id, copiaDe) {
     montaEditor(); const f = $('fProd'); f.reset(); $('edErr').hidden = true;
@@ -178,6 +178,7 @@
   }
   function error(t) { const e = $('edErr'); e.textContent = t; e.hidden = false; }
   function guarda() {
+    if (!dlg.open) return; // nunca se guarda desde un editor cerrado
     const d = leer();
     if (!d.nombre) return error('Ponle un nombre al producto.');
     if (!(d.precio > 0)) return error('El precio tiene que ser mayor que 0.');
@@ -232,5 +233,5 @@
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'fCatProd') { fCat = e.target.value; limite = 60; window.ADMIN.repinta(); } if (e.target.closest?.('#fRebaja')) cuentaRebaja(); });
 
-  window.ADMIN = { vista, click, repinta() {}, despues: cuentaRebaja };
+  window.ADMIN = { vista, click, repinta() {}, despues: cuentaRebaja, get editando() { return actual; } };
 })();

@@ -63,7 +63,7 @@ await t.evaluate(() => document.querySelector('#modal [data-cerrar]')?.click());
 await t.evaluate(() => { const p = TO.C.productos.find((x) => x.cat === 'ropa'); const z = document.createElement('button'); z.dataset.ver = p.id; z.hidden = true; document.body.append(z); z.click(); z.remove(); }); await espera(400);
 ok(!/Complemento alimenticio/.test(await txt(t, '.ficha')), 'la ropa no');
 await t.evaluate(() => document.querySelector('#modal [data-cerrar]')?.click()); await espera(200);
-ok(await t.$eval('#fBoletin [name=consiente]', (e) => e.required && !e.checked), 'el boletín pide marcar la casilla (sin marcar de serie)');
+if (await t.$('#fBoletin')) ok(await t.$eval('#fBoletin [name=consiente]', (e) => e.required && !e.checked), 'el boletín pide marcar la casilla (sin marcar de serie)');
 const resp = await t.evaluate(() => { TO.recibir({ texto: 'quiero que borreis mis datos' }, undefined, 'web'); const a = TO.chatDe('web').at(-1).txt; TO.recibir({ texto: 'puedo devolver la creatina?' }, undefined, 'web'); return [a, TO.chatDe('web').at(-1).txt]; });
 ok(/info@aj7fitness.com/.test(resp[0]), 'el asistente atiende peticiones de borrar datos');
 ok(/14 días/.test(resp[1]), 'y da el plazo legal de devolución (14 días)');

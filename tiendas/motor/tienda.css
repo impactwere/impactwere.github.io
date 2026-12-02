@@ -382,3 +382,52 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 .serv.medida{background:var(--capa);color:var(--tinta);border:1.5px dashed var(--linea)}
 .serv.medida p{color:var(--suave);flex:1}
 .barra-cat label[hidden],#marcas[hidden]{display:none!important}
+.boletin input[type=email]{flex:1 1 220px;min-width:0}
+/* ---- pestañas: Inicio y vista de catálogo ---- */
+body[data-vista="inicio"] #catalogo{display:none}
+body[data-vista="catalogo"] main>:not(#catalogo){display:none}
+body[data-vista="catalogo"] #catalogo{min-height:70vh}
+@media (prefers-reduced-motion:no-preference){main.entra-v{animation:entra-v .3s ease-out}}
+@keyframes entra-v{from{opacity:0;transform:translateY(12px)}}
+.barra-cat{gap:16px}
+.cat-ico{width:64px;height:64px;border-radius:16px;flex:none;display:grid;place-items:center;background:var(--tinta)}
+.cat-ico::before{content:"";width:36px;height:36px;background:var(--marca);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.cat-ico[hidden]{display:none}
+.cat-desc{margin:4px 0 0;color:var(--suave);max-width:60ch}.cat-desc:empty{display:none}
+.barra-cat>div{flex:1}
+/* ---- botón de ubicación junto al de WhatsApp ---- */
+#ubiBtn{position:fixed;right:178px;bottom:20px;z-index:35;display:flex;align-items:center;gap:8px;padding:13px 16px 13px 13px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:800;font-size:15px;box-shadow:0 0 0 1px #ffffff26,0 14px 30px -12px rgb(0 0 0/.5);transition:transform .2s var(--ease)}
+#ubiBtn svg{color:var(--marca)}
+@media (hover:hover){#ubiBtn:hover{transform:translateY(-2px)}}
+#ubi{position:fixed;right:20px;bottom:84px;z-index:36;width:min(320px,calc(100% - 24px));background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:16px;padding:16px;box-shadow:0 30px 70px -24px rgb(0 0 0/.55);display:grid;gap:6px;font-size:14.5px}
+#ubi[hidden]{display:none}
+#ubi b{font-size:16px}#ubi p{margin:0;color:var(--suave)}#ubi .btn{margin-top:8px;text-align:center}
+@media (prefers-reduced-motion:no-preference){#ubi:not([hidden]){animation:entra-v .2s ease-out}}
+@media (max-width:700px){#ubiBtn span{display:none}#ubiBtn{padding:14px;right:82px}}
+/* ---- chat con aspecto de móvil ---- */
+#chat{border:7px solid #0d1114;border-radius:34px;box-shadow:0 0 0 1px #ffffff2e,0 30px 70px -24px rgb(0 0 0/.7)}
+.chat-cab{padding-top:16px}
+/* ---- gráficas de la pestaña de rutinas ---- */
+.serv-datos{grid-column:1/-1;display:grid;grid-template-columns:minmax(200px,.7fr) minmax(0,1.6fr) minmax(200px,.9fr);gap:16px;margin-top:8px}
+.sd{border:1px solid var(--linea);border-radius:calc(var(--radio) * 2.5);padding:22px;background:var(--fondo);display:flex;flex-direction:column;gap:10px}
+.sd-nota{align-items:center;text-align:center;position:relative}
+.sd-nota svg{transform:rotate(-90deg)}
+.sd-pista{fill:none;stroke:var(--linea);stroke-width:9}
+.sd-aro{fill:none;stroke:var(--marca);stroke-width:9;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.2s cubic-bezier(.2,0,0,1)}
+.serv-datos.ver .sd-aro{stroke-dashoffset:var(--hasta)}
+.sd-num{position:absolute;top:22px;left:0;right:0;height:150px;display:grid;place-content:center;line-height:1}
+.sd-num b{font:var(--t-peso) 52px/1 var(--f-titulo);font-variant-numeric:tabular-nums}.sd-num span{font-size:13px;color:var(--suave)}
+.sd-nota p{margin:0;color:var(--suave);font-size:14.5px}.sd-nota p b{color:var(--tinta)}
+.sd-graf svg{width:100%;height:auto}
+.sd-ejes line{stroke:var(--linea);stroke-width:1}.sd-ejes text{font-size:10.5px;fill:var(--suave)}
+.sd-linea{fill:none;stroke:var(--marca);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.6s cubic-bezier(.2,0,0,1) .2s}
+.serv-datos.ver .sd-linea{stroke-dashoffset:0}
+.sd-area{fill:color-mix(in srgb,var(--marca) 14%,transparent);opacity:0;transition:opacity .6s ease-out 1.2s}.serv-datos.ver .sd-area{opacity:1}
+.sd-p{fill:var(--fondo);stroke:var(--marca);stroke-width:2.5;opacity:0;transition:opacity .2s ease-out calc(.3s + var(--i) * 110ms)}.serv-datos.ver .sd-p{opacity:1}
+.sd-graf small{color:var(--suave);font-size:12.5px;line-height:1.4}
+.sd-lista ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sd-lista li{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:10px;background:var(--capa);font-weight:700;font-size:14.5px;opacity:0;transform:translateY(12px);transition:opacity .3s ease-out calc(.2s + var(--i) * 100ms),transform .3s ease-out calc(.2s + var(--i) * 100ms)}
+.sd-lista li::before{content:"★";color:var(--marca)}
+.serv-datos.ver .sd-lista li{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sd-aro,.sd-linea,.sd-area,.sd-p,.sd-lista li{transition:none}}
+@media (max-width:1000px){.serv-datos{grid-template-columns:1fr}}

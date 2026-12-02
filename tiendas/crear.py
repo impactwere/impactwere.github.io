@@ -118,13 +118,15 @@ AJ7 = {
              "fondo": "/propuestas/aj7/arte/fondo-portada.jpg", "cta": ["Ver el catálogo", "#catalogo"], "cta2": "¿Qué tomar según tu meta?", "datos": [], "barras": ["Mándanos tu objetivo", "Te decimos qué necesitas", "Sin coste y sin cita"]},
     "textos": {"todo": "Todo el catálogo"},
     "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "email": "info@aj7fitness.com", "icoBase": "/propuestas/aj7/arte/i/", "sinFoto": "arte/producto-sin-foto.jpg", "iconosPago": {"tarjeta": "tarjeta", "bizum": "bizum", "paypal": "paypal", "reembolso": "reembolso", "transferencia": "transferencia", "mrw": "envio", "tienda": "tienda"},
-    "menu": [{"id": "g-proteinas", "nombre": "Proteínas y gainers", "cats": ["proteinas", "gainers"], "descripcion": "Aislados, concentrados, caseínas, veganas y ganadores de peso."},
-             {"id": "g-creatinas", "nombre": "Creatina y aminos", "cats": ["creatinas", "aminoacidos"], "descripcion": "Creatina Creapure®, BCAA, glutamina y aminoácidos esenciales."},
-             {"id": "preentrenos", "nombre": "Pre-entreno", "cats": ["preentrenos"]}, {"id": "endurance", "nombre": "Endurance", "cats": ["endurance"]}, {"id": "mujer", "nombre": "Mujer", "cats": ["mujer"]},
-             {"id": "g-salud", "nombre": "Salud y vitaminas", "cats": ["vitaminas", "salud"], "descripcion": "Vitaminas, minerales, omega 3, descanso, articulaciones y digestión."},
-             {"id": "alimentacion", "nombre": "Alimentación", "cats": ["alimentacion"]}, {"id": "ropa", "nombre": "Ropa", "cats": ["ropa"]}, {"id": "planes", "nombre": "Rutinas", "cats": ["planes"]}],
+    "menu": [{"id": "g-proteinas", "icono": "proteina", "nombre": "Proteínas y gainers", "cats": ["proteinas", "gainers"], "descripcion": "Aislados, concentrados, caseínas, veganas y ganadores de peso."},
+             {"id": "g-creatinas", "icono": "cacito", "nombre": "Creatina y aminos", "cats": ["creatinas", "aminoacidos"], "descripcion": "Creatina Creapure®, BCAA, glutamina y aminoácidos esenciales."},
+             {"id": "preentrenos", "icono": "preentreno", "nombre": "Pre-entreno", "cats": ["preentrenos"]}, {"id": "endurance", "icono": "gel", "nombre": "Endurance", "cats": ["endurance"]}, {"id": "mujer", "icono": "mujer", "nombre": "Mujer", "cats": ["mujer"]},
+             {"id": "g-salud", "icono": "salud", "nombre": "Salud y vitaminas", "cats": ["vitaminas", "salud"], "descripcion": "Vitaminas, minerales, omega 3, descanso, articulaciones y digestión."},
+             {"id": "alimentacion", "icono": "avena", "nombre": "Alimentación", "cats": ["alimentacion"]}, {"id": "ropa", "icono": "tirantes", "nombre": "Ropa", "cats": ["ropa"]}, {"id": "planes", "icono": "plan", "nombre": "Rutinas", "cats": ["planes"]}],
     "cupones": [{"codigo": "AJ7-10", "pct": 10, "nota": "Clientes con descuento del 10 %"}, {"codigo": "VUELTAALGYM", "pct": 10, "nota": "Promo vuelta al gym (Instagram)", "caduca": "2027-01-31"}],
-    "complementos": True, "serviciosIncluye": ["Adaptada a tu nivel y a tu objetivo", "Según los días que puedes entrenar", "La prepara el equipo de AJ7 Fitness"], "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"],
+    "pestanas": True, "resenas": {"nota": 5.0, "n": 87, "fuente": "Google", "destacan": ["Calidad-precio", "Variedad y sabores", "Envío en menos de 24 h", "La atención del equipo"]},
+    "packBarras": ["Proteína ISO 90 % + creatina Creapure", "Shaker de regalo y envío gratis"],
+    "complementos": True, "serviciosIncluye": ["Adaptada a tu nivel y a tu objetivo", "Según los días que puedes entrenar", "La prepara el equipo de AJ7 Fitness"], "tiendaFisica": True, "horarioLD": ["Mo-Fr 10:00-14:00", "Mo-Fr 17:00-20:00"], "horarioTexto": "Lunes a viernes: 10:00–14:00 y 17:00–20:00",
     "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
     "pagos": ["tarjeta", "bizum", "paypal", "reembolso", "transferencia"],
     "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d, **({"explica": EXPLICA_AJ7[cid]} if cid in EXPLICA_AJ7 else {}), "icono": ICONO_CAT_AJ7.get(cid)} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
@@ -196,10 +198,6 @@ AJ7 = {
             faq(["factura"], "Sí, te hacemos factura: pídela con tu pedido y los datos fiscales.")]},
     "bloques": [
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]},
-        {"tipo": "meta", "kicker": "Ayuda · sin cita", "eco": "META", "h2html": "¿Qué tomar según <em style=\"font-style:normal;color:var(--marca)\">tu meta</em>?", "h2": "¿Qué tomar según tu meta?",
-         "p": "Elige tu objetivo y te enseñamos lo que de verdad ayuda. Si prefieres, cuéntaselo al asistente: te contesta al momento y, si hace falta, te atiende una persona del equipo.", "cta": "Cuéntanos tu objetivo"},
-        {"tipo": "pack", "deco": "sil-agarre", "decoLado": "izq", "kicker": "Pack especial", "eco": "PACK", "h2html": "Pack <em>definición</em>", "h2": "Pack definición", "producto": "pack-def",
-         "barras": ["Proteína ISO 90 % + creatina Creapure", "Shaker de regalo y envío gratis"], "p": "El pack que anunciáis en Instagram, comprable en dos toques y con su stock controlado."},
         {"tipo": "guia", "clase": "tinte", "kicker": "Guía AJ7", "eco": "GUÍA", "h2": "Antes de comprar, entiende qué compras",
          "p": "Lo mismo que contáis en Instagram, en la tienda y junto al producto: quien entiende lo que toma, repite.", "items": [
             {"kicker": "Errores comunes", "eco": "PROTEÍNA", "icono": "balanza", "t1": "Te faltan 100 g", "t2": "de proteína", "p": "Un filete de pollo lleva unos 20 g. Si tu objetivo son 120 g al día, la cuenta no sale.", "cat": "proteinas", "cta": "Ver proteínas"},
@@ -217,7 +215,6 @@ AJ7 = {
             ["Stock real", "Lo que ves disponible, lo hay. Y si se agota, te avisamos cuando vuelve.", "preparado"]]},
         {"tipo": "destacado", "clase": "tinte", "kicker": "Moda AJ7", "eco": "ROPA", "h2": "Viste tu pasión, marca tu estilo", "p": "Camisetas «One More Rep» y «AJ7 Bodybuilding Club», y los accesorios que usas cada día en el gimnasio: guantes, straps, cinturón y shaker.", "cat": "ropa", "cta": "Ver ropa y accesorios"},
         {"tipo": "marcas", "kicker": "Marcas", "eco": "MARCAS", "h2": "Las marcas que mueven la tienda", "p": "Toca una marca para ver solo sus productos.", "marcas": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"]},
-        {"tipo": "planes", "deco": "sil-sentadilla", "kicker": "Rutina AJ7", "eco": "RUTINA", "h2": "Planes personalizados", "p": "No es una plantilla: te preparamos la rutina según tu nivel, tu objetivo y los días que puedes entrenar. Sigue a Chechu en Instagram: @chechu.aj7fitness.", "ids": "planes"},
         {"tipo": "tienda", "kicker": "Tienda física", "eco": "TIENDA", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba. En Instagram: @aj7.fitness.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
          "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "mapa"], ["Teléfono", "949 028 282", "persona"], ["WhatsApp", "624 025 626", "chat"], ["Correo", "info@aj7fitness.com", "trato"], ["Horario", "Lunes a viernes: 10:00–14:00 y 17:00–20:00 · Sábados y domingos: cerrado", "reloj"]]},
         {"tipo": "opiniones", "clase": "tinte", "kicker": "Opiniones", "eco": "5/5", "h2": "Lo que más valoran vuestros clientes", "puntos": [["Calidad-precio", "Lo primero que destacan en las opiniones públicas."], ["Variedad y sabores", "Con mención a las proteínas ISO+."], ["Envío en menos de 24 h", "Y las incidencias, resueltas rápido."], ["La atención del equipo", "El motivo por el que repiten."]],
@@ -228,7 +225,6 @@ AJ7 = {
             ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos por WhatsApp cuando esté listo."],
             ["¿Puedo devolver un producto?", "Tienes 14 días desde que lo recibes para devolverlo sin dar explicaciones (rellena el formulario de devoluciones). Por higiene y salud, los productos precintados como suplementos y alimentos solo se aceptan sin abrir; la ropa, sin usar y con su etiqueta, y se puede cambiar la talla. Todo tiene 3 años de garantía. Si llega con algún desperfecto, envíanos una foto y nos hacemos cargo."],
             ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]},
-        {"tipo": "boletin", "deco": "sil-arrancada", "kicker": "Boletín", "h2": "Ofertas antes que nadie", "p": "Una vez por semana: lo nuevo, lo que vuelve a haber y los descuentos. Sin spam."},
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]}],
 }
 
@@ -498,7 +494,12 @@ def cfg_js(c):
 
 def pagina_tienda(c, prof):
     h = c["hero"]; logo = f'<img src="{e(c["logo"])}" alt="" width="46" height="46">' if c.get("logo") else ""
-    cats = "".join(f'<button data-cat="{e(g["id"])}">{e(g["nombre"])}</button>' for g in c["menu"]) if c.get("menu") else "".join(f'<button data-cat="{e(k["id"])}">{e(k["nombre"])}</button>' for k in c["categorias"])
+    if c.get("menu"):
+        nav_i = lambda n: ico(c, n, "ico nav-i")
+        cats = (f'<button data-inicio aria-current="true">{nav_i("tienda")}<span>Inicio</span></button><button data-cat="">{nav_i("disco")}<span>Todo</span></button>'
+                + "".join(f'<button data-cat="{e(g["id"])}">{nav_i(g.get("icono"))}<span>{e(g["nombre"])}</span></button>' for g in c["menu"]))
+    else:
+        cats = '<button data-cat="">Todo</button>' + "".join(f'<button data-cat="{e(k["id"])}">{e(k["nombre"])}</button>' for k in c["categorias"])
     if c.get("objetivos") and c.get("icoBase"):  # fichas grandes con icono y fondo (tiendas con arte de marca)
         cuenta = lambda oid: sum(1 for x in c["productos"] if oid in (x.get("objetivos") or []))
         objs = ('<section class="objetivos grande"><div class="env"><h2>¿Qué buscas?</h2><div class="obj-g">' + "".join(
@@ -511,6 +512,15 @@ def pagina_tienda(c, prof):
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"])
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
     pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía de 3 años</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div><div><b>Hecho por ImpactWere</b><p>Tienda online, asistente de WhatsApp y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div></div></footer>'
+    from urllib.parse import quote as _q
+    ubi = ""
+    if c.get("tiendaFisica") and c.get("pestanas"):
+        mapa = "https://www.google.com/maps/dir/?api=1&destination=" + _q(c["nombre"] + ", " + c["direccion"].replace(" · ", ", "))
+        ubi = (f'<button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Tienda</span></button>'
+               f'<div id="ubi" role="dialog" aria-label="Dónde estamos" hidden><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>'
+               + (f'<p class="ubi-h">{e(c["horarioTexto"])}</p>' if c.get("horarioTexto") else "")
+               + (f'<p>Tel. <a href="tel:+34{e(c["telefono"].replace(" ", ""))}">{e(c["telefono"])}</a></p>' if c.get("telefono") else "")
+               + f'<a class="btn ancho" href="{e(mapa)}" target="_blank" rel="noopener">Cómo llegar</a></div>')
     return f"""<!doctype html>
 <html lang="es" style="{e(estilo(c["tema"]))}">
 <head>
@@ -541,19 +551,19 @@ def pagina_tienda(c, prof):
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
     <div class="cab-acc"><a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a><button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
-  <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env"><button data-cat="">Todo</button>{cats}</div></nav>
+  <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env">{cats}</div></nav>
 </header>
 <main>
 <section class="hero{' portada-m' if c.get('marca') else ''}"{f' style="--fondo-hero:url({h["fondo"]})"' if h.get("fondo") else ''}><div class="env">
   <div>{f'<span class="kicker">{e(h["kicker"])}</span>' if h.get("kicker") else ''}<h1{f' class="eco" data-eco="{e(h["eco"])}"' if h.get("eco") else ''}>{h["h1"]}</h1><p>{e(h["p"])}</p>
-    <div class="botones"><a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a><button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
+    <div class="botones">{f'<button class="btn grande" data-cat="">{e(h["cta"][0])}</button>' if c.get("pestanas") else f'<a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a>'}<button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
     {'<ul class="barras">' + "".join(f"<li>{e(x)}</li>" for x in h["barras"]) + '</ul>' if h.get("barras") else f'<ul class="hero-datos">{datos}</ul>'}</div>
   <div id="heroVisual" aria-label="Productos destacados"></div>
 </div></section>
 {objs}
 <section id="inicio" aria-label="Categorías y destacados"></section>
 <section id="catalogo"><div class="env">
-  <div class="barra-cat"><div><h2 id="tituloCat">{e(c["textos"]["todo"])}</h2><p id="cuenta"></p></div>
+  <div class="barra-cat"><span class="cat-ico" id="catIco" aria-hidden="true" hidden></span><div><h2 id="tituloCat">{e(c["textos"]["todo"])}</h2><p id="catDesc" class="cat-desc"></p><p id="cuenta"></p></div>
     <label>Ordenar por <select id="orden"><option value="destacados">Destacados</option><option value="precio">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="ofertas">Ofertas</option></select></label></div>
   <div id="marcas" hidden></div>
   <div id="grid" aria-live="polite"></div>
@@ -564,6 +574,7 @@ def pagina_tienda(c, prof):
 <div id="velo" data-cierra-velo></div>
 <aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
 <div id="modal"></div>
+{ubi}
 <button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>
 <section id="chat" aria-label="Asistente de WhatsApp">
   <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>Asistente de WhatsApp · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

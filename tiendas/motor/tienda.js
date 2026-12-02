@@ -54,12 +54,13 @@
   const servMedida = () => `<article class="serv medida"><span class="kicker">A tu medida</span><h3>¿Algo más concreto?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><div class="serv-pie"><button class="btn sec grande" data-abre-chat>Hablar con el equipo</button></div></article>`;
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
+    if (PEST) { const g = (C.menu || []).find((x) => x.id === F.cat); const libre = F.q || F.marca; const ic = libre ? '' : obj ? obj.icono : g?.icono || cat?.icono || (F.cat ? '' : 'disco'); const ci = $('catIco'); if (ci) { ci.hidden = !ic || !C.icoBase; ci.style.setProperty('--ico', `url(${C.icoBase}${ic}.png)`); } const cd = $('catDesc'); if (cd) cd.textContent = libre ? '' : obj ? obj.resumen || '' : g?.descripcion || cat?.descripcion || ''; }
     $('tituloCat').textContent = F.q ? `Resultados para «${F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
     $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>No hay nada con ese filtro.</b><p>Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.</p><button class="btn" data-limpia>Ver todo el catálogo</button></div>`;
-    { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = l.map(tarjetaServ).join('') + servMedida(); $('marcas').hidden = true; } }
-    document.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.cat === F.cat && !F.objetivo && !F.q)));
+    { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = l.map(tarjetaServ).join('') + servMedida() + datosServ(); $('marcas').hidden = true; animaDatos(); } }
+    marcaNav();
     document.querySelectorAll('[data-obj]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.obj === F.objetivo)));
   }
   function pintaMarcas() {
@@ -79,7 +80,7 @@
     const nuevos = C.productos.filter((p) => p.nuevo && stock(p.id) > 0);
     el.innerHTML = `<div class="env"><h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
   }
-  function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); pintaCatalogo(); if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function filtra(cambios, baja = true) { Object.assign(F, { n: 20 }, cambios); if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, baja); else if (baja) $('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   // ---------------------------------------------------------------- ficha de producto
   const fotoVar = (p, v) => p.variantes?.fotos?.[v];
@@ -205,11 +206,87 @@
   const abreChat = (si = true) => { $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
 
   // ---------------------------------------------------------------- eventos
+  // ---------------------------------------------------------------- pestañas: Inicio y una vista propia por categoría
+  const PEST = !!C.pestanas;
+  let vistaAct = 'inicio';
+  function marcaNav() {
+    const enCatalogo = !PEST || vistaAct === 'catalogo';
+    document.querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-current', String(enCatalogo && b.dataset.cat === F.cat && !F.objetivo && !F.q && !F.marca)));
+    document.querySelectorAll('[data-inicio]').forEach((b) => b.setAttribute('aria-current', String(PEST && vistaAct === 'inicio')));
+  }
+  function ver(v, empuja = true, arriba = true) {
+    if (!PEST) return;
+    vistaAct = v; document.body.dataset.vista = v; marcaNav();
+    if (empuja) { const h = v === 'inicio' ? '' : F.q ? `#q=${encodeURIComponent(F.q)}` : F.objetivo ? `#obj=${F.objetivo}` : F.marca ? `#marca=${encodeURIComponent(F.marca)}` : `#cat=${F.cat || 'todo'}`; if (location.hash !== h) history.pushState(null, '', h || location.pathname + location.search); }
+    if (arriba) { scrollTo(0, 0); const m = document.querySelector('main'); m.classList.remove('entra-v'); void m.offsetWidth; m.classList.add('entra-v'); }
+  }
+  function aplicaHash() {
+    const h = new URLSearchParams(location.hash.slice(1)); const cat = h.get('cat');
+    const enCat = cat || h.get('obj') || h.get('q') || h.get('marca');
+    Object.assign(F, { n: 20, cat: cat && cat !== 'todo' ? cat : '', objetivo: h.get('obj') || '', q: h.get('q') || '', marca: h.get('marca') || '' });
+    pintaCatalogo(); ver(enCat ? 'catalogo' : 'inicio', false);
+  }
+  if (PEST) addEventListener('popstate', aplicaHash);
+
+  // ---------------------------------------------------------------- portada: carrusel (más vendidos, pack, asesoramiento, ofertas)
+  function montaCarrusel(el) {
+    const hv = (p) => `<button class="hv" data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`;
+    const f2 = (n) => euro(n).replace(',00', '');
+    const pack = C.productos.find((p) => /^pack/i.test(p.nombre) && p.antes);
+    const top = C.productos.filter((p) => p.destacado && !p.servicio && p !== pack).slice(0, 3);
+    const serv = C.productos.filter((p) => p.servicio);
+    const ofe = C.productos.filter((p) => p.antes && !p.servicio && p !== pack && stock(p.id) > 0).slice(0, 3);
+    const S = [];
+    if (top.length >= 3) S.push({ k: 'Top ventas', t: 'Los más vendidos', c: 'Más vendidos', h: `<div class="abanico">${top.map(hv).join('')}</div>` });
+    if (pack) S.push({ k: `Pack especial · −${Math.round((1 - pack.precio / pack.antes) * 100)} %`, t: pack.nombre.split(' · ')[0], c: 'Pack', h: `<div class="cs-dos"><button class="hv solo" data-ver="${esc(pack.id)}" aria-label="${esc(pack.nombre)}">${imagen(pack, true)}</button><div class="cs-txt"><ul class="barras">${(C.packBarras || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="cs-precio" data-precio-de="${esc(pack.id)}">${f2(pack.precio)}<s>${f2(pack.antes)}</s></p><button class="btn" data-add="${esc(pack.id)}">Añadir al carrito</button></div></div>` });
+    if (serv.length) S.push({ k: 'Rutina a tu medida', t: '¿Necesitas asesoramiento personal?', c: 'Asesoramiento', h: `<div class="cs-dos"><span class="cs-sil" ${C.icoBase ? `style="--ico:url(${C.icoBase}sil-biceps.png)"` : ''} aria-hidden="true"></span><div class="cs-txt"><p>Te preparamos la rutina según tu nivel, tu objetivo y los días que entrenas.</p><p class="cs-precio"><small>desde</small> ${f2(Math.min(...serv.map((p) => p.precio)))}</p><div class="cs-bt"><button class="btn" data-cat="${esc(serv[0].cat)}">Ver rutinas</button><button class="btn sec" data-abre-chat>Hablar con el equipo</button></div></div></div>` });
+    if (ofe.length >= 3) S.push({ k: 'Esta semana', t: 'Ofertas', c: 'Ofertas', h: `<div class="abanico">${ofe.map(hv).join('')}</div>` });
+    if (S.length < 2) return false;
+    el.classList.add('car'); el.setAttribute('aria-roledescription', 'carrusel');
+    el.innerHTML = `<div class="car-cab"><span class="kicker" id="carK"></span><h2 id="carT"></h2></div>
+      <div class="car-esc">${S.map((s, i) => `<div class="car-s" data-i="${i}" ${i ? 'inert' : ''}>${s.h}</div>`).join('')}</div>
+      <div class="car-bar" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}"><i aria-hidden="true"></i><span>${esc(s.c)}</span></button>`).join('')}</div>`;
+    let act = 0;
+    const pon = (i) => {
+      act = (i + S.length) % S.length;
+      el.querySelectorAll('.car-s').forEach((x, k) => { x.classList.toggle('act', k === act); x.toggleAttribute('inert', k !== act); });
+      el.querySelectorAll('[data-car]').forEach((x, k) => { x.classList.remove('act'); void x.offsetWidth; x.classList.toggle('act', k === act); x.setAttribute('aria-selected', String(k === act)); });
+      const cab = el.querySelector('.car-cab'); cab.classList.remove('cambia'); void cab.offsetWidth; cab.classList.add('cambia');
+      $('carK').textContent = S[act].k; $('carT').textContent = S[act].t;
+    };
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-car]'); if (b) pon(Number(b.dataset.car)); });
+    el.addEventListener('animationend', (e) => { if (e.animationName === 'car-prog') pon(act + 1); }); // el relleno de la barra marca el paso; sin animaciones no avanza solo
+    pon(0); return true;
+  }
+  // gráficas de la pestaña de rutinas: nota real de las reseñas y un ejemplo de progresión
+  function datosServ() {
+    const r = C.resenas; if (!r) return '';
+    const pts = [40, 42.500, 45, 47.500, 47.500, 50, 52.500, 55, 55, 57.500, 60, 62.500]; const X = (i) => 30 + i * 30; const Y = (v) => 150 - (v - 35) * 4.200;
+    const linea = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v).toFixed(1)}`).join(' ');
+    return `<section class="serv-datos" aria-label="Opiniones y progresión">
+      <div class="sd sd-nota"><svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true"><circle cx="60" cy="60" r="52" class="sd-pista"/><circle cx="60" cy="60" r="52" class="sd-aro" pathLength="100" style="--hasta:${100 - (r.nota / 5) * 100}"/></svg>
+        <div class="sd-num"><b data-cuenta="${r.nota}">0,0</b><span>de 5</span></div><p><b>${r.n} reseñas</b> en ${esc(r.fuente)}</p></div>
+      <div class="sd sd-graf"><span class="kicker">Así avanza un plan · ejemplo de 12 semanas</span>
+        <svg viewBox="-16 0 400 180" role="img" aria-label="Ejemplo de progresión: la carga de un ejercicio sube poco a poco durante 12 semanas"><g class="sd-ejes">${[40, 50, 60].map((v) => `<line x1="30" x2="370" y1="${Y(v)}" y2="${Y(v)}"/><text x="24" y="${Y(v) + 4}" text-anchor="end">${v} kg</text>`).join('')}${[0, 3, 7, 11].map((i) => `<text x="${X(i)}" y="172" text-anchor="middle">Sem. ${i + 1}</text>`).join('')}</g>
+          <path class="sd-area" d="${linea} L${X(11)} 150 L${X(0)} 150 Z"/><path class="sd-linea" pathLength="100" d="${linea}"/>${pts.map((v, i) => `<circle class="sd-p" style="--i:${i}" cx="${X(i)}" cy="${Y(v).toFixed(1)}" r="3.500"/>`).join('')}</svg>
+        <small>Ejemplo ilustrativo de cómo se sube la carga de un ejercicio, con semanas de consolidación. Cada plan se ajusta a la persona.</small></div>
+      <div class="sd sd-lista"><span class="kicker">Lo que más destacan las reseñas</span><ul>${r.destacan.map((x, i) => `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ul></div></section>`;
+  }
+  function animaDatos() {
+    const s = document.querySelector('.serv-datos'); if (!s) return;
+    const lanza = () => { s.classList.add('ver'); const b = s.querySelector('[data-cuenta]'); const fin = Number(b.dataset.cuenta); const t0 = performance.now(); const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const paso = (t) => { const k = quieto ? 1 : Math.min(1, (t - t0) / 1200); b.textContent = (fin * (1 - (1 - k) ** 3)).toFixed(1).replace('.', ','); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
+    if (!('IntersectionObserver' in window)) return lanza();
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); lanza(); } }, { threshold: 0.25 }); io.observe(s);
+  }
+
   document.addEventListener('click', (ev) => {
     const t = ev.target.closest('button,a,[data-cierra-velo]'); if (!t) return;
     const d = t.dataset;
-    if (d.cat !== undefined) { ev.preventDefault(); filtra({ cat: d.cat, objetivo: '', q: '', marca: '' }); $('busca').value = ''; }
-    else if (d.marca !== undefined) { cierraSiModal(); filtra({ marca: d.marca }, !t.closest('#marcas')); }
+    if ('inicio' in d) { ev.preventDefault(); Object.assign(F, { n: 20, cat: '', objetivo: '', q: '', marca: '' }); $('busca').value = ''; pintaCatalogo(); ver('inicio'); }
+    else if (t.id === 'ubiBtn') { const u = $('ubi'); u.hidden = !u.hidden; if (!u.hidden) abreChat(false); t.setAttribute('aria-expanded', String(!u.hidden)); }
+    else if (d.cat !== undefined) { ev.preventDefault(); cierraSiModal(); filtra({ cat: d.cat, objetivo: '', q: '', marca: '' }); $('busca').value = ''; }
+    else if (d.marca !== undefined) { cierraSiModal(); const dentro = !!t.closest('#marcas'); filtra(dentro ? { marca: d.marca } : { marca: d.marca, cat: '', objetivo: '', q: '' }, !dentro); if (!dentro) $('busca').value = ''; }
     else if ('ofertas' in d) { $('orden').value = 'ofertas'; filtra({ cat: '', objetivo: '', q: '', marca: '', orden: 'ofertas' }); }
     else if (d.obj !== undefined) filtra({ objetivo: F.objetivo === d.obj ? '' : d.obj, cat: '', q: '' });
     else if ('mas' in d) { F.n += 20; pintaCatalogo(); }
@@ -228,7 +305,7 @@
     else if (d.paso) pasoCompra(Number(d.paso));
     else if ('ejemplo' in d) { Object.assign(D, { nombre: 'Laura Gómez Ruiz', email: 'laura@ejemplo.com', tel: '600 111 222', dir: 'Calle Mayor 14, 2.º B', cp: '19001', ciudad: 'Guadalajara' }); pasoCompra(1); }
     else if ('cierraModal' in d) cierraModal();
-    else if (t.id === 'chatBtn') abreChat(!$('chat').classList.contains('abierto'));
+    else if (t.id === 'chatBtn') { if ($('ubi')) { $('ubi').hidden = true; $('ubiBtn').setAttribute('aria-expanded', 'false'); } abreChat(!$('chat').classList.contains('abierto')); }
     else if (t.id === 'chatCierra') abreChat(false);
     else if (d.bot) dice({ id: d.bot }, t.textContent);
     else if (d.sug) dice({ texto: d.sug });
@@ -256,9 +333,11 @@
   $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', ICO.wa);
   document.querySelector('#fBusca button').innerHTML = ICO.lupa;
   const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button class="hv" data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`).join('');
+  if (PEST && visual && montaCarrusel(visual)) preciosFijos();
+  if (PEST) { const mide = () => { const hero = document.querySelector('.hero'); if (hero) document.documentElement.style.setProperty('--arriba', `${Math.round(hero.getBoundingClientRect().top + scrollY)}px`); }; mide(); addEventListener('resize', mide); document.fonts?.ready.then(mide); }
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
-  preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (h.get('p')) abreProducto(h.get('p'));
+  preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (PEST) aplicaHash(); if (h.get('p')) abreProducto(h.get('p'));
   // entradas al hacer scroll (solo con marca.css y si no se ha pedido menos movimiento)
   if (document.querySelector('.hero.portada-m') && matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('con-rev');

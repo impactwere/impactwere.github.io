@@ -40,7 +40,7 @@
 
 <section id="inicio" aria-label="Categorías y destacados"></section>
 <section id="catalogo"><div class="env">
-  <div class="barra-cat"><div><h2 id="tituloCat">Toda la colección</h2><p id="cuenta"></p></div>
+  <div class="barra-cat"><span class="cat-ico" id="catIco" aria-hidden="true" hidden></span><div><h2 id="tituloCat">Toda la colección</h2><p id="catDesc" class="cat-desc"></p><p id="cuenta"></p></div>
     <label>Ordenar por <select id="orden"><option value="destacados">Destacados</option><option value="precio">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="ofertas">Ofertas</option></select></label></div>
   <div id="marcas" hidden></div>
   <div id="grid" aria-live="polite"></div>
@@ -51,6 +51,7 @@
 <div id="velo" data-cierra-velo></div>
 <aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
 <div id="modal"></div>
+
 <button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>
 <section id="chat" aria-label="Asistente de WhatsApp">
   <div class="chat-cab"><div class="av">L&amp;H</div><div><b>Lona &amp; Hilo</b><small>Asistente de WhatsApp · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
