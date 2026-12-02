@@ -121,8 +121,8 @@
       <label class="opcion"><input type="radio" name="envio" value="mrw" ${D.envio === 'mrw' ? 'checked' : ''}><span><b>${esc(C.envio.empresa)} a domicilio · ${esc(C.envio.plazo)}</b><small>${esc(C.envio.nota)}</small></span><em>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</em></label>
       ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}><span><b>Recogida en tienda</b><small>${esc(C.direccion)}. Te avisamos por WhatsApp cuando esté listo.</small></span><em>Gratis</em></label>` : ''}
       <div class="acciones"><button type="button" class="enlace" data-paso="1">Volver</button><button class="btn grande">Continuar</button></div></form>`;
-    if (n === 3) cuerpo = `<form id="fPago" class="form"><h2 id="mTit">Elige cómo pagar</h2>
-      ${C.pagos.map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}><span><b>${PAGOS[k]}</b><small>${{ tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
+    if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>
+      ${C.pagos.map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}><span><b>${k === 'reembolso' && D.envio === 'tienda' ? 'Pago en la tienda' : PAGOS[k]}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? 'Pagas al recogerlo, en efectivo o con tarjeta.' : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
       <label class="check"><input type="checkbox" name="legal" required><span>He leído y acepto las condiciones de compra y la política de privacidad.</span></label>
       <p class="error" id="ePago" role="alert" hidden></p>
       <div class="acciones"><button type="button" class="enlace" data-paso="2">Volver</button><button class="btn grande">Pagar ${euro(total)}</button></div></form>`;
@@ -142,8 +142,8 @@
   function terminaCompra() {
     const sub = subtotal(); const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     pasarela(sub + gastos, () => {
-      const ped = crearPedido({ origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, demo: true }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago });
-      window.TO.E().sesion.nombre = D.nombre; window.TO.E().chat.push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
+      const ped = crearPedido({ origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago });
+      (window.TO.E().sesion.web ||= {}).nombre = D.nombre; window.TO.chatDe('web').push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
       carro = []; guardaCarro(); pintaCarro(); pintaCatalogo();
       modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${ped.id}</p>
         <p>${D.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. El pedido sale al recibir el ingreso.' : D.envio === 'tienda' ? `Te avisamos por WhatsApp cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
@@ -166,7 +166,7 @@
 
   // ---------------------------------------------------------------- asistente
   function pintaChat() {
-    const l = E().chat;
+    const l = window.TO.chatDe('web');
     $('chatCuerpo').innerHTML = l.length ? l.map((m, i) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Una persona del equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div>${m.botones?.length && i === l.length - 1 ? `<div class="bts">${m.botones.map(([id, t]) => `<button data-bot="${esc(id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
       : `<div class="chat-vacio"><p>Pregúntame como en WhatsApp. Por ejemplo:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
     $('chatCuerpo').scrollTop = 1e9;
@@ -222,7 +222,7 @@
   });
   $('orden').addEventListener('change', (e) => filtra({ orden: e.target.value }, false));
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
-  alCambiar(() => { pintaCatalogo(); pintaInicio(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (E().chat.at(-1)?.dir === 'out' && Date.now() - E().chat.at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
+  alCambiar(() => { pintaCatalogo(); pintaInicio(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe('web').at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe('web').at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
 
   // ---------------------------------------------------------------- arranque
   $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', ICO.wa);
@@ -230,4 +230,10 @@
   const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}</button>`).join('');
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   pintaInicio(); pintaCatalogo(); pintaCarro(); if (h.get('p')) abreProducto(h.get('p'));
+  // entradas al hacer scroll (solo con marca.css y si no se ha pedido menos movimiento)
+  if (document.querySelector('.hero.portada-m') && matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('con-rev');
+    const io = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { x.target.classList.add('visto'); io.unobserve(x.target); } }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.bloque .env').forEach((env) => { [...env.querySelectorAll('.kicker, h2, .entrada, .cols > div, .metas > *, .guias > *, .planes > *, .criterios > *, .pack-img, .precio-p')].forEach((el, i) => { el.classList.add('rev'); el.style.setProperty('--i', Math.min(i, 5)); io.observe(el); }); });
+  }
 })();

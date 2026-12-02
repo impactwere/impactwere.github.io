@@ -1,0 +1,68 @@
+/* Recursos de marca opcionales para las tiendas (los usa la propuesta de AJ7 Fitness): rótulo en mono, palabra gigante
+   de fondo, etiquetas en barra, cinta, tarjetas de guía y de objetivos, y entradas al hacer scroll. */
+.kicker{font:700 12px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.32em;text-transform:uppercase;color:var(--marca);margin:0 0 14px;display:block}
+.bloque,.hero{position:relative;isolation:isolate;overflow:hidden}
+.eco{position:relative}
+.eco::before{content:attr(data-eco);position:absolute;left:-.03em;top:-.34em;z-index:-1;font-size:2.3em;line-height:1;white-space:nowrap;pointer-events:none;color:color-mix(in srgb,var(--marca) 13%,transparent)}
+.bloque.oscuro .eco::before,.hero .eco::before{color:color-mix(in srgb,#fff 5%,transparent)}
+.barras{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:26px 0 0;padding:0;list-style:none}
+.barras li{font:var(--t-peso) clamp(17px,1.7vw,22px)/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.03em;padding:8px 12px 6px;background:var(--tinta);color:#fff}
+.hero .barras li,.oscuro .barras li{background:#fff;color:#0a1020}
+.barras li:last-child,.hero .barras li:last-child,.oscuro .barras li:last-child{background:var(--marca);color:var(--sobre-marca)}
+/* cinta en movimiento */
+.cinta-m{background:var(--marca);color:var(--sobre-marca);overflow:hidden;padding:13px 0;font:700 13px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.42em;text-transform:uppercase;white-space:nowrap}
+.cinta-m div{display:inline-flex;gap:0;animation:cinta 38s linear infinite}
+.cinta-m span{padding-inline:1.2em}
+@keyframes cinta{to{transform:translateX(-50%)}}
+/* portada con sello de marca */
+.hero.portada-m .env{padding-block:clamp(48px,7vw,96px)}
+.hero.portada-m h1{font-size:clamp(46px,7.4vw,104px);line-height:.92}
+.hero.portada-m::after{content:"";position:absolute;right:-12%;top:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--marca) 26%,transparent),transparent);z-index:-1;pointer-events:none}
+.hero.portada-m #heroVisual button{filter:drop-shadow(0 30px 40px rgb(0 0 0/.55))}
+/* ¿qué tomar según tu meta? */
+.metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:34px}
+.meta{display:flex;flex-direction:column;gap:8px;text-align:left;padding:20px 18px 18px;border-radius:var(--radio);background:color-mix(in srgb,#fff 5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 14%,transparent);transition:background-color .2s,box-shadow .2s,transform .2s var(--ease)}
+.meta:hover{background:color-mix(in srgb,var(--marca) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--marca);transform:translateY(-3px)}
+.meta b{font:var(--t-peso) 30px/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.01em}
+.meta span{font-size:14.5px;line-height:1.45;color:color-mix(in srgb,#fff 70%,transparent);flex:1}
+.meta em{font:700 11.5px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;font-style:normal;color:var(--marca);margin-top:6px}
+/* manifiesto */
+.manifiesto h2{font-size:clamp(40px,6.4vw,92px);line-height:.94;max-width:16ch}
+.manifiesto h2 em{font-style:normal;color:var(--marca)}
+.criterios{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;margin-top:44px;padding-top:28px;border-top:1px solid color-mix(in srgb,#fff 16%,transparent)}
+.criterios b{display:block;font:var(--t-peso) 26px/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.01em;margin-bottom:8px}
+.criterios p{margin:0;color:color-mix(in srgb,#fff 70%,transparent);font-size:15.5px}
+/* guía */
+.guias{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:34px}
+.guia-c{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:22px 20px 18px;border:1px solid var(--linea);border-radius:var(--radio);background:var(--fondo);min-height:230px;transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
+.guia-c:hover{border-color:var(--tinta);transform:translateY(-3px);box-shadow:0 18px 34px -24px rgb(0 0 0/.45)}
+.guia-c.osc{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.guia-c .kicker{font-size:10.5px;margin:0}
+.guia-c h3{font:var(--t-peso) 34px/.95 var(--f-titulo);text-transform:uppercase;letter-spacing:.01em}
+.guia-c h3 em{font-style:normal;color:var(--marca);display:block}
+.guia-c p{margin:0;font-size:14.5px;line-height:1.5;color:var(--suave);flex:1}
+.guia-c.osc p{color:color-mix(in srgb,#fff 70%,transparent)}
+.guia-c button{align-self:flex-start;font:700 11.5px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--marca);padding:8px 0}
+.guia-c button::after{content:"";position:absolute;inset:0}
+.guia-c::before{content:attr(data-eco);position:absolute;right:-6px;bottom:-22px;z-index:-1;font:var(--t-peso) 110px/1 var(--f-titulo);text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--marca) 10%,transparent);pointer-events:none}
+/* pack */
+.pack{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.pack h2{font-size:clamp(40px,6vw,84px);line-height:.94}
+.pack h2 em{font-style:normal;color:var(--marca)}
+.pack .precio-p{display:flex;align-items:baseline;gap:14px;margin-top:22px;font:var(--t-peso) 64px/1 var(--f-titulo)}
+.pack .precio-p s{font-size:28px;color:var(--suave);font-weight:400}
+.pack-img{display:grid;place-items:center;background:#fff;border-radius:calc(var(--radio) * 1.6);padding:22px;border:1px solid var(--linea)}
+.pack-img img{width:100%;max-width:380px;aspect-ratio:1;object-fit:contain}
+.redes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* entradas: solo si la persona no ha pedido menos movimiento */
+@media (prefers-reduced-motion:no-preference){
+  .con-rev .rev{opacity:0;transform:translateY(12px);filter:blur(4px)}
+  .con-rev .rev.visto{opacity:1;transform:none;filter:none;transition:opacity .3s ease-out,transform .3s ease-out,filter .3s ease-out;transition-delay:calc(var(--i,0) * 100ms)}
+  .hero.portada-m .env>div:first-child>*{animation:entra-h .5s cubic-bezier(.2,0,0,1) both}
+  .hero.portada-m .env>div:first-child>:nth-child(2){animation-delay:.1s}.hero.portada-m .env>div:first-child>:nth-child(3){animation-delay:.2s}.hero.portada-m .env>div:first-child>:nth-child(4){animation-delay:.3s}.hero.portada-m .env>div:first-child>:nth-child(5){animation-delay:.4s}
+  .hero.portada-m #heroVisual{animation:entra-h .7s .25s cubic-bezier(.2,0,0,1) both}
+  @keyframes entra-h{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+}
+@media (prefers-reduced-motion:reduce){.cinta-m div{animation:none}}
+@media (max-width:600px){.metas{grid-template-columns:1fr 1fr;gap:8px}.meta{padding:14px 12px}.meta b{font-size:23px}.meta span{font-size:13px}.meta em{font-size:10px;letter-spacing:.14em}.metas>:last-child:nth-child(odd){grid-column:1/-1}.guia-c{min-height:0}.guia-c h3{font-size:30px}.criterios{gap:18px}}
+@media (max-width:900px){.pack{grid-template-columns:1fr}.eco::before{font-size:1.7em}.hero.portada-m h1{font-size:clamp(42px,13vw,64px)}}

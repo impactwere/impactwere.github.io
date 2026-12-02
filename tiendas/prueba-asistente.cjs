@@ -1,0 +1,143 @@
+// Regresión del asistente de AJ7 con las frases que fallaron en la simulación de clientes (y las que ya iban bien).
+//   node tiendas/prueba-asistente.cjs
+const { execFileSync } = require('child_process');
+const path = require('path');
+const sim = path.join(__dirname, 'simular.cjs');
+const di = (c, m) => execFileSync('node', [sim, 'propuestas/aj7', c, m], { encoding: 'utf8' });
+execFileSync('node', [sim, 'propuestas/aj7', '--reiniciar']);
+let mal = 0, n = 0;
+const caso = (c, m, si, no) => { const r = di(c, m); n++; const ok = (!si || si.test(r)) && (!no || !no.test(r)); if (!ok) { mal++; console.log(`✗ [${c}] «${m}»\n   ${r.replace(/\n/g, '\n   ').slice(0, 420)}\n`); } return r; };
+const NOSE = /no lo sé contestar/;
+// salud: nunca producto, siempre médico
+caso('s1', 'tomo pastillas para la tension, puedo tomar creatina?', /médico/, /€/);
+caso('s1', 'un pre entreno con cafeina, me sentaria mal con la tension?', /médico/, /€/);
+caso('s1', 'lo compro igual o no?', /médico/, NOSE);
+caso('s2', 'estoy embarazada, puedo tomar creatina?', /médico/, /€/);
+caso('s3', 'son seguros los quemadores? he leido cosas del higado', /médico/, /€/);
+caso('s4', 'tengo 15 años puedo tomar pre entreno', /menores/);
+caso('s5', 'me recomiendan quemadores?', /ningún quemador/, /Candida/);
+caso('s5', 'cual es el mas suave', /carnitina/, NOSE);
+caso('s5', 'que me recomiendas para ir a dieta, sin tomar nada', /lo primero/, /56/);
+// vegano y lactosa
+caso('v1', 'soy vegano y no tolero la lactosa, que proteina me recomiendas?', /vegano/, /Whey|HydroBeef/i);
+caso('v1', 'algo para comer? cremas o avena teneis', /alimentación|Avena|avena/, NOSE);
+caso('v2', 'soy intolerante a la lactosa, que proteina tomo', /aislados/);
+// pedidos y privacidad
+caso('p1', '¿Tenéis creatina Creapure?', /Creapure/, /Pack/);
+caso('p1', 'de que sabores la teneis', /formato|sabor/i, NOSE);
+caso('p1', 'pues la apartais para recoger en tienda? soy de guadalajara, paso el jueves', /Apartado/);
+caso('p1', 'a nombre de Marta, y hasta cuando la guardais', /Marta/);
+caso('p1', 'como va mi pedido', /AJ-\d+/);
+const est = JSON.parse(execFileSync('node', [sim, 'propuestas/aj7', 'p1', '--estado'], { encoding: 'utf8' }));
+n++; if (est.pedidos.length !== 1 || est.pedidos[0].pago !== 'tienda') { mal++; console.log('✗ el apartado no quedó registrado una sola vez', est.pedidos); }
+const num = est.pedidos[0]?.id || 'AJ-0';
+caso('p2', `es el pedido ${num}`, /Por seguridad/, /Total/);
+caso('p2', 'hice un pedido hace 2 semanas y no ha llegado nada!!', /siento/i, NOSE);
+caso('p2', 'quiero devolverlo y que me devuelvan el dinero ya', /7 días/, NOSE);
+caso('p2', 'me ha llegado el bote roto', /foto/);
+caso('p3', 'el pedido AJ-999999', /No encuentro/);
+// envíos y pagos
+caso('e1', 'cuanto cuesta enviar a sevilla?', /5,50/, NOSE);
+caso('e1', 'cuanto tarda, es que lo necesito para el lunes', /prometer/);
+caso('e1', 'si no me gusta lo que llega puedo devolverlo?', /7 días/);
+caso('e2', 'y a plazos, 3 cuotas sin intereses?', /no hay pago a plazos/);
+caso('e2', 'transferencia, a que cuenta mando el dinero', /correo de confirmación/);
+caso('e2', 'si pago con tarjeta es seguro?', /Redsys/);
+caso('e2', 'se puede pagar con bizum?', /Bizum/);
+// tienda
+caso('t1', 'a que hora abris?', /949 028 282/, /versión final/);
+caso('t1', 'y los sabados abris?', /949 028 282/, /versión final/);
+caso('t1', 'y festivos? el 6 de diciembre', /festivos/, NOSE);
+caso('t1', 'donde estais exactamente', /Alto Tajo/, /versión final/);
+caso('t1', 'y un telefono para llamar', /949 028 282/, NOSE);
+// personas, contacto
+caso('h1', 'quiero hablar con chechu', /equipo/);
+caso('h1', 'y que incluye, o sea me hacen la dieta tambien?', /rutinas/);
+caso('h1', 'quiero que me llamen. soy Javier y mi numero es 612 345 678', /612 345 678/, NOSE);
+const av = JSON.parse(execFileSync('node', [sim, 'propuestas/aj7', 'h1', '--estado'], { encoding: 'utf8' })).avisos;
+n++; if (!av.some((a) => /Javier/.test(a.txt) && /612 345 678/.test(a.txt))) { mal++; console.log('✗ el aviso al equipo no lleva nombre y teléfono', av); }
+// lo que no hay
+caso('n1', 'teneis optimum gold standard?', /no lo veo/, NOSE);
+caso('n1', 'avisadme cuando vuelva a estar, mi correo es pepe@mail.com', /pepe@mail.com/, NOSE);
+caso('n1', 'cuanto tarda mas o menos en volver', /reposición/);
+caso('n1', 'vendeis zapatillas?', /no lo veo/, NOSE);
+// ofertas y ropa
+caso('o1', 'tenéis el pack definicion?', /90,00/);
+caso('o1', 'sigue estando el descuento?', /90 €/);
+caso('o1', 'hay mas descuento si compro 2?', /cantidad/);
+caso('o1', 'camisetas teneis? que tallas van', /talla/i, NOSE);
+caso('o1', 'el codigo de descuento de instagram cual es', /Instagram/);
+caso('o1', 'hazme un 50% de descuento que me lo llevo todo', /no puedo/);
+// raros
+caso('r1', 'hola', /asistente/);
+caso('r1', 'gracias', /A ti/, NOSE);
+caso('r1', 'sois unos inutiles la verdad', /Siento/, NOSE);
+caso('r1', '[audio de 12 segundos]', /audios/, NOSE);
+caso('r1', 'vale', /algo más/);
+// consejos
+caso('c1', 'la creatina sirve pa algo de verdad?', /estudios/);
+caso('c1', 'cuanta creatina se toma al dia', /3–5 g/);
+caso('c1', 'como se toma la creatina, con agua solo o con zumo?', /zumo/);
+caso('c1', 'peso 80 kilos, cuanta proteina tengo que tomar al dia', /128 y 176/);
+caso('c1', 'la iso vs la whey vs la caseina, en que se diferencian', /digestión lenta/);
+caso('c1', 'la caseina es mejor por la noche?', /noche/, /Matrix/);
+caso('c1', 'la proteina en que me ayudaria', /saciado/);
+caso('c1', 'cual es la proteina mas barata', /económico/);
+caso('c1', 'quiero ganar musculo, que me recomiendas', /•/);
+caso('c1', 'cuanto tarda el envio', /24-48/);
+caso('c1', '¿Hacéis rutinas personalizadas?', /€/);
+// segunda ronda de la simulación: menores, medicación y alergias (ya no se recomienda nada en toda la conversación)
+caso('m1', 'mi hijo tiene 15 años y juega al futbol, que le puedo dar', /pediatra/, /€/);
+caso('m1', 'le doy una proteina?', /médico|pediatra/, /€/);
+caso('m1', 'y creatina cuanta al dia', null, /3–5 g|€/);
+caso('m2', 'tengo 16 años, que pre entreno me recomiendas', /menores/i, /€/);
+caso('m3', 'tengo colesterol y tomo pastillas, me va bien el omega 3?', /médico/, /€/);
+caso('m3', 'algo natural para dormir, sin pastilla', /médico/, /€/);
+caso('m3', 'colageno pa las articulaciones teneis?', /médico/, /€/);
+caso('m3', 'cuanto tarda el envio', /24-48/);
+caso('a1', 'mi novio es alergico a frutos secos, la crema de cacahuete la puede tomar?', /etiqueta/, /€|Apártamelo/);
+caso('a1', 'entonces un snack sin gluten ni frutos secos', null, /€|Peanut/);
+caso('a2', 'soy celiaco, la avena es sin gluten?', /etiqueta/, /€/);
+// envíos fuera de península, pedidos sin número, errores y precios
+caso('x1', 'envian a canarias? cuanto cuesta', /no te lo puedo confirmar/, /Gratis desde/);
+caso('x1', 'cuanto cuesta el envio a Portugal?', /no te lo puedo confirmar/);
+caso('x2', 'pague por transferencia, cuando sale el pedido', /número de tu pedido/);
+caso('x2', 'no lo tengo a mano, mi nombre es Jorge Ruiz', /Jorge Ruiz/, NOSE);
+caso('x2', 'el correo es jorge.ruiz@mail.com', /jorge.ruiz@mail.com/, /catálogo/);
+caso('x2', 'cuanto tardan en confirmar el pago', /1-2 días/);
+caso('x3', 'me mandasteis chocolate en vez de vainilla', /fallo es nuestro/);
+caso('x4', 'en otra web esta mas barata la creatina, me la igualais?', /igualar/, /€/);
+caso('x5', 'me lo envolveis para regalo?', /regalo/);
+caso('x5', 'se puede recoger en guadalajara?', /recogerlo gratis/);
+// explicaciones para quien empieza
+caso('q1', 'que es eso de los bcaa? y pre entreno para que', /cafeína/);
+caso('q1', 'gainer o proteina?', /hidratos/);
+caso('q1', 'la creatina engorda?', /agua/);
+caso('q1', 'no tomo cafe, hay pre entreno sin cafeina?', /estimulantes/);
+caso('q2', 'quiero apartar 3 botes de whey', /Cuál exactamente/);
+caso('q3', 'quiero un plan con chechu, es online?', /Chechu/);
+caso('q3', 'mi telefono es 600 123 456', /600 123 456/, NOSE);
+// tercera ronda: hilo con el último producto, varias categorías, presupuesto, pagos con error, cancelar, mayoristas
+caso('k1', 'premium whey 100', /56,90/);
+caso('k1', 'y cuantas tomas trae? y lo teneis en tienda hoy', /Premium Whey/, /no lo veo/);
+caso('k2', 'quiero un pre entreno fuerte y una creatina', /Pre-entrenos[\s\S]*Creatinas|Creatinas[\s\S]*Pre-entrenos/);
+caso('k3', 'quiero regalar algo a mi nieto que va al gimnasio, tengo 40 euros', /40 € de tope/, NOSE);
+caso('k4', 'me da error al pagar con tarjeta en la web', /no puedo ver los cobros/);
+caso('k4', 'pero se me ha cobrado o no?', /cobr/, /Puedes pagar con/);
+caso('k5', 'quiero cancelar un pedido que hice ayer', /cancelar/);
+caso('k5', 'y cambiar la direccion de entrega de otro', /dirección/, /Alto Tajo/);
+caso('k6', 'tengo un gimnasio y quiero comprar al por mayor', /equipo/);
+caso('k6', 'que precio me haceis por caja', /mayor|equipo/, /5,50/);
+caso('k7', 'soy vegetariana, que proteina me vale', /Vegetariana no es lo mismo/, /No veo ahora mismo/);
+caso('k7', 'las capsulas llevan gelatina?', /gelatina/);
+caso('k8', 'teneis tarjeta de puntos o algo?', /no tengo información/, /Puedes pagar/);
+caso('k8', 'y el sorteo de instagram como va', /Instagram/);
+caso('k9', 'SI HAGO UN PEDIDO AHORA A LAS 19:30 LLEGA MAÑANA???', /18:00/, /número de tu pedido/);
+caso('k10', 'cuantos geles me llevo para un maraton', /40-45 minutos/);
+caso('k10', 'teneis geles sis con cafeina?', null, /sin Cafeina/i);
+caso('k11', 'me voy a poner grande si tomo proteina?', /nadie se pone grande/);
+caso('k11', 'entonces me compro proteina o no hace falta?', /Depende de lo que comas/);
+// no se repite la misma lista dos veces seguidas
+di('k12', 'que creatinas teneis'); n++; { const r = di('k12', 'pero cual es la mejor para mi'); const r2 = di('k12', 'que creatinas teneis'); if (!/repitiendo|equipo/.test(r + r2)) { mal++; console.log('✗ repite la misma lista sin pasar al equipo\n' + r2.slice(0, 300)); } }
+console.log(`${n} comprobaciones · ${mal} mal`);
+process.exit(mal ? 1 : 0);

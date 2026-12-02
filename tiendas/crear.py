@@ -7,7 +7,7 @@ import json, os, re, html
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 e = html.escape
 
-def faq(claves, texto): return {"claves": claves, "texto": texto}
+def faq(claves, texto, **mas): return {"claves": claves, "texto": texto, **mas}
 
 # ------------------------------------------------------------------ AJ7 Fitness (catálogo real)
 CATS_AJ7 = [  # (prefijo en su web, id, nombre, claves del asistente, descripción)
@@ -24,6 +24,15 @@ CATS_AJ7 = [  # (prefijo en su web, id, nombre, claves del asistente, descripci�
     ("110-", "salud", "Salud y bienestar", ["salud", "omega", "omega 3", "colageno", "probioticos", "dormir", "sueno", "melatonina", "articulaciones", "ashwagandha", "higado"], "Digestivo, descanso, articulaciones y bienestar general."),
     ("100-", "alimentacion", "Alimentación saludable", ["avena", "harina de avena", "crema de arroz", "crema de cacahuete", "barritas", "barrita", "salsas", "sirope", "siropes", "galletas", "comida fit", "tortitas"], "Harinas de avena, cremas, barritas, salsas y siropes sin azúcar."),
 ]
+EXPLICA_AJ7 = {
+    "proteinas": "comida en polvo para llegar a la proteína del día cuando con la dieta no llegas. No engorda ni hace milagros por sí sola.",
+    "creatinas": "ayuda a rendir más en esfuerzos cortos e intensos (alguna repetición más, algo más de fuerza). 3–5 g al día, todos los días.",
+    "preentrenos": "se toman antes de entrenar para tener más energía y concentración. Casi todos llevan cafeína; si no la tomas o te sienta mal, hay opciones sin estimulantes.",
+    "aminoacidos": "BCAA, glutamina y similares son «trozos» de proteína. Si ya llegas a tu proteína diaria, aportan poco; tienen más sentido en entrenos largos o en ayunas.",
+    "gainers": "batidos con muchos hidratos y algo de proteína para quien no consigue comer lo suficiente para subir de peso. Si lo que quieres es solo proteína, no es esto.",
+    "endurance": "geles, sales e isotónicos para reponer energía y sales en esfuerzos largos (carrera, bici). Los geles se toman durante el esfuerzo, con agua.",
+    "vitaminas": "cubren lo que a veces no llega con la dieta (vitamina D, magnesio, zinc…). No sustituyen a comer bien.",
+}
 ORDEN_AJ7 = ["proteinas", "creatinas", "preentrenos", "aminoacidos", "gainers", "endurance", "mujer", "vitaminas", "salud", "alimentacion", "ropa", "planes"]  # orden en la tienda
 MARCAS = ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "LifePro", "IO Genix", "Iogenix", "American Nutrition", "Pro Nutrition", "Sauzero", "Servivita", "Gorila", "Harlems", "Cacaolat", "Conguitos", "Dynamix", "Competition", "Minidona", "Greenday", "SIS", "Blackmax", "Vulco", "NPRO"]
 
@@ -43,7 +52,7 @@ def aj7_productos():
         marca = next((m for m in MARCAS if m.lower() in p["nombre"].lower()), "")
         marca = {"LifePro": "Life Pro", "Iogenix": "IO Genix"}.get(marca, marca)
         obj = {"proteinas": ["musculo"], "creatinas": ["musculo", "rendimiento"], "gainers": ["musculo"], "preentrenos": ["rendimiento"], "aminoacidos": ["rendimiento", "musculo"],
-               "endurance": ["rendimiento"], "vitaminas": ["salud"], "salud": ["salud"], "alimentacion": ["comer"], "mujer": ["definir"]}.get(cat, [])
+               "endurance": ["rendimiento"], "vitaminas": ["salud"], "salud": ["salud"], "alimentacion": ["comer"]}.get(cat, [])
         if re.search(r"thermo|lipidrol|carnitin|quemad|fat burner|diet shake|cla\b", t): obj = ["definir"]
         d = {"id": f"p{p['id']}", "cat": cat, "nombre": nombre, "precio": p["precio"], "img": p["img"], "grande": p.get("grande") or p["img"], "objetivos": obj}
         if marca: d["marca"] = marca
@@ -59,6 +68,9 @@ def aj7_productos():
         if cat == "ropa" and "camiseta" in t: d["variantes"] = {"nombre": "Talla", "opciones": ["S", "M", "L", "XL"]}
         if re.search(r"premium isolate 100% 2kg|creapure monohidrato 500g|premium whey 100% 2kg", t): d["destacado"] = True
         out.append(d)
+    iso = next((x for x in out if "iso american nutrition" in x["nombre"].lower()), out[0])
+    out.append({"id": "pack-def", "cat": "proteinas", "nombre": "Pack Definición · Proteína ISO 90 % + Creatina Creapure", "precio": 90.0, "antes": 116.0, "img": iso["img"], "grande": iso["grande"], "marca": "American Nutrition",
+                "objetivos": ["definir", "musculo"], "destacado": True, "claves": ["pack definicion", "pack", "pack de definicion"], "detalle": "Proteína ISO 90 % y creatina Creapure juntas, con shaker de regalo y envío gratis. El pack de vuestro Instagram."})
     out.sort(key=lambda x: (not x.get("destacado"), ORDEN_AJ7.index(x["cat"]), not x.get("nuevo")))
     return out
 
@@ -67,59 +79,120 @@ AJ7 = {
     "logo": "https://aj7fitness.com/img/demo4-logo-1587672960.jpg", "propuesta": True, "noindex": True,
     "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva, envío en 24-48 h y planes personalizados",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
-    "fuentes": "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap",
-    "tema": {"--marca": "#1e4fd8", "--marca2": "#163ca8", "--tinta": "#0c0d10", "--suave": "#575c69", "--fondo": "#ffffff", "--capa": "#f2f3f5", "--linea": "#e1e3e8", "--radio": "10px",
-             "--f-titulo": "Archivo,system-ui,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "900", "--t-caja": "uppercase", "--t-espacio": "-.01em", "--t-ancho": "68%",
-             "--cab-fondo": "#0c0d10", "--cab-tinta": "#ffffff", "--hero-fondo": "#0c0d10", "--hero-tinta": "#ffffff", "--hero-acento": "#5b8cff"},
-    "hero": {"h1": "Eat. Sleep. Train. <em>Repeat.</em>", "p": "La tienda de suplementación de Guadalajara desde 2016: marcas exclusivas, los mejores precios de la zona y un equipo que te asesora de verdad.",
-             "cta": ["Ver el catálogo", "#catalogo"], "cta2": "Pregunta al asistente", "datos": ["Envío en 24-48 h con MRW", "Gratis desde 29,90 €", "Recogida en tienda"]},
+    "marca": True,
+    "fuentes": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap",
+    "tema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--tinta": "#070b14", "--suave": "#566176", "--fondo": "#ffffff", "--capa": "#f0f4f9", "--linea": "#dde4ee", "--radio": "6px",
+             "--f-titulo": "'Bebas Neue',Impact,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "400", "--t-caja": "uppercase", "--t-espacio": ".01em",
+             "--cab-fondo": "#070b14", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
+    "panelTema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--fondo": "#060a12", "--capa": "#0e1624", "--linea": "#1e2a3f", "--tinta": "#eef3fb", "--suave": "#93a2ba", "--barra": "#03060c", "--sobre-tinta": "#070b14"},
+    "hero": {"kicker": "Suplementación deportiva · Guadalajara", "eco": "AJ7", "h1": "Te decimos qué necesitas, <em>y qué no</em>",
+             "p": "Suplementación deportiva con envíos a toda España y tienda física en Guadalajara. Te escuchamos antes de venderte.",
+             "cta": ["Ver el catálogo", "#catalogo"], "cta2": "¿Qué tomar según tu meta?", "datos": [], "barras": ["Mándanos tu objetivo", "Te decimos qué necesitas", "Sin coste y sin cita"]},
     "textos": {"todo": "Todo el catálogo"},
     "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "email": "info@aj7fitness.com", "tiendaFisica": True,
     "envio": {"empresa": "MRW", "plazo": "24-48 h", "coste": 5.5, "gratisDesde": 29.9, "nota": "Sale hoy si pides antes de las 18:00 en día laborable."},
     "pagos": ["tarjeta", "bizum", "paypal", "reembolso", "transferencia"],
-    "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
+    "categorias": sorted([{"id": cid, "nombre": n, "claves": cl, "descripcion": d, **({"explica": EXPLICA_AJ7[cid]} if cid in EXPLICA_AJ7 else {})} for _, cid, n, cl, d in CATS_AJ7], key=lambda c: ORDEN_AJ7.index(c["id"])),
     "objetivos": [
-        {"id": "musculo", "nombre": "Ganar músculo", "claves": ["ganar musculo", "ganar masa", "volumen", "hipertrofia", "ponerme fuerte", "masa muscular", "crecer"], "consejo": "Para ganar músculo, lo que más se nota es llegar a la proteína diaria y la creatina (3–5 g al día). Esto es lo que más se lleva la gente:"},
-        {"id": "definir", "nombre": "Perder grasa", "claves": ["perder grasa", "definir", "definicion", "adelgazar", "bajar de peso", "perder peso", "quemar grasa"], "consejo": "Para definir manda la dieta; los suplementos ayudan a aguantar el déficit. Lo más pedido:"},
-        {"id": "rendimiento", "nombre": "Rendir más", "claves": ["rendimiento", "energia", "aguantar mas", "rendir", "fuerza", "resistencia"], "consejo": "Para rendir más en el entreno: pre-entreno antes, creatina a diario y aminoácidos o sales si la sesión es larga."},
-        {"id": "salud", "nombre": "Salud y descanso", "claves": ["salud", "dormir mejor", "descanso", "defensas", "articulaciones", "bienestar"], "consejo": "Para cuidarte por dentro, lo básico:"},
-        {"id": "comer", "nombre": "Comer fit", "claves": ["desayuno", "comer sano", "cocinar", "merienda", "snack", "picar algo"], "consejo": "Para comer rico sin salirte del plan:"}],
+        {"id": "musculo", "resumen": "Proteína suficiente cada día y creatina. Lo demás, después.", "nombre": "Ganar músculo", "claves": ["ganar musculo", "ganar masa", "volumen", "hipertrofia", "ponerme fuerte", "masa muscular", "crecer"], "consejo": "Para ganar músculo, lo que más se nota es llegar a la proteína diaria y la creatina (3–5 g al día). Esto es lo que más se lleva la gente:"},
+        {"id": "definir", "resumen": "Manda la dieta. Te ayudamos a aguantar el déficit sin perder músculo.", "nombre": "Perder grasa", "claves": ["perder grasa", "definir", "definicion", "adelgazar", "bajar de peso", "perder peso", "quemar grasa"], "consejo": "Para definir manda la dieta; los suplementos ayudan a aguantar el déficit. Lo más pedido:"},
+        {"id": "rendimiento", "resumen": "Pre-entreno, creatina y lo que pide una sesión larga.", "nombre": "Rendir más", "claves": ["rendimiento", "energia", "aguantar mas", "rendir", "fuerza", "resistencia"], "consejo": "Para rendir más en el entreno: pre-entreno antes, creatina a diario y aminoácidos o sales si la sesión es larga."},
+        {"id": "salud", "resumen": "Omega 3, magnesio, vitaminas: la base que casi nadie cubre.", "nombre": "Salud y descanso", "claves": ["salud", "dormir mejor", "descanso", "defensas", "articulaciones", "bienestar"], "consejo": "Para cuidarte por dentro, lo básico:"},
+        {"id": "comer", "resumen": "Avena, cremas, salsas sin azúcar y barritas para no salirte del plan.", "nombre": "Comer fit", "claves": ["desayuno", "comer sano", "cocinar", "merienda", "snack", "picar algo"], "consejo": "Para comer rico sin salirte del plan:"}],
     "bot": {
-        "ejemplo": "creatina Creapure",
+        "ejemplo": "creatina Creapure", "proteinaKg": True,
         "envios": "🚚 *Envíos*: con MRW en 24-48 h laborables. Sale el mismo día si pides antes de las 18:00. *Gratis desde 29,90 €*; si no, 5,50 €.\n🏬 *Recogida gratis* en tienda: Bulevar del Alto Tajo, 2 (Guadalajara).\n💳 *Pagos*: tarjeta, Bizum, PayPal, contra reembolso o transferencia.\n↩️ *Devoluciones*: 7 días desde que lo recibes, sin usar y con su embalaje.",
         "sugerencias": ["¿Tenéis creatina Creapure?", "Quiero ganar músculo, ¿qué me recomiendas?", "¿Cuánto tarda el envío?", "Mi pedido", "¿Hacéis rutinas personalizadas?"],
         "cuidado": [
-            {"claves": ["embarazada", "embarazo", "lactancia", "medicacion", "medicamento", "tension alta", "diabetes", "enfermedad", "rinon", "higado enfermo", "corazon", "operado", "anticoagulante"], "texto": "Con temas de salud (embarazo, medicación, una enfermedad…) lo primero es tu médico: por aquí no damos consejo médico 🙏 Te paso con el equipo por si quieres que te orienten sobre el producto."},
-            {"claves": ["menor", "tengo 14", "tengo 15", "tengo 16", "tengo 17", "mi hijo de"], "texto": "A menores no les recomendamos pre-entrenos ni productos con estimulantes. Para proteína o creatina, mejor consultarlo antes con su médico o nutricionista. Si quieres, te atiende una persona del equipo."}],
+            {"claves": ["embarazada", "embarazo", "lactancia", "dando el pecho", "medicacion", "medicamento", "medicamentos", "pastillas", "pastilla", "tension", "colesterol", "medico", "asma", "epilepsia", "hipertension", "hipertenso", "diabetes", "diabetico", "diabetica", "enfermedad", "rinon", "rinones", "higado", "corazon", "cardiaco", "operado", "operada", "anticoagulante", "antidepresivos", "ansiedad", "tiroides", "lesion", "lesionado", "dolor", "son seguros", "es seguro tomar", "es seguro tomarlo", "efectos secundarios", "sentaria mal", "sienta mal", "contraindicaciones"],
+             "texto": "Con temas de salud (embarazo, medicación, tensión, una lesión o una enfermedad) lo primero es tu médico: por aquí no damos consejo médico ni te recomendamos un producto a ciegas 🙏 Le paso tu consulta al equipo por si quieres que te orienten después de hablar con él."},
+            {"motivo": "alergia", "claves": ["alergico", "alergica", "alergia", "alergias", "celiaco", "celiaca", "celiaquia", "gluten", "sin gluten", "frutos secos", "anafilaxia", "intolerancia al gluten"],
+             "texto": "Con alergias y celiaquía no me la juego por un chat 🙏 Los alérgenos y las trazas de cada producto están en su etiqueta y pueden cambiar de un lote a otro, así que no te voy a decir que algo es seguro sin comprobarlo. Le paso tu consulta al equipo para que te lo confirmen producto a producto antes de comprar."},
+            {"motivo": "menor de edad", "menor": True, "claves": ["menor", "menor de edad", "tengo 13", "tengo 14", "tengo 15", "tengo 16", "tengo 17", "mi hijo", "mi hija", "mi niño", "mi niña", "mi nino", "mi nina", "adolescente"], "texto": "A menores no les recomendamos suplementos por este chat, y nunca pre-entrenos ni nada con estimulantes. A esa edad lo que más se nota es comer y dormir bien; si aun así queréis valorar algo, primero su pediatra o un nutricionista. Le paso la consulta al equipo por si queréis hablarlo con una persona."}],
+        "delicado": "Por lo que me has contado, prefiero no recomendarte productos ni dosis por este chat 🙏 Eso hay que verlo antes con el médico (o con el pediatra, si es para un menor). El equipo ya tiene tu consulta y te orienta después.",
+        "dietas": [
+            {"id": "vegano", "nombre": "vegano", "claves": ["vegano", "vegana", "veganos", "vegetal", "sin origen animal"], "busca": "vegan|soja|guisante|vegetal",
+             "texto": "Esto es lo que tenemos marcado como apto para veganos:", "sin": "No veo ahora mismo en la tienda online un producto así que sea vegano: la mayoría de las proteínas son de suero de leche. Prefiero no recomendarte algo que no te sirva; se lo paso al equipo, que sabe lo que hay en tienda y lo que pueden traer."},
+            {"id": "lactosa", "nombre": "sin lactosa", "claves": ["lactosa", "sin lactosa", "intolerante", "intolerancia"], "busca": "iso|isolate|aislad|vegan|beef",
+             "texto": "Con intolerancia a la lactosa suelen sentar mejor los aislados (ISO), que llevan muy poca, y las proteínas que no son de leche. Mira siempre la etiqueta en la ficha:", "sin": "No veo un producto así marcado como sin lactosa. Se lo paso al equipo para que te digan qué te puede ir bien."}],
         "faqs": [
-            faq(["envio", "envios", "tarda", "cuando llega", "gastos de envio", "mrw", "a domicilio", "portes"], "🚚 Enviamos con *MRW en 24-48 h* laborables. Si pides antes de las 18:00, sale hoy. *Gratis desde 29,90 €*; por debajo, 5,50 €. También puedes recoger gratis en tienda."),
+            faq(["envio", "envios", "enviar", "enviais", "envian", "mandais", "tarda", "cuando llega", "gastos de envio", "mrw", "a domicilio", "portes"], "🚚 Enviamos con *MRW en 24-48 h* laborables (península). Si pides antes de las 18:00, sale hoy. *Gratis desde 29,90 €*; por debajo, 5,50 €. También puedes recoger gratis en tienda. Para islas, Ceuta, Melilla o fuera de España, pregúntanos."),
+            faq(["canarias", "las palmas", "tenerife", "lanzarote", "fuerteventura", "baleares", "mallorca", "ibiza", "menorca", "ceuta", "melilla", "islas", "portugal", "francia", "andorra", "extranjero", "fuera de espana", "otro pais", "internacional"], "Eso no te lo puedo confirmar yo: el plazo de 24-48 h y la tarifa de 5,50 € son para península. Para islas, Ceuta, Melilla y otros países, el coste, el plazo y si se puede enviar te lo dice el equipo; les dejo tu consulta ahora mismo.", prio=True, gana=True, avisa="Envío fuera de península", pideTel=True),
+            faq(["me mandasteis", "me habeis mandado", "me habeis enviado", "me enviasteis", "en vez de", "equivocado", "equivocada", "os habeis equivocado", "sabor distinto", "otro sabor", "no es lo que pedi", "producto distinto", "me ha llegado otro"], "Vaya, lo siento: si el fallo es nuestro, el cambio no te cuesta nada, ni los portes. Dime tu número de pedido (o el nombre y correo de la compra) y qué te ha llegado, y el equipo te organiza la recogida y el envío del correcto.", prio=True, gana=True, avisa="Le ha llegado un producto distinto al pedido"),
+            faq(["igualais", "igualar", "igualan", "igualarme", "igualarlo", "mas barato en", "mas barata en", "otra web", "otra tienda", "en amazon", "lo he visto a"], "Por este chat no puedo cambiar precios ni igualar los de otra web. Le paso tu petición al equipo con lo que me digas (producto y precio que has visto) y te contestan ellos.", prio=True, gana=True, avisa="Pide igualar un precio", pideTel=True),
+            faq(["envolver", "envuelto", "envolveis", "envolverlo", "papel de regalo"], "No sé si pueden envolverlo para regalo; se lo pregunto al equipo y te lo confirman. Lo que sí: si no acierta con la talla, se cambia en 7 días.", prio=True, gana=True, avisa="Pregunta si se envuelve para regalo"),
+            faq(["recoger", "recogida", "recogerlo", "recogerla", "pasar a por", "ir a por"], "Sí: puedes recogerlo gratis en la tienda (Bulevar del Alto Tajo, 2 · Guadalajara). Si me dices qué producto es, te lo dejo apartado 48 h y pagas allí. Antes de venir, confirma el horario de hoy en el 949 028 282."),
+            faq(["confirmar el pago", "confirmar+pago", "confirmar+transferencia", "transferencia+tarda", "transferencia+llega", "ingreso+tarda"], "Depende de tu banco: una transferencia normal suele verse en 1-2 días laborables y una inmediata, el mismo día. En cuanto el equipo ve el ingreso, el pedido sale y te aviso por aquí.", gana=True),
+            faq(["chechu", "online", "videollamada", "presencial", "entrenador personal", "entrenamiento personal", "asesoria", "como funciona el plan", "plan+funciona"], "Los planes personalizados los prepara el equipo de AJ7 con Chechu, según tu nivel, tu objetivo y los días que entrenas; el precio está en la web. Cómo se hace el seguimiento (online, en persona, cada cuánto) te lo explican ellos mejor que yo: les dejo tu consulta.", prio=True, gana=True, avisa="Interesado en un plan personalizado con Chechu", pideTel=True, botones=[["c_planes", "Ver planes y precios"]]),
+            faq(["engorda", "engordar", "retiene liquidos", "retencion de liquidos", "hincha"], "La creatina no engorda de grasa. Lo normal es subir 1-2 kg al principio por el agua que guarda el músculo; no es grasa ni «hinchazón» de la mala. La proteína tampoco engorda por sí sola: engorda comer más de lo que gastas.", consejo=True, gana=True),
+            faq(["llega manana", "llegaria manana", "me llega manana", "llega hoy", "pido ahora", "si pido hoy", "si lo pido", "para el lunes", "para el martes", "para el miercoles", "para el jueves", "para el viernes", "para el sabado", "para manana", "lo necesito para", "urgente", "me corre prisa", "llega antes"], "No te puedo prometer un día exacto: MRW entrega en *24-48 h laborables* desde que sale, y sale hoy si pides antes de las 18:00 (fines de semana y festivos no cuentan). Lo que se pide después de las 18:00 sale al día siguiente laborable. Le dejo dicho al equipo que te corre prisa para que te lo confirmen.", prio=True, gana=True, avisa="Pedido con prisa"),
             faq(["pago", "pagos", "pagar", "tarjeta", "bizum", "paypal", "contrareembolso", "contra reembolso", "transferencia"], "💳 Puedes pagar con *tarjeta*, *Bizum*, *PayPal*, *contra reembolso* (en efectivo al repartidor) o *transferencia* (sale al recibir el ingreso)."),
-            faq(["devolucion", "devolver", "devoluciones", "cambio de talla", "cambiar la talla", "defectuoso", "roto"], "↩️ Tienes *7 días* desde que lo recibes para devolverlo, sin usar y con su embalaje. En ropa se puede cambiar la talla. Si llega con algún desperfecto, mándanos una foto y nos hacemos cargo de los portes."),
-            faq(["horario", "abris", "abierto", "cerrais", "donde estais", "direccion", "ubicacion", "tienda fisica"], "📍 *Bulevar del Alto Tajo, 2 · Guadalajara*. Teléfono 949 028 282 y WhatsApp 624 025 626. (En la versión final aquí va vuestro horario, con festivos.)"),
-            faq(["como se toma la creatina", "como tomar creatina", "cuanta creatina", "fase de carga"], "Como orientación general: *3–5 g de creatina al día*, todos los días, a la hora que te venga bien. No hace falta fase de carga. Manda la etiqueta del producto y, si tienes alguna condición de salud, tu médico."),
-            faq(["cuanta proteina", "cuando tomar la proteina", "como tomar proteina"], "Como orientación general: una toma (25–30 g) después de entrenar o para completar la proteína del día. Lo que cuenta es el total diario; si quieres afinar, el equipo te prepara un plan."),
-            faq(["descuento", "cupon", "codigo", "oferta", "ofertas", "promocion"], "Las ofertas activas salen marcadas en la tienda (ordena por «Ofertas»). Y si te suscribes al boletín te llegan antes."),
+            faq(["a plazos", "plazos", "cuotas", "financiar", "financiacion", "aplazar", "aplazado"], "Ahora mismo no hay pago a plazos. Puedes pagar con tarjeta, Bizum, PayPal, contra reembolso o transferencia.", gana=True),
+            faq(["numero de cuenta", "iban", "a que cuenta", "que cuenta", "transferencia+cuenta"], "Al elegir *transferencia* te llegan los datos de la cuenta en el correo de confirmación, con el número de pedido para ponerlo en el concepto. El pedido sale en cuanto vemos el ingreso.", gana=True),
+            faq(["pago seguro", "es seguro pagar", "tarjeta+seguro", "tarjeta+segura", "pagar+seguro", "es fiable", "fiarme"], "Sí. El pago con tarjeta se hace en la pasarela del banco (Redsys), con la confirmación de tu propio banco: la tienda no ve ni guarda los datos de tu tarjeta. Si lo prefieres, tienes Bizum, PayPal o contra reembolso.", gana=True),
+            faq(["cambiar talla", "cambio+talla", "cambiar+talla", "devolucion", "devolver", "devolverlo", "devolverla", "devoluciones", "devuelvan", "devolveis", "devuelven el dinero", "no me gusta", "cambio de talla", "cambiar la talla"], "↩️ Tienes *7 días* desde que lo recibes para devolverlo, sin usar y con su embalaje; en ropa se puede cambiar la talla. Dinos tu número de pedido y el equipo te explica cómo enviarlo. El dinero se devuelve por el mismo medio de pago cuando lo recibimos. Quién paga los portes de un cambio o devolución te lo confirma el equipo según el caso.", gana=True, avisa="Quiere devolver o cambiar un pedido"),
+            faq(["roto", "rota", "golpeado", "golpeada", "defectuoso", "en mal estado", "abierto", "caducado"], "Lo siento 😕 Mándanos una foto del paquete y del producto con tu número de pedido y nos hacemos cargo: te lo cambiamos o te devolvemos el dinero, sin portes para ti. Ya he avisado al equipo.", gana=True, avisa="Pedido con desperfecto"),
+            faq(["horario", "abris", "abre", "abierto", "cerrais", "a que hora", "sabado", "sabados", "domingo", "domingos", "festivo", "festivos", "puente"], "El horario de hoy te lo confirman en el *949 028 282* o por WhatsApp en el 624 025 626 (sábados y festivos puede cambiar). Estamos en Bulevar del Alto Tajo, 2 · Guadalajara.", gana=True),
+            faq(["donde estais", "direccion", "ubicacion", "tienda fisica", "como llegar", "donde esta la tienda", "donde es"], "📍 *Bulevar del Alto Tajo, 2 · 19005 Guadalajara*. Puedes pasar a comprar o a recoger tu pedido sin coste.", gana=True),
+            faq(["telefono", "numero para llamar", "llamaros", "para llamar", "llamar a la tienda"], "📞 Tienda: *949 028 282*. WhatsApp: *624 025 626*. Correo: info@aj7fitness.com.", gana=True),
+            faq(["como se toma la creatina", "como tomar creatina", "cuanta creatina", "fase de carga", "creatina+agua", "creatina+zumo", "creatina+tomar", "creatina+toma", "creatina+cuando"], "Como orientación general: *3–5 g de creatina al día*, todos los días, a la hora que te venga bien y con lo que prefieras (agua, zumo o en el batido). No hace falta fase de carga. Sigue la etiqueta del producto.", consejo=True, gana=True),
+            faq(["creatina+sirve", "creatina+funciona", "que hace la creatina", "creatina+merece"], "Sí: es de los suplementos con más estudios detrás. Ayuda a rendir más en esfuerzos cortos e intensos (alguna repetición más, algo más de fuerza). No hace milagros: se nota si entrenas y comes bien.", consejo=True, gana=True, botones=[["c_creatinas", "Ver creatinas"]]),
+            faq(["proteina+ayudaria", "proteina+sirve", "proteina+ayuda", "para que sirve la proteina", "proteina+para que"], "La proteína en polvo es comida: sirve para llegar a la proteína del día cuando con la dieta no llegas. Ganando músculo ayuda a construirlo; perdiendo grasa, a conservarlo y a quedarte más saciado. Si ya llegas comiendo, no la necesitas.", consejo=True, gana=True, botones=[["c_proteinas", "Ver proteínas"]]),
+            faq(["cuanta proteina", "cuando tomar la proteina", "como tomar proteina", "cuantos batidos"], "Lo que cuenta es el total del día, no la hora. Como orientación, entrenando fuerza: 1,6–2,2 g por kilo de peso al día, contando la comida. Dime cuánto pesas y te doy la cifra.", consejo=True, gana=True),
+            faq(["diferencia+whey", "diferencia+caseina", "diferencia+iso", "diferencia+aislado", "diferencian", "iso+whey", "whey+caseina", "iso+caseina", "caseina+noche", "aislado+concentrado", "whey+iso+cual"], "*Whey (concentrado)*: la más económica; lleva algo de lactosa y grasa.\n*ISO (aislado)*: más proteína por toma y casi sin lactosa; se digiere rápido, va bien después de entrenar.\n*Caseína*: digestión lenta y más saciante; mucha gente la toma por la noche.\nLas tres sirven: manda el total de proteína del día.", consejo=True, gana=True, botones=[["c_proteinas", "Ver proteínas"]]),
+            faq(["quemador", "quemadores", "quemagrasas", "termogenico", "termogenicos"], "Te lo decimos claro: ningún quemador hace el trabajo de la dieta. Pueden dar un pequeño empujón, y muchos llevan cafeína u otros estimulantes, así que no son para todo el mundo: si tienes la tensión alta, tomas medicación o alguna duda de salud, antes tu médico.", consejo=True, gana=True, botones=[["c_mujer", "Ver los que hay"], ["m_humano", "Hablar con nosotros"]]),
+            faq(["sin estimulantes", "sin cafeina", "no tomo cafe", "no tomo cafeina", "sin estimulante", "mas suave", "el mas suave", "suave"], "Sin estimulantes tienes, por ejemplo, la L-carnitina. Para acertar con tu caso mejor te atiende una persona del equipo.", consejo=True, gana=True, botones=[["m_humano", "Hablar con nosotros"]]),
+            faq(["sin tomar nada", "sin suplementos", "solo dieta", "solo con dieta"], "Perfecto, de hecho es lo primero: sin la dieta, ningún bote funciona. Por este chat no hacemos dietas, pero el equipo te puede preparar un plan a tu medida.", gana=True, botones=[["c_planes", "Ver planes"], ["m_humano", "Hablar con nosotros"]]),
+            faq(["que incluye", "incluye+dieta", "hacen la dieta", "haceis dietas", "haceis dieta", "plan+dieta"], "Los planes de la web son *rutinas de entrenamiento personalizadas* según tu nivel, tu objetivo y los días que entrenas. Si además quieres dieta, le paso la pregunta al equipo y te dicen qué te pueden preparar.", gana=True, avisa="Pregunta si el plan incluye dieta", botones=[["c_planes", "Ver planes"]]),
+            faq(["descuento+compro", "descuento+llevo", "descuento+cantidad", "compro 2", "compro dos", "por cantidad", "al por mayor", "si me llevo", "me lo llevo todo"], "Los precios de la web ya son los finales y por este chat no puedo hacer descuentos. Si vas a llevarte bastante cantidad, se lo paso al equipo y te dicen.", gana=True, avisa="Pide descuento por cantidad"),
+            faq(["descuento", "descuentos", "cupon", "codigo", "oferta", "ofertas", "promocion", "rebaja", "rebajas"], "Las ofertas activas salen en la tienda con su precio anterior tachado (ahora, por ejemplo, el *Pack Definición*: 90 € en vez de 116 €). Los códigos, cuando los hay, se publican en Instagram (@aj7.fitness) y en el boletín; por este chat no puedo crear descuentos.", gana=True),
+            faq(["talla", "tallas", "tallaje", "queda grande", "queda pequena", "xl", "xxl"], "La talla se elige en la ficha de cada prenda. Si dudas entre dos, dinos tu altura y peso y el equipo te aconseja; y si no aciertas, se cambia en 7 días."),
+            faq(["cuando vuelve", "cuanto tarda en volver", "cuando reponeis", "cuando entra", "cuando lo teneis", "tarda+volver"], "No tengo fecha de reposición por aquí. Si me dices el producto, te apunto en la lista y te aviso en cuanto llegue.", gana=True),
+            faq(["error+pagar", "error+pago", "error+tarjeta", "da error", "no me deja pagar", "no puedo pagar", "pago rechazado", "tarjeta rechazada", "me han cobrado", "me ha cobrado", "se me ha cobrado", "me habeis cobrado", "cobrado dos veces", "cobro duplicado", "cobrado"], "Desde este chat no puedo ver los cobros, así que no te voy a decir si se ha cobrado o no: lo comprueba el equipo y te contesta. Lo habitual es que, si la pasarela da error, el banco no llegue a cobrar. Mientras, puedes repetir el pedido con Bizum, PayPal o transferencia.", prio=True, gana=True, avisa="Error al pagar / duda sobre un cobro", pideTel=True),
+            faq(["cancelar", "cancelarlo", "cancela", "anular", "anularlo", "cambiar la direccion", "cambiar direccion", "cambio de direccion", "direccion de entrega", "otra direccion", "direccion equivocada", "me he equivocado"], "Eso lo hace el equipo, y cuanto antes mejor: si el pedido aún no ha salido, se puede cancelar o cambiarle la dirección. Dime el número de pedido (o el nombre y correo de la compra) y lo que quieres cambiar, y se lo paso ahora mismo.", prio=True, gana=True, avisa="Quiere cancelar un pedido o cambiar la dirección de entrega"),
+            faq(["mayorista", "al por mayor", "distribucion", "distribuidor", "distribuidores", "para mi gimnasio", "por caja", "por cajas", "precio por caja", "revender", "tarifa profesional"], "Las compras para gimnasios, la venta al por mayor y la distribución las lleva directamente el equipo: precios, mínimos y factura. Les dejo tu consulta; si me dices qué productos y qué cantidades, van más rápido.", prio=True, gana=True, avisa="Consulta de mayorista / gimnasio", pideTel=True),
+            faq(["puntos", "fidelidad", "tarjeta de puntos", "tarjeta de fidelidad", "tarjeta cliente", "club", "sorteo", "sorteos", "concurso"], "De eso no tengo información aquí y no quiero inventármela. Los sorteos se anuncian en Instagram (@aj7.fitness), con sus bases; lo de puntos o tarjeta de cliente se lo pregunto al equipo y te contestan.", prio=True, gana=True, avisa="Pregunta por sorteo, puntos o fidelidad"),
+            faq(["vegetariano", "vegetariana", "vegetarianos", "gelatina", "ovolactovegetariano", "ovolactovegetariana"], "Vegetariana no es lo mismo que vegana: las proteínas de suero (whey, ISO) y la caseína vienen de la leche, así que en principio encajan en una dieta vegetariana. Lo que hay que mirar son las cápsulas y perlas (muchas llevan gelatina animal) y el colágeno, que es de origen animal: viene en la etiqueta de cada producto. Dime cuál te interesa y el equipo te lo confirma antes de comprar.", prio=True, consejo=True, gana=True, avisa="Vegetariana: confirmar ingredientes"),
+            faq(["ponerme grande", "poner grande", "ponerme enorme", "muy musculosa", "ponerme como", "no quiero musculos", "sin ponerme"], "Tranquila: nadie se pone grande por tomar proteína ni por un bote de 2 kg. Para ganar mucho músculo hacen falta años de entrenar duro y comer de más. La proteína solo te ayuda a recuperarte y a no perder músculo.", consejo=True, gana=True),
+            faq(["hace falta", "me hace falta", "la necesito", "lo necesito", "merece la pena", "vale la pena", "es necesario", "es necesaria", "o no hace falta"], "Depende de lo que comas. Si con la comida ya llegas a tu proteína del día, no te hace falta ningún bote; si te quedas corta, un batido es la forma más cómoda de completar. Cuéntame qué sueles comer y cómo entrenas y te digo si la necesitas o no.", consejo=True, gana=True),
+            faq(["cuantos geles", "geles+maraton", "geles+km", "geles+carrera", "geles+llevar", "cada cuanto+gel"], "Como orientación general, en carreras de más de hora y media se suele tomar *un gel cada 40-45 minutos* a partir de la primera hora, siempre con agua, y probándolos antes en los entrenos largos, nunca por primera vez el día de la carrera. Para un maratón sale a unos 4-6 geles según tu ritmo. Si alguno lleva cafeína, lo pone en la ficha.", consejo=True, gana=True, botones=[["c_endurance", "Ver endurance"]]),
             faq(["factura"], "Sí, te hacemos factura: pídela con tu pedido y los datos fiscales.")]},
     "bloques": [
-        {"tipo": "cols", "clase": "tinte", "h2": "Por qué comprar aquí", "items": [
+        {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]},
+        {"tipo": "meta", "kicker": "Ayuda · sin cita", "eco": "META", "h2html": "¿Qué tomar según <em style=\"font-style:normal;color:var(--marca)\">tu meta</em>?", "h2": "¿Qué tomar según tu meta?",
+         "p": "Elige tu objetivo y te enseñamos lo que de verdad ayuda. Si prefieres, cuéntaselo al asistente: te contesta al momento y, si hace falta, te atiende una persona del equipo.", "cta": "Cuéntanos tu objetivo"},
+        {"tipo": "pack", "kicker": "Pack especial", "eco": "PACK", "h2html": "Pack <em>definición</em>", "h2": "Pack definición", "producto": "pack-def",
+         "barras": ["Proteína ISO 90 % + creatina Creapure", "Shaker de regalo y envío gratis"], "p": "El pack que anunciáis en Instagram, comprable en dos toques y con su stock controlado."},
+        {"tipo": "guia", "clase": "tinte", "kicker": "Guía AJ7", "eco": "GUÍA", "h2": "Antes de comprar, entiende qué compras",
+         "p": "Lo mismo que contáis en Instagram, en la tienda y junto al producto: quien entiende lo que toma, repite.", "items": [
+            {"kicker": "Errores comunes", "eco": "PROTEÍNA", "t1": "Te faltan 100 g", "t2": "de proteína", "p": "Un filete de pollo lleva unos 20 g. Si tu objetivo son 120 g al día, la cuenta no sale.", "cat": "proteinas", "cta": "Ver proteínas"},
+            {"kicker": "Guía AJ7", "eco": "CASEÍNA", "osc": True, "t1": "ISO vs caseína:", "t2": "esta es la diferencia", "p": "Las dos son buenas. Lo que cambia es cuándo y para qué: el aislado, rápido, después de entrenar; la caseína, lenta, antes de dormir.", "cat": "proteinas", "cta": "Comparar"},
+            {"kicker": "Guía AJ7", "eco": "CREATINA", "t1": "Creatina:", "t2": "3–5 g al día", "p": "Todos los días, a la hora que quieras y sin fase de carga. Es de lo más estudiado que hay.", "cat": "creatinas", "cta": "Ver creatinas"},
+            {"kicker": "Guía AJ7", "eco": "OMEGA3", "osc": True, "t1": "Todos hablan de proteína,", "t2": "casi nadie de omega 3", "p": "Salud cardiovascular, articulaciones, recuperación. No es una moda, es una base que casi nadie cubre.", "cat": "salud", "cta": "Ver salud"},
+            {"kicker": "Guía AJ7", "eco": "MAGNESIO", "t1": "Magnesio:", "t2": "todo lo que necesitas saber", "p": "Participa en la contracción muscular y en el descanso. Si entrenas fuerte y duermes regular, pregúntanos por él.", "cat": "vitaminas", "cta": "Ver vitaminas"},
+            {"kicker": "Guía AJ7", "eco": "BETA", "osc": True, "t1": "Beta-alanina:", "t2": "para qué sirve", "p": "Ayuda a aguantar las series largas e intensas. El hormigueo es normal y se pasa solo.", "cat": "aminoacidos", "cta": "Ver aminoácidos"}]},
+        {"tipo": "manifiesto", "kicker": "Manifiesto", "eco": "MANIFIESTO", "h2html": "No vamos a decirte que este bote te va a cambiar <em>la vida</em>", "h2": "Manifiesto",
+         "p": "Te vamos a decir si lo necesitas o no.", "criterios": [["Ningún bote construye músculo solo", "Sin comer bien, descansar y entrenar no hay nada que hacer."], ["Te escuchamos antes de venderte", "Cuéntanos tu objetivo y te decimos qué necesitas. Sin coste y sin cita."], ["Solo lo que necesitas", "Marcas exclusivas y los mejores precios de la zona, desde 2016."]]},
+        {"tipo": "cols", "kicker": "Comprar en AJ7", "eco": "ENVÍO", "h2": "Rápido, seguro y cerca", "items": [
             ["Sale hoy, llega en 24-48 h", "Con MRW, y gratis a partir de 29,90 €. Si estás en Guadalajara, lo recoges en tienda sin coste."],
             ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco."],
-            ["Asesoramiento de verdad", "Desde 2016 ayudando a cada persona con su objetivo. Pregunta por WhatsApp y te contesta el equipo."],
-            ["Marcas exclusivas", "GN Nutrition, Vitobest, Amix, BIG, Life Pro, IO Genix y más, a los mejores precios de la zona."]]},
-        {"tipo": "destacado", "h2": "Moda AJ7: viste tu pasión", "p": "Camisetas «One More Rep» y «AJ7 Bodybuilding Club», y los accesorios que usas cada día en el gimnasio: guantes, straps, cinturón y shaker.", "cat": "ropa", "cta": "Ver ropa y accesorios"},
-        {"tipo": "marcas", "clase": "tinte", "h2": "Las marcas que mueven la tienda", "p": "Toca una marca para ver solo sus productos.", "marcas": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"]},
-        {"tipo": "planes", "h2": "Planes personalizados", "p": "No es una plantilla: el equipo te prepara la rutina según tu nivel, tu objetivo y los días que puedes entrenar.", "ids": "planes"},
-        {"tipo": "tienda", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
+            ["Asesoramiento de verdad", "Pregunta por WhatsApp: el asistente contesta al momento y el equipo, cuando hace falta."],
+            ["Stock real", "Lo que ves disponible, lo hay. Y si se agota, te avisamos cuando vuelve."]]},
+        {"tipo": "destacado", "clase": "tinte", "kicker": "Moda AJ7", "eco": "ROPA", "h2": "Viste tu pasión, marca tu estilo", "p": "Camisetas «One More Rep» y «AJ7 Bodybuilding Club», y los accesorios que usas cada día en el gimnasio: guantes, straps, cinturón y shaker.", "cat": "ropa", "cta": "Ver ropa y accesorios"},
+        {"tipo": "marcas", "kicker": "Marcas", "eco": "MARCAS", "h2": "Las marcas que mueven la tienda", "p": "Toca una marca para ver solo sus productos.", "marcas": ["GN Nutrition", "Vitobest", "Amix", "BIG", "Life Pro", "IO Genix", "American Nutrition", "Pro Nutrition", "Sauzero", "Gorila"]},
+        {"tipo": "planes", "kicker": "Rutina AJ7", "eco": "RUTINA", "h2": "Planes personalizados", "p": "No es una plantilla: te preparamos la rutina según tu nivel, tu objetivo y los días que puedes entrenar. Sigue a Chechu en Instagram: @chechu.aj7fitness.", "ids": "planes"},
+        {"tipo": "tienda", "kicker": "Tienda física", "eco": "TIENDA", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba. En Instagram: @aj7.fitness.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
          "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara"], ["Teléfono", "949 028 282"], ["WhatsApp", "624 025 626"], ["Correo", "info@aj7fitness.com"], ["Horario", "El de la tienda (se pone el definitivo, con festivos)"]]},
-        {"tipo": "opiniones", "clase": "tinte", "h2": "Lo que más valoran vuestros clientes", "puntos": [["Calidad-precio", "Lo primero que destacan en las opiniones públicas."], ["Variedad y sabores", "Con mención a las proteínas ISO+."], ["Envío en menos de 24 h", "Y las incidencias, resueltas rápido."], ["La atención del equipo", "El motivo por el que repiten."]],
+        {"tipo": "opiniones", "clase": "tinte", "kicker": "Opiniones", "eco": "5/5", "h2": "Lo que más valoran vuestros clientes", "puntos": [["Calidad-precio", "Lo primero que destacan en las opiniones públicas."], ["Variedad y sabores", "Con mención a las proteínas ISO+."], ["Envío en menos de 24 h", "Y las incidencias, resueltas rápido."], ["La atención del equipo", "El motivo por el que repiten."]],
          "nota": "En la web final aquí se cargan solas vuestras reseñas reales de Google, con su nota y su número de opiniones (eso también ayuda a salir más arriba en las búsquedas). En esta propuesta solo resumimos lo que ya dicen las opiniones públicas de la tienda."},
-        {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [
+        {"tipo": "faq", "kicker": "Dudas", "eco": "FAQ", "h2": "Preguntas frecuentes", "items": [
             ["¿Cuánto tarda el envío y cuánto cuesta?", "Enviamos con MRW en 24-48 h laborables. Los pedidos hechos antes de las 18:00 salen el mismo día. El envío es gratis a partir de 29,90 €; por debajo cuesta 5,50 €."],
             ["¿Cómo puedo pagar?", "Con tarjeta, Bizum, PayPal, contra reembolso (en efectivo al repartidor) o transferencia bancaria. Con transferencia, el pedido sale cuando recibimos el ingreso."],
             ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos por WhatsApp cuando esté listo."],
             ["¿Puedo devolver un producto?", "Tienes 7 días desde que lo recibes, sin usar y con su embalaje original. En ropa se puede cambiar la talla. Si llega con algún desperfecto, envíanos una foto y nos hacemos cargo."],
             ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]},
-        {"tipo": "boletin", "h2": "Ofertas antes que nadie", "p": "Una vez por semana: lo nuevo, lo que vuelve a haber y los descuentos. Sin spam."}],
+        {"tipo": "boletin", "kicker": "Boletín", "h2": "Ofertas antes que nadie", "p": "Una vez por semana: lo nuevo, lo que vuelve a haber y los descuentos. Sin spam."},
+        {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]}],
 }
 
 # ------------------------------------------------------------------ plantillas
@@ -313,30 +386,51 @@ ALIMENTACION = {
 # ------------------------------------------------------------------ páginas
 def estilo(t): return ";".join(f"{k}:{v}" for k, v in t.items())
 
+def titulo(b):
+    k = f'<span class="kicker">{e(b["kicker"])}</span>' if b.get("kicker") else ""
+    eco = f' class="eco" data-eco="{e(b["eco"])}"' if b.get("eco") else ""
+    return f'{k}<h2{eco}>{b.get("h2html") or e(b["h2"])}</h2>'
+
 def bloque(b, c):
     cl = f"bloque {b.get('clase', '')}".strip()
+    if b["tipo"] == "cinta":
+        t = "".join(f"<span>{e(x)}</span>" for x in b["palabras"] * 6)
+        return f'<div class="cinta-m" aria-hidden="true"><div>{t}{t}</div></div>'
+    if b["tipo"] == "meta":
+        tarj = "".join(f'<button class="meta" data-obj="{e(o["id"])}"><b>{e(o["nombre"])}</b><span>{e(o["resumen"])}</span><em>Ver qué tomar</em></button>' for o in c["objetivos"])
+        return f'<section class="bloque oscuro" id="meta"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="metas">{tarj}</div><p style="margin-top:26px"><button class="btn grande" data-abre-chat>{e(b["cta"])}</button></p></div></section>'
+    if b["tipo"] == "manifiesto":
+        cr = "".join(f"<div><b>{e(t)}</b><p>{e(x)}</p></div>" for t, x in b["criterios"])
+        return f'<section class="bloque oscuro manifiesto"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="criterios">{cr}</div></div></section>'
+    if b["tipo"] == "guia":
+        tarj = "".join(f'<article class="guia-c {"osc" if g.get("osc") else ""}" data-eco="{e(g["eco"])}"><span class="kicker">{e(g["kicker"])}</span><h3>{e(g["t1"])}<em>{e(g["t2"])}</em></h3><p>{e(g["p"])}</p><button data-cat="{e(g["cat"])}">{e(g["cta"])}</button></article>' for g in b["items"])
+        return f'<section class="{cl}" id="guia"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="guias">{tarj}</div></div></section>'
+    if b["tipo"] == "pack":
+        pr = next(x for x in c["productos"] if x["id"] == b["producto"])
+        f2 = lambda n: str("%.2f" % n).replace(".", ",").replace(",00", "")
+        return f'<section class="{cl}" id="pack"><div class="env pack"><div>{titulo(b)}<ul class="barras" style="margin-top:18px">' + "".join(f"<li>{e(x)}</li>" for x in b["barras"]) + f'</ul><p class="precio-p">{f2(pr["precio"])} €<s>{f2(pr["antes"])} €</s></p><p class="entrada">{e(b["p"])}</p><p style="margin-top:22px"><button class="btn grande" data-add="{e(pr["id"])}">Añadir el pack al carrito</button></p></div><div class="pack-img"><img src="{e(pr["grande"])}" alt="{e(pr["nombre"])}" loading="lazy" width="380" height="380"></div></div></section>'
     if b["tipo"] == "cols":
-        return f'<section class="{cl}"><div class="env"><h2>{e(b["h2"])}</h2><div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["items"]) + "</div></div></section>"
+        return f'<section class="{cl}"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["items"]) + "</div></div></section>"
     if b["tipo"] == "planes":
         ps = [p for p in c["productos"] if p["cat"] == b["ids"]]
         tarj = "".join(f'<div class="plan"><h3>{e(p["nombre"])}</h3><p>{e(p.get("detalle", ""))}</p><span class="precio">{str("%.2f" % p["precio"]).replace(".", ",")} €' + (f'<s>{str("%.2f" % p["antes"]).replace(".", ",")} €</s>' if p.get("antes") else "") + f'</span><button class="btn" data-ver="{e(p["id"])}">Quiero el mío</button></div>' for p in ps)
-        return f'<section class="bloque oscuro" id="planes"><div class="env"><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><button class="btn" data-abre-chat>Hablar con el equipo</button></div></div></div></section>'
+        return f'<section class="bloque oscuro" id="planes"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><button class="btn" data-abre-chat>Hablar con el equipo</button></div></div></div></section>'
     if b["tipo"] == "tienda":
         from urllib.parse import quote
         datos = "".join(f"<li><b>{e(k)}</b><span>{e(v)}</span></li>" for k, v in b["datos"])
-        return f'<section class="bloque" id="tienda"><div class="env partido"><div><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul><p style="margin-top:20px"><a class="btn sec" href="https://www.google.com/maps/search/?api=1&query={quote(b["mapa"])}" target="_blank" rel="noopener">Cómo llegar</a></p></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
+        return f'<section class="bloque" id="tienda"><div class="env partido"><div>{titulo(b)}<p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul><p style="margin-top:20px"><a class="btn sec" href="https://www.google.com/maps/search/?api=1&query={quote(b["mapa"])}" target="_blank" rel="noopener">Cómo llegar</a></p></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
     if b["tipo"] == "opiniones":
-        return f'<section class="{cl}" id="opiniones"><div class="env"><h2>{e(b["h2"])}</h2><div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
+        return f'<section class="{cl}" id="opiniones"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
     if b["tipo"] == "marcas":
-        return f'<section class="{cl}" id="marcas-b"><div class="env"><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><div class="marcas-b">' + "".join(f'<button data-marca="{e(m)}">{e(m)}</button>' for m in b["marcas"]) + "</div></div></section>"
+        return f'<section class="{cl}" id="marcas-b"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="marcas-b">' + "".join(f'<button data-marca="{e(m)}">{e(m)}</button>' for m in b["marcas"]) + "</div></div></section>"
     if b["tipo"] == "destacado":
         ps = [p for p in c["productos"] if p["cat"] == b["cat"] and p.get("img")][:4]
         fotos = "".join(f'<img src="{e(p["grande"])}" alt="{e(p["nombre"])}" loading="lazy" width="400" height="400">' for p in ps)
-        return f'<section class="{cl}"><div class="env partido"><div><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><p style="margin-top:22px"><button class="btn grande" data-cat="{e(b["cat"])}">{e(b["cta"])}</button></p></div><div class="foto-b">{fotos}</div></div></section>'
+        return f'<section class="{cl}"><div class="env partido"><div>{titulo(b)}<p class="entrada">{e(b["p"])}</p><p style="margin-top:22px"><button class="btn grande" data-cat="{e(b["cat"])}">{e(b["cta"])}</button></p></div><div class="foto-b">{fotos}</div></div></section>'
     if b["tipo"] == "boletin":
-        return f'<section class="bloque oscuro"><div class="env"><h2>{e(b["h2"])}</h2><p class="entrada">{e(b["p"])}</p><form class="boletin" id="fBoletin"><label class="sr" for="boletinCorreo">Tu correo</label><input id="boletinCorreo" type="email" required placeholder="tu@correo.com" autocomplete="email"><button class="btn grande" style="background:var(--fondo);color:var(--tinta)">Apuntarme</button></form></div></section>'
+        return f'<section class="bloque oscuro"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><form class="boletin" id="fBoletin"><label class="sr" for="boletinCorreo">Tu correo</label><input id="boletinCorreo" type="email" required placeholder="tu@correo.com" autocomplete="email"><button class="btn grande" style="background:var(--fondo);color:var(--tinta)">Apuntarme</button></form></div></section>'
     if b["tipo"] == "faq":
-        return f'<section class="{cl}" id="faq"><div class="env"><h2>{e(b["h2"])}</h2><div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in b["items"]) + "</div></div></section>"
+        return f'<section class="{cl}" id="faq"><div class="env">{titulo(b)}<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in b["items"]) + "</div></div></section>"
     return ""
 
 def aviso(c, panel=False):
@@ -351,7 +445,7 @@ def jsonld(c):
     return json.dumps(d, ensure_ascii=False)
 
 def cfg_js(c):
-    quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex"}
+    quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}
     return json.dumps({k: v for k, v in c.items() if k not in quita}, ensure_ascii=False, separators=(",", ":"))
 
 def pagina_tienda(c, prof):
@@ -379,6 +473,7 @@ def pagina_tienda(c, prof):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{e(c["fuentes"])}">
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css">
+{f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css">' if c.get("marca") else ""}
 <script type="application/ld+json">{jsonld(c)}</script>
 </head>
 <body>
@@ -388,15 +483,15 @@ def pagina_tienda(c, prof):
   <div class="env cab-f">
     <a class="logo" href="#" aria-label="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
-    <div class="cab-acc"><a href="panel.html" title="El panel que usa la tienda por dentro">Panel de la tienda</a><button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
+    <div class="cab-acc"><a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a><button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
   <nav class="cats" aria-label="Categorías"><div class="env"><button data-cat="">Todo</button>{cats}</div></nav>
 </header>
 <main>
-<section class="hero"><div class="env">
-  <div><h1>{h["h1"]}</h1><p>{e(h["p"])}</p>
+<section class="hero{' portada-m' if c.get('marca') else ''}"><div class="env">
+  <div>{f'<span class="kicker">{e(h["kicker"])}</span>' if h.get("kicker") else ''}<h1{f' class="eco" data-eco="{e(h["eco"])}"' if h.get("eco") else ''}>{h["h1"]}</h1><p>{e(h["p"])}</p>
     <div class="botones"><a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a><button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
-    <ul class="hero-datos">{datos}</ul></div>
+    {'<ul class="barras">' + "".join(f"<li>{e(x)}</li>" for x in h["barras"]) + '</ul>' if h.get("barras") else f'<ul class="hero-datos">{datos}</ul>'}</div>
   <div id="heroVisual" aria-label="Productos destacados"></div>
 </div></section>
 {objs}
@@ -430,7 +525,7 @@ def pagina_tienda(c, prof):
 def pagina_panel(c, prof):
     logo = f'<img src="{e(c["logo"])}" alt="">' if c.get("logo") else e(c["marcaCorta"])
     return f"""<!doctype html>
-<html lang="es" style="--marca:{c["tema"]["--marca"]};--marca2:{c["tema"]["--marca2"]}">
+<html lang="es" style="{e(estilo(c.get("panelTema") or {"--marca": c["tema"]["--marca"], "--marca2": c["tema"]["--marca2"]}))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -452,11 +547,49 @@ def pagina_panel(c, prof):
 </html>
 """
 
+def pagina_demo(c, prof):
+    logo = f'<img src="{e(c["logo"])}" alt="">' if c.get("logo") else e(c["marcaCorta"])
+    tema = c.get("panelTema") or {"--marca": c["tema"]["--marca"], "--marca2": c["tema"]["--marca2"]}
+    return f"""<!doctype html>
+<html lang="es" style="{e(estilo(tema))}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(c["nombre"])} · asistente de WhatsApp y panel</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Demostración del asistente de WhatsApp de {e(c["nombre"])} y del panel de la tienda: pedidos, stock y atención.">
+<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="stylesheet" href="{prof}tiendas/motor/panel.css">
+</head>
+<body>
+{aviso(c, True)}
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>Asistente de WhatsApp y panel de la tienda</p></div><span class="chip-demo">Datos de demostración</span><span class="hueco"></span>
+  <a class="p" href="./" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button><button data-a="reiniciar">Reiniciar demo</button></header>
+<main class="area-demo">
+  <section class="col" aria-label="Quién escribe"><h2>Chats</h2><p class="nota">Elige quién escribe a la tienda.</p><div class="contactos" id="contactos"></div></section>
+  <section class="col tel" aria-label="Conversación de WhatsApp">
+    <div class="tel-cab"><div class="av">{logo}</div><div><b>{e(c["nombre"])}</b><small id="quien"></small></div></div>
+    <div id="chat" aria-live="polite"></div>
+    <form id="fMovil"><input id="texto" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>
+  </section>
+  <section class="col panel-col" aria-label="Panel de la tienda"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></section>
+</main>
+<div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
+<script>window.TIENDA = {cfg_js(c)};</script>
+<script src="{prof}tiendas/motor/comun.js"></script>
+<script src="{prof}tiendas/motor/panel.js"></script>
+<script src="{prof}tiendas/motor/demo.js"></script>
+</body>
+</html>
+"""
+
+PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
 for c in TODAS:
     destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)
     prof = "../" * len(c["carpeta"].split("/"))
-    for nombre, texto in (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof))):
+    c.setdefault("personas", PERSONAS)
+    for nombre, texto in (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof))):
         with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
     print("ok", c["carpeta"], len(c["productos"]), "productos")

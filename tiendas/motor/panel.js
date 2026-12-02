@@ -17,7 +17,7 @@
       <td>${esc(p.cliente.nombre)}<small>${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'} · ${p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
       ${corto ? '' : `<td>${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</td>`}
       <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></td>
-      <td><span class="pill e-${p.estado}">${ESTADOS[p.estado]}</span>${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
+      <td><span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
       <td class="acc">${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}</td></tr>`;
   }
   // ---- gráficas (SVG a mano, con etiqueta al pasar)
@@ -74,8 +74,10 @@
         </tbody></table></div>${l.length > 80 ? `<p class="intro">Se muestran 80 de ${l.length}. Usa el buscador para afinar.</p>` : ''}`;
     }
     if (pest === 'atencion') {
-      const chat = S.chat;
-      return `<div class="dos-col"><div><h3>Chat de la web</h3><p class="intro">Lo que el cliente habla con el asistente. Si pide una persona o el asistente no sabe, contestáis vosotros desde aquí y le llega al mismo chat.</p>
+      const canales = Object.keys(S.chats).filter((k) => S.chats[k].length); const canal = S.chats[S.canal]?.length ? S.canal : canales[0] || 'web'; S.canal = canal; const chat = window.TO.chatDe(canal);
+      const nombreCanal = (k) => (C.personas || {})[k]?.nombre || 'Chat de la web';
+      return `<div class="dos-col"><div><h3>Conversaciones</h3><p class="intro">Lo que el cliente habla con el asistente. Si pide una persona o el asistente no sabe, contestáis vosotros desde aquí y le llega al mismo chat.</p>
+          ${canales.length > 1 ? `<div class="filtros">${canales.map((k) => `<button class="chip ${k === canal ? 'sel' : ''}" data-canal="${esc(k)}">${esc(nombreCanal(k))}</button>`).join('')}</div>` : ''}
           <div class="chat-p">${chat.length ? chat.slice(-30).map((m) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div></div>`).join('') : '<div class="vacio">Aún no ha escrito nadie. Abre la tienda y prueba el asistente.</div>'}</div>
           <form id="fResp" class="resp"><input id="resp" placeholder="Escribe como persona del equipo…" aria-label="Respuesta" autocomplete="off"><button class="p">Enviar</button></form></div>
         <div><h3>Esperando reposición <span class="cuenta">${S.espera.length}</span></h3>
@@ -115,6 +117,7 @@
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
     if (d.fped) { fPed = d.fped; pintar(); return; }
+    if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
     if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado por WhatsApp.`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = Number(prompt(`¿Cuántas unidades de «${p.nombre}» han llegado?`, '12')); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados por WhatsApp: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }

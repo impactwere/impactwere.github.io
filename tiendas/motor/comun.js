@@ -3,7 +3,7 @@
    La configuración de cada tienda llega en window.TIENDA. */
 (() => {
   const C = window.TIENDA;
-  const CLAVE = `impactwere-tienda-${C.id}-v3`;
+  const CLAVE = `impactwere-tienda-${C.id}-v4`;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ%+ ]/g, ' ').replace(/\s+/g, ' ').trim();
   const euro = (n) => `${(Math.round(n * 100) / 100).toFixed(2).replace('.', ',')} €`;
@@ -50,10 +50,13 @@
     pedidos.sort((a, b) => b.ts - a.ts);
     const agot = C.productos.filter((p) => productos[p.id].stock === 0 && !p.servicio);
     const espera = agot.slice(0, 2).map((p, i) => ({ tel: `60011122${i}`, nombre: NOMBRES[i + 3].split(' ')[0], producto: p.id, ts: Date.now() - (i + 2) * 3600e3 }));
-    return { v: 3, productos, pedidos, seq, espera, avisos: [], chat: [], sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Inventario sincronizado con la tienda online' }] };
+    { const hab = (C.personas || {}).habitual; const pv = hab && pedidos.find((p) => p.estado === 'enviado' || p.estado === 'listo'); if (pv) pv.cliente = { nombre: hab.nombre, tel: hab.tel, canal: 'habitual' }; }
+    return { v: 4, productos, pedidos, seq, espera, avisos: [], chats: { web: [] }, canal: 'web', sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Inventario sincronizado con la tienda online' }] };
   }
   let E;
-  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 3) { E = inicial(); guardar(); } return E; }
+  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); guardar(); } return E; }
+  const chatDe = (c = 'web') => (E.chats[c] ||= []);
+  let canalAct = 'web';
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } }
   const oyentes = [];
   const alCambiar = (f) => oyentes.push(f);
@@ -63,7 +66,7 @@
 
   const stock = (id) => E.productos[id]?.stock ?? 0;
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };
-  function aviso(tipo, txt, extra = {}) { E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, ...extra }); }
+  function aviso(tipo, txt, extra = {}) { E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, canal: canalAct, ...extra }); }
   function mover(txt) { E.mov.unshift({ ts: Date.now(), txt }); if (E.mov.length > 200) E.mov.length = 200; }
 
   /** Crea un pedido (de la web o del asistente), descuenta el stock y avisa si algo queda bajo mínimo. */
@@ -88,14 +91,14 @@
     p.estado = estado; if (estado === 'enviado') p.seguimiento = `MRW ${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
     mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`);
     const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa} (seguimiento ${p.seguimiento}). Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
-    if (txt && p.cliente.demo) E.chat.push({ dir: 'out', txt, ts: Date.now() });
+    if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
   }
   function entrada(id, n) {
     const p = E.productos[id]; const cfg = prodCfg(id); p.stock += n;
     mover(`Entrada de mercancía: +${n} × ${cfg.nombre} (stock ${p.stock})`);
     const esp = E.espera.filter((e) => e.producto === id);
-    for (const e of esp) if (e.demo) E.chat.push({ dir: 'out', ts: Date.now(), txt: `🎉 ¡Ya ha llegado *${cfg.nombre}*! Vuelve a haber stock (${euro(cfg.precio)}). ¿Te lo aparto o lo pides en la web?`, botones: [[`ap_${id}`, 'Apártamelo en tienda']] });
+    for (const e of esp) if (e.canal) chatDe(e.canal).push({ dir: 'out', ts: Date.now(), txt: `🎉 ¡Ya ha llegado *${cfg.nombre}*! Vuelve a haber stock (${euro(cfg.precio)}). ¿Te lo aparto o lo pides en la web?`, botones: [[`ap_${id}`, 'Apártamelo en tienda']] });
     E.espera = E.espera.filter((e) => e.producto !== id);
     for (const a of E.avisos) if (a.tipo === 'stock' && a.producto === id) a.hecho = true;
     cambio();
@@ -106,15 +109,19 @@
   // ---------------------------------------------------------------- el asistente de WhatsApp
   const B = (texto, botones = []) => ({ texto, botones });
   const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
+  const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
+  function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t)) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
   function buscarProducto(t) {
     let mejor = null, puntos = 0;
     for (const p of C.productos) {
+      { const tw = t.split(' '), nn = norm(p.nombre); if (tw.some((w, i) => w === 'con' && tw[i + 1] && nn.includes('sin ' + tw[i + 1]))) continue; }
       const claves = [p.nombre, ...(p.claves || [])];
       for (const k of claves) { const n = norm(k); if (n.length > 2 && palabra(n).test(t) && n.length + 100 > puntos) { mejor = p; puntos = n.length + 100; } }
       if (puntos < 100) { // por palabras sueltas del nombre (marca, formato)
         const pal = norm(p.nombre).split(' ').filter((w) => w.length > 3 && !/^(para|con|sin|los|las|del|gramos|caps|capsulas)$/.test(w));
         const n = pal.filter((w) => t.split(' ').includes(w)).length;
-        if (n >= 2 && n > puntos) { mejor = p; puntos = n; }
+        const sc = n + n / (pal.length + 1); // a igualdad de palabras gana el nombre que mejor encaja (no un pack que lo menciona)
+        if (n >= 2 && sc > puntos) { mejor = p; puntos = sc; }
       }
     }
     return mejor;
@@ -133,62 +140,161 @@
     const l = C.productos.filter((p) => p.cat === cat.id).slice(0, 7);
     return B(`*${cat.nombre}*\n${l.map(linea).join('\n')}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]);
   }
-  function estadoDe(t) {
+  function estadoDe(t, queja = false) {
     const m = t.toUpperCase().match(new RegExp(`${C.prefijo}[- ]?(\\d{3,6})`));
-    const ped = m ? E.pedidos.find((p) => p.id === `${C.prefijo}-${m[1]}`) : E.pedidos.find((p) => p.cliente.demo);
-    if (!ped) return B(`Dime el número de tu pedido (empieza por *${C.prefijo}-*, viene en el correo de confirmación) y te digo cómo va.`);
-    return B(`Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${l.cant} × ${prodCfg(l.id)?.nombre}`).join('\n')}\nTotal: ${euro(ped.total)} · ${PAGOS[ped.pago]}\nEstado: *${ESTADOS[ped.estado]}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${ped.estado === 'pendiente' ? '\nEn cuanto veamos la transferencia, sale.' : ''}`, [['m_humano', 'Hablar con nosotros']]);
+    const ped = m ? E.pedidos.find((p) => p.id === `${C.prefijo}-${m[1]}`) : E.pedidos.find((p) => p.cliente.canal === canalAct);
+    const ses = (E.sesion[canalAct] ||= {});
+    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número (viene en el correo de confirmación) o dime el nombre con el que se hizo y lo mira el equipo.`, [['m_humano', 'Hablar con nosotros']]); }
+    if (m && ped.cliente.canal !== canalAct) { // el número solo no basta: los detalles se dan desde el contacto que hizo el pedido
+      aviso('humano', `Preguntan por el pedido ${ped.id} desde otro número. Comprobar quién es antes de dar datos.`);
+      return B(`Por seguridad, los detalles de un pedido solo los doy desde el mismo número con el que se hizo 🔒 Le paso tu consulta sobre *${ped.id}* al equipo y te contestan por aquí.`, [['m_humano', 'Hablar con nosotros']]);
+    }
+    if (!ped) {
+      ses.pendiente = 'buscar tu pedido';
+      if (queja) aviso('humano', 'Un cliente dice que su pedido no ha llegado y no aparece ningún pedido con su número.');
+      return B(`${queja ? 'Vaya, lo siento 😕 Vamos a mirarlo ya. ' : ''}Dime el número de tu pedido (empieza por *${C.prefijo}-*, viene en el correo de confirmación) y te digo cómo va. Si no lo tienes a mano, dime el nombre y el correo o teléfono con el que lo hiciste y lo busca el equipo.`, queja ? [['m_humano', 'Hablar con nosotros']] : []);
+    }
+    if (queja) aviso('humano', `Reclamación: el cliente dice que el pedido ${ped.id} no ha llegado.`);
+    return B(`${queja ? 'Siento el retraso 😕 Te cuento cómo está y se lo paso al equipo para que lo revise.\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${l.cant} × ${prodCfg(l.id)?.nombre}`).join('\n')}\nTotal: ${euro(ped.total)} · ${PAGOS[ped.pago]}\nEstado: *${ESTADOS[ped.estado]}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${ped.estado === 'pendiente' ? '\nEn cuanto veamos la transferencia, sale.' : ''}`, [['m_humano', 'Hablar con nosotros']]);
   }
   function responder(ent) {
-    const s = E.sesion; const yo = { nombre: s.nombre || 'Cliente de la demo', tel: '600 111 222', demo: true };
+    const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || 'Cliente de la web', tel: s.tel || per.tel || '600 111 222', canal: canalAct };
     if (ent.id) {
       const id = ent.id;
       if (id === 'm_cat') return catalogo();
       if (id === 'm_pedido') return estadoDe('');
+      if (id.startsWith('ver_') || id.startsWith('esp_')) s.prod = id.slice(4);
       if (id === 'm_envio') return B(C.bot.envios);
       if (id === 'm_humano') { aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
       if (id.startsWith('c_')) return catalogo(C.categorias.find((c) => c.id === id.slice(2)));
       if (id.startsWith('web_')) return { ...B('Te lo abro en la tienda 👇'), accion: { cat: id.slice(4) } };
       if (id.startsWith('ver_')) return { ...B('Te lo abro en la tienda 👇'), accion: { producto: id.slice(4) } };
-      if (id.startsWith('esp_')) { const p = prodCfg(id.slice(4)); if (p && !E.espera.some((e) => e.demo && e.producto === p.id)) E.espera.push({ ...yo, producto: p.id, ts: Date.now() }); return B(`Hecho 👍 En cuanto llegue *${p?.nombre}* te escribo por aquí.`, [['m_cat', 'Ver otros productos']]); }
+      if (id.startsWith('esp_')) { const p = prodCfg(id.slice(4)); if (p && !E.espera.some((e) => e.canal === canalAct && e.producto === p.id)) E.espera.push({ ...yo, producto: p.id, ts: Date.now() }); return B(`Hecho 👍 En cuanto llegue *${p?.nombre}* te escribo por aquí.`, [['m_cat', 'Ver otros productos']]); }
       if (id.startsWith('ap_')) {
         const p = prodCfg(id.slice(3)); if (!p || stock(p.id) <= 0) return p ? ficha(p) : menu();
         const ped = crearPedido({ origen: 'whatsapp', cliente: yo, lineas: [{ id: p.id, cant: Math.min(s.cant || 1, stock(p.id)), precio: p.precio }], envio: 'tienda', pago: 'tienda' });
-        s.cant = 1;
+        s.cant = 1; s.apartado = ped.id; s.prod = p.id;
         return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando']]);
       }
       return menu();
     }
     const t = norm(ent.texto);
     if (!t) return menu();
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && t.split(' ').length <= 3) return menu();
-    if (/\b(mi pedido|donde esta mi pedido|como va mi pedido|seguimiento|no me ha llegado|cuando llega mi pedido)\b/.test(t) || new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t)) return estadoDe(ent.texto);
-    const cuidado = (C.bot.cuidado || []).find((f) => f.claves.some((k) => palabra(k).test(t)));
-    if (cuidado) { aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
-    const quierePrecio = /\b(cuanto|precio|vale|cuesta|apart|reserv|quiero|teneis|hay|queda|guarda|stock)\b/.test(t);
-    const faq = C.bot.faqs.find((f) => f.claves.some((k) => palabra(k).test(t)));
+    const pal = t.split(' ');
+    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && pal.length <= 3) return menu();
+    if (/\b(audio|nota de voz|mensaje de voz)\b/.test(t) && /^\W*[\[(]/.test(ent.texto)) return B('No puedo escuchar audios por aquí 🙏 ¿Me lo escribes en un mensaje y te contesto al momento?');
+
+    // 1) salud: siempre lo primero, y nunca se recomienda producto
+    const edad = Number((t.match(/(?:^| )(\d{1,2}) anos(?: |$)/) || [])[1]) || 0;
+    const cuidado = (C.bot.cuidado || []).find((f) => f.claves.some((k) => casa(k, t))) || (edad >= 8 && edad <= 17 && !/hace \d+ anos/.test(t) ? (C.bot.cuidado || []).find((f) => f.menor) : null);
+    if (cuidado) { s.delicado = cuidado.motivo || 'salud'; guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
+    const noRecomiendo = () => { if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Sigue preguntando por productos tras una consulta delicada (${s.delicado}): «${ent.texto}»`); } guardar(); return B(C.bot.delicado || 'Por lo que me has contado, prefiero no recomendarte productos por este chat 🙏 Eso tiene que verlo antes tu médico, y el equipo ya tiene tu consulta para orientarte después.', [['m_humano', 'Hablar con nosotros']]); };
+    if (s.delicado && pal.length <= 7 && /\b(lo compro|me lo tomo|lo tomo|puedo|entonces|igual|da igual|pasa algo)\b/.test(t)) return B('Eso te lo tiene que decir tu médico, no nosotros 🙏 Si te da el visto bueno, aquí te ayudamos a elegir. Mientras, el equipo ya tiene tu consulta.', [['m_humano', 'Hablar con nosotros']]);
+
+    // 2) datos que da el cliente (nombre, teléfono, correo)
+    const telDado = (ent.texto.match(/(?:\+34 ?)?[6789]\d{2}[ .]?\d{3}[ .]?\d{3}(?!\d)|[6789]\d{2}(?:[ .]?\d{2}){3}(?!\d)/) || [])[0];
+    const correo = (ent.texto.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [])[0];
+    const nomDado = (ent.texto.match(/(?:[Ss]oy|[Mm]e llamo|[Aa] nombre de|[Mm]i nombre es|[Mm]i nombre,?|[Dd]e parte de)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)/) || [])[1] || (s.apartado && (ent.texto.match(/^([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})\s*,/) || [])[1]);
+    if (nomDado) { s.nombre = nomDado; yo.nombre = nomDado; for (const p of E.pedidos) if (p.cliente.canal === canalAct && p.origen === 'whatsapp') p.cliente.nombre = nomDado; }
+    if (telDado) { s.tel = telDado; yo.tel = telDado; }
+    if (correo) s.correo = correo;
+    const contacto = [s.nombre, s.tel, s.correo].filter(Boolean).join(' · ');
+
+    if (/\b(que me llamen|que me llameis|llamadme|llamarme|me llamais|me podeis llamar|me llaman)\b/.test(t)) {
+      aviso('humano', `Pide que le llamen${contacto ? `: ${contacto}` : ' (no ha dejado teléfono)'}.`); guardar();
+      return B(s.tel ? `Hecho${s.nombre ? `, ${s.nombre}` : ''} 👍 Le paso al equipo que te llame al *${s.tel}* en cuanto pueda.` : `Claro. ¿A qué número te llamamos?${C.telefono ? ` Si lo prefieres, llama tú al ${C.telefono}.` : ''}`);
+    }
+    if ((telDado || correo || nomDado) && s.pendiente && !/\?/.test(ent.texto)) { aviso('humano', `Datos para «${s.pendiente}»: ${contacto}. Mensaje: «${ent.texto}»`); guardar(); return B(`Apuntado 👍 Le paso al equipo tus datos (${contacto}) para ${s.pendiente}. Te contestan por aquí${s.tel ? ' o te llaman' : ''}.`); }
+    // 3) «avísame cuando vuelva»
+    if (/\bavis\w*\b/.test(t) && /\b(vuelva|llegue|haya|repong\w*|stock|entre|tengais|este)\b/.test(t)) {
+      const pr = buscarProducto(t) || prodCfg(s.prod);
+      if (pr && stock(pr.id) <= 0) return responder({ id: `esp_${pr.id}` });
+      aviso('humano', `Quiere que le avisen cuando llegue un producto${s.pedia ? ` («${s.pedia}»)` : ''}${contacto ? `. Contacto: ${contacto}` : ''}.`); guardar();
+      return B(`Apuntado 👍 Se lo paso al equipo${correo ? ` con tu correo (${correo})` : ''} y te avisan cuando lo tengan. Si me dices el producto exacto, lo anoto también.`);
+    }
+    // 4) pedidos y reclamaciones
+    const faq = mejorFaq(t);
+    const responderFaq = (f) => { if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
+    const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
+    const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
+    if (faq && faq.prio && !numPed) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
+    const dePedido = /\bpedido\b/.test(t) && /\b(cuando|sale|salio|salido|llega|llegado|estado|como va|confirm\w*|pague|pagado|buscad\w*|buscar\w*|numero|donde)\b/.test(t);
+    if (numPed || queja || dePedido || /\b(mi pedido|donde esta mi pedido|como va (mi|el) pedido|seguimiento|cuando llega mi pedido|estado del pedido)\b/.test(t)) return estadoDe(ent.texto, queja);
+    // 5) cortesía
+    if (pal.length <= 6 && !/\?/.test(ent.texto) && /^(muchas gracias|gracias|vale|ok|okey|perfecto|genial|estupendo|de acuerdo|entendido|guay|adios|hasta luego|chao|nada mas)\b/.test(t)) return B(/gracias/.test(t) ? '¡A ti! 🙌 Si necesitas algo más, aquí estoy.' : /adios|hasta luego|chao/.test(t) ? '¡Hasta pronto! 👋' : 'Perfecto 👍 ¿Te ayudo con algo más?');
+    if (/\b(inutil|inutiles|idiota|idiotas|tonto|tontos|mierda|estafa|estafadores|verguenza|imbecil|imbeciles|payasos)\b/.test(t)) { aviso('humano', `Cliente molesto en el chat: «${ent.texto}»`); return B('Siento que estés molesto, de verdad. Cuéntame qué ha pasado y lo arreglamos; si lo prefieres, te atiende una persona del equipo.', [['m_humano', 'Hablar con nosotros']]); }
+    if (nomDado && s.apartado && !/\?/.test(ent.texto)) { aviso('humano', `Apartado ${s.apartado}: a nombre de ${nomDado}. «${ent.texto}»`); guardar(); return B(`Apuntado, a nombre de *${nomDado}* 👍 El pedido *${s.apartado}* te espera en tienda 48 h; si vas a tardar más, dímelo y se lo dejo anotado al equipo.`); }
+    if (s.apartado && /\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|pasado manana|la semana que viene)\b/.test(t) && /\b(paso|voy|recojo|ire|pasare|guardais|guardas|hasta cuando)\b/.test(t)) { aviso('humano', `Apartado ${s.apartado}: «${ent.texto}»`); return B(`Lo guardamos *48 h*. Le dejo anotado al equipo cuándo pasas (pedido *${s.apartado}*) para que te lo mantengan.`); }
+
+    // 6) orientación con el peso (g de proteína al día)
+    const kg = Number((t.match(/\b(\d{2,3}) ?(?:kg|kilos|kilo)\b/) || [])[1]) || 0;
+    if (kg) { s.kg = kg; guardar(); }
+    if (C.bot.proteinaKg && (kg || s.kg) && /\b(proteina|whey|caseina)\b/.test(t) && /\b(cuanta|cuanto|cuantos|necesito|tengo que tomar|al dia)\b/.test(t)) { const k = kg || s.kg; return B(`Como orientación general, entrenando fuerza se suele recomendar entre *1,6 y 2,2 g de proteína por kilo y día*: con ${k} kg, entre *${Math.round(k * 1.6)} y ${Math.round(k * 2.2)} g al día*, contando lo que ya comes.\nUn batido aporta unos 25 g: úsalo para completar lo que te falte, no para sustituir comidas. El tipo (whey, aislado o caseína) importa menos que llegar al total.`, [['c_proteinas', 'Ver proteínas'], ['m_humano', 'Plan a medida']].filter(([id]) => id === 'm_humano' || C.categorias.some((c) => `c_${c.id}` === id))); }
+
+    // 7) preguntas frecuentes, producto, objetivo y categoría
+    const quierePrecio = /\b(cuanto|precio|vale|cuesta|sale|apart\w*|reserv\w*|quiero|teneis|hay|queda|guarda\w*|stock)\b/.test(t);
     const p = buscarProducto(t);
-    if (faq && (!p || !quierePrecio)) return B(faq.texto, faq.botones || []);
+    const aparta = /\b(apart\w*|reserv\w*|guardame\w*|guardais|paso a por|me lo quedo|me la quedo)\b/.test(t);
+    const previo = prodCfg(s.prod);
+    if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
+    if (faq && (faq.gana || !p || !quierePrecio)) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return responder({ id: 'm_humano' });
+    if (s.delicado && (p || objetivoEnTexto(t) || categoriaEnTexto(t) || (C.bot.dietas || []).some((d) => d.claves.some((k) => casa(k, t))))) return noRecomiendo();
+    // «¿qué es…?», «¿para qué sirve…?», «¿gainer o proteína?»: se explica antes de enseñar precios
+    const cats = C.categorias.filter((c) => c.explica && [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
+    if (cats.length && (/\b(que es|que son|para que|sirve|sirven|que hace|que hacen|diferencia|cual es mejor|que es mejor|mejor|eso de)\b/.test(t) || (cats.length >= 2 && / (o|vs|u) /.test(` ${t} `)))) { s.cat = cats[0].id; guardar(); return B(`${cats.slice(0, 3).map((c) => `*${c.nombre}*: ${c.explica}`).join('\n\n')}\n\nSi me cuentas tu objetivo y cómo entrenas, te digo cuál te encaja.`, cats.slice(0, 2).map((c) => [`c_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
+    // dietas y alergias: solo se enseña lo que encaja; si no hay, se dice
+    const dieta = (C.bot.dietas || []).find((d) => d.claves.some((k) => casa(k, t))) || (!p && categoriaEnTexto(t) && (C.bot.dietas || []).find((d) => d.id === s.dieta));
+    if (dieta && (!p || !quierePrecio)) {
+      s.dieta = dieta.id; guardar();
+      const re = new RegExp(dieta.busca); const cat = categoriaEnTexto(t);
+      const l = C.productos.filter((x) => re.test(norm(x.nombre)) && stock(x.id) > 0 && (!cat || x.cat === cat.id)).sort((a, b) => a.precio - b.precio).slice(0, 5);
+      if (!l.length && cat && !dieta.claves.some((k) => casa(k, t))) return B(`En *${cat.nombre.toLowerCase()}* no tengo nada marcado como ${dieta.nombre}. Esto es lo que hay; revisa los ingredientes en la ficha o pregúntanos antes de comprar:\n${C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0).slice(0, 6).map(linea).join('\n')}`, [[`web_${cat.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]);
+      if (!l.length) { aviso('humano', `Busca producto ${dieta.nombre} y no hay en el catálogo: «${ent.texto}»`); return B(`${dieta.sin}`, [['m_humano', 'Hablar con nosotros']]); }
+      return B(`${dieta.texto}\n\n${l.map(linea).join('\n')}\n\nSi dudas de un ingrediente, mira la etiqueta en la ficha o pregúntanos.`, [['m_humano', 'Hablar con nosotros']]);
+    }
     const cant = Number((t.match(/\b(\d{1,2}) (?:unidades|uds?|botes|cajas|de )?/) || [])[1]) || 1;
-    const aparta = /\b(apartame|apartamelo|reservame|reservamelo|guardame|guardamelo|paso a por|me lo quedo)\b/.test(t);
-    if (p) { s.cant = cant; guardar(); return aparta && C.tiendaFisica ? responder({ id: `ap_${p.id}` }) : ficha(p); }
+    const pideVar = /\b(sabor|sabores|talla|tallas|formato|formatos|tamano|tamanos|colores)\b/.test(t);
+    if (pideVar && (p || previo)) { const x = p || previo; s.prod = x.id; guardar(); return x.variantes ? B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
+    if (p) { const pend = s.apartar; delete s.apartar; s.cant = pend && cant === 1 ? pend : cant; s.prod = p.id; s.cat = p.cat; guardar(); return (aparta || pend) && C.tiendaFisica ? responder({ id: `ap_${p.id}` }) : ficha(p); }
+    { const c0 = categoriaEnTexto(t); if (aparta && c0 && C.tiendaFisica) { s.apartar = cant; s.cat = c0.id; guardar(); return B(`Te ${cant > 1 ? `aparto ${cant}` : 'lo aparto'} 👍 ¿Cuál exactamente? Dime el nombre y lo dejo guardado en tienda:\n${C.productos.filter((x) => x.cat === c0.id && stock(x.id) > 0).slice(0, 6).map(linea).join('\n')}\n\nEl sabor, si hay varios, lo eliges al recogerlo o me lo dices.`, [[`web_${c0.id}`, 'Verlos en la web']]); } }
+    if (previo && !pal.includes('pedido') && pal.length <= 8 && /\b(cuanto (sale|vale|cuesta|es)|que precio|precio|queda|quedan|hay stock)\b/.test(t)) return ficha(previo);
+    const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
+    if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0).sort((a, b) => a.precio - b.precio).slice(0, 3); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
+    { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos)/) || [])[1]) || 0;
+      if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*)\b/.test(t)) {
+        const base = C.productos.filter((x) => !x.servicio && x.precio <= tope && stock(x.id) > 0 && (!cat || x.cat === cat.id));
+        const l = [...base.filter((x) => x.destacado), ...base.filter((x) => !x.destacado).sort((a, b) => b.precio - a.precio)].slice(0, 4);
+        if (l.length) return B(`Con ${tope} € de tope${cat ? ` en ${cat.nombre.toLowerCase()}` : ''}, esto encaja:\n${l.map(linea).join('\n')}\n\n${/regal/.test(t) ? 'Si es para regalar y no acierta, se cambia en 7 días. ' : ''}Si me dices para qué es o qué toma ya, afino.`, [['m_humano', 'Hablar con nosotros']]);
+      } }
+    { const varias = C.categorias.filter((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
+      if (varias.length >= 2) return B(`${varias.slice(0, 3).map((c) => `*${c.nombre}*\n${C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2).map(linea).join('\n')}`).join('\n\n')}\n\nDime cuál te interesa y te doy el detalle${C.tiendaFisica ? ' o te lo aparto en tienda' : ''}. Para comprarlo ya, lo tienes en la web con envío en ${C.envio.plazo}.`, varias.slice(0, 2).map((c) => [`web_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
     const obj = objetivoEnTexto(t);
     if (obj) { const l = C.productos.filter((x) => (x.objetivos || []).includes(obj.id) && stock(x.id) > 0).slice(0, 4); return B(`${obj.consejo}\n\n${l.map(linea).join('\n')}\n\nSi me dices algo más de ti (experiencia, presupuesto), afino. Y para un plan a medida, mejor una persona del equipo.`, [[`webobj_${obj.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]); }
-    const cat = categoriaEnTexto(t);
-    if (cat) return catalogo(cat);
+    if (cat) { s.cat = cat.id; guardar(); return catalogo(cat); }
     if (/\b(que teneis|catalogo|productos|precios|que vendeis)\b/.test(t)) return catalogo();
+    if (previo && pal.length <= 18 && /\b(lo|la|los|las|trae|lleva|llevan|tomas|dosis|se toma|tomarlo|tomarla|dura|rinde|en tienda)\b/.test(t)) {
+      aviso('noentiendo', `Duda sobre ${previo.nombre} que el asistente no sabe: «${ent.texto}»`); s.pendiente = `tu duda sobre ${previo.nombre}`; guardar();
+      const [c] = estadoStock(previo.id);
+      return B(`Sobre *${previo.nombre}*: ${c === 'agotado' ? 'ahora mismo está agotado' : `lo tenemos ${c === 'bajo' ? `(quedan ${stock(previo.id)})` : 'en stock'}`}${previo.detalle ? `. ${previo.detalle}` : ''}\nEse detalle concreto no lo tengo aquí y no me lo voy a inventar: se lo pregunto al equipo y te contestan por este chat. Las tomas y el modo de uso vienen en la etiqueta, en la ficha.`, [[`ver_${previo.id}`, 'Ver la ficha'], ...(C.tiendaFisica && c !== 'agotado' ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]);
+    }
+    if (telDado || correo) { aviso('humano', `Deja sus datos de contacto: ${contacto}. «${ent.texto}»`); guardar(); return B(`Apuntado 👍 Le paso tus datos (${contacto}) al equipo y te contestan.`); }
+    if (/\b(teneis|vendeis|hay|trabajais|os queda|os quedan|tendreis)\b/.test(t)) { s.pedia = ent.texto; aviso('noentiendo', `Preguntan por algo que no está en el catálogo: «${ent.texto}»`); return B('Eso no lo veo en nuestro catálogo ahora mismo 😕 Si me dices para qué lo quieres, te busco algo parecido de lo que sí tenemos. Le dejo la consulta al equipo por si pueden traerlo.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]); }
     aviso('noentiendo', `El asistente no supo contestar: «${ent.texto}»`);
     return B('Eso no lo sé contestar por aquí 🙏 Se lo paso al equipo y te responden por este chat.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]);
   }
-  function recibir(ent, titulo) {
-    E.chat.push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
-    const r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent);
-    E.chat.push({ dir: 'out', txt: r.texto, botones: r.botones, ts: Date.now() });
+  function recibir(ent, titulo, canal = 'web') {
+    canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
+    let r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent);
+    if (!ent.id && r.texto.includes('\n• ') && chatDe(canal).slice(-7).some((m) => m.dir === 'out' && m.txt === r.texto)) {
+      aviso('humano', `El asistente estaba repitiendo la misma lista. Última pregunta: «${ent.texto}»`);
+      r = B(`Te estoy repitiendo lo mismo y no es lo que me preguntas, perdona 🙏 Se lo paso a una persona del equipo, que te contesta por este chat${C.telefono ? ` (o en el ${C.telefono})` : ''}.`, [['m_humano', 'Hablar con nosotros']]);
+    }
+    chatDe(canal).push({ dir: 'out', txt: r.texto, botones: r.botones, ts: Date.now() });
     cambio();
     return r.accion || null;
   }
-  function responderDesdePanel(txt) { E.chat.push({ dir: 'out', txt, persona: true, ts: Date.now() }); for (const a of E.avisos) if (a.tipo !== 'stock') a.hecho = true; mover('Respuesta de una persona en el chat de la web'); cambio(); }
+  function responderDesdePanel(txt, canal = E.canal || 'web') { chatDe(canal).push({ dir: 'out', txt, persona: true, ts: Date.now() }); for (const a of E.avisos) if (a.tipo !== 'stock') a.hecho = true; mover('Respuesta de una persona en el chat de la web'); cambio(); }
 
   // ---------------------------------------------------------------- envases dibujados (para las tiendas de plantilla, sin fotos)
   function envase(p, t = 220) {
@@ -212,6 +318,6 @@
   }
   const imagen = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, alCambiar, cambio, guardar, imagen, envase, aviso,
+  window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     reiniciar() { E = inicial(); cambio(); } };
 })();

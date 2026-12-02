@@ -57,7 +57,7 @@ for (const [ruta, c] of TIENDAS) {
   const num = await p.$eval('.gracias .num', (e) => e.textContent).catch(() => '');
   ok(/^[A-Z]{2}-\d+$/.test(num), `pedido confirmado (${num})`);
   await p.screenshot({ path: path.join(salida, `${id}-7-confirmado.png`) });
-  const despues = await p.evaluate((pid) => { const k = Object.keys(localStorage).find((x) => x.startsWith('impactwere-tienda')); const E = JSON.parse(localStorage.getItem(k)); return { stock: E.productos[pid].stock, pedidos: E.pedidos.length, chat: E.chat.length }; }, antes.id);
+  const despues = await p.evaluate((pid) => { const k = Object.keys(localStorage).find((x) => x.startsWith('impactwere-tienda')); const E = JSON.parse(localStorage.getItem(k)); return { stock: E.productos[pid].stock, pedidos: E.pedidos.length, chat: (E.chats.web || []).length }; }, antes.id);
   ok(despues.pedidos === antes.pedidos + 1 && despues.stock === antes.stock - 1, `stock descontado (${antes.stock} → ${despues.stock}) y pedido guardado`);
   ok(despues.chat >= 1, 'el asistente confirma el pedido por el chat');
   await p.evaluate(() => document.querySelector('[data-cierra-modal]').click()); await espera(200);

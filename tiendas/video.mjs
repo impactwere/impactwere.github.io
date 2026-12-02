@@ -16,7 +16,7 @@ async function prepara() {
     st.textContent = `#v-rot{position:fixed;left:28px;bottom:28px;z-index:9999;max-width:70%;padding:14px 20px;border-radius:14px;background:rgba(10,10,14,.92);color:#fff;font:800 24px/1.2 system-ui,sans-serif;box-shadow:0 18px 40px -16px #000;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}#v-rot.ver{opacity:1;transform:none}#v-rot small{display:block;font-size:14px;font-weight:600;color:#9db8ff;margin-bottom:3px;letter-spacing:.02em}
       #v-cur{position:fixed;left:0;top:0;z-index:10000;width:22px;height:22px;pointer-events:none;transition:transform .7s cubic-bezier(.22,1,.36,1)}#v-cur svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
       #v-cur.pulsa::after{content:"";position:absolute;left:-12px;top:-12px;width:36px;height:36px;border-radius:50%;border:3px solid #5b8cff;animation:vp .45s ease-out forwards}@keyframes vp{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
-      .aviso-demo{display:none!important}#chatBtn{bottom:96px!important}#chat{bottom:160px!important;height:min(520px,calc(100dvh - 180px))!important}`;
+      .aviso-demo{display:none!important}#chatBtn{bottom:96px!important}body:not(:has(.area-demo)) #chat{bottom:160px!important;height:min(520px,calc(100dvh - 180px))!important}`;
     document.head.appendChild(st);
     const r = document.createElement('div'); r.id = 'v-rot'; document.body.appendChild(r);
     const c = document.createElement('div'); c.id = 'v-cur'; c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l15 9-6.500 1.500L9 20z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>'; c.style.transform = 'translate(640px,400px)'; document.body.appendChild(c);
@@ -53,9 +53,14 @@ await clic('[data-cierra-modal]', 500, 1);
 await rotulo('Asistente de WhatsApp dentro de la web'); await clic('#chatBtn', 1200);
 await escribe('#chatTexto', 'Quiero ganar músculo, ¿qué me recomiendas?'); await p.keyboard.press('Enter'); await espera(2800);
 await escribe('#chatTexto', '¿Cómo va mi pedido?'); await p.keyboard.press('Enter'); await espera(2800);
-await rotulo('Y por dentro, el panel de la tienda'); await espera(1300);
-await p.goto(`${base}/panel.html`, { waitUntil: 'networkidle2' }); await prepara(); await rotulo('Hoy: qué preparar y qué reponer', 'PANEL DE LA TIENDA'); await espera(2600);
-await clic('[data-a="estado"]', 1800);
+await rotulo('Y por dentro: el WhatsApp del cliente y el panel, a la vez'); await espera(1300);
+await p.goto(`${base}/asistente.html`, { waitUntil: 'networkidle2' }); await prepara(); await rotulo('A la izquierda escribe el cliente; a la derecha, la tienda', 'ASISTENTE DE WHATSAPP + PANEL'); await espera(2800);
+await escribe('#texto', '¿Tenéis creatina Creapure?'); await p.keyboard.press('Enter'); await espera(2400);
+await rotulo('Aparta el producto y el pedido entra solo en el panel', 'ASISTENTE DE WHATSAPP + PANEL'); await clic('#chat .bts button', 2800, 1);
+await rotulo('Con temas de salud no recomienda: avisa al equipo', 'ASISTENTE DE WHATSAPP + PANEL'); await clic('[data-canal-demo="nuevo"]', 900);
+await escribe('#texto', 'Estoy embarazada, ¿puedo tomar creatina?'); await p.keyboard.press('Enter'); await espera(2600);
+await rotulo('El equipo contesta desde el panel y le llega al cliente', 'ASISTENTE DE WHATSAPP + PANEL'); await clic('[data-p="atencion"]', 1500);
+await escribe('#resp', 'Hola, soy Chechu. Te llamo y lo vemos.'); await p.keyboard.press('Enter'); await espera(2600);
 await rotulo('Stock con mínimos y aviso de reposición', 'PANEL DE LA TIENDA'); await clic('[data-p="stock"]', 2600);
 await rotulo('Pedidos de la web y de WhatsApp, juntos', 'PANEL DE LA TIENDA'); await clic('[data-p="pedidos"]', 2400);
 await rotulo('Ventas, lo más vendido y cómo pagan', 'PANEL DE LA TIENDA'); await clic('[data-p="cifras"]', 3200);
