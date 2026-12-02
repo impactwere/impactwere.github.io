@@ -393,3 +393,24 @@
 }
 #catalogo.rut #grid.servicios{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){#catalogo.rut #grid.servicios{grid-template-columns:1fr}}
+/* rutinas: tamaño como la vista al 75 %, con textos que se leen bien */
+#catalogo.rut .env{max-width:1180px}
+#catalogo.rut .bc-tit .cat-ico{width:46px;height:46px;border-radius:12px}
+#catalogo.rut .bc-tit .cat-ico::before{width:26px;height:26px}
+#catalogo.rut #tituloCat{font-size:clamp(32px,3.4vw,46px)}
+#catalogo.rut .barra-cat p{font-size:13.5px}
+#catalogo.rut .rut-pasos li{padding:8px 12px;gap:10px}
+#catalogo.rut .rut-pasos span{font-size:24px;width:18px}
+#catalogo.rut .rut-pasos b{font-size:14px}#catalogo.rut .rut-pasos small{font-size:12.5px}
+#catalogo.rut .serv{padding:14px 18px 16px;gap:5px;border-radius:18px}
+#catalogo.rut .serv-n{font-size:30px}
+#catalogo.rut .serv .sello.oferta{font-size:14px!important;padding:5px 8px 4px!important}
+#catalogo.rut .serv h3{font-size:clamp(20px,1.7vw,24px)}
+#catalogo.rut .serv p{font-size:13.5px;line-height:1.45}
+#catalogo.rut .serv ul{font-size:13px;gap:3px}
+#catalogo.rut .serv .precio{font-size:32px}
+#catalogo.rut .serv .precio s{font-size:15px}
+#catalogo.rut .serv .btn.grande{padding:10px 18px;font-size:14.5px}
+#catalogo.rut .serv-deco{width:170px;height:170px}
+#catalogo.rut .serv-datos{gap:12px}
+#catalogo.rut .sd{padding:16px;border-radius:18px}
