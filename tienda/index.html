@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda La Alameda · demo de WhatsApp con stock</title>
+<meta name="description" content="Demo de ImpactWere: el asistente de WhatsApp de una tienda dice si hay stock, aparta productos para recoger y avisa cuando llega lo agotado. El panel controla el stock.">
+<meta property="og:title" content="Tienda La Alameda · asistente de WhatsApp con control de stock">
+<meta property="og:description" content="Demo de ImpactWere: el asistente de WhatsApp de una tienda dice si hay stock, aparta productos para recoger y avisa cuando llega lo agotado. El panel controla el stock.">
+<meta property="og:image" content="https://impactwere.github.io/marca/logo-horizontal.jpg">
+<meta property="og:url" content="https://impactwere.github.io/tienda/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../marca/icono-32.png">
+<link rel="stylesheet" href="../demo-tienda/estilo.css">
+</head>
+<body>
+<header class="barra">
+  <div class="logo" id="logo" aria-hidden="true"></div>
+  <div><h1 id="nombre"></h1><div class="sub" id="sub"></div></div>
+  <span class="chip">Demo con datos de ejemplo · ImpactWere</span>
+  <span class="hueco"></span>
+  <button data-a="reiniciar">Reiniciar demo</button>
+</header>
+<main class="area">
+  <section class="col tel" aria-label="WhatsApp del cliente">
+    <div class="tel-cab"><div class="logo" id="logo2" aria-hidden="true"></div><div><b id="chatNombre"></b><small>Asistente · contesta al momento</small></div></div>
+    <div class="clientes" id="clientes" aria-label="Quién escribe"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form id="form"><input id="texto" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>
+  </section>
+  <section class="col" aria-label="Panel de la tienda">
+    <div class="pest" id="pest" role="tablist"></div>
+    <div class="cont" id="cont"></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script>window.TIENDA = {"id": "tienda", "nombre": "Tienda La Alameda", "sub": "Hogar, regalo y papelería · asistente de WhatsApp y panel con stock", "icono": "LA", "color": "#2f6f8f", "color2": "#1d4d66", "apartadoHoras": 48, "direccion": "Calle Mayor 12, Guadalajara", "desc": "Demo de ImpactWere: el asistente de WhatsApp de una tienda dice si hay stock, aparta productos para recoger y avisa cuando llega lo agotado. El panel controla el stock.", "info": "🕒 *Horario*: de lunes a viernes de 10:00 a 14:00 y de 17:00 a 20:30; sábados de 10:00 a 14:00.\n📍 Calle Mayor 12, Guadalajara.", "categorias": [{"id": "hogar", "nombre": "Hogar", "claves": ["hogar", "casa", "decoracion", "cocina"]}, {"id": "regalo", "nombre": "Regalos", "claves": ["regalo", "regalos", "regalar", "detalle"]}, {"id": "papeleria", "nombre": "Papelería", "claves": ["papeleria", "material escolar", "cuadernos", "libretas"]}], "productos": [{"id": "vela", "cat": "hogar", "nombre": "Vela aromática de lavanda", "claves": ["vela", "velas", "vela de lavanda"], "precio": 12.9, "coste": 6, "stock": 14, "minimo": 4, "reponer": 12}, {"id": "manta", "cat": "hogar", "nombre": "Manta de punto gris", "claves": ["manta", "mantas"], "precio": 34.9, "coste": 17, "stock": 3, "minimo": 3, "reponer": 6}, {"id": "taza", "cat": "regalo", "nombre": "Taza de cerámica pintada a mano", "claves": ["taza", "tazas"], "precio": 9.5, "coste": 4, "stock": 22, "minimo": 6, "reponer": 24}, {"id": "tarjeta", "cat": "regalo", "nombre": "Tarjeta regalo", "claves": ["tarjeta regalo", "cheque regalo"], "precio": 25, "coste": 25, "stock": 99, "minimo": 5, "detalle": "Del importe que quieras, en tienda."}, {"id": "agenda", "cat": "papeleria", "nombre": "Agenda 2027 semana vista", "claves": ["agenda", "agendas", "agenda 2027"], "precio": 15.9, "coste": 7.5, "stock": 0, "minimo": 5, "reponer": 20, "llega": "el jueves"}, {"id": "estuche", "cat": "papeleria", "nombre": "Estuche escolar de tela", "claves": ["estuche", "estuches"], "precio": 8.9, "coste": 3.8, "stock": 9, "minimo": 5, "reponer": 15}, {"id": "puzzle", "cat": "regalo", "nombre": "Puzle de 1000 piezas", "claves": ["puzle", "puzzle", "rompecabezas"], "precio": 19.9, "coste": 9, "stock": 2, "minimo": 3, "reponer": 8}], "faqs": [{"claves": ["envio", "envios", "a domicilio", "mandais", "enviais"], "texto": "De momento no hacemos envíos: te lo apartamos y pasas a recogerlo cuando te venga bien 🙂"}, {"claves": ["envolver", "papel de regalo", "envuelto"], "texto": "Sí, lo envolvemos para regalo sin coste 🎁"}, {"claves": ["devolver", "devolucion", "cambiar", "cambio"], "texto": "Tienes 15 días para cambios o devoluciones con el tique, en tienda."}, {"claves": ["pagar", "tarjeta", "bizum", "efectivo"], "texto": "Se paga al recogerlo: efectivo, tarjeta o Bizum."}], "sugerencias": ["Hola", "¿Tenéis velas?", "Apártame 2 tazas", "¿Os quedan agendas 2027?", "¿Hacéis envíos?", "Mis pedidos"], "pedidosDemo": [{"tel": "600333444", "nombre": "Marcos", "producto": "manta", "cant": 1}], "esperaDemo": [{"tel": "600555666", "nombre": "Nerea", "producto": "agenda"}], "ventasDemo": [{"producto": "taza", "cant": 2, "hace": 2}, {"producto": "vela", "cant": 1, "hace": 1}]};</script>
+<script src="../demo-tienda/app.js"></script>
+</body>
+</html>
