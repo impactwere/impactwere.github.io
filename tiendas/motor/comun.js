@@ -10,7 +10,7 @@
   const euro = (n) => `${(Math.round(n * 100) / 100).toFixed(2).replace('.', ',')} €`;
   const hora = (ts) => new Date(ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   const fechaCorta = (ts) => new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-  const fmt = (t) => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const fmt = (t) => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
   const DIA = 86400e3;
   // azar con semilla, para que los datos de ejemplo sean siempre los mismos
   function azarDe(semilla) { let x = [...String(semilla)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
@@ -273,16 +273,18 @@
   }
   // ---------------------------------------------------------------- búsqueda tolerante a errores y filtros (marca, sabor, precio, ofertas)
   let vocCache = null, vocDe = null;
-  const COMUNES = new Set('como para tengo quiero quieres puedo puedes buscar busco buscaba buscando teneis tienes hola gracias favor algo alguna alguno algun sobre cual cuales cuanto cuanta cuesta precio precios hasta desde menos entre euros sabor sabores marca marcas productos producto objetos cosas tienda oferta ofertas otra otro otros otras quisiera queria necesito mejor mucho poco bueno buena barato barata tambien donde cuando porque vale estoy hacer tomar tomo entreno entrenar gimnasio mismo misma nombre llamo apellido tenga tengan teneys seria serian puede pueden dime decir saber verlo verlos pero esto esta este para algo bien solo cada todo toda nada casa hace hago dame pues aqui alli unos unas cosa tipo sera tiene vais sois mama papa novio novia hijo hija anos semana ayer noche tarde luego mira oiga oye sale salen vaya pasa paso'.split(' '));
+  const COMUNES = new Set('como para tengo quiero quieres puedo puedes buscar busco buscaba buscando teneis tienes hola gracias favor algo alguna alguno algun sobre cual cuales cuanto cuanta cuesta precio precios hasta desde menos entre euros sabor sabores marca marcas productos producto objetos cosas tienda oferta ofertas otra otro otros otras quisiera queria necesito mejor mucho poco bueno buena barato barata tambien donde cuando porque vale estoy hacer tomar tomo entreno entrenar gimnasio mismo misma nombre llamo apellido pastillas capsulas comprimidos polvo sobres bote botes tableta tabletas tenga tengan teneys seria serian puede pueden dime decir saber verlo verlos pero esto esta este para algo bien solo cada todo toda nada casa hace hago dame pues aqui alli unos unas cosa tipo sera tiene vais sois mama papa novio novia hijo hija anos semana ayer noche tarde luego mira oiga oye sale salen vaya pasa paso'.split(' '));
   function vocabulario() {
     if (vocDe === C.productos && vocCache) return vocCache;
     const frases = new Set(); const mete = (x) => { const n = norm(x); if (n) frases.add(n); };
-    for (const p of C.productos) { mete(p.nombre); mete(p.marca); (p.claves || []).forEach(mete); (p.variantes?.opciones || []).forEach(mete); }
+    const deSabor = new Set();
+    for (const p of C.productos) { mete(p.nombre); mete(p.marca); (p.claves || []).forEach(mete); (p.variantes?.opciones || []).forEach((o) => { mete(o); norm(o).split(' ').forEach((x) => deSabor.add(x)); }); }
     for (const c of C.categorias) { mete(c.nombre); (c.claves || []).forEach(mete); }
     const deObj = new Set(); for (const o of C.objetivos || []) [o.nombre, ...o.claves].forEach((k) => norm(k).split(' ').forEach((x) => deObj.add(x)));
     const pal = new Set(); const juntas = new Map();
     for (const f of frases) { const w = f.split(' '); w.forEach((x) => { if (x.length >= 4 && !/\d/.test(x)) pal.add(x); }); for (let i = 0; i < w.length - 1; i++) if (w[i].length >= 3 && w[i + 1].length >= 3) juntas.set(w[i] + w[i + 1], `${w[i]} ${w[i + 1]}`); }
-    const soloUno = new Set([...deObj].filter((x) => x.length >= 4 && !pal.has(x))); deObj.forEach((x) => { if (x.length >= 4) pal.add(x); });
+    const enNombres = new Set(C.productos.flatMap((p) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')}`).split(' ')));
+    const soloUno = new Set([...deObj, ...[...deSabor].filter((x) => !enNombres.has(x))].filter((x) => x.length >= 4 && (deSabor.has(x) || !pal.has(x)))); deObj.forEach((x) => { if (x.length >= 4) pal.add(x); });
     const lista = [...pal]; // solo se corrige hacia palabras de la tienda; las de las preguntas frecuentes se respetan tal cual
     for (const q of C.bot.faqs || []) q.claves.forEach((k) => norm(k.replace(/[+]/g, ' ')).split(' ').forEach((x) => pal.add(x)));
     for (const d of C.bot.dietas || []) d.claves.forEach((k) => norm(k).split(' ').forEach((x) => pal.add(x)));
@@ -333,6 +335,25 @@
     return C.productos.filter((x) => !x.servicio && stock(x.id) > 0 && (!f.cat || x.cat === f.cat) && (!f.marca || x.marca === f.marca) && (!f.sabor || tieneSabor(x, f.sabor)) && (!f.max || x.precio <= f.max) && (!f.min || x.precio >= f.min) && (!f.oferta || x.antes))
       .sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || a.precio - b.precio);
   }
+  function porPalabra(t) {
+    const evita = new Set([...(C.objetivos || []).flatMap((o) => [o.nombre, ...o.claves]), ...marcasTienda()].flatMap((k) => norm(k).split(' ')));
+    let mejor = null;
+    for (const w of t.split(' ')) {
+      if (w.length < 5 || COMUNES.has(w) || evita.has(w)) continue;
+      const l = C.productos.filter((p) => norm(p.nombre).split(' ').some((x) => x === w || x === `${w}s` || `${x}s` === w));
+      if (l.length && l.length <= 4 && (!mejor || l.length < mejor.length)) mejor = l;
+    }
+    return mejor;
+  }
+  // afina una lista con las palabras sueltas que quedan («la whey de GN» → la Premium Whey, no todas las de GN)
+  function afina(l, t, quitar) {
+    for (const w of t.split(' ')) {
+      if (w.length < 4 || COMUNES.has(w) || quitar.has(w)) continue;
+      const sub = l.filter((p) => norm(p.nombre).split(' ').includes(w));
+      if (sub.length && sub.length <= 3 && sub.length < l.length) l = sub;
+    }
+    return l;
+  }
   function busquedaFiltrada(t, s) {
     const marca = marcaEnTexto(t); const sab = saborEnTexto(t); const c1 = categoriaEnTexto(t); const rango = rangoPrecio(t);
     const oferta = /\b(en oferta|ofertas|rebajad\w*|rebajas|con descuento|en promocion)\b/.test(t);
@@ -340,16 +361,17 @@
     if (!(marca || sab || (rangoOk && (c1 || oferta)) || (oferta && (c1 || marca)))) return null;
     const f = { cat: c1?.id || '', marca, sabor: sab?.n || '', saborTxt: sab?.txt || '', min: rangoOk ? rango.min : 0, max: rangoOk ? rango.max : 0, oferta };
     const desc = [c1 ? c1.nombre : marca && !sab ? 'Productos' : sab ? 'Productos' : 'Productos', marca && `de ${marca}`, sab && `sabor ${sab.txt}`, f.min && f.max ? `entre ${euro(f.min)} y ${euro(f.max)}` : f.max ? `hasta ${euro(f.max)}` : f.min ? `desde ${euro(f.min)}` : '', oferta && 'en oferta'].filter(Boolean).join(' ');
-    const l = filtraProd(f);
+    const barato = /\b(mas barat\w*|barat\w*|economic\w*)\b/.test(t);
+    const l = afina(barato ? filtraProd(f).sort((a, b) => a.precio - b.precio) : filtraProd(f), t, new Set([...(marca ? norm(marca).split(' ') : []), ...(f.sabor ? f.sabor.split(' ') : [])]));
     if (!l.length) {
       const alt = filtraProd({ ...f, sabor: '', min: 0, max: 0, oferta: false }).slice(0, 4);
       const alt2 = sab && c1 ? filtraProd({ sabor: f.sabor }).slice(0, 4) : [];
       aviso('noentiendo', `Busca ${desc.toLowerCase()} y no hay nada que encaje`);
       return B(`Ahora mismo no tengo ${desc.charAt(0).toLowerCase() + desc.slice(1)} 😕${alt2.length ? `\nEn ese sabor tengo:\n${alt2.map(linea).join('\n')}` : alt.length ? `\nLo más parecido:\n${alt.map(linea).join('\n')}` : ''}`, [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]);
     }
-    s.busca = f; if (c1) s.cat = c1.id; if (l.length === 1) s.prod = l[0].id; guardar();
+    s.busca = f; s.lista = l.slice(0, 6).map((x) => x.id); if (c1) s.cat = c1.id; if (l.length === 1) s.prod = l[0].id; guardar();
     const unico = l.length === 1;
-    return { accion: unico ? { mira: l[0].id } : { busca: f }, ...B(`*${desc}* (${l.length}):\n${l.slice(0, 6).map(linea).join('\n')}${l.length > 6 ? `\n…y ${l.length - 6} más: te los dejo todos en la web 👉` : ''}\n\nDime cuál te interesa y te doy el detalle.`, unico ? [[`ver_${l[0].id}`, 'Ver la ficha'], ...(C.tiendaFisica ? [[`ap_${l[0].id}`, 'Apártamelo en tienda']] : [])] : [['webbusca', 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) };
+    return { accion: unico ? { mira: l[0].id } : { busca: f }, ...B(`*${desc}*${barato && !unico ? ', de más barato a más caro' : ''} (${l.length}):\n${l.slice(0, 6).map(linea).join('\n')}${l.length > 6 ? `\n…y ${l.length - 6} más: te los dejo todos en la web 👉` : ''}\n\nDime cuál te interesa y te doy el detalle.`, unico ? [[`ver_${l[0].id}`, 'Ver la ficha'], ...(C.tiendaFisica ? [[`ap_${l[0].id}`, 'Apártamelo en tienda']] : [])] : [['webbusca', 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]) };
   }
   function responder(ent) {
     const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || 'Cliente de la web', tel: s.tel || per.tel || '600 111 222', canal: canalAct };
@@ -410,7 +432,7 @@
     }
     // 4) pedidos y reclamaciones
     const faq = mejorFaq(t);
-    const responderFaq = (f) => { if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
+    const responderFaq = (f0) => { const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) }; if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
     if (faq && faq.prio && !numPed) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
@@ -430,7 +452,7 @@
     // 7) preguntas frecuentes, producto, objetivo y categoría
     const quierePrecio = /\b(cuanto|precio|vale|cuesta|sale|apart\w*|reserv\w*|quiero|teneis|hay|queda|guarda\w*|stock)\b/.test(t);
     const p = buscarProducto(t);
-    const aparta = /\b(apart\w*|reserv\w*|guardame\w*|guardais|paso a por|me lo quedo|me la quedo)\b/.test(t);
+    const aparta = /\b(apart\w*|reserv\w*|guardame\w*|guardais|paso a por|me lo quedo|me la quedo|lo quiero en tienda|la quiero en tienda|lo recojo|la recojo|lo recogo|paso a recogerlo|paso a recogerla)\b/.test(t);
     const previo = prodCfg(s.prod);
     if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
     if (/\b(en oferta|ofertas|rebajad\w*|rebajas)\b/.test(t) && (categoriaEnTexto(t) || marcaEnTexto(t))) { const r = busquedaFiltrada(t, s); if (r) return r; }
@@ -452,11 +474,15 @@
     }
     const cant = Number((t.match(/\b(\d{1,2}) (?:unidades|uds?|botes|cajas|de )?/) || [])[1]) || 1;
     const pideVar = /\b(sabor|sabores|talla|tallas|formato|formatos|tamano|tamanos|colores)\b/.test(t);
+    if (pideVar && !p && !previo && s.lista?.length) { const l = s.lista.map(prodCfg).filter(Boolean); return B(l.map((x) => `*${x.nombre}*: ${x.variantes ? x.variantes.opciones.join(', ') : 'un solo formato'}`).join('\n') + '\n\nDime cuál quieres y en qué sabor.'); }
     if (pideVar && (p || previo) && (p || !saborEnTexto(t))) { const x = p || previo; s.prod = x.id; guardar(); return x.variantes ? { accion: { mira: x.id }, ...B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) } : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
     if (p) { const pend = s.apartar; delete s.apartar; s.cant = pend && cant === 1 ? pend : cant; s.prod = p.id; s.cat = p.cat; guardar(); return (aparta || pend) && C.tiendaFisica ? responder({ id: `ap_${p.id}` }) : ficha(p); }
     { const c0 = categoriaEnTexto(t); if (aparta && c0 && C.tiendaFisica) { s.apartar = cant; s.cat = c0.id; guardar(); return B(`Te ${cant > 1 ? `aparto ${cant}` : 'lo aparto'} 👍 ¿Cuál exactamente? Dime el nombre y lo dejo guardado en tienda:\n${C.productos.filter((x) => x.cat === c0.id && stock(x.id) > 0).slice(0, 6).map(linea).join('\n')}\n\nEl sabor, si hay varios, lo eliges al recogerlo o me lo dices.`, [[`web_${c0.id}`, 'Verlos en la web']]); } }
     if (previo && !pal.includes('pedido') && pal.length <= 8 && /\b(cuanto (sale|vale|cuesta|es)|que precio|precio|queda|quedan|hay stock)\b/.test(t)) return ficha(previo);
+    { const sb = saborEnTexto(t); const ops = previo?.variantes?.opciones || [];
+      if (sb && previo && pal.length <= 5 && !categoriaEnTexto(t) && !marcaEnTexto(t) && ops.some((o) => norm(o) === sb.n)) { s.prod = previo.id; guardar(); return { accion: { mira: previo.id }, ...B(`Perfecto: *${previo.nombre}* en sabor *${ops.find((o) => norm(o) === sb.n)}*, ${euro(previo.precio)}. El sabor lo eliges al añadirlo al carrito.`, [[`ver_${previo.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; } }
     { const r = busquedaFiltrada(t, s); if (r) return r; }
+    { const l = !dieta && porPalabra(t); if (l) { s.lista = l.map((x) => x.id); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: { busca: { q: '' } }, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
     if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0).sort((a, b) => a.precio - b.precio).slice(0, 3); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
     { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos)/) || [])[1]) || 0;
@@ -481,6 +507,25 @@
     aviso('noentiendo', `El asistente no supo contestar: «${ent.texto}»`);
     return B('Eso no lo sé contestar por aquí 🙏 Se lo paso al equipo y te responden por este chat.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]);
   }
+  // en WhatsApp no se puede mover la web: se comparte el enlace que abre justo eso (producto, categoría, objetivo o búsqueda)
+  function enlaceWeb(a) {
+    const base = C.urlWeb || ''; if (!base || !a) return '';
+    const g = (cat) => (C.menu || []).find((x) => x.cats.includes(cat))?.id || cat;
+    const h = new URLSearchParams(); const pid = a.producto || a.mira;
+    if (pid) h.set('p', pid);
+    else if (a.busca) { const f = a.busca; if (f.cat) h.set('cat', g(f.cat)); if (f.marca) h.set('marca', f.marca); if (f.sabor) h.set('sabor', f.saborTxt || f.sabor); if (f.min) h.set('min', f.min); if (f.max) h.set('max', f.max); if (f.oferta) h.set('oferta', '1'); if (![...h.keys()].length) return ''; }
+    else if (a.cat || a.miraCat) h.set('cat', g(a.cat || a.miraCat));
+    else if (a.objetivo || a.miraObj) h.set('obj', a.objetivo || a.miraObj);
+    else return '';
+    return `${base}#${h.toString()}`;
+  }
+  function conEnlace(r, canal) {
+    if (canal === 'web' || !r.accion) return r;
+    const u = enlaceWeb(r.accion); if (!u) return r;
+    const uno = !!(r.accion.producto || r.accion.mira);
+    const texto = r.texto.replace('Te lo abro en la tienda 👇', 'Aquí lo tienes 👇').replace('Te los enseño en la tienda 👇', 'Aquí los tienes 👇');
+    return { ...r, texto: `${texto}\n\n👉 ${uno ? 'Ver y comprar en la web' : 'Verlos en la web'}: ${u}`, botones: (r.botones || []).filter(([id]) => !/^(ver_|web_|webobj_|webbusca)/.test(id)) };
+  }
   function recibir(ent, titulo, canal = 'web') {
     canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
     let r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent);
@@ -488,6 +533,7 @@
       aviso('humano', `El asistente estaba repitiendo la misma lista. Última pregunta: «${ent.texto}»`);
       r = B(`Te estoy repitiendo lo mismo y no es lo que me preguntas, perdona 🙏 Se lo paso a una persona del equipo, que te contesta por este chat${C.telefono ? ` (o en el ${C.telefono})` : ''}.`, [['m_humano', 'Hablar con nosotros']]);
     }
+    r = conEnlace(r, canal);
     chatDe(canal).push({ dir: 'out', txt: r.texto, botones: r.botones, ts: Date.now() });
     cambio();
     return r.accion || null;
@@ -518,6 +564,6 @@
   const _imagenVieja = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    esExterno: () => externo, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
+    esExterno: () => externo, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); } };
 })();

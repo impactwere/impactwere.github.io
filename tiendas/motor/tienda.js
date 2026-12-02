@@ -335,8 +335,9 @@
   }
   function aplicaHash() {
     const h = new URLSearchParams(location.hash.slice(1)); const cat = h.get('cat');
-    const enCat = cat || h.get('obj') || h.get('q') || h.get('marca');
-    Object.assign(F, { n: 20, cat: cat && cat !== 'todo' ? cat : '', objetivo: h.get('obj') || '', q: h.get('q') || '', marca: h.get('marca') || '' });
+    const pid = h.get('p'); if (pid && prodCfg(pid)) { enfoca(pid); setTimeout(() => abreProducto(pid), 750); return; } // enlace a un producto (p. ej. desde WhatsApp)
+    const enCat = cat || h.get('obj') || h.get('q') || h.get('marca') || h.get('sabor') || h.get('oferta') || h.get('max') || h.get('min');
+    Object.assign(F, { n: 20, cat: cat && cat !== 'todo' ? cat : '', objetivo: h.get('obj') || '', q: h.get('q') || '', marca: h.get('marca') || '', sabor: norm(h.get('sabor') || ''), saborTxt: h.get('sabor') || '', min: Number(h.get('min')) || 0, max: Number(h.get('max')) || 0, oferta: h.get('oferta') === '1' });
     pintaCatalogo(); ver(enCat ? 'catalogo' : 'inicio', false);
   }
   if (PEST) addEventListener('popstate', aplicaHash);
@@ -457,7 +458,7 @@
   if (PEST) { const mide = () => { const hero = document.querySelector('.hero'); if (hero) document.documentElement.style.setProperty('--arriba', `${Math.round(hero.getBoundingClientRect().top + scrollY)}px`); }; mide(); addEventListener('resize', mide); document.fonts?.ready.then(mide); }
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
-  preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (PEST) aplicaHash(); if (h.get('p')) abreProducto(h.get('p'));
+  preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (PEST) aplicaHash(); else if (h.get('p')) abreProducto(h.get('p'));
   // entradas al hacer scroll (solo con marca.css y si no se ha pedido menos movimiento)
   if (document.querySelector('.hero.portada-m') && matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('con-rev');
