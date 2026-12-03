@@ -42,7 +42,7 @@
   }
   function tarjeta(p) {
     const [c, tx] = estadoStock(p.id); const dto = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
-    return `<article class="prod ${c}" data-p="${esc(p.id)}">
+    return `<article class="prod ${c}" data-p="${esc(p.id)}">${C.cuentas ? botonFav(p.id) : ''}
       <button class="prod-img" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}${dto ? `<span class="sello oferta">−${dto} %</span>` : p.nuevo ? '<span class="sello">Nuevo</span>' : ''}</button>
       <div class="prod-txt">${p.marca ? `<span class="marca">${esc(p.marca)}</span>` : ''}<h3><button data-ver="${esc(p.id)}">${esc(p.nombre)}</button></h3>
         <div class="prod-pie"><span class="precio">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><span class="st ${c}">${tx}</span></div>
@@ -52,7 +52,7 @@
   // botón de la tarjeta: «Añadir» o, si ya está en el carrito, − unidades +
   const enCarro = (id) => carro.filter((l) => l.id === id).reduce((t, l) => t + l.cant, 0);
   function accion(p) {
-    if (estadoStock(p.id)[0] === 'agotado') return `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>`;
+    if (estadoStock(p.id)[0] === 'agotado') return C.cuentas ? botonAviso(p.id) : `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>`;
     const n = enCarro(p.id); if (!n || p.servicio) return `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button>`;
     const max = stock(p.id);
     return `<div class="paso" role="group" aria-label="${esc(p.nombre)} en el carrito"><button data-paso-menos="${esc(p.id)}" aria-label="${n === 1 ? 'Quitar del carrito' : 'Una menos'}">${n === 1 ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' : '−'}</button><output aria-live="polite"><b>${n}</b><small>en el carrito</small></output><button data-paso-mas="${esc(p.id)}" aria-label="Una más" ${n >= max ? 'disabled' : ''}>+</button></div>`;
@@ -236,10 +236,10 @@
         </div>
         ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega el ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
       </div>
-      <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
+      <div class="ficha-txt">${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}<span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
         <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
-        ${c === 'agotado' ? `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>` : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button></div>`}
+        ${c === 'agotado' ? (C.cuentas ? botonAviso(id) : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button></div>`}
         <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
         <button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
         ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
@@ -267,9 +267,9 @@
   const conRegalo = () => !!(CU && cuenta && carro.length && neto() >= CU.regaloDesde && regalosDisp().length);
   const regaloActual = () => { if (!conRegalo()) return null; const l = regalosDisp(); return l.find((p) => p.id === regaloSel) || l[0]; };
   function guardaCuenta() {
-    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, ultima: Date.now() }); window.TO.cambio(); }
+    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
     else localStorage.removeItem(KCU);
-    pintaCuenta(); pintaCarro();
+    pintaCuenta(); pintaCarro(); pintaFavs();
   }
   function pintaCuenta() {
     const b = $('cuentaBtn'); if (!b) return;
@@ -277,18 +277,79 @@
     b.classList.toggle('dentro', !!cuenta); b.setAttribute('aria-label', cuenta ? `Mi cuenta (${cuenta.nombre})` : 'Entrar o crear cuenta');
   }
   const G_ICO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
-  function abreCuenta(modo = 'entrar', aviso = '') {
-    if (cuenta) {
-      const mios = window.TO.E().pedidos.filter((p) => (p.cliente?.email || '').toLowerCase() === cuenta.email).slice(0, 8);
-      const dt = cuenta.datos || {};
-      modal(`<div class="cuenta-m"><h2 id="mTit">Hola, ${esc(cuenta.nombre.split(' ')[0])}</h2><p class="cu-sub">${esc(cuenta.email)} · ${cuenta.via === 'google' ? 'cuenta de Google' : 'cuenta con correo'}</p>
-        ${CU ? `<div class="cu-regalo">🎁 <span>En los pedidos desde <b>${euro(CU.regaloDesde)}</b> eliges un regalo: ${regalosDisp().map((p) => esc(p.nombre.replace(/\s*[·(].*$/, ''))).slice(0, 3).join(', ')}.</span></div>` : ''}
-        <h3>Mis pedidos</h3>${mios.length ? `<ul class="cu-peds">${mios.map((p) => `<li><b>${esc(p.id)}</b><span>${new Date(p.ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · ${p.lineas.reduce((t, x) => t + x.cant, 0)} uds.</span><em class="cu-e e-${esc(p.estado)}">${esc(window.TO.ESTADOS[p.estado] || p.estado)}</em><b>${euro(p.total)}</b></li>`).join('')}</ul>` : '<p class="cu-vacio">Todavía no has hecho ningún pedido con esta cuenta.</p>'}
-        <h3>Mis datos</h3><p class="cu-datos">${dt.dir ? `${esc(dt.nombre || cuenta.nombre)} · ${esc(dt.tel || '')}<br>${esc(dt.dir)}, ${esc(dt.cp || '')} ${esc(dt.ciudad || '')}` : 'Se guardan solos en tu primera compra, para que la siguiente sea más rápida.'}</p>
-        <label class="check"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span>Quiero recibir ofertas y novedades por correo. Puedes darte de baja cuando quieras.</span></label>
-        <div class="acciones"><button class="enlace" data-cu-borra>Borrar mi cuenta</button><button class="btn sec" data-cu-sale>Cerrar sesión</button></div></div>`, 'mTit');
-      return;
+  // ---------------------------------------------------------------- favoritos, avisos de reposición por correo y perfil (con cuenta)
+  let pendiente = null; // lo que el cliente quería hacer antes de entrar (marcar favorito, pedir aviso)
+  const STAR = '<svg viewBox="0 0 24 24" width="18" height="18" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+  function yoCli() { return cuenta ? clientes().find((x) => x.email === cuenta.email) || null : null; }
+  function esFav(id) { return !!yoCli()?.favoritos?.includes(id); }
+  function tieneAviso(id) { return !!yoCli()?.avisos?.includes(id); }
+  function botonAviso(id, peq) { const si = tieneAviso(id); return `<button class="btn sec ${peq ? '' : 'ancho'} ${si ? 'avisado' : ''}" data-avisa="${esc(id)}" aria-pressed="${si}">${si ? '✓ Te avisaremos por correo' : peq ? 'Avísame' : 'Avísame cuando llegue'}</button>`; }
+  function botonFav(id, clase = '') { const si = esFav(id); return `<button class="fav ${clase}" data-fav="${esc(id)}" aria-pressed="${si}" aria-label="${si ? 'Quitar de' : 'Guardar en'} favoritos" title="${si ? 'Quitar de' : 'Guardar en'} favoritos">${STAR}</button>`; }
+  function pintaFavs() { document.querySelectorAll('[data-fav]').forEach((b) => { const si = esFav(b.dataset.fav); b.setAttribute('aria-pressed', si); const t = `${si ? 'Quitar de' : 'Guardar en'} favoritos`; b.setAttribute('aria-label', t); b.title = t; }); }
+  function pideCuenta(txt, accion) { pendiente = accion; abreCarro(false); abreCuenta('entrar', txt); }
+  function rePerfil() { const m = document.querySelector('.cuenta-m[data-perfil]'); if (m) perfil(m.dataset.perfil); }
+  function toggleFav(id) {
+    if (!cuenta) return pideCuenta('Entra o crea tu cuenta para guardar tus favoritos.', () => toggleFav(id));
+    const c = yoCli(); const p = prodCfg(id); if (!c || !p) return; const l = (c.favoritos ||= []); const i = l.indexOf(id);
+    if (i >= 0) l.splice(i, 1); else l.unshift(id);
+    window.TO.guardar(); pintaFavs(); rePerfil(); toast(i >= 0 ? `Quitado de favoritos: ${p.nombre}` : `⭐ Guardado en favoritos: ${p.nombre}`);
+  }
+  function toggleAviso(id) {
+    if (!cuenta) return pideCuenta('Entra o crea tu cuenta y te escribimos por correo en cuanto vuelva a haber stock.', () => toggleAviso(id));
+    const c = yoCli(); const p = prodCfg(id); if (!c || !p) return; const l = (c.avisos ||= []); const S = window.TO.E(); const i = l.indexOf(id);
+    if (i >= 0) { l.splice(i, 1); S.espera = S.espera.filter((e) => !(e.correo === cuenta.email && e.producto === id)); toast(`Ya no te avisaremos de ${p.nombre}.`); }
+    else {
+      if (stock(id) > 0) { toast(`${p.nombre} ya tiene stock: puedes pedirlo ahora.`); return; }
+      l.unshift(id); if (!S.espera.some((e) => e.correo === cuenta.email && e.producto === id)) S.espera.push({ nombre: cuenta.nombre, correo: cuenta.email, producto: id, ts: Date.now(), via: 'correo' });
+      toast(`📧 Te escribiremos a ${cuenta.email} cuando vuelva ${p.nombre}.`);
     }
+    window.TO.guardar(); refrescaTarjetas(); document.querySelectorAll('.ficha [data-avisa]').forEach((b) => { b.outerHTML = botonAviso(id); }); rePerfil();
+  }
+  function perfil(tab = 'pedidos') {
+    if (!cuenta) return abreCuenta('entrar');
+    const c = yoCli() || {}; const S = window.TO.E(); const dt = cuenta.datos || c.datos || {};
+    const mios = S.pedidos.filter((p) => (p.cliente?.email || '').toLowerCase() === cuenta.email).sort((a, b) => b.ts - a.ts);
+    const vivos = mios.filter((p) => !['entregado', 'anulado'].includes(p.estado)); const gastado = mios.filter((p) => p.estado !== 'anulado').reduce((t, p) => t + p.total, 0);
+    const favs = (c.favoritos || []).map(prodCfg).filter(Boolean); const avs = (c.avisos || []).map(prodCfg).filter(Boolean); const lleg = (c.llegados || []).filter((x) => prodCfg(x.prod)).slice(0, 6);
+    const vacio = (i, t, b = '') => `<div class="cu-vacio2"><span aria-hidden="true">${i}</span><p>${t}</p>${b}</div>`;
+    const fecha = (ts) => new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    const prog = (p) => {
+      if (p.estado === 'anulado') return '<p class="cu-anul">Pedido anulado · si pagaste, el dinero vuelve a tu cuenta en unos días</p>';
+      const ps = p.envio === 'tienda' ? ['pagado', 'preparado', 'listo', 'entregado'] : ['pagado', 'preparado', 'enviado', 'entregado'];
+      const NOM = { pagado: 'Pagado', preparado: 'Preparado', enviado: 'En camino', listo: 'Listo para recoger', entregado: 'Entregado' };
+      const k = p.estado === 'pendiente' ? -1 : ps.indexOf(p.estado);
+      return `<ol class="cu-prog" aria-label="Estado del pedido">${ps.map((x, i) => `<li class="${i <= k ? 'si' : ''}${i === k ? ' act' : ''}"><i></i><span>${NOM[x]}</span></li>`).join('')}</ol>`;
+    };
+    const fila = (p, acc) => { const ag = stock(p.id) <= 0; return `<li class="cu-prod"><button class="mini" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}</button><div class="cu-pt"><button class="cu-pn" data-ver="${esc(p.id)}">${esc(p.nombre)}</button><span>${euro(p.precio)} · <em class="${ag ? 'ag' : 'ok'}">${ag ? 'Agotado' : 'En stock'}</em></span></div><div class="cu-pa">${acc(p, ag)}</div></li>`; };
+    let cuerpo = '';
+    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e e-${esc(p.estado)}">${esc(window.TO.ESTADOS[p.estado] || p.estado)}</em><b class="cu-tot">${euro(p.total)}</b></div>${prog(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(`${l.cant} × ${q.nombre}`)}" aria-label="${esc(`${l.cant} × ${q.nombre}`)}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">🎁</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}`).join(' · ')}</p></div>${p.seguimiento ? `<p class="cu-seg">📦 Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}</li>`).join('')}</ul>` : vacio('📦', 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí verás en qué punto está, paso a paso.', '<button class="btn" data-cierra-modal>Ver productos</button>');
+    else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio('⭐', 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
+    else if (tab === 'avisos') cuerpo = `<p class="cu-nota">🔔 Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
+      + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">🎉 Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}`)).join('')}</ul>` : '')
+      + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio('🔔', 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
+    else cuerpo = `<form id="fPerfilDatos" class="cu-card form" novalidate><div class="cu-card-t"><h3>Datos de envío</h3><small>Se rellenan solos al comprar</small></div>
+          <div class="cu-grid"><label>Nombre y apellidos<input name="nombre" autocomplete="name" value="${esc(dt.nombre || cuenta.nombre || '')}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" value="${esc(dt.tel || '')}"></label>
+          <label class="ancho">Dirección<input name="dir" autocomplete="street-address" value="${esc(dt.dir || '')}"></label><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" value="${esc(dt.cp || '')}"></label><label>Ciudad<input name="ciudad" autocomplete="address-level2" value="${esc(dt.ciudad || '')}"></label></div>
+          <p class="error" id="ePerfilDatos" role="alert" hidden></p><div class="cu-card-acc"><button class="btn">Guardar datos</button></div></form>
+        <div class="cu-card"><div class="cu-card-t"><h3>Correos de la tienda</h3></div>
+          <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>Como mucho un par de correos al mes. Te das de baja cuando quieras.</small></span></label>
+          <p class="cu-mini">Los avisos de reposición y los de tus pedidos te llegan siempre, aunque no aceptes ofertas.</p></div>
+        <div class="cu-card"><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · cliente desde ${fecha(c.alta)}` : ''}</small></div>
+          <div class="cu-card-acc"><button class="btn sec" data-cu-sale>Cerrar sesión</button><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
+    const falta = CU ? Math.max(0, CU.regaloDesde - neto()) : 0;
+    const regalo = CU ? `<div class="cu-regalo2"><span aria-hidden="true">🎁</span><div><b>${carro.length && !falta ? 'Ya tienes regalo en este pedido' : `Regalo en los pedidos desde ${euro(CU.regaloDesde)}`}</b><small>${carro.length && falta ? `Te faltan ${euro(falta)} en el carrito` : regalosDisp().map((p) => esc(p.nombre.replace(/\s*[·(].*$/, ''))).slice(0, 2).join(' o ')}</small>${carro.length ? `<div class="barra"><i style="width:${Math.min(100, (neto() / CU.regaloDesde) * 100)}%"></i></div>` : ''}</div></div>` : '';
+    const tabs = [['pedidos', 'Mis pedidos', vivos.length, '📦'], ['favoritos', 'Favoritos', favs.length, '⭐'], ['avisos', 'Avisos', avs.length, '🔔'], ['datos', 'Mis datos', 0, '👤']];
+    const ini = (cuenta.nombre || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+    modal(`<div class="cuenta-m perfil" data-perfil="${tab}">
+      <aside class="cu-lado"><div class="cu-cab"><span class="cu-av" aria-hidden="true">${esc(ini)}</span><div><h2 id="mTit">Hola, ${esc(cuenta.nombre.split(' ')[0])}</h2><p class="cu-sub">${esc(cuenta.email)}</p></div></div>
+        <dl class="cu-cifras"><div><dt>Pedidos</dt><dd>${mios.length}</dd></div><div><dt>Gastado</dt><dd>${euro(gastado).replace(',00', '')}</dd></div><div><dt>Favoritos</dt><dd>${favs.length}</dd></div></dl>
+        <nav class="cu-tabs" role="tablist" aria-label="Mi cuenta">${tabs.map(([k, t, n, ic]) => `<button role="tab" aria-selected="${k === tab}" data-cu-tab="${k}"><i aria-hidden="true">${ic}</i>${t}${n ? `<span>${n}</span>` : ''}</button>`).join('')}</nav>
+        ${regalo}</aside>
+      <section class="cu-cuerpo" role="tabpanel" aria-label="${esc(tabs.find((x) => x[0] === tab)[1])}"><h3 class="cu-tit">${esc(tabs.find((x) => x[0] === tab)[1])}</h3>${cuerpo}</section></div>`, 'mTit', true);
+    document.querySelector(`[data-cu-tab="${tab}"]`)?.focus();
+  }
+  function abreCuenta(modo = 'entrar', aviso = '') {
+    if (cuenta) { perfil(modo === 'crear' || modo === 'entrar' || !modo ? 'pedidos' : modo); return; }
     const crear = modo === 'crear';
     modal(`<div class="cuenta-m"><h2 id="mTit">${crear ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h2>
       ${aviso ? `<p class="cu-aviso">${esc(aviso)}</p>` : ''}
@@ -321,7 +382,14 @@
     if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
     guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]} 👋 ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
+    if (pendiente) { const f = pendiente; pendiente = null; setTimeout(f, 60); return; }
     if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
+  }
+  function guardaDatos(f) {
+    const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilDatos');
+    if (v.cp && !/^\d{5}$/.test(v.cp.trim())) { e.hidden = false; e.textContent = 'El código postal tiene 5 números.'; return; }
+    if (v.tel && !/^[+\d][\d\s]{8,14}$/.test(v.tel.trim())) { e.hidden = false; e.textContent = 'Revisa el teléfono.'; return; }
+    cuenta.datos = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x).trim()])); D.nombre = ''; guardaCuenta(); toast('Datos guardados. La próxima compra irá más rápida.'); perfil('datos');
   }
   async function enviaCuenta(f) {
     const v = Object.fromEntries(new FormData(f)); if (v.web) return; const err = (t) => { const e = $('eCuenta'); e.hidden = false; e.textContent = t; };
@@ -332,7 +400,7 @@
     if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
     const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
     const l = clientes(); const c = l.find((x) => x.email === email); const h = await hash(`${email}:${v.clave}`);
-    if (crear) { if (c?.clave) return err('Ya hay una cuenta con ese correo. Entra con tu contraseña.'); if (c) Object.assign(c, { clave: h, nombre: v.nombre.trim() }); else l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.cambio(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
+    if (crear) { if (c?.clave) return err('Ya hay una cuenta con ese correo. Entra con tu contraseña.'); if (c) Object.assign(c, { clave: h, nombre: v.nombre.trim() }); else l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email, via: 'correo' });
   }
@@ -554,20 +622,22 @@
     else if (d.obj !== undefined) filtra({ objetivo: F.objetivo === d.obj ? '' : d.obj, cat: '', q: '' });
     else if ('mas' in d) { F.n += 20; pintaCatalogo(); }
     else if ('limpia' in d) { $('busca').value = ''; filtra({ cat: '', objetivo: '', q: '', marca: '' }); }
+    else if (d.fav) toggleFav(d.fav);
+    else if (d.cuTab) perfil(d.cuTab);
     else if (d.ver) { abreProducto(d.ver); $('modal').scrollTop = 0; }
     else if (d.pasoMas) { const ult = [...carro].reverse().find((l) => l.id === d.pasoMas); anade(d.pasoMas, 1, ult?.var || ''); }
     else if (d.pasoMenos) quitaUno(d.pasoMenos);
-    else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; if (anade(d.add, q, 'desdeFicha' in d ? v : '')) { if ('desdeFicha' in d) cierraModal(); abreCarro(); } }
+    else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; if (anade(d.add, q, 'desdeFicha' in d ? v : '')) { if ('desdeFicha' in d || t.closest('.cuenta-m')) cierraModal(); abreCarro(); } }
     else if (d.q) { const o = $('qty'); o.textContent = Math.max(1, Math.min(20, Number(o.textContent) + Number(d.q))); }
-    else if (d.avisa) { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); }
+    else if (d.avisa) { if (C.cuentas) toggleAviso(d.avisa); else { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); } }
     else if (d.pregunta) { cierraModal(); abreChat(); dice({ id: `pq_${d.pregunta}` }, `Dudas sobre ${prodCfg(d.pregunta).nombre}`); }
     else if (d.bot === 'm_whatsapp' && C.whatsapp) { const l = window.TO.chatDe('web').filter((m) => m.dir === 'in' && m.txt && !/hablar con|persona|whatsapp/i.test(m.txt)); const duda = l.at(-1)?.txt || ''; const txt = `Hola, vengo de la web de ${C.nombre}.${duda ? ` Tengo una duda: ${duda}` : ''}`; window.open(`https://wa.me/34${String(C.whatsapp).replace(/\D/g, '').replace(/^34(?=\d{9}$)/, '')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); return; }
     else if (t.id === 'carroBtn') abreCarro();
-    else if (t.id === 'cuentaBtn' || 'cuAbre' in d) { abreCarro(false); abreCuenta(cuenta ? '' : 'entrar', 'cuAbre' in d && !cuenta ? 'Entra o crea tu cuenta para elegir tu regalo.' : ''); }
+    else if (t.id === 'cuentaBtn' || 'cuAbre' in d) { pendiente = null; abreCarro(false); abreCuenta(cuenta ? '' : 'entrar', 'cuAbre' in d && !cuenta ? 'Entra o crea tu cuenta para elegir tu regalo.' : ''); }
     else if (d.cuModo) abreCuenta(d.cuModo);
     else if ('cuGoogle' in d) abreGoogle();
-    else if ('cuSale' in d) { cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
-    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; window.TO.E().clientes = clientes().filter((x) => x.email !== em); window.TO.cambio(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
+    else if ('cuSale' in d) { pendiente = null; cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
+    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; window.TO.E().clientes = clientes().filter((x) => x.email !== em); window.TO.guardar(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
     else if (d.regalo) { regaloSel = d.regalo; localStorage.setItem(KREG, regaloSel); pintaCarro(); }
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
@@ -590,6 +660,7 @@
     if (f.id === 'fBoletin') { if (f.web?.value) return; if (f.consiente && !f.consiente.checked) { toast('Marca la casilla para aceptar recibir ofertas.'); return; } f.reset(); toast('Casi listo: te hemos enviado un correo para confirmar la suscripción.'); }
     if (f.id === 'fCupon') { const ic = JSON.parse(sessionStorage.getItem('cupon-intentos') || '{"n":0,"t":0}'); if (ic.t > Date.now()) { toast(`Demasiados códigos probados. Espera ${Math.ceil((ic.t - Date.now()) / 1000)} segundos.`); return; }
       codigo = $('cuponCod').value.trim().toUpperCase().replace(/\s+/g, ''); if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); const v = cuponAct(); if (codigo && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); toast(v?.ok ? `Descuento aplicado: −${euro(v.descuento)}` : v?.msg || 'Código quitado.'); return; }
+    if (f.id === 'fPerfilDatos') { guardaDatos(f); return; }
     if (f.id === 'fCuenta') { enviaCuenta(f); return; }
     if (f.id === 'fGoogle') { const v = Object.fromEntries(new FormData(f)); entraCon({ nombre: String(v.nombre).trim(), email: v.email, via: 'google', marketing: !!v.marketing }); return; }
     if (f.id === 'fBusca') { filtra({ q: $('busca').value.trim(), cat: '', objetivo: '' }); }
@@ -603,7 +674,10 @@
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
   function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); if (!p || p.oculto) { el.closest('section')?.setAttribute('hidden', ''); return; } el.closest('section')?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
-  alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id)); if (carro.length !== antes) { guardaCarro(); pintaCarro(); } preciosFijos(); pintaCatalogo(); pintaInicio(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe('web').at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe('web').at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
+  let firmaCat = '';
+  const firmaCatalogo = () => { const S = window.TO.E(); return JSON.stringify([C.productos.length, S.productos, S.cat || null]); };
+  firmaCat = firmaCatalogo();
+  alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id)); if (carro.length !== antes) { guardaCarro(); pintaCarro(); } const fc = firmaCatalogo(); if (fc !== firmaCat) { firmaCat = fc; const y = scrollY; const sx = [...document.querySelectorAll('.carril,.carril-f,.cats .env')].map((x) => x.scrollLeft); preciosFijos(); pintaCatalogo(); pintaInicio(); [...document.querySelectorAll('.carril,.carril-f,.cats .env')].forEach((x, k) => { if (sx[k]) x.scrollLeft = sx[k]; }); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); } else refrescaTarjetas(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe('web').at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe('web').at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
 
   // ---------------------------------------------------------------- arranque
   $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', C.contactoWhatsapp ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M11 2.5l1.9 5.1 5.1 1.9-5.1 1.9L11 16.5l-1.9-5.1L4 9.5l5.1-1.9z"/><path d="M18.5 14l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" opacity=".8"/></svg>' : ICO.wa); if (C.contactoWhatsapp) document.documentElement.classList.add('asis');

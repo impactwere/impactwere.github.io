@@ -233,6 +233,10 @@
     mover(`Entrada de mercancía: +${n} × ${cfg.nombre} (stock ${p.stock})`, { tipo: 'stock', prod: id, delta: n, stock: p.stock });
     const esp = E.espera.filter((e) => e.producto === id);
     for (const e of esp) if (e.canal) chatDe(e.canal).push({ dir: 'out', ts: Date.now(), txt: `🎉 ¡Ya ha llegado *${cfg.nombre}*! Vuelve a haber stock (${euro(cfg.precio)}). ¿Te lo aparto o lo pides en la web?`, botones: [[`ap_${id}`, 'Apártamelo en tienda']] });
+    for (const e of esp) if (e.correo) {
+      mover(`📧 Aviso de reposición por correo: ${cfg.nombre} → ${e.correo}`, { tipo: 'stock', prod: id });
+      const cl = (E.clientes || []).find((c) => c.email === e.correo); if (cl) { cl.avisos = (cl.avisos || []).filter((x) => x !== id); (cl.llegados ||= []).unshift({ prod: id, ts: Date.now() }); cl.llegados = cl.llegados.slice(0, 20); }
+    }
     E.espera = E.espera.filter((e) => e.producto !== id);
     for (const a of E.avisos) if (a.tipo === 'stock' && a.producto === id) a.hecho = true;
     cambio();
