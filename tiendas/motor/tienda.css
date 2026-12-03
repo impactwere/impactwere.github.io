@@ -711,3 +711,42 @@ details.aviso-salud p{margin:8px 0 0}
 .asis .chat-vacio{color:#6b7385}
 .asis .chat-priv{color:#6b7385;background:#fff;margin:0;padding:2px 10px 9px}
 .asis .chat-cab>div:not(.av){min-width:0}.asis #chat .chat-cab small{overflow:hidden;text-overflow:ellipsis}.asis .chat-cab .cerrar{flex:none}
+
+/* Diálogo de WhatsApp */
+.pop.wa{width:min(350px,calc(100vw - 24px))}
+.wa-av{position:relative;overflow:visible!important;border-radius:50%}
+.wa-av img{border-radius:50%}
+.wa-av i{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px #0c1320}
+.wa-av i svg{width:15px;height:15px}
+.wa-num{display:block;margin-top:2px;font-size:13px;color:#93a2ba}
+.wa-hilo{padding:12px;border-radius:14px;background:#0b141a radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/16px 16px}
+.wa-burb{margin:0;max-width:92%;padding:9px 11px;border-radius:4px 12px 12px 12px;background:#202c33;color:#e9edef;font-size:14px;line-height:1.45}
+.wa-temas{list-style:none;margin:0;padding:0;display:grid;gap:8px;color:#dfe6ef}
+.wa-temas li{display:flex;gap:10px}.wa-temas li::before{content:"✓";color:#25d366;font-weight:800}
+.pop.wa .btn.wa-ver{background:#25d366;color:#05280f;font-weight:800}
+.pop.wa .btn.wa-ver svg{width:20px;height:20px}
+@media (hover:hover){.pop.wa .btn.wa-ver:hover{filter:brightness(1.06)}}
+.wa-nota{margin:-4px 0 0;font-size:12.5px;color:#93a2ba;text-align:center}
+.wa-btn[aria-expanded="true"]{box-shadow:0 0 0 3px #25d36655,0 14px 30px -12px rgb(0 0 0/.5)}
+
+/* Asistente: más aire y botones en píldora */
+.asis #flot #chat,.asis #chat{width:min(380px,calc(100vw - 24px));height:min(620px,calc(100dvh - 120px))}
+.asis .chat-cab{padding:14px 14px 14px 16px;gap:12px}
+.asis .chat-cab .av{position:relative;overflow:visible;width:42px;height:42px}
+.asis .chat-cab .av img{border-radius:50%}
+.asis .chat-cab .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 2px #1477c4}
+.asis #chat .chat-cab b{font-size:16px;letter-spacing:.01em}
+.asis #chatCuerpo{padding:18px 14px;gap:10px;scrollbar-width:thin;scrollbar-color:#c9d2de transparent}
+.asis #chatCuerpo{font-size:14.5px}
+.asis .m{max-width:86%}
+.asis .b{line-height:1.5;padding:10px 13px 7px;box-shadow:0 0 0 1px #e6ebf1,0 2px 6px -3px rgb(16 24 40/.12)}
+.asis .m.in .b{background:linear-gradient(135deg,var(--marca),#1680cf);box-shadow:0 4px 12px -6px color-mix(in srgb,var(--marca) 70%,transparent)}
+.asis .b .h{font-size:10.5px;margin-top:4px}
+.asis .bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.asis .bts button{flex:0 1 auto;padding:8px 14px;border-radius:99px;font-size:13.5px;line-height:1.25;text-align:left}
+.asis .bts button:active{transform:scale(.96)}
+.asis #fChat{padding:10px 12px;gap:8px;align-items:center}
+.asis #fChat input{height:44px;padding:0 16px;border:1px solid #e1e6ee;background:#f6f8fb;font-size:15px}
+.asis #fChat input:focus{outline:0;border-color:var(--marca);box-shadow:0 0 0 3px color-mix(in srgb,var(--marca) 22%,transparent);background:#fff}
+.asis #fChat button{width:44px;height:44px;box-shadow:0 6px 14px -6px var(--marca)}
+.asis .chat-priv{font-size:11px;padding:0 12px 10px}

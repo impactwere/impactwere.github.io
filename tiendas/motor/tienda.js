@@ -138,6 +138,8 @@
     const t = e.target;
     if (t.closest('[data-pop-cierra]')) return cierraPop(true);
     const ub = t.closest('#ubiBtn'); if (ub) { const est = estadoTienda(); const s = $('ubiEstado'); if (s) { s.textContent = est ? est.txt : ''; s.classList.toggle('abierto', !!est?.abierto); } return abrePop($('ubi'), ub); }
+    const wb = t.closest('#waBtn'); if (wb) { const est = estadoTienda(); const s = $('waEstado'); if (s) { s.textContent = est ? (est.abierto ? 'Abierto ahora · os contestamos enseguida' : est.txt.replace('Cerrado · ', 'Cerrado ahora · respondemos cuando ')) : ''; s.classList.toggle('abierto', !!est?.abierto); } return abrePop($('waPop'), wb); }
+    if (t.closest('#waIr')) cierraPop(false);
     const ib = t.closest('[data-ig]'); if (ib) { if (popBoton !== ib) pintaIg(Number(ib.dataset.ig)); return abrePop($('igPop'), ib); }
     const cp = t.closest('[data-copia-ig]'); if (cp) { navigator.clipboard?.writeText('@' + cp.dataset.copiaIg).then(() => toast(`Copiado: @${cp.dataset.copiaIg}`), () => toast(`@${cp.dataset.copiaIg}`)); return; }
     if (popAbierto && !popAbierto.contains(t) && !t.closest('#flot')) cierraPop(false);
