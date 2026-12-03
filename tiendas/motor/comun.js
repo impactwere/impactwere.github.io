@@ -780,8 +780,32 @@
     }
     const crudo = String(ent.texto || ''); const propios = crudo.split(/[ ,.;:!?¿¡]+/).slice(1).filter((w) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/.test(w)); // nombres propios («Marta») no se tocan
     if (/https?:\/\/|\bbit\.ly\b|\bwww\./i.test(crudo) && !/impactwere\.github\.io|aj7fitness\.com/i.test(crudo)) { aviso('humano', `Han enviado un enlace por el chat (revisar si es un intento de engaño): «${crudo.slice(0, 120)}»`); return B('No abro enlaces que lleguen por el chat 🔒 Nosotros nunca pedimos pagos ni datos por enlaces acortados: si te ha llegado algo así en nombre de la tienda, no lo abras. Se lo paso al equipo por si acaso. ¿En qué te ayudo?', [['m_humano', 'Hablar con nosotros']]); }
-    if (/\b(do you|how much|shipping|please|thanks|hello|price|bonjour|je veux|merci|combien|livraison)\b/i.test(crudo) && !/\b(hola|teneis|tienes|cuanto|quiero|gracias|por favor|envio|precio)\b/i.test(norm(crudo))) return B(`Sorry, for now I can only help in Spanish 🙏 You can write to us in Spanish or call +34 ${C.telefono || ''}.\n\nPor ahora solo atiendo en español. Escríbeme en español y te ayudo al momento.`, [['m_humano', 'Hablar con nosotros']]);
-    const t = corrige(norm(crudo).replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
+    const enIngles = /\b(do you|how much|shipping|ship|please|thanks|hello|hi|price|have you got|is there|what is|i want|i need)\b/i.test(crudo) && !/\b(hola|teneis|tienes|cuanto|quiero|gracias|por favor|envio|precio|de|la|el|los|las|con|que|para|es|y|me|mi|un|una|lo)\b/i.test(norm(crudo));
+    if (enIngles) { // se entiende lo básico y se contesta en español (con una línea en inglés)
+      ent = { ...ent, texto: [[/\bdo you ship to\b/gi, 'enviais a'], [/\b(do you )?ship(ping)?\b/gi, 'envio'], [/\bdelivery\b/gi, 'envio'], [/\b(uk|united kingdom|england)\b/gi, 'reino unido'], [/\bhow much (is|are|does)?\b/gi, 'cuanto cuesta'], [/\bprice\b/gi, 'precio'], [/\bprotein\b/gi, 'proteina'], [/\bcreatine\b/gi, 'creatina'], [/\bvanilla\b/gi, 'vainilla'], [/\bstrawberry\b/gi, 'fresa'], [/\b(do you have|have you got|is there)\b/gi, 'teneis'], [/\b(hello|hi)\b/gi, 'hola'], [/\bthanks?( you)?\b/gi, 'gracias'], [/\band\b/gi, 'y'], [/\bsorry,? i mean\b/gi, ''], [/\bwhey\b/gi, 'whey']].reduce((x, [a, b]) => x.replace(a, b), crudo) };
+      s.ingles = Date.now();
+    }
+    if (false) return B(`Sorry, for now I can only help in Spanish 🙏 You can write to us in Spanish or call +34 ${C.telefono || ''}.\n\nPor ahora solo atiendo en español. Escríbeme en español y te ayudo al momento.`, [['m_humano', 'Hablar con nosotros']]);
+    const crudo2 = String(ent.texto || '');
+    const jerga = (x) => [ // abreviaturas de móvil y jerga de gimnasio
+      [/\b(xq|pq|porq|xk)\b/g, 'porque'], [/\b(tb|tmb|tbn)\b/g, 'tambien'], [/\b(xfa|porfa|xfavor)\b/g, 'por favor'], [/\b(k|q|ke)\b/g, 'que'], [/\bkiero\b/g, 'quiero'], [/\baber\b/g, 'a ver'], [/\btng\b/g, 'tengo'], [/\bd\b(?= [a-z])/g, 'de'], [/\bx\b(?= [a-z])/g, 'por'],
+      [/\b(la |el |de )?crea\b/g, '$1creatina'], [/\b(el|un|algun|del) pre\b/g, '$1 preentreno'], [/\bpre ?workout\b/g, 'preentreno'],
+      [/\b(estar|ponerme|quiero estar|quedarme) (mazado|mazada|tocho|tocha|fuerte)\b/g, 'ganar musculo'], [/\bmazarme\b/g, 'ganar musculo'], [/\b(bulk|bulking|hacer volumen|etapa de volumen|en volumen|volumen)\b/g, 'ganar masa'],
+      [/\b(cutting|cut|secarme|marcarme|definirme)\b/g, 'definir'], [/\b(mas|dar|el|buen) pump\b/g, '$1 congestion preentreno'],
+    ].reduce((y, [a, b]) => y.replace(a, b), x);
+    let base = jerga(norm(crudo2));
+    { // «pedido 4521» sin el prefijo de la tienda
+      base = base.replace(new RegExp(`\\b(pedido|n|numero|num|nº)( de pedido)? (\\d{3,6})\\b`), `$1 ${C.prefijo.toLowerCase()} $3`);
+      // referencias a lo último que se habló: «esa», «la de antes», «la primera», «la otra», «cuánto vale»
+      const ult = prodCfg(s.prod); const lista = (s.lista || []).map(prodCfg).filter(Boolean); const corta = base.split(' ').length <= 7;
+      const ord = (base.match(/\b(la |el )?(primer[oa]?|segund[oa]|tercer[oa]?|ultim[oa]|1|2|3)\b/) || [])[2];
+      const nOrd = ord ? ({ primero: 0, primera: 0, primer: 0, '1': 0, segundo: 1, segunda: 1, '2': 1, tercero: 2, tercera: 2, tercer: 2, '3': 2, ultimo: -1, ultima: -1 })[ord] : undefined;
+      if (corta && nOrd !== undefined && lista.length >= 2 && /\b(la|el|esa|ese|quiero|dame|cuanto|ficha|info|mas)\b/.test(base) && !buscarProducto(base)) base += ` ${norm(lista.at(nOrd).nombre)}`;
+      else if (corta && /\b(la|el) otr[oa]\b/.test(base) && ult && (s.cmp || []).length >= 2) { const o = (s.cmp || []).map(prodCfg).filter(Boolean).find((x) => x.id !== ult.id); if (o) base += ` ${norm(o.nombre)}`; }
+      else if (corta && ult && /^(y )?(cuanto (vale|cuesta)|que precio tiene|precio|a cuanto (sale|esta))( esa| ese| eso)?$/.test(base)) return B(`*${ult.nombre}*: ${euro(ult.precio)}${porKg(ult) ? ` · ${porKg(ult).toFixed(2).replace('.', ',')} €/kg` : ''} · ${stock(ult.id) > 0 ? 'en stock' : 'agotado ahora mismo'}`, stock(ult.id) > 0 ? [[`pq_${ult.id}`, 'Más dudas de este']] : [[`esp_${ult.id}`, 'Avísame cuando llegue']]);
+      else if (corta && ult && /\b(esa|ese|esta|este|eso|la de antes|el de antes|lo de antes|cuanto vale|cuanto cuesta|que precio|precio|me lo llevo|lo quiero|la quiero)\b/.test(base) && !buscarProducto(base) && !categoriaEnTexto(base)) base += ` ${norm(ult.nombre)}`;
+    }
+    const t = corrige(base.replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
     if (!t) return menu();
     const pal = t.split(' ');
     if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && pal.length <= 3) return menu();
@@ -836,7 +860,7 @@
       if (/\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
     if (faq && faq.prio && !numPed) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     const dePedido = /\bpedido\b/.test(t) && /\b(cuando|sale|salio|salido|llega|llegado|estado|como va|confirm\w*|pague|pagado|buscad\w*|buscar\w*|numero|donde)\b/.test(t);
-    if (numPed || queja || dePedido || /\b(mi pedido|donde esta mi pedido|como va (mi|el) pedido|seguimiento|cuando llega mi pedido|estado del pedido|que tengo pendiente|tengo algo pendiente|mis pedidos|mi apartado|que tengo apartado|lo que tengo apartado)\b/.test(t)) return estadoDe(ent.texto, queja);
+    if (numPed || queja || dePedido || /\b(mi pedido|donde esta mi pedido|como va (mi|el) pedido|seguimiento|cuando llega mi pedido|estado del pedido|que tengo pendiente|tengo algo pendiente|mis pedidos|mi apartado|que tengo apartado|lo que tengo apartado)\b/.test(t)) return estadoDe(`${ent.texto} ${t}`, queja);
     // 5) cortesía
     if (pal.length <= 6 && !/\?/.test(ent.texto) && /^(muchas gracias|gracias|vale|ok|okey|perfecto|genial|estupendo|de acuerdo|entendido|guay|adios|hasta luego|chao|nada mas)\b/.test(t) && !categoriaEnTexto(t) && !/\b(ensen\w*|muestra\w*|dame|ver|pasa\w*|apa?e?r?t\w*|reserv\w*|guarda\w*|pillo|compro|llevo|quiero|barat\w*|primer\w*|segund\w*|tercer\w*|ultim\w*|sabor|talla)\b/.test(t)) return B(/gracias/.test(t) ? '¡A ti! 🙌 Si necesitas algo más, aquí estoy.' : /adios|hasta luego|chao/.test(t) ? '¡Hasta pronto! 👋' : 'Perfecto 👍 ¿Te ayudo con algo más?');
     if (/\b(inutil|inutiles|idiota|idiotas|tonto|tontos|mierda|estafa|estafadores|verguenza|imbecil|imbeciles|payasos)\b/.test(t)) { aviso('humano', `Cliente molesto en el chat: «${ent.texto}»`); return B('Siento que estés molesto, de verdad. Cuéntame qué ha pasado y lo arreglamos; si lo prefieres, te atiende una persona del equipo.', [['m_humano', 'Hablar con nosotros']]); }
@@ -949,6 +973,12 @@
     if (telDado || correo) { aviso('humano', `Deja sus datos de contacto: ${contacto}. «${ent.texto}»`); guardar(); return B(`Apuntado 👍 Le paso tus datos (${contacto}) al equipo y te contestan.`); }
     if (/\b(teneis|vendeis|hay|trabajais|os queda|os quedan|tendreis)\b/.test(t)) { s.pedia = ent.texto; aviso('noentiendo', `Preguntan por algo que no está en el catálogo: «${ent.texto}»`); return B('Eso no lo veo en nuestro catálogo ahora mismo 😕 Si me dices para qué lo quieres, te busco algo parecido de lo que sí tenemos. Le dejo la consulta al equipo por si pueden traerlo.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]); }
     aviso('noentiendo', `El asistente no supo contestar: «${ent.texto}»`);
+    if (/\b(eres (un )?(robot|bot|ia|maquina|humano|persona|real)|hablo con (un )?(robot|bot|una persona|alguien)|eres de verdad)\b/.test(base)) return B('Soy el asistente virtual de AJ7 Fitness 🤖 Te ayudo con productos, precios, envíos y pedidos al momento. Si prefieres hablar con una persona del equipo, te paso con ellos.', [['m_humano', 'Hablar con una persona'], ['m_cat', 'Ver productos']]);
+    if (/\b(chiste|algo gracioso|hazme reir)\b/.test(base)) return B('Ahí va uno 😄 ¿Por qué la mancuerna nunca discute? Porque siempre lleva el peso de la conversación. ¿Te ayudo a buscar algo?', [['m_cat', 'Ver productos']]);
+    if (/^(ja|je|ji|xd|lol|jaja\w*|jeje\w*|jiji\w*)( |$)/.test(t) && pal.length <= 4) return B('😄 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);
+    if (/\b(tonto|inutil|idiota|no sirves|eres malo|basura|una mierda|pesado)\b/.test(base)) return B('Siento no estar ayudándote como esperabas 🙏 Dime qué necesitas con otras palabras o te paso con una persona del equipo, que te contesta por este chat.', [['m_humano', 'Hablar con una persona']]);
+    if (/\b(tiempo|lluvia|futbol|real madrid|barca|atletico|politica|elecciones)\b/.test(t) && !buscarProducto(t)) return B('De eso no sé mucho 😅 Lo mío son los suplementos y tus pedidos de AJ7 Fitness. ¿Buscas algo?', [['m_cat', 'Ver productos']]);
+    if (/\b(muestra|muestras|monodosis|probar antes)\b/.test(t)) return B('Muestras gratis no te puedo confirmar por aquí; pregúntalo en la tienda o al equipo. Si quieres probar sin gastar mucho, mira los formatos pequeños y las monodosis del catálogo.', [['m_humano', 'Preguntar al equipo'], ['m_cat', 'Ver productos']]);
     return B('Eso no lo sé contestar por aquí 🙏 Se lo paso al equipo y te responden por este chat.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]);
   }
   // en WhatsApp no se puede mover la web: se comparte el enlace que abre justo eso (producto, categoría, objetivo o búsqueda)
@@ -980,16 +1010,18 @@
       aviso('humano', `El asistente estaba repitiendo la misma lista. Última pregunta: «${ent.texto}»`);
       r = B(`Te estoy repitiendo lo mismo y no es lo que me preguntas, perdona 🙏 Se lo paso a una persona del equipo, que te contesta por este chat${C.telefono ? ` (o en el ${C.telefono})` : ''}.`, [['m_humano', 'Hablar con nosotros']]);
     }
+    { const prev = chatDe(canal).slice(0, -1).filter((m) => m.dir === 'out').at(-1); if (!ent.id && prev && prev.txt === r.texto && /^\*[^*\n]+\*\n/.test(r.texto) && / €/.test(r.texto) && !(E.sesion[canal] || {}).delicado) r = B('Sobre eso no tengo más información que lo que te acabo de decir 🙏 Si quieres, te lo mira una persona del equipo y te contesta por este chat.', [['m_humano', 'Sí, con una persona'], ['m_cat', 'Ver productos']]); }
     { const dd = norm(String(ent.texto || '')).match(/\bhace (\d+) dias\b/); if (dd && +dd[1] > 14 && /devol|devuelv/.test(norm(String(ent.texto))) && r.texto.includes('14 días')) r = { ...r, texto: `${r.texto}\n\nOjo: el plazo es de 14 días desde que lo recibes; con ${dd[1]} días ya ha pasado, salvo que el producto tenga un defecto.` }; }
-    if (ent.texto && ((String(ent.texto).match(/\?/g) || []).length >= 2 || String(ent.texto).split(/\s+/).length >= 20) && !(E.sesion[canal] || {}).delicado) {
+    if (ent.texto && ((String(ent.texto).match(/\?/g) || []).length >= 2 || String(ent.texto).split(/\s+/).length >= 20 || (/ y si | y cuanto | y cuánto /i.test(String(ent.texto)) && String(ent.texto).split(/\s+/).length >= 8)) && !(E.sesion[canal] || {}).delicado) {
       const extra = [];
       for (const fr of String(ent.texto).split(/[?¿.!\n;,:]+| tambien | también | ademas | además | y si | y cuanto | y cuánto /i).map((x) => x.trim()).filter((x) => x.split(/\s+/).length >= 3)) {
-        const tf = corrige(norm(fr)); const f = mejorFaq(tf);
+        const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const f = mejorFaq(tf);
         if (f && !f.avisa && !f.consejo && !r.texto.includes(f.texto.slice(0, 40)) && !extra.some((x) => x.startsWith(f.texto.slice(0, 30)))) { extra.push(f.texto); continue; }
         const c = categoriaEnTexto(tf); if (c && !r.texto.includes(c.nombre)) { const l = C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2); if (l.length) extra.push(`*${c.nombre}*\n${l.map(linea).join('\n')}`); }
       }
       if (extra.length) r = { ...r, texto: `${r.texto}\n\nY sobre lo demás que me preguntas:\n${extra.slice(0, 2).join('\n\n')}` };
     }
+    { const ss = E.sesion[canal] || {}; if (ss.ingles && Date.now() - ss.ingles < 2000) r = { ...r, texto: `🇬🇧 I reply in Spanish, but here is the answer:\n\n${r.texto}` }; }
     r = conEnlace(r, canal);
     chatDe(canal).push({ dir: 'out', txt: r.texto, botones: r.botones, ts: Date.now() });
     cambio();
