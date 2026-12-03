@@ -78,7 +78,8 @@
       if (!clave) { msg('Escribe tu contraseña.'); f.clave.focus(); return; }
       if (!capt.hidden && !verificado) { msg('Antes de seguir, confirma que eres una persona.'); capt.querySelector('button').focus(); return; }
       const b = f.querySelector('.acc-entrar'); b.disabled = true; b.textContent = 'Entrando…';
-      setTimeout(() => {
+      setTimeout(async () => {
+        if (fuerte(clave) && window.TO?.servidor?.().api) { const r = await window.TO.gestorServidor(clave); if (!r.ok) { b.disabled = false; b.textContent = 'Entrar'; f.clave.value = ''; registra(correo, 'fallo'); msg(r.msg); return; } } // con servidor, también tiene que aceptarla él
         if (fuerte(clave)) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
         const x = intentos(); x.fallos++; b.disabled = false; b.textContent = 'Entrar';
         if (x.fallos >= MAX) { x.hasta = Date.now() + BLOQUEO; guardaInt(x); registra(correo, 'bloqueado'); bloqueado(); return; }
@@ -97,7 +98,7 @@
     pintaUsuario(); window.SEGURIDAD?.repinta?.();
     if (s.rol === 'admin') aviso(`Hola, ${s.nombre}. Ya puedes gestionar la tienda.`);
   }
-  function sale() { sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); ses = null; pintaUsuario(); pantalla(); }
+  function sale() { window.TO?.salirServidor?.(); sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); ses = null; pintaUsuario(); pantalla(); }
 
   // ---------------------------------------------------------------- quién está dentro (en la cabecera)
   function pintaUsuario() {
@@ -258,6 +259,11 @@
     setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
   window.ACCESO = { invitado: () => ses?.rol === 'invitado' };
 
-  const arranca = () => { pintaUsuario(); if (!ses && !SIN) pantalla(); };
+  const arranca = () => {
+    pintaUsuario(); if (!ses && !SIN) pantalla();
+    // con servidor, el portal necesita su sesión para ver pedidos y clientes. Sin contraseña solo vale en el mismo ordenador del servidor (pruebas);
+    // si el servidor pide la contraseña del equipo, se enseña el acceso aunque el portal sea «sin login».
+    const T = window.TO; if (T?.servidor?.().api && !T.servidor().sesion && (SIN || ses)) T.gestorServidor('').then((r) => { if (!r.ok) { ses = null; sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); pantalla(); } });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
 })();

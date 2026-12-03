@@ -57,7 +57,7 @@
   let E;
   let recienCreado = false; // la primera copia de la demo no es un cambio de nadie: no se sube encima del servidor
   function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); recienCreado = true; guardar(); } aplicaCatalogo(); cupones(); return E; }
-  const chatDe = (c = 'web') => (E.chats[c] ||= []);
+  const chatDe = (c = canalWeb) => (E.chats[c] ||= []);
   let canalAct = 'web';
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } if (API) { if (recienCreado) { recienCreado = false; return; } marcaSync(true); programaSubida(); } }
   // ---- modo servidor: la web, el portal y la app comparten el mismo estado (TIENDA_API = '/api/<tienda>')
@@ -65,6 +65,15 @@
   // versión del servidor en la que se basa la copia local y si hay cambios sin subir (sobrevive a cerrar la app o recargar)
   const KSYNC = `${CLAVE}-sync`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
   let ver = sync.ver || 0; let primera = true;
+  // con servidor, cada visitante solo recibe lo suyo: su sesión (ficha firmada) y sus canales de chat (uno por dispositivo)
+  const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; const pon = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* nada */ } };
+  const KFICHA = `${CLAVE}-ficha`; const KCANALES = `${CLAVE}-canales`; let fichaSes = (API && lee(KFICHA)) || '';
+  const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { c = `web-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
+  const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
+  const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
+  const cabeceras = () => ({ 'Content-Type': 'application/json', ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
+  function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
+  function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
   function marcaSync(sucio) { sync = { ver, sucio }; try { localStorage.setItem(KSYNC, JSON.stringify(sync)); } catch { /* nada */ } }
   const conectado = { ok: !API, ultima: 0 };
   function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
@@ -73,8 +82,10 @@
     tSubida = null; if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
     enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
     try {
-      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
-      const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
+      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
+      const d = await r.json(); caducada(d);
+      if (r.status === 409 && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
+      if (!r.ok) throw new Error(d.error || r.status); ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
       if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
     } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
   }
@@ -82,11 +93,21 @@
     if (!API || enVuelo || tSubida && nCambios) { /* hay cambios propios por subir: primero se suben */ }
     if (!API || enVuelo) return;
     try {
-      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store' }); const d = await r.json(); conectado.ok = true; conectado.ultima = Date.now();
+      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); caducada(d); conectado.ok = true; conectado.ultima = Date.now();
       if (primera) { primera = false; if (sync.sucio && d.E) { programaSubida(); return; } } // al abrir: lo que quedó sin subir se sube primero (el servidor lo mezcla)
       if (d.E === null) { programaSubida(); return; } // servidor vacío: esta copia crea la tienda
       if (d.E && d.v !== ver && !enVuelo && !tSubida) { ver = d.v; adopta(d.E); marcaSync(false); } else if (d.v && !d.E) ver = d.v;
     } catch { conectado.ok = false; }
+  }
+  async function subeYa() { if (tSubida) { clearTimeout(tSubida); tSubida = null; await sube(); } for (let i = 0; enVuelo && i < 100; i++) await new Promise((r) => setTimeout(r, 50)); }
+  async function bajaYa() { const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } }
+  async function sesionServidor(ruta, cuerpo) { // entra en el servidor (cliente o portal) y trae lo suyo
+    if (!API) return { ok: true };
+    try {
+      await subeYa(); const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
+      ponFicha(d.ficha); await bajaYa(); return { ok: true };
+    } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
   }
   if (API && typeof setInterval === 'function') { setTimeout(baja, 0); const iv = setInterval(baja, 2000); iv?.unref?.(); }
   const oyentes = [];
@@ -951,8 +972,8 @@
   }
   const botEnPausa = (canal) => (E.pausas?.[canal] || 0) > Date.now();
   function pausaBot(canal, ms) { E.pausas = E.pausas || {}; if (ms) E.pausas[canal] = Date.now() + ms; else delete E.pausas[canal]; mover(ms ? `Asistente en pausa en un chat: responde una persona` : 'Asistente reactivado en un chat'); cambio(); }
-  function recibir(ent, titulo, canal = 'web') {
-    canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
+  function recibir(ent, titulo, canal = canalWeb) {
+    usaCanal(canal); canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
     if (botEnPausa(canal)) { if (!E.avisos.some((a) => a.tipo === 'humano' && a.canal === canal && !a.hecho)) aviso('humano', `Mensaje nuevo en un chat que atiende una persona: «${String(titulo || ent.texto || '').slice(0, 80)}»`); cambio(); return null; }
     let r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent);
     if (!ent.id && r.texto.includes('\n• ') && chatDe(canal).slice(-7).some((m) => m.dir === 'out' && m.txt === r.texto)) {
@@ -1002,7 +1023,11 @@
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
-    servidor: () => ({ api: API, version: ver, ...conectado }),
+    servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
+    canalWeb: () => canalWeb, usaCanal,
+    entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
+    gestorServidor: (clave) => sesionServidor('gestor', { clave }), // portal de gestión
+    async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); ponFicha(''); try { await bajaYa(); } catch { /* nada */ } },
     cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)
     ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },
     estadoPlan(id, estado) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl || pl.estado === estado) return; pl.estado = estado; pl[`ts_${estado}`] = Date.now(); mover(`Plan ${pl.nombre} (${pl.cliente.nombre}): ${({ nuevo: 'por escribirle', contacto: 'ya hablando con el cliente', entregado: 'plan entregado' })[estado] || estado}`, { tipo: 'estado', pedido: pl.pedido }); cambio(); },

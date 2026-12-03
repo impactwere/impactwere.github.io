@@ -298,7 +298,7 @@
   const regaloActual = () => { if (!conRegalo()) return null; const l = regalosDisp(); return l.find((p) => p.id === regaloSel) || l[0]; };
   function guardaCuenta() {
     if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
-    else localStorage.removeItem(KCU);
+    else { localStorage.removeItem(KCU); TO.salirServidor?.(); }
     pintaCuenta(); pintaCarro(); pintaFavs();
   }
   function pintaCuenta() {
@@ -483,8 +483,13 @@
     if (crear && !(v.clave.length >= 8 && /[a-zñ]/i.test(v.clave) && /\d/.test(v.clave))) return err('La contraseña necesita 8 caracteres o más, con letras y números.');
     if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
     const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
+    if (!crear && TO.servidor().api) { // con servidor, la contraseña la comprueba él (aquí no están las cuentas de los demás)
+      const r = await TO.entrarServidor(email, v.clave); if (!r.ok) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(r.msg); }
+      const cs = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
+      sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo' }); return;
+    }
     const l = clientes(); const c = l.find((x) => x.email === email || (x.alias || []).includes(email)); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
-    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
+    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
   }
