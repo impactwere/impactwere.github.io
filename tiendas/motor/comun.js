@@ -72,7 +72,7 @@
   const stock = (id) => E.productos[id]?.stock ?? 0;
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };
   function aviso(tipo, txt, extra = {}) { E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, canal: canalAct, ...extra }); }
-  function mover(txt) { const q = quienSoy(); E.mov.unshift({ ts: Date.now(), txt, ...(q ? { quien: q } : {}) }); if (E.mov.length > 200) E.mov.length = 200; }
+  function mover(txt, meta = {}) { const q = quienSoy(); E.mov.unshift({ ts: Date.now(), txt, ...meta, ...(q ? { quien: q } : {}) }); if (E.mov.length > 1000) E.mov.length = 1000; }
 
   // ---------------------------------------------------------------- catálogo editable desde el panel
   // Los cambios del equipo (precios, rebajas, fotos, productos nuevos, ocultos…) se guardan aparte y se aplican
@@ -99,7 +99,7 @@
     if (!id) {
       id = `n${Date.now().toString(36)}`;
       k.nuevos.push({ id, objetivos: [], ...limpio, creado: Date.now() });
-      mover(`Producto nuevo: ${limpio.nombre} · ${euro(limpio.precio)}`);
+      mover(`Producto nuevo: ${limpio.nombre} · ${euro(limpio.precio)}`, { tipo: 'producto' });
     } else if (k.nuevos.some((p) => p.id === id)) {
       Object.assign(k.nuevos.find((p) => p.id === id), limpio);
     } else {
@@ -107,7 +107,7 @@
     }
     if (d.stock != null || d.minimo != null) {
       const s = (E.productos[id] ||= { stock: 0, minimo: 3 });
-      if (d.stock != null && Number(d.stock) !== s.stock) { if (antes) mover(`Stock corregido: ${limpio.nombre || antes.nombre} ${s.stock} → ${Number(d.stock)}`); s.stock = Math.max(0, Math.round(Number(d.stock))); }
+      if (d.stock != null && Number(d.stock) !== s.stock) { if (antes) mover(`Stock corregido: ${limpio.nombre || antes.nombre} ${s.stock} → ${Number(d.stock)}`, { tipo: 'stock', delta: Number(d.stock) - s.stock, stock: Number(d.stock) }); s.stock = Math.max(0, Math.round(Number(d.stock))); }
       if (d.minimo != null) s.minimo = Math.max(0, Math.round(Number(d.minimo)));
     }
     if (antes) {
@@ -117,14 +117,14 @@
       if (limpio.nombre && limpio.nombre !== antes.nombre) cambios.push('nombre');
       if ('img' in limpio && limpio.img !== antes.img) cambios.push('foto');
       if ('detalle' in limpio && limpio.detalle !== antes.detalle) cambios.push('descripción');
-      mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`);
+      mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`, { tipo: 'producto' });
     }
     aplicaCatalogo(); cambio(); return id;
   }
   function borrarProducto(id) {
     const p = prodCfg(id); if (!p) return; const k = E.cat;
     if (k.nuevos.some((x) => x.id === id)) k.nuevos = k.nuevos.filter((x) => x.id !== id); else k.borrados.push(id);
-    delete k.mod[id]; mover(`Producto eliminado: ${p.nombre}`); aplicaCatalogo(); cambio();
+    delete k.mod[id]; mover(`Producto eliminado: ${p.nombre}`, { tipo: 'producto' }); aplicaCatalogo(); cambio();
   }
   /** Rebaja un porcentaje (o la quita, con pct = 0) a los productos que cumplen el filtro. */
   function rebaja(filtro, pct) {
@@ -140,7 +140,7 @@
       else continue;
       n++;
     }
-    mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos` : `Rebajas quitadas de ${n} productos`);
+    mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos` : `Rebajas quitadas de ${n} productos`, { tipo: 'precio' });
     aplicaCatalogo(); cambio(); return n;
   }
   function guardarSilencio(id, campos) { const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
@@ -174,9 +174,9 @@
     if (l.some((x) => x.codigo === cod && x.codigo !== original)) return 'Ya hay un cupón con ese código.';
     const nuevo = { usos: 0, activo: true, acumulable: false, ...(l.find((x) => x.codigo === original) || {}), ...d, codigo: cod };
     const i = l.findIndex((x) => x.codigo === original); if (i >= 0) l[i] = nuevo; else l.unshift(nuevo);
-    mover(`${i >= 0 ? 'Cupón editado' : 'Cupón nuevo'}: ${cod} (−${d.pct} %)`); cambio(); return '';
+    mover(`${i >= 0 ? 'Cupón editado' : 'Cupón nuevo'}: ${cod} (−${d.pct} %)`, { tipo: 'cupon' }); cambio(); return '';
   }
-  function borrarCupon(codigo) { E.cupones = cupones().filter((x) => x.codigo !== codigo); mover(`Cupón eliminado: ${codigo}`); cambio(); }
+  function borrarCupon(codigo) { E.cupones = cupones().filter((x) => x.codigo !== codigo); mover(`Cupón eliminado: ${codigo}`, { tipo: 'cupon' }); cambio(); }
 
   /** Crea un pedido (de la web o del asistente), descuenta el stock y avisa si algo queda bajo mínimo. */
   // huella de un pedido: si alguien cambia líneas, total o cliente sin pasar por el sistema, deja de cuadrar
@@ -186,7 +186,7 @@
     if (clave) { const ya = E.pedidos.find((x) => x.clave === clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
     const sub0 = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
     const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
-    if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`); }
+    if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`, { tipo: 'cupon', pedido: `${C.prefijo}-${E.seq + 1}`, importe: -desc }); }
     const sub = redondea(sub0 - desc);
     const gastos = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const estado = pago === 'transferencia' ? 'pendiente' : pago === 'tienda' ? 'listo' : 'pagado';
@@ -196,9 +196,10 @@
     for (const l of lineas) {
       const p = E.productos[l.id]; const cfg = prodCfg(l.id); if (!p || cfg?.servicio) continue;
       p.stock = Math.max(0, p.stock - l.cant);
+      mover(`Venta ${ped.id}: −${l.cant} × ${cfg?.nombre || l.id}${l.var ? ` (${l.var})` : ''} · quedan ${p.stock}`, { tipo: 'stock', prod: l.id, delta: -l.cant, stock: p.stock, pedido: ped.id });
       if (p.stock <= p.minimo && !E.avisos.some((a) => a.tipo === 'stock' && a.producto === l.id && !a.hecho)) aviso('stock', `${cfg.nombre}: ${p.stock ? `quedan ${p.stock}` : 'agotado'} (mínimo ${p.minimo}).`, { producto: l.id });
     }
-    mover(`${origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${ped.id} · ${cliente.nombre} · ${lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}`);
+    mover(`${origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${ped.id} · ${cliente.nombre} · ${lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}`, { tipo: 'pedido', pedido: ped.id, importe: ped.total });
     cambio();
     return ped;
   }
@@ -214,9 +215,9 @@
   }
   function estadoPedido(id, estado) {
     const p = E.pedidos.find((x) => x.id === id); if (!p || p.estado === estado) return;
-    if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) E.productos[l.id].stock += l.cant; }
+    if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) { E.productos[l.id].stock += l.cant; mover(`Anulado ${p.id}: +${l.cant} × ${prodCfg(l.id)?.nombre || l.id} vuelven al stock (${E.productos[l.id].stock})`, { tipo: 'stock', prod: l.id, delta: l.cant, stock: E.productos[l.id].stock, pedido: p.id }); } }
     p.estado = estado; if (estado === 'enviado') p.seguimiento = `MRW ${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
-    mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`);
+    mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
     const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa} (seguimiento ${p.seguimiento}). Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
@@ -224,11 +225,11 @@
   function ponerStock(id, n) {
     const s = E.productos[id]; if (!s) return; const v = Math.max(0, Math.round(Number(n) || 0)); if (v === s.stock) return [];
     if (v > s.stock) return entrada(id, v - s.stock);
-    mover(`Stock corregido: ${prodCfg(id).nombre} ${s.stock} → ${v}`); s.stock = v; cambio(); return [];
+    mover(`Stock corregido: ${prodCfg(id).nombre} ${s.stock} → ${v}`, { tipo: 'stock', prod: id, delta: v - s.stock, stock: v }); s.stock = v; cambio(); return [];
   }
   function entrada(id, n) {
     const p = E.productos[id]; const cfg = prodCfg(id); p.stock += n;
-    mover(`Entrada de mercancía: +${n} × ${cfg.nombre} (stock ${p.stock})`);
+    mover(`Entrada de mercancía: +${n} × ${cfg.nombre} (stock ${p.stock})`, { tipo: 'stock', prod: id, delta: n, stock: p.stock });
     const esp = E.espera.filter((e) => e.producto === id);
     for (const e of esp) if (e.canal) chatDe(e.canal).push({ dir: 'out', ts: Date.now(), txt: `🎉 ¡Ya ha llegado *${cfg.nombre}*! Vuelve a haber stock (${euro(cfg.precio)}). ¿Te lo aparto o lo pides en la web?`, botones: [[`ap_${id}`, 'Apártamelo en tienda']] });
     E.espera = E.espera.filter((e) => e.producto !== id);
@@ -236,7 +237,7 @@
     cambio();
     return esp.map((e) => e.nombre);
   }
-  function ajuste(id, n) { const p = E.productos[id]; if (p.stock + n < 0) return; p.stock += n; mover(`Ajuste de stock (recuento): ${n > 0 ? '+' : ''}${n} ${prodCfg(id).nombre}`); cambio(); }
+  function ajuste(id, n) { const p = E.productos[id]; if (p.stock + n < 0) return; p.stock += n; mover(`Ajuste de stock (recuento): ${n > 0 ? '+' : ''}${n} ${prodCfg(id).nombre}`, { tipo: 'stock', prod: id, delta: n, stock: p.stock }); cambio(); }
 
   // ---------------------------------------------------------------- el asistente de WhatsApp
   const B = (texto, botones = []) => ({ texto, botones });
@@ -273,6 +274,139 @@
     if (c === 'agotado') return { accion: { mira: p.id }, ...B(`*${p.nombre}* (${euro(p.precio)}) está *agotado* ahora mismo 😕\n¿Quieres que te avise por aquí en cuanto llegue?`, [[`esp_${p.id}`, 'Avísame cuando llegue'], ['m_cat', 'Ver otros productos']]) };
     return { accion: { mira: p.id }, ...B(`*${p.nombre}*\n${euro(p.precio)}${p.antes ? ` (antes ${euro(p.antes)})` : ''}${p.detalle ? `\n${p.detalle}` : ''}\n${c === 'bajo' ? `⚠️ Quedan ${stock(p.id)}.` : '✅ En stock.'}${p.servicio ? '' : ` Envío en ${C.envio.plazo}${C.tiendaFisica ? ' o recogida en tienda' : ''}.`}`, p.servicio ? [[`ver_${p.id}`, 'Verlo en la web'], ['m_humano', 'Hablar con nosotros']] : [[`ver_${p.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${p.id}`, 'Apártamelo en tienda']] : [])]) };
   }
+
+  // ---------------------------------------------------------------- dudas sobre UN producto (desde su ficha o tras hablar de él)
+  const bajo = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d),(\d)/g, '$1.$2');
+  function medida(p) {
+    const t = bajo(p.nombre);
+    const un = t.match(/(\d+)\s*(capsulas|caps|comprimidos|perlas|viales|sobres|tabletas|barritas|geles|vcaps|vegecaps)\b/);
+    if (un) return { u: +un[1], tipo: un[2].replace(/^(caps|vcaps|vegecaps)$/, 'cápsulas').replace('capsulas', 'cápsulas') };
+    let m = t.match(/(\d+(?:\.\d+)?)\s*(kg|kilos?|gr|gramos|g|ml|litros?|l)\b/);
+    if (m) { const v = +m[1]; const u = m[2]; if (/^k/.test(u)) return { g: v * 1000 }; if (/^(gr|gramos|g)$/.test(u)) return { g: v }; if (u === 'ml') return { g: v, liq: 1 }; return { g: v * 1000, liq: 1 }; }
+    m = t.match(/(\d+)\s*(capsulas|caps|comprimidos|perlas|viales|sobres|servicios|tabletas|unidades|uds|barritas|geles|vcaps|vegecaps)\b/) || t.match(/(?:caja|pack) de (\d+)()/) || t.match(/(\d+)\s*(?:ud|u)\.?\s*x/);
+    if (m) return { u: +m[1], tipo: (m[2] || 'unidades').replace(/^(caps|vcaps|vegecaps)$/, 'cápsulas').replace('capsulas', 'cápsulas') };
+    return null;
+  }
+  const DOSIS_G = { proteinas: 30, gainers: 100, creatinas: 3, aminoacidos: 10, preentrenos: 10, endurance: 40, mujer: 30 };
+  function dosisG(p) {
+    const d = bajo(p.detalle);
+    const m = d.match(/(\d+(?:\.\d+)?)\s*g\s*(?:por dosis|por toma|al dia|diarios)/) || d.match(/dosis diaria recomendada:?\s*(\d+(?:\.\d+)?)\s*g/);
+    if (m) return +m[1];
+    if (/avena|arroz|crema de arroz|harina/.test(bajo(p.nombre))) return 50;
+    return DOSIS_G[p.cat] || 0;
+  }
+  function tipoDe(p) {
+    const k = bajo(`${p.nombre} ${p.detalle || ''}`); const n = bajo(p.nombre);
+    const beef = /vacuno|beef|bovin/.test(k); const vegan = /vegan|guisante|vegetal|proteina de arroz|soja/.test(n);
+    return {
+      beef, vegan, iso: /\biso\b|isolate|aislad|hydro|hidroliz|cfm/.test(n) && !beef && !vegan,
+      leche: !beef && !vegan && (/whey|suero|caseina|lact|leche|milk|merengada|yogur/.test(k) || (p.cat === 'proteinas' && !/creatin/.test(n))),
+      caseina: /caseina|casein|micellar/.test(n), gainer: p.cat === 'gainers' || /gainer|ganador|gain\b/.test(n),
+      creatina: p.cat === 'creatinas' || /creatin/.test(n), quema: /carnitin|quemador|termo|\bcla\b|fat burn|diet shake|thermo|lipo/.test(n),
+      pre: p.cat === 'preentrenos', cafeina: /cafein|caffeine|pre-?entreno|pre workout|pre-workout/.test(k) && !/sin cafein|sin estimulantes|stim free/.test(k),
+      avena: /avena|oat/.test(n), zero: /zero|0 calorias|sin calorias|0%/.test(k), amino: p.cat === 'aminoacidos', endurance: p.cat === 'endurance',
+      gluten: /avena|oat|trigo|cebada|galleta|cookie|brownie|rosco|barrita/.test(n) && !/sin gluten|gluten free/.test(k), singluten: /sin gluten|gluten free/.test(k),
+      frutos: /cacahuete|peanut|avellana|almendra|nuez|praline|hazelnut|frutos secos/.test(bajo(`${p.nombre} ${(p.variantes?.opciones || []).join(' ')}`)),
+    };
+  }
+  const porKg = (p) => { const m = medida(p); return m?.g ? p.precio / (m.g / 1000) : null; };
+  const eurKg = (p) => { const v = porKg(p); const m = medida(p); return v ? `${euro(v)}/${m.liq ? 'l' : 'kg'}` : ''; };
+  const mediana = (l) => { const a = [...l].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+  const botonesDuda = (p, sin = '', max = 4) => [['precio', '💶 Precio por kilo'], ['comp', '⚖️ Compararlo'], ['obj', '🎯 ¿Perder o ganar peso?'], ['alerg', '🥛 Alérgenos y lactosa'], ['dosis', '🥄 Cómo se toma'], ...(p.variantes?.opciones?.length > 1 && /sabor/i.test(p.variantes.nombre) ? [['sab', '🍓 Sabores']] : [])].filter(([k]) => k !== sin).slice(0, max).map(([k, t]) => [`pqp_${k}_${p.id}`, t]);
+  function similares(p, n = 2) {
+    const tp = tipoDe(p); const firma = (x) => { const t = tipoDe(x); return ['beef', 'vegan', 'iso', 'caseina', 'gainer', 'creatina', 'avena', 'pre', 'quema'].filter((k) => t[k]).join(); };
+    const f = firma(p);
+    return C.productos.filter((x) => x.id !== p.id && x.cat === p.cat && !x.servicio && stock(x.id) > 0)
+      .map((x) => ({ x, d: (firma(x) === f ? 0 : 1) + Math.abs(Math.log(x.precio / p.precio)) + (porKg(x) && porKg(p) ? 0 : 0.6) })).sort((a, b) => a.d - b.d).slice(0, n).map((o) => o.x);
+  }
+  function ventajas(l) {
+    const v = new Map(l.map((x) => [x.id, []]));
+    const kg = l.filter((x) => porKg(x)); if (kg.length >= 2) { const m = kg.reduce((a, b) => (porKg(a) <= porKg(b) ? a : b)); v.get(m.id).push('el que mejor sale por kilo'); }
+    const bar = l.reduce((a, b) => (a.precio <= b.precio ? a : b)); v.get(bar.id).push('el más barato de entrada');
+    const nsab = (x) => (x.variantes?.opciones || []).length; const ms = l.reduce((a, b) => (nsab(a) >= nsab(b) ? a : b)); if (nsab(ms) > 1 && l.filter((x) => nsab(x) === nsab(ms)).length === 1) v.get(ms.id).push(`más sabores (${nsab(ms)})`);
+    for (const x of l) { const t = tipoDe(x); const a = v.get(x.id);
+      if (t.beef) a.push('sin lácteos: proteína de vacuno'); else if (t.iso) a.push('aislado: muy poca grasa y lactosa');
+      if (t.vegan) a.push('vegetal, apta para veganos'); if (/creapure/.test(bajo(x.nombre))) a.push('Creapure®, la creatina de referencia');
+      if (x.antes) a.push(`en oferta (−${Math.round((1 - x.precio / x.antes) * 100)} %)`); if (x.destacado) a.push('de los más vendidos');
+      const m = medida(x); if (m?.g >= 2000 && !a.length) a.push('formato grande');
+      if (!a.length) a.push(x.marca ? `marca ${x.marca}` : (m?.g ? `formato de ${m.g >= 1000 ? `${m.g / 1000} kg` : `${m.g} g`}` : 'buena relación calidad-precio')); }
+    return v;
+  }
+  function dudaProducto(tipo, p, t = '') {
+    const nom = `*${p.nombre}*`; const tp = tipoDe(p); const cat = C.categorias.find((c) => c.id === p.cat);
+    const ses = (E.sesion[canalAct] ||= {}); ses.prod = p.id; ses.ultimo = 'prod'; guardar();
+    if (tipo === 'precio') {
+      const m = medida(p); const dg = dosisG(p); const l = [`${nom}: ${euro(p.precio)}${p.antes ? ` (antes ${euro(p.antes)}, −${Math.round((1 - p.precio / p.antes) * 100)} %)` : ''}`];
+      if (m?.g) {
+        l.push(`• Sale a *${eurKg(p)}*.`);
+        const mt = bajo(p.detalle).match(/dosis por envase:?\s*(?:aproximadamente\s*)?(\d+)/); const tomas = mt ? +mt[1] : dg && !m.liq ? Math.floor(m.g / dg) : 0;
+        if (tomas) l.push(`• Unas *${tomas} tomas*${dg ? ` de ${dg} g` : ''} → *${euro(p.precio / tomas)} por toma*.`);
+        const otros = C.productos.filter((x) => x.cat === p.cat && x.id !== p.id && porKg(x) && !medida(x).liq === !m.liq).map(porKg);
+        if (otros.length >= 3) { const med = mediana(otros); const r = porKg(p) / med; l.push(`• En ${cat?.nombre.toLowerCase() || 'su categoría'} la media está en ${euro(med)}/${m.liq ? 'l' : 'kg'}: ${r < 0.85 ? 'este es de los que *mejor salen* por kilo 👍' : r > 1.2 ? 'este es de *gama alta* (paga marca, pureza o formato)' : 'este está *en la media*'}.`); }
+      } else if (m?.u) l.push(`• Son ${m.u} ${m.tipo} → *${euro(p.precio / m.u)} cada una*.`);
+      else l.push('• No tengo el peso exacto de este formato para sacar el precio por kilo; míralo en la etiqueta o pregúntanos.');
+      return B(l.join('\n'), botonesDuda(p, 'precio'));
+    }
+    if (tipo === 'comp') {
+      const sim = t === '__lista' ? (E.sesion[canalAct].listaCmp || []).map(prodCfg).filter(Boolean) : similares(p); if (!sim.length) return B(`Ahora mismo no tengo otro producto parecido a ${nom} en stock para compararlo.`, botonesDuda(p, 'comp'));
+      const l = [p, ...sim]; const v = ventajas(l);
+      return { accion: { mira: p.id }, ...B(`Te comparo ${nom} con ${sim.length === 1 ? 'otro parecido' : 'dos parecidos'}:\n\n${l.map((x) => `${x.id === p.id ? '▶️' : '•'} *${x.nombre}*\n   ${euro(x.precio)}${eurKg(x) ? ` · ${eurKg(x)}` : ''}${stock(x.id) <= 0 ? ' · agotado' : ''}\n   ✓ ${v.get(x.id).slice(0, 2).join(' · ')}`).join('\n\n')}\n\nLos tres son buenas opciones: elige según lo que más te importe (precio por kilo, digestión, sabores…).`, [...sim.map((x) => [`ver_${x.id}`, `Ver ${x.nombre.slice(0, 22)}`]), ...botonesDuda(p, 'comp').slice(0, 1)]) };
+    }
+    if (tipo === 'obj') {
+      const perder = /\b(perder|bajar|adelgaz\w*|definir|definicion|quemar|grasa|dieta|deficit)\b/.test(t); const ganar = /\b(ganar|volumen|subir|engordar|masa|hipertrofia|crecer|musculo)\b/.test(t);
+      const both = !perder && !ganar; const L = [];
+      if (tp.gainer) { if (ganar || both) L.push('✅ *Para ganar peso*: es justo para eso, aporta muchas calorías (hidratos + proteína) cuando no llegas comiendo.'); if (perder || both) L.push('❌ *Para perder peso* no: tiene demasiadas calorías. Mejor una proteína aislada.'); }
+      else if (tp.leche || tp.beef || tp.vegan || p.cat === 'proteinas') {
+        if (perder || both) L.push(`✅ *Para perder grasa*: sí, ayuda a llegar a tu proteína con pocas calorías y a no perder músculo en déficit.${tp.iso || tp.beef ? ' Al ser ' + (tp.beef ? 'de vacuno hidrolizada' : 'aislada') + ', casi no tiene grasa ni hidratos: ideal para definir.' : ''}${tp.caseina ? ' Al ser caseína, sacia mucho y va bien antes de dormir.' : ''}`);
+        if (ganar || both) L.push('✅ *Para ganar músculo*: sí, completa la proteína del día (unos 1,6-2 g por kilo de peso). Lo que hace que subas de peso son las calorías totales de tu dieta.');
+      } else if (tp.creatina) { if (ganar || both) L.push('✅ *Para ganar músculo y fuerza*: es el suplemento con más estudios a favor. 3-5 g al día, todos los días.'); if (perder || both) L.push('➖ *Para perder peso*: no quema grasa, pero ayuda a mantener la fuerza en definición. Puede subir 1-2 kg la báscula por agua dentro del músculo (no es grasa).'); }
+      else if (tp.quema) { if (perder || both) L.push('➖ *Para perder grasa*: es un apoyo, no hace milagros. Solo funciona con déficit de calorías y entreno.'); if (ganar) L.push('❌ *Para ganar peso* no está pensado.'); }
+      else if (tp.pre) L.push(`➖ No adelgaza ni engorda por sí solo: da energía y foco para *entrenar más fuerte*, que es lo que te acerca a tu objetivo.${tp.cafeina ? ' Lleva estimulantes: no lo tomes por la tarde-noche.' : ''}`);
+      else if (tp.amino) L.push('➖ Los aminoácidos ayudan a *recuperar* y a conservar músculo, sobre todo entrenando en ayunas o en definición. No hacen perder ni ganar peso por sí solos.');
+      else if (tp.avena || p.cat === 'alimentacion') { if (tp.zero) L.push('✅ *Para perder peso*: sí, casi sin calorías; sirve para dar sabor a la dieta sin sumar.'); else { if (ganar || both) L.push('✅ *Para ganar*: hidratos de calidad para sumar calorías fácil (tortitas, batidos).'); if (perder || both) L.push('➖ *Para perder*: se puede, controlando la cantidad: es comida, cuenta en tus calorías.'); } }
+      else if (tp.endurance) L.push('➖ Es para *rendir en esfuerzos largos* (hidratos y sales). No ayuda a perder ni a ganar peso.');
+      else L.push(`No es un producto pensado para perder o ganar peso: ${cat?.descripcion ? cat.descripcion.charAt(0).toLowerCase() + cat.descripcion.slice(1) : 'es un complemento para tu salud o rendimiento'}`);
+      L.push(`\nLo que decide si pierdes o ganas es el balance de calorías del día.${C.id === 'aj7' ? ' Si quieres un plan a medida, Chechu hace dietas y rutinas personalizadas.' : ''}`);
+      return B(`${nom}\n${L.join('\n')}`, botonesDuda(p, 'obj'));
+    }
+    if (tipo === 'alerg') {
+      const L = []; const pide = (re) => re.test(t);
+      if (tp.beef) L.push('🥩 Es *proteína de vacuno hidrolizada*: no lleva leche, así que es *sin lactosa* y apta si eres intolerante a la lactosa o alérgico a la proteína de leche.');
+      else if (tp.vegan) L.push('🌱 Es *proteína vegetal*: sin lactosa ni lácteos.' + (/soja/.test(bajo(p.nombre)) ? ' Lleva *soja*.' : ''));
+      else if (tp.caseina) L.push('🥛 Contiene *leche* (es caseína, la otra proteína de la leche) y algo de *lactosa*. Si eres intolerante, mejor la proteína de vacuno o una vegetal; si eres alérgico a la leche, no es para ti.');
+      else if (tp.leche) L.push(tp.iso ? '🥛 Contiene *leche* (suero aislado). La lactosa es muy baja (normalmente menos de 1 g por toma): la suelen tolerar los intolerantes leves. Si eres *alérgico* a la proteína de leche, no es para ti.' : '🥛 Contiene *leche* (suero concentrado) y algo de *lactosa* (unos 2-3 g por toma). Si eres intolerante, mejor un *aislado* o la proteína de vacuno.');
+      else if (tp.creatina || tp.amino) L.push('✅ En su composición habitual no lleva lácteos ni gluten (la creatina y los aminoácidos son puros).');
+      if (tp.gluten) L.push('🌾 Lleva *gluten* (avena o galleta en la receta), salvo que la etiqueta diga «sin gluten».'); else if (tp.singluten) L.push('🌾 Indica *sin gluten*.'); else if (pide(/gluten|celiac/)) L.push('🌾 No me consta que lleve gluten, pero revisa en la etiqueta que ponga «sin gluten» si eres celíaco.');
+      if (tp.frutos) L.push('🥜 Este producto o alguno de sus sabores lleva *frutos secos* (cacahuete, avellana…).');
+      if (tp.cafeina) L.push('☕ Lleva *cafeína*: ojo si eres sensible, estás embarazada o tienes problemas de corazón.');
+      if (pide(/vegan|vegetarian/) && !tp.vegan) L.push(tp.leche || tp.beef ? '🚫 No es apta para veganos (origen animal).' : 'Para saber si es vegano, mira en la etiqueta el origen de cápsulas y aromas.');
+      if (!L.length) L.push('No me consta ningún alérgeno principal en este producto.');
+      L.push('\nTe lo digo según la composición del producto: *confírmalo siempre en la etiqueta* (los alérgenos van en negrita). Si tienes una alergia seria, mejor que lo revise una persona.');
+      return B(`${nom}\n${L.join('\n')}`, [['m_humano', 'Que lo revise una persona'], ...botonesDuda(p, 'alerg').slice(0, 2)]);
+    }
+    if (tipo === 'dosis') {
+      const d = bajo(p.detalle); const m = d.match(/dosis diaria recomendada:?\s*([\d.,]+\s*\w+)/) || d.match(/(\d+(?:\.\d+)?\s*g)\s*por dosis/);
+      const base = tp.gainer ? '1-2 tomas de unos 100 g con agua o leche, entre comidas o después de entrenar.' : tp.creatina ? '3-5 g al día, *todos los días* (también los de descanso), a la hora que te venga bien. Con agua o en el batido.' : tp.pre ? '1 cacito con agua 20-30 min antes de entrenar. Si eres sensible a los estimulantes, empieza con media dosis y no lo tomes por la tarde-noche.' : tp.caseina ? '1 cacito (unos 30 g) antes de dormir o entre comidas largas.' : (tp.leche || tp.beef || tp.vegan || p.cat === 'proteinas') ? '1 cacito (unos 30 g) en 200-300 ml de agua, leche o bebida vegetal: después de entrenar o cuando te falte proteína en el día.' : tp.amino ? 'Unos 10 g en agua durante o después del entreno.' : tp.endurance ? 'Durante el esfuerzo largo, según la etiqueta (cada 30-45 min).' : tp.avena ? 'Unos 40-60 g en tortitas, batidos o con yogur.' : 'La dosis indicada en la etiqueta, normalmente con una comida.';
+      return B(`${nom}\n🥄 ${m ? `Dosis recomendada: *${m[1]}*. ` : ''}${base}\n\nNo superes la dosis diaria recomendada de la etiqueta.`, botonesDuda(p, 'dosis'));
+    }
+    if (tipo === 'sab') {
+      const o = p.variantes?.opciones || []; if (o.length < 2) return B(`${nom} viene en un único sabor/formato.`, botonesDuda(p, 'sab'));
+      return { accion: { mira: p.id }, ...B(`${nom} tiene *${o.length} sabores*:\n${o.map((x) => `• ${x}`).join('\n')}\n\nEn la ficha de la web, al elegir el sabor ves su foto.`, botonesDuda(p, 'sab')) };
+    }
+    return null;
+  }
+  const catNombrada = (t) => C.categorias.find((c) => { const w = norm(c.nombre).split(' ')[0].replace(/s$/, ''); return w.length >= 4 && new RegExp(`\\b${w}s?\\b`).test(t); });
+  function tipoDuda(t) {
+    if (/\b(compar\w*|vs|versus|diferencia\w* (con|entre)|mejor que|alternativ\w*|parecid[oa]s?|similar\w*|otras opciones|en vez de)\b/.test(t)) return 'comp';
+    if (/\b(alergen\w*|alergi\w*|alergic\w*|lactosa|intoleran\w*|gluten|celiac\w*|vegan\w*|vegetarian\w*|lacteo\w*|lleva leche|tiene leche|soja|frutos secos|cacahuete|trazas)\b/.test(t)) return 'alerg';
+    if (/\b(perder|bajar) (peso|grasa|kilos|barriga)|adelgaz\w*|definir|definicion|quemar grasa|ganar (peso|masa|musculo|volumen|kilos)|volumen|subir de peso|engordar|hipertrofia|para que sirve|para que es\b|me sirve para|es bueno para|vale para/.test(t)) return 'obj';
+    if (/\b(cada uno|cada una|cada vial|cada capsula|por vial|por capsula|por unidad|cuantos (viales|sobres|geles|comprimidos) (trae|tiene|lleva|vienen))\b/.test(t)) return 'precio';
+    if (/\b(precio por|por kilos?|el kilos?|al kilo|euros? el kilos?|precio kilo|por toma|por dosis|por racion|cuantas (tomas|dosis|raciones|servicios)|cunde|rinde|relacion (calidad )?precio|cantidad precio|merece la pena|vale la pena|es caro|sale caro|sale barato|a cuanto sale)\b/.test(t)) return 'precio';
+    if (/\b(antes o despues|a que hora|cuanto hay que tomar|gramos por toma|cacitos al dia|cuantos cacitos|cuantas (capsulas|gotas|pastillas)|cuando (es mejor|conviene))\b/.test(t)) return 'dosis';
+    if (/\b(como se toma|como lo tomo|como la tomo|como tomarlo|como tomarla|cuando (se )?(lo |la )?tom\w*|cuanto (me )?tomo|cuanto tomar|cuantos cacitos|cacito|scoop|dosis|cada cuanto)\b/.test(t)) return 'dosis';
+    if (/\b(que sabores|sabores tiene|sabores hay|cuantos sabores|en que sabores)\b/.test(t)) return 'sab';
+    return '';
+  }
   function menu() { return B(`¡Hola! 👋 Soy el asistente de *${C.nombre}*. Te digo precios y si hay stock, te recomiendo según tu objetivo, miro cómo va tu pedido${C.tiendaFisica ? ' y te aparto lo que quieras para recoger en tienda' : ''}.\n¿Qué necesitas?${C.bot.privacidad ? `\n\n${C.bot.privacidad}` : ''}`, [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido'], ['m_envio', 'Envíos y pagos']]); }
   function catalogo(cat) {
     if (!cat) return B(`Tenemos esto:\n${C.categorias.map((c) => `• ${c.nombre}`).join('\n')}\n\nDime qué buscas (por ejemplo «${C.bot.ejemplo}») y te digo precio y stock.`, C.categorias.slice(0, 3).map((c) => [`c_${c.id}`, c.nombre]));
@@ -299,7 +433,7 @@
   }
   // ---------------------------------------------------------------- búsqueda tolerante a errores y filtros (marca, sabor, precio, ofertas)
   let vocCache = null, vocDe = null;
-  const COMUNES = new Set('como para tengo quiero quieres puedo puedes buscar busco buscaba buscando teneis tienes hola gracias favor algo alguna alguno algun sobre cual cuales cuanto cuanta cuesta precio precios hasta desde menos entre euros sabor sabores marca marcas productos producto objetos cosas tienda oferta ofertas otra otro otros otras quisiera queria necesito mejor mucho poco bueno buena barato barata tambien donde cuando porque vale estoy hacer tomar tomo entreno entrenar gimnasio mismo misma nombre llamo apellido pastillas capsulas comprimidos polvo sobres bote botes tableta tabletas tenga tengan teneys seria serian puede pueden dime decir saber verlo verlos pero esto esta este para algo bien solo cada todo toda nada casa hace hago dame pues aqui alli unos unas cosa tipo sera tiene vais sois mama papa novio novia hijo hija anos semana ayer noche tarde luego mira oiga oye sale salen vaya pasa paso'.split(' '));
+  const COMUNES = new Set('sabe saben sabia dormir duermo huesos hueso gotas cacitos cacito viales vial tomo toma tomar tortitas mujeres mujer calorias kcal como para tengo quiero quieres puedo puedes buscar busco buscaba buscando teneis tienes hola gracias favor algo alguna alguno algun sobre cual cuales cuanto cuanta cuesta precio precios hasta desde menos entre euros sabor sabores marca marcas productos producto objetos cosas tienda oferta ofertas otra otro otros otras quisiera queria necesito mejor mucho poco bueno buena barato barata tambien donde cuando porque vale estoy hacer tomar tomo entreno entrenar gimnasio mismo misma nombre llamo apellido pastillas capsulas comprimidos polvo sobres bote botes tableta tabletas tenga tengan teneys seria serian puede pueden dime decir saber verlo verlos pero esto esta este para algo bien solo cada todo toda nada casa hace hago dame pues aqui alli unos unas cosa tipo sera tiene vais sois mama papa novio novia hijo hija anos semana ayer noche tarde luego mira oiga oye sale salen vaya pasa paso'.split(' '));
   function vocabulario() {
     if (vocDe === C.productos && vocCache) return vocCache;
     const frases = new Set(); const mete = (x) => { const n = norm(x); if (n) frases.add(n); };
@@ -478,6 +612,8 @@
     if (ent.id) {
       const id = ent.id;
       if (id === 'm_cat') return catalogo();
+      if (id.startsWith('pq_')) { const p = prodCfg(id.slice(3)); if (!p) return menu(); s.prod = p.id; s.ultimo = 'prod'; guardar(); return { accion: { mira: p.id }, ...B(`¿Qué quieres saber de *${p.nombre}*? Elige o pregúntame con tus palabras (por ejemplo «¿sirve si tengo intolerancia a la lactosa?» o «¿es mejor que la otra?»).`, botonesDuda(p, '', 6)) }; }
+      if (id.startsWith('pqp_')) { const [, tipo, ...r] = id.split('_'); const p = prodCfg(r.join('_')); if (p) { const x = dudaProducto(tipo, p); if (x) return x; } return menu(); }
       if (id === 'm_pedido') return estadoDe('');
       if (id.startsWith('ver_') || id.startsWith('esp_')) s.prod = id.slice(4);
       if (id === 'm_envio') return B(C.bot.envios);
@@ -580,6 +716,19 @@
     const previo = prodCfg(s.prod);
     if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
     if (/\b(en oferta|ofertas|rebajad\w*|rebajas)\b/.test(t) && (categoriaEnTexto(t) || marcaEnTexto(t))) { const r = busquedaFiltrada(t, s); if (r) return r; }
+    { const td = tipoDuda(t); const busca = /\b(teneis|tienes|tienen|hay|busco|buscaba|algun\w*|algo|recomienda\w*|me recomiendas|cual me|que me)\b/.test(t);
+      const ctx = s.ultimo === 'prod' && previo ? previo : null;
+      const GEN = new Set(['proteina', 'proteinas', 'creatina', 'whey', 'nutrition', 'premium', 'sabor', 'sabores', 'vitamina', 'vitaminas', 'capsulas', 'polvo', 'protein']);
+      const fuerte = (x) => x && norm(x.nombre).split(' ').some((w) => w.length >= 4 && !GEN.has(w) && !/^\d/.test(w) && new RegExp(`\\b${w}`).test(t) && !(ctx && norm(ctx.nombre).split(' ').includes(w)));
+      if (td === 'comp' && ctx && p && p.id !== ctx.id && fuerte(p)) { s.listaCmp = [p.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
+      const pd = p && !busca && (!ctx || p.id === ctx.id || fuerte(p)) ? p : (ctx && !busca && (!p || !fuerte(p)) && (!catNombrada(t) || catNombrada(t).id === ctx.cat) && (td !== 'obj' || /\b(sirve|sirven|vale|valen|va bien|bueno|buena|ayuda|recomendable|esto|este|esta|eso|lo|la)\b/.test(t)) ? ctx : null);
+      if (ctx && !td && !busca && (!p || !fuerte(p)) && /\b(sabe|sabor|saben|viene|tiene|esta|lo hay|la hay)\b/.test(t) && saborEnTexto(t) && ctx.variantes?.opciones?.length) { // «¿sabe a fresa?» con un producto abierto
+        const sb = saborEnTexto(t).txt; const ok = ctx.variantes.opciones.find((o) => norm(o).includes(norm(sb)) || norm(sb).includes(norm(o)));
+        return { accion: { mira: ctx.id }, ...B(ok ? `Sí 👍 *${ctx.nombre}* lo tienes en sabor *${ok}*.` : `*${ctx.nombre}* no viene en ${sb}. Sus sabores son: ${ctx.variantes.opciones.join(', ')}.`, botonesDuda(ctx, 'sab')) }; }
+      if (td && pd && !s.delicado && !(td === 'alerg' && faq?.gana && !p && !/\b(este|esta|esto|el|la|lo)\b/.test(t))) { const x = dudaProducto(td, pd, t); if (x) return x; }
+      if (td && td !== 'obj' && !busca && !pd && !p && !s.delicado && s.ultimo === 'lista' && s.lista?.length && Date.now() - (s.listaTs || 0) < 30 * 60e3 && !categoriaEnTexto(t)) { // «¿y cómo se toma?», «compáralos» justo después de una lista
+        const l = s.lista.map(prodCfg).filter((x) => x && !x.servicio).slice(0, 3);
+        if (l.length) { const lista = s.lista; if (td === 'comp' && l.length >= 2) { s.listaCmp = l.slice(1).map((x) => x.id); const x = dudaProducto('comp', l[0], '__lista'); s.lista = lista; s.ultimo = 'lista'; guardar(); if (x) return x; } else { const x = dudaProducto(td, l[0], t); if (x) return { ...x, texto: `Te lo digo del primero de la lista:\n${x.texto}` }; } } } }
     if (faq && (faq.gana || !p || !quierePrecio)) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return responder({ id: 'm_humano' });
     if (s.delicado && s.delicadoTs && Date.now() - s.delicadoTs > 30 * 60e3) { delete s.delicado; delete s.delicadoTs; delete s.avisoDelicado; }

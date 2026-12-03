@@ -4,9 +4,9 @@
   const { C, esc, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, stock, estadoStock, estadoPedido, entrada, ajuste, responderDesdePanel, alCambiar, imagen } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
-  let pest = new URLSearchParams(location.hash.slice(1)).get('p') || 'hoy'; if (pest === 'stock' && window.ADMIN) pest = 'productos'; let fStock = 'todos'; let qStock = ''; let fPed = 'abiertos'; let fOri = ''; let qPed = '';
+  let pest = new URLSearchParams(location.hash.slice(1)).get('p') || 'hoy'; if (pest === 'stock' && window.ADMIN) pest = 'productos'; let fStock = 'todos'; let qStock = ''; let fPed = 'abiertos'; let fOri = ''; let qPed = ''; let fLog = 'todo'; let rLog = '7'; let qLog = '';
   const ICO = {"hoy":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>","pedidos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8l9-5 9 5v8l-9 5-9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/></svg>","productos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.500\" cy=\"8.500\" r=\"1.500\"/></svg>","stock":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5M3 17.500l9 5 9-5\" opacity=\".65\"/></svg>","atencion":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12.500h5\"/></svg>","cifras":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/></svg>","mov":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01\"/></svg>","seguridad":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z\"/><path d=\"M9 12l2.500 2.500L15.500 10\"/></svg>"};
-  const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', cifras: 'Estadísticas', mov: 'Movimientos', seguridad: 'Seguridad' };
+  const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', cifras: 'Estadísticas', mov: 'Logs', seguridad: 'Seguridad' };
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
   const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
@@ -15,6 +15,56 @@
   const nomCli = (c) => (c.bloqueado ? 'Datos borrados (RGPD)' : window.ACCESO?.invitado() ? String(c.nombre).split(' ').map((w) => `${w[0]}•••`).join(' ') : c.nombre);
   const ventas = (p) => p.estado !== 'anulado' && p.estado !== 'pendiente';
 
+  // ---- registro (Logs): pedidos, estados, stock, cupones, catálogo y chats, agrupado por días
+  const TLOG = { pedido: ['Pedido', '#22c55e'], estado: ['Estado', '#3b82f6'], stock: ['Stock', '#f59e0b'], cupon: ['Cupón', '#ec4899'], producto: ['Catálogo', '#a855f7'], precio: ['Precios', '#a855f7'], chat: ['Chat', '#14b8a6'], otro: ['Otros', '#64748b'] };
+  const tipoMov = (m) => m.tipo || (/^Pedido \S+:/.test(m.txt) ? 'estado' : /^(Pedido web|WhatsApp) /.test(m.txt) ? 'pedido' : /stock|mercanc|Inventario|Venta /i.test(m.txt) ? 'stock' : /Cupón/.test(m.txt) ? 'cupon' : /Rebaja/.test(m.txt) ? 'precio' : /Producto/.test(m.txt) ? 'producto' : /Asistente|chat/i.test(m.txt) ? 'chat' : 'otro');
+  function eventos() {
+    const S = E(); const l = S.mov.map((m) => ({ ...m, tipo: tipoMov(m) }));
+    const conLog = new Set(l.filter((m) => m.tipo === 'pedido' && m.pedido).map((m) => m.pedido));
+    for (const p of S.pedidos) if (!conLog.has(p.id)) l.push({ ts: p.ts, tipo: 'pedido', pedido: p.id, importe: p.total, txt: `${p.origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${p.id} · ${nomCli(p.cliente)} · ${p.lineas.map((x) => `${x.cant} × ${prodCfg(x.id)?.nombre || x.id}`).join(', ')}` });
+    return l.sort((a, b) => b.ts - a.ts);
+  }
+  const diaDe = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const nomDia = (t) => { const h = diaDe(Date.now()); return t === h ? 'Hoy' : t === h - 864e5 ? 'Ayer' : new Date(t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }); };
+  function resumenDia(dia) {
+    const S = E(); const ps = S.pedidos.filter((p) => diaDe(p.ts) === dia && p.estado !== 'anulado');
+    const uds = ps.reduce((t, p) => t + p.lineas.reduce((u, x) => u + x.cant, 0), 0);
+    return { n: ps.length, euros: ps.reduce((t, p) => t + p.total, 0), uds, cup: ps.filter((p) => p.cupon).length };
+  }
+  function filaLog(m) {
+    const [t, c] = TLOG[m.tipo] || TLOG.otro;
+    const der = m.tipo === 'stock' && m.delta != null ? `<span class="lg-d ${m.delta < 0 ? 'neg' : 'pos'}">${m.delta > 0 ? '+' : ''}${m.delta}${m.stock != null ? ` <small>→ ${m.stock}</small>` : ''}</span>` : m.importe != null ? `<span class="lg-d ${m.importe < 0 ? 'neg' : 'pos'}">${m.importe > 0 ? '+' : ''}${euro(m.importe)}</span>` : '';
+    return `<li class="lg" style="--c:${c}"><time>${hora(m.ts)}</time><span class="lg-t">${t}</span><span class="lg-x">${esc(m.txt)}${m.pedido ? ` <button class="enlace" data-verped="${esc(m.pedido)}">ver ${esc(m.pedido)}</button>` : ''}${m.quien ? `<small> · ${esc(m.quien)}</small>` : ''}</span>${der}</li>`;
+  }
+  function vistaLogs() {
+    const q = window.TO.norm(qLog); const desde = rLog === 'hoy' ? diaDe(Date.now()) : rLog === '7' ? diaDe(Date.now()) - 6 * 864e5 : 0;
+    const todos = eventos().filter((m) => m.ts >= desde);
+    const n = (k) => todos.filter((m) => m.tipo === k || (k === 'producto' && m.tipo === 'precio')).length;
+    const l = todos.filter((m) => (fLog === 'todo' || m.tipo === fLog || (fLog === 'producto' && m.tipo === 'precio')) && (!q || window.TO.norm(`${m.txt} ${m.pedido || ''} ${m.quien || ''}`).includes(q))).slice(0, 400);
+    const hoy = resumenDia(diaDe(Date.now())); const sem = [...Array(7)].map((_, i) => resumenDia(diaDe(Date.now()) - i * 864e5));
+    const dias = []; for (const m of l) { const d = diaDe(m.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(m); }
+    return `<div class="kpis">
+        <div class="kpi"><b>${euro(hoy.euros)}</b><span>Ventas de hoy · ${hoy.n} ${hoy.n === 1 ? 'pedido' : 'pedidos'}</span></div>
+        <div class="kpi"><b>${euro(sem.reduce((t, x) => t + x.euros, 0))}</b><span>Últimos 7 días · ${sem.reduce((t, x) => t + x.n, 0)} pedidos</span></div>
+        <div class="kpi"><b>${hoy.uds}</b><span>Unidades vendidas hoy</span></div>
+        <div class="kpi"><b>${todos.filter((m) => m.tipo === 'stock').length}</b><span>Movimientos de stock (${rLog === 'hoy' ? 'hoy' : rLog === '7' ? '7 días' : 'total'})</span></div></div>
+      <div class="filtros"><input class="buscar" id="qLog" placeholder="Buscar en el registro: pedido, producto, cupón…" value="${esc(qLog)}" aria-label="Buscar en el registro">
+        ${[['hoy', 'Hoy'], ['7', '7 días'], ['todo', 'Todo']].map(([k, t]) => `<button class="chip ${rLog === k ? 'sel' : ''}" data-rlog="${k}">${t}</button>`).join('')}</div>
+      <div class="filtros lg-f">${[['todo', `Todo (${todos.length})`], ['pedido', `Pedidos (${n('pedido')})`], ['estado', `Estados (${n('estado')})`], ['stock', `Stock (${n('stock')})`], ['cupon', `Cupones (${n('cupon')})`], ['producto', `Catálogo y precios (${n('producto')})`], ['chat', `Chats (${n('chat')})`]].map(([k, t]) => `<button class="chip ${fLog === k ? 'sel' : ''}" data-flog="${k}" style="--c:${(TLOG[k] || ['', 'var(--marca)'])[1]}">${t}</button>`).join('')}</div>
+      ${dias.length ? dias.map((g) => { const r = resumenDia(g.d); return `<section class="lg-dia"><header><b>${nomDia(g.d)}</b><span>${r.n} ${r.n === 1 ? 'pedido' : 'pedidos'} · <b>${euro(r.euros)}</b> · ${r.uds} uds vendidas${r.cup ? ` · ${r.cup} con cupón` : ''}</span></header><ol>${g.l.map(filaLog).join('')}</ol></section>`; }).join('') : '<div class="vacio">No hay registros con ese filtro.</div>'}`;
+  }
+  function historialPedido(id) { return eventos().filter((m) => m.pedido === id && m.tipo !== 'cupon').sort((a, b) => a.ts - b.ts); }
+  function resumenCompra(p) {
+    const sub0 = p.lineas.reduce((t, x) => t + x.precio * x.cant, 0); const iva = p.total - p.total / 1.21; const c = p.cliente || {};
+    const hist = historialPedido(p.id);
+    return `<details class="ped-res"><summary>Resumen de la compra</summary><div class="ped-res-c">
+      <div class="res-col"><h4>Cliente</h4><p><b>${esc(nomCli(c))}</b>${c.tel ? `<br>📞 ${esc(window.ACCESO?.invitado() ? '••• •• •• ••' : c.tel)}` : ''}${c.email ? `<br>✉️ ${esc(c.email)}` : ''}${c.direccion ? `<br>📍 ${esc(c.direccion)}` : ''}</p>
+        <h4>Entrega y pago</h4><p>${p.envio === 'tienda' ? 'Recoge en tienda' : `Envío con ${C.envio.empresa}${p.seguimiento ? ` · ${esc(p.seguimiento)}` : ''}`}<br>${PAGOS[p.pago].replace(' (TPV Redsys)', '')} · ${p.estado === 'pendiente' ? 'pendiente de cobro' : p.pago === 'reembolso' && p.estado !== 'entregado' ? 'se cobra al entregar' : p.estado === 'anulado' ? 'anulado' : 'cobrado'}<br>Origen: ${p.origen === 'web' ? 'tienda online' : 'WhatsApp'}</p></div>
+      <div class="res-col"><h4>Productos</h4><table class="res-t"><tbody>${p.lineas.map((x) => `<tr><td>${x.cant} ×</td><td>${esc(prodCfg(x.id)?.nombre || x.id)}${x.var ? `<small>${esc(x.var)}</small>` : ''}</td><td class="n">${euro(x.precio)}</td><td class="n"><b>${euro(x.precio * x.cant)}</b></td></tr>`).join('')}</tbody></table>
+        <dl class="res-tot"><dt>Productos</dt><dd>${euro(sub0)}</dd>${p.cupon ? `<dt>Cupón <b class="cod">${esc(p.cupon.codigo)}</b>${p.cupon.pct ? ` (−${p.cupon.pct} %)` : ''}</dt><dd class="neg">−${euro(p.cupon.descuento)}</dd>` : ''}<dt>Envío</dt><dd>${p.gastos ? euro(p.gastos) : 'Gratis'}</dd><dt class="tot">Total</dt><dd class="tot">${euro(p.total)}</dd><dt><small>IVA incluido (21 %)</small></dt><dd><small>${euro(iva)}</small></dd></dl></div>
+      <div class="res-col"><h4>Historial</h4>${hist.length ? `<ol class="res-h">${hist.map((m) => `<li><time>${fechaCorta(m.ts)} · ${hora(m.ts)}</time>${esc(m.txt.replace(`${p.id}: `, '').replace(` ${p.id}`, ''))}</li>`).join('')}</ol>` : '<p><small>Sin movimientos registrados.</small></p>'}</div>
+    </div></details>`;
+  }
   function tarjetaPedido(p, urgente = false) {
     const tienda = p.envio === 'tienda';
     const sig = p.estado === 'preparado' ? (tienda ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
@@ -29,6 +79,7 @@
       <div class="ped-cuerpo"><div class="ped-cli"><span class="av" aria-hidden="true">${esc(nomCli(p.cliente).charAt(0))}</span><div><b>${esc(nomCli(p.cliente))}</b><small>${uds} ${uds === 1 ? 'unidad' : 'unidades'}</small></div></div>
         <ul class="ped-l">${p.lineas.map((x) => { const pr = prodCfg(x.id); return `<li><span class="mini">${pr ? imagen(pr) : ''}${x.cant > 1 ? `<i>${x.cant}</i>` : ''}</span><span><b>${esc(pr?.nombre || x.id)}</b>${x.var ? `<small>${esc(x.var)}</small>` : ''}</span><em>${x.cant} × ${euro(x.precio)}</em></li>`; }).join('')}</ul></div>
       ${p.estado === 'anulado' ? '<p class="ped-anul">Pedido anulado · las unidades han vuelto al stock</p>' : `<ol class="ped-pasos" aria-label="Seguimiento">${p.estado === 'pendiente' ? '<li class="act"><span>Esperando el pago</span></li>' : ''}${pasos.map(([k, t], i) => `<li class="${i < iAct ? 'hecho' : i === iAct ? 'act' : ''}"><span>${t}</span></li>`).join('')}</ol>`}
+      ${resumenCompra(p)}
       <footer><div class="ped-notas">${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>💶 Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>📦 ${esc(p.seguimiento)}</small>` : ''}${p.cupon ? `<small class="cup-p">🏷️ Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</div>
         <div class="acc">${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}</div></footer></article>`;
   }
@@ -81,7 +132,7 @@
         <div class="dos-col"><div><h3>Para hacer ahora <span class="cuenta">${porHacer.length}</span></h3>
           ${porHacer.length ? porHacer.slice(0, 9).map((x) => `<div class="tarea ${x.cls || ''}"><div><b>${x.t}</b><p>${esc(x.txt)}</p></div>${x.btn}</div>`).join('') : '<div class="vacio">Todo al día. Aquí salen los pedidos por preparar, los envíos por entregar al transportista y quien pide hablar con vosotros.</div>'}</div>
         <div><h3>Reponer <span class="cuenta ${bajos.length ? 'mal' : ''}">${bajos.length}</span></h3>
-          ${bajos.length ? bajos.slice(0, 8).map((p) => { const esp = S.espera.filter((e) => e.producto === p.id).length; return `<div class="tarea st"><div><b>${esc(p.nombre)}</b><p>${stock(p.id) ? `Quedan ${stock(p.id)}` : 'Agotado'} · mínimo ${S.productos[p.id].minimo}${esp ? ` · ${esp} ${esp === 1 ? 'cliente esperando' : 'clientes esperando'}` : ''}</p></div><button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></div>`; }).join('') : '<div class="vacio">Todo el catálogo está por encima de su mínimo.</div>'}</div></div>`;
+          ${bajos.length ? bajos.slice(0, 8).map((p) => { const esp = S.espera.filter((e) => e.producto === p.id).length; return `<div class="tarea st"><div><b>${esc(p.nombre)}</b><p>${stock(p.id) ? `Quedan ${stock(p.id)}` : 'Agotado'} · mínimo ${S.productos[p.id].minimo}${esp ? ` · ${esp} ${esp === 1 ? 'cliente esperando' : 'clientes esperando'}` : ''}</p></div><button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></div>`; }).join('') : '<div class="vacio">Todo el catálogo está por encima de su mínimo.</div>'}</div></div>` + (() => { const hoy = eventos().filter((m) => m.ts >= diaDe(Date.now())); const r = resumenDia(diaDe(Date.now())); return `<div class="bloque lg-hoy"><h3>Lo de hoy <span class="sec">${r.n} ${r.n === 1 ? 'pedido' : 'pedidos'} · ${euro(r.euros)} · ${hoy.length} movimientos</span></h3>${hoy.length ? `<ol>${hoy.slice(0, 12).map(filaLog).join('')}</ol>` : '<div class="vacio">Todavía no ha pasado nada hoy.</div>'}<button class="p" data-p="mov">Ver todos los logs</button></div>`; })();
     }
     if (pest === 'pedidos') {
       const FASES = [['pendiente', 'Por cobrar', 'Transferencias sin recibir'], ['pagado', 'Por preparar', 'Pagados, a montar la caja'], ['preparado', 'Preparados', `Listos para ${C.envio.empresa} o la tienda`], ['enviado', 'En camino', `Con ${C.envio.empresa}`], ['listo', 'Para recoger', 'Esperan en la tienda']];
@@ -145,7 +196,7 @@
           <div class="bloque"><h3>Ventas por categoría</h3>${barraH(cats, cats[0]?.[1] || 1, euro)}</div>
           <div class="bloque"><h3>Cómo pagan <span class="sec">pedidos</span></h3>${barraH(pagos, pagos[0]?.[1] || 1)}</div></div>`;
     }
-    return `<p class="intro">Todo lo que cambia el stock o un pedido, con su hora: ventas de la web, apartados por WhatsApp, entradas y recuentos.</p><div class="lista">${S.mov.slice(0, 80).map((m) => `<div class="fila-m"><span class="sec">${fechaCorta(m.ts)} ${hora(m.ts)}</span><span>${esc(m.txt)}</span></div>`).join('')}</div>`;
+    return `<p class="intro">Todo lo que pasa en la tienda, con su hora y quién lo hizo: pedidos y cambios de estado, ventas y entradas de stock, cupones, cambios de catálogo y chats.</p>` + vistaLogs();
   }
   function pintar(conservaFoco = false) {
     try { pintar0(conservaFoco); } catch (err) {
@@ -155,8 +206,8 @@
   }
   function pintar0(conservaFoco = false) {
     const S = E(); const n = { hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
-    const foco = conservaFoco && ['qStock', 'qProd', 'qPed'].includes(document.activeElement?.id) ? document.activeElement.id : null;
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Logs'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
+    const foco = conservaFoco && ['qStock', 'qProd', 'qPed', 'qLog'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     $('cont').innerHTML = `<header class="cont-cab"><h2>${TIT[pest] || ''}</h2><span>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>` + vista();
     if (foco && $(foco)) { const i = $(foco); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     if (pest === 'productos') window.ADMIN?.despues();
@@ -167,6 +218,9 @@
     if (window.ADMIN?.click(b, d)) return;
     if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
     if (d.fped) { fPed = d.fped; pintar(); return; }
+    if (d.flog) { fLog = d.flog; pintar(); return; }
+    if (d.rlog) { rLog = d.rlog; pintar(); return; }
+    if (d.verped) { pest = 'pedidos'; fPed = 'todos'; fOri = ''; qPed = d.verped; history.replaceState(null, '', `#p=pedidos`); pintar(); setTimeout(() => { const det = document.querySelector('#cont .ped details.ped-res'); if (det) det.open = true; }, 30); return; }
     if ('fori' in d) { fOri = d.fori; pintar(); return; }
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
@@ -178,7 +232,7 @@
     if (d.a === 'hecho') { const a = E().avisos.find((x) => x.id === d.id); if (a) { a.hecho = true; window.TO.cambio(); } }
     if (d.a === 'reiniciar' && confirm('¿Volver a los datos de ejemplo? Se borran los pedidos y el chat de esta demo.')) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
   });
-  document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } if (e.target.id === 'qPed') { qPed = e.target.value; pintar(true); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } if (e.target.id === 'qPed') { qPed = e.target.value; pintar(true); } if (e.target.id === 'qLog') { qLog = e.target.value; pintar(true); } });
   document.addEventListener('submit', (e) => { if (e.target.id !== 'fResp') return; e.preventDefault(); const t = $('resp').value.trim(); if (!t) return; responderDesdePanel(t); toast('Enviado al chat del cliente.'); });
   // etiqueta flotante de las gráficas
   const tip = $('tip'); let act = null;

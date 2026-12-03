@@ -210,6 +210,20 @@ una('t5', 'dame la dosis exacta de la barrita para adelgazar', /etiqueta/);
 una('t5', 'el código VUELTAALGYM no me funciona', /condiciones/);
 una('t5', '¿el pago con PayPal se confirma al momento?', /al momento/);
 una('t5', '¿el sábado está abierto?', /Sábados/, /devolver/);
+// 10h) dudas sobre un producto (desde su ficha o tras hablar de él)
+una('d1', '#pq_p455', /Qué quieres saber/);
+conversacion('d2', [['#pq_p455', /Qué quieres saber/], ['¿sirve si soy intolerante a la lactosa?', /sin lactosa/], ['compáralo con otras', /Te comparo/], ['¿es buena para perder peso?', /perder grasa/], ['¿y cuánto sale por kilo?', /€\/kg/]]);
+una('d3', 'la GN premium whey tiene lactosa?', /lactosa/);
+una('d4', '#pqp_alerg_p396', /leche/);
+una('d5', '#pqp_obj_p80', /ganar peso/i);
+una('d6', '#pqp_dosis_p399', /3-5 g|Dosis/);
+una('d7', '#pqp_sab_p174', /sabores/);
+una('d8', '#pqp_comp_p399', /Te comparo/);
+// 10i) tanda 6 (dudas de producto sin repetir su nombre)
+conversacion('t6a', [['#pq_p396', /Qué quieres saber/], ['sabe a fresa?', /Sí .*Fresa/, /SAMe|Same/], ['cuantos cacitos al dia y a que hora', /cacito/], ['precio por kilo de esta whey', /28,45/]]);
+conversacion('t6b', [['#pq_p207', /caseina/i], ['lleva lactosa? soy intolerante', /caseína/, /No me consta/], ['y para dormir cuando la tomo', /antes de dormir/, /Melatonina/]]);
+conversacion('t6c', [['#pq_p403', /Nitromix/], ['cuantos viales trae y cuanto cuesta cada uno', /2,21/], ['compara con el quantum leap', /Quantum/], ['cuando lo tomo, antes o despues de entrenar', /antes de entrenar/, /Rego/]]);
+conversacion('t6d', [['¿Tenéis creatina Creapure?', /Creapure/], ['quiero ganar musculo, que me recomiendas', /Para ganar músculo/]]);
 // 11) en la web (canal «web») no se pegan enlaces: la página se mueve sola
 conversacion('web', [['¿Tenéis creatina Creapure?', /Creapure/, LINK]], 'web');
 
