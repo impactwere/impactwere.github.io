@@ -497,8 +497,8 @@
   }
   function pintaCarro() {
     queueMicrotask(refrescaTarjetas);
-    carro = carro.filter((l) => prodCfg(l.id));
-    const n = unidades(); const sub = subtotal(); const falta = Math.max(0, C.envio.gratisDesde - sub);
+    carro = carro.filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0);
+    const n = unidades(); const sub = subtotal(); const falta = Math.max(0, C.envio.gratisDesde - (sub - descuento())); // como en el pago: tras el cupón
     $('nCarro').textContent = n; $('nCarro').hidden = !n;
     $('carroCuerpo').innerHTML = carro.length ? `
       <div class="envio-barra"><p>${falta > 0 ? `Te faltan <b>${euro(falta)}</b> para el envío gratis` : '<b>Tienes el envío gratis</b>'}</p><div class="barra"><i style="width:${Math.min(100, (sub / C.envio.gratisDesde) * 100)}%"></i></div></div>
@@ -553,11 +553,20 @@
     modal(P, null, true);
     document.querySelector('[data-pagar]').onclick = (e) => { e.target.disabled = true; e.target.textContent = 'Autorizando con el banco…'; setTimeout(hecho, 1300); };
   }
+  // antes de pagar: la bolsa no puede pedir más de lo que queda (el stock pudo bajar mientras tanto)
+  function revisaStock() {
+    const cambios = []; const usado = {};
+    carro = carro.filter((l) => { const p = prodCfg(l.id); if (!p || !(l.cant > 0)) return false; if (p.servicio) return true; const queda = stock(l.id) - (usado[l.id] || 0); if (queda <= 0) { cambios.push(`${p.nombre} se ha agotado`); return false; } if (l.cant > queda) { cambios.push(`de ${p.nombre} solo quedan ${queda}`); l.cant = queda; } usado[l.id] = (usado[l.id] || 0) + l.cant; return true; });
+    if (!cambios.length) return true;
+    guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); toast(`He ajustado tu bolsa: ${cambios.join('; ')}.`); return false;
+  }
   function terminaCompra() {
+    if (!revisaStock()) return;
     const sub = subtotal() - descuento(); const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const clave = D.clave || (D.clave = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`); // un pedido por compra aunque se pulse dos veces o se reintente
     pasarela(sub + gastos, () => {
       const ped = crearPedido({ clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : D.envio === 'servicio' ? 'Plan personalizado (sin envío)' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: [...carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), ...(regaloActual() ? [{ id: regaloActual().id, cant: 1, precio: 0, regalo: true }] : [])], envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null });
+      if (!ped) { D.clave = ''; cierraModal(); if (revisaStock()) toast('No se ha podido hacer el pedido: revisa tu bolsa.'); return; } // stock agotado mientras pagaba: no se cobra ni se crea
       D.clave = ''; codigo = ''; localStorage.removeItem(`cupon-${C.id}`);
       if (cuenta) { cuenta.datos = { nombre: D.nombre, tel: D.tel, dir: D.dir, cp: D.cp, ciudad: D.ciudad }; const cl = clientes().find((x) => x.email === cuenta.email); if (cl) { cl.datos = cuenta.datos; cl.pedidos = (cl.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
       (window.TO.E().sesion.web ||= {}).nombre = D.nombre; window.TO.chatDe('web').push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
@@ -728,7 +737,7 @@
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
     else if (t.hasAttribute('data-quita-cupon')) { codigo = ''; localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); }
     else if (d.quita !== undefined) { carro.splice(Number(d.quita), 1); guardaCarro(); pintaCarro(); }
-    else if ('comprar' in d) { abreCarro(false); pasoCompra(1); }
+    else if ('comprar' in d) { if (!revisaStock()) return; abreCarro(false); pasoCompra(1); }
     else if (d.paso) pasoCompra(Number(d.paso));
     else if ('ejemplo' in d) { Object.assign(D, { nombre: 'Laura Gómez Ruiz', email: 'laura@ejemplo.com', tel: '600 111 222', dir: 'Calle Mayor 14, 2.º B', cp: '19001', ciudad: 'Guadalajara' }); pasoCompra(1); }
     else if ('cierraModal' in d) cierraModal();

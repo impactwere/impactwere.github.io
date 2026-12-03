@@ -185,6 +185,8 @@
   const quienSoy = () => { try { return JSON.parse(sessionStorage.getItem(`acceso-panel-${C.id}`) || localStorage.getItem(`acceso-panel-${C.id}`) || 'null')?.nombre || ''; } catch { return ''; } };
   function crearPedido({ origen, cliente, lineas, envio, pago, cupon, clave }) {
     if (clave) { const ya = E.pedidos.find((x) => x.clave === clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
+    lineas = (lineas || []).filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0 && l.precio >= 0); if (!lineas.some((l) => !l.regalo)) return null;
+    { const pide = {}; for (const l of lineas) if (!prodCfg(l.id)?.servicio) pide[l.id] = (pide[l.id] || 0) + l.cant; for (const [id, n] of Object.entries(pide)) if ((E.productos[id]?.stock ?? 0) < n) return null; } // nunca vender lo que no hay
     const sub0 = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
     const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
     if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`, { tipo: 'cupon', pedido: `${C.prefijo}-${E.seq + 1}`, importe: -desc }); }
@@ -649,6 +651,7 @@
         const ya = E.pedidos.find((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado) && x.lineas.some((l) => l.id === p.id) && Date.now() - x.ts < 48 * 3600e3);
         if (ya) { s.apartado = ya.id; s.prod = p.id; return B(`Ya lo tienes apartado 👍 Pedido *${ya.id}*: ${ya.lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}. Te lo guardamos hasta el ${new Date(ya.ts + 48 * 3600e3).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}.`, [['m_pedido', 'Mi pedido'], [`can_${ya.id}`, 'Cancelar el apartado']]); }
         const ped = crearPedido({ origen: 'whatsapp', cliente: yo, lineas: [{ id: p.id, cant: Math.min(s.cant || 1, stock(p.id)), precio: p.precio }], envio: 'tienda', pago: 'tienda' });
+        if (!ped) return B(`Vaya, *${p.nombre}* se acaba de agotar 😕 ¿Te aviso cuando vuelva?`, [[`esp_${p.id}`, 'Avísame cuando llegue']]);
         s.cant = 1; s.apartado = ped.id; s.prod = p.id;
         return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando'], [`can_${ped.id}`, 'Cancelar el apartado']]);
       }
