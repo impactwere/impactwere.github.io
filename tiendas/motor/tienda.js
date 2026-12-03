@@ -424,8 +424,9 @@
   }
   function entraCon({ nombre, email, via, marketing }) {
     email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email || (x.alias || []).includes(email)); if (c) email = c.email;
-    if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
+    const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
+    window.TO.cuentaLog?.(`${nuevoCli ? 'Cuenta nueva' : 'Inicio de sesión'}: ${cuenta.nombre} (${cuenta.email}) · web · ${via === 'google' ? 'Google' : 'correo'}`);
     guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]} 👋 ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
     if (pendiente) { const f = pendiente; pendiente = null; setTimeout(f, 60); return; }
     if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
@@ -448,7 +449,7 @@
       for (const x of S.pedidos) if ((x.cliente?.email || '').toLowerCase() === antes) x.cliente.email = email;
       for (const x of S.espera) if (x.correo === antes) x.correo = email;
       for (const x of S.planes || []) if (x.cliente?.email === antes) x.cliente.email = email;
-      cuenta.email = email;
+      cuenta.email = email; window.TO.cuentaLog?.(`Cambio de correo: ${antes} → ${email} · web`);
     }
     const cambiaNombre = nombre !== cuenta.nombre; cuenta.nombre = nombre; if (c) c.nombre = nombre;
     if (cuenta.datos && (!cuenta.datos.nombre || cambiaNombre)) cuenta.datos.nombre = cuenta.datos.nombre || nombre;
@@ -461,7 +462,7 @@
     if (!(String(v.nueva).length >= 8 && /[a-zñ]/i.test(v.nueva) && /\d/.test(v.nueva))) return err('La nueva necesita 8 caracteres o más, con letras y números.');
     if (v.nueva !== v.repite) return err('Las dos contraseñas nuevas no coinciden.');
     if (v.nueva === v.actual) return err('La nueva tiene que ser distinta de la actual.');
-    c.clave = await hash(`${cuenta.email}:${v.nueva}`); window.TO.guardar(); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
+    c.clave = await hash(`${cuenta.email}:${v.nueva}`); window.TO.cuentaLog?.(`Cambio de contraseña: ${cuenta.email} · web`); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
   }
   function guardaDatos(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilDatos');
@@ -730,8 +731,8 @@
     else if (t.id === 'cuentaBtn' || 'cuAbre' in d) { pendiente = null; abreCarro(false); abreCuenta(cuenta ? '' : 'entrar', 'cuAbre' in d && !cuenta ? 'Entra o crea tu cuenta para elegir tu regalo.' : ''); }
     else if (d.cuModo) abreCuenta(d.cuModo);
     else if ('cuGoogle' in d) abreGoogle();
-    else if ('cuSale' in d) { pendiente = null; cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
-    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; const S = window.TO.E(); const yo = clientes().find((x) => x.email === em); const suyos = [em, ...(yo?.alias || [])]; S.clientes = clientes().filter((x) => x.email !== em); S.espera = S.espera.filter((x) => !suyos.includes(x.correo)); window.TO.guardar(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
+    else if ('cuSale' in d) { if (cuenta) window.TO.cuentaLog?.(`Cierre de sesión: ${cuenta.email} · web`); pendiente = null; cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
+    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; const S = window.TO.E(); const yo = clientes().find((x) => x.email === em); const suyos = [em, ...(yo?.alias || [])]; S.clientes = clientes().filter((x) => x.email !== em); window.TO.cuentaLog?.(`Cuenta borrada: ${em} · web`); S.espera = S.espera.filter((x) => !suyos.includes(x.correo)); window.TO.guardar(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
     else if (d.regalo) { regaloSel = d.regalo; localStorage.setItem(KREG, regaloSel); pintaCarro(); }
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }

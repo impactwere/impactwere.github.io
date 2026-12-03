@@ -17,12 +17,12 @@
   const ventas = (p) => p.estado !== 'anulado' && p.estado !== 'pendiente';
 
   // ---- registro (Logs): pedidos, estados, stock, cupones, catálogo y chats, agrupado por días
-  const TLOG = { pedido: ['Pedido', '#22c55e'], estado: ['Estado', '#3b82f6'], stock: ['Stock', '#f59e0b'], cupon: ['Cupón', '#ec4899'], producto: ['Catálogo', '#a855f7'], precio: ['Precios', '#a855f7'], chat: ['Chat', '#14b8a6'], otro: ['Otros', '#64748b'] };
-  const tipoMov = (m) => m.tipo || (/^Pedido \S+:/.test(m.txt) ? 'estado' : /^(Pedido web|WhatsApp) /.test(m.txt) ? 'pedido' : /stock|mercanc|Inventario|Venta /i.test(m.txt) ? 'stock' : /Cupón/.test(m.txt) ? 'cupon' : /Rebaja/.test(m.txt) ? 'precio' : /Producto/.test(m.txt) ? 'producto' : /Asistente|chat/i.test(m.txt) ? 'chat' : 'otro');
+  const TLOG = { pedido: ['Pedido', '#22c55e'], estado: ['Estado', '#3b82f6'], stock: ['Stock', '#f59e0b'], cupon: ['Cupón', '#ec4899'], producto: ['Catálogo', '#a855f7'], precio: ['Precios', '#a855f7'], chat: ['Chat', '#14b8a6'], cuenta: ['Cuentas', '#06b6d4'], otro: ['Otros', '#64748b'] };
+  const tipoMov = (m) => m.tipo || (/^Pedido \S+:/.test(m.txt) ? 'estado' : /^(Pedido web|Pedido app|WhatsApp) /.test(m.txt) ? 'pedido' : /stock|mercanc|Inventario|Venta /i.test(m.txt) ? 'stock' : /Cupón/.test(m.txt) ? 'cupon' : /Rebaja/.test(m.txt) ? 'precio' : /Producto/.test(m.txt) ? 'producto' : /Asistente|chat/i.test(m.txt) ? 'chat' : 'otro');
   function eventos() {
     const S = E(); const l = S.mov.map((m) => ({ ...m, tipo: tipoMov(m) }));
     const conLog = new Set(l.filter((m) => m.tipo === 'pedido' && m.pedido).map((m) => m.pedido));
-    for (const p of S.pedidos) if (!conLog.has(p.id)) l.push({ ts: p.ts, tipo: 'pedido', pedido: p.id, importe: p.total, txt: `${p.origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${p.id} · ${nomCli(p.cliente)} · ${p.lineas.map((x) => `${x.cant} × ${prodCfg(x.id)?.nombre || x.id}`).join(', ')}` });
+    for (const p of S.pedidos) if (!conLog.has(p.id)) l.push({ ts: p.ts, tipo: 'pedido', pedido: p.id, importe: p.total, txt: `${p.origen === 'web' ? 'Pedido web' : p.origen === 'app' ? 'Pedido app' : 'WhatsApp'} ${p.id} · ${nomCli(p.cliente)} · ${p.lineas.map((x) => `${x.cant} × ${prodCfg(x.id)?.nombre || x.id}`).join(', ')}` });
     return l.sort((a, b) => b.ts - a.ts);
   }
   const diaDe = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -51,7 +51,7 @@
         <div class="kpi"><b>${todos.filter((m) => m.tipo === 'stock').length}</b><span>Movimientos de stock (${rLog === 'hoy' ? 'hoy' : rLog === '7' ? '7 días' : 'total'})</span></div></div>
       <div class="filtros"><input class="buscar" id="qLog" placeholder="Buscar en el registro: pedido, producto, cupón…" value="${esc(qLog)}" aria-label="Buscar en el registro">
         ${[['hoy', 'Hoy'], ['7', '7 días'], ['todo', 'Todo']].map(([k, t]) => `<button class="chip ${rLog === k ? 'sel' : ''}" data-rlog="${k}">${t}</button>`).join('')}</div>
-      <div class="filtros lg-f">${[['todo', `Todo (${todos.length})`], ['pedido', `Pedidos (${n('pedido')})`], ['estado', `Estados (${n('estado')})`], ['stock', `Stock (${n('stock')})`], ['cupon', `Cupones (${n('cupon')})`], ['producto', `Catálogo y precios (${n('producto')})`], ['chat', `Chats (${n('chat')})`]].map(([k, t]) => `<button class="chip ${fLog === k ? 'sel' : ''}" data-flog="${k}" style="--c:${(TLOG[k] || ['', 'var(--marca)'])[1]}">${t}</button>`).join('')}</div>
+      <div class="filtros lg-f">${[['todo', `Todo (${todos.length})`], ['pedido', `Pedidos (${n('pedido')})`], ['estado', `Estados (${n('estado')})`], ['stock', `Stock (${n('stock')})`], ['cupon', `Cupones (${n('cupon')})`], ['producto', `Catálogo y precios (${n('producto')})`], ['chat', `Chats (${n('chat')})`], ['cuenta', `Cuentas (${n('cuenta')})`]].map(([k, t]) => `<button class="chip ${fLog === k ? 'sel' : ''}" data-flog="${k}" style="--c:${(TLOG[k] || ['', 'var(--marca)'])[1]}">${t}</button>`).join('')}</div>
       ${dias.length ? dias.map((g) => { const r = resumenDia(g.d); return `<section class="lg-dia"><header><b>${nomDia(g.d)}</b><span>${r.n} ${r.n === 1 ? 'pedido' : 'pedidos'} · <b>${euro(r.euros)}</b> (${euro(r.euros / 1.21)} sin IVA) · ${r.uds} uds vendidas${r.cup ? ` · ${r.cup} con cupón` : ''}</span></header><ol>${g.l.map(filaLog).join('')}</ol></section>`; }).join('') : '<div class="vacio">No hay registros con ese filtro.</div>'}`;
   }
   function historialPedido(id) { return eventos().filter((m) => m.pedido === id && m.tipo !== 'cupon').sort((a, b) => a.ts - b.ts); }
@@ -119,7 +119,7 @@
     const uds = p.lineas.reduce((t, x) => t + x.cant, 0);
     return `<article class="ped e-${p.estado} ${urgente ? 'urg' : ''}">
       <header><div class="ped-id"><b>${p.id}</b><span>${fechaCorta(p.ts)} · ${hora(p.ts)}</span></div>
-        <span class="ori ${p.origen}">${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'}</span><span class="env">${p.servicio ? 'Plan · sin envío' : tienda ? 'Recoge en tienda' : C.envio.empresa}</span>
+        <span class="ori ${p.origen}">${p.origen === 'web' ? 'Tienda online' : p.origen === 'app' ? 'App' : 'WhatsApp'}</span><span class="env">${p.servicio ? 'Plan · sin envío' : tienda ? 'Recoge en tienda' : C.envio.empresa}</span>
         <span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${urgente ? '<span class="pill urg">Lleva más de 24 h</span>' : ''}
         <div class="ped-tot"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></div></header>
       <div class="ped-cuerpo"><div class="ped-cli"><span class="av" aria-hidden="true">${esc(nomCli(p.cliente).charAt(0))}</span><div><b>${esc(nomCli(p.cliente))}</b><small>${uds} ${uds === 1 ? 'unidad' : 'unidades'}</small></div></div>
@@ -132,7 +132,7 @@
   function filaPedido(p, corto = false) {
     const sig = p.estado === 'preparado' ? (p.envio === 'tienda' ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
     return `<tr class="${p.estado}"><td><b>${p.id}</b><small>${fechaCorta(p.ts)} · ${hora(p.ts)}</small></td>
-      <td>${esc(nomCli(p.cliente))}<small>${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'} · ${p.servicio ? 'plan, sin envío' : p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
+      <td>${esc(nomCli(p.cliente))}<small>${p.origen === 'web' ? 'Tienda online' : p.origen === 'app' ? 'App' : 'WhatsApp'} · ${p.servicio ? 'plan, sin envío' : p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
       ${corto ? '' : `<td>${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</td>`}
       <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small>${p.cupon ? `<small class="cup-p">Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</td>
       <td><span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>

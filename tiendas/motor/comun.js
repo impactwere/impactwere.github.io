@@ -55,10 +55,40 @@
     return { v: 4, productos, pedidos, seq, espera, avisos: [], chats: { web: [] }, canal: 'web', sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Inventario sincronizado con la tienda online' }] };
   }
   let E;
-  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); guardar(); } aplicaCatalogo(); cupones(); return E; }
+  let recienCreado = false; // la primera copia de la demo no es un cambio de nadie: no se sube encima del servidor
+  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); recienCreado = true; guardar(); } aplicaCatalogo(); cupones(); return E; }
   const chatDe = (c = 'web') => (E.chats[c] ||= []);
   let canalAct = 'web';
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } if (API) { if (recienCreado) { recienCreado = false; return; } marcaSync(true); programaSubida(); } }
+  // ---- modo servidor: la web, el portal y la app comparten el mismo estado (TIENDA_API = '/api/<tienda>')
+  const API = (typeof window !== 'undefined' && window.TIENDA_API) || null; let tSubida = null; let enVuelo = false; let nCambios = 0;
+  // versión del servidor en la que se basa la copia local y si hay cambios sin subir (sobrevive a cerrar la app o recargar)
+  const KSYNC = `${CLAVE}-sync`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
+  let ver = sync.ver || 0; let primera = true;
+  function marcaSync(sucio) { sync = { ver, sucio }; try { localStorage.setItem(KSYNC, JSON.stringify(sync)); } catch { /* nada */ } }
+  const conectado = { ok: !API, ultima: 0 };
+  function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
+  function programaSubida() { nCambios++; clearTimeout(tSubida); tSubida = setTimeout(sube, 120); }
+  async function sube() {
+    tSubida = null; if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
+    enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
+    try {
+      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
+      if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
+    } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
+  }
+  async function baja() {
+    if (!API || enVuelo || tSubida && nCambios) { /* hay cambios propios por subir: primero se suben */ }
+    if (!API || enVuelo) return;
+    try {
+      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store' }); const d = await r.json(); conectado.ok = true; conectado.ultima = Date.now();
+      if (primera) { primera = false; if (sync.sucio && d.E) { programaSubida(); return; } } // al abrir: lo que quedó sin subir se sube primero (el servidor lo mezcla)
+      if (d.E === null) { programaSubida(); return; } // servidor vacío: esta copia crea la tienda
+      if (d.E && d.v !== ver && !enVuelo && !tSubida) { ver = d.v; adopta(d.E); marcaSync(false); } else if (d.v && !d.E) ver = d.v;
+    } catch { conectado.ok = false; }
+  }
+  if (API && typeof setInterval === 'function') { setTimeout(baja, 0); const iv = setInterval(baja, 2000); iv?.unref?.(); }
   const oyentes = [];
   const alCambiar = (f) => oyentes.push(f);
   const cambio = () => { guardar(); oyentes.forEach((f) => f()); };
@@ -209,7 +239,7 @@
       for (const l of servs) for (let k = 0; k < l.cant; k++) (E.planes ||= []).unshift({ id: `${ped.id}-${(E.planes.length + 1)}`, pedido: ped.id, ts: ped.ts, prod: l.id, nombre: prodCfg(l.id).nombre, importe: l.precio, cliente: { nombre: cliente.nombre, tel: cliente.tel || '', email: cliente.email || '' }, estado: ped.estado === 'pendiente' ? 'pago' : 'nuevo', notas: '' });
       mover(`Plan contratado: ${servs.map((l) => prodCfg(l.id).nombre).join(', ')} · ${cliente.nombre} (${ped.id})`, { tipo: 'pedido', pedido: ped.id });
     }
-    mover(`${origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${ped.id} · ${cliente.nombre} · ${lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}`, { tipo: 'pedido', pedido: ped.id, importe: ped.total });
+    mover(`${origen === 'web' ? 'Pedido web' : origen === 'app' ? 'Pedido app' : 'WhatsApp'} ${ped.id} · ${cliente.nombre} · ${lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}`, { tipo: 'pedido', pedido: ped.id, importe: ped.total });
     cambio();
     return ped;
   }
@@ -635,7 +665,7 @@
       if (id === 'm_pedido') return estadoDe('');
       if (id.startsWith('ver_') || id.startsWith('esp_')) s.prod = id.slice(4);
       if (id === 'm_envio') return B(C.bot.envios);
-      if (id === 'm_humano' && C.contactoWhatsapp && C.whatsapp && canalAct === 'web') { aviso('humano', 'Un cliente de la web pasa al WhatsApp de la tienda.'); return B(`Te paso con el equipo de ${C.nombre} 💬 Pulsa el botón y se abre su WhatsApp con tu pregunta ya escrita. Te contestan en horario de tienda${C.telefono ? `; si lo prefieres, llama al ${C.telefono}` : ''}.`, [['m_whatsapp', '💬 Abrir WhatsApp de la tienda']]); }
+      if (id === 'm_humano' && C.contactoWhatsapp && C.whatsapp && (canalAct === 'web' || String(canalAct).startsWith('app'))) { aviso('humano', 'Un cliente de la web pasa al WhatsApp de la tienda.'); return B(`Te paso con el equipo de ${C.nombre} 💬 Pulsa el botón y se abre su WhatsApp con tu pregunta ya escrita. Te contestan en horario de tienda${C.telefono ? `; si lo prefieres, llama al ${C.telefono}` : ''}.`, [['m_whatsapp', '💬 Abrir WhatsApp de la tienda']]); }
       if (id === 'm_humano') { if (E.avisos.some((a) => a.tipo === 'humano' && a.canal === canalAct && !a.hecho && Date.now() - a.ts < 30 * 60e3)) return B(`Ya se lo he pasado al equipo 👍 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
       if (id.startsWith('c_')) return catalogo(C.categorias.find((c) => c.id === id.slice(2)));
       if (id === 'webbusca') return { ...B('Te los enseño en la tienda 👇'), accion: { busca: s.busca || {} } };
@@ -884,7 +914,9 @@
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
-    reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); },
+    reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
+    servidor: () => ({ api: API, version: ver, ...conectado }),
+    cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)
     ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },
     estadoPlan(id, estado) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl || pl.estado === estado) return; pl.estado = estado; pl[`ts_${estado}`] = Date.now(); mover(`Plan ${pl.nombre} (${pl.cliente.nombre}): ${({ nuevo: 'por escribirle', contacto: 'ya hablando con el cliente', entregado: 'plan entregado' })[estado] || estado}`, { tipo: 'estado', pedido: pl.pedido }); cambio(); },
     notaPlan(id, txt) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl) return; pl.notas = String(txt).slice(0, 2000); guardar(); } };
