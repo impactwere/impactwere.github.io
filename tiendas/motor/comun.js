@@ -619,6 +619,7 @@
       if (id === 'm_pedido') return estadoDe('');
       if (id.startsWith('ver_') || id.startsWith('esp_')) s.prod = id.slice(4);
       if (id === 'm_envio') return B(C.bot.envios);
+      if (id === 'm_humano' && C.contactoWhatsapp && C.whatsapp && canalAct === 'web') { aviso('humano', 'Un cliente de la web pasa al WhatsApp de la tienda.'); return B(`Te paso con el equipo de ${C.nombre} 💬 Pulsa el botón y se abre su WhatsApp con tu pregunta ya escrita. Te contestan en horario de tienda${C.telefono ? `; si lo prefieres, llama al ${C.telefono}` : ''}.`, [['m_whatsapp', '💬 Abrir WhatsApp de la tienda']]); }
       if (id === 'm_humano') { if (E.avisos.some((a) => a.tipo === 'humano' && a.canal === canalAct && !a.hecho && Date.now() - a.ts < 30 * 60e3)) return B(`Ya se lo he pasado al equipo 👍 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
       if (id.startsWith('c_')) return catalogo(C.categorias.find((c) => c.id === id.slice(2)));
       if (id === 'webbusca') return { ...B('Te los enseño en la tienda 👇'), accion: { busca: s.busca || {} } };

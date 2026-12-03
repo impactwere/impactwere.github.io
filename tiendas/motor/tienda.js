@@ -291,9 +291,6 @@
     modal(`<div class="cuenta-m"><h2 id="mTit">${crear ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h2>
       ${aviso ? `<p class="cu-aviso">${esc(aviso)}</p>` : ''}
       <ul class="cu-ventajas"><li>🎁 <span>Un <b>regalo</b> en los pedidos desde ${euro(CU?.regaloDesde || 50)}</span></li><li>⚡ <span>Tus datos guardados para comprar en un momento</span></li><li>📦 <span>Tus pedidos y en qué estado están</span></li></ul>
-      <button class="btn-google" data-cu-google>${G_ICO}<span>Continuar con Google</span></button>
-      <div class="cu-o"><span>o con tu correo</span></div>
-      <div class="cu-tabs" role="tablist"><button role="tab" aria-selected="${!crear}" data-cu-modo="entrar">Entrar</button><button role="tab" aria-selected="${crear}" data-cu-modo="crear">Crear cuenta</button></div>
       <form id="fCuenta" class="form" novalidate data-modo="${crear ? 'crear' : 'entrar'}">
         ${crear ? '<label>Nombre<input name="nombre" autocomplete="name" required></label>' : ''}
         <label>Correo<input name="email" type="email" autocomplete="email" required></label>
@@ -303,7 +300,11 @@
         <p class="error" id="eCuenta" role="alert" hidden></p>
         <button class="btn ancho grande">${crear ? 'Crear cuenta' : 'Entrar'}</button>
       </form>
+      <p class="cu-cambia">${crear ? '¿Ya tienes cuenta? <button class="enlace" data-cu-modo="entrar">Entra</button>' : '¿Todavía no tienes cuenta? <button class="enlace" data-cu-modo="crear">Créala en un momento</button>'}</p>
+      <div class="cu-o"><span>o</span></div>
+      <button class="btn-google" data-cu-google>${G_ICO}<span>Continuar con Google</span></button>
       <p class="nota cu-demo">Demostración: la cuenta se guarda en este navegador. En la tienda real se guarda en el servidor y la contraseña, cifrada.</p></div>`, 'mTit');
+    $('fCuenta')?.querySelector('input')?.focus();
   }
   function abreGoogle() {
     if (CU?.googleClientId && window.google?.accounts?.id) { window.google.accounts.id.prompt(); return; }
@@ -558,6 +559,7 @@
     else if (d.q) { const o = $('qty'); o.textContent = Math.max(1, Math.min(20, Number(o.textContent) + Number(d.q))); }
     else if (d.avisa) { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); }
     else if (d.pregunta) { cierraModal(); abreChat(); dice({ id: `pq_${d.pregunta}` }, `Dudas sobre ${prodCfg(d.pregunta).nombre}`); }
+    else if (d.bot === 'm_whatsapp' && C.whatsapp) { const l = window.TO.chatDe('web').filter((m) => m.dir === 'in' && m.txt && !/hablar con|persona|whatsapp/i.test(m.txt)); const duda = l.at(-1)?.txt || ''; const txt = `Hola, vengo de la web de ${C.nombre}.${duda ? ` Tengo una duda: ${duda}` : ''}`; window.open(`https://wa.me/34${String(C.whatsapp).replace(/\D/g, '').replace(/^34(?=\d{9}$)/, '')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); return; }
     else if (t.id === 'carroBtn') abreCarro();
     else if (t.id === 'cuentaBtn' || 'cuAbre' in d) { abreCarro(false); abreCuenta(cuenta ? '' : 'entrar', 'cuAbre' in d && !cuenta ? 'Entra o crea tu cuenta para elegir tu regalo.' : ''); }
     else if (d.cuModo) abreCuenta(d.cuModo);

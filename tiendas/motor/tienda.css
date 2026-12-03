@@ -677,3 +677,5 @@ details.aviso-salud p{margin:8px 0 0}
 @media (hover:hover){.reg-l button:hover{box-shadow:inset 0 0 0 1.5px var(--tinta)}}
 .regalo-n{margin:10px 0 0;font-size:13px;color:var(--suave)}
 .resumen li.reg span{color:var(--tinta)}.resumen li.reg b{color:var(--ok)}
+
+.cu-cambia{margin:-4px 0 0;text-align:center;font-size:14px;color:var(--suave)}.cu-cambia .enlace{font-weight:700}
