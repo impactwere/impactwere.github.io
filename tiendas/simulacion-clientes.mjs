@@ -53,7 +53,8 @@ for (let u = 1; u <= N; u++) {
   if (ped.cliente.email !== email) fallo(u, `pedido con otro correo (${ped.cliente.email})`);
   const lin = ped.lineas.filter((l) => !l.regalo).reduce((t, l) => t + l.precio * l.cant, 0); const esperado = Math.round((lin - (ped.cupon?.descuento || 0) + ped.gastos) * 100) / 100;
   if (Math.abs(esperado - ped.total) > 0.01) fallo(u, `total ${ped.total} ≠ ${esperado}`);
-  for (const l of ped.lineas) { const cfgServ = ['p38', 'p37'].includes(l.id); const antes = S0.stock[l.id]; const desp = S1.stock[l.id]; if (!cfgServ && antes - desp !== l.cant && !(antes < l.cant && desp === 0)) fallo(u, `stock de ${l.id}: ${antes} → ${desp} con ${l.cant} vendidas`); }
+  const vend = {}; for (const l of ped.lineas) if (!['p38', 'p37'].includes(l.id)) vend[l.id] = (vend[l.id] || 0) + l.cant; // un regalo que también se compra cuenta dos veces
+  for (const [id, cant] of Object.entries(vend)) { const antes = S0.stock[id]; const desp = S1.stock[id]; if (antes - desp !== cant && !(antes < cant && desp === 0)) fallo(u, `stock de ${id}: ${antes} → ${desp} con ${cant} vendidas`); }
   if (ped.lineas.some((l) => l.regalo)) resumen.regalos++;
   else if (lin >= 50 && await ev(() => (window.TO.C.cuentas?.regalos || []).some((id) => window.TO.stock(id) > 0))) fallo(u, `pedido de ${lin} € con cuenta y sin regalo`);
   const nPlanes = ped.lineas.filter((l) => ['p38', 'p37'].includes(l.id)).reduce((t, l) => t + l.cant, 0);

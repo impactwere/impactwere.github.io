@@ -434,7 +434,7 @@
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilCuenta'); const err = (t) => { e.hidden = false; e.textContent = t; };
     const nombre = String(v.nombre || '').trim().replace(/\s+/g, ' '); const email = String(v.email || '').trim().toLowerCase();
     if (nombre.length < 2) return err('Escribe tu nombre.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Escribe un correo válido.');
+    if (!CORREO_OK.test(email)) return err('Escribe un correo válido.');
     const c = yoCli(); const antes = cuenta.email;
     if (email !== antes) {
       if (clientes().some((x) => x !== c && (x.email === email || (x.alias || []).includes(email)))) return err('Ese correo ya lo usa otra cuenta.');
@@ -469,16 +469,21 @@
     if (v.tel && !/^[+\d][\d\s]{8,14}$/.test(v.tel.trim())) { e.hidden = false; e.textContent = 'Revisa el teléfono.'; return; }
     cuenta.datos = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x).trim()])); D.nombre = ''; guardaCuenta(); toast('Dirección guardada. La próxima compra irá más rápida.'); perfil('datos');
   }
+  const CORREO_OK = /^[^\s@<>"'(),;:\[\]]+@[^\s@<>"'(),;:\[\]]+\.[a-z]{2,}$/i;
+  let enviandoCuenta = false;
   async function enviaCuenta(f) {
+    if (enviandoCuenta) return; enviandoCuenta = true; try { return await enviaCuenta0(f); } finally { enviandoCuenta = false; }
+  }
+  async function enviaCuenta0(f) {
     const v = Object.fromEntries(new FormData(f)); if (v.web) return; const err = (t) => { const e = $('eCuenta'); e.hidden = false; e.textContent = t; };
     const email = String(v.email || '').trim().toLowerCase(); const crear = f.dataset.modo === 'crear';
-    if (crear && !String(v.nombre || '').trim()) return err('Escribe tu nombre.');
-    if (!/^\S+@\S+\.\S+$/.test(email)) return err('Escribe un correo válido.');
+    if (crear && String(v.nombre || '').trim().length < 2) return err('Escribe tu nombre.');
+    if (!CORREO_OK.test(email)) return err('Escribe un correo válido.');
     if (crear && !(v.clave.length >= 8 && /[a-zñ]/i.test(v.clave) && /\d/.test(v.clave))) return err('La contraseña necesita 8 caracteres o más, con letras y números.');
     if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
     const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
-    const l = clientes(); const c = l.find((x) => x.email === email || (!crear && (x.alias || []).includes(email))); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
-    if (crear) { if (c?.clave) return err('Ya hay una cuenta con ese correo. Entra con tu contraseña.'); if (c) Object.assign(c, { clave: h, nombre: v.nombre.trim() }); else l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
+    const l = clientes(); const c = l.find((x) => x.email === email || (x.alias || []).includes(email)); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
+    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
   }
@@ -717,7 +722,7 @@
     else if (d.cuModo) abreCuenta(d.cuModo);
     else if ('cuGoogle' in d) abreGoogle();
     else if ('cuSale' in d) { pendiente = null; cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
-    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; window.TO.E().clientes = clientes().filter((x) => x.email !== em); window.TO.guardar(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
+    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; const S = window.TO.E(); const yo = clientes().find((x) => x.email === em); const suyos = [em, ...(yo?.alias || [])]; S.clientes = clientes().filter((x) => x.email !== em); S.espera = S.espera.filter((x) => !suyos.includes(x.correo)); window.TO.guardar(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
     else if (d.regalo) { regaloSel = d.regalo; localStorage.setItem(KREG, regaloSel); pintaCarro(); }
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
@@ -752,6 +757,7 @@
     if (f.id === 'fPago') { const v = new FormData(f); D.pago = v.get('pago'); if (!v.get('legal')) { const e = $('ePago'); e.hidden = false; e.textContent = 'Marca la casilla de condiciones para continuar.'; return; } terminaCompra(); }
   });
   $('orden').addEventListener('change', (e) => filtra({ orden: e.target.value }, false));
+  document.addEventListener('input', (e) => { if (e.target.name === 'email' && e.target.form?.id === 'fPerfilCuenta') { const cc = e.target.form.querySelector('.cu-solo-correo'); if (cc) cc.hidden = e.target.value.trim().toLowerCase() === cuenta?.email; } });
   document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
