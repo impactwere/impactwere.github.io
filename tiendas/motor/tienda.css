@@ -865,3 +865,22 @@ details.aviso-salud p{margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.perfil .cu-cuerpo{animation:none}}
 @media (max-width:760px){.cu-tt small{display:none}.cu-lado-pie{display:none}}
 .perfil .cu-tabs button .cu-tt{flex:1;margin:0;padding:0;min-width:0;border-radius:0;background:none;color:inherit;font-size:inherit}.perfil .cu-tabs button[aria-selected="true"] .cu-tt b{color:var(--tinta)}.perfil .cu-tabs button{width:100%}
+
+/* Ficha: algo más compacta, estrella junto a comprar y zoom tipo Amazon */
+.modal-c:has(.ficha.f2){width:min(1000px,100%);padding:26px}
+.ficha.f2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative}
+.ficha.f2 h2{font-size:clamp(21px,2.2vw,27px)}
+.ficha.f2 .f-precio .precio.grande{font-size:clamp(26px,2.6vw,33px)}
+.ficha.f2 .ficha-img{max-height:min(470px,62vh);display:grid;place-items:center}
+.ficha.f2 .ficha-img img{max-height:calc(min(470px,62vh) - 16px);width:100%;object-fit:contain}
+.ficha.f2 .ficha-img[data-lupa]{cursor:crosshair}
+.fav.en-ficha{position:static;float:none;margin:0;flex:none;align-self:stretch;width:54px;height:auto;min-height:48px;border-radius:var(--radio);background:var(--fondo);box-shadow:inset 0 0 0 1.5px var(--linea)}
+.compra .btn.sec.ancho{flex:1}
+.zoom-lente{position:absolute;z-index:3;pointer-events:none;background:rgb(255 255 255/.28);border:1px solid rgb(0 0 0/.25);box-shadow:0 0 0 1px rgb(255 255 255/.6) inset}
+.zoom-panel{position:absolute;z-index:6;pointer-events:none;background-color:#fff;background-repeat:no-repeat;border-radius:calc(var(--radio) * 1.4);box-shadow:0 0 0 1px var(--linea),0 20px 50px -20px rgb(0 0 0/.45)}
+.f-lupa-pista{position:absolute;right:12px;bottom:12px;padding:5px 10px;border-radius:99px;background:rgb(255 255 255/.85);color:#3b4250;font:600 12px/1 var(--f-texto);pointer-events:none;transition:opacity .15s}
+.ficha-img:hover .f-lupa-pista{opacity:0}
+@media (hover:none),(pointer:coarse){.f-lupa-pista{font-size:0;padding:6px}.f-lupa-pista::before{content:"Toca para acercar";font-size:12px}}
+.ficha.f2 .ficha-img.zoom img{transform:scale(2.2)}
+.ficha.f2 .ficha-img.zoom{cursor:zoom-out;touch-action:none}
+@media (max-width:760px){.ficha.f2 .ficha-img{max-height:none}.ficha.f2 .ficha-img img{max-height:none}}

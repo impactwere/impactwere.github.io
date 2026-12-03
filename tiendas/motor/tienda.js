@@ -215,9 +215,37 @@
   });
   // al pulsar la foto se abre a pantalla completa
   const abreLupa = (c) => { const img = c.querySelector('img'); if (!img) return; const d = document.createElement('div'); d.id = 'lupa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Foto ampliada'); d.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}"><button class="cerrar" aria-label="Cerrar foto">${ICO.x}</button><p>${esc(img.alt)}</p>`; d.addEventListener('click', () => { d.remove(); c.focus(); }); document.body.append(d); d.querySelector('button').focus(); };
-  document.addEventListener('click', (e) => { const c = e.target.closest?.('.ficha-img[data-lupa]'); if (c) abreLupa(c); });
+  // Zoom como Amazon: con ratón, una lupa sobre la foto y la ampliación encima de la columna de texto; en el móvil, toca para acercar donde tocas
+  const ZOOM = 2.5; let zp = null;
+  function zoomFuera() { if (!zp) return; zp.lente.remove(); zp.panel.remove(); zp = null; }
+  function cajaFoto(img) { // lo que ocupa la foto de verdad dentro de su caja (object-fit: contain)
+    const r = img.getBoundingClientRect(); const nw = img.naturalWidth || r.width; const nh = img.naturalHeight || r.height; const k = Math.min(r.width / nw, r.height / nh);
+    const w = nw * k; const h = nh * k; return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+  }
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const c = e.target.closest?.('.ficha-img[data-lupa]'); const img = c?.querySelector('img'); const fi = c?.closest('.ficha'); const tx = fi?.querySelector('.ficha-txt');
+    if (!img || !tx || innerWidth < 900 || !img.complete) return zoomFuera();
+    const f = cajaFoto(img); if (e.clientX < f.left || e.clientX > f.left + f.width || e.clientY < f.top || e.clientY > f.top + f.height) return zoomFuera();
+    if (!zp) { const lente = document.createElement('span'); lente.className = 'zoom-lente'; lente.setAttribute('aria-hidden', 'true'); c.append(lente); const panel = document.createElement('div'); panel.className = 'zoom-panel'; panel.setAttribute('aria-hidden', 'true'); fi.append(panel); zp = { lente, panel }; }
+    const fr = fi.getBoundingClientRect(); const tr = tx.getBoundingClientRect(); const cr = c.getBoundingClientRect();
+    const W = tr.width; const H = cr.height;
+    zp.panel.style.cssText = `left:${tr.left - fr.left}px;top:${cr.top - fr.top}px;width:${W}px;height:${H}px;background-image:url("${(img.currentSrc || img.src).replace(/"/g, '%22')}");background-size:${f.width * ZOOM}px ${f.height * ZOOM}px`;
+    const lw = Math.min(f.width, W / ZOOM); const lh = Math.min(f.height, H / ZOOM);
+    const lx = Math.max(0, Math.min(f.width - lw, e.clientX - f.left - lw / 2)); const ly = Math.max(0, Math.min(f.height - lh, e.clientY - f.top - lh / 2));
+    zp.lente.style.cssText = `left:${f.left - cr.left + lx}px;top:${f.top - cr.top + ly}px;width:${lw}px;height:${lh}px`;
+    zp.panel.style.backgroundPosition = `${(W - f.width * ZOOM) > 0 ? (W - f.width * ZOOM) / 2 : -lx * ZOOM}px ${(H - f.height * ZOOM) > 0 ? (H - f.height * ZOOM) / 2 : -ly * ZOOM}px`;
+  });
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) zoomFuera(); });
+  addEventListener('scroll', zoomFuera, true);
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest?.('.ficha-img[data-lupa]'); if (!c || matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const r = c.getBoundingClientRect(); c.style.setProperty('--zx', `${((e.clientX - r.left) / r.width) * 100}%`); c.style.setProperty('--zy', `${((e.clientY - r.top) / r.height) * 100}%`); c.classList.toggle('zoom');
+  });
+  document.addEventListener('pointermove', (e) => { const c = e.target.closest?.('.ficha-img.zoom'); if (!c || e.pointerType === 'mouse') return; const r = c.getBoundingClientRect(); c.style.setProperty('--zx', `${((e.clientX - r.left) / r.width) * 100}%`); c.style.setProperty('--zy', `${((e.clientY - r.top) / r.height) * 100}%`); });
   document.addEventListener('keydown', (e) => { const l = document.getElementById('lupa'); if (l && e.key === 'Escape') { e.stopImmediatePropagation(); l.remove(); document.querySelector('.ficha-img[data-lupa]')?.focus(); return; } const c = e.target.closest?.('.ficha-img[data-lupa]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abreLupa(c); } }, true);
   function abreProducto(id) {
+    zoomFuera();
     const p = prodCfg(id); if (!p) return;
     const [c, tx] = estadoStock(id); const s = stock(id); const cat = C.categorias.find((x) => x.id === p.cat);
     const ops = p.variantes?.opciones || []; const o0 = ops[0] || '';
@@ -229,17 +257,17 @@
     const rel = C.productos.filter((x) => x.cat === p.cat && x.id !== id && stock(x.id) > 0).slice(0, 4);
     modal(`<div class="ficha f2" data-prod="${esc(p.id)}">
       <div class="f-media">
-        <div class="ficha-img" ${conFoto ? `data-lupa tabindex="0" role="button" aria-label="Ampliar la foto de ${esc(p.nombre)}"` : ''}>${ops.length ? imagenVar(p, o0, true) : imagen(p, true)}
+        <div class="ficha-img" ${conFoto ? `data-lupa tabindex="0" role="button" aria-label="Foto de ${esc(p.nombre)}: pulsa Intro para verla en grande"` : ''}>${ops.length ? imagenVar(p, o0, true) : imagen(p, true)}
           ${pct >= 5 ? `<span class="f-dto">−${pct} %</span>` : ''}${p.nuevo ? '<span class="f-nuevo">Nuevo</span>' : ''}
-          ${ops.length ? `<span class="f-sabor ${icoSab(o0) ? 'con-ico' : ''}" data-var-tono style="--t:${tono(o0)}"><i></i><img class="f-sabor-ico" src="${esc(icoSab(o0))}" alt="" width="34" height="34" ${icoSab(o0) ? '' : 'hidden'}><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
-          ${conFoto ? `<span class="f-lupa" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>Ampliar</span>` : ''}
+          ${ops.length && /sabor/i.test(p.variantes.nombre) ? `<span class="f-sabor ${icoSab(o0) ? 'con-ico' : ''}" data-var-tono style="--t:${tono(o0)}"><i></i><img class="f-sabor-ico" src="${esc(icoSab(o0))}" alt="" width="34" height="34" ${icoSab(o0) ? '' : 'hidden'}><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
+          ${conFoto ? '<span class="f-lupa-pista" aria-hidden="true">Pasa el ratón para ampliar</span>' : ''}
         </div>
-        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega el ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
+        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
       </div>
-      <div class="ficha-txt">${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}<span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
+      <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
         <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
-        ${c === 'agotado' ? (C.cuentas ? botonAviso(id) : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button></div>`}
+        ${c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
         <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
         <button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
         ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
