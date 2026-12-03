@@ -35,7 +35,9 @@
     if (F.orden === 'precio') l = [...l].sort((a, b) => a.precio - b.precio);
     else if (F.orden === 'precio-desc') l = [...l].sort((a, b) => b.precio - a.precio);
     else if (F.orden === 'ofertas') l = [...l].sort((a, b) => (b.antes ? 1 : 0) - (a.antes ? 1 : 0));
-    else l = [...l].sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || (stock(b.id) > 0) - (stock(a.id) > 0));
+    else l = [...l].sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
+    // los agotados, siempre al final (con cualquier orden; sort es estable y respeta el orden elegido)
+    l = [...l].sort((a, b) => (stock(b.id) > 0 || b.servicio ? 1 : 0) - (stock(a.id) > 0 || a.servicio ? 1 : 0));
     return l;
   }
   function tarjeta(p) {
@@ -44,9 +46,19 @@
       <button class="prod-img" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}${dto ? `<span class="sello oferta">−${dto} %</span>` : p.nuevo ? '<span class="sello">Nuevo</span>' : ''}</button>
       <div class="prod-txt">${p.marca ? `<span class="marca">${esc(p.marca)}</span>` : ''}<h3><button data-ver="${esc(p.id)}">${esc(p.nombre)}</button></h3>
         <div class="prod-pie"><span class="precio">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><span class="st ${c}">${tx}</span></div>
-        ${c === 'agotado' ? `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>` : `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button>`}
+        <div class="prod-acc">${accion(p)}</div>
       </div></article>`;
   }
+  // botón de la tarjeta: «Añadir» o, si ya está en el carrito, − unidades +
+  const enCarro = (id) => carro.filter((l) => l.id === id).reduce((t, l) => t + l.cant, 0);
+  function accion(p) {
+    if (estadoStock(p.id)[0] === 'agotado') return `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>`;
+    const n = enCarro(p.id); if (!n || p.servicio) return `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button>`;
+    const max = stock(p.id);
+    return `<div class="paso" role="group" aria-label="${esc(p.nombre)} en el carrito"><button data-paso-menos="${esc(p.id)}" aria-label="${n === 1 ? 'Quitar del carrito' : 'Una menos'}">${n === 1 ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' : '−'}</button><output aria-live="polite"><b>${n}</b><small>en el carrito</small></output><button data-paso-mas="${esc(p.id)}" aria-label="Una más" ${n >= max ? 'disabled' : ''}>+</button></div>`;
+  }
+  function refrescaTarjetas() { document.querySelectorAll('.prod[data-p]').forEach((t) => { const p = prodCfg(t.dataset.p); const a = t.querySelector('.prod-acc'); if (p && a) { const h = accion(p); if (a.innerHTML !== h) { const foco = a.contains(document.activeElement) ? (document.activeElement.dataset.pasoMas ? 'mas' : document.activeElement.dataset.pasoMenos ? 'menos' : 'add') : ''; a.innerHTML = h; if (foco) (a.querySelector(foco === 'mas' ? '[data-paso-mas]' : foco === 'menos' ? '[data-paso-menos]' : 'button') || a.querySelector('button'))?.focus(); } } }); }
+  function quitaUno(id) { const i = carro.map((l) => l.id).lastIndexOf(id); if (i < 0) return; carro[i].cant -= 1; if (carro[i].cant <= 0) carro.splice(i, 1); guardaCarro(); pintaCarro(); }
   function tarjetaServ(p, i) {
     const dto = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
     return `<article class="serv" data-p="${esc(p.id)}" ${C.icoBase ? `style="--ico:url(${C.icoBase}${i % 2 ? 'sil-sentadilla' : 'sil-biceps'}.png)"` : ''}><span class="serv-deco" aria-hidden="true"></span>
@@ -184,21 +196,51 @@
   // ---------------------------------------------------------------- ficha de producto
   const fotoVar = (p, v) => p.variantes?.fotos?.[v];
   const imagenVar = (p, v, grande) => { const f = fotoVar(p, v); return f ? `<img src="${esc(f)}" alt="${esc(p.nombre)} · ${esc(v)}" loading="lazy" decoding="async" width="250" height="250">` : imagen(p, grande); };
-  document.addEventListener('change', (e) => { const r = e.target.closest?.('.ficha input[name="var"]'); if (!r) return; const p = prodCfg(r.closest('.ficha').dataset.prod); const f = fotoVar(p, r.value); const img = document.querySelector('.ficha-img img'); if (f && img) { img.src = f; img.alt = `${p.nombre} · ${r.value}`; } else if (img && p.grande) { img.src = p.grande; img.alt = p.nombre; } });
+  const sinTilde = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const TONOS = [[/chocolate|choc|cacao|brownie|cookie|moka|cafe|capuchino|oreo|praline|nutella|avellana/, '#6b4226'], [/vainilla|nata|yogur|coco|leche|white|blanco|cheesecake|horchata/, '#efe2bf'], [/fresa|frutos rojos|cereza|frambuesa|sandia|red|berry|berries|tutti/, '#e0435a'], [/platano|banana|mango|pina|limon|lemon|maracuya|tropical|melon/, '#f2c230'], [/naranja|orange|melocoton|mandarina/, '#f28c28'], [/manzana|apple|lima|menta|kiwi|green|pistacho/, '#5fb548'], [/arandano|uva|mora|blue|grape|violeta/, '#5b4bb7'], [/caramelo|toffee|galleta|biscuit|dulce de leche|cacahuete|peanut|canela|cinnamon|tarta|cake/, '#c98a3c'], [/neutr|sin sabor|natural|unflavou?red/, '#cfd6dd']];
+  const tono = (v) => (TONOS.find(([re]) => re.test(sinTilde(v))) || [0, 'var(--marca)'])[1];
+  document.addEventListener('change', (e) => {
+    const r = e.target.closest?.('.ficha input[name="var"]'); if (!r) return;
+    const fi = r.closest('.ficha'); const p = prodCfg(fi.dataset.prod); const v = r.value; const f = fotoVar(p, v); const img = fi.querySelector('.ficha-img img');
+    if (img) { if (f) { img.src = f; img.alt = `${p.nombre} · ${v}`; } else if (p.grande) { img.src = p.grande; img.alt = p.nombre; } }
+    fi.querySelectorAll('[data-var-txt]').forEach((x) => { x.textContent = v; });
+    fi.querySelectorAll('[data-var-tono]').forEach((x) => x.style.setProperty('--t', tono(v)));
+    const ref = fi.querySelector('.f-ref'); if (ref) ref.hidden = !!f;
+    const caja = fi.querySelector('.ficha-img'); caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
+  });
+  // lupa: al pasar el ratón se acerca donde apuntas; al pulsar, la foto se abre a pantalla completa
+  document.addEventListener('mousemove', (e) => { const c = e.target.closest?.('.ficha-img[data-lupa]'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--zx', `${((e.clientX - r.left) / r.width) * 100}%`); c.style.setProperty('--zy', `${((e.clientY - r.top) / r.height) * 100}%`); });
+  const abreLupa = (c) => { const img = c.querySelector('img'); if (!img) return; const d = document.createElement('div'); d.id = 'lupa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Foto ampliada'); d.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}"><button class="cerrar" aria-label="Cerrar foto">${ICO.x}</button><p>${esc(img.alt)}</p>`; d.addEventListener('click', () => { d.remove(); c.focus(); }); document.body.append(d); d.querySelector('button').focus(); };
+  document.addEventListener('click', (e) => { const c = e.target.closest?.('.ficha-img[data-lupa]'); if (c) abreLupa(c); });
+  document.addEventListener('keydown', (e) => { const l = document.getElementById('lupa'); if (l && e.key === 'Escape') { e.stopImmediatePropagation(); l.remove(); document.querySelector('.ficha-img[data-lupa]')?.focus(); return; } const c = e.target.closest?.('.ficha-img[data-lupa]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abreLupa(c); } }, true);
   function abreProducto(id) {
     const p = prodCfg(id); if (!p) return;
     const [c, tx] = estadoStock(id); const s = stock(id); const cat = C.categorias.find((x) => x.id === p.cat);
-    const vars = p.variantes ? `<fieldset class="vars"><legend>${esc(p.variantes.nombre)}</legend>${p.variantes.opciones.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</fieldset>` : '';
-    modal(`<div class="ficha" data-prod="${esc(p.id)}"><div class="ficha-img">${p.variantes ? imagenVar(p, p.variantes.opciones[0], true) : imagen(p, true)}</div>
+    const ops = p.variantes?.opciones || []; const o0 = ops[0] || '';
+    const conFoto = !!(p.grande || p.img || C.sinFoto);
+    const pct = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
+    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0)}</b></legend>${ops.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${/sabor/i.test(p.variantes.nombre) ? `<i class="tono" style="--t:${tono(o)}"></i>` : ''}${esc(o)}</span></label>`).join('')}</fieldset>` : '';
+    const salud = C.complementos && !['ropa', 'planes'].includes(p.cat) ? '<p class="aviso-salud">Complemento alimenticio. No sustituye una dieta variada y equilibrada ni un estilo de vida saludable. No superes la dosis diaria recomendada y mantenlo fuera del alcance de los niños. Si estás embarazada, das el pecho, tomas medicación o tienes una enfermedad, consulta antes con tu médico.</p>' : '';
+    const ventajas = p.servicio ? '<li><b>Empezamos en 24 h</b><span>Te escribimos para arrancar</span></li>' : `<li><b>Envío ${esc(C.envio.plazo)}</b><span>${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</span></li>${C.tiendaFisica ? `<li><b>Recogida gratis</b><span>${esc(C.direccion)}</span></li>` : ''}`;
+    const rel = C.productos.filter((x) => x.cat === p.cat && x.id !== id && stock(x.id) > 0).slice(0, 4);
+    modal(`<div class="ficha f2" data-prod="${esc(p.id)}">
+      <div class="f-media">
+        <div class="ficha-img" ${conFoto ? `data-lupa tabindex="0" role="button" aria-label="Ampliar la foto de ${esc(p.nombre)}"` : ''}>${ops.length ? imagenVar(p, o0, true) : imagen(p, true)}
+          ${pct >= 5 ? `<span class="f-dto">−${pct} %</span>` : ''}${p.nuevo ? '<span class="f-nuevo">Nuevo</span>' : ''}
+          ${ops.length ? `<span class="f-sabor" data-var-tono style="--t:${tono(o0)}"><i></i><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
+          ${conFoto ? `<span class="f-lupa" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>Ampliar</span>` : ''}
+        </div>
+        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega el ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
+      </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
-        <p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>
-        <p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p>
+        <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
         <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
-        ${c === 'agotado' ? `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>` : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button></div>`}
-        <ul class="ventajas-f">${p.servicio ? '<li>Te escribimos en menos de 24 h para empezar</li>' : `<li>Envío en ${esc(C.envio.plazo)} con ${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</li>${C.tiendaFisica ? `<li>Recogida gratis en tienda: ${esc(C.direccion)}</li>` : ''}`}<li>Pago seguro: ${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</li></ul>
+        ${c === 'agotado' ? `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>` : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button></div>`}
+        <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
         <button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
-      ${C.complementos && !['ropa', 'planes'].includes(p.cat) ? '<p class="aviso-salud">Complemento alimenticio. No sustituye una dieta variada y equilibrada ni un estilo de vida saludable. No superes la dosis diaria recomendada y mantenlo fuera del alcance de los niños. Si estás embarazada, das el pecho, tomas medicación o tienes una enfermedad, consulta antes con tu médico.</p>' : ''}</div></div>${(() => { const rel = C.productos.filter((x) => x.cat === p.cat && x.id !== id && stock(x.id) > 0).slice(0, 4); return rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''; })()}`, 'mTit');
+        ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
   }
+
 
   // ---------------------------------------------------------------- carrito
   function anade(id, cant = 1, variante = '') {
@@ -210,6 +252,7 @@
     guardaCarro(); pintaCarro(); return true;
   }
   function pintaCarro() {
+    queueMicrotask(refrescaTarjetas);
     carro = carro.filter((l) => prodCfg(l.id));
     const n = unidades(); const sub = subtotal(); const falta = Math.max(0, C.envio.gratisDesde - sub);
     $('nCarro').textContent = n; $('nCarro').hidden = !n;
@@ -416,6 +459,8 @@
     else if ('mas' in d) { F.n += 20; pintaCatalogo(); }
     else if ('limpia' in d) { $('busca').value = ''; filtra({ cat: '', objetivo: '', q: '', marca: '' }); }
     else if (d.ver) { abreProducto(d.ver); $('modal').scrollTop = 0; }
+    else if (d.pasoMas) { const ult = [...carro].reverse().find((l) => l.id === d.pasoMas); anade(d.pasoMas, 1, ult?.var || ''); }
+    else if (d.pasoMenos) quitaUno(d.pasoMenos);
     else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; if (anade(d.add, q, 'desdeFicha' in d ? v : '')) { if ('desdeFicha' in d) cierraModal(); abreCarro(); } }
     else if (d.q) { const o = $('qty'); o.textContent = Math.max(1, Math.min(20, Number(o.textContent) + Number(d.q))); }
     else if (d.avisa) { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); }

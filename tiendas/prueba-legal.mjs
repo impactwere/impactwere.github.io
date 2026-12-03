@@ -70,13 +70,13 @@ ok(/14 días/.test(resp[1]), 'y da el plazo legal de devolución (14 días)');
 
 // ---- panel: invitado sin datos personales; administrador con derechos RGPD
 const g = await b.newPage(); await g.evaluateOnNewDocument(() => sessionStorage.setItem('acceso-panel-aj7', JSON.stringify({ nombre: 'Invitado', rol: 'invitado' })));
-await g.goto(`${base}/panel.html#p=pedidos`, { waitUntil: 'networkidle2' }); await espera(300);
+await g.goto(`${base}/panel.html?acceso=1#p=pedidos`, { waitUntil: 'networkidle2' }); await espera(300);
 const filas = await txt(g, '#cont');
 ok(/•••/.test(filas) && !/Laura Gómez/.test(filas), 'el invitado ve los nombres de clientes ocultos');
 await clic(g, '[data-p="atencion"]'); await espera(200);
 ok(/solo las ve el equipo/.test(await txt(g, '#cont')), 'y no ve las conversaciones');
 const a = await b.newPage(); a.on('pageerror', (e) => errores.push('panel: ' + e.message)); await a.evaluateOnNewDocument(() => sessionStorage.setItem('acceso-panel-aj7', JSON.stringify({ nombre: 'Chechu', correo: 'chechu@aj7fitness.com', rol: 'admin' })));
-await a.goto(`${base}/panel.html#p=seguridad`, { waitUntil: 'networkidle2' }); await espera(300);
+await a.goto(`${base}/panel.html?acceso=1#p=seguridad`, { waitUntil: 'networkidle2' }); await espera(300);
 await a.evaluateOnNewDocument(() => {});
 await a.evaluate(() => { window.__descargas = 0; const o = URL.createObjectURL; URL.createObjectURL = (x) => { window.__descargas++; return o(x); }; });
 await a.$eval('#qRgpd', (e) => { e.value = 'Laura'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await espera(300);

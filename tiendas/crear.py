@@ -798,14 +798,17 @@ for c in TODAS:
     if c.get("gestion"):
         g = c["gestion"]; gdest = os.path.join(RAIZ, *g.split("/")); os.makedirs(gdest, exist_ok=True)
         gprof = "../" * len(g.split("/")); hacia = "../" * len(g.split("/")) + c["carpeta"] + "/"
-        cp = dict(c, _portal=True, _tienda=hacia, panelUrl=None)
+        cp = dict(c, _portal=True, _tienda=hacia, panelUrl=None, sinLogin=True)
+        pre = lambda u: u if (not u or u.startswith(("http", "/", "data:"))) else hacia + u
+        cp["productos"] = [dict(p, **{k: pre(p[k]) for k in ("img", "grande") if p.get(k)}, **({"variantes": dict(p["variantes"], fotos={o: pre(f) for o, f in p["variantes"]["fotos"].items()})} if (p.get("variantes") or {}).get("fotos") else {})) for p in c["productos"]]
+        if c.get("sinFoto"): cp["sinFoto"] = pre(c["sinFoto"])
         for nombre, texto in (("index.html", pagina_demo(cp, gprof)), ("panel.html", pagina_panel(cp, gprof))):
             with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
         rel = "../" * len(c["carpeta"].split("/")) + g + "/"
         c["panelUrl"] = rel + "panel.html"
         for nombre, dst in (("panel.html", "panel.html"), ("asistente.html", "index.html")):
             with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f:
-                f.write(f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Portal de gestión</title><script>location.replace("{rel}{dst}" + location.hash)</script><a href="{rel}{dst}">Ir al portal de gestión</a>')
+                f.write(f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Portal de gestión</title><script>location.replace("{rel}{dst}" + location.search + location.hash)</script><a href="{rel}{dst}">Ir al portal de gestión</a>')
         paginas = (("index.html", pagina_tienda(c, prof)),)
     else:
         paginas = (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof)))

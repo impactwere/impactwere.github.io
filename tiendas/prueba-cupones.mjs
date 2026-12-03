@@ -83,9 +83,7 @@ await pone(panel, `.adm-t [data-uds="${idU}"]`, '100'); await espera(300);
 ok(await ev(t, (i) => TO.stock(i), idU) === 100, 'escribir 100 en unidades lo deja en 100 (la tienda lo ve)');
 await clic(panel, `.adm-t [data-adm="sin-stock"][data-id="${idU}"]`); await espera(300);
 ok(await ev(t, (i) => TO.estadoStock(i)[0], idU) === 'agotado', '«Sin stock» lo deja agotado en la tienda');
-await clic(panel, '[data-p="stock"]'); await espera(300);
-ok(await panel.$('#cont [data-uds]'), 'en la pestaña Stock también se escriben las unidades');
-await clic(panel, '[data-p="productos"]'); await espera(300);
+ok(!(await panel.$('[data-p="stock"]')) && !!(await panel.$('#cont .adm-t [data-a="mas"]')), 'productos y stock van en una sola pestaña (con − y + en cada fila)');
 
 // ---- promo: todo al 10 % de golpe
 await clic(panel, '[data-adm="rebajas"]'); await espera(300);
@@ -100,7 +98,7 @@ ok(await ev(t, () => { const p = TO.prodCfg('pack-def'); return p.precio === 90 
 
 // ---- invitado: no puede crear cupones ni tocar unidades
 const g = await b.newPage(); await g.evaluateOnNewDocument(() => sessionStorage.setItem('acceso-panel-aj7', JSON.stringify({ nombre: 'Invitado', rol: 'invitado' })));
-await g.goto(`${base}/panel.html#p=productos`, { waitUntil: 'networkidle2' }); await espera(300);
+await g.goto(`${base}/panel.html?acceso=1#p=productos`, { waitUntil: 'networkidle2' }); await espera(300);
 const idG = await ev(g, () => document.querySelector('.adm-t [data-uds]').dataset.uds); const antesG = await ev(g, (i) => TO.stock(i), idG);
 await pone(g, `.adm-t [data-uds="${idG}"]`, '777'); await espera(250);
 ok(await ev(g, (i) => TO.stock(i), idG) === antesG && await g.$('#pideAcceso.ver'), 'un invitado no puede cambiar unidades (se le pide entrar)');

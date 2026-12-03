@@ -9,7 +9,7 @@ let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c 
 const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true }); const e = (ms) => new Promise((r) => setTimeout(r, ms));
 const p = await b.newPage(); await p.setViewport({ width: 1500, height: 900 }); const errores = []; p.on('pageerror', (x) => errores.push(x.message));
 const cdp = await p.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: D });
-const PANEL = `${base}/propuestas/aj7-gestion/panel.html#p=seguridad`;
+const PANEL = `${base}/propuestas/aj7-gestion/panel.html?acceso=1#p=seguridad`;
 await p.goto(PANEL, { waitUntil: 'networkidle2' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle2' });
 const fuera = () => p.evaluate(() => { const a = document.querySelector('#acceso'); return !a || getComputedStyle(a).display === 'none'; });
 const entra = async (c) => { await p.evaluate(() => { document.querySelector('#fAcceso [name=correo]').value = ''; document.querySelector('#fAcceso [name=clave]').value = ''; }); await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com'); await p.type('#fAcceso [name=clave]', c); await p.keyboard.press('Enter'); await e(900); return fuera(); };

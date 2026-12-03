@@ -84,10 +84,10 @@ for (const [ruta, c] of TIENDAS) {
   await p.click('[data-p="pedidos"]'); await espera(300);
   ok((await p.$eval('#cont', (e) => e.innerText)).includes('Preparado'), 'se marca como preparado');
   await p.screenshot({ path: path.join(salida, `${id}-p2-pedidos.png`) });
-  await p.click('[data-p="stock"]'); await espera(300);
+  await p.click('[data-p="productos"]'); await espera(300);
   await p.screenshot({ path: path.join(salida, `${id}-p3-stock.png`) });
   p.on('dialog', (d) => d.accept('12'));
-  await p.evaluate(() => [...document.querySelectorAll('[data-fstock]')].find((x) => /Bajo/.test(x.textContent)).click()); await espera(300);
+  await p.evaluate(() => document.querySelector('[data-fprod="bajo"]').click()); await espera(300);
   const hayBajo = await p.$('[data-a="llega"]');
   if (hayBajo) { await hayBajo.click(); await espera(400); ok(/en stock|Avisados/.test(await p.$eval('#toast', (e) => e.textContent)), '«Ha llegado» suma stock (y avisa a quien esperaba)'); }
   await p.click('[data-p="cifras"]'); await espera(900);

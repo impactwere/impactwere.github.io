@@ -11,7 +11,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless:
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let mal = 0, n = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
 const p = await b.newPage(); const errores = []; p.on('pageerror', (e) => errores.push(e.message)); await p.setViewport({ width: 1366, height: 860 });
-await p.goto(`${base}/panel.html`, { waitUntil: 'networkidle2' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle2' }); await espera(500);
+await p.goto(`${base}/panel.html?acceso=1`, { waitUntil: 'networkidle2' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle2' }); await espera(500);
 const foto = async (nom) => { if (salida) await p.screenshot({ path: path.join(salida, `acc-${nom}.png`) }); };
 const clic = (sel) => p.$eval(sel, (e) => e.click());
 const texto = (sel) => p.$eval(sel, (e) => e.innerText).catch(() => '');

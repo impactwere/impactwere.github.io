@@ -4,9 +4,9 @@
   const { C, esc, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, stock, estadoStock, estadoPedido, entrada, ajuste, responderDesdePanel, alCambiar, imagen } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
-  let pest = new URLSearchParams(location.hash.slice(1)).get('p') || 'hoy'; let fStock = 'todos'; let qStock = ''; let fPed = 'abiertos';
+  let pest = new URLSearchParams(location.hash.slice(1)).get('p') || 'hoy'; if (pest === 'stock' && window.ADMIN) pest = 'productos'; let fStock = 'todos'; let qStock = ''; let fPed = 'abiertos'; let fOri = ''; let qPed = '';
   const ICO = {"hoy":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>","pedidos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8l9-5 9 5v8l-9 5-9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/></svg>","productos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.500\" cy=\"8.500\" r=\"1.500\"/></svg>","stock":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5M3 17.500l9 5 9-5\" opacity=\".65\"/></svg>","atencion":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12.500h5\"/></svg>","cifras":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/></svg>","mov":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01\"/></svg>","seguridad":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z\"/><path d=\"M9 12l2.500 2.500L15.500 10\"/></svg>"};
-  const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos', stock: 'Stock', atencion: 'Atención al cliente', cifras: 'Estadísticas', mov: 'Movimientos', seguridad: 'Seguridad' };
+  const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', cifras: 'Estadísticas', mov: 'Movimientos', seguridad: 'Seguridad' };
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
   const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
@@ -15,6 +15,23 @@
   const nomCli = (c) => (c.bloqueado ? 'Datos borrados (RGPD)' : window.ACCESO?.invitado() ? String(c.nombre).split(' ').map((w) => `${w[0]}•••`).join(' ') : c.nombre);
   const ventas = (p) => p.estado !== 'anulado' && p.estado !== 'pendiente';
 
+  function tarjetaPedido(p, urgente = false) {
+    const tienda = p.envio === 'tienda';
+    const sig = p.estado === 'preparado' ? (tienda ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
+    const pasos = [['pagado', 'Pagado'], ['preparado', 'Preparado'], tienda ? ['listo', 'Para recoger'] : ['enviado', 'Enviado'], ['entregado', tienda ? 'Recogido' : 'Entregado']];
+    const iAct = pasos.findIndex(([k]) => k === p.estado);
+    const uds = p.lineas.reduce((t, x) => t + x.cant, 0);
+    return `<article class="ped e-${p.estado} ${urgente ? 'urg' : ''}">
+      <header><div class="ped-id"><b>${p.id}</b><span>${fechaCorta(p.ts)} · ${hora(p.ts)}</span></div>
+        <span class="ori ${p.origen}">${p.origen === 'web' ? 'Tienda online' : 'WhatsApp'}</span><span class="env">${tienda ? 'Recoge en tienda' : C.envio.empresa}</span>
+        <span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${urgente ? '<span class="pill urg">Lleva más de 24 h</span>' : ''}
+        <div class="ped-tot"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></div></header>
+      <div class="ped-cuerpo"><div class="ped-cli"><span class="av" aria-hidden="true">${esc(nomCli(p.cliente).charAt(0))}</span><div><b>${esc(nomCli(p.cliente))}</b><small>${uds} ${uds === 1 ? 'unidad' : 'unidades'}</small></div></div>
+        <ul class="ped-l">${p.lineas.map((x) => { const pr = prodCfg(x.id); return `<li><span class="mini">${pr ? imagen(pr) : ''}${x.cant > 1 ? `<i>${x.cant}</i>` : ''}</span><span><b>${esc(pr?.nombre || x.id)}</b>${x.var ? `<small>${esc(x.var)}</small>` : ''}</span><em>${x.cant} × ${euro(x.precio)}</em></li>`; }).join('')}</ul></div>
+      ${p.estado === 'anulado' ? '<p class="ped-anul">Pedido anulado · las unidades han vuelto al stock</p>' : `<ol class="ped-pasos" aria-label="Seguimiento">${p.estado === 'pendiente' ? '<li class="act"><span>Esperando el pago</span></li>' : ''}${pasos.map(([k, t], i) => `<li class="${i < iAct ? 'hecho' : i === iAct ? 'act' : ''}"><span>${t}</span></li>`).join('')}</ol>`}
+      <footer><div class="ped-notas">${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>💶 Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>📦 ${esc(p.seguimiento)}</small>` : ''}${p.cupon ? `<small class="cup-p">🏷️ Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</div>
+        <div class="acc">${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}</div></footer></article>`;
+  }
   function filaPedido(p, corto = false) {
     const sig = p.estado === 'preparado' ? (p.envio === 'tienda' ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
     return `<tr class="${p.estado}"><td><b>${p.id}</b><small>${fechaCorta(p.ts)} · ${hora(p.ts)}</small></td>
@@ -67,10 +84,20 @@
           ${bajos.length ? bajos.slice(0, 8).map((p) => { const esp = S.espera.filter((e) => e.producto === p.id).length; return `<div class="tarea st"><div><b>${esc(p.nombre)}</b><p>${stock(p.id) ? `Quedan ${stock(p.id)}` : 'Agotado'} · mínimo ${S.productos[p.id].minimo}${esp ? ` · ${esp} ${esp === 1 ? 'cliente esperando' : 'clientes esperando'}` : ''}</p></div><button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></div>`; }).join('') : '<div class="vacio">Todo el catálogo está por encima de su mínimo.</div>'}</div></div>`;
     }
     if (pest === 'pedidos') {
-      const l = fPed === 'abiertos' ? ab : fPed === 'web' ? peds.filter((p) => p.origen === 'web') : fPed === 'whatsapp' ? peds.filter((p) => p.origen === 'whatsapp') : peds;
-      return `${controlHTML()}<p class="intro">Los pedidos de la tienda online y los que se apartan por WhatsApp, en una sola lista. Cada cambio de estado avisa al cliente por WhatsApp; anular devuelve las unidades al stock.</p>
-        <div class="filtros">${[['abiertos', `En marcha (${ab.length})`], ['todos', 'Todos'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}</div>
-        ${l.length ? `<div class="tabla"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th class="n">Total</th><th>Estado</th><th></th></tr></thead><tbody>${l.slice(0, 60).map((p) => filaPedido(p)).join('')}</tbody></table></div>` : '<div class="vacio">No hay pedidos con ese filtro.</div>'}`;
+      const FASES = [['pendiente', 'Por cobrar', 'Transferencias sin recibir'], ['pagado', 'Por preparar', 'Pagados, a montar la caja'], ['preparado', 'Preparados', `Listos para ${C.envio.empresa} o la tienda`], ['enviado', 'En camino', `Con ${C.envio.empresa}`], ['listo', 'Para recoger', 'Esperan en la tienda']];
+      const cuenta = (e) => peds.filter((p) => p.estado === e).length;
+      const q = window.TO.norm(qPed);
+      let l = fPed === 'abiertos' ? ab : fPed === 'todos' ? peds : peds.filter((p) => p.estado === fPed);
+      if (fOri) l = l.filter((p) => p.origen === fOri);
+      if (q) l = l.filter((p) => window.TO.norm(`${p.id} ${nomCli(p.cliente)} ${p.lineas.map((x) => prodCfg(x.id)?.nombre || '').join(' ')}`).includes(q));
+      const urg = (p) => p.estado === 'pagado' && Date.now() - p.ts > 24 * 36e5;
+      return `${controlHTML()}
+        <div class="fases" role="group" aria-label="Pedidos por fase">${FASES.map(([k, t, sub]) => `<button class="fase f-${k} ${fPed === k ? 'sel' : ''}" data-fped="${k}" aria-pressed="${fPed === k}"><b>${cuenta(k)}</b><span>${t}</span><small>${sub}</small></button>`).join('')}</div>
+        <div class="filtros ped-f"><input class="buscar" id="qPed" placeholder="Buscar pedido, cliente o producto…" value="${esc(qPed)}" aria-label="Buscar pedido">
+          ${[['abiertos', `En marcha (${ab.length})`], ['todos', `Todos (${peds.length})`], ['entregado', 'Entregados'], ['anulado', 'Anulados']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}
+          <span class="sep" aria-hidden="true"></span>${[['', 'Todo origen'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fOri === k ? 'sel' : ''}" data-fori="${k}">${t}</button>`).join('')}</div>
+        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente por WhatsApp; anular devuelve las unidades al stock.</p>
+        ${l.length ? `<div class="peds">${l.slice(0, 60).map((p) => tarjetaPedido(p, urg(p))).join('')}</div>` : `<div class="vacio">${q ? `Ningún pedido coincide con «${esc(qPed)}».` : 'No hay pedidos con ese filtro.'}</div>`}`;
     }
     if (pest === 'stock') {
       const q = window.TO.norm(qStock);
@@ -128,8 +155,8 @@
   }
   function pintar0(conservaFoco = false) {
     const S = E(); const n = { hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos']] : []), ['stock', 'Stock'], ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${n[k] ? `<span class="n ${k === 'stock' ? 'mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
-    const foco = conservaFoco && ['qStock', 'qProd'].includes(document.activeElement?.id) ? document.activeElement.id : null;
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ['atencion', 'Atención'], ['cifras', 'Estadísticas'], ['mov', 'Movimientos'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
+    const foco = conservaFoco && ['qStock', 'qProd', 'qPed'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     $('cont').innerHTML = `<header class="cont-cab"><h2>${TIT[pest] || ''}</h2><span>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>` + vista();
     if (foco && $(foco)) { const i = $(foco); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     if (pest === 'productos') window.ADMIN?.despues();
@@ -140,6 +167,7 @@
     if (window.ADMIN?.click(b, d)) return;
     if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
     if (d.fped) { fPed = d.fped; pintar(); return; }
+    if ('fori' in d) { fOri = d.fori; pintar(); return; }
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
     if (d.a === 'reintentar') { pintar(); return; }
@@ -150,7 +178,7 @@
     if (d.a === 'hecho') { const a = E().avisos.find((x) => x.id === d.id); if (a) { a.hecho = true; window.TO.cambio(); } }
     if (d.a === 'reiniciar' && confirm('¿Volver a los datos de ejemplo? Se borran los pedidos y el chat de esta demo.')) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
   });
-  document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } if (e.target.id === 'qPed') { qPed = e.target.value; pintar(true); } });
   document.addEventListener('submit', (e) => { if (e.target.id !== 'fResp') return; e.preventDefault(); const t = $('resp').value.trim(); if (!t) return; responderDesdePanel(t); toast('Enviado al chat del cliente.'); });
   // etiqueta flotante de las gráficas
   const tip = $('tip'); let act = null;

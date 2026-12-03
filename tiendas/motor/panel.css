@@ -391,3 +391,61 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .copias-f .peligro{background:#b91c1c;color:#fff;border:0}
 .seg-bien{color:#15803d;font-weight:700;font-size:13.5px;margin:6px 0 0}
 .cp-msg{margin:10px 0 0;font-size:13.5px;font-weight:700}.cp-msg.bien{color:#15803d}.cp-msg.mal{color:#b91c1c}
+/* Productos y stock: − unidades + en la misma fila, medidor y acciones compactas */
+.adm-t .uds-c{gap:4px}
+.adm-t .uds-b{width:30px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--linea);background:var(--capa);color:var(--tinta);font:800 17px/1 inherit;transition:border-color .15s ease-out,background-color .15s ease-out}
+@media (hover:hover){.adm-t .uds-b:hover{border-color:var(--marca);background:color-mix(in srgb,var(--marca) 16%,var(--capa))}}
+.adm-t .uds-b:active{scale:.96}
+.adm-t input.uds{width:58px;text-align:center}
+.adm-t td.n .medidor{width:150px;margin:6px 0 4px auto}
+.adm-t td.n small{display:block;white-space:nowrap}
+.adm-t td.n small b{color:var(--marca)}
+.adm-t .sin-st{margin-top:4px;padding:0;border:0;background:none;color:var(--suave);font-size:12px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+@media (hover:hover){.adm-t .sin-st:hover{color:var(--tinta)}}
+.adm-t .acc{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.adm-t .acc button{margin:0}
+.adm-t .llega{border-color:color-mix(in srgb,#22c55e 55%,transparent)!important;color:#4ade80}
+
+/* ==== Pedidos: fases, buscador y tarjetas con seguimiento ==== */
+.fases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.fase{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;background:var(--capa);border:1px solid transparent;box-shadow:inset 0 0 0 1px var(--linea);color:var(--tinta);transition:box-shadow .15s ease-out,background-color .15s ease-out}
+.fase b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.fase span{font-weight:800;font-size:14px}.fase small{font-size:12px;color:var(--suave);line-height:1.3}
+.fase::before{content:"";width:28px;height:4px;border-radius:4px;background:var(--c,var(--marca));margin-bottom:6px}
+.f-pendiente{--c:#f59e0b}.f-pagado{--c:#ef4444}.f-preparado{--c:#3b82f6}.f-enviado{--c:#a855f7}.f-listo{--c:#22c55e}
+@media (hover:hover){.fase:hover{box-shadow:inset 0 0 0 1.5px var(--c)}}
+.fase.sel{background:color-mix(in srgb,var(--c) 14%,var(--capa));box-shadow:inset 0 0 0 2px var(--c)}
+.fase:active{scale:.98}
+.ped-f{align-items:center}.ped-f .buscar{flex:1 1 240px}.ped-f .sep{width:1px;height:22px;background:var(--linea);margin:0 4px}
+.peds{display:grid;gap:10px}
+.ped{border-radius:16px;background:var(--capa);box-shadow:inset 0 0 0 1px var(--linea);border-left:4px solid var(--c,var(--linea));padding:14px 16px;display:grid;gap:12px}
+.ped.e-pendiente{--c:#f59e0b}.ped.e-pagado{--c:#ef4444}.ped.e-preparado{--c:#3b82f6}.ped.e-enviado{--c:#a855f7}.ped.e-listo{--c:#22c55e}.ped.e-entregado{--c:#64748b}.ped.e-anulado{--c:#475569;opacity:.75}
+.ped.urg{box-shadow:inset 0 0 0 1px color-mix(in srgb,#ef4444 55%,transparent)}
+.ped header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ped-id{display:flex;align-items:baseline;gap:8px;margin-right:4px}.ped-id b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}.ped-id span{font-size:12.5px;color:var(--suave);white-space:nowrap}
+.ped .ori,.ped .env{font-size:12px;font-weight:700;padding:4px 8px;border-radius:99px;background:color-mix(in srgb,var(--tinta) 7%,transparent);white-space:nowrap}
+.ped .ori.whatsapp{background:color-mix(in srgb,#25d366 18%,transparent);color:#4ade80}
+.ped .pill.urg{background:color-mix(in srgb,#ef4444 18%,transparent);color:#f87171}
+.ped-tot{margin-left:auto;text-align:right;display:grid}.ped-tot b{font-size:19px;font-variant-numeric:tabular-nums}.ped-tot small{font-size:12px;color:var(--suave)}
+.ped-cuerpo{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:14px;align-items:start}
+.ped-cli{display:flex;gap:10px;align-items:center}.ped-cli .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--marca) 22%,transparent);color:var(--tinta);font-weight:800}
+.ped-cli b{display:block;font-size:14.5px}.ped-cli small{font-size:12px;color:var(--suave)}
+.ped-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ped-l li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center}
+.ped-l .mini{position:relative;width:40px;height:40px;border-radius:9px;background:#fff;overflow:visible;display:grid;place-items:center;padding:2px}
+.ped-l .mini img,.ped-l .mini svg{width:100%;height:100%;object-fit:contain;border-radius:7px}
+.ped-l .mini i{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--marca);color:var(--sobre-marca,#fff);font:800 11px/19px inherit;font-style:normal;text-align:center}
+.ped-l b{font-size:13.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ped-l small{display:block;font-size:12px;color:var(--suave)}
+.ped-l em{font-style:normal;font-size:12.5px;color:var(--suave);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ped-pasos{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.ped-pasos li{flex:1;display:grid;gap:6px;font-size:12px;color:var(--suave)}
+.ped-pasos li::before{content:"";height:5px;border-radius:5px;background:color-mix(in srgb,var(--tinta) 12%,transparent)}
+.ped-pasos li.hecho::before{background:color-mix(in srgb,var(--c) 60%,transparent)}
+.ped-pasos li.act::before{background:var(--c)}.ped-pasos li.act{color:var(--tinta);font-weight:800}
+.ped-anul{margin:0;font-size:13px;color:var(--suave)}
+.ped footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ped-notas{display:flex;gap:6px 14px;flex-wrap:wrap}.ped-notas small{font-size:12.5px;color:var(--suave)}
+.ped footer .acc{margin-left:auto;display:flex;gap:6px}.ped footer .acc button{margin:0}
+@media (max-width:1100px){.fases{grid-template-columns:repeat(3,minmax(0,1fr))}.ped-cuerpo{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.ped{animation:sube .25s ease-out both}}
+.ped-l b,.ped-cli b{color:var(--tinta)}

@@ -5,10 +5,11 @@
    En esta demostración entra cualquier correo con una contraseña fuerte (10 caracteres o más, con letras y números); otra cuenta como fallo. */
 (() => {
   const C = window.TIENDA;
+  const SIN = C.sinLogin && !/[?&]acceso=1\b/.test(location.search); // portal sin contraseña: quien entra es del equipo
   const CLAVE = `acceso-panel-${C.id}`; const INT = `acceso-intentos-${C.id}`; const LOG = `accesos-${C.id}`;
   const MAX = 5; const CAPTCHA_DESDE = 3; const BLOQUEO = 5 * 60e3;
   const leer = (k, s = localStorage) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
-  let ses = leer(CLAVE, sessionStorage) || leer(CLAVE);
+  let ses = SIN ? { nombre: 'Equipo', rol: 'admin' } : (leer(CLAVE, sessionStorage) || leer(CLAVE));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nombreDe = (correo) => { const n = correo.split('@')[0].split(/[._-]/)[0]; return n.charAt(0).toUpperCase() + n.slice(1); };
   const logo = C.logo ? `<img src="${esc(C.logo)}" alt="">` : esc(C.marcaCorta || C.nombre);
@@ -104,8 +105,8 @@
     let u = document.getElementById('usuario'); if (!u) { u = document.createElement('div'); u.id = 'usuario'; barra.querySelector('.hueco')?.after(u); }
     if (!ses) { u.innerHTML = ''; return; }
     const inv = ses.rol === 'invitado';
-    u.innerHTML = `<span class="u-av ${inv ? 'inv' : ''}" aria-hidden="true">${esc(ses.nombre.charAt(0))}</span><span class="u-txt"><b>${esc(ses.nombre)}</b><small>${inv ? 'Solo lectura' : 'Administrador'}</small></span>
-      <button data-acc-salir>${inv ? 'Iniciar sesión' : 'Salir'}</button>`;
+    u.innerHTML = `<span class="u-av ${inv ? 'inv' : ''}" aria-hidden="true">${esc(ses.nombre.charAt(0))}</span><span class="u-txt"><b>${esc(ses.nombre)}</b><small>${inv ? 'Solo lectura' : SIN ? 'Acceso completo' : 'Administrador'}</small></span>
+      ${SIN ? '' : `<button data-acc-salir>${inv ? 'Iniciar sesión' : 'Salir'}</button>`}`;
     document.body.classList.toggle('invitado', inv);
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-acc-salir]')) sale(); });
@@ -245,7 +246,7 @@
       ${x.hasta > Date.now() ? '<p class="seg-alerta">Hay un bloqueo activo en el acceso por demasiados intentos fallidos.</p>' : ''}
       ${ses?.rol === 'admin' ? bloqueCopias() : ''}
       ${ses?.rol === 'admin' ? bloqueRgpd() : '<div class="bloque"><h3>Derechos de los clientes (RGPD)</h3><p class="intro">Solo el equipo con cuenta puede buscar, descargar o borrar los datos de un cliente.</p></div>'}
-      <div class="bloque"><h3>Accesos al panel <span class="sec">últimos intentos</span></h3>
+      <div class="bloque" ${SIN ? 'hidden' : ''}><h3>Accesos al panel <span class="sec">últimos intentos</span></h3>
       <div class="tabla"><table><thead><tr><th>Cuándo</th><th>Cuenta</th><th>Resultado</th><th>Dispositivo</th></tr></thead><tbody>
       ${l.slice(0, 20).map((a) => { const [t, c] = RES[a.resultado] || [a.resultado, 'neutro']; return `<tr><td>${fecha(a.ts)}</td><td>${esc(a.correo)}</td><td><span class="pill seg-${c}">${t}</span></td><td><small>${esc(a.disp)}</small></td></tr>`; }).join('')}
       </tbody></table></div></div>`;
@@ -254,9 +255,9 @@
   // sesión cerrada sola tras 20 minutos sin tocar nada (si alguien deja el ordenador abierto en la tienda)
   { const INACT = 20 * 60e3; let ultimo = Date.now(); const toca = () => { ultimo = Date.now(); };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
-    setInterval(() => { if (ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
+    setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
   window.ACCESO = { invitado: () => ses?.rol === 'invitado' };
 
-  const arranca = () => { pintaUsuario(); if (!ses) pantalla(); };
+  const arranca = () => { pintaUsuario(); if (!ses && !SIN) pantalla(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
 })();

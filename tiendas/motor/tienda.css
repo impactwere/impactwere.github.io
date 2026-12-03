@@ -565,3 +565,67 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 .prod-img:has(img[src*="fotos/"]){padding:4px}
 .ficha-img:has(img[src*="fotos/"]){padding:6px}
 .mini:has(img[src*="fotos/"]){padding:1px}
+
+/* ==== ficha de producto ampliada: lupa, foto a pantalla completa y variante bien visible ==== */
+.modal-c:has(.ficha.f2){width:min(1120px,100%);padding:30px}
+.ficha.f2{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.f-media{position:sticky;top:0;display:grid;gap:10px}
+.ficha.f2 .ficha-img{position:relative;overflow:hidden;border-radius:calc(var(--radio) * 1.6);border:1px solid transparent;box-shadow:0 0 0 1px var(--linea);padding:8px}
+.ficha.f2 .ficha-img[data-lupa]{cursor:zoom-in}
+.ficha.f2 .ficha-img img{transition:transform .25s cubic-bezier(.2,0,0,1);transform-origin:var(--zx,50%) var(--zy,50%)}
+@media (hover:hover) and (pointer:fine){.ficha.f2 .ficha-img[data-lupa]:hover img{transform:scale(1.9)}.ficha.f2 .ficha-img[data-lupa]:hover .f-lupa,.ficha.f2 .ficha-img[data-lupa]:hover .f-sabor{opacity:0}}
+.ficha.f2 .ficha-img:focus-visible{outline:3px solid color-mix(in srgb,var(--marca) 70%,#fff);outline-offset:3px}
+.f-dto,.f-nuevo{position:absolute;top:14px;left:14px;padding:6px 10px;border-radius:8px;font:800 14px/1 var(--f-texto);letter-spacing:.02em;color:#fff;background:linear-gradient(135deg,#ff5a36,#e11d48);box-shadow:0 8px 18px -10px rgb(0 0 0/.6)}
+.f-nuevo{background:linear-gradient(135deg,#ffe36e,#f5b400);color:#1d1500}.f-dto+.f-nuevo{top:50px}
+.f-lupa{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;background:rgb(255 255 255/.9);color:#10131a;font:700 12.5px/1 var(--f-texto);box-shadow:0 6px 16px -8px rgb(0 0 0/.45);transition:opacity .15s ease-out;backdrop-filter:blur(6px)}
+.f-sabor{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 28px);padding:8px 14px 8px 8px;border-radius:14px;background:rgb(255 255 255/.94);color:#10131a;box-shadow:0 0 0 1px rgb(0 0 0/.06),0 12px 26px -14px rgb(0 0 0/.55);transition:opacity .15s ease-out;backdrop-filter:blur(6px)}
+.f-sabor i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--t);box-shadow:inset 0 0 0 1px rgb(0 0 0/.12);transition:background-color .25s ease-out}
+.f-sabor small{display:block;font:700 10.5px/1 var(--f-texto);letter-spacing:.08em;text-transform:uppercase;color:#5b6474;margin-bottom:3px}
+.f-sabor b{display:block;font:800 16px/1.15 var(--f-texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.ficha-img.cambia img{animation:f-cambia .35s cubic-bezier(.2,0,0,1)}.ficha-img.cambia .f-sabor{animation:f-pop .35s cubic-bezier(.2,0,0,1)}}
+@keyframes f-cambia{from{opacity:.35;transform:scale(.96)}}
+@keyframes f-pop{40%{transform:scale(1.06)}}
+.f-ref{margin:0;font-size:13px;line-height:1.4;color:var(--suave)}
+.f-ref b{color:var(--tinta)}
+.f-precio{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}
+.f-precio .precio.grande{margin:0;font-size:clamp(30px,3vw,38px)}
+.f-ahorro{padding:5px 9px;border-radius:7px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-weight:800;font-size:13px}
+.f-precio .st{flex-basis:100%}
+.f-vars legend{font-weight:600;font-size:14px;color:var(--suave)}
+.f-vars legend b{color:var(--tinta);font-weight:800}
+.f-vars span{display:inline-flex;align-items:center;gap:8px;transition:background-color .15s ease-out,box-shadow .15s ease-out}
+.f-vars .tono{width:14px;height:14px;border-radius:50%;background:var(--t);box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+@media (hover:hover){.f-vars label:hover span{box-shadow:inset 0 0 0 1.5px var(--tinta)}}
+.f-vars input:checked+span{box-shadow:0 0 0 2px var(--fondo),0 0 0 4px var(--marca)}
+.f-btn-var{font-weight:600;opacity:.85;margin-left:2px}
+.f-ventajas{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.f-ventajas li{padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--tinta) 4%,transparent);box-shadow:inset 0 0 0 1px var(--linea);display:grid;gap:3px}
+.f-ventajas b{font-size:13.5px}.f-ventajas span{font-size:12.5px;line-height:1.35;color:var(--suave)}
+details.aviso-salud summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--tinta)}
+details.aviso-salud p{margin:8px 0 0}
+#lupa{position:fixed;inset:0;z-index:80;display:grid;place-items:center;align-content:center;gap:12px;padding:24px;background:rgb(6 9 14/.9);cursor:zoom-out}
+#lupa img{max-width:min(92vw,1100px);max-height:82dvh;object-fit:contain;border-radius:14px;background:#fff}
+#lupa p{color:#fff;font-weight:600;font-size:14px;margin:0;text-align:center}
+#lupa .cerrar{position:absolute;top:16px;right:16px;background:#fff;color:#10131a;border-radius:50%}
+@media (prefers-reduced-motion:no-preference){#lupa{animation:f-entra .2s ease-out}#lupa img{animation:f-cambia .25s ease-out}}
+@keyframes f-entra{from{opacity:0}}
+@media (max-width:760px){.f-lupa{top:auto;bottom:14px}.ficha.f2{grid-template-columns:1fr}.f-media{position:static}.modal-c:has(.ficha.f2){padding:18px}.f-sabor b{font-size:14px}}
+
+/* tarjeta con el producto ya en el carrito: − unidades + en lugar de «Añadir» */
+.prod-acc{min-height:44px}
+.paso{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;border-radius:10px;background:color-mix(in srgb,var(--marca) 12%,var(--fondo));box-shadow:inset 0 0 0 1.5px var(--marca);overflow:hidden}
+.paso button{height:100%;display:grid;place-items:center;font:700 20px/1 var(--f-texto);color:var(--tinta);transition:background-color .15s ease-out}
+@media (hover:hover){.paso button:not(:disabled):hover{background:color-mix(in srgb,var(--marca) 22%,transparent)}}
+.paso button:not(:disabled):active{scale:.96}
+.paso button:disabled{opacity:.35;cursor:not-allowed}
+.paso output{display:grid;justify-items:center;line-height:1.05}
+.paso output b{font-size:17px;font-variant-numeric:tabular-nums}
+.paso output small{font-size:11px;color:var(--suave);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.paso{animation:f-cambia .2s ease-out}}
+/* botones flotantes con colores propios: Instagram con su degradado y la tienda en rojo Maps */
+.ig-btn{background:radial-gradient(circle at 28% 110%,#fdd36a 0%,#fa7e1e 22%,#d62976 52%,#962fbf 78%,#4f5bd5 100%);color:#fff;box-shadow:0 0 0 1.5px rgb(255 255 255/.9),0 12px 26px -12px rgb(150 47 191/.7)}
+.ig-btn svg{color:#fff}
+#ubiBtn{background:#ea4335;color:#fff;box-shadow:0 0 0 1.5px rgb(255 255 255/.9),0 12px 26px -12px rgb(234 67 53/.75)}
+#ubiBtn svg{color:#fff}
+@media (hover:hover){#ubiBtn:hover{background:#d93025}.ig-btn:hover{filter:saturate(1.15) brightness(1.05)}}
+.ig-btn[aria-expanded="true"],#ubiBtn[aria-expanded="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--marca),0 14px 30px -12px rgb(0 0 0/.5)}

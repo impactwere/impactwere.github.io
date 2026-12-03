@@ -56,7 +56,7 @@ await q.evaluateOnNewDocument(() => { for (const id of ['aj7', 'suplementos', 'm
 const tabla = await q.$eval('#cont', (e) => e.innerText);
 if (cfg.pagos.includes('transferencia')) ok(/Pendiente de pago/.test(tabla), 'panel: la transferencia aparece como pendiente de pago');
 if (cfg.pagos.includes('reembolso')) ok(/Se cobra al entregar/.test(tabla), 'panel: el contra reembolso avisa de que se cobra al entregar');
-const filas = await q.$$eval('#cont tbody tr', (l) => l.length);
+const filas = await q.$$eval('#cont tbody tr, #cont .ped', (l) => l.length);
 ok(filas >= casos.length, `panel: están todos los pedidos (${filas})`);
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
 await b.close();
