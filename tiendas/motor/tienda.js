@@ -222,6 +222,7 @@
     const r = img.getBoundingClientRect(); const nw = img.naturalWidth || r.width; const nh = img.naturalHeight || r.height; const k = Math.min(r.width / nw, r.height / nh);
     const w = nw * k; const h = nh * k; return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
   }
+  document.addEventListener('click', (e) => { const c = e.target.closest?.('[data-nutri]'); if (c) abreLupa(c); });
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     const c = e.target.closest?.('.ficha-img[data-lupa]'); const img = c?.querySelector('img'); const fi = c?.closest('.ficha'); const tx = fi?.querySelector('.ficha-txt');
@@ -262,6 +263,7 @@
           ${ops.length && /sabor/i.test(p.variantes.nombre) ? `<span class="f-sabor ${icoSab(o0) ? 'con-ico' : ''}" data-var-tono style="--t:${tono(o0)}"><i></i><img class="f-sabor-ico" src="${esc(icoSab(o0))}" alt="" width="34" height="34" ${icoSab(o0) ? '' : 'hidden'}><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
 
         </div>
+        ${C.etiquetas?.[p.id] ? `<figure class="f-nutri"><figcaption><b>Información nutricional</b><small>Tabla de la etiqueta del fabricante · pulsa para verla en grande</small></figcaption><button class="f-nutri-img" data-nutri aria-label="Ver la tabla nutricional de ${esc(p.nombre)} en grande"><img src="${esc(C.etiquetas[p.id])}" alt="Tabla nutricional de ${esc(p.nombre)}" loading="lazy"></button></figure>` : ''}
         ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
       </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>

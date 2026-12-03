@@ -890,3 +890,10 @@ details.aviso-salud p{margin:8px 0 0}
 .cu-tabs button img,.cu-lado-pie img{width:26px;height:26px;object-fit:contain;flex:none}.cu-lado-pie .btn img,.cu-lado-pie .enlace img{width:20px;height:20px;margin-right:6px;vertical-align:-4px}
 .cu-card-acc>span:empty{flex:1}
 .cu-peligro{border-color:color-mix(in srgb,var(--oferta) 30%,var(--linea))}
+/* Información nutricional bajo la foto */
+.f-nutri{margin:0;border:1px solid var(--linea);border-radius:calc(var(--radio) * 1.2);overflow:hidden;background:var(--fondo)}
+.f-nutri figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--linea)}
+.f-nutri figcaption b{font-size:14.5px}.f-nutri figcaption small{font-size:12px;color:var(--suave)}
+.f-nutri-img{display:block;width:100%;cursor:zoom-in;background:#fff;padding:0}
+.f-nutri-img img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
+@media (hover:hover){.f-nutri-img:hover img{opacity:.92}}
