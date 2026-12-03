@@ -888,3 +888,5 @@ details.aviso-salud p{margin:8px 0 0}
 @media (min-width:761px){.modal-c.ancha:has(.perfil){height:min(640px,calc(100dvh - 32px));max-height:none;overflow:hidden}.cuenta-m.perfil{height:100%;min-height:0}.perfil .cu-cuerpo{height:100%;max-height:none;overflow-y:auto}.cu-lado{overflow-y:auto}}
 .serv-nota{background:var(--capa);border-radius:12px;padding:12px 14px;margin:4px 0 0;color:var(--tinta)}
 .cu-tabs button img,.cu-lado-pie img{width:26px;height:26px;object-fit:contain;flex:none}.cu-lado-pie .btn img,.cu-lado-pie .enlace img{width:20px;height:20px;margin-right:6px;vertical-align:-4px}
+.cu-card-acc>span:empty{flex:1}
+.cu-peligro{border-color:color-mix(in srgb,var(--oferta) 30%,var(--linea))}

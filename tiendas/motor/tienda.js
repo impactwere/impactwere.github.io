@@ -356,14 +356,22 @@
     else if (tab === 'avisos') cuerpo = `<p class="cu-nota">🔔 Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
       + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">🎉 Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}`)).join('')}</ul>` : '')
       + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio('🔔', 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
-    else cuerpo = `<form id="fPerfilDatos" class="cu-card form" novalidate><div class="cu-card-t"><h3>Datos de envío</h3><small>Se rellenan solos al comprar</small></div>
-          <div class="cu-grid"><label>Nombre y apellidos<input name="nombre" autocomplete="name" value="${esc(dt.nombre || cuenta.nombre || '')}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" value="${esc(dt.tel || '')}"></label>
+    else cuerpo = `<form id="fPerfilCuenta" class="cu-card form" novalidate><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · desde ${fecha(c.alta)}` : ''}</small></div>
+          <div class="cu-grid"><label>Tu nombre<input name="nombre" autocomplete="name" required value="${esc(cuenta.nombre || '')}"></label><label>Correo electrónico<input name="email" type="email" autocomplete="email" required value="${esc(cuenta.email)}"></label>
+          ${cuenta.via === 'google' ? '' : '<label class="ancho cu-solo-correo" hidden>Contraseña actual (para cambiar el correo)<input name="clave" type="password" autocomplete="current-password"></label>'}</div>
+          ${cuenta.via === 'google' ? '<p class="cu-mini">Si cambias el correo, entrarás a la tienda con el nuevo; tus pedidos, favoritos y avisos se quedan en tu cuenta.</p>' : ''}
+          <p class="error" id="ePerfilCuenta" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn">Guardar cambios</button></div></form>
+        ${cuenta.via === 'google' ? '' : `<form id="fPerfilClave" class="cu-card form" novalidate><div class="cu-card-t"><h3>Contraseña</h3><small>Mínimo 8 caracteres, con letras y números</small></div>
+          <div class="cu-grid"><label class="ancho">Contraseña actual<input name="actual" type="password" autocomplete="current-password" required></label><label>Nueva contraseña<input name="nueva" type="password" autocomplete="new-password" required minlength="8"></label><label>Repite la nueva<input name="repite" type="password" autocomplete="new-password" required minlength="8"></label></div>
+          <p class="error" id="ePerfilClave" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn sec">Cambiar contraseña</button></div></form>`}
+        <form id="fPerfilDatos" class="cu-card form" novalidate><div class="cu-card-t"><h3>Datos de envío</h3><small>Se rellenan solos al comprar</small></div>
+          <div class="cu-grid"><label>Quién lo recibe<input name="nombre" autocomplete="name" value="${esc(dt.nombre || cuenta.nombre || '')}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" value="${esc(dt.tel || '')}"></label>
           <label class="ancho">Dirección<input name="dir" autocomplete="street-address" value="${esc(dt.dir || '')}"></label><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" value="${esc(dt.cp || '')}"></label><label>Ciudad<input name="ciudad" autocomplete="address-level2" value="${esc(dt.ciudad || '')}"></label></div>
-          <p class="error" id="ePerfilDatos" role="alert" hidden></p><div class="cu-card-acc"><button class="btn">Guardar datos</button></div></form>
+          <p class="error" id="ePerfilDatos" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn">Guardar dirección</button></div></form>
         <div class="cu-card"><div class="cu-card-t"><h3>Correos de la tienda</h3></div>
           <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>Como mucho un par de correos al mes. Te das de baja cuando quieras.</small></span></label>
           <p class="cu-mini">Los avisos de reposición y los de tus pedidos te llegan siempre, aunque no aceptes ofertas.</p></div>
-        <div class="cu-card"><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · cliente desde ${fecha(c.alta)}` : ''}</small></div>
+        <div class="cu-card cu-peligro"><div class="cu-card-t"><h3>Borrar la cuenta</h3></div>
           <div class="cu-card-acc"><span class="cu-mini">Si la borras, se borran tus favoritos, avisos y datos guardados.</span><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
     const tabs = [
       ['datos', 'Mis datos', dt.dir ? `${dt.ciudad || dt.dir}` : 'Dirección y correos', '👤', 0],
@@ -413,18 +421,51 @@
       <button class="btn ancho grande">Continuar</button></form></div>`, 'mTit');
   }
   function entraCon({ nombre, email, via, marketing }) {
-    email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email);
+    email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email || (x.alias || []).includes(email)); if (c) email = c.email;
     if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
     guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]} 👋 ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
     if (pendiente) { const f = pendiente; pendiente = null; setTimeout(f, 60); return; }
     if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
   }
+  async function guardaPerfilCuenta(f) {
+    const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilCuenta'); const err = (t) => { e.hidden = false; e.textContent = t; };
+    const nombre = String(v.nombre || '').trim().replace(/\s+/g, ' '); const email = String(v.email || '').trim().toLowerCase();
+    if (nombre.length < 2) return err('Escribe tu nombre.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('Escribe un correo válido.');
+    const c = yoCli(); const antes = cuenta.email;
+    if (email !== antes) {
+      if (clientes().some((x) => x !== c && (x.email === email || (x.alias || []).includes(email)))) return err('Ese correo ya lo usa otra cuenta.');
+      if (cuenta.via !== 'google') {
+        const cc = f.querySelector('.cu-solo-correo'); if (cc?.hidden) { cc.hidden = false; cc.querySelector('input').focus(); return err('Para cambiar el correo, escribe tu contraseña actual.'); }
+        if (!c?.clave || c.clave !== await hash(`${antes}:${v.clave || ''}`)) return err('La contraseña no es correcta.');
+        c.clave = await hash(`${email}:${v.clave}`);
+      }
+      if (c) { c.alias = [...new Set([...(c.alias || []), antes])].filter((x) => x !== email); c.email = email; }
+      const S = window.TO.E();
+      for (const x of S.pedidos) if ((x.cliente?.email || '').toLowerCase() === antes) x.cliente.email = email;
+      for (const x of S.espera) if (x.correo === antes) x.correo = email;
+      for (const x of S.planes || []) if (x.cliente?.email === antes) x.cliente.email = email;
+      cuenta.email = email;
+    }
+    const cambiaNombre = nombre !== cuenta.nombre; cuenta.nombre = nombre; if (c) c.nombre = nombre;
+    if (cuenta.datos && (!cuenta.datos.nombre || cambiaNombre)) cuenta.datos.nombre = cuenta.datos.nombre || nombre;
+    D.nombre = ''; D.email = ''; guardaCuenta();
+    toast(email !== antes ? `Guardado. Ahora entras con ${email}.` : cambiaNombre ? `Listo, ${nombre.split(' ')[0]}.` : 'Sin cambios.'); perfil('datos');
+  }
+  async function cambiaClave(f) {
+    const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilClave'); const err = (t) => { e.hidden = false; e.textContent = t; }; const c = yoCli();
+    if (!c?.clave || c.clave !== await hash(`${cuenta.email}:${v.actual || ''}`)) return err('La contraseña actual no es correcta.');
+    if (!(String(v.nueva).length >= 8 && /[a-zñ]/i.test(v.nueva) && /\d/.test(v.nueva))) return err('La nueva necesita 8 caracteres o más, con letras y números.');
+    if (v.nueva !== v.repite) return err('Las dos contraseñas nuevas no coinciden.');
+    if (v.nueva === v.actual) return err('La nueva tiene que ser distinta de la actual.');
+    c.clave = await hash(`${cuenta.email}:${v.nueva}`); window.TO.guardar(); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
+  }
   function guardaDatos(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilDatos');
     if (v.cp && !/^\d{5}$/.test(v.cp.trim())) { e.hidden = false; e.textContent = 'El código postal tiene 5 números.'; return; }
     if (v.tel && !/^[+\d][\d\s]{8,14}$/.test(v.tel.trim())) { e.hidden = false; e.textContent = 'Revisa el teléfono.'; return; }
-    cuenta.datos = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x).trim()])); D.nombre = ''; guardaCuenta(); toast('Datos guardados. La próxima compra irá más rápida.'); perfil('datos');
+    cuenta.datos = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x).trim()])); D.nombre = ''; guardaCuenta(); toast('Dirección guardada. La próxima compra irá más rápida.'); perfil('datos');
   }
   async function enviaCuenta(f) {
     const v = Object.fromEntries(new FormData(f)); if (v.web) return; const err = (t) => { const e = $('eCuenta'); e.hidden = false; e.textContent = t; };
@@ -434,10 +475,10 @@
     if (crear && !(v.clave.length >= 8 && /[a-zñ]/i.test(v.clave) && /\d/.test(v.clave))) return err('La contraseña necesita 8 caracteres o más, con letras y números.');
     if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
     const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
-    const l = clientes(); const c = l.find((x) => x.email === email); const h = await hash(`${email}:${v.clave}`);
+    const l = clientes(); const c = l.find((x) => x.email === email || (!crear && (x.alias || []).includes(email))); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
     if (crear) { if (c?.clave) return err('Ya hay una cuenta con ese correo. Entra con tu contraseña.'); if (c) Object.assign(c, { clave: h, nombre: v.nombre.trim() }); else l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
-    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email, via: 'correo' });
+    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
   }
   if (CU?.googleClientId) { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => window.google?.accounts?.id.initialize({ client_id: CU.googleClientId, callback: (r) => { try { const pl = JSON.parse(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); entraCon({ nombre: pl.name || pl.email, email: pl.email, via: 'google' }); } catch { toast('No se ha podido entrar con Google. Prueba con tu correo.'); } } }); document.head.append(s); }
   function bloqueRegalo() {
@@ -470,7 +511,7 @@
   function pasoCompra(n = 1) {
     if (!carro.length) return;
     if (soloServ()) { D.envio = 'servicio'; if (D.pago === 'reembolso') D.pago = C.pagos.find((k) => k !== 'reembolso') || D.pago; } else if (D.envio === 'servicio') D.envio = 'mrw';
-    if (cuenta && n === 1 && !D.nombre) Object.assign(D, { nombre: cuenta.nombre, email: cuenta.email }, cuenta.datos || {});
+    if (cuenta && n === 1 && !D.nombre) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email });
     const bruto = subtotal(); const dto = descuento(); const sub = bruto - dto; const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const pasos = `<ol class="pasos">${(soloServ() ? [[1, 'Tus datos'], [3, 'Pago']] : [[1, 'Tus datos'], [2, 'Envío'], [3, 'Pago']]).map(([k, t], i) => `<li class="${k === n ? 'act' : k < n ? 'hecho' : ''}"><span>${k < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>`;
     const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>🎁 Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">IVA incluido.</p></aside>`;
@@ -698,6 +739,8 @@
     if (f.id === 'fCupon') { const ic = JSON.parse(sessionStorage.getItem('cupon-intentos') || '{"n":0,"t":0}'); if (ic.t > Date.now()) { toast(`Demasiados códigos probados. Espera ${Math.ceil((ic.t - Date.now()) / 1000)} segundos.`); return; }
       codigo = $('cuponCod').value.trim().toUpperCase().replace(/\s+/g, ''); if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); const v = cuponAct(); if (codigo && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); toast(v?.ok ? `Descuento aplicado: −${euro(v.descuento)}` : v?.msg || 'Código quitado.'); return; }
     if (f.id === 'fPerfilDatos') { guardaDatos(f); return; }
+    if (f.id === 'fPerfilCuenta') { guardaPerfilCuenta(f); return; }
+    if (f.id === 'fPerfilClave') { cambiaClave(f); return; }
     if (f.id === 'fCuenta') { enviaCuenta(f); return; }
     if (f.id === 'fGoogle') { const v = Object.fromEntries(new FormData(f)); entraCon({ nombre: String(v.nombre).trim(), email: v.email, via: 'google', marketing: !!v.marketing }); return; }
     if (f.id === 'fBusca') { filtra({ q: $('busca').value.trim(), cat: '', objetivo: '' }); }
