@@ -244,6 +244,8 @@ AJ7 = {
             faq(["sale gratis", "es gratis el envio", "envio gratis", "gratis+pido", "gratis+euros", "gastos de envio+euros", "cuanto para el envio gratis"], "🚚 El envío es *gratis desde 29,90 €* (península); por debajo cuesta 5,50 €. Recoger en la tienda siempre es gratis.", prio=True, gana=True),
             faq(["si no vengo", "no vengo a recoger", "si no lo recojo", "si no la recojo", "no paso a recoger", "si no paso", "si no voy a recoger", "no puedo ir a recoger"], "Un apartado te lo guardamos *48 h*. Si no pasas ni nos avisas, vuelve a la venta y no se te cobra nada. Si necesitas más tiempo, dínoslo por aquí y lo ampliamos.", prio=True, gana=True),
             faq(["he pedido+cambiar", "pedido+cambiar+sabor", "mi pedido+cambiar", "cambiar mi pedido", "cambiar el pedido", "modificar el pedido", "modificar mi pedido", "he pedido+cambio"], "Para cambiar algo de un pedido ya hecho se lo paso al equipo ahora mismo: si todavía no ha salido, lo cambian sin problema. Dime tu número de pedido (empieza por *AJ-*) y qué quieres cambiar.", prio=True, gana=True, avisa="Quiere cambiar un pedido ya hecho"),
+            faq(["regalo para", "regalar a", "para regalar", "regalarle", "algo de regalo para", "regalo de cumpleanos", "regalo a mi"], "🎁 Para regalar a alguien que entrena, lo más seguro es algo que va a usar seguro: una camiseta o el shaker de AJ7, o una proteína en un sabor clásico (chocolate o vainilla). Si me dices su objetivo (ganar músculo, definir, rendir más) o tu presupuesto, te digo qué le pega más. Y si no acierta, se puede cambiar sin abrir en 14 días."),
+            faq(["crear cuenta", "crearme una cuenta", "hacerme una cuenta", "registrarme", "registrarse", "registro", "iniciar sesion", "inicio de sesion", "mi cuenta", "entrar con google", "dais regalo", "algun regalo", "regalais algo", "regalo gratis", "regalo con el pedido", "regalo por comprar", "teneis regalos", "hay regalo"], "🎁 Si te creas una cuenta (con tu correo o con Google, botón «Entrar» arriba a la derecha), en los pedidos desde *50 €* eliges un regalo: una barrita proteica o el shaker de AJ7. Además guardas tus datos para comprar más rápido y ves tus pedidos. Si quieres, también te avisamos de ofertas por correo.", prio=True, gana=True),
             faq(["factura"], "Sí, te hacemos factura con tu pedido: dinos el número de pedido y tus datos fiscales (nombre o razón social, NIF y dirección). La factura refleja lo que se ha pagado de verdad; si el pedido está pendiente de pago, se emite cuando se cobra.")]},
     "bloques": [
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]},
@@ -652,6 +654,8 @@ def pagina_tienda(c, prof):
 <html lang="es" style="{e(estilo(c["tema"]))}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(c["titulo"])}</title>
 <meta name="description" content="{e(c["desc"])}">
@@ -676,7 +680,7 @@ def pagina_tienda(c, prof):
   <div class="env cab-f">
     <a class="logo" href="#" aria-label="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
-    <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a>'}<button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
+    <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de WhatsApp y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
   <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env">{cats}</div></nav>
 </header>
@@ -725,6 +729,8 @@ def pagina_panel(c, prof):
 <html lang="es" style="{e(estilo(c.get("panelTema") or {"--marca": c["tema"]["--marca"], "--marca2": c["tema"]["--marca2"]}))}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
@@ -753,6 +759,8 @@ def pagina_demo(c, prof):
 <html lang="es" style="{e(estilo(tema))}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{"Portal de gestión" if c.get("_portal") else "Asistente de WhatsApp y panel"} · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
@@ -786,6 +794,8 @@ def pagina_demo(c, prof):
 
 PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
+AJ7["cuentas"] = {"regaloDesde": 50, "regalos": ["p461", "p460", "p459", "p236"], "googleClientId": ""}  # googleClientId: se pone el de Google Cloud en la puesta en marcha
+AJ7["instagram"] = AJ7["instagram"][:1]  # solo el Instagram de la tienda (los de Chechu y Ali quedan definidos arriba por si se recuperan)
 AJ7["asesoriaWa"] = "https://wa.link/y8tk6l"
 _dsab = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "sabores")  # iconos de sabor: arte/sabores/<sabor>.png
 if os.path.isdir(_dsab): AJ7["iconosSabor"] = {os.path.splitext(f)[0]: f"arte/sabores/{f}" for f in sorted(os.listdir(_dsab)) if f.lower().endswith((".png", ".webp", ".jpg"))}  # WhatsApp de asesorías de Chechu (el mismo de su Instagram)

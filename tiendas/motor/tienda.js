@@ -253,6 +253,94 @@
     if (l) l.cant += cant; else carro.push({ id, cant, var: variante });
     guardaCarro(); pintaCarro(); return true;
   }
+
+  // ---------------------------------------------------------------- cuenta del cliente (correo o Google) y regalo en pedidos grandes
+  const CU = C.cuentas || null; const KCU = `cuenta-${C.id}`; const KREG = `regalo-${C.id}`;
+  let cuenta = null; try { cuenta = JSON.parse(localStorage.getItem(KCU)); } catch { cuenta = null; }
+  let regaloSel = localStorage.getItem(KREG) || '';
+  const clientes = () => (window.TO.E().clientes ||= []);
+  const hash = async (txt) => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+  const regalosDisp = () => (CU?.regalos || []).map(prodCfg).filter((p) => p && stock(p.id) > 0);
+  const neto = () => subtotal() - descuento();
+  const conRegalo = () => !!(CU && cuenta && carro.length && neto() >= CU.regaloDesde && regalosDisp().length);
+  const regaloActual = () => { if (!conRegalo()) return null; const l = regalosDisp(); return l.find((p) => p.id === regaloSel) || l[0]; };
+  function guardaCuenta() {
+    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, ultima: Date.now() }); window.TO.cambio(); }
+    else localStorage.removeItem(KCU);
+    pintaCuenta(); pintaCarro();
+  }
+  function pintaCuenta() {
+    const b = $('cuentaBtn'); if (!b) return;
+    b.querySelector('span').textContent = cuenta ? cuenta.nombre.split(' ')[0] : 'Entrar';
+    b.classList.toggle('dentro', !!cuenta); b.setAttribute('aria-label', cuenta ? `Mi cuenta (${cuenta.nombre})` : 'Entrar o crear cuenta');
+  }
+  const G_ICO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  function abreCuenta(modo = 'entrar', aviso = '') {
+    if (cuenta) {
+      const mios = window.TO.E().pedidos.filter((p) => (p.cliente?.email || '').toLowerCase() === cuenta.email).slice(0, 8);
+      const dt = cuenta.datos || {};
+      modal(`<div class="cuenta-m"><h2 id="mTit">Hola, ${esc(cuenta.nombre.split(' ')[0])}</h2><p class="cu-sub">${esc(cuenta.email)} · ${cuenta.via === 'google' ? 'cuenta de Google' : 'cuenta con correo'}</p>
+        ${CU ? `<div class="cu-regalo">🎁 <span>En los pedidos desde <b>${euro(CU.regaloDesde)}</b> eliges un regalo: ${regalosDisp().map((p) => esc(p.nombre.replace(/\s*[·(].*$/, ''))).slice(0, 3).join(', ')}.</span></div>` : ''}
+        <h3>Mis pedidos</h3>${mios.length ? `<ul class="cu-peds">${mios.map((p) => `<li><b>${esc(p.id)}</b><span>${new Date(p.ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · ${p.lineas.reduce((t, x) => t + x.cant, 0)} uds.</span><em class="cu-e e-${esc(p.estado)}">${esc(window.TO.ESTADOS[p.estado] || p.estado)}</em><b>${euro(p.total)}</b></li>`).join('')}</ul>` : '<p class="cu-vacio">Todavía no has hecho ningún pedido con esta cuenta.</p>'}
+        <h3>Mis datos</h3><p class="cu-datos">${dt.dir ? `${esc(dt.nombre || cuenta.nombre)} · ${esc(dt.tel || '')}<br>${esc(dt.dir)}, ${esc(dt.cp || '')} ${esc(dt.ciudad || '')}` : 'Se guardan solos en tu primera compra, para que la siguiente sea más rápida.'}</p>
+        <label class="check"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span>Quiero recibir ofertas y novedades por correo. Puedes darte de baja cuando quieras.</span></label>
+        <div class="acciones"><button class="enlace" data-cu-borra>Borrar mi cuenta</button><button class="btn sec" data-cu-sale>Cerrar sesión</button></div></div>`, 'mTit');
+      return;
+    }
+    const crear = modo === 'crear';
+    modal(`<div class="cuenta-m"><h2 id="mTit">${crear ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h2>
+      ${aviso ? `<p class="cu-aviso">${esc(aviso)}</p>` : ''}
+      <ul class="cu-ventajas"><li>🎁 <span>Un <b>regalo</b> en los pedidos desde ${euro(CU?.regaloDesde || 50)}</span></li><li>⚡ <span>Tus datos guardados para comprar en un momento</span></li><li>📦 <span>Tus pedidos y en qué estado están</span></li></ul>
+      <button class="btn-google" data-cu-google>${G_ICO}<span>Continuar con Google</span></button>
+      <div class="cu-o"><span>o con tu correo</span></div>
+      <div class="cu-tabs" role="tablist"><button role="tab" aria-selected="${!crear}" data-cu-modo="entrar">Entrar</button><button role="tab" aria-selected="${crear}" data-cu-modo="crear">Crear cuenta</button></div>
+      <form id="fCuenta" class="form" novalidate data-modo="${crear ? 'crear' : 'entrar'}">
+        ${crear ? '<label>Nombre<input name="nombre" autocomplete="name" required></label>' : ''}
+        <label>Correo<input name="email" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input name="clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" required minlength="8"></label>
+        ${crear ? '<p class="nota">Mínimo 8 caracteres, con letras y números.</p><label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional; te puedes dar de baja cuando quieras).</span></label><label class="check"><input type="checkbox" name="legal" required><span>He leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>' : ''}
+        <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="error" id="eCuenta" role="alert" hidden></p>
+        <button class="btn ancho grande">${crear ? 'Crear cuenta' : 'Entrar'}</button>
+      </form>
+      <p class="nota cu-demo">Demostración: la cuenta se guarda en este navegador. En la tienda real se guarda en el servidor y la contraseña, cifrada.</p></div>`, 'mTit');
+  }
+  function abreGoogle() {
+    if (CU?.googleClientId && window.google?.accounts?.id) { window.google.accounts.id.prompt(); return; }
+    modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
+      <p class="cu-aviso">Modo demostración: en la tienda real aquí se abre la ventana oficial de Google para elegir tu cuenta, y la tienda solo recibe tu nombre y tu correo.</p>
+      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required value="Lucía Martín"></label><label>Correo de Google<input name="email" type="email" required value="lucia.martin@gmail.com"></label>
+      <label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional).</span></label>
+      <button class="btn ancho grande">Continuar</button></form></div>`, 'mTit');
+  }
+  function entraCon({ nombre, email, via, marketing }) {
+    email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email);
+    if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
+    cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
+    guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]} 👋 ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
+    if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
+  }
+  async function enviaCuenta(f) {
+    const v = Object.fromEntries(new FormData(f)); if (v.web) return; const err = (t) => { const e = $('eCuenta'); e.hidden = false; e.textContent = t; };
+    const email = String(v.email || '').trim().toLowerCase(); const crear = f.dataset.modo === 'crear';
+    if (crear && !String(v.nombre || '').trim()) return err('Escribe tu nombre.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return err('Escribe un correo válido.');
+    if (crear && !(v.clave.length >= 8 && /[a-zñ]/i.test(v.clave) && /\d/.test(v.clave))) return err('La contraseña necesita 8 caracteres o más, con letras y números.');
+    if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
+    const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
+    const l = clientes(); const c = l.find((x) => x.email === email); const h = await hash(`${email}:${v.clave}`);
+    if (crear) { if (c?.clave) return err('Ya hay una cuenta con ese correo. Entra con tu contraseña.'); if (c) Object.assign(c, { clave: h, nombre: v.nombre.trim() }); else l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.cambio(); return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
+    if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
+    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email, via: 'correo' });
+  }
+  if (CU?.googleClientId) { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => window.google?.accounts?.id.initialize({ client_id: CU.googleClientId, callback: (r) => { try { const pl = JSON.parse(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); entraCon({ nombre: pl.name || pl.email, email: pl.email, via: 'google' }); } catch { toast('No se ha podido entrar con Google. Prueba con tu correo.'); } } }); document.head.append(s); }
+  function bloqueRegalo() {
+    if (!CU || !carro.length) return ''; const falta = CU.regaloDesde - neto(); const l = regalosDisp(); if (!l.length) return '';
+    if (!cuenta) return falta <= 0 ? `<div class="regalo-b"><span class="reg-i">🎁</span><div><b>Tienes un regalo esperando</b><span>Entra o crea tu cuenta y elige uno gratis.</span></div><button class="btn" data-cu-abre>Entrar</button></div>` : `<p class="regalo-n">🎁 Con cuenta, regalo en los pedidos desde ${euro(CU.regaloDesde)}. <button class="enlace" data-cu-abre>Entrar</button></p>`;
+    if (falta > 0) return `<div class="regalo-b falta"><span class="reg-i">🎁</span><div><b>Te faltan ${euro(falta)} para tu regalo</b><div class="barra"><i style="width:${Math.min(100, (neto() / CU.regaloDesde) * 100)}%"></i></div></div></div>`;
+    const sel = regaloActual();
+    return `<div class="regalo-b si"><div class="reg-t"><span class="reg-i">🎁</span><b>Elige tu regalo</b><small>Gratis por tu pedido de más de ${euro(CU.regaloDesde)}</small></div><div class="reg-l" role="radiogroup" aria-label="Elige tu regalo">${l.map((p) => `<button role="radio" aria-checked="${p.id === sel.id}" data-regalo="${esc(p.id)}"><span class="mini">${imagen(p)}</span><span>${esc(p.nombre.replace(/\s*[·(].*$/, ''))}</span></button>`).join('')}</div></div>`;
+  }
   function pintaCarro() {
     queueMicrotask(refrescaTarjetas);
     carro = carro.filter((l) => prodCfg(l.id));
@@ -263,6 +351,7 @@
       ${(() => { if (falta <= 0) return ''; const s = C.productos.filter((p) => !p.servicio && stock(p.id) > 0 && p.precio >= falta && !carro.some((l) => l.id === p.id)).sort((a, b) => a.precio - b.precio)[0]; return s ? `<div class="sugiere"><span class="mini">${imagen(s)}</span><span>Añade <b>${esc(s.nombre)}</b> (${euro(s.precio)}) y el envío te sale gratis</span><button class="btn" data-add="${esc(s.id)}">Añadir</button></div>` : ''; })()}
       <ul class="lineas">${carro.map((l, i) => { const p = prodCfg(l.id); return `<li><div class="mini">${imagenVar(p, l.var)}</div><div><b>${esc(p.nombre)}</b>${l.var ? `<small>${esc(l.var)}</small>` : ''}<div class="cant peq"><button data-c="${i}" data-d="-1" aria-label="Una menos">−</button><output>${l.cant}</output><button data-c="${i}" data-d="1" aria-label="Una más">+</button></div></div><div class="imp">${euro(p.precio * l.cant)}<button class="enlace" data-quita="${i}">Quitar</button></div></li>`; }).join('')}</ul>`
       : `<div class="carro-vacio"><b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
+    if (carro.length) $('carroCuerpo').insertAdjacentHTML('beforeend', bloqueRegalo());
     const dto = descuento();
     $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
   }
@@ -273,9 +362,10 @@
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   function pasoCompra(n = 1) {
     if (!carro.length) return;
+    if (cuenta && n === 1 && !D.nombre) Object.assign(D, { nombre: cuenta.nombre, email: cuenta.email }, cuenta.datos || {});
     const bruto = subtotal(); const dto = descuento(); const sub = bruto - dto; const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const pasos = `<ol class="pasos">${['Tus datos', 'Envío', 'Pago'].map((t, i) => `<li class="${i + 1 === n ? 'act' : i + 1 < n ? 'hecho' : ''}"><span>${i + 1 < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>`;
-    const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">IVA incluido.</p></aside>`;
+    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>🎁 Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">IVA incluido.</p></aside>`;
     let cuerpo = '';
     if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
       <label>Nombre y apellidos<input name="nombre" autocomplete="name" required value="${esc(D.nombre)}"></label>
@@ -311,8 +401,9 @@
     const sub = subtotal() - descuento(); const gastos = D.envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const clave = D.clave || (D.clave = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`); // un pedido por compra aunque se pulse dos veces o se reintente
     pasarela(sub + gastos, () => {
-      const ped = crearPedido({ clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null });
+      const ped = crearPedido({ clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: 'web' }, lineas: [...carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), ...(regaloActual() ? [{ id: regaloActual().id, cant: 1, precio: 0, regalo: true }] : [])], envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null });
       D.clave = ''; codigo = ''; localStorage.removeItem(`cupon-${C.id}`);
+      if (cuenta) { cuenta.datos = { nombre: D.nombre, tel: D.tel, dir: D.dir, cp: D.cp, ciudad: D.ciudad }; const cl = clientes().find((x) => x.email === cuenta.email); if (cl) { cl.datos = cuenta.datos; cl.pedidos = (cl.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
       (window.TO.E().sesion.web ||= {}).nombre = D.nombre; window.TO.chatDe('web').push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
       carro = []; guardaCarro(); pintaCarro(); pintaCatalogo();
       modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${ped.id}</p>
@@ -468,6 +559,12 @@
     else if (d.avisa) { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); }
     else if (d.pregunta) { cierraModal(); abreChat(); dice({ id: `pq_${d.pregunta}` }, `Dudas sobre ${prodCfg(d.pregunta).nombre}`); }
     else if (t.id === 'carroBtn') abreCarro();
+    else if (t.id === 'cuentaBtn' || 'cuAbre' in d) { abreCarro(false); abreCuenta(cuenta ? '' : 'entrar', 'cuAbre' in d && !cuenta ? 'Entra o crea tu cuenta para elegir tu regalo.' : ''); }
+    else if (d.cuModo) abreCuenta(d.cuModo);
+    else if ('cuGoogle' in d) abreGoogle();
+    else if ('cuSale' in d) { cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
+    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; window.TO.E().clientes = clientes().filter((x) => x.email !== em); window.TO.cambio(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
+    else if (d.regalo) { regaloSel = d.regalo; localStorage.setItem(KREG, regaloSel); pintaCarro(); }
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
     else if (t.hasAttribute('data-quita-cupon')) { codigo = ''; localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); }
@@ -489,6 +586,8 @@
     if (f.id === 'fBoletin') { if (f.web?.value) return; if (f.consiente && !f.consiente.checked) { toast('Marca la casilla para aceptar recibir ofertas.'); return; } f.reset(); toast('Casi listo: te hemos enviado un correo para confirmar la suscripción.'); }
     if (f.id === 'fCupon') { const ic = JSON.parse(sessionStorage.getItem('cupon-intentos') || '{"n":0,"t":0}'); if (ic.t > Date.now()) { toast(`Demasiados códigos probados. Espera ${Math.ceil((ic.t - Date.now()) / 1000)} segundos.`); return; }
       codigo = $('cuponCod').value.trim().toUpperCase().replace(/\s+/g, ''); if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); const v = cuponAct(); if (codigo && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); toast(v?.ok ? `Descuento aplicado: −${euro(v.descuento)}` : v?.msg || 'Código quitado.'); return; }
+    if (f.id === 'fCuenta') { enviaCuenta(f); return; }
+    if (f.id === 'fGoogle') { const v = Object.fromEntries(new FormData(f)); entraCon({ nombre: String(v.nombre).trim(), email: v.email, via: 'google', marketing: !!v.marketing }); return; }
     if (f.id === 'fBusca') { filtra({ q: $('busca').value.trim(), cat: '', objetivo: '' }); }
     if (f.id === 'fChat') { const t = $('chatTexto').value.trim(); if (!t) return; $('chatTexto').value = ''; dice({ texto: t }); }
     if (f.id === 'fDatos') { const v = Object.fromEntries(new FormData(f)); if (v.web) return; delete v.web; Object.assign(D, v); const falta = !v.nombre.trim() ? 'tu nombre' : !/^\S+@\S+\.\S+$/.test(v.email) ? 'un correo válido' : v.tel.replace(/\D/g, '').length < 9 ? 'un teléfono de 9 cifras' : !v.dir.trim() ? 'la dirección' : !/^\d{5}$/.test(v.cp) ? 'un código postal de 5 cifras' : !v.ciudad.trim() ? 'la población' : ''; if (falta) { const e = $('eDatos'); e.hidden = false; e.textContent = `Falta ${falta}.`; return; } pasoCompra(2); }
@@ -496,6 +595,8 @@
     if (f.id === 'fPago') { const v = new FormData(f); D.pago = v.get('pago'); if (!v.get('legal')) { const e = $('ePago'); e.hidden = false; e.textContent = 'Marca la casilla de condiciones para continuar.'; return; } terminaCompra(); }
   });
   $('orden').addEventListener('change', (e) => filtra({ orden: e.target.value }, false));
+  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
+  pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
   function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); if (!p || p.oculto) { el.closest('section')?.setAttribute('hidden', ''); return; } el.closest('section')?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
   alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id)); if (carro.length !== antes) { guardaCarro(); pintaCarro(); } preciosFijos(); pintaCatalogo(); pintaInicio(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe('web').at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe('web').at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });

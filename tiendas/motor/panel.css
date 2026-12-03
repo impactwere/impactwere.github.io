@@ -478,3 +478,6 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .ped-res-c,.ped-res-c p,.res-t,.res-tot,.res-h{color:var(--tinta)}
 .ped-id b,.ped-tot b{color:var(--tinta)}
 .res-t td:first-child{white-space:nowrap}
+
+.clientes-b td small{display:block;color:var(--suave);font-size:12px}
+.clientes-b .acciones{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.clientes-b .acciones small{color:var(--suave);font-size:12.5px}

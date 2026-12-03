@@ -58,12 +58,19 @@
     const sub0 = p.lineas.reduce((t, x) => t + x.precio * x.cant, 0); const iva = p.total - p.total / 1.21; const c = p.cliente || {};
     const hist = historialPedido(p.id);
     return `<details class="ped-res"><summary>Resumen de la compra</summary><div class="ped-res-c">
-      <div class="res-col"><h4>Cliente</h4><p><b>${esc(nomCli(c))}</b>${c.tel ? `<br>📞 ${esc(window.ACCESO?.invitado() ? '••• •• •• ••' : c.tel)}` : ''}${c.email ? `<br>✉️ ${esc(c.email)}` : ''}${c.direccion ? `<br>📍 ${esc(c.direccion)}` : ''}</p>
+      <div class="res-col"><h4>Cliente</h4><p><b>${esc(nomCli(c))}</b>${c.tel ? `<br>📞 ${esc(window.ACCESO?.invitado() ? '••• •• •• ••' : c.tel)}` : ''}${c.email ? `<br>✉️ ${esc(c.email)}` : ''}${c.direccion || c.dir ? `<br>📍 ${esc(c.direccion || c.dir)}` : ''}${(E().clientes || []).some((k) => k.email && k.email === (c.email || '').toLowerCase()) ? '<br>👤 Cliente con cuenta' : ''}</p>
         <h4>Entrega y pago</h4><p>${p.envio === 'tienda' ? 'Recoge en tienda' : `Envío con ${C.envio.empresa}${p.seguimiento ? ` · ${esc(p.seguimiento)}` : ''}`}<br>${PAGOS[p.pago].replace(' (TPV Redsys)', '')} · ${p.estado === 'pendiente' ? 'pendiente de cobro' : p.pago === 'reembolso' && p.estado !== 'entregado' ? 'se cobra al entregar' : p.estado === 'anulado' ? 'anulado' : 'cobrado'}<br>Origen: ${p.origen === 'web' ? 'tienda online' : 'WhatsApp'}</p></div>
-      <div class="res-col"><h4>Productos</h4><table class="res-t"><tbody>${p.lineas.map((x) => `<tr><td>${x.cant} ×</td><td>${esc(prodCfg(x.id)?.nombre || x.id)}${x.var ? `<small>${esc(x.var)}</small>` : ''}</td><td class="n">${euro(x.precio)}</td><td class="n"><b>${euro(x.precio * x.cant)}</b></td></tr>`).join('')}</tbody></table>
+      <div class="res-col"><h4>Productos</h4><table class="res-t"><tbody>${p.lineas.map((x) => `<tr><td>${x.cant} ×</td><td>${esc(prodCfg(x.id)?.nombre || x.id)}${x.var ? `<small>${esc(x.var)}</small>` : ''}</td><td class="n">${x.regalo ? '🎁' : euro(x.precio)}</td><td class="n"><b>${x.regalo ? 'Regalo' : euro(x.precio * x.cant)}</b></td></tr>`).join('')}</tbody></table>
         <dl class="res-tot"><dt>Productos</dt><dd>${euro(sub0)}</dd>${p.cupon ? `<dt>Cupón <b class="cod">${esc(p.cupon.codigo)}</b>${p.cupon.pct ? ` (−${p.cupon.pct} %)` : ''}</dt><dd class="neg">−${euro(p.cupon.descuento)}</dd>` : ''}<dt>Envío</dt><dd>${p.gastos ? euro(p.gastos) : 'Gratis'}</dd><dt class="tot">Total</dt><dd class="tot">${euro(p.total)}</dd><dt><small>IVA incluido (21 %)</small></dt><dd><small>${euro(iva)}</small></dd></dl></div>
       <div class="res-col"><h4>Historial</h4>${hist.length ? `<ol class="res-h">${hist.map((m) => `<li><time>${fechaCorta(m.ts)} · ${hora(m.ts)}</time>${esc(m.txt.replace(`${p.id}: `, '').replace(` ${p.id}`, ''))}</li>`).join('')}</ol>` : '<p><small>Sin movimientos registrados.</small></p>'}</div>
     </div></details>`;
+  }
+  function bloqueClientes() {
+    const l = (E().clientes || []).slice().sort((a, b) => (b.alta || 0) - (a.alta || 0)); if (!l.length && !C.cuentas) return '';
+    const si = l.filter((c) => c.marketing);
+    return `<div class="bloque clientes-b"><h3>Clientes con cuenta <span class="sec">${l.length} · ${si.length} aceptan ofertas por correo</span></h3>
+      ${l.length ? `<div class="tabla"><table><thead><tr><th>Cliente</th><th>Alta</th><th>Entró con</th><th class="n">Pedidos</th><th>Ofertas</th></tr></thead><tbody>${l.slice(0, 30).map((c) => `<tr><td><b>${esc(c.nombre || '')}</b><small>${esc(window.ACCESO?.invitado() ? c.email.replace(/^(.).*(@.*)$/, '$1•••$2') : c.email)}</small></td><td>${c.alta ? fechaCorta(c.alta) : ''}</td><td>${c.via === 'google' ? 'Google' : 'Correo'}</td><td class="n">${c.pedidos || 0}</td><td>${c.marketing ? '<span class="pill s-ok">Sí</span>' : '<span class="pill">No</span>'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="acciones"><button class="p" data-a="csv-ofertas" ${si.length ? '' : 'disabled'}>Descargar correos para ofertas (${si.length})</button><small>Solo quien marcó la casilla de ofertas. Quien se da de baja desaparece de la lista.</small></div>` : '<div class="vacio">Todavía no se ha registrado nadie. Los clientes crean su cuenta desde «Entrar», en la tienda.</div>'}</div>`;
   }
   function tarjetaPedido(p, urgente = false) {
     const tienda = p.envio === 'tienda';
@@ -77,7 +84,7 @@
         <span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${urgente ? '<span class="pill urg">Lleva más de 24 h</span>' : ''}
         <div class="ped-tot"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></div></header>
       <div class="ped-cuerpo"><div class="ped-cli"><span class="av" aria-hidden="true">${esc(nomCli(p.cliente).charAt(0))}</span><div><b>${esc(nomCli(p.cliente))}</b><small>${uds} ${uds === 1 ? 'unidad' : 'unidades'}</small></div></div>
-        <ul class="ped-l">${p.lineas.map((x) => { const pr = prodCfg(x.id); return `<li><span class="mini">${pr ? imagen(pr) : ''}${x.cant > 1 ? `<i>${x.cant}</i>` : ''}</span><span><b>${esc(pr?.nombre || x.id)}</b>${x.var ? `<small>${esc(x.var)}</small>` : ''}</span><em>${x.cant} × ${euro(x.precio)}</em></li>`; }).join('')}</ul></div>
+        <ul class="ped-l">${p.lineas.map((x) => { const pr = prodCfg(x.id); return `<li><span class="mini">${pr ? imagen(pr) : ''}${x.cant > 1 ? `<i>${x.cant}</i>` : ''}</span><span><b>${esc(pr?.nombre || x.id)}</b>${x.var ? `<small>${esc(x.var)}</small>` : ''}</span><em>${x.regalo ? '🎁 Regalo' : `${x.cant} × ${euro(x.precio)}`}</em></li>`; }).join('')}</ul></div>
       ${p.estado === 'anulado' ? '<p class="ped-anul">Pedido anulado · las unidades han vuelto al stock</p>' : `<ol class="ped-pasos" aria-label="Seguimiento">${p.estado === 'pendiente' ? '<li class="act"><span>Esperando el pago</span></li>' : ''}${pasos.map(([k, t], i) => `<li class="${i < iAct ? 'hecho' : i === iAct ? 'act' : ''}"><span>${t}</span></li>`).join('')}</ol>`}
       ${resumenCompra(p)}
       <footer><div class="ped-notas">${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>💶 Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>📦 ${esc(p.seguimiento)}</small>` : ''}${p.cupon ? `<small class="cup-p">🏷️ Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</div>
@@ -186,7 +193,7 @@
       for (const p of d30) { porPago[PAGOS[p.pago].replace(' (TPV Redsys)', '')] = (porPago[PAGOS[p.pago].replace(' (TPV Redsys)', '')] || 0) + 1; for (const l of p.lineas) { const c = prodCfg(l.id); if (!c) continue; porProd[c.nombre] = (porProd[c.nombre] || 0) + l.cant; const cn = C.categorias.find((x) => x.id === c.cat)?.nombre || 'Otros'; porCat[cn] = (porCat[cn] || 0) + l.precio * l.cant; } }
       const top = Object.entries(porProd).sort((a, b) => b[1] - a[1]).slice(0, 7); const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 7); const pagos = Object.entries(porPago).sort((a, b) => b[1] - a[1]);
       const wa = d30.filter((p) => p.origen === 'whatsapp').length;
-      return `<div class="kpis">
+      return bloqueClientes() + `<div class="kpis">
           <div class="kpi"><b>${euro(total)}</b><span>Vendido en 3 semanas</span></div>
           <div class="kpi"><b>${d30.length}</b><span>Pedidos</span></div>
           <div class="kpi"><b>${euro(d30.length ? total / d30.length : 0)}</b><span>Tique medio</span></div>
@@ -218,6 +225,7 @@
     if (window.ADMIN?.click(b, d)) return;
     if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
     if (d.fped) { fPed = d.fped; pintar(); return; }
+    if (d.a === 'csv-ofertas') { const l = (E().clientes || []).filter((c) => c.marketing); const csv = 'nombre;correo;alta\n' + l.map((c) => `${(c.nombre || '').replace(/;/g, ',')};${c.email};${c.alta ? new Date(c.alta).toISOString().slice(0, 10) : ''}`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = `clientes-ofertas-${C.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return; }
     if (d.flog) { fLog = d.flog; pintar(); return; }
     if (d.rlog) { rLog = d.rlog; pintar(); return; }
     if (d.verped) { pest = 'pedidos'; fPed = 'todos'; fOri = ''; qPed = d.verped; history.replaceState(null, '', `#p=pedidos`); pintar(); setTimeout(() => { const det = document.querySelector('#cont .ped details.ped-res'); if (det) det.open = true; }, 30); return; }

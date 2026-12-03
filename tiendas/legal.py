@@ -20,6 +20,8 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)} · {e(c["nombre"])}</title>
 {'<meta name="robots" content="noindex,nofollow">' if c.get("noindex") else ''}
@@ -65,12 +67,12 @@ def paginas_legales(c, prof):
 <div class="lg-tabla"><table><thead><tr><th>Para qué</th><th>Qué datos</th><th>Base legal</th><th>Cuánto tiempo</th></tr></thead><tbody>
 <tr><td>Gestionar tu pedido, el envío, la recogida, las devoluciones y la factura</td><td>Nombre, correo, teléfono, dirección y productos comprados</td><td>Ejecución del contrato de compra (art. 6.1.b RGPD) y obligaciones legales fiscales y mercantiles (art. 6.1.c)</td><td>Mientras dure la relación y después 6 años por obligación mercantil (art. 30 del Código de Comercio)</td></tr>
 <tr><td>Atenderte por WhatsApp, por el chat de la web, por teléfono o por correo</td><td>Nombre, teléfono y lo que nos escribas</td><td>Tu solicitud (art. 6.1.b) y nuestro interés legítimo en atenderte (art. 6.1.f)</td><td>Hasta resolver tu consulta y como máximo 1 año</td></tr>
-<tr><td>Avisarte cuando vuelva un producto agotado</td><td>Teléfono o correo y el producto</td><td>Tu consentimiento (art. 6.1.a)</td><td>Hasta que te avisemos o lo canceles</td></tr>
-<tr><td>Enviarte ofertas y novedades (boletín)</td><td>Correo</td><td>Tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD y art. 21 LSSI)</td><td>Hasta que te des de baja</td></tr>
+{('<tr><td>Tu cuenta de cliente (si te la creas): entrar, ver tus pedidos, guardar tus datos de envío y darte el regalo de los pedidos grandes</td><td>Nombre, correo, contraseña cifrada (o el identificador de tu cuenta de Google, si entras con Google), datos de envío y pedidos</td><td>Tu solicitud al crear la cuenta (art. 6.1.b RGPD)</td><td>Hasta que borres la cuenta (lo puedes hacer tú mismo desde «Mi cuenta»); los pedidos se guardan lo que exige la ley</td></tr>' if c.get("cuentas") else '')}<tr><td>Avisarte cuando vuelva un producto agotado</td><td>Teléfono o correo y el producto</td><td>Tu consentimiento (art. 6.1.a)</td><td>Hasta que te avisemos o lo canceles</td></tr>
+<tr><td>Enviarte ofertas y novedades por correo (boletín, o la casilla de ofertas de tu cuenta, que viene desmarcada)</td><td>Correo y nombre</td><td>Tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD y art. 21 LSSI)</td><td>Hasta que te des de baja</td></tr>
 <tr><td>Proteger la tienda frente a fraudes, bots y ataques</td><td>Dirección IP, datos técnicos de la conexión e intentos de acceso</td><td>Interés legítimo en la seguridad de la web y de los clientes (art. 6.1.f y considerando 49 RGPD)</td><td>Hasta 90 días, salvo que haga falta para una investigación</td></tr>
 </tbody></table></div>
 <p>No tomamos decisiones automatizadas que te afecten de forma significativa. El asistente de WhatsApp solo responde preguntas sobre la tienda: no da consejo médico y, si le cuentas algo de salud, pasa la conversación a una persona del equipo. Te pedimos que no nos envíes datos de salud que no sean necesarios.</p>
-<h2>Pagos: no vemos tu tarjeta</h2>
+{('<h2>Entrar con Google</h2><p>Si eliges «Continuar con Google», Google nos confirma tu nombre y tu correo para crear o abrir tu cuenta. No recibimos tu contraseña de Google ni ningún otro dato de tu cuenta, y no publicamos nada en tu nombre. Google trata esos datos según su propia política de privacidad.</p>' if c.get("cuentas") else '')}<h2>Pagos: no vemos tu tarjeta</h2>
 <p>Los pagos con tarjeta y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys) y los de PayPal, en PayPal. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho.</p>
 <h2>Quién más trata tus datos (encargados del tratamiento)</h2>
 <p>Solo los proveedores necesarios para que la tienda funcione, con contrato que les obliga a proteger tus datos y a usarlos únicamente para lo que les encargamos:</p>
@@ -95,7 +97,7 @@ def paginas_legales(c, prof):
 <h2>Cuáles usamos</h2>
 <div class="lg-tabla"><table><thead><tr><th>Nombre</th><th>Para qué</th><th>Tipo</th><th>Duración</th></tr></thead><tbody>
 <tr><td>carro-…, cupon-…</td><td>Recordar lo que llevas en el carrito y el código de descuento</td><td>Técnica, propia (no necesita consentimiento)</td><td>Hasta que la borres</td></tr>
-<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
+{('<tr><td>cuenta-…, regalo-…</td><td>Mantener abierta tu sesión de cliente y recordar el regalo elegido</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que cierres sesión</td></tr>' if c.get("cuentas") else '')}<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
 <tr><td>cookies-…</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
 <tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>
 <tr><td>Google Maps</td><td>Mostrar el mapa de la tienda física</td><td>De terceros (Google). <b>Solo si aceptas</b></td><td>Según la política de Google</td></tr>
@@ -112,6 +114,7 @@ def paginas_legales(c, prof):
 <h2>Cómo se hace un pedido</h2>
 <p>Añades los productos al carrito, rellenas tus datos, eliges envío y forma de pago y confirmas con el botón de pago. Antes de pagar ves el resumen con el precio total, los gastos de envío y los descuentos. Te enviamos la confirmación del pedido por correo, con estas condiciones. Puedes corregir cualquier dato antes de pagar con el botón «Volver».</p>
 <h2>Precios, cupones y pagos</h2>
+{('<h2>Regalo con cuenta</h2><p>Con una cuenta de cliente, en los pedidos de ' + str(c["cuentas"]["regaloDesde"]) + ' € o más (después de descuentos) eliges un regalo de la lista que aparece en el carrito, mientras haya existencias. El regalo no tiene valor en dinero ni se puede cambiar por otro producto; si devuelves el pedido, se devuelve también el regalo.</p>' if c.get("cuentas") else '')}
 <p>Todos los precios incluyen el IVA. Los gastos de envío se indican antes de pagar. Los códigos de descuento valen uno por pedido y no se suman a productos que ya estén de oferta, salvo que el código diga lo contrario. Puedes pagar con tarjeta o Bizum (en la pasarela segura de nuestro banco), PayPal, contra reembolso o transferencia. Nunca vemos ni guardamos los datos de tu tarjeta.</p>
 <h2 id="envio">Envío y entrega</h2>
 <p>Enviamos con {e(env["empresa"])} en {e(env["plazo"])} desde que sale el pedido (los pedidos hechos antes de las 18:00 salen el mismo día laborable). Los pedidos por transferencia salen cuando recibimos el ingreso. Si eliges recogida en tienda, te avisamos cuando esté listo. El plazo máximo legal de entrega es de 30 días; si no pudiéramos cumplirlo, te avisaríamos y podrías cancelar el pedido con reembolso completo.</p>
