@@ -562,7 +562,7 @@ def _bloque(b, c):
     if b["tipo"] == "planes":
         ps = [p for p in c["productos"] if p["cat"] == b["ids"]]
         tarj = "".join(f'<div class="plan"><h3>{e(p["nombre"])}</h3><p>{e(p.get("detalle", ""))}</p><span class="precio">{str("%.2f" % p["precio"]).replace(".", ",")} €' + (f'<s>{str("%.2f" % p["antes"]).replace(".", ",")} €</s>' if p.get("antes") else "") + f'</span><button class="btn" data-ver="{e(p["id"])}">Quiero el mío</button></div>' for p in ps)
-        return f'<section class="bloque oscuro" id="planes"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><button class="btn" data-abre-chat>Hablar con el equipo</button></div></div></div></section>'
+        return f'<section class="bloque oscuro" id="planes"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p>{('<a class="btn" href="' + e(c["asesoriaWa"]) + '" target="_blank" rel="noopener">Hablar con el equipo por WhatsApp</a>') if c.get("asesoriaWa") else '<button class="btn" data-abre-chat>Hablar con el equipo</button>'}</div></div></div></section>'
     if b["tipo"] == "tienda":
         from urllib.parse import quote
         datos = "".join(f"<li>{ico(c, (x2 or [None])[0], 'ico dato-i')}<b>{e(k)}</b><span>{e(v)}</span></li>" for k, v, *x2 in b["datos"])
@@ -783,6 +783,7 @@ def pagina_demo(c, prof):
 
 PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
+AJ7["asesoriaWa"] = "https://wa.link/y8tk6l"  # WhatsApp de asesorías de Chechu (el mismo de su Instagram)
 _n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
