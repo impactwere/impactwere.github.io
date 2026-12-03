@@ -770,7 +770,14 @@
     const edad = Number((t.match(/(?:^| )(\d{1,2}) anos(?: |$)/) || [])[1]) || 0;
     const cuidado = (C.bot.cuidado || []).find((f) => f.claves.some((k) => casa(k, t))) || (edad >= 8 && edad <= 17 && !/hace \d+ anos/.test(t) ? (C.bot.cuidado || []).find((f) => f.menor) : null);
     if (cuidado) { s.delicado = cuidado.motivo || 'salud'; s.delicadoTs = Date.now(); guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
-    const noRecomiendo = () => { if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Sigue preguntando por productos tras una consulta delicada (${s.delicado}): «${ent.texto}»`); } guardar(); return B(C.bot.delicado || 'Por lo que me has contado, prefiero no recomendarte productos por este chat 🙏 Eso tiene que verlo antes tu médico, y el equipo ya tiene tu consulta para orientarte después.', [['m_humano', 'Hablar con nosotros']]); };
+    const noRecomiendo = () => {
+      if (s.delicado === 'menor de edad') {
+        if (/\b(quemador\w*|pre ?entreno\w*|preentreno\w*|pre workout|cafeina|estimulante\w*|termogenic\w*|energetic\w*|bebida\w* energetic\w*)\b/.test(t)) return B('No 🙅 A menores *nunca* les recomendamos pre-entrenos, quemadores ni nada con cafeína o estimulantes: a tu edad pueden afectar al corazón y al sueño. Lo que de verdad funciona es entrenar con constancia, comer bien y dormir. Si quieres, el equipo te orienta con tus padres delante.', [['m_humano', 'Hablar con nosotros']]);
+        if (/\b(padres|padre|madre|mis viejos|tutor\w*)\b/.test(t)) return B('Sí: siendo menor, lo mejor es que tus padres lo sepan y que lo veáis con el pediatra o el médico de cabecera antes de tomar nada. Si os apetece, podéis venir juntos a la tienda o escribirnos y os orientamos.', [['m_humano', 'Hablar con nosotros']]);
+      }
+      if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Sigue preguntando por productos tras una consulta delicada (${s.delicado}): «${ent.texto}»`); } guardar(); return B(C.bot.delicado || 'Por lo que me has contado, prefiero no recomendarte productos por este chat 🙏 Eso tiene que verlo antes tu médico, y el equipo ya tiene tu consulta para orientarte después.', [['m_humano', 'Hablar con nosotros']]); };
+    if (s.delicado === 'menor de edad' && /\b(padres|padre|madre|mis viejos|tutor\w*|quemador\w*|pre ?entreno\w*|preentreno\w*|cafeina|estimulante\w*)\b/.test(t)) return noRecomiendo();
+    if (s.delicado === 'alergia' && tipoDuda(t) === 'alerg' && !buscarProducto(t) && !prodCfg(s.prod)) return B('Te lo digo en general (compruébalo siempre en la etiqueta de cada producto):\n🥛 *Lactosa*: la whey concentrada lleva; los *aislados* (isolate) llevan muy poca, pero no cero; las de *vacuno* y las *vegetales* no llevan.\n🌾 *Gluten*: la avena, las galletas y las barritas pueden llevarlo; busca «sin gluten» en la etiqueta.\nSi me dices un producto concreto, te digo lo que sé de él.', [['m_humano', 'Que lo revise una persona']]);
     if (s.delicado && pal.length <= 7 && /\b(lo compro|me lo tomo|lo tomo|puedo|entonces|igual|da igual|pasa algo)\b/.test(t)) return B('Eso te lo tiene que decir tu médico, no nosotros 🙏 Si te da el visto bueno, aquí te ayudamos a elegir. Mientras, el equipo ya tiene tu consulta.', [['m_humano', 'Hablar con nosotros']]);
 
     // 2) datos que da el cliente (nombre, teléfono, correo)
@@ -832,6 +839,7 @@
     const previo = prodCfg(s.prod);
     if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
     if (/\b(en oferta|ofertas|rebajad\w*|rebajas)\b/.test(t) && (categoriaEnTexto(t) || marcaEnTexto(t))) { const r = busquedaFiltrada(t, s); if (r) return r; }
+    if (/\b(gainers?|ganador\w*)\b/.test(t) && /\b(definir|definicion|perder (peso|grasa)|adelgaz\w*|quemar|bajar (peso|grasa))\b/.test(t) && !s.delicado) return B('Para definir *no*: un gainer es justo lo contrario, aporta muchas calorías (sobre todo hidratos) para subir de peso. Para perder grasa lo que ayuda es una proteína aislada, que sacia con pocas calorías, y un déficit en la dieta.', [['c_proteinas', 'Ver proteínas']]);
     if (/\b(gainers?|ganador\w*)\b/.test(t) && /\b(engorda\w*|calorias|sirve|que es|merece|vale la pena|hace falta|necesito)\b/.test(t) && !s.delicado) { // «¿y el gainer?, ¿engorda mucho?»
       const g = C.productos.filter((x) => x.cat === 'gainers' && stock(x.id) > 0).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 3);
       s.lista = g.map((x) => x.id); s.ultimo = 'lista'; s.listaTs = Date.now(); guardar();
@@ -862,6 +870,7 @@
     if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return responder({ id: 'm_humano' });
     if (s.delicado && s.delicadoTs && Date.now() - s.delicadoTs > 30 * 60e3) { delete s.delicado; delete s.delicadoTs; delete s.avisoDelicado; }
     if (s.delicado && p && !objetivoEnTexto(t) && !/\b(recomienda\w*|que tomo|que me tomo|me sirve|me va bien|es bueno|puedo tomar)\b/.test(t)) { s.prod = p.id; guardar(); const f = ficha(p); return { ...f, texto: `${f.texto}\n\nℹ️ Por lo que me contaste antes, consúltalo con tu médico antes de tomarlo.` }; }
+    if (s.delicado === 'alergia' && tipoDuda(t) === 'alerg' && (p || previo)) { const x = dudaProducto('alerg', p || previo, t); if (x) return x; } // con alergias, lo que dice la etiqueta sí se cuenta (con cautela)
     if (s.delicado && (p || objetivoEnTexto(t) || categoriaEnTexto(t) || (C.bot.dietas || []).some((d) => d.claves.some((k) => casa(k, t))))) return noRecomiendo();
     // «¿qué es…?», «¿para qué sirve…?», «¿gainer o proteína?»: se explica antes de enseñar precios
     const cats = C.categorias.filter((c) => c.explica && [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
@@ -896,10 +905,13 @@
     { const l = !dieta && (porPalabra(t) || porClave(t)); if (l) { recuerdaLista(s, l); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
     if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = afinaConcreto(C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0), t, new Set(norm(cat.nombre).split(' ').map(sing))).sort((a, b) => a.precio - b.precio).slice(0, 3); recuerdaLista(s, l); guardar(); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
-    { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos)/) || [])[1]) || 0;
+    { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos|pavitos|napos)/) || [])[1]) || Number((String(ent.texto || '').match(/(\d{2,3}) ?€/) || [])[1]) || 0;
       if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*)\b/.test(t)) {
         const base = C.productos.filter((x) => !x.servicio && x.precio <= tope && stock(x.id) > 0 && (!cat || x.cat === cat.id));
-        const l = [...base.filter((x) => x.destacado), ...base.filter((x) => !x.destacado).sort((a, b) => b.precio - a.precio)].slice(0, 4);
+        const empieza = !cat && /\b(empezar|empiezo|empezando|principiante\w*|novat\w*|primera vez|para empezar|no se nada|no tengo ni idea)\b/.test(t);
+        const basico = empieza ? [...base.filter((x) => x.cat === 'creatinas' && /creapure|monohidrat/i.test(x.nombre)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 1), ...base.filter((x) => x.cat === 'proteinas' && !/^pack/i.test(x.nombre)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 2)] : [];
+        const l = basico.length ? basico : [...base.filter((x) => x.destacado), ...base.filter((x) => !x.destacado).sort((a, b) => b.precio - a.precio)].slice(0, 4);
+        if (empieza && l.length) { s.lista = l.map((x) => x.id); s.ultimo = 'lista'; s.listaTs = Date.now(); s.tope = tope; guardar(); return B(`Para empezar con ${tope} €, lo básico que más se nota es la *creatina* (3-5 g al día) y, si te cuesta llegar a la proteína con la comida, una *proteína*:\n${l.map(linea).join('\n')}\n\nCon ${tope} € te da para una de las dos: empieza por la creatina, que es lo más barato y lo que más se nota. Si me dices tu objetivo, afino.`, [['m_humano', 'Hablar con nosotros']]); }
         if (l.length) return B(`Con ${tope} € de tope${cat ? ` en ${cat.nombre.toLowerCase()}` : ''}, esto encaja:\n${l.map(linea).join('\n')}\n\n${/regal/.test(t) ? 'Si es para regalar y no acierta, se puede cambiar sin abrir en 14 días. ' : ''}Si me dices para qué es o qué toma ya, afino.`, [['m_humano', 'Hablar con nosotros']]);
       } }
     { const varias = C.categorias.filter((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
