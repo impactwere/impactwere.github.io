@@ -150,7 +150,7 @@
 @media (max-width:640px){.cats.compacto button{justify-content:center}.cats.compacto button[aria-current="true"]::after{display:none}.nav-i{font-size:15px}}
 /* ---- portada que cabe entera en la pantalla ---- */
 @media (min-width:901px){
-  .hero.portada-m{min-height:calc(100dvh - var(--arriba,156px));display:grid;align-content:center}
+  .hero.portada-m{min-height:calc(100svh - 170px);display:grid;align-content:center}
   .hero.portada-m .env{padding-block:clamp(14px,3vh,44px);gap:clamp(20px,3vw,48px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .hero.portada-m h1{font-size:clamp(40px,min(6.6vw,11.5vh),104px)}
   .hero.portada-m .env>div:first-child>p{margin-top:clamp(8px,1.8vh,18px);font-size:clamp(15px,min(1.4vw,2.3vh),19px)}
@@ -230,7 +230,7 @@
 .cinta-m.arriba span:nth-child(4n+3){color:transparent;-webkit-text-stroke:1px var(--marca)}
 .cinta-m.arriba span.sep{color:var(--marca);-webkit-text-stroke:0;padding-inline:.7em}
 .cinta-m.arriba div{animation-duration:46s}
-@media (min-width:901px){.hero.portada-m{min-height:calc(100dvh - var(--arriba,156px) - 50px)}}
+@media (min-width:901px){.hero.portada-m{min-height:calc(100svh - 228px)}}
 /* ---- etiquetas de producto más vistosas ---- */
 .sello{font:var(--t-peso) 15px/1 var(--f-titulo)!important;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px 6px!important;border-radius:6px!important;background:linear-gradient(135deg,var(--marca2,var(--marca)),var(--marca))!important;color:var(--sobre-marca)!important;box-shadow:0 6px 16px -6px var(--marca);transform:rotate(-3deg)}
 .sello::before{content:"✦ "}
@@ -278,7 +278,7 @@
   .hero.portada-m #heroVisual.car .car-fl{width:34px;height:34px}.car-cta .btn{padding:9px 13px;font-size:13.5px}
   .cs-precio{font-size:clamp(30px,6vh,44px)!important}
   .cinta-m.arriba{padding:9px 0;font-size:20px}
-  .hero.portada-m{min-height:calc(100dvh - var(--arriba,156px) - 40px)}
+  .hero.portada-m{min-height:calc(100svh - 210px)}
 }
 /* ===== v5 ===== */
 /* carrusel sin caja: el contenido va directo sobre la foto; las pestañas abajo, con flechas a los lados */
@@ -431,4 +431,4 @@
 .car-cab h2{font-size:clamp(28px,min(2.9vw,5.4vh),50px)}
 .hero.portada-m #heroVisual.car{max-width:680px}
 /* portada exacta a la pantalla: alto visible − cabecera − cinta (medidas reales) */
-@media (min-width:901px){.hero.portada-m{min-height:calc(100vh - var(--arriba,156px) - var(--cinta,50px))}}
+@media (min-width:901px){.hero.portada-m{min-height:calc(100svh - 228px)}} /* altura fija: cabecera (~155) + cinta (~50) + un margen, para que se vea siempre entera y sin saltos */
