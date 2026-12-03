@@ -850,3 +850,18 @@ details.aviso-salud p{margin:8px 0 0}
 .modal-c:has(.perfil)>.cerrar{z-index:3}
 @media (max-width:760px){.modal-c.ancha:has(.perfil){max-height:calc(100dvh - 16px);overflow:auto}.perfil .cu-cuerpo{max-height:none;overflow:visible}}
 .cuenta-m.perfil .cu-tit{font-size:22px;margin:0 44px 2px 0}
+/* Perfil v3: menú con resumen de cada sección */
+.perfil .cu-tabs button{align-items:center;padding:10px 12px}
+.perfil .cu-tabs button i{font-size:18px}
+.cu-tt{display:grid;gap:1px;text-align:left;min-width:0}
+.cu-tt b{font-size:14.5px;color:inherit}
+.cu-tt small{font-size:12px;font-weight:500;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.perfil .cu-tabs button .cu-n{margin-left:auto;min-width:22px;padding:2px 7px;border-radius:99px;background:var(--marca);color:#fff;font-size:12px;text-align:center}
+.cu-lado-pie{margin-top:auto;display:grid;gap:8px;justify-items:center}
+.cu-lado-pie .btn{margin:0}
+.cu-lado-pie .enlace{font-size:13.5px;color:var(--suave)}
+.perfil .cu-cuerpo{animation:cuEntra .18s ease-out}
+@keyframes cuEntra{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.perfil .cu-cuerpo{animation:none}}
+@media (max-width:760px){.cu-tt small{display:none}.cu-lado-pie{display:none}}
+.perfil .cu-tabs button .cu-tt{flex:1;margin:0;padding:0;min-width:0;border-radius:0;background:none;color:inherit;font-size:inherit}.perfil .cu-tabs button[aria-selected="true"] .cu-tt b{color:var(--tinta)}.perfil .cu-tabs button{width:100%}

@@ -305,7 +305,7 @@
     }
     window.TO.guardar(); refrescaTarjetas(); document.querySelectorAll('.ficha [data-avisa]').forEach((b) => { b.outerHTML = botonAviso(id); }); rePerfil();
   }
-  function perfil(tab = 'pedidos') {
+  function perfil(tab = 'datos') {
     if (!cuenta) return abreCuenta('entrar');
     const c = yoCli() || {}; const S = window.TO.E(); const dt = cuenta.datos || c.datos || {};
     const mios = S.pedidos.filter((p) => (p.cliente?.email || '').toLowerCase() === cuenta.email).sort((a, b) => b.ts - a.ts);
@@ -335,21 +335,25 @@
           <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>Como mucho un par de correos al mes. Te das de baja cuando quieras.</small></span></label>
           <p class="cu-mini">Los avisos de reposición y los de tus pedidos te llegan siempre, aunque no aceptes ofertas.</p></div>
         <div class="cu-card"><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · cliente desde ${fecha(c.alta)}` : ''}</small></div>
-          <div class="cu-card-acc"><button class="btn sec" data-cu-sale>Cerrar sesión</button><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
-    const falta = CU ? Math.max(0, CU.regaloDesde - neto()) : 0;
-    const regalo = CU ? `<div class="cu-regalo2"><span aria-hidden="true">🎁</span><div><b>${carro.length && !falta ? 'Ya tienes regalo en este pedido' : `Regalo en los pedidos desde ${euro(CU.regaloDesde)}`}</b><small>${carro.length && falta ? `Te faltan ${euro(falta)} en el carrito` : regalosDisp().map((p) => esc(p.nombre.replace(/\s*[·(].*$/, ''))).slice(0, 2).join(' o ')}</small>${carro.length ? `<div class="barra"><i style="width:${Math.min(100, (neto() / CU.regaloDesde) * 100)}%"></i></div>` : ''}</div></div>` : '';
-    const tabs = [['pedidos', 'Mis pedidos', vivos.length, '📦'], ['favoritos', 'Favoritos', favs.length, '⭐'], ['avisos', 'Avisos', avs.length, '🔔'], ['datos', 'Mis datos', 0, '👤']];
+          <div class="cu-card-acc"><span class="cu-mini">Si la borras, se borran tus favoritos, avisos y datos guardados.</span><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
+    const tabs = [
+      ['datos', 'Mis datos', dt.dir ? `${dt.ciudad || dt.dir}` : 'Dirección y correos', '👤', 0],
+      ['pedidos', 'Mis pedidos', vivos.length ? `${vivos.length} en curso` : mios.length ? `${mios.length} ${mios.length === 1 ? 'hecho' : 'hechos'}` : 'Aún ninguno', '📦', vivos.length],
+      ['favoritos', 'Favoritos', favs.length ? `${favs.length} ${favs.length === 1 ? 'guardado' : 'guardados'}` : 'Pulsa ★ en un producto', '⭐', 0],
+      ['avisos', 'Avisos de stock', avs.length ? `${avs.length} esperando` : lleg.length ? 'Ya han llegado' : 'Ninguno activo', '🔔', avs.length]];
     const ini = (cuenta.nombre || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
-    modal(`<div class="cuenta-m perfil" data-perfil="${tab}">
+    const html = `<div class="cuenta-m perfil" data-perfil="${tab}">
       <aside class="cu-lado"><div class="cu-cab"><span class="cu-av" aria-hidden="true">${esc(ini)}</span><div><h2 id="mTit">Hola, ${esc(cuenta.nombre.split(' ')[0])}</h2><p class="cu-sub">${esc(cuenta.email)}</p></div></div>
-        <dl class="cu-cifras"><div><dt>Pedidos</dt><dd>${mios.length}</dd></div><div><dt>Gastado</dt><dd>${euro(gastado).replace(',00', '')}</dd></div><div><dt>Favoritos</dt><dd>${favs.length}</dd></div></dl>
-        <nav class="cu-tabs" role="tablist" aria-label="Mi cuenta">${tabs.map(([k, t, n, ic]) => `<button role="tab" aria-selected="${k === tab}" data-cu-tab="${k}"><i aria-hidden="true">${ic}</i>${t}${n ? `<span>${n}</span>` : ''}</button>`).join('')}</nav>
-        ${regalo}</aside>
-      <section class="cu-cuerpo" role="tabpanel" aria-label="${esc(tabs.find((x) => x[0] === tab)[1])}"><h3 class="cu-tit">${esc(tabs.find((x) => x[0] === tab)[1])}</h3>${cuerpo}</section></div>`, 'mTit', true);
+        <nav class="cu-tabs" role="tablist" aria-label="Mi cuenta">${tabs.map(([k, t, sub, ic, n]) => `<button role="tab" aria-selected="${k === tab}" data-cu-tab="${k}"><i aria-hidden="true">${ic}</i><span class="cu-tt"><b>${t}</b><small>${esc(sub)}</small></span>${n ? `<span class="cu-n">${n}</span>` : ''}</button>`).join('')}</nav>
+        <div class="cu-lado-pie"><button class="btn sec ancho" data-cierra-modal>Seguir comprando</button><button class="enlace" data-cu-sale>Cerrar sesión</button></div></aside>
+      <section class="cu-cuerpo" role="tabpanel" aria-label="${esc(tabs.find((x) => x[0] === tab)[1])}"><h3 class="cu-tit">${esc(tabs.find((x) => x[0] === tab)[1])}</h3>${cuerpo}</section></div>`;
+    const ya = document.querySelector('#modal.ver .cuenta-m.perfil');
+    if (ya) { const sc = ya.querySelector('.cu-cuerpo'); ya.outerHTML = html; if (sc && ya.dataset.perfil === tab) document.querySelector('#modal .cu-cuerpo').scrollTop = sc.scrollTop; }
+    else modal(html, 'mTit', true);
     document.querySelector(`[data-cu-tab="${tab}"]`)?.focus();
   }
   function abreCuenta(modo = 'entrar', aviso = '') {
-    if (cuenta) { perfil(modo === 'crear' || modo === 'entrar' || !modo ? 'pedidos' : modo); return; }
+    if (cuenta) { perfil(modo === 'crear' || modo === 'entrar' || !modo ? 'datos' : modo); return; }
     const crear = modo === 'crear';
     modal(`<div class="cuenta-m"><h2 id="mTit">${crear ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h2>
       ${aviso ? `<p class="cu-aviso">${esc(aviso)}</p>` : ''}
@@ -686,7 +690,7 @@
   if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   if (PEST) { // la portada ocupa justo la pantalla: se mide la cabecera y la cinta reales (y se vuelve a medir cuando cargan fuentes e imágenes)
     const raizEl = document.documentElement;
-    const mide = () => { const hero = document.querySelector('.hero'); const cinta = document.querySelector('.cinta-m.arriba'); if (!hero) return; raizEl.style.setProperty('--arriba', `${Math.round(hero.getBoundingClientRect().top + scrollY)}px`); raizEl.style.setProperty('--cinta', `${cinta ? Math.round(cinta.getBoundingClientRect().height) : 0}px`); };
+    const mide = () => { const hero = document.querySelector('.hero'); const cinta = document.querySelector('.cinta-m.arriba'); if (!hero) return; let y = 0; for (let el = hero; el; el = el.offsetParent) y += el.offsetTop; raizEl.style.setProperty('--arriba', `${y}px`); /* offsetTop: sin contar la animación de entrada */ raizEl.style.setProperty('--cinta', `${cinta ? Math.round(cinta.getBoundingClientRect().height) : 0}px`); };
     mide(); addEventListener('resize', mide); addEventListener('load', mide); document.fonts?.ready.then(mide); [150, 500, 1200, 2500, 5000].forEach((ms) => setTimeout(mide, ms));
     if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => requestAnimationFrame(mide)); ['.cab', '.promo', '.cinta-m.arriba'].forEach((sel) => { const el = document.querySelector(sel); if (el) ro.observe(el); }); } }
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
