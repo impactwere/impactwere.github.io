@@ -573,7 +573,7 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 .ficha.f2 .ficha-img{position:relative;overflow:hidden;border-radius:calc(var(--radio) * 1.6);border:1px solid transparent;box-shadow:0 0 0 1px var(--linea);padding:8px}
 .ficha.f2 .ficha-img[data-lupa]{cursor:zoom-in}
 .ficha.f2 .ficha-img img{transition:transform .25s cubic-bezier(.2,0,0,1);transform-origin:var(--zx,50%) var(--zy,50%)}
-@media (hover:hover) and (pointer:fine){.ficha.f2 .ficha-img[data-lupa]:hover img{transform:scale(1.9)}.ficha.f2 .ficha-img[data-lupa]:hover .f-lupa,.ficha.f2 .ficha-img[data-lupa]:hover .f-sabor{opacity:0}}
+@media (hover:hover){.ficha.f2 .ficha-img[data-lupa]:hover .f-lupa{background:#fff}}
 .ficha.f2 .ficha-img:focus-visible{outline:3px solid color-mix(in srgb,var(--marca) 70%,#fff);outline-offset:3px}
 .f-dto,.f-nuevo{position:absolute;top:14px;left:14px;padding:6px 10px;border-radius:8px;font:800 14px/1 var(--f-texto);letter-spacing:.02em;color:#fff;background:linear-gradient(135deg,#ff5a36,#e11d48);box-shadow:0 8px 18px -10px rgb(0 0 0/.6)}
 .f-nuevo{background:linear-gradient(135deg,#ffe36e,#f5b400);color:#1d1500}.f-dto+.f-nuevo{top:50px}
@@ -629,3 +629,9 @@ details.aviso-salud p{margin:8px 0 0}
 #ubiBtn svg{color:#fff}
 @media (hover:hover){#ubiBtn:hover{background:#d93025}.ig-btn:hover{filter:saturate(1.15) brightness(1.05)}}
 .ig-btn[aria-expanded="true"],#ubiBtn[aria-expanded="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--marca),0 14px 30px -12px rgb(0 0 0/.5)}
+
+/* iconos de sabor (arte/sabores/<sabor>.png) en lugar del punto de color */
+.f-vars .tono-img{width:24px;height:24px;object-fit:contain;margin:-4px 0}
+.f-sabor-ico{width:34px;height:34px;object-fit:contain;flex:none}
+.f-sabor.con-ico i{display:none}
+.ficha.f2 .ficha-img .f-sabor-ico,.ficha-img .f-sabor-ico{width:34px;height:34px;padding:0;transform:none;animation:none;background:none;border-radius:0}.ficha-img .f-lupa svg{width:16px;height:16px}

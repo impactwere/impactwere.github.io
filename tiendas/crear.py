@@ -783,7 +783,9 @@ def pagina_demo(c, prof):
 
 PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
-AJ7["asesoriaWa"] = "https://wa.link/y8tk6l"  # WhatsApp de asesorías de Chechu (el mismo de su Instagram)
+AJ7["asesoriaWa"] = "https://wa.link/y8tk6l"
+_dsab = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "sabores")  # iconos de sabor: arte/sabores/<sabor>.png
+if os.path.isdir(_dsab): AJ7["iconosSabor"] = {os.path.splitext(f)[0]: f"arte/sabores/{f}" for f in sorted(os.listdir(_dsab)) if f.lower().endswith((".png", ".webp", ".jpg"))}  # WhatsApp de asesorías de Chechu (el mismo de su Instagram)
 _n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
@@ -802,6 +804,7 @@ for c in TODAS:
         pre = lambda u: u if (not u or u.startswith(("http", "/", "data:"))) else hacia + u
         cp["productos"] = [dict(p, **{k: pre(p[k]) for k in ("img", "grande") if p.get(k)}, **({"variantes": dict(p["variantes"], fotos={o: pre(f) for o, f in p["variantes"]["fotos"].items()})} if (p.get("variantes") or {}).get("fotos") else {})) for p in c["productos"]]
         if c.get("sinFoto"): cp["sinFoto"] = pre(c["sinFoto"])
+        if c.get("iconosSabor"): cp["iconosSabor"] = {k: pre(v) for k, v in c["iconosSabor"].items()}
         for nombre, texto in (("index.html", pagina_demo(cp, gprof)), ("panel.html", pagina_panel(cp, gprof))):
             with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
         rel = "../" * len(c["carpeta"].split("/")) + g + "/"

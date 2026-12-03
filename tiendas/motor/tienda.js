@@ -199,17 +199,19 @@
   const sinTilde = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const TONOS = [[/chocolate|choc|cacao|brownie|cookie|moka|cafe|capuchino|oreo|praline|nutella|avellana/, '#6b4226'], [/vainilla|nata|yogur|coco|leche|white|blanco|cheesecake|horchata/, '#efe2bf'], [/fresa|frutos rojos|cereza|frambuesa|sandia|red|berry|berries|tutti/, '#e0435a'], [/platano|banana|mango|pina|limon|lemon|maracuya|tropical|melon/, '#f2c230'], [/naranja|orange|melocoton|mandarina/, '#f28c28'], [/manzana|apple|lima|menta|kiwi|green|pistacho/, '#5fb548'], [/arandano|uva|mora|blue|grape|violeta/, '#5b4bb7'], [/caramelo|toffee|galleta|biscuit|dulce de leche|cacahuete|peanut|canela|cinnamon|tarta|cake/, '#c98a3c'], [/neutr|sin sabor|natural|unflavou?red/, '#cfd6dd']];
   const tono = (v) => (TONOS.find(([re]) => re.test(sinTilde(v))) || [0, 'var(--marca)'])[1];
+  const slugS = (t) => String(t).normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  const icoSab = (v) => C.iconosSabor?.[slugS(v)] || '';
+  const muestra = (v, cls) => { const i = icoSab(v); return i ? `<img class="${cls}-img" src="${esc(i)}" alt="" width="28" height="28" loading="lazy">` : `<i class="${cls}" style="--t:${tono(v)}"></i>`; };
   document.addEventListener('change', (e) => {
     const r = e.target.closest?.('.ficha input[name="var"]'); if (!r) return;
     const fi = r.closest('.ficha'); const p = prodCfg(fi.dataset.prod); const v = r.value; const f = fotoVar(p, v); const img = fi.querySelector('.ficha-img img');
     if (img) { if (f) { img.src = f; img.alt = `${p.nombre} · ${v}`; } else if (p.grande) { img.src = p.grande; img.alt = p.nombre; } }
     fi.querySelectorAll('[data-var-txt]').forEach((x) => { x.textContent = v; });
-    fi.querySelectorAll('[data-var-tono]').forEach((x) => x.style.setProperty('--t', tono(v)));
+    fi.querySelectorAll('[data-var-tono]').forEach((x) => { x.style.setProperty('--t', tono(v)); const im = x.querySelector('.f-sabor-ico'); const ic = icoSab(v); if (im) { im.hidden = !ic; if (ic) im.src = ic; x.classList.toggle('con-ico', !!ic); } });
     const ref = fi.querySelector('.f-ref'); if (ref) ref.hidden = !!f;
     const caja = fi.querySelector('.ficha-img'); caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
   });
-  // lupa: al pasar el ratón se acerca donde apuntas; al pulsar, la foto se abre a pantalla completa
-  document.addEventListener('mousemove', (e) => { const c = e.target.closest?.('.ficha-img[data-lupa]'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--zx', `${((e.clientX - r.left) / r.width) * 100}%`); c.style.setProperty('--zy', `${((e.clientY - r.top) / r.height) * 100}%`); });
+  // al pulsar la foto se abre a pantalla completa
   const abreLupa = (c) => { const img = c.querySelector('img'); if (!img) return; const d = document.createElement('div'); d.id = 'lupa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Foto ampliada'); d.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}"><button class="cerrar" aria-label="Cerrar foto">${ICO.x}</button><p>${esc(img.alt)}</p>`; d.addEventListener('click', () => { d.remove(); c.focus(); }); document.body.append(d); d.querySelector('button').focus(); };
   document.addEventListener('click', (e) => { const c = e.target.closest?.('.ficha-img[data-lupa]'); if (c) abreLupa(c); });
   document.addEventListener('keydown', (e) => { const l = document.getElementById('lupa'); if (l && e.key === 'Escape') { e.stopImmediatePropagation(); l.remove(); document.querySelector('.ficha-img[data-lupa]')?.focus(); return; } const c = e.target.closest?.('.ficha-img[data-lupa]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abreLupa(c); } }, true);
@@ -219,7 +221,7 @@
     const ops = p.variantes?.opciones || []; const o0 = ops[0] || '';
     const conFoto = !!(p.grande || p.img || C.sinFoto);
     const pct = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
-    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0)}</b></legend>${ops.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${/sabor/i.test(p.variantes.nombre) ? `<i class="tono" style="--t:${tono(o)}"></i>` : ''}${esc(o)}</span></label>`).join('')}</fieldset>` : '';
+    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0)}</b></legend>${ops.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${/sabor/i.test(p.variantes.nombre) ? muestra(o, 'tono') : ''}${esc(o)}</span></label>`).join('')}</fieldset>` : '';
     const salud = C.complementos && !['ropa', 'planes'].includes(p.cat) ? '<p class="aviso-salud">Complemento alimenticio. No sustituye una dieta variada y equilibrada ni un estilo de vida saludable. No superes la dosis diaria recomendada y mantenlo fuera del alcance de los niños. Si estás embarazada, das el pecho, tomas medicación o tienes una enfermedad, consulta antes con tu médico.</p>' : '';
     const ventajas = p.servicio ? '<li><b>Empezamos en 24 h</b><span>Te escribimos para arrancar</span></li>' : `<li><b>Envío ${esc(C.envio.plazo)}</b><span>${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</span></li>${C.tiendaFisica ? `<li><b>Recogida gratis</b><span>${esc(C.direccion)}</span></li>` : ''}`;
     const rel = C.productos.filter((x) => x.cat === p.cat && x.id !== id && stock(x.id) > 0).slice(0, 4);
@@ -227,7 +229,7 @@
       <div class="f-media">
         <div class="ficha-img" ${conFoto ? `data-lupa tabindex="0" role="button" aria-label="Ampliar la foto de ${esc(p.nombre)}"` : ''}>${ops.length ? imagenVar(p, o0, true) : imagen(p, true)}
           ${pct >= 5 ? `<span class="f-dto">−${pct} %</span>` : ''}${p.nuevo ? '<span class="f-nuevo">Nuevo</span>' : ''}
-          ${ops.length ? `<span class="f-sabor" data-var-tono style="--t:${tono(o0)}"><i></i><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
+          ${ops.length ? `<span class="f-sabor ${icoSab(o0) ? 'con-ico' : ''}" data-var-tono style="--t:${tono(o0)}"><i></i><img class="f-sabor-ico" src="${esc(icoSab(o0))}" alt="" width="34" height="34" ${icoSab(o0) ? '' : 'hidden'}><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
           ${conFoto ? `<span class="f-lupa" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>Ampliar</span>` : ''}
         </div>
         ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega el ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
