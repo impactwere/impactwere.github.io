@@ -818,6 +818,7 @@ AJ7["instagram"] = AJ7["instagram"][:1]  # solo el Instagram de la tienda (los d
 AJ7["asesoriaWa"] = "https://wa.link/y8tk6l"
 _dsab = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "sabores")  # iconos de sabor: arte/sabores/<sabor>.png
 if os.path.isdir(_dsab): AJ7["iconosSabor"] = {os.path.splitext(f)[0]: f"arte/sabores/{f}" for f in sorted(os.listdir(_dsab)) if f.lower().endswith((".png", ".webp", ".jpg"))}  # WhatsApp de asesorías de Chechu (el mismo de su Instagram)
+_dico = os.path.join(os.path.dirname(_dsab), "i"); AJ7["iconosPerfil"] = sorted(os.path.splitext(f)[0] for f in os.listdir(_dico) if f.startswith("perfil-") and f.endswith(".png")) if os.path.isdir(_dico) else []  # iconos del menú de «Mi cuenta» (encargo 03, sección C)
 _n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]

@@ -189,7 +189,7 @@
     const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
     if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`, { tipo: 'cupon', pedido: `${C.prefijo}-${E.seq + 1}`, importe: -desc }); }
     const sub = redondea(sub0 - desc);
-    const gastos = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
+    const gastos = envio === 'tienda' || envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const estado = pago === 'transferencia' ? 'pendiente' : pago === 'tienda' ? 'listo' : 'pagado';
     const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(clave ? { clave } : {}), ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}) };
     ped.huella = huellaDe(ped);
@@ -199,6 +199,13 @@
       p.stock = Math.max(0, p.stock - l.cant);
       mover(`Venta ${ped.id}: −${l.cant} × ${cfg?.nombre || l.id}${l.var ? ` (${l.var})` : ''} · quedan ${p.stock}`, { tipo: 'stock', prod: l.id, delta: -l.cant, stock: p.stock, pedido: ped.id });
       if (p.stock <= p.minimo && !E.avisos.some((a) => a.tipo === 'stock' && a.producto === l.id && !a.hecho)) aviso('stock', `${cfg.nombre}: ${p.stock ? `quedan ${p.stock}` : 'agotado'} (mínimo ${p.minimo}).`, { producto: l.id });
+    }
+    // planes personalizados: no se envían; pasan a «Planes» del portal para escribir al cliente y prepararlo juntos
+    const servs = lineas.filter((l) => prodCfg(l.id)?.servicio);
+    if (servs.length) {
+      if (servs.length === lineas.filter((l) => !l.regalo).length) { ped.servicio = true; if (ped.estado === 'pagado') ped.estado = 'entregado'; }
+      for (const l of servs) for (let k = 0; k < l.cant; k++) (E.planes ||= []).unshift({ id: `${ped.id}-${(E.planes.length + 1)}`, pedido: ped.id, ts: ped.ts, prod: l.id, nombre: prodCfg(l.id).nombre, importe: l.precio, cliente: { nombre: cliente.nombre, tel: cliente.tel || '', email: cliente.email || '' }, estado: ped.estado === 'pendiente' ? 'pago' : 'nuevo', notas: '' });
+      mover(`Plan contratado: ${servs.map((l) => prodCfg(l.id).nombre).join(', ')} · ${cliente.nombre} (${ped.id})`, { tipo: 'pedido', pedido: ped.id });
     }
     mover(`${origen === 'web' ? 'Pedido web' : 'WhatsApp'} ${ped.id} · ${cliente.nombre} · ${lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}`, { tipo: 'pedido', pedido: ped.id, importe: ped.total });
     cambio();
@@ -217,6 +224,8 @@
   function estadoPedido(id, estado) {
     const p = E.pedidos.find((x) => x.id === id); if (!p || p.estado === estado) return;
     if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) { E.productos[l.id].stock += l.cant; mover(`Anulado ${p.id}: +${l.cant} × ${prodCfg(l.id)?.nombre || l.id} vuelven al stock (${E.productos[l.id].stock})`, { tipo: 'stock', prod: l.id, delta: l.cant, stock: E.productos[l.id].stock, pedido: p.id }); } }
+    for (const pl of E.planes || []) if (pl.pedido === p.id) { if (estado === 'anulado') pl.estado = 'anulado'; else if (pl.estado === 'pago' && ['pagado', 'entregado', 'preparado'].includes(estado)) pl.estado = 'nuevo'; }
+    if (p.servicio && estado === 'pagado') estado = 'entregado';
     p.estado = estado; if (estado === 'enviado') p.seguimiento = `MRW ${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
     mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
     const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa} (seguimiento ${p.seguimiento}). Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
@@ -872,5 +881,8 @@
 
   window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
-    reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); } };
+    reiniciar() { E = inicial(); aplicaCatalogo(); cambio(); },
+    ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },
+    estadoPlan(id, estado) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl || pl.estado === estado) return; pl.estado = estado; pl[`ts_${estado}`] = Date.now(); mover(`Plan ${pl.nombre} (${pl.cliente.nombre}): ${({ nuevo: 'por escribirle', contacto: 'ya hablando con el cliente', entregado: 'plan entregado' })[estado] || estado}`, { tipo: 'estado', pedido: pl.pedido }); cambio(); },
+    notaPlan(id, txt) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl) return; pl.notas = String(txt).slice(0, 2000); guardar(); } };
 })();
