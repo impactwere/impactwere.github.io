@@ -72,7 +72,7 @@
   const stock = (id) => E.productos[id]?.stock ?? 0;
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };
   function aviso(tipo, txt, extra = {}) { E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, canal: canalAct, ...extra }); }
-  function mover(txt, meta = {}) { const q = quienSoy(); E.mov.unshift({ ts: Date.now(), txt, ...meta, ...(q ? { quien: q } : {}) }); if (E.mov.length > 1000) E.mov.length = 1000; }
+  function mover(txt, meta = {}) { const q = quienSoy(); E.mov.unshift({ ts: Date.now(), txt, ...meta, ...(q ? { quien: q } : {}) }); if (E.mov.length > 3000) E.mov.length = 3000; }
 
   // ---------------------------------------------------------------- catálogo editable desde el panel
   // Los cambios del equipo (precios, rebajas, fotos, productos nuevos, ocultos…) se guardan aparte y se aplican
@@ -300,7 +300,7 @@
     const beef = /vacuno|beef|bovin/.test(k); const vegan = /vegan|guisante|vegetal|proteina de arroz|soja/.test(n);
     return {
       beef, vegan, iso: /\biso\b|isolate|aislad|hydro|hidroliz|cfm/.test(n) && !beef && !vegan,
-      leche: !beef && !vegan && (/whey|suero|caseina|lact|leche|milk|merengada|yogur/.test(k) || (p.cat === 'proteinas' && !/creatin/.test(n))),
+      leche: !beef && !vegan && (/whey|suero|caseina|casein|lactoserum|milk protein|proteina de leche/.test(n) || (p.cat === 'proteinas' && !/creatin|aminoac|eaa|bcaa/.test(n))),
       caseina: /caseina|casein|micellar/.test(n), gainer: p.cat === 'gainers' || /gainer|ganador|gain\b/.test(n),
       creatina: p.cat === 'creatinas' || /creatin/.test(n), quema: /carnitin|quemador|termo|\bcla\b|fat burn|diet shake|thermo|lipo/.test(n),
       pre: p.cat === 'preentrenos', cafeina: /cafein|caffeine|pre-?entreno|pre workout|pre-workout/.test(k) && !/sin cafein|sin estimulantes|stim free/.test(k),
@@ -340,7 +340,7 @@
       if (m?.g) {
         l.push(`• Sale a *${eurKg(p)}*.`);
         const mt = bajo(p.detalle).match(/dosis por envase:?\s*(?:aproximadamente\s*)?(\d+)/); const tomas = mt ? +mt[1] : dg && !m.liq ? Math.floor(m.g / dg) : 0;
-        if (tomas) l.push(`• Unas *${tomas} tomas*${dg ? ` de ${dg} g` : ''} → *${euro(p.precio / tomas)} por toma*.`);
+        if (tomas) l.push(`• Unas *${tomas} tomas*${dg ? ` de ${dg} g` : ''} → *${euro(p.precio / tomas)} por toma*. A una toma al día te dura ${tomas >= 60 ? `unos ${Math.round(tomas / 30)} meses` : `unos ${tomas} días`}.`);
         const otros = C.productos.filter((x) => x.cat === p.cat && x.id !== p.id && porKg(x) && !medida(x).liq === !m.liq).map(porKg);
         if (otros.length >= 3) { const med = mediana(otros); const r = porKg(p) / med; l.push(`• En ${cat?.nombre.toLowerCase() || 'su categoría'} la media está en ${euro(med)}/${m.liq ? 'l' : 'kg'}: ${r < 0.85 ? 'este es de los que *mejor salen* por kilo 👍' : r > 1.2 ? 'este es de *gama alta* (paga marca, pureza o formato)' : 'este está *en la media*'}.`); }
       } else if (m?.u) l.push(`• Son ${m.u} ${m.tipo} → *${euro(p.precio / m.u)} cada una*.`);
@@ -350,7 +350,7 @@
     if (tipo === 'comp') {
       const sim = t === '__lista' ? (E.sesion[canalAct].listaCmp || []).map(prodCfg).filter(Boolean) : similares(p); if (!sim.length) return B(`Ahora mismo no tengo otro producto parecido a ${nom} en stock para compararlo.`, botonesDuda(p, 'comp'));
       const l = [p, ...sim]; const v = ventajas(l);
-      return { accion: { mira: p.id }, ...B(`Te comparo ${nom} con ${sim.length === 1 ? 'otro parecido' : 'dos parecidos'}:\n\n${l.map((x) => `${x.id === p.id ? '▶️' : '•'} *${x.nombre}*\n   ${euro(x.precio)}${eurKg(x) ? ` · ${eurKg(x)}` : ''}${stock(x.id) <= 0 ? ' · agotado' : ''}\n   ✓ ${v.get(x.id).slice(0, 2).join(' · ')}`).join('\n\n')}\n\nLos tres son buenas opciones: elige según lo que más te importe (precio por kilo, digestión, sabores…).`, [...sim.map((x) => [`ver_${x.id}`, `Ver ${x.nombre.slice(0, 22)}`]), ...botonesDuda(p, 'comp').slice(0, 1)]) };
+      return { accion: { mira: p.id }, ...B(`Te comparo ${nom} con ${sim.length === 1 ? 'otro parecido' : 'dos parecidos'}:\n\n${l.map((x) => `${x.id === p.id ? '▶️' : '•'} *${x.nombre}*\n   ${euro(x.precio)}${eurKg(x) ? ` · ${eurKg(x)}` : ''}${stock(x.id) <= 0 ? ' · agotado' : ''}\n   ✓ ${v.get(x.id).slice(0, 2).join(' · ')}`).join('\n\n')}\n\n${l.length === 2 ? 'Los dos son buenas opciones' : 'Los tres son buenas opciones'}: elige según lo que más te importe (precio por kilo, digestión, sabores…).`, [...sim.map((x) => [`ver_${x.id}`, `Ver ${x.nombre.slice(0, 22)}`]), ...botonesDuda(p, 'comp').slice(0, 1)]) };
     }
     if (tipo === 'obj') {
       const perder = /\b(perder|bajar|adelgaz\w*|definir|definicion|quemar|grasa|dieta|deficit)\b/.test(t); const ganar = /\b(ganar|volumen|subir|engordar|masa|hipertrofia|crecer|musculo)\b/.test(t);
@@ -371,23 +371,25 @@
     }
     if (tipo === 'alerg') {
       const L = []; const pide = (re) => re.test(t);
-      if (tp.beef) L.push('🥩 Es *proteína de vacuno hidrolizada*: no lleva leche, así que es *sin lactosa* y apta si eres intolerante a la lactosa o alérgico a la proteína de leche.');
+      if (tp.beef) L.push('🥩 Es *proteína de vacuno hidrolizada*: no es de leche, así que *no lleva lactosa* y suele ir bien a los intolerantes. Si eres *alérgico* a la proteína de leche, revisa en la etiqueta las trazas antes de tomarla.');
       else if (tp.vegan) L.push('🌱 Es *proteína vegetal*: sin lactosa ni lácteos.' + (/soja/.test(bajo(p.nombre)) ? ' Lleva *soja*.' : ''));
       else if (tp.caseina) L.push('🥛 Contiene *leche* (es caseína, la otra proteína de la leche) y algo de *lactosa*. Si eres intolerante, mejor la proteína de vacuno o una vegetal; si eres alérgico a la leche, no es para ti.');
-      else if (tp.leche) L.push(tp.iso ? '🥛 Contiene *leche* (suero aislado). La lactosa es muy baja (normalmente menos de 1 g por toma): la suelen tolerar los intolerantes leves. Si eres *alérgico* a la proteína de leche, no es para ti.' : '🥛 Contiene *leche* (suero concentrado) y algo de *lactosa* (unos 2-3 g por toma). Si eres intolerante, mejor un *aislado* o la proteína de vacuno.');
-      else if (tp.creatina || tp.amino) L.push('✅ En su composición habitual no lleva lácteos ni gluten (la creatina y los aminoácidos son puros).');
+      else if (tp.leche) L.push(tp.iso ? '🥛 Contiene *leche* (suero aislado). Los aislados suelen tener muy poca lactosa y los toleran muchos intolerantes leves, pero la cantidad exacta depende de la marca: mírala en la etiqueta. Si eres *alérgico* a la proteína de leche, no es para ti.' : '🥛 Contiene *leche* (suero concentrado) y algo de *lactosa*. Si eres intolerante, mejor un *aislado* o la proteína de vacuno.');
+      else if (tp.creatina || tp.amino) L.push(`ℹ️ Por ser ${tp.creatina ? 'creatina' : 'aminoácidos'}, normalmente no lleva lácteos; la ficha no detalla alérgenos ni si es sin gluten, así que compruébalo en la etiqueta.`);
       if (tp.gluten) L.push('🌾 Lleva *gluten* (avena o galleta en la receta), salvo que la etiqueta diga «sin gluten».'); else if (tp.singluten) L.push('🌾 Indica *sin gluten*.'); else if (pide(/gluten|celiac/)) L.push('🌾 No me consta que lleve gluten, pero revisa en la etiqueta que ponga «sin gluten» si eres celíaco.');
       if (tp.frutos) L.push('🥜 Este producto o alguno de sus sabores lleva *frutos secos* (cacahuete, avellana…).');
       if (tp.cafeina) L.push('☕ Lleva *cafeína*: ojo si eres sensible, estás embarazada o tienes problemas de corazón.');
       if (pide(/vegan|vegetarian/) && !tp.vegan) L.push(tp.leche || tp.beef ? '🚫 No es apta para veganos (origen animal).' : 'Para saber si es vegano, mira en la etiqueta el origen de cápsulas y aromas.');
-      if (!L.length) L.push('No me consta ningún alérgeno principal en este producto.');
+      if (pide(/edulcorante|azucar|sucralosa/)) L.push('🍬 Sobre edulcorantes y azúcar, la ficha no lo indica: míralo en la lista de ingredientes de la etiqueta (sucralosa, stevia, acesulfamo…).');
+      if (!L.length) L.push('⚠️ La ficha de este producto no indica sus alérgenos, así que no te puedo asegurar que no lleve ninguno: míralo en la etiqueta (van en negrita) o pregúntanos antes de tomarlo.');
       L.push('\nTe lo digo según la composición del producto: *confírmalo siempre en la etiqueta* (los alérgenos van en negrita). Si tienes una alergia seria, mejor que lo revise una persona.');
       return B(`${nom}\n${L.join('\n')}`, [['m_humano', 'Que lo revise una persona'], ...botonesDuda(p, 'alerg').slice(0, 2)]);
     }
     if (tipo === 'dosis') {
       const d = bajo(p.detalle); const m = d.match(/dosis diaria recomendada:?\s*([\d.,]+\s*\w+)/) || d.match(/(\d+(?:\.\d+)?\s*g)\s*por dosis/);
-      const base = tp.gainer ? '1-2 tomas de unos 100 g con agua o leche, entre comidas o después de entrenar.' : tp.creatina ? '3-5 g al día, *todos los días* (también los de descanso), a la hora que te venga bien. Con agua o en el batido.' : tp.pre ? '1 cacito con agua 20-30 min antes de entrenar. Si eres sensible a los estimulantes, empieza con media dosis y no lo tomes por la tarde-noche.' : tp.caseina ? '1 cacito (unos 30 g) antes de dormir o entre comidas largas.' : (tp.leche || tp.beef || tp.vegan || p.cat === 'proteinas') ? '1 cacito (unos 30 g) en 200-300 ml de agua, leche o bebida vegetal: después de entrenar o cuando te falte proteína en el día.' : tp.amino ? 'Unos 10 g en agua durante o después del entreno.' : tp.endurance ? 'Durante el esfuerzo largo, según la etiqueta (cada 30-45 min).' : tp.avena ? 'Unos 40-60 g en tortitas, batidos o con yogur.' : 'La dosis indicada en la etiqueta, normalmente con una comida.';
-      return B(`${nom}\n🥄 ${m ? `Dosis recomendada: *${m[1]}*. ` : ''}${base}\n\nNo superes la dosis diaria recomendada de la etiqueta.`, botonesDuda(p, 'dosis'));
+      const un = medida(p); const base = un?.u && /viales|sobres|geles/.test(un.tipo) ? `1 ${un.tipo.replace(/es$/, '').replace(/s$/, '')} cuando lo necesites (si es pre-entreno, 20-30 min antes de entrenar). Mira en la etiqueta cuántos al día como máximo.` : tp.gainer ? '1-2 tomas de unos 100 g con agua o leche, entre comidas o después de entrenar.' : tp.creatina ? '3-5 g al día, *todos los días* (también los de descanso), a la hora que te venga bien. Con agua o en el batido.' : tp.pre ? '1 cacito con agua 20-30 min antes de entrenar. Si eres sensible a los estimulantes, empieza con media dosis y no lo tomes por la tarde-noche.' : tp.caseina ? '1 cacito (unos 30 g) antes de dormir o entre comidas largas.' : (tp.leche || tp.beef || tp.vegan || p.cat === 'proteinas') ? '1 cacito (unos 30 g) en 200-300 ml de agua, leche o bebida vegetal: después de entrenar o cuando te falte proteína en el día.' : tp.amino ? 'Unos 10 g en agua durante o después del entreno.' : tp.endurance ? 'Durante el esfuerzo largo, según la etiqueta (cada 30-45 min).' : tp.avena ? 'Unos 40-60 g en tortitas, batidos o con yogur.' : 'La dosis indicada en la etiqueta, normalmente con una comida.';
+      const ay = /ayunas/.test(t) ? `\n\n${tp.pre || tp.cafeina ? '⚠️ En ayunas los estimulantes pueden sentar mal: mejor con algo en el estómago.' : '✅ En ayunas se puede tomar sin problema.'}` : /con cafe/.test(t) ? `\n\n${tp.pre || tp.cafeina ? '⚠️ Con café sumas cafeína: mejor no juntarlos.' : '✅ Se puede tomar con el café, no hay problema.'}` : '';
+      return B(`${nom}\n🥄 ${m ? `Dosis recomendada: *${m[1]}*. ` : 'Lo habitual en este tipo de producto: '}${base}${ay}\n\nNo superes la dosis diaria recomendada de la etiqueta.`, botonesDuda(p, 'dosis'));
     }
     if (tipo === 'sab') {
       const o = p.variantes?.opciones || []; if (o.length < 2) return B(`${nom} viene en un único sabor/formato.`, botonesDuda(p, 'sab'));
@@ -397,12 +399,12 @@
   }
   const catNombrada = (t) => C.categorias.find((c) => { const w = norm(c.nombre).split(' ')[0].replace(/s$/, ''); return w.length >= 4 && new RegExp(`\\b${w}s?\\b`).test(t); });
   function tipoDuda(t) {
-    if (/\b(compar\w*|vs|versus|diferencia\w* (con|entre)|mejor que|alternativ\w*|parecid[oa]s?|similar\w*|otras opciones|en vez de)\b/.test(t)) return 'comp';
-    if (/\b(alergen\w*|alergi\w*|alergic\w*|lactosa|intoleran\w*|gluten|celiac\w*|vegan\w*|vegetarian\w*|lacteo\w*|lleva leche|tiene leche|soja|frutos secos|cacahuete|trazas)\b/.test(t)) return 'alerg';
-    if (/\b(perder|bajar) (peso|grasa|kilos|barriga)|adelgaz\w*|definir|definicion|quemar grasa|ganar (peso|masa|musculo|volumen|kilos)|volumen|subir de peso|engordar|hipertrofia|para que sirve|para que es\b|me sirve para|es bueno para|vale para/.test(t)) return 'obj';
-    if (/\b(cada uno|cada una|cada vial|cada capsula|por vial|por capsula|por unidad|cuantos (viales|sobres|geles|comprimidos) (trae|tiene|lleva|vienen))\b/.test(t)) return 'precio';
+    if (/\b(compar\w*|frente a|es mejor|cual es mejor|cual me quedo|vs|versus|diferencia\w* (con|entre)|mejor que (el|la|los|las|este|esta|eso|otr\w*)|alternativ\w*|parecid[oa]s?|similar\w*|otras opciones|en vez de)\b/.test(t)) return 'comp';
+    if (/\b(alergen\w*|alergi\w*|alergic\w*|lactosa|intoleran\w*|gluten|celiac\w*|vegan\w*|vegetarian\w*|lacteo\w*|lleva leche|tiene leche|soja|frutos secos|cacahuete|trazas|edulcorante\w*|azucar|sucralosa)\b/.test(t)) return 'alerg';
+    if (/\b(perder|bajar) (peso|grasa|kilos|barriga)|adelgaz\w*|engorda\w*|definir|definicion|quemar grasa|ganar (peso|masa|musculo|volumen|kilos)|volumen|subir de peso|engordar|hipertrofia|para que sirve|para que es\b|me sirve para|es bueno para|vale para/.test(t)) return 'obj';
+    if (/\b(cunde|me dura|cuanto dura|para cuanto|cuantos dias|cuantos meses|cada uno|cada una|cada vial|cada capsula|por vial|por capsula|por unidad|cuantos (viales|sobres|geles|comprimidos) (trae|tiene|lleva|vienen))\b/.test(t)) return 'precio';
     if (/\b(precio por|por kilos?|el kilos?|al kilo|euros? el kilos?|precio kilo|por toma|por dosis|por racion|cuantas (tomas|dosis|raciones|servicios)|cunde|rinde|relacion (calidad )?precio|cantidad precio|merece la pena|vale la pena|es caro|sale caro|sale barato|a cuanto sale)\b/.test(t)) return 'precio';
-    if (/\b(antes o despues|a que hora|cuanto hay que tomar|gramos por toma|cacitos al dia|cuantos cacitos|cuantas (capsulas|gotas|pastillas)|cuando (es mejor|conviene))\b/.test(t)) return 'dosis';
+    if (/\b(cuant[oa]s? (me )?tom\w*|cuant[oa]s? al dia|antes de dormir|por la noche|en ayunas|ayunas|con cafe|antes o despues|a que hora|cuanto hay que tomar|gramos por toma|cacitos al dia|cuantos cacitos|cuantas (capsulas|gotas|pastillas)|cuando (es mejor|conviene))\b/.test(t)) return 'dosis';
     if (/\b(como se toma|como lo tomo|como la tomo|como tomarlo|como tomarla|cuando (se )?(lo |la )?tom\w*|cuanto (me )?tomo|cuanto tomar|cuantos cacitos|cacito|scoop|dosis|cada cuanto)\b/.test(t)) return 'dosis';
     if (/\b(que sabores|sabores tiene|sabores hay|cuantos sabores|en que sabores)\b/.test(t)) return 'sab';
     return '';
@@ -644,7 +646,7 @@
     const crudo = String(ent.texto || ''); const propios = crudo.split(/[ ,.;:!?¿¡]+/).slice(1).filter((w) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/.test(w)); // nombres propios («Marta») no se tocan
     if (/https?:\/\/|\bbit\.ly\b|\bwww\./i.test(crudo) && !/impactwere\.github\.io|aj7fitness\.com/i.test(crudo)) { aviso('humano', `Han enviado un enlace por el chat (revisar si es un intento de engaño): «${crudo.slice(0, 120)}»`); return B('No abro enlaces que lleguen por el chat 🔒 Nosotros nunca pedimos pagos ni datos por enlaces acortados: si te ha llegado algo así en nombre de la tienda, no lo abras. Se lo paso al equipo por si acaso. ¿En qué te ayudo?', [['m_humano', 'Hablar con nosotros']]); }
     if (/\b(do you|how much|shipping|please|thanks|hello|price|bonjour|je veux|merci|combien|livraison)\b/i.test(crudo) && !/\b(hola|teneis|tienes|cuanto|quiero|gracias|por favor|envio|precio)\b/i.test(norm(crudo))) return B(`Sorry, for now I can only help in Spanish 🙏 You can write to us in Spanish or call +34 ${C.telefono || ''}.\n\nPor ahora solo atiendo en español. Escríbeme en español y te ayudo al momento.`, [['m_humano', 'Hablar con nosotros']]);
-    const t = corrige(norm(crudo), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
+    const t = corrige(norm(crudo).replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
     if (!t) return menu();
     const pal = t.split(' ');
     if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && pal.length <= 3) return menu();
@@ -716,16 +718,20 @@
     const previo = prodCfg(s.prod);
     if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
     if (/\b(en oferta|ofertas|rebajad\w*|rebajas)\b/.test(t) && (categoriaEnTexto(t) || marcaEnTexto(t))) { const r = busquedaFiltrada(t, s); if (r) return r; }
-    { const td = tipoDuda(t); const busca = /\b(teneis|tienes|tienen|hay|busco|buscaba|algun\w*|algo|recomienda\w*|me recomiendas|cual me|que me)\b/.test(t);
+    { const td = tipoDuda(t); const busca = /\b(teneis|tienes|tienen|hay|busco|buscaba|algun\w*|algo|recomienda\w*|me recomiendas|cual me|que me|que tomo|que puedo tomar)\b/.test(t);
       const ctx = s.ultimo === 'prod' && previo ? previo : null;
       const GEN = new Set(['proteina', 'proteinas', 'creatina', 'whey', 'nutrition', 'premium', 'sabor', 'sabores', 'vitamina', 'vitaminas', 'capsulas', 'polvo', 'protein']);
       const fuerte = (x) => x && norm(x.nombre).split(' ').some((w) => w.length >= 4 && !GEN.has(w) && !/^\d/.test(w) && new RegExp(`\\b${w}`).test(t) && !(ctx && norm(ctx.nombre).split(' ').includes(w)));
-      if (td === 'comp' && ctx && p && p.id !== ctx.id && fuerte(p)) { s.listaCmp = [p.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
-      const pd = p && !busca && (!ctx || p.id === ctx.id || fuerte(p)) ? p : (ctx && !busca && (!p || !fuerte(p)) && (!catNombrada(t) || catNombrada(t).id === ctx.cat) && (td !== 'obj' || /\b(sirve|sirven|vale|valen|va bien|bueno|buena|ayuda|recomendable|esto|este|esta|eso|lo|la)\b/.test(t)) ? ctx : null);
+      const otroN = td === 'comp' && ctx && !p ? (() => { const n = t.match(/\bcon (?:el|la|los|las) de (\d+[.,]?\d*)/); return n ? C.productos.find((x) => x.id !== ctx.id && x.cat === ctx.cat && (x.marca || '') === (ctx.marca || '') && norm(x.nombre).includes(n[1])) : null; })() : null;
+      const mk = td === 'comp' && ctx && !otroN ? marcaEnTexto(t) : null; const parec = (x) => norm(x.nombre).split(' ').filter((w) => w.length >= 4 && norm(ctx.nombre).split(' ').includes(w)).length; const otroM = mk && mk !== ctx.marca ? C.productos.filter((x) => x.marca === mk && x.cat === ctx.cat && x.id !== ctx.id && stock(x.id) > 0).sort((a, b) => parec(b) - parec(a))[0] : null;
+      if (otroM && !(p && fuerte(p))) { s.listaCmp = [otroM.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
+      if (otroN) { s.listaCmp = [otroN.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
+      if (td === 'comp' && ctx && p && p.id !== ctx.id && (fuerte(p) || /\bcon (el|la|los|las)\b/.test(t))) { s.listaCmp = [p.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
+      const pd = p && !busca && (!ctx || p.id === ctx.id || fuerte(p)) ? p : (ctx && !busca && (!p || !fuerte(p)) && (!catNombrada(t) || catNombrada(t).id === ctx.cat) && (td !== 'obj' || /\b(sirve|sirven|vale|valen|va bien|bueno|buena|ayuda|recomendable|engorda\w*|esto|este|esta|eso|lo|la)\b/.test(t)) ? ctx : null);
       if (ctx && !td && !busca && (!p || !fuerte(p)) && /\b(sabe|sabor|saben|viene|tiene|esta|lo hay|la hay)\b/.test(t) && saborEnTexto(t) && ctx.variantes?.opciones?.length) { // «¿sabe a fresa?» con un producto abierto
-        const sb = saborEnTexto(t).txt; const ok = ctx.variantes.opciones.find((o) => norm(o).includes(norm(sb)) || norm(sb).includes(norm(o)));
+        const sb = saborEnTexto(t).txt; const okL = ctx.variantes.opciones.filter((o) => palabra(norm(o)).test(t)); const ok = okL.length ? okL.join(' y ') : ctx.variantes.opciones.find((o) => norm(o).includes(norm(sb)) || norm(sb).includes(norm(o)));
         return { accion: { mira: ctx.id }, ...B(ok ? `Sí 👍 *${ctx.nombre}* lo tienes en sabor *${ok}*.` : `*${ctx.nombre}* no viene en ${sb}. Sus sabores son: ${ctx.variantes.opciones.join(', ')}.`, botonesDuda(ctx, 'sab')) }; }
-      if (td && pd && !s.delicado && !(td === 'alerg' && faq?.gana && !p && !/\b(este|esta|esto|el|la|lo)\b/.test(t))) { const x = dudaProducto(td, pd, t); if (x) return x; }
+      if (td && pd && (!s.delicado || td !== 'obj') && !(td === 'alerg' && faq?.gana && !p && !/\b(este|esta|esto|el|la|lo)\b/.test(t))) { const x = dudaProducto(td, pd, t); if (x) return x; }
       if (td && td !== 'obj' && !busca && !pd && !p && !s.delicado && s.ultimo === 'lista' && s.lista?.length && Date.now() - (s.listaTs || 0) < 30 * 60e3 && !categoriaEnTexto(t)) { // «¿y cómo se toma?», «compáralos» justo después de una lista
         const l = s.lista.map(prodCfg).filter((x) => x && !x.servicio).slice(0, 3);
         if (l.length) { const lista = s.lista; if (td === 'comp' && l.length >= 2) { s.listaCmp = l.slice(1).map((x) => x.id); const x = dudaProducto('comp', l[0], '__lista'); s.lista = lista; s.ultimo = 'lista'; guardar(); if (x) return x; } else { const x = dudaProducto(td, l[0], t); if (x) return { ...x, texto: `Te lo digo del primero de la lista:\n${x.texto}` }; } } } }

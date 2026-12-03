@@ -212,7 +212,7 @@ una('t5', '¿el pago con PayPal se confirma al momento?', /al momento/);
 una('t5', '¿el sábado está abierto?', /Sábados/, /devolver/);
 // 10h) dudas sobre un producto (desde su ficha o tras hablar de él)
 una('d1', '#pq_p455', /Qué quieres saber/);
-conversacion('d2', [['#pq_p455', /Qué quieres saber/], ['¿sirve si soy intolerante a la lactosa?', /sin lactosa/], ['compáralo con otras', /Te comparo/], ['¿es buena para perder peso?', /perder grasa/], ['¿y cuánto sale por kilo?', /€\/kg/]]);
+conversacion('d2', [['#pq_p455', /Qué quieres saber/], ['¿sirve si soy intolerante a la lactosa?', /no lleva lactosa/], ['compáralo con otras', /Te comparo/], ['¿es buena para perder peso?', /perder grasa/], ['¿y cuánto sale por kilo?', /€\/kg/]]);
 una('d3', 'la GN premium whey tiene lactosa?', /lactosa/);
 una('d4', '#pqp_alerg_p396', /leche/);
 una('d5', '#pqp_obj_p80', /ganar peso/i);
@@ -224,6 +224,24 @@ conversacion('t6a', [['#pq_p396', /Qué quieres saber/], ['sabe a fresa?', /Sí 
 conversacion('t6b', [['#pq_p207', /caseina/i], ['lleva lactosa? soy intolerante', /caseína/, /No me consta/], ['y para dormir cuando la tomo', /antes de dormir/, /Melatonina/]]);
 conversacion('t6c', [['#pq_p403', /Nitromix/], ['cuantos viales trae y cuanto cuesta cada uno', /2,21/], ['compara con el quantum leap', /Quantum/], ['cuando lo tomo, antes o despues de entrenar', /antes de entrenar/, /Rego/]]);
 conversacion('t6d', [['¿Tenéis creatina Creapure?', /Creapure/], ['quiero ganar musculo, que me recomiendas', /Para ganar músculo/]]);
+// 10j) tanda 7 (verificación)
+conversacion('t7a', [['#pq_p396', /Qué quieres saber/], ['¿es apta para veganos?', /No es apta para veganos/, /Apartado/]]);
+una('t7b', '#pqp_alerg_p410', /no indica sus alérgenos/, /No me consta ningún/);
+conversacion('t7c', [['#pq_p455', /HydroBeef/], ['y si tengo lactosa, ¿me sienta mal?', /médico/], ['¿cuándo me lo tomo, antes o después del entreno?', /HydroBeef/, /Rego/]]);
+conversacion('t7d', [['#pq_p246', /Casein/], ['¿sirve antes de dormir?', /antes de dormir/, /Melatonina/], ['¿lleva edulcorante?', /edulcorante/i, /Melatonina/]]);
+conversacion('t7e', [['#pq_p157', /Vegan/], ['compáralo con la Whey Protein AN', /Whey Protein AN/]]);
+conversacion('t7f', [['#pq_p410', /RecoPro/], ['compáralo con la de 500 gramos', /500GR/]]);
+una('t7g', 'si pido 30 euros, ¿sale gratis?', /29,90/);
+una('t7h', '¿qué pasa si no vengo a recogerlo?', /48 h/);
+// 10k) tanda 8 (final)
+conversacion('t8a', [['#pq_p188', /Avena/], ['¿lleva leche?', /./, /suero concentrado/]]);
+conversacion('t8b', [['#pq_p402', /EAA/], ['¿es apta para veganos?', /etiqueta/, /son puros/]]);
+conversacion('t8c', [['#pq_p399', /Creapure/], ['cuanto me cunde, lo tomo a diario', /meses/]]);
+conversacion('t8d', [['#pq_p403', /Nitromix/], ['¿engorda?', /No adelgaza ni engorda/, /creatina no engorda/i], ['cuantos me tomo', /vial/]]);
+conversacion('t8e', [['#pq_p207', /caseina/i], ['compárala con la isolate de gn', /Premium Isolate/]]);
+conversacion('t8f', [['#pq_p390', /Whey Protein AN/], ['sabe a vainilla o a chocolate la de vainilla', /Vainilla/]]);
+una('t8g', 'he pedido la whey de fresa y la quiero cambiar por vainilla', /número de pedido/);
+conversacion('t8h', [['#pq_p188', /Avena/], ['frente a la de vitobest cual es mejor', /AVENA Vitobest/]]);
 // 11) en la web (canal «web») no se pegan enlaces: la página se mueve sola
 conversacion('web', [['¿Tenéis creatina Creapure?', /Creapure/, LINK]], 'web');
 

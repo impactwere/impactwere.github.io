@@ -44,14 +44,14 @@
     const hoy = resumenDia(diaDe(Date.now())); const sem = [...Array(7)].map((_, i) => resumenDia(diaDe(Date.now()) - i * 864e5));
     const dias = []; for (const m of l) { const d = diaDe(m.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(m); }
     return `<div class="kpis">
-        <div class="kpi"><b>${euro(hoy.euros)}</b><span>Ventas de hoy · ${hoy.n} ${hoy.n === 1 ? 'pedido' : 'pedidos'}</span></div>
-        <div class="kpi"><b>${euro(sem.reduce((t, x) => t + x.euros, 0))}</b><span>Últimos 7 días · ${sem.reduce((t, x) => t + x.n, 0)} pedidos</span></div>
+        <div class="kpi"><b>${euro(hoy.euros)}</b><span>Ventas de hoy · ${hoy.n} ${hoy.n === 1 ? 'pedido' : 'pedidos'} · ${euro(hoy.euros / 1.21)} sin IVA</span></div>
+        <div class="kpi"><b>${euro(sem.reduce((t, x) => t + x.euros, 0))}</b><span>Últimos 7 días · ${sem.reduce((t, x) => t + x.n, 0)} pedidos · ${euro(sem.reduce((t, x) => t + x.euros, 0) / 1.21)} sin IVA</span></div>
         <div class="kpi"><b>${hoy.uds}</b><span>Unidades vendidas hoy</span></div>
         <div class="kpi"><b>${todos.filter((m) => m.tipo === 'stock').length}</b><span>Movimientos de stock (${rLog === 'hoy' ? 'hoy' : rLog === '7' ? '7 días' : 'total'})</span></div></div>
       <div class="filtros"><input class="buscar" id="qLog" placeholder="Buscar en el registro: pedido, producto, cupón…" value="${esc(qLog)}" aria-label="Buscar en el registro">
         ${[['hoy', 'Hoy'], ['7', '7 días'], ['todo', 'Todo']].map(([k, t]) => `<button class="chip ${rLog === k ? 'sel' : ''}" data-rlog="${k}">${t}</button>`).join('')}</div>
       <div class="filtros lg-f">${[['todo', `Todo (${todos.length})`], ['pedido', `Pedidos (${n('pedido')})`], ['estado', `Estados (${n('estado')})`], ['stock', `Stock (${n('stock')})`], ['cupon', `Cupones (${n('cupon')})`], ['producto', `Catálogo y precios (${n('producto')})`], ['chat', `Chats (${n('chat')})`]].map(([k, t]) => `<button class="chip ${fLog === k ? 'sel' : ''}" data-flog="${k}" style="--c:${(TLOG[k] || ['', 'var(--marca)'])[1]}">${t}</button>`).join('')}</div>
-      ${dias.length ? dias.map((g) => { const r = resumenDia(g.d); return `<section class="lg-dia"><header><b>${nomDia(g.d)}</b><span>${r.n} ${r.n === 1 ? 'pedido' : 'pedidos'} · <b>${euro(r.euros)}</b> · ${r.uds} uds vendidas${r.cup ? ` · ${r.cup} con cupón` : ''}</span></header><ol>${g.l.map(filaLog).join('')}</ol></section>`; }).join('') : '<div class="vacio">No hay registros con ese filtro.</div>'}`;
+      ${dias.length ? dias.map((g) => { const r = resumenDia(g.d); return `<section class="lg-dia"><header><b>${nomDia(g.d)}</b><span>${r.n} ${r.n === 1 ? 'pedido' : 'pedidos'} · <b>${euro(r.euros)}</b> (${euro(r.euros / 1.21)} sin IVA) · ${r.uds} uds vendidas${r.cup ? ` · ${r.cup} con cupón` : ''}</span></header><ol>${g.l.map(filaLog).join('')}</ol></section>`; }).join('') : '<div class="vacio">No hay registros con ese filtro.</div>'}`;
   }
   function historialPedido(id) { return eventos().filter((m) => m.pedido === id && m.tipo !== 'cupon').sort((a, b) => a.ts - b.ts); }
   function resumenCompra(p) {

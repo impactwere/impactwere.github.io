@@ -477,3 +477,4 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .lg-x .enlace,.ped .enlace{background:none;border:0;padding:0;color:var(--marca);font:inherit;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .ped-res-c,.ped-res-c p,.res-t,.res-tot,.res-h{color:var(--tinta)}
 .ped-id b,.ped-tot b{color:var(--tinta)}
+.res-t td:first-child{white-space:nowrap}
