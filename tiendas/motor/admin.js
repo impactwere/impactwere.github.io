@@ -232,7 +232,7 @@
   document.addEventListener('change', (e) => {
     const i = e.target.closest?.('[data-uds]'); if (!i) return; const p = TO.prodCfg(i.dataset.uds); const n = Number(i.value);
     if (!(n >= 0) || i.value === '') { i.value = i.defaultValue; return; }
-    const av = TO.ponerStock(p.id, n) || []; toast(`«${p.nombre}»: ${Math.round(n)} unidades.${av.length ? ` Avisados por WhatsApp: ${av.join(', ')}.` : ''}`);
+    const av = TO.ponerStock(p.id, n) || []; toast(`«${p.nombre}»: ${Math.round(n)} unidades.${av.length ? ` Avisados${window.TIENDA.contactoWhatsapp ? ' por correo' : ' por WhatsApp'}: ${av.join(', ')}.` : ''}`);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-uds]')) { e.preventDefault(); e.target.blur(); } });
   document.addEventListener('submit', (e) => {

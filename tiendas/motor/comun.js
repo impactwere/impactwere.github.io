@@ -45,7 +45,7 @@
         const ts = hoy0.getTime() - d * DIA + (9 + r() * 11) * 3600e3;
         if (ts > Date.now()) continue;
         const estado = d > 1 ? 'entregado' : d === 1 ? (recoge ? 'listo' : 'enviado') : (pago === 'transferencia' ? 'pendiente' : r() < 0.5 ? 'pagado' : 'preparado');
-        pedidos.push({ id: `${C.prefijo}-${++seq}`, ts, origen: r() < 0.25 ? 'whatsapp' : 'web', cliente: { nombre: NOMBRES[Math.floor(r() * NOMBRES.length)], tel: `6${String(Math.floor(r() * 1e8)).padStart(8, '0')}` }, lineas, envio: recoge ? 'tienda' : 'mrw', gastos, pago, total: sub + gastos, estado });
+        pedidos.push({ id: `${C.prefijo}-${++seq}`, ts, origen: r() < 0.25 && !C.contactoWhatsapp ? 'whatsapp' : 'web', cliente: { nombre: NOMBRES[Math.floor(r() * NOMBRES.length)], tel: `6${String(Math.floor(r() * 1e8)).padStart(8, '0')}` }, lineas, envio: recoge ? 'tienda' : 'mrw', gastos, pago, total: sub + gastos, estado });
       }
     }
     pedidos.sort((a, b) => b.ts - a.ts);
@@ -68,6 +68,7 @@
   const firmaDe = () => { try { return localStorage.getItem(CLAVE)?.length + ':' + (E.seq || 0) + ':' + Object.values(E.chats || {}).reduce((t, l) => t + l.length, 0); } catch { return ''; } };
   if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.addEventListener) setInterval(() => { if (document.hidden) return; ultimaLectura = Date.now(); const f = firmaDe(); if (firma && f !== firma) { cargar(); externo = true; try { oyentes.forEach((x) => x()); } finally { externo = false; } } firma = firmaDe(); }, 4000)?.unref?.(); // en Node (simulaciones) no mantiene vivo el proceso
   cargar();
+  firma = firmaDe(); // vigilar desde el principio: un cambio hecho por fuera en los primeros segundos también cuenta
 
   const stock = (id) => E.productos[id]?.stock ?? 0;
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };

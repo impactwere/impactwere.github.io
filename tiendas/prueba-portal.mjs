@@ -15,22 +15,9 @@ ok(p.url().includes('/propuestas/aj7-gestion/'), 'la dirección antigua lleva al
 ok(!(await p.$('#acceso')), 'el portal no pide contraseña: quien entra es del equipo');
 ok(await p.evaluate(() => /Equipo/.test(document.querySelector('#usuario')?.textContent || '') && /Acceso completo/.test(document.querySelector('#usuario')?.textContent || '')), 'entra con acceso completo');
 ok(await p.evaluate(() => !document.querySelector('[data-acc-salir]')), 'sin botones de iniciar o cerrar sesión');
-// WhatsApp visto desde la tienda
-const ultima = () => p.evaluate(() => { const m = [...document.querySelectorAll('#chat .m')].at(-1); return m ? { cl: m.className, txt: m.innerText, lado: getComputedStyle(m).alignSelf } : null; });
-await p.type('#texto', '¿Tenéis creatina Creapure?'); await p.keyboard.press('Enter'); await e(700);
-const r1 = await ultima();
-ok(r1?.cl.includes('nos') && /end$/.test(r1.lado) && /Creapure/.test(r1.txt) && /automática/.test(r1.txt), 'el asistente contesta solo, a la derecha (es la tienda)');
-ok(await p.evaluate(() => getComputedStyle([...document.querySelectorAll('#chat .m.cli')].at(-1)).alignSelf.endsWith('start')), 'el cliente sale a la izquierda');
-await p.click('[data-escribe="equipo"]'); await p.type('#texto', 'Te la guardo en tienda, Laura'); await p.keyboard.press('Enter'); await e(500);
-const r2 = await ultima();
-ok(r2?.cl.includes('nos') && /Chechu|Equipo/.test(r2.txt), 'el equipo puede escribir él mismo (sale con su nombre)');
-ok(/pausa/.test(await p.$eval('#botEstado', (x) => x.textContent)), 'al escribir una persona, el asistente se pone en pausa en ese chat');
-await p.click('[data-escribe="cliente"]'); await p.type('#texto', 'vale, gracias'); await p.keyboard.press('Enter'); await e(600);
-ok((await ultima())?.cl.includes('cli'), 'con el asistente en pausa no contesta por encima de la persona');
-ok(await p.evaluate(() => window.TO.E().avisos.some((a) => a.tipo === 'humano' && !a.hecho)), 'y avisa al equipo de que hay un mensaje esperando');
-await p.click('#botEstado'); await e(300); await p.type('#texto', '¿cuánto tarda el envío?'); await p.keyboard.press('Enter'); await e(700);
-ok((await ultima())?.cl.includes('nos'), 'al reactivarlo, vuelve a contestar solo');
-await e(4200); ok(await p.evaluate(() => !!document.querySelector('#chat .m.nos .tk.leido')), 'cada mensaje enseña su estado de entrega (✓✓ leído)');
+// AJ7 no lleva bot de WhatsApp: el portal es solo el panel
+ok(!(await p.$('#fMovil')) && !(await p.$('#contactos')) && !(await p.$('#soloPanel')), 'el portal no tiene chats ni móvil de WhatsApp simulados');
+ok(await p.evaluate(() => !/WhatsApp/.test(document.querySelector('.barra')?.textContent || '')), 'la cabecera del portal no habla de WhatsApp');
 // pedidos: sin duplicados aunque se repita la compra
 const d = await p.evaluate(() => { const T = window.TO; const n0 = T.E().pedidos.length; const lin = [{ id: T.C.productos[0].id, cant: 1, precio: T.C.productos[0].precio }]; const cli = { nombre: 'Prueba Doble', tel: '600000000', canal: 'web' };
   const a = T.crearPedido({ clave: 'clave-prueba-1', origen: 'web', cliente: cli, lineas: lin, envio: 'tienda', pago: 'tarjeta' }); const b2 = T.crearPedido({ clave: 'clave-prueba-1', origen: 'web', cliente: cli, lineas: lin, envio: 'tienda', pago: 'tarjeta' });

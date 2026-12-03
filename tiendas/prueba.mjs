@@ -94,8 +94,10 @@ for (const [ruta, c] of TIENDAS) {
   ok(await p.$('.graf .bar'), 'estadísticas con gráfica');
   await p.screenshot({ path: path.join(salida, `${id}-p4-estadisticas.png`) });
   await p.click('[data-p="atencion"]'); await espera(300);
-  await p.type('#resp', 'Hola, soy Marta, de la tienda. ¿En qué te ayudo?'); await p.keyboard.press('Enter'); await espera(300);
-  ok(/Marta/.test(await p.$eval('.chat-p', (e) => e.innerText)), 'el equipo contesta desde el panel y llega al chat');
+  if (await p.$('#resp')) {
+    await p.type('#resp', 'Hola, soy Marta, de la tienda. ¿En qué te ayudo?'); await p.keyboard.press('Enter'); await espera(300);
+    ok(/Marta/.test(await p.$eval('.chat-p', (e) => e.innerText)), 'el equipo contesta desde el panel y llega al chat');
+  } else ok(/WhatsApp con su pregunta/.test(await p.$eval('#cont', (e) => e.innerText)), 'sin bot de WhatsApp: la atención explica que el cliente pasa a su WhatsApp');
   await p.screenshot({ path: path.join(salida, `${id}-p5-atencion.png`) });
   ok(!errores.length, `sin errores en la página ${[...new Set(errores)].join(' | ').slice(0, 300)}`);
   await p.close();

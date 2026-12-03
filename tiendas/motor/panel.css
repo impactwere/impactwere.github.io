@@ -481,3 +481,6 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 
 .clientes-b td small{display:block;color:var(--suave);font-size:12px}
 .clientes-b .acciones{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.clientes-b .acciones small{color:var(--suave);font-size:12.5px}
+
+.sin-wa #soloPanel{display:none}
+.sin-wa .chat-p .m.out .b{background:#123a5e}

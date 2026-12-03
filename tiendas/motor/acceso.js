@@ -33,7 +33,7 @@
     d.innerHTML = `<div class="acc-caja">
       <div class="acc-logo">${logo}</div>
       <h1 id="accTit">Panel de ${esc(C.nombre)}</h1>
-      <p class="acc-sub">Entra para gestionar pedidos, productos, stock y la atención por WhatsApp.</p>
+      <p class="acc-sub">Entra para gestionar pedidos, productos, stock${C.contactoWhatsapp ? ' y las consultas del asistente' : ' y la atención por WhatsApp'}.</p>
       <form id="fAcceso" novalidate>
         <label class="campo">Correo<input name="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></label>
         <label class="campo">Contraseña<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" placeholder="10+ caracteres, letras y números" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>

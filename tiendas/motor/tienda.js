@@ -408,7 +408,7 @@
       (window.TO.E().sesion.web ||= {}).nombre = D.nombre; window.TO.chatDe('web').push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
       carro = []; guardaCarro(); pintaCarro(); pintaCatalogo();
       modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${ped.id}</p>
-        <p>${D.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. El pedido sale al recibir el ingreso.' : D.envio === 'tienda' ? `Te avisamos por WhatsApp cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
+        <p>${D.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. El pedido sale al recibir el ingreso.' : D.envio === 'tienda' ? `Te avisamos${C.contactoWhatsapp ? '' : ' por WhatsApp'} cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
         <p class="nota">Esto es una demostración: no se ha cobrado nada. El pedido ya aparece en el panel de la tienda, con el stock descontado, y el asistente te lo acaba de confirmar por el chat.</p>
         <div class="acciones centro"><a class="btn" href="${esc(C.panelUrl || 'panel.html')}" target="_blank" rel="noopener">Verlo en el panel</a><button class="btn sec" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
       pintaChat(); $('chatBtn').classList.add('nuevo');
@@ -604,7 +604,7 @@
   alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id)); if (carro.length !== antes) { guardaCarro(); pintaCarro(); } preciosFijos(); pintaCatalogo(); pintaInicio(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe('web').at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe('web').at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
 
   // ---------------------------------------------------------------- arranque
-  $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', ICO.wa);
+  $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', C.contactoWhatsapp ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M11 2.5l1.9 5.1 5.1 1.9-5.1 1.9L11 16.5l-1.9-5.1L4 9.5l5.1-1.9z"/><path d="M18.5 14l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" opacity=".8"/></svg>' : ICO.wa); if (C.contactoWhatsapp) document.documentElement.classList.add('asis');
   document.querySelector('#fBusca button').innerHTML = ICO.lupa;
   const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button class="hv" data-ver="${esc(p.id)}" aria-label="${esc(p.nombre)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`).join('');
   if (PEST && visual && montaCarrusel(visual)) preciosFijos();

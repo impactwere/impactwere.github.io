@@ -4,6 +4,7 @@
   const { C, esc, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, stock, estadoStock, estadoPedido, entrada, ajuste, responderDesdePanel, alCambiar, imagen } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
+  const SINWA = !!window.TIENDA.contactoWhatsapp;
   let pest = new URLSearchParams(location.hash.slice(1)).get('p') || 'hoy'; if (pest === 'stock' && window.ADMIN) pest = 'productos'; let fStock = 'todos'; let qStock = ''; let fPed = 'abiertos'; let fOri = ''; let qPed = ''; let fLog = 'todo'; let rLog = '7'; let qLog = '';
   const ICO = {"hoy":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>","pedidos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8l9-5 9 5v8l-9 5-9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/></svg>","productos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.500\" cy=\"8.500\" r=\"1.500\"/></svg>","stock":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5M3 17.500l9 5 9-5\" opacity=\".65\"/></svg>","atencion":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12.500h5\"/></svg>","cifras":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/></svg>","mov":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01\"/></svg>","seguridad":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z\"/><path d=\"M9 12l2.500 2.500L15.500 10\"/></svg>"};
   const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', cifras: 'Estadísticas', mov: 'Logs', seguridad: 'Seguridad' };
@@ -153,15 +154,15 @@
         <div class="fases" role="group" aria-label="Pedidos por fase">${FASES.map(([k, t, sub]) => `<button class="fase f-${k} ${fPed === k ? 'sel' : ''}" data-fped="${k}" aria-pressed="${fPed === k}"><b>${cuenta(k)}</b><span>${t}</span><small>${sub}</small></button>`).join('')}</div>
         <div class="filtros ped-f"><input class="buscar" id="qPed" placeholder="Buscar pedido, cliente o producto…" value="${esc(qPed)}" aria-label="Buscar pedido">
           ${[['abiertos', `En marcha (${ab.length})`], ['todos', `Todos (${peds.length})`], ['entregado', 'Entregados'], ['anulado', 'Anulados']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}
-          <span class="sep" aria-hidden="true"></span>${[['', 'Todo origen'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fOri === k ? 'sel' : ''}" data-fori="${k}">${t}</button>`).join('')}</div>
-        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente por WhatsApp; anular devuelve las unidades al stock.</p>
+          ${SINWA ? '' : `<span class="sep" aria-hidden="true"></span>${[['', 'Todo origen'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fOri === k ? 'sel' : ''}" data-fori="${k}">${t}</button>`).join('')}`}</div>
+        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo' : ' por WhatsApp'}; anular devuelve las unidades al stock.</p>
         ${l.length ? `<div class="peds">${l.slice(0, 60).map((p) => tarjetaPedido(p, urg(p))).join('')}</div>` : `<div class="vacio">${q ? `Ningún pedido coincide con «${esc(qPed)}».` : 'No hay pedidos con ese filtro.'}</div>`}`;
     }
     if (pest === 'stock') {
       const q = window.TO.norm(qStock);
       const l = C.productos.filter((p) => !p.servicio && (!q || window.TO.norm(`${p.nombre} ${p.marca || ''}`).includes(q)) && (fStock === 'todos' || (fStock === 'bajo' ? S.productos[p.id].stock <= S.productos[p.id].minimo : p.cat === fStock)));
       const valor = C.productos.reduce((t, p) => t + (p.servicio ? 0 : S.productos[p.id].stock * p.precio * 0.6), 0);
-      return `<p class="intro">Es el mismo stock que usan la tienda online y el asistente: lo que se vende en la web o se aparta por WhatsApp se descuenta solo. Valor aproximado del inventario a coste: <b>${euro(valor)}</b>.</p>
+      return `<p class="intro">Es el mismo stock que usan la tienda online y el asistente: ${SINWA ? 'lo que se vende en la web' : 'lo que se vende en la web o se aparta por WhatsApp'} se descuenta solo. Valor aproximado del inventario a coste: <b>${euro(valor)}</b>.</p>
         <div class="filtros"><input class="buscar" id="qStock" placeholder="Buscar producto…" value="${esc(qStock)}" aria-label="Buscar producto">
           ${[['todos', 'Todo'], ['bajo', `Bajo mínimo (${bajos.length})`], ...C.categorias.filter((c) => C.productos.some((p) => p.cat === c.id && !p.servicio)).map((c) => [c.id, c.nombre])].map(([k, t]) => `<button class="chip ${fStock === k ? 'sel' : ''}" data-fstock="${esc(k)}">${esc(t)}</button>`).join('')}</div>
         <div class="tabla"><table><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">Stock</th><th>Estado</th><th></th></tr></thead><tbody>
@@ -176,14 +177,14 @@
     if (pest === 'atencion') {
       const canales = Object.keys(S.chats).filter((k) => S.chats[k].length); const canal = S.chats[S.canal]?.length ? S.canal : canales[0] || 'web'; S.canal = canal; const chat = window.TO.chatDe(canal);
       const nombreCanal = (k) => (C.personas || {})[k]?.nombre || 'Chat de la web';
-      return `<div class="dos-col"><div><h3>Conversaciones</h3><p class="intro">Lo que el cliente habla con el asistente. Si pide una persona o el asistente no sabe, contestáis vosotros desde aquí y le llega al mismo chat.</p>
+      return `<div class="dos-col"><div><h3>Conversaciones</h3><p class="intro">${SINWA ? 'Lo que preguntan los clientes al asistente de la web. Cuando alguien quiere hablar con vosotros, el asistente le abre vuestro WhatsApp con su pregunta ya escrita.' : 'Lo que el cliente habla con el asistente. Si pide una persona o el asistente no sabe, contestáis vosotros desde aquí y le llega al mismo chat.'}</p>
           ${canales.length > 1 ? `<div class="filtros">${canales.map((k) => `<button class="chip ${k === canal ? 'sel' : ''}" data-canal="${esc(k)}">${esc(nombreCanal(k))}</button>`).join('')}</div>` : ''}
           <div class="chat-p">${chat.length ? chat.slice(-30).map((m) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div></div>`).join('') : '<div class="vacio">Aún no ha escrito nadie. Abre la tienda y prueba el asistente.</div>'}</div>
-          <form id="fResp" class="resp"><input id="resp" placeholder="Escribe como persona del equipo…" aria-label="Respuesta" autocomplete="off"><button class="p">Enviar</button></form></div>
+          ${SINWA ? '' : '<form id="fResp" class="resp"><input id="resp" placeholder="Escribe como persona del equipo…" aria-label="Respuesta" autocomplete="off"><button class="p">Enviar</button></form>'}</div>
         <div><h3>Esperando reposición <span class="cuenta">${S.espera.length}</span></h3>
           ${S.espera.length ? S.espera.map((e) => `<div class="tarea"><div><b>${esc(e.nombre)}</b><p>${esc(prodCfg(e.producto)?.nombre)}</p></div><span class="sec">se le avisa al pulsar «Ha llegado»</span></div>`).join('') : '<div class="vacio">Nadie esperando.</div>'}
           <h3>Avisos del asistente</h3>
-          ${avisos.filter((a) => a.tipo !== 'stock').length ? avisos.filter((a) => a.tipo !== 'stock').map((a) => `<div class="tarea at"><div><b>${a.tipo === 'humano' ? 'Pide una persona' : 'No supo contestar'}</b><p>${esc(a.txt)}</p></div><button data-a="hecho" data-id="${a.id}">Hecho</button></div>`).join('') : '<div class="vacio">Sin avisos.</div>'}</div></div>`;
+          ${avisos.filter((a) => a.tipo !== 'stock').length ? avisos.filter((a) => a.tipo !== 'stock').map((a) => `<div class="tarea at"><div><b>${a.tipo === 'humano' ? (SINWA ? 'Ha pasado a vuestro WhatsApp' : 'Pide una persona') : 'No supo contestar'}</b><p>${esc(a.txt)}</p></div><button data-a="hecho" data-id="${a.id}">Hecho</button></div>`).join('') : '<div class="vacio">Sin avisos.</div>'}</div></div>`;
     }
     if (pest === 'cifras') {
       const dias = []; for (let i = 13; i >= 0; i--) { const a = hoy0() - i * DIA; const l = peds.filter((p) => p.ts >= a && p.ts < a + DIA && ventas(p)); const d = new Date(a); dias.push({ total: l.reduce((t, p) => t + p.total, 0), n: l.length, corta: `${d.getDate()}/${d.getMonth() + 1}`, etq: d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) }); }
@@ -197,7 +198,7 @@
           <div class="kpi"><b>${euro(total)}</b><span>Vendido en 3 semanas</span></div>
           <div class="kpi"><b>${d30.length}</b><span>Pedidos</span></div>
           <div class="kpi"><b>${euro(d30.length ? total / d30.length : 0)}</b><span>Tique medio</span></div>
-          <div class="kpi"><b>${d30.length ? Math.round((wa / d30.length) * 100) : 0} %</b><span>Pedidos que entran por WhatsApp</span></div></div>
+          ${SINWA ? '' : `<div class="kpi"><b>${d30.length ? Math.round((wa / d30.length) * 100) : 0} %</b><span>Pedidos que entran por WhatsApp</span></div>`}</div>
         <div class="bloque"><h3>Ventas por día <span class="sec">últimos 14 días · hoy, más claro</span></h3>${barrasDias(dias)}</div>
         <div class="tres-col"><div class="bloque"><h3>Lo que más se vende <span class="sec">unidades</span></h3>${barraH(top, top[0]?.[1] || 1)}</div>
           <div class="bloque"><h3>Ventas por categoría</h3>${barraH(cats, cats[0]?.[1] || 1, euro)}</div>
@@ -233,7 +234,7 @@
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
     if (d.a === 'reintentar') { pintar(); return; }
-    if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado por WhatsApp.`); }
+    if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado${SINWA ? ' por correo' : ' por WhatsApp'}.`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = Number(prompt(`¿Cuántas unidades de «${p.nombre}» han llegado?`, '12')); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados por WhatsApp: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
     if (d.a === 'menos') ajuste(d.id, -1);
@@ -268,7 +269,7 @@
     alCambiar(() => {
       const S = E(); const m = Object.values(S.chats || {}).reduce((t, l) => t + l.filter((x) => x.dir === 'in').length, 0);
       if (S.seq > seq) { const nuevos = S.pedidos.filter((p) => Number(String(p.id).split('-').pop()) > seq); sinVer += nuevos.length; const p = nuevos[0]; if (p) toast(`🛒 Pedido nuevo ${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`); }
-      else if (m > msgs && window.TO.esExterno()) { sinVer++; toast('💬 Mensaje nuevo por WhatsApp'); }
+      else if (m > msgs && window.TO.esExterno()) { sinVer++; toast(SINWA ? '💬 Mensaje nuevo en el chat de la web' : '💬 Mensaje nuevo por WhatsApp'); }
       seq = S.seq; msgs = m;
       document.title = sinVer && document.hidden ? `(${sinVer}) ${tit}` : tit;
     });

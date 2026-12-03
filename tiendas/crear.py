@@ -262,7 +262,7 @@ AJ7 = {
         {"tipo": "cols", "kicker": "Comprar en AJ7", "eco": "ENVÍO", "h2": "Rápido, seguro y cerca", "items": [
             ["Sale hoy, llega en 24-48 h", "Con MRW, y gratis a partir de 29,90 €. Si estás en Guadalajara, lo recoges en tienda sin coste.", "envio"],
             ["Paga como quieras", "Tarjeta, Bizum, PayPal, contra reembolso o transferencia. Todo con pasarela segura del banco.", "seguro"],
-            ["Asesoramiento de verdad", "Pregunta por WhatsApp: el asistente contesta al momento y el equipo, cuando hace falta.", "chat"],
+            ["Asesoramiento de verdad", "Pregunta al asistente de la web y te contesta al momento; si hace falta, te pasa con el equipo por WhatsApp.", "chat"],
             ["Stock real", "Lo que ves disponible, lo hay. Y si se agota, te avisamos cuando vuelve.", "preparado"]]},
         {"tipo": "tienda", "kicker": "Tienda física", "eco": "TIENDA", "h2": "Ven a vernos a la tienda", "p": "Somos más que una tienda: una familia donde tus objetivos son nuestra meta. Pásate, pregunta y prueba. En Instagram: @aj7.fitness.", "mapa": "AJ7 Fitness, Bulevar del Alto Tajo 2, Guadalajara",
          "datos": [["Dirección", "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "mapa"], ["Teléfono", "949 028 282", "persona"], ["WhatsApp", "624 025 626", "chat"], ["Correo", "info@aj7fitness.com", "trato"], ["Horario", "Lunes a viernes: 10:00–14:00 y 17:00–20:00 · Sábados y domingos: cerrado", "reloj"]]},
@@ -271,9 +271,9 @@ AJ7 = {
         {"tipo": "faq", "kicker": "Dudas", "eco": "FAQ", "h2": "Preguntas frecuentes", "items": [
             ["¿Cuánto tarda el envío y cuánto cuesta?", "Enviamos con MRW en 24-48 h laborables. Los pedidos hechos antes de las 18:00 salen el mismo día. El envío es gratis a partir de 29,90 €; por debajo cuesta 5,50 €."],
             ["¿Cómo puedo pagar?", "Con tarjeta, Bizum, PayPal, contra reembolso (en efectivo al repartidor) o transferencia bancaria. Con transferencia, el pedido sale cuando recibimos el ingreso."],
-            ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos por WhatsApp cuando esté listo."],
+            ["¿Puedo recoger el pedido en la tienda?", "Sí, gratis, en Bulevar del Alto Tajo, 2 (Guadalajara). Te avisamos cuando esté listo."],
             ["¿Puedo devolver un producto?", "Tienes 14 días desde que lo recibes para devolverlo sin dar explicaciones (rellena el formulario de devoluciones). Por higiene y salud, los productos precintados como suplementos y alimentos solo se aceptan sin abrir; la ropa, sin usar y con su etiqueta, y se puede cambiar la talla. Todo tiene 3 años de garantía. Si llega con algún desperfecto, envíanos una foto y nos hacemos cargo."],
-            ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente por WhatsApp para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]},
+            ["¿Me podéis asesorar sobre qué tomar?", "Claro. Pregunta al asistente de la web («¿Te ayudo?») para dudas rápidas (precio, stock, cómo se toma) o pide hablar con el equipo para un plan a medida."]]},
         {"tipo": "cinta", "palabras": ["Eat", "·", "Sleep", "·", "Train", "·", "Repeat", "·"]}],
 }
 
@@ -707,11 +707,11 @@ def pagina_tienda(c, prof):
 <aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
 <div id="modal"></div>
 {ubi}
-{flot_ini}<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>{flot_fin}
-<section id="chat" aria-label="Asistente de WhatsApp">
-  <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>En línea · contesta al momento</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+{flot_ini}{(f'<a class="wa-btn" href="https://wa.me/34{"".join(ch for ch in c["whatsapp"] if ch.isdigit())}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a {e(c["nombre"])} ({e(c["whatsapp"])})" title="WhatsApp {e(c["whatsapp"])}"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.240 8.240 0 0 1-1.26-4.380c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.230-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.470-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></a>') if c.get("contactoWhatsapp") and c.get("whatsapp") else ""}<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>{flot_fin}
+<section id="chat" aria-label="Asistente de la tienda">
+  <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>{"Asistente · responde al momento" if c.get("contactoWhatsapp") else "En línea · contesta al momento"}</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chatCuerpo" aria-live="polite"></div>
-  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="{"Escribe tu pregunta" if c.get("contactoWhatsapp") else "Escribe un mensaje"}" autocomplete="off"><button aria-label="Enviar">➤</button></form>
   <p class="chat-priv">No compartas datos de salud ni de pago. <a href="privacidad.html">Cómo tratamos tus datos</a></p>
 </section>
 <div id="toast" role="status"></div>
@@ -752,6 +752,14 @@ def pagina_panel(c, prof):
 </html>
 """
 
+def sin_wa(h, c):
+    """Portal de una tienda sin bot de WhatsApp: fuera las columnas de chats y móvil simulados."""
+    if not c.get("contactoWhatsapp"): return h
+    i = h.index('  <section class="col" aria-label="Chats">'); j = h.index('  <section class="col panel-col"')
+    h = h[:i] + h[j:]
+    h = h.replace('<button id="soloPanel">Solo panel</button>', '')
+    return re.sub(r'<script src="[^"]*demo\.js"></script>\n?', '', h)
+
 def pagina_demo(c, prof):
     logo = f'<img src="{e(c["logo"])}" alt="">' if c.get("logo") else e(c["marcaCorta"])
     tema = c.get("panelTema") or {"--marca": c["tema"]["--marca"], "--marca2": c["tema"]["--marca2"]}
@@ -764,13 +772,13 @@ def pagina_demo(c, prof):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{"Portal de gestión" if c.get("_portal") else "Asistente de WhatsApp y panel"} · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Demostración del asistente de WhatsApp de {e(c["nombre"])} y del panel de la tienda: pedidos, stock y atención.">
+<meta name="description" content="{"Portal de gestión" if c.get("contactoWhatsapp") else "Demostración del asistente de WhatsApp"} de {e(c["nombre"])}: pedidos, stock y atención.">
 <link rel="icon" href="{prof}marca/icono-32.png">
 <link rel="stylesheet" href="{prof}tiendas/motor/panel.css">
 </head>
-<body>
+<body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{"Portal de gestión · WhatsApp, pedidos, productos y stock" if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
   <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button><button data-a="reiniciar">Reiniciar demo</button></header>
 <main class="area-demo">
   <section class="col" aria-label="Chats"><h2>Chats</h2><p class="nota">Conversaciones de WhatsApp. El asistente contesta solo; si escribes tú, se pausa en ese chat.</p><div class="contactos" id="contactos"></div></section>
@@ -792,10 +800,12 @@ def pagina_demo(c, prof):
 </html>
 """
 
+WA_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.240 8.240 0 0 1-1.26-4.380c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.230-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.470-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>'
 PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
 AJ7["cuentas"] = {"regaloDesde": 50, "regalos": ["p461", "p460", "p459", "p236"], "googleClientId": ""}  # googleClientId: se pone el de Google Cloud en la puesta en marcha
-AJ7["contactoWhatsapp"] = True  # «Hablar con nosotros» del asistente abre el WhatsApp de la tienda (sin bot de WhatsApp)
+AJ7["contactoWhatsapp"] = True
+AJ7["personas"] = {}  # sin chats de WhatsApp simulados en el portal  # «Hablar con nosotros» del asistente abre el WhatsApp de la tienda (sin bot de WhatsApp)
 AJ7["instagram"] = AJ7["instagram"][:1]  # solo el Instagram de la tienda (los de Chechu y Ali quedan definidos arriba por si se recuperan)
 AJ7["asesoriaWa"] = "https://wa.link/y8tk6l"
 _dsab = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "sabores")  # iconos de sabor: arte/sabores/<sabor>.png
@@ -819,7 +829,7 @@ for c in TODAS:
         cp["productos"] = [dict(p, **{k: pre(p[k]) for k in ("img", "grande") if p.get(k)}, **({"variantes": dict(p["variantes"], fotos={o: pre(f) for o, f in p["variantes"]["fotos"].items()})} if (p.get("variantes") or {}).get("fotos") else {})) for p in c["productos"]]
         if c.get("sinFoto"): cp["sinFoto"] = pre(c["sinFoto"])
         if c.get("iconosSabor"): cp["iconosSabor"] = {k: pre(v) for k, v in c["iconosSabor"].items()}
-        for nombre, texto in (("index.html", pagina_demo(cp, gprof)), ("panel.html", pagina_panel(cp, gprof))):
+        for nombre, texto in (("index.html", sin_wa(pagina_demo(cp, gprof), cp)), ("panel.html", pagina_panel(cp, gprof))):
             with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
         rel = "../" * len(c["carpeta"].split("/")) + g + "/"
         c["panelUrl"] = rel + "panel.html"
