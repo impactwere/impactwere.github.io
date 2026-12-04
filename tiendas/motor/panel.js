@@ -111,7 +111,7 @@
       <label>Asunto<input name="bolAsunto" value="${esc(`Publicidad · Ofertas de la semana en ${C.nombre}`)}"></label>
       <label>Texto<textarea name="bolCuerpo" rows="9">${esc(cuerpo)}</textarea></label>
       <div class="fid-acc"><button class="b2" data-a="bol-copia-texto">Copiar texto</button><button class="p" data-a="bol-copia-correos" ${si.length ? '' : 'disabled'}>Copiar correos (${si.length})</button></div>
-      <p class="nota">Pega los correos en «CCO» (copia oculta), nunca en «Para», para que nadie vea los de los demás. Solo aparecen quienes marcaron la casilla de ofertas. El asunto empieza por «Publicidad» y el texto explica cómo darse de baja, como pide la LSSI: no lo quitéis. Si alguien pide la baja, desmarcad «Ofertas» en su ficha.</p></div>`;
+      <p class="nota">Pega los correos en «CCO» (copia oculta), nunca en «Para», para que nadie vea los de los demás. Solo aparecen quienes marcaron la casilla de ofertas. El asunto empieza por «Publicidad» y el texto explica cómo darse de baja, como pide la LSSI: no lo quitéis. Si alguien pide la baja, pulsad «Dar de baja» en su fila de la tabla de arriba.</p></div>`;
   }
   function vistaUsuarios() {
     const S = E(); const l = (S.clientes || []).slice().sort((a, b) => (b.alta || 0) - (a.alta || 0));
