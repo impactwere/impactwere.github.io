@@ -52,7 +52,7 @@ def paginas_legales(c, prof):
         prem = "".join(f'<li>{e(x["nombre"])}: {x["puntos"]} puntos</li>' for x in F.get("catalogo", []))
         puntos = f"""<h2>Programa de puntos</h2>
 <p>Si compras con tu cuenta, cada pedido suma <b>{pe_t} por euro</b> pagado en productos (los gastos de envío no suman). Tus puntos y sus movimientos están en «Mi cuenta › Mis puntos».</p>
-<p>Los puntos se canjean en el carrito por uno de estos premios, <b>uno por pedido</b> (los productos de regalo, mientras haya stock):</p><ul>{prem}</ul>
+<p>Los puntos se canjean en el carrito por un premio, <b>uno por pedido</b>: descuentos en el total o productos de regalo (mientras haya stock). Los premios vigentes y los puntos que cuesta cada uno los ves siempre en el carrito y en «Mi cuenta › Mis puntos».</p>
 <p>Si un pedido se anula (por ejemplo, porque lo devuelves), sus puntos se descuentan; y si en ese pedido usaste puntos, vuelven a tu saldo. Los puntos no se pueden cambiar por dinero ni pasar a otra persona. Podemos cambiar los premios o terminar el programa avisándolo en esta página con antelación; los puntos que tengas los podrás canjear hasta la fecha que indiquemos.</p>"""
     else:
         puntos = ""
