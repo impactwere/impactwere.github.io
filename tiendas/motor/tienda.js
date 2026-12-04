@@ -448,7 +448,7 @@
       if (clientes().some((x) => x !== c && (x.email === email || (x.alias || []).includes(email)))) return err('Ese correo ya lo usa otra cuenta.');
       if (cuenta.via !== 'google') {
         const cc = f.querySelector('.cu-solo-correo'); if (cc?.hidden) { cc.hidden = false; cc.querySelector('input').focus(); return err('Para cambiar el correo, escribe tu contraseña actual.'); }
-        if (!c?.clave || c.clave !== await hash(`${antes}:${v.clave || ''}`)) return err('La contraseña no es correcta.');
+        if (!c?.clave || !(await claveBuena(c, antes, v.clave || ''))) return err('La contraseña no es correcta.');
         c.clave = await hash(`${email}:${v.clave}`);
       }
       if (c) { c.alias = [...new Set([...(c.alias || []), antes])].filter((x) => x !== email); c.email = email; }
@@ -463,9 +463,10 @@
     D.nombre = ''; D.email = ''; guardaCuenta();
     toast(email !== antes ? `Guardado. Ahora entras con ${email}.` : cambiaNombre ? `Listo, ${nombre.split(' ')[0]}.` : 'Sin cambios.'); perfil('datos');
   }
+  async function claveBuena(c, email, clave) { const s = await window.TO.claveServidor?.(email, clave); return s == null ? c.clave === await hash(`${email}:${clave}`) : s; }
   async function cambiaClave(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilClave'); const err = (t) => { e.hidden = false; e.textContent = t; }; const c = yoCli();
-    if (!c?.clave || c.clave !== await hash(`${cuenta.email}:${v.actual || ''}`)) return err('La contraseña actual no es correcta.');
+    if (!c?.clave || !(await claveBuena(c, cuenta.email, v.actual || ''))) return err('La contraseña actual no es correcta.');
     if (!(String(v.nueva).length >= 8 && /[a-zñ]/i.test(v.nueva) && /\d/.test(v.nueva))) return err('La nueva necesita 8 caracteres o más, con letras y números.');
     if (v.nueva !== v.repite) return err('Las dos contraseñas nuevas no coinciden.');
     if (v.nueva === v.actual) return err('La nueva tiene que ser distinta de la actual.');

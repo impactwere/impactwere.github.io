@@ -1195,6 +1195,9 @@
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
     canalWeb: () => canalWeb, usaCanal,
+    async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor; null = no hay servidor
+      if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); return r.ok; } catch { return false; }
+    },
     async subeFoto(datos) { // con servidor, las fotos del portal se guardan como archivos y el estado solo lleva su dirección
       if (!API) return null; try { const r = await fetch(`${API}/foto`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ datos }) }); const d = await r.json().catch(() => ({})); return r.ok && d.url ? d.url : null; } catch { return null; }
     },
