@@ -493,7 +493,7 @@
           if (c.length === 1) return c[0]; }
       }
       const l2 = porPalabra(q) || porClave(q); if (l2 && l2.length === 1) return l2[0];
-      const tm = tr.match(/(\d+(?:[.,]\d+)?) ?(kg|kilos?|g|gr|gramos)\b/); if (l2 && l2.length > 1 && tm) { const g = /^k/.test(tm[2]) ? parseFloat(tm[1].replace(',', '.')) * 1000 : parseFloat(tm[1].replace(',', '.')); const c = l2.filter((x) => medida(x)?.g === g); if (c.length === 1) return c[0]; }
+      const tm = tr.match(/(\d+(?:[.,]\d+)?) ?(kg|kilos?|g|gr|gramos)\b/) || ((m) => (m ? [m[0], m[1], 'g'] : null))(tr.match(/\bde (\d{3,4})\b/)); if (l2 && l2.length > 1 && tm) { const g = /^k/.test(tm[2]) ? parseFloat(tm[1].replace(',', '.')) * 1000 : parseFloat(tm[1].replace(',', '.')); const c = l2.filter((x) => medida(x)?.g === g); if (c.length === 1) return c[0]; }
       return null;
     };
     const l = [];
@@ -785,6 +785,7 @@
       if (/^cmp_/.test(id)) { const q = { cmp_kilo: 'cual sale mejor por kilo', cmp_lact: 'cual es mejor si soy intolerante a la lactosa', cmp_def: 'cual es mejor para definir', cmp_masa: 'cual es mejor para ganar masa muscular' }[id]; const r = q && sobreComparacion(norm(q), s, true); if (r) return r; return B('Esa comparación ya no la tengo a mano: dime qué productos quieres comparar.'); }
       if (id === 'm_humano' && C.contactoWhatsapp && C.whatsapp && (canalAct === 'web' || String(canalAct).startsWith('app'))) { aviso('humano', 'Un cliente de la web pasa al WhatsApp de la tienda.'); return B(`Te paso con el equipo de ${C.nombre} 💬 Pulsa el botón y se abre su WhatsApp con tu pregunta ya escrita. Te contestan en horario de tienda${C.telefono ? `; si lo prefieres, llama al ${C.telefono}` : ''}.`, [['m_whatsapp', '💬 Abrir WhatsApp de la tienda']]); }
       if (id === 'm_humano') { if (E.avisos.some((a) => a.tipo === 'humano' && a.canal === canalAct && !a.hecho && Date.now() - a.ts < 30 * 60e3)) return B(`Ya se lo he pasado al equipo 👍 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
+      if (id.startsWith('c_') && s.delicado === 'menor de edad' && /^c_(preentrenos|quemadores|termogenicos|energia)/.test(id)) return B('No 🙅 A menores *nunca* les recomendamos pre-entrenos, quemadores ni nada con cafeína o estimulantes. Lo que más se nota a tu edad es entrenar con constancia, comer bien y dormir.', [['m_humano', 'Hablar con nosotros']]);
       if (id.startsWith('c_')) return catalogo(C.categorias.find((c) => c.id === id.slice(2)));
       if (id === 'webbusca') return { ...B('Te los enseño en la tienda 👇'), accion: { busca: s.busca || {} } };
       if (id.startsWith('web_')) return { ...B('Te lo abro en la tienda 👇'), accion: { cat: id.slice(4) } };
@@ -836,6 +837,7 @@
     } else if (s.ingles) delete s.ingles;
     if (false) return B(`Sorry, for now I can only help in Spanish 🙏 You can write to us in Spanish or call +34 ${C.telefono || ''}.\n\nPor ahora solo atiendo en español. Escríbeme en español y te ayudo al momento.`, [['m_humano', 'Hablar con nosotros']]);
     const crudo2 = String(ent.texto || '');
+    { const nt = norm(crudo2); if (/\b(solo una|solo uno|una sola|uno solo|nada mas que una|1 unidad|una unidad)\b/.test(nt)) s.cant = 1; else if (!/\b(apart\w*|aprt\w*|reserv\w*|guard\w*|botes?|unidades|uds|\d+)\b/.test(nt)) delete s.cant; }
     const jerga = (x) => [ // abreviaturas de móvil y jerga de gimnasio
       [/\b(xq|pq|porq|xk)\b/g, 'porque'], [/\b(tb|tmb|tbn)\b/g, 'tambien'], [/\b(xfa|porfa|xfavor)\b/g, 'por favor'], [/\b(k|q|ke)\b/g, 'que'], [/\bkiero\b/g, 'quiero'], [/\baber\b/g, 'a ver'], [/\btng\b/g, 'tengo'], [/\bd\b(?= [a-z])/g, 'de'], [/\bx\b(?= [a-z])/g, 'por'],
       [/\b(la |el |de )?crea\b/g, '$1creatina'], [/\b(proteina )?de suero\b/g, 'whey'], [/\b(el|un|algun|del) pre\b/g, '$1 preentreno'], [/\bpre ?workout\b/g, 'preentreno'],
@@ -874,7 +876,7 @@
       if (/\?/.test(c)) return B('Dime, ¿en qué te ayudo? Puedes preguntarme por un producto, tu pedido, envíos o pagos.', [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido']]);
       return menu(); }
     const pal = t.split(' ');
-    if (!/\?/.test(String(ent.texto || '')) && pal.length <= 8 && /\b(gracias|lo pienso|ya te digo|ya os digo|adios|hasta luego|hasta pronto|chao)\b/.test(t) && !/\b(pero|aunque|y (cuanto|cual|que|si))\b/.test(t)) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`); // despedida aunque antes se hablara de un producto
+    if (!/\?/.test(String(ent.texto || '')) && pal.length <= 14 && /\b(gracias|lo pienso|ya te digo|ya os digo|adios|hasta luego|hasta pronto|chao)\b/.test(t) && !/\b(pero|aunque|y (cuanto|cual|que|si))\b/.test(t)) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`); // despedida aunque antes se hablara de un producto
     if (/^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && /^((hola|holi|buenas|buenos|dias|tardes|noches|hey|menu|empezar|que|tal|como|estas|estais|hay|alguien|ahi|wenas)\s*)+$/.test(t)) return menu();
     if (/\b(audio|nota de voz|mensaje de voz)\b/.test(t) && /^\W*[\[(]/.test(ent.texto)) return B('No puedo escuchar audios por aquí 🙏 ¿Me lo escribes en un mensaje y te contesto al momento?');
 
