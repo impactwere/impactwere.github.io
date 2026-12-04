@@ -910,7 +910,8 @@
     if (s.delicado && pal.length <= 7 && /\b(lo compro|me lo tomo|lo tomo|puedo|entonces|igual|da igual|pasa algo)\b/.test(t)) return B('Eso te lo tiene que decir tu médico, no nosotros 🙏 Si te da el visto bueno, aquí te ayudamos a elegir. Mientras, el equipo ya tiene tu consulta.', [['m_humano', 'Hablar con nosotros']]);
 
     // 2) datos que da el cliente (nombre, teléfono, correo)
-    const telDado = (ent.texto.match(/(?:\+34 ?)?[6789]\d{2}[ .]?\d{3}[ .]?\d{3}(?!\d)|[6789]\d{2}(?:[ .]?\d{2}){3}(?!\d)/) || [])[0];
+    const digitos = (x) => String(x || '').replace(/\D/g, '').slice(-9); const telTienda = new Set([C.telefono, C.whatsapp].map(digitos).filter(Boolean)); // el teléfono de la tienda no es el del cliente
+    const telDado = [(ent.texto.match(/(?:\+34 ?)?[6789]\d{2}[ .]?\d{3}[ .]?\d{3}(?!\d)|[6789]\d{2}(?:[ .]?\d{2}){3}(?!\d)/) || [])[0]].find((x) => x && !telTienda.has(digitos(x)));
     const correo = (ent.texto.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [])[0];
     const nomDado = (ent.texto.match(/(?:[Ss]oy|[Mm]e llamo|[Aa] nombre de|[Mm]i nombre es|[Mm]i nombre,?|[Dd]e parte de)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)/) || [])[1] || (s.apartado && !/^(vale|bueno|pues|mira|oye|hola|gracias|perfecto|genial|ok|okey|venga|vaya|claro|entonces|ahora|espera|perdona|madre|hombre|tio|tia)\s*,/i.test(ent.texto) && (ent.texto.match(/^([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})\s*,/) || [])[1]);
     if (nomDado) { s.nombre = nomDado; yo.nombre = nomDado; for (const p of E.pedidos) if (p.cliente.canal === canalAct && p.origen === 'whatsapp') p.cliente.nombre = nomDado; }

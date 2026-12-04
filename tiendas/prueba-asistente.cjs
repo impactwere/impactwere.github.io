@@ -139,5 +139,20 @@ caso('k11', 'me voy a poner grande si tomo proteina?', /nadie se pone grande/);
 caso('k11', 'entonces me compro proteina o no hace falta?', /Depende de lo que comas/);
 // no se repite la misma lista dos veces seguidas
 di('k12', 'que creatinas teneis'); n++; { const r = di('k12', 'pero cual es la mejor para mi'); const r2 = di('k12', 'que creatinas teneis'); if (!/repitiendo|equipo/.test(r + r2)) { mal++; console.log('✗ repite la misma lista sin pasar al equipo\n' + r2.slice(0, 300)); } }
+// simulación h19: puntos, regalo, ofertas por correo, contacto y devoluciones (antes «no lo sé» o respuestas cambiadas)
+caso('h19a', 'el regalo se mete en la bolsa?', /50 €/, /HARINA|NOSE/);
+caso('h19b', 'teneis whatsapp?', /624 025 626/, /catálogo/);
+caso('h19c', 'me mandais ofertas por email?', /Quiero recibir ofertas/, /MRW/);
+caso('h19d', 'y si solo quiero el descuento de 3 euros', /150 puntos/);
+caso('h19e', 'a partir de cuanto es el regalo', /50 €/, NOSE);
+caso('h19f', 'el iva esta incluido?', /IVA incluido/, NOSE);
+caso('h19g', 'instagram?', /aj7\.fitness/, NOSE);
+caso('h19h', 'los puntos caducan?', /no caducan/);
+caso('h19i', 'puedo usar dos premios en un pedido?', /un premio por pedido/, NOSE);
+caso('h19j', 'el envio suma puntos?', /no suma/);
+caso('h19k', 'como canjeo los puntos', /bolsa/);
+caso('h19l', 'cual es vuestro correo', /info@aj7fitness\.com/, NOSE);
+di('h19m', 'la one more rep cuanto vale'); caso('h19m', 'cuantos dias tengo para devolver', /14 días/, /precio por kilo/);
+caso('h19n', 'llamo al 949 028 282 o hay whatsapp', /624 025 626/, /Apuntado/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
