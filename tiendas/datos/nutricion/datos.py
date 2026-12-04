@@ -227,3 +227,25 @@ for _i in ['459', '328', '188', '294', '98', '177', '96', '5', '391', '388', '22
 M('456', rac=30, txt='1 cazo raso (30 g)', cacito=30, fuente=ET, tomar='30 g (1 cazo raso) en 200 ml de agua, 1 vez al día, mejor después de entrenar',
   p100=(1626, 389, 0.5, 0.1, 1.7, 0.5, _, 94.4, 0.5), prac=(489, 117, 0.15, 0.03, 0.51, 0.15, _, 28.32, 0.15), activos=[('Vitamina B6', '0,49 mg', '35 %')],
   nota='Etiqueta del mismo producto en formato de 1,8 kg.')
+# ---------- Segunda búsqueda (5-12-2026): web oficial de American Nutrition y tiendas que copian la etiqueta ----------
+ANW = 'https://americannutrition.es/productos/'
+M('174', rac=30, txt='1 ración (30 g)', nrac=66, fuente='web de la marca', url=ANW+'iso-protein-2', sabor='Chocolate blanco', tomar='30 g en 250 ml de agua o leche desnatada, 1-2 veces al día (desayuno y después de entrenar)',
+  p100=(1525, 364, 1.4, 0.2, 0.4, 0.2, _, 89, 0.14), prac=(457, 109.2, 0.42, 0, 0.1, 0, _, 26.7, 0.04), nota='Los hidratos por ración la marca los da como «menos de 0,1 g».')
+M('390', rac=30, txt='1 ración (30 g)', fuente='web de la marca', url=ANW+'proteina-whey-pro',
+  p100=(1584, 374, 4.5, 2.6, 3.7, 2, _, 78, 0.83), prac=(475, 112, 1.35, 0.78, 1.11, 0.69, _, 23.4, 0.25),
+  nota='Datos de la Whey Pro de American Nutrition, la whey concentrada de la marca; confirmar con el envase que es el mismo producto.')
+M('177', rac=10, txt='1 dosis (10 g)', nrac=30, fuente='web de la marca', url=ANW+'maps-essentials', tomar='10 g al día en 200-250 ml de agua, antes o después de entrenar',
+  activos=[('L-leucina', '2,2 g', _), ('L-isoleucina', '1,3 g', _), ('L-valina', '1,3 g', _), ('L-lisina', '1 g', _), ('L-fenilalanina', '1 g', _), ('L-treonina', '0,9 g', _), ('L-metionina', '0,6 g', _), ('L-triptófano', '0,5 g', _)],
+  nota='La marca solo da los aminoácidos, no la tabla de energía.')
+TI = 'tienda'
+M('396', rac=30, txt='1 ración (30 g)', fuente=TI, url='https://mabegonutricionydeporte.com/whey-concentrado/415-511-premium-whey-100-2-kg-gn-.html',
+  p100=(1559, 373, 4.1, 2.5, 9, 4.3, _, 75, 0.85), nota='Tabla copiada igual en dos tiendas (Mabego y Mundobiosport). La columna por ración está calculada.')
+M('246', rac=30, txt='1 cacito (30 g)', cacito=30, sabor='Minidona blanco', fuente=TI, url='https://cerrefit.es/case%C3%ADna/7470-micellar-casein-1kg-minidona-blanco-big-659675525921.html',
+  tomar='30 g en 300-350 ml de agua o leche desnatada, mejor antes de dormir',
+  p100=(1572.66, 376.23, 4.8, 3.04, 6.9, 6.44, 0, 76.35, 0.44), prac=(471.84, 112.88, 1.44, 0.91, 2.07, 1.93, 0, 22.91, 0.13))
+M('207', rac=30, txt='1 cacito (30 g)', cacito=30, sabor='Natillas', fuente=TI, url='https://www.nutrideon.es/inicio/5461-big-micellar-casein-1kg-0803562905456.html',
+  tomar='1 cacito (30 g) en 300-350 ml de agua o leche desnatada, antes de dormir',
+  p100=(1524, 364.6, 3.1, 1.9, 8, 5.6, 1.4, 75.5, 0.25), prac=(457.5, 109.4, 0.9, 0.6, 2.4, 1.7, 0.4, 22.6, 0.07), nota='Valores del sabor natillas; varían algo según el sabor.')
+M('95', rac=18.9, txt='1 ración (18,9 g)', fuente=TI, url='https://www.fitadium.com/es/4251-moonstruck-ii-pre-entrenamiento-510g.html',
+  prac=(255, 60, _, _, _, _, _, 13, 0.1), activos=[('Complejo bomba (arginina, AAKG, beta-alanina, citrulina)', '13 g', _), ('Complejo Nox (remolacha y vid)', '2 g', _), ('Energía y concentración (cafeína, ginkgo, ginseng, té verde)', '450 mg', _)],
+  nota='Lleva cafeína: solo adultos. La tienda no deja claro a qué fila corresponden los 2 g de la tabla, así que no se muestran grasas ni hidratos.')
