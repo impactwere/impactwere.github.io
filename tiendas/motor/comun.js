@@ -831,7 +831,7 @@
     if (enIngles) { // se entiende lo básico y se contesta en español (con una línea en inglés)
       ent = { ...ent, texto: [[/\bdo you ship to\b/gi, 'enviais a'], [/\b(do you )?ship(ping)?\b/gi, 'envio'], [/\bdelivery\b/gi, 'envio'], [/\b(uk|united kingdom|england)\b/gi, 'reino unido'], [/\bhow much (is|are|does)?\b/gi, 'cuanto cuesta'], [/\bprice\b/gi, 'precio'], [/\bprotein\b/gi, 'proteina'], [/\bcreatine\b/gi, 'creatina'], [/\bvanilla\b/gi, 'vainilla'], [/\bstrawberry\b/gi, 'fresa'], [/\b(do you have|have you got|is there)\b/gi, 'teneis'], [/\b(hello|hi)\b/gi, 'hola'], [/\bthanks?( you)?\b/gi, 'gracias'], [/\band\b/gi, 'y'], [/\bsorry,? i mean\b/gi, ''], [/\bwhey\b/gi, 'whey']].reduce((x, [a, b]) => x.replace(a, b), crudo) };
       s.ingles = Date.now();
-    }
+    } else if (s.ingles) delete s.ingles;
     if (false) return B(`Sorry, for now I can only help in Spanish 🙏 You can write to us in Spanish or call +34 ${C.telefono || ''}.\n\nPor ahora solo atiendo en español. Escríbeme en español y te ayudo al momento.`, [['m_humano', 'Hablar con nosotros']]);
     const crudo2 = String(ent.texto || '');
     const jerga = (x) => [ // abreviaturas de móvil y jerga de gimnasio
@@ -858,6 +858,7 @@
       if (corta && /\b(la|el) otr[oa]\b/.test(base) && ult && (s.cmp || []).length < 2 && lista.length === 2 && lista.some((x) => x.id === ult.id)) { const o = lista.find((x) => x.id !== ult.id); s.prod = o.id; guardar(); return ficha(o); }
       if (corta && /\b(la|el) otr[oa]\b/.test(base) && !ult && lista.length === 2) { s.prod = lista[1].id; guardar(); return ficha(lista[1]); }
       if (corta && /\b(la|el) otr[oa]\b/.test(base) && ult && (s.cmp || []).length >= 2) { const o = (s.cmp || []).map(prodCfg).filter(Boolean).find((x) => x.id !== ult.id); if (o) base += ` ${norm(o.nombre)}`; }
+      else if (corta && !ult && lista.length >= 2 && /^(y )?(cuanto (vale|cuesta|cuestan|valen)|que precio tienen?|precios?)( esas?| esos?)?$/.test(base)) return B(`Los precios:\n${lista.slice(0, 6).map((x) => `• ${x.nombre}: ${euro(x.precio)}${x.antes ? ` (antes ${euro(x.antes)})` : ''}`).join('\n')}`, lista.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]));
       else if (corta && ult && /^(y )?(cuanto (vale|cuesta)|que precio tiene|precio|a cuanto (sale|esta))( esa| ese| eso)?$/.test(base)) return B(`*${ult.nombre}*: ${euro(ult.precio)}${porKg(ult) ? ` · ${porKg(ult).toFixed(2).replace('.', ',')} €/kg` : ''} · ${stock(ult.id) > 0 ? 'en stock' : 'agotado ahora mismo'}`, stock(ult.id) > 0 ? [[`pq_${ult.id}`, 'Más dudas de este']] : [[`esp_${ult.id}`, 'Avísame cuando llegue']]);
       else if (corta && ult && /\b(esa|ese|esta|este|eso|la de antes|el de antes|lo de antes|cuanto vale|cuanto cuesta|que precio|precio|me lo llevo|lo quiero|la quiero)\b/.test(base) && !buscarProducto(base) && !categoriaEnTexto(base)) base += ` ${norm(ult.nombre)}`;
     }
