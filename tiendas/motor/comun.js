@@ -468,8 +468,23 @@
   const FRAC_PROT = (x) => { const tp = tipoDe(x); if (x.cat !== 'proteinas' && x.cat !== 'gainers') return 0; if (tp.gainer) return 0.2; if (tp.beef || tp.iso) return 0.88; if (tp.caseina) return 0.8; if (tp.vegan || tp.leche) return 0.75; return 0; };
   const protPorEuro = (x) => { const m = medida(x); const f = FRAC_PROT(x); return m?.g && !m.liq && f ? x.precio / ((m.g * f) / 100) : null; }; // € por 100 g de proteína (aprox.)
   function productosNombrados(t) {
+    // un trozo de la frase → un producto: primero la búsqueda normal; si dice «iso/isolate» y sale uno que no lo es, o no sale ninguno,
+    // se limpia el trozo («hola, quiero comparar la whey isolate de GN» → «isolate gn») y vale si la búsqueda por palabras deja uno solo
+    const uno = (tr) => {
+      const iso = /\b(iso|isolate|aislad\w*)\b/.test(tr); let p = buscarProducto(tr);
+      if (p && iso && !/\b(iso|isolate|aislad)/i.test(p.nombre)) p = null;
+      if (p) return p;
+      const q = tr.replace(/\b(hola|buenas|quiero|queria|comparar|compara\w*|dime|cual|me|conviene|mejor|la|el|las|los|de|del|una|un|whey)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!q) return null; const b = buscarProducto(q); if (b && (!iso || /\b(iso|isolate|aislad)/i.test(b.nombre))) return b;
+      { // «isolate de GN»: la marca más las demás palabras, entre los productos de esa marca
+        const m = marcasTienda().find((x) => norm(x).split(' ').some((w) => w.length >= 2 && new RegExp(`\\b${w}\\b`).test(q)));
+        if (m) { const resto = q.split(' ').filter((w) => !norm(m).split(' ').includes(w) && w !== 'nutrition'); const c = C.productos.filter((x) => x.marca === m && !x.servicio && resto.every((w) => norm(x.nombre).includes(w.replace(/^isolate$/, 'iso'))));
+          if (c.length === 1) return c[0]; }
+      }
+      const l2 = porPalabra(q) || porClave(q); return l2 && l2.length === 1 ? l2[0] : null;
+    };
     const l = [];
-    for (const tr of t.split(/\s*(?:,|;|\bcon\b|\by\b|\be\b|\bvs\b|\bversus\b|\bo\b|\bu\b|\bfrente a\b|\bcontra\b|\bentre\b|\bmejor que\b)\s*/)) { if (tr.split(' ').filter((w) => w.length > 2).length === 0) continue; const p = buscarProducto(tr); if (p && !l.includes(p) && !p.servicio) l.push(p); }
+    for (const tr of t.split(/\s*(?:,|;|\bcon\b|\by\b|\be\b|\bvs\b|\bversus\b|\bo\b|\bu\b|\bfrente a\b|\bcontra\b|\bentre\b|\bmejor que\b)\s*/)) { if (tr.split(' ').filter((w) => w.length > 2).length === 0) continue; const p = uno(tr); if (p && !l.includes(p) && !p.servicio) l.push(p); }
     return l;
   }
   function comparaVarios(l, s) {
@@ -752,6 +767,7 @@
       if (id === 'm_pedido') return estadoDe('');
       if (id.startsWith('ver_') || id.startsWith('esp_')) s.prod = id.slice(4);
       if (id === 'm_envio') return B(C.bot.envios);
+      if (/^cmp_/.test(id) && (!s.cmp?.length || Date.now() - (s.cmpTs || 0) > 30 * 60e3)) { const ll = (s.lista || []).map(prodCfg).filter((x) => x && !x.servicio).slice(0, 4); if (ll.length >= 2) { s.cmp = ll.map((x) => x.id); s.cmpTs = Date.now(); guardar(); } }
       if (/^cmp_/.test(id)) { const q = { cmp_kilo: 'cual sale mejor por kilo', cmp_lact: 'cual es mejor si soy intolerante a la lactosa', cmp_def: 'cual es mejor para definir', cmp_masa: 'cual es mejor para ganar masa muscular' }[id]; const r = q && sobreComparacion(norm(q), s, true); if (r) return r; return B('Esa comparación ya no la tengo a mano: dime qué productos quieres comparar.'); }
       if (id === 'm_humano' && C.contactoWhatsapp && C.whatsapp && (canalAct === 'web' || String(canalAct).startsWith('app'))) { aviso('humano', 'Un cliente de la web pasa al WhatsApp de la tienda.'); return B(`Te paso con el equipo de ${C.nombre} 💬 Pulsa el botón y se abre su WhatsApp con tu pregunta ya escrita. Te contestan en horario de tienda${C.telefono ? `; si lo prefieres, llama al ${C.telefono}` : ''}.`, [['m_whatsapp', '💬 Abrir WhatsApp de la tienda']]); }
       if (id === 'm_humano') { if (E.avisos.some((a) => a.tipo === 'humano' && a.canal === canalAct && !a.hecho && Date.now() - a.ts < 30 * 60e3)) return B(`Ya se lo he pasado al equipo 👍 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); aviso('humano', 'Un cliente quiere hablar con una persona (chat de la web).'); return B(`Te paso con el equipo 💁 Te contestan por este chat en cuanto puedan${C.telefono ? ` (o llama al ${C.telefono})` : ''}.`); }
@@ -875,6 +891,7 @@
     { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
       if (misAp.length && !numPed && /\b(cancela\w*|anula\w*|ya no lo quiero|ya no la quiero|quita el apartado|borra el apartado)\b/.test(t)) { if (misAp.length === 1) return responder({ id: `can_${misAp[0].id}` }); return B(`Tienes ${misAp.length} apartados. ¿Cuál cancelo?\n${misAp.map((x) => `• *${x.id}*: ${x.lineas.map((l) => prodCfg(l.id)?.nombre).join(', ')}`).join('\n')}`, misAp.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])); }
       if (/\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
+    if (!s.delicado && /\b(compar\w*|vs|versus|cual (me )?(conviene|es mejor|sale mejor|elijo|compro)|con cual me quedo)\b/.test(t)) { const nn = productosNombrados(t); if (nn.length >= 2) return comparaVarios(nn, s); }
     if (faq && faq.prio && !numPed) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     const dePedido = /\bpedido\b/.test(t) && /\b(cuando|sale|salio|salido|llega|llegado|estado|como va|confirm\w*|pague|pagado|buscad\w*|buscar\w*|numero|donde)\b/.test(t);
     if (numPed || queja || dePedido || /\b(mi pedido|donde esta mi pedido|como va (mi|el) pedido|seguimiento|cuando llega mi pedido|estado del pedido|que tengo pendiente|tengo algo pendiente|mis pedidos|mi apartado|que tengo apartado|lo que tengo apartado)\b/.test(t)) return estadoDe(`${ent.texto} ${t}`, queja);
@@ -964,7 +981,8 @@
       const resto = sb ? pal.filter((w) => !PALABRAS_VACIAS.has(w) && !sb.n.split(' ').includes(w)) : [];
       if (sb && previo && s.ultimo !== 'lista' && !resto.length && !/\b(teneis|tienes|tenes|tienen|hay|algo|alguno|alguna|otros?|otras?|busco|algun)\b/.test(t) && !categoriaEnTexto(t) && !marcaEnTexto(t) && ops.some((o) => norm(o).includes(sb.n))) { s.prod = previo.id; guardar(); return { accion: { mira: previo.id }, ...B(`Perfecto: *${previo.nombre}* en sabor *${ops.find((o) => norm(o) === sb.n) || ops.find((o) => norm(o).includes(sb.n))}*, ${euro(previo.precio)}. El sabor lo eliges al añadirlo al carrito.`, [[`ver_${previo.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; } }
     { const r = busquedaFiltrada(t, s); if (r) return r; }
-    { const l = !dieta && (porPalabra(t) || porClave(t)); if (l) { recuerdaLista(s, l); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
+    { const l = !dieta && (porPalabra(t) || porClave(t)); if (l && l.length >= 2 && l.length <= 4 && /\b(compar\w*|vs|versus|cual (es )?(mejor|me conviene|sale mejor)|cual me (conviene|quedo|llevo)|diferencia\w*)\b/.test(t)) { recuerdaLista(s, l); return comparaVarios(l, s); }
+      if (l) { recuerdaLista(s, l); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
     if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = afinaConcreto(C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0), t, new Set(norm(cat.nombre).split(' ').map(sing))).sort((a, b) => a.precio - b.precio).slice(0, 3); recuerdaLista(s, l); guardar(); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
     { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos|pavitos|napos)/) || [])[1]) || Number((String(ent.texto || '').match(/(\d{2,3}) ?€/) || [])[1]) || 0;

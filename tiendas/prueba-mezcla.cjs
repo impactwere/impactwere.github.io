@@ -13,4 +13,8 @@ caso('x4', 'soy nuevo en el gym y tengo poco presupuesto', /Para empezar no nece
 caso('x5', 'mi correo es el de siempre, pero no me llega nada', /spam/, 'el correo no llega: spam');
 caso('x6', 'compara la creapure 300gr con la premium creatina creapure', /Te comparo/, 'compara dos creatinas');
 caso('x6', '#cmp_lact', /Ninguna de estas es de leche/, 'creatinas: no son de leche');
+caso('x7', 'hola, quiero comparar la whey isolate de GN con la premium whey de GN, cual me conviene', /Te comparo los dos[\s\S]*Premium Isolate[\s\S]*Premium Whey/, 'compara «la whey isolate de GN» con «la premium whey de GN»');
+caso('x7', '#cmp_lact', /te sentará mejor \*GN Nutrition Premium Isolate/, 'botón de lactosa con esa comparación');
+caso('x8', 'y el hydrobeef de 900g vs el de 1,8kg, cual es mejor', /Te comparo los dos/, 'dos tamaños del mismo producto');
+caso('x8', '#cmp_kilo', /Por kilo sale mejor[\s\S]*1,8 kg/, 'por kilo, el grande');
 console.log(`${n} comprobaciones · ${mal} mal`);
