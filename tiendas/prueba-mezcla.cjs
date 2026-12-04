@@ -40,4 +40,11 @@ caso('x19', 'Soy mujer, no hombre. No entreno nada, solo quiero bajar peso. ¿Qu
 caso('x19', 'Algo que me quite las ganas de picar', /ganas de picar no hay pastilla/, 'ganas de picar');
 caso('x20', 'Me sientan mal las cosas con lácteos', /intolerancia a la lactosa/, '«lácteos» es lactosa');
 caso('x21', 'tengo una creatina que caduca en marzo de 2025, me lo cambiais?', /Mándanos una foto/, 'producto caducado');
+caso('x22', 'Me quedo con la creatina Creapure de 500 g', /^(?![\s\S]*No lo hagas)[\s\S]*Creapure monohidrato 500G/, '«de 500 g» es el tamaño, no una dosis');
+caso('x22', 'apartamela', /Apartado[\s\S]*Creapure monohidrato 500G/, 'aparta la de 500 g');
+caso('x22', 'Vale, ahora apártame también la premium isolate', /Apartado[\s\S]*Premium Isolate/, '«Vale,» no es un nombre: aparta la segunda');
+caso('x22', '¿Cuánto llevo ahora?', /Esto es lo que tienes apartado[\s\S]*En total/, 'resumen de los apartados con total');
+caso('x22', 'Quita la creatina, no la quiero', /¿Cancelo el apartado \*AJ-\d+\*\? \(1 × Premium Creatina/, 'quitar el apartado de la creatina');
+caso('x23', 'proteína premium whey, creapure 300gr y premium isolate, ¿cuánto es en total?', /Total: \*146,80 €\*/, 'total de varios productos');
+caso('x24', '¿Cuánto tiempo me guardáis un producto apartado y cómo lo cancelo?', /48 h/, 'cuánto se guarda un apartado (no el tiempo)');
 console.log(`${n} comprobaciones · ${mal} mal`);
