@@ -189,5 +189,15 @@ caso('h24c', 'QUE PROTEINA ES LA MAS BARATA??? Y SI COMPRO 2 ME HACEIS DESCUENTO
 caso('h24d', 'tengo el codigo VERANO25 y no funciona', /VERANO25/);
 caso('h24e', 'y si tomo mucha proteina me hace dano a los rinyones?', /médico/, /Proteínas\*/);
 caso('h24f', "Quant triga l'enviament a Barcelona?", /MRW/, NOSE);
+// simulación h25 (ronda general)
+caso('h25a', 'hago fondo en bici, 4-5 horas los domingos, que geles o electrolitos me recomiendas?', null, /cerrado/);
+caso('h25b', 'aceptais amex?', /American Express/, /Productos de Amix/);
+caso('h25c', 'teneis anabolicos o prohormonas?', /no vendemos/, /traerlo/);
+caso('h25d', 'el regalo con cuenta lo podria tener? es que no tengo cuenta', /50 €/, NOSE);
+caso('h25e', 'y el pre entreno tiene cafeina? no me sienta bien el cafe', /sin estimulantes/, /Cafeína Vitobest/);
+caso('h25f', 'vale, el premio por pedido cual es?', /premios/, NOSE);
+caso('h25g', 'cuantos gramos de proteina al dia recomendais?', /30 g/);
+caso('h25h', 'que es lo mejor para empezar sin gastar mucho?', /creatina/, NOSE);
+caso('h25i', 'abris los domingos?', /cerrado/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
