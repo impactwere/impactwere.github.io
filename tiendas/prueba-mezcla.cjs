@@ -81,4 +81,14 @@ caso('x43', 'apártame la Creapure de 500', /Apartado[\s\S]*Creapure monohidrato
 caso('x44', 'que creatinas teneis', /Creatinas/, 'lista');
 caso('x44', 'Sí, apártame la 1, solo una', /Apartado[\s\S]*\n1 ×/, '«solo una» aparta una');
 caso('x45', 'Perfecto, muchas gracias por todo, el lunes paso por la tienda', /¡A ti/, 'despedida larga');
+caso('x46', 'la premium creapure', /Creapure/, 'producto en foco');
+caso('x46', '2 botes de whey de chocolate, ¿los apartas?', /¿Cuál quieres que te aparte\?/, 'nombra otro tipo: pregunta antes de apartar');
+caso('x47', 'Apártame 3 premium whey y 2 creatinas de llave ácida', /Apartado[\s\S]*3 × GN Nutrition Premium Whey[\s\S]*2 × Creatina de Llave/, 'apartar varios productos a la vez');
+caso('x48', 'Quiero recogerlo el sábado por la mañana', /sábados y domingos\* la tienda está \*cerrada/, 'el sábado está cerrado');
+caso('x48', '¿puedo pagar con bizum?', /Bizum/, 'pagar con Bizum');
+caso('x48', '¿Lo podéis mandar a Toledo?', /península/, 'enviar a otra ciudad');
+caso('x48', '¿Tenéis precio por cantidad? soy entrenador', /precio especial/, 'precio por cantidad');
+caso('x49', 'la premium whey', /Premium Whey/, 'producto');
+caso('x49', 'apartamela', /Apartado/, 'apartar');
+caso('x49', 'Que sean 2 botes, por favor', /Para dejarlo en \*2\*/, 'cambiar la cantidad del apartado');
 console.log(`${n} comprobaciones · ${mal} mal`);
