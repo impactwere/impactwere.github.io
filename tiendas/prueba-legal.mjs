@@ -89,7 +89,7 @@ ok(/Seguro/.test(await txt(a, '[data-rgpd="borra"]')), '«Borrar» pide confirma
 await clic(a, '[data-rgpd="borra"]'); await espera(300);
 const quedan = await a.evaluate(() => TO.E().pedidos.filter((p) => p.cliente.nombre === 'Laura Gómez'));
 ok(quedan.some((p) => p.cliente.bloqueado) && quedan.filter((p) => p.cliente.bloqueado).every((p) => !p.cliente.tel && !p.cliente.email && !p.cliente.dir), 'borrar quita teléfono, correo y dirección de sus pedidos (se conservan bloqueados para la contabilidad)');
-await clic(a, '[data-p="pedidos"]'); await espera(300);
+await clic(a, '[data-p="pedidos"]'); await espera(300); if (await a.$('[data-fped="todos"]')) { await clic(a, '[data-fped="todos"]'); await espera(300); } // sus pedidos ya están entregados: se ven en «Todos»
 ok(/Datos borrados \(RGPD\)/.test(await txt(a, '#cont')), 'en Pedidos ya sale «Datos borrados (RGPD)»');
 await clic(a, '[data-p="seguridad"]'); await espera(300);
 ok(/Borró datos de un cliente/.test(await txt(a, '#cont')), 'y queda registrado quién lo hizo');
