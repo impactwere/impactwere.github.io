@@ -1,0 +1,3388 @@
+{
+"462": {
+"tipo": "macros",
+"nota": "Los hidratos incluyen 42 g de polialcoholes (maltitol) por 100 g; un consumo excesivo puede tener efecto laxante.",
+"como": "1-2 cucharadas al día, para untar o mezclar con yogur o porridge",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": null,
+"kcal": 566,
+"grasas": 34,
+"saturadas": 8.9,
+"hidratos": 44,
+"azucares": 1.9,
+"fibra": 0.9,
+"proteinas": 21,
+"sal": 0.22
+}
+},
+"461": {
+"tipo": "macros",
+"racion": "1 barrita (55 g)",
+"fuente": "ficha AJ7",
+"g": 55,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1572,
+"kcal": 376,
+"grasas": 15,
+"saturadas": 7.1,
+"hidratos": 34,
+"azucares": 3.6,
+"fibra": null,
+"proteinas": 37,
+"sal": 0.42
+},
+"prac": {
+"kj": 864,
+"kcal": 207,
+"grasas": 8.4,
+"saturadas": 3.9,
+"hidratos": 19,
+"azucares": 2,
+"fibra": null,
+"proteinas": 20,
+"sal": 0.23
+}
+},
+"460": {
+"tipo": "macros",
+"racion": "1 barrita (50 g)",
+"fuente": "ficha AJ7",
+"g": 50,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1559,
+"kcal": 375,
+"grasas": 18,
+"saturadas": 15,
+"hidratos": 28,
+"azucares": 1.8,
+"fibra": null,
+"proteinas": 27,
+"sal": 0.77
+},
+"prac": {
+"kj": 780,
+"kcal": 188,
+"grasas": 9.2,
+"saturadas": 7.6,
+"hidratos": 14,
+"azucares": 0.9,
+"fibra": null,
+"proteinas": 13.3,
+"sal": 0.39
+}
+},
+"423": {
+"tipo": "macros",
+"nota": "La ficha no indica si es por 100 g o por 100 ml.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": null,
+"kcal": 19.2,
+"grasas": null,
+"saturadas": null,
+"hidratos": 4.3,
+"azucares": 1.7,
+"fibra": 1,
+"proteinas": 0,
+"sal": 2.3
+}
+},
+"422": {
+"tipo": "macros",
+"nota": "La ficha no indica si es por 100 g o por 100 ml.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": null,
+"kcal": 20,
+"grasas": 0.3,
+"saturadas": 0.2,
+"hidratos": 2.3,
+"azucares": 0.1,
+"fibra": 2.6,
+"proteinas": 0.6,
+"sal": 2.46
+}
+},
+"421": {
+"tipo": "macros",
+"nota": "La ficha no indica si es por 100 g o por 100 ml.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": null,
+"kcal": 18.5,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 4.1,
+"azucares": 1.4,
+"fibra": 1.2,
+"proteinas": 0,
+"sal": 2.4
+}
+},
+"419": {
+"tipo": "macros",
+"nota": "La ficha no indica si es por 100 g o por 100 ml.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": null,
+"kcal": 20,
+"grasas": 0.2,
+"saturadas": 0,
+"hidratos": 2.6,
+"azucares": 1,
+"fibra": 0.9,
+"proteinas": 0.5,
+"sal": 2.29
+}
+},
+"418": {
+"tipo": "macros",
+"nota": "Lleva eritritol, que casi no aporta calorías.",
+"racion": "1 servicio (10 ml)",
+"como": "Aplicar sobre el plato",
+"raciones": 31,
+"fuente": "ficha AJ7",
+"g": 10,
+"ud": "ml",
+"base": "100 g",
+"calculado": true,
+"p100": {
+"kj": null,
+"kcal": 71,
+"grasas": null,
+"saturadas": null,
+"hidratos": 8,
+"azucares": null,
+"fibra": null,
+"proteinas": 0.1,
+"sal": 0.5
+},
+"prac": {
+"kj": null,
+"kcal": 7.1,
+"grasas": null,
+"saturadas": null,
+"hidratos": 0.8,
+"azucares": null,
+"fibra": null,
+"proteinas": 0.01,
+"sal": 0.05
+}
+},
+"417": {
+"tipo": "macros",
+"nota": "La ficha no indica si es por 100 g o por 100 ml.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": null,
+"kcal": 19.3,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 4.4,
+"azucares": 0.6,
+"fibra": 0.7,
+"proteinas": 0.1,
+"sal": 0.34
+}
+},
+"416": {
+"tipo": "macros",
+"racion": "10 g",
+"fuente": "ficha AJ7",
+"g": 10,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 756,
+"kcal": 180,
+"grasas": 15,
+"saturadas": 2.5,
+"hidratos": 8.8,
+"azucares": 3.8,
+"fibra": null,
+"proteinas": 1.5,
+"sal": 1.4
+},
+"prac": {
+"kj": 75.6,
+"kcal": 18,
+"grasas": 1.5,
+"saturadas": 0.25,
+"hidratos": 0.88,
+"azucares": 0.38,
+"fibra": null,
+"proteinas": 0.15,
+"sal": 0.14
+}
+},
+"415": {
+"tipo": "macros",
+"racion": "10 g",
+"fuente": "ficha AJ7",
+"g": 10,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 752,
+"kcal": 179,
+"grasas": 16.3,
+"saturadas": 2,
+"hidratos": 6.6,
+"azucares": 2.3,
+"fibra": null,
+"proteinas": 0.9,
+"sal": 1.28
+},
+"prac": {
+"kj": 75.2,
+"kcal": 17.9,
+"grasas": 1.63,
+"saturadas": 0.2,
+"hidratos": 0.66,
+"azucares": 0.23,
+"fibra": null,
+"proteinas": 0.09,
+"sal": 0.13
+}
+},
+"354": {
+"tipo": "macros",
+"racion": "1 porción (20 g)",
+"raciones": 15,
+"fuente": "ficha AJ7",
+"g": 20,
+"ud": "g",
+"base": "100 g",
+"prac": {
+"kj": null,
+"kcal": 3,
+"grasas": 0.1,
+"saturadas": 0.1,
+"hidratos": 0.4,
+"azucares": null,
+"fibra": 0.1,
+"proteinas": 0.1,
+"sal": 0.3
+}
+},
+"352": {
+"tipo": "macros",
+"racion": "1 porción (20 g)",
+"raciones": 15,
+"fuente": "ficha AJ7",
+"g": 20,
+"ud": "g",
+"base": "100 g",
+"prac": {
+"kj": null,
+"kcal": 4,
+"grasas": null,
+"saturadas": null,
+"hidratos": 0.8,
+"azucares": 0.5,
+"fibra": 0.5,
+"proteinas": 0.1,
+"sal": 0.2
+}
+},
+"324": {
+"tipo": "macros",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 83,
+"kcal": 20,
+"grasas": 0.2,
+"saturadas": 0,
+"hidratos": 3.5,
+"azucares": 0.8,
+"fibra": 0.7,
+"proteinas": 0.6,
+"sal": 0.2
+}
+},
+"321": {
+"tipo": "macros",
+"racion": "10 g",
+"fuente": "ficha AJ7",
+"g": 10,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 126,
+"kcal": 30,
+"grasas": 0.5,
+"saturadas": 0.1,
+"hidratos": 5.5,
+"azucares": 0.4,
+"fibra": 0.6,
+"proteinas": 0.5,
+"sal": 1.95
+},
+"prac": {
+"kj": 12.6,
+"kcal": 3,
+"grasas": 0.05,
+"saturadas": 0.01,
+"hidratos": 0.55,
+"azucares": 0.04,
+"fibra": 0.06,
+"proteinas": 0.05,
+"sal": 0.2
+}
+},
+"432": {
+"tipo": "macros",
+"racion": "1 ración (30 g)",
+"raciones": 66,
+"fuente": "ficha AJ7",
+"g": 30,
+"ud": "g",
+"sabor": "Chocolate blanco",
+"base": "100 g",
+"p100": {
+"kj": 1599,
+"kcal": 377.55,
+"grasas": 5.75,
+"saturadas": 3.25,
+"hidratos": 4.05,
+"azucares": 2.73,
+"fibra": null,
+"proteinas": 77.4,
+"sal": 0.83
+},
+"prac": {
+"kj": 479.7,
+"kcal": 113.26,
+"grasas": 1.75,
+"saturadas": 0.97,
+"hidratos": 1.21,
+"azucares": 0.81,
+"fibra": null,
+"proteinas": 23.2,
+"sal": 0.25
+}
+},
+"307": {
+"tipo": "macros",
+"nota": "Ingrediente: 100 % cacahuete.",
+"racion": "1 porción (50 g)",
+"raciones": 20,
+"fuente": "ficha AJ7",
+"g": 50,
+"ud": "g",
+"base": "100 g",
+"prac": {
+"kj": null,
+"kcal": 280,
+"grasas": 23.1,
+"saturadas": 3.1,
+"hidratos": 9.6,
+"azucares": 3.1,
+"fibra": 3.6,
+"proteinas": 12.8,
+"sal": 0
+}
+},
+"249": {
+"tipo": "macros",
+"nota": "La ficha mezcla «por porción» y «por 100 g»; los valores parecen por 100 g. Lleva maltitol.",
+"racion": "1 porción (10 g)",
+"como": "Servir al gusto",
+"raciones": 31,
+"fuente": "ficha AJ7",
+"g": 10,
+"ud": "g",
+"base": "100 g",
+"calculado": true,
+"p100": {
+"kj": null,
+"kcal": 64,
+"grasas": 1.5,
+"saturadas": 0.6,
+"hidratos": 14.5,
+"azucares": 3.1,
+"fibra": null,
+"proteinas": 0.4,
+"sal": null
+},
+"prac": {
+"kj": null,
+"kcal": 6.4,
+"grasas": 0.15,
+"saturadas": 0.06,
+"hidratos": 1.45,
+"azucares": 0.31,
+"fibra": null,
+"proteinas": 0.04,
+"sal": null
+}
+},
+"247": {
+"tipo": "macros",
+"nota": "Lleva maltitol: un consumo excesivo puede tener efecto laxante.",
+"racion": "1 barrita (60 g)",
+"fuente": "ficha AJ7",
+"g": 60,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1567,
+"kcal": 374,
+"grasas": 13.5,
+"saturadas": 9.5,
+"hidratos": 45,
+"azucares": 3.9,
+"fibra": null,
+"proteinas": 30,
+"sal": 0.45
+},
+"prac": {
+"kj": 940,
+"kcal": 225,
+"grasas": 8.1,
+"saturadas": 5.7,
+"hidratos": 27,
+"azucares": 2.4,
+"fibra": null,
+"proteinas": 18,
+"sal": 0.27
+}
+},
+"241": {
+"tipo": "macros",
+"racion": "1 barrita (60 g)",
+"fuente": "ficha AJ7",
+"g": 60,
+"ud": "g",
+"sabor": "Original",
+"base": "100 g",
+"p100": {
+"kj": 1722,
+"kcal": 413,
+"grasas": 20.7,
+"saturadas": 9.3,
+"hidratos": 40.5,
+"azucares": 2.4,
+"fibra": 3.2,
+"proteinas": 26,
+"sal": 0.21
+},
+"prac": {
+"kj": 1033,
+"kcal": 248,
+"grasas": 12.4,
+"saturadas": 5.6,
+"hidratos": 24.3,
+"azucares": 1.5,
+"fibra": 1.9,
+"proteinas": 15.5,
+"sal": 0.13
+}
+},
+"146": {
+"tipo": "macros",
+"nota": "Los hidratos incluyen 15 g de polialcoholes por 100 g.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1500.6,
+"kcal": 359,
+"grasas": 16.2,
+"saturadas": 8.6,
+"hidratos": 26.1,
+"azucares": 1.2,
+"fibra": 3.8,
+"proteinas": 27.2,
+"sal": 0.01
+}
+},
+"145": {
+"tipo": "macros",
+"nota": "Los hidratos incluyen 15 g de polialcoholes por 100 g.",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1500.6,
+"kcal": 359,
+"grasas": 16.2,
+"saturadas": 8.6,
+"hidratos": 26.1,
+"azucares": 1.2,
+"fibra": 3.8,
+"proteinas": 27.2,
+"sal": 0.01
+}
+},
+"144": {
+"tipo": "macros",
+"racion": "Bolsa de 110 g (9 roscos)",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1736.77,
+"kcal": 415.1,
+"grasas": 13.9,
+"saturadas": 3.8,
+"hidratos": 56.3,
+"azucares": 3.9,
+"fibra": 5.9,
+"proteinas": 16.2,
+"sal": 0.09
+}
+},
+"60": {
+"tipo": "macros",
+"nota": "Cacito de unos 33 g: la marca dice que 50 g son «1 cacito y medio».",
+"racion": "50 g (1 cacito y medio)",
+"como": "50 g (1 cacito y medio) en un shaker con 250 ml de agua",
+"fuente": "ficha AJ7",
+"g": 50,
+"ud": "g",
+"cacito": 33,
+"base": "100 g",
+"calculado": true,
+"p100": {
+"kj": 1470.94,
+"kcal": 351.9,
+"grasas": 6.49,
+"saturadas": 0,
+"hidratos": 62.64,
+"azucares": 0.614,
+"fibra": 0,
+"proteinas": 12.29,
+"sal": 0.02
+},
+"prac": {
+"kj": 735.47,
+"kcal": 175.95,
+"grasas": 3.25,
+"saturadas": 0.0,
+"hidratos": 31.32,
+"azucares": 0.31,
+"fibra": 0.0,
+"proteinas": 6.14,
+"sal": 0.01
+}
+},
+"18": {
+"tipo": "macros",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 ml",
+"p100": {
+"kj": null,
+"kcal": 4,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 0,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": 1.8
+}
+},
+"413": {
+"tipo": "dosis",
+"racion": "4 cápsulas (2 tomas de 2)",
+"raciones": 30,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Colágeno hidrolizado",
+"c": "1500 mg",
+"vrn": null
+},
+{
+"n": "Cartílago hidrolizado en polvo",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "· del cual colágeno tipo II",
+"c": "165 mg",
+"vrn": null
+},
+{
+"n": "Ácido hialurónico",
+"c": "130 mg",
+"vrn": null
+},
+{
+"n": "Vitamina C",
+"c": "160 mg",
+"vrn": "200 %"
+},
+{
+"n": "Vitamina A",
+"c": "800 µg",
+"vrn": "100 %"
+},
+{
+"n": "L-lisina",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "L-prolina",
+"c": "100 mg",
+"vrn": null
+}
+]
+},
+"408": {
+"tipo": "dosis",
+"racion": "2 cápsulas blandas",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Aceite de espino amarillo",
+"c": "1600 mg",
+"vrn": null
+},
+{
+"n": "· aporta ácido palmitoleico (omega 7)",
+"c": "480 mg",
+"vrn": null
+},
+{
+"n": "Aceite de comino negro (2,5 % timoquinona)",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "L-carnosina",
+"c": "75 mg",
+"vrn": null
+},
+{
+"n": "Bisglicinato de zinc",
+"c": "35 mg",
+"vrn": null
+},
+{
+"n": "· aporta zinc",
+"c": "10 mg",
+"vrn": "100 %"
+},
+{
+"n": "Vitamina E",
+"c": "13,4 mg",
+"vrn": "111,7 %"
+},
+{
+"n": "Vitamina A",
+"c": "2942 µg RE",
+"vrn": "367,8 %"
+},
+{
+"n": "Molibdeno",
+"c": "90 µg",
+"vrn": "180 %"
+}
+]
+},
+"297": {
+"tipo": "dosis",
+"racion": "2 cápsulas",
+"como": "2 cápsulas antes de una comida principal",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Berberina E.S. 97 %",
+"c": "320 mg",
+"vrn": null
+},
+{
+"n": "Neem 20:1 E.S. 7,5 %",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Orégano E.S. 5:1 (30 % polifenoles)",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Tomillo E.S. 5:1",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Clavo E.S. 10:1",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Menta piperita E.S. 10 %",
+"c": "20 mg",
+"vrn": null
+}
+]
+},
+"426": {
+"tipo": "dosis",
+"racion": "3 perlas",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Aceite de pescado concentrado (AnchOmega®)",
+"c": "3000 mg",
+"vrn": null
+},
+{
+"n": "· EPA",
+"c": "1050 mg",
+"vrn": null
+},
+{
+"n": "· DHA",
+"c": "750 mg",
+"vrn": null
+},
+{
+"n": "Vitamina E",
+"c": "12 mg α-TE",
+"vrn": "100 %"
+}
+],
+"p100": {
+"kj": 3267,
+"kcal": 781,
+"grasas": 87,
+"saturadas": 4.3,
+"hidratos": 0,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": 0
+},
+"prac": {
+"kj": 90,
+"kcal": 21,
+"grasas": 2.4,
+"saturadas": 0.12,
+"hidratos": 0,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": 0
+}
+},
+"348": {
+"tipo": "dosis",
+"nota": "Contiene crustáceos (krill).",
+"racion": "2 perlas",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Aceite de krill (Rimfrost)",
+"c": "855 mg",
+"vrn": null
+},
+{
+"n": "Luteína 20 % (LuMarin™)",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Astaxantina 10 % (AstaReal®)",
+"c": "25 mg",
+"vrn": null
+},
+{
+"n": "Zeaxantina 10 % (Zeaxanatur®)",
+"c": "20 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 3028.63,
+"kcal": 733.96,
+"grasas": 71.43,
+"saturadas": 16.49,
+"hidratos": 7.05,
+"azucares": 0,
+"fibra": null,
+"proteinas": 18.55,
+"sal": 0
+},
+"prac": {
+"kj": 42.4,
+"kcal": 10.28,
+"grasas": 1,
+"saturadas": 0.24,
+"hidratos": 0.1,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0.26,
+"sal": 0
+}
+},
+"270": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Bisglicinato de magnesio (Albion™)",
+"c": "400 mg",
+"vrn": null
+},
+{
+"n": "· magnesio",
+"c": "72 mg",
+"vrn": "19,2 %"
+}
+]
+},
+"333": {
+"tipo": "dosis",
+"racion": "2 cápsulas",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "DNF-10®",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "· Saccharomyces cerevisiae",
+"c": "400 mg",
+"vrn": null
+},
+{
+"n": "Metabolaid® (verbena de limón e hibisco)",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "Azafrán ext. seco 2 % safranal",
+"c": "60 mg",
+"vrn": null
+}
+]
+},
+"329": {
+"tipo": "dosis",
+"nota": "La ficha no indica los mg de melatonina por comprimido.",
+"racion": "1 comprimido",
+"como": "1 comprimido con un vaso de agua media hora antes de acostarse",
+"fuente": "ficha AJ7"
+},
+"306": {
+"tipo": "dosis",
+"racion": "3 cápsulas",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "GABA",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "Pasiflora ext. seco",
+"c": "400 mg",
+"vrn": null
+},
+{
+"n": "Magnesio",
+"c": "250 mg",
+"vrn": "66,6 %"
+},
+{
+"n": "Uva ext. seco (semillas)",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "L-teanina",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Melatonina",
+"c": "1,9 mg",
+"vrn": null
+}
+]
+},
+"295": {
+"tipo": "dosis",
+"nota": "La ficha no indica las cantidades de vitamina D3 y K2 por comprimido.",
+"racion": "1 comprimido",
+"como": "1 comprimido al día con un vaso de agua",
+"fuente": "ficha AJ7"
+},
+"384": {
+"tipo": "macros",
+"nota": "Los activos son por servicio de 10 g.",
+"racion": "1 cazo raso (10 g)",
+"como": "10 g (1 cazo raso) en 200 ml de agua o leche desnatada",
+"raciones": 30,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Péptidos de colágeno",
+"c": "5,9 g",
+"vrn": null
+},
+{
+"n": "Péptidos de colágeno VERISOL®",
+"c": "2,5 g",
+"vrn": null
+},
+{
+"n": "Vitamina C",
+"c": "500 mg",
+"vrn": "625 %"
+},
+{
+"n": "Ácido hialurónico",
+"c": "120 mg",
+"vrn": null
+},
+{
+"n": "Selenio",
+"c": "150 µg",
+"vrn": "273 %"
+}
+],
+"g": 10,
+"ud": "g",
+"cacito": 10,
+"sabor": "Fresh Lemon",
+"base": "100 g",
+"calculado": true,
+"p100": {
+"kj": null,
+"kcal": 316,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 3.5,
+"azucares": 0.7,
+"fibra": null,
+"proteinas": 76,
+"sal": 0.3
+},
+"prac": {
+"kj": null,
+"kcal": 31.6,
+"grasas": 0.0,
+"saturadas": 0.0,
+"hidratos": 0.35,
+"azucares": 0.07,
+"fibra": null,
+"proteinas": 7.6,
+"sal": 0.03
+}
+},
+"266": {
+"tipo": "dosis",
+"racion": "1 cápsula",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "SAMe (S-adenosil-L-metionina)",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B6",
+"c": "1 mg",
+"vrn": "71,43 %"
+},
+{
+"n": "Folato (vitamina B9)",
+"c": "100 µg",
+"vrn": "50 %"
+},
+{
+"n": "Vitamina B12",
+"c": "0,20 µg",
+"vrn": "8 %"
+}
+]
+},
+"133": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "L-tirosina (Ajinomoto®)",
+"c": "700 mg",
+"vrn": null
+}
+]
+},
+"119": {
+"tipo": "dosis",
+"racion": "2 cápsulas vegetales",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Fosfatidilserina",
+"c": "400 mg",
+"vrn": null
+},
+{
+"n": "L-teanina",
+"c": "400 mg",
+"vrn": null
+},
+{
+"n": "Regaliz ext. seco (2 % glicirricina)",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Rhodiola ext. seco",
+"c": "200 mg",
+"vrn": null
+}
+]
+},
+"68": {
+"tipo": "dosis",
+"nota": "La ficha escribe «sulfato de condroitina MSM 1000 mg 600 mg»: entendemos 1000 mg de condroitina y 600 mg de MSM. Conviene confirmarlo con la etiqueta.",
+"racion": "4 cápsulas (2 tomas de 2)",
+"como": "2 cápsulas dos veces al día, con o sin comida, durante 4-6 semanas",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Sulfato de glucosamina",
+"c": "1500 mg",
+"vrn": null
+},
+{
+"n": "Sulfato de condroitina",
+"c": "1000 mg",
+"vrn": null
+},
+{
+"n": "MSM",
+"c": "600 mg",
+"vrn": null
+},
+{
+"n": "Curcumina",
+"c": "300 mg",
+"vrn": null
+}
+]
+},
+"411": {
+"tipo": "macros",
+"nota": "Cazo de unos 25 g: la marca dice que 50 g son «aproximadamente 2 cazos».",
+"racion": "2 cazos (50 g)",
+"como": "50 g (unos 2 cazos) en 300 ml de agua o leche desnatada, 1-2 veces al día",
+"fuente": "ficha AJ7",
+"g": 50,
+"ud": "g",
+"cacito": 25,
+"base": "100 g",
+"p100": {
+"kj": 1600,
+"kcal": 380,
+"grasas": 3.5,
+"saturadas": 1.9,
+"hidratos": 65,
+"azucares": 10,
+"fibra": null,
+"proteinas": 25,
+"sal": 0.25
+},
+"prac": {
+"kj": 800,
+"kcal": 190,
+"grasas": 1.7,
+"saturadas": 0.9,
+"hidratos": 32.5,
+"azucares": 5,
+"fibra": null,
+"proteinas": 12.5,
+"sal": 0.13
+}
+},
+"315": {
+"tipo": "macros",
+"racion": "1 ración (50 g)",
+"fuente": "ficha AJ7",
+"g": 50,
+"ud": "g",
+"sabor": "Limón",
+"base": "100 g",
+"p100": {
+"kj": 1540,
+"kcal": 368,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 92,
+"azucares": 40,
+"fibra": null,
+"proteinas": 0,
+"sal": 3.24
+},
+"prac": {
+"kj": 770,
+"kcal": 184,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 46,
+"azucares": 20,
+"fibra": null,
+"proteinas": 0,
+"sal": 1.62
+}
+},
+"378": {
+"tipo": "macros",
+"nota": "100 % L-citrulina malato. Cuchara medidora de unos 6 g: la marca dice que 3 g son media cuchara.",
+"racion": "3 g (media cuchara medidora)",
+"como": "3 g (media cuchara medidora) en 300 ml de agua o refresco",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "L-citrulina malato",
+"c": "3 g",
+"vrn": null
+}
+],
+"g": 3,
+"ud": "g",
+"cacito": 6,
+"base": "100 g"
+},
+"377": {
+"tipo": "macros",
+"nota": "Cuchara medidora de unos 4 g: la marca dice que 2 g son media cuchara.",
+"racion": "2 g (media cuchara medidora)",
+"como": "2 g (media cuchara medidora) en 400 ml de agua o refresco, dos veces al día; en días de entreno, una de ellas 30 min antes",
+"raciones": 150,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Beta-alanina",
+"c": "2 g",
+"vrn": null
+}
+],
+"g": 2,
+"ud": "g",
+"cacito": 4,
+"base": "100 g"
+},
+"6": {
+"tipo": "macros",
+"racion": "1 cacito (5 g)",
+"como": "1 cacito (5 g) en 200 ml de agua o zumo 30-60 min antes de entrenar y otro después (10 g al día)",
+"fuente": "ficha AJ7",
+"g": 5,
+"ud": "g",
+"cacito": 5,
+"base": "100 g"
+},
+"398": {
+"tipo": "macros",
+"racion": "1 cazo (20 g)",
+"como": "20 g (1 cazo) en 250 ml de agua antes o después de entrenar",
+"fuente": "ficha AJ7",
+"g": 20,
+"ud": "g",
+"cacito": 20,
+"base": "100 g"
+},
+"402": {
+"tipo": "macros",
+"nota": "Cazo de 20 cc, unos 10 g según la marca.",
+"racion": "2 cazos (20 g)",
+"como": "20 g (2 cazos de 20 cc aprox.) en 200-250 ml de líquido al día",
+"fuente": "ficha AJ7",
+"g": 20,
+"ud": "g",
+"cacito": 10,
+"base": "100 g"
+},
+"264": {
+"tipo": "macros",
+"nota": "La ficha da la columna de ración como 3,4 g; la dosis diaria es 4 g de producto con 3,4 g de creatina.",
+"racion": "1 dosis (4 g)",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Creatina monohidrato (Creapure®)",
+"c": "3,4 g",
+"vrn": null
+}
+],
+"g": 4,
+"ud": "g",
+"sabor": "Limón",
+"base": "100 g",
+"p100": {
+"kj": 1584,
+"kcal": 373,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 5.7,
+"azucares": 0.4,
+"fibra": null,
+"proteinas": 0,
+"sal": 0
+},
+"prac": {
+"kj": 54,
+"kcal": 13,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 0.2,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": 0
+}
+},
+"399": {
+"tipo": "macros",
+"nota": "Incluye cacito dosificador de 5 ml: 1 cacito raso son unos 3 g.",
+"racion": "1 cacito raso (3 g)",
+"como": "1 cacito raso (5 ml, unos 3 g) al día",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Creatina monohidrato (Creapure®)",
+"c": "3 g",
+"vrn": null
+}
+],
+"g": 3,
+"ud": "g",
+"cacito": 3,
+"base": "100 g"
+},
+"387": {
+"tipo": "macros",
+"racion": "3 g",
+"raciones": 100,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Creatina monohidrato (Creapure®)",
+"c": "3 g",
+"vrn": null
+}
+],
+"g": 3,
+"ud": "g",
+"base": "100 g"
+},
+"438": {
+"tipo": "macros",
+"nota": "Completar los macros con la etiqueta de BIG.",
+"racion": "1 scoop (4 g)",
+"como": "1 dosis directamente en la boca y un sorbo de agua fría",
+"fuente": "ficha AJ7",
+"g": 4,
+"ud": "g",
+"cacito": 4,
+"base": "100 g"
+},
+"302": {
+"tipo": "macros",
+"nota": "Sustitutivo de comida. La ficha da más vitaminas y minerales; aquí solo los primeros.",
+"racion": "1 dosis (30 g = 4 cucharadas soperas rasas)",
+"como": "30 g en un shaker con 300 ml de agua, 1 vez al día",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Calcio",
+"c": "39 mg",
+"vrn": null
+},
+{
+"n": "Cromo",
+"c": "18 µg",
+"vrn": null
+}
+],
+"g": 30,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1542,
+"kcal": 367,
+"grasas": 8.2,
+"saturadas": 5,
+"hidratos": 16,
+"azucares": 6.7,
+"fibra": 17,
+"proteinas": 49,
+"sal": 1.6
+},
+"prac": {
+"kj": 463,
+"kcal": 110,
+"grasas": 2.5,
+"saturadas": 1.5,
+"hidratos": 4.8,
+"azucares": 2,
+"fibra": 5,
+"proteinas": 15,
+"sal": 0.49
+}
+},
+"157": {
+"tipo": "macros",
+"racion": "1 cazo (30 g)",
+"como": "30 g (1 cazo dosificador) en 300 ml de agua, leche o bebida vegetal, 30-60 min después de entrenar",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Aislado de proteína de soja 90 %",
+"c": "24,6 g",
+"vrn": null
+},
+{
+"n": "L-treonina",
+"c": "900 mg",
+"vrn": null
+},
+{
+"n": "L-leucina",
+"c": "600 mg",
+"vrn": null
+},
+{
+"n": "L-lisina",
+"c": "600 mg",
+"vrn": null
+}
+],
+"g": 30,
+"ud": "g",
+"cacito": 30,
+"base": "100 g",
+"p100": {
+"kj": 1501,
+"kcal": 359.2,
+"grasas": 0.8,
+"saturadas": 0.41,
+"hidratos": 2.72,
+"azucares": 0.84,
+"fibra": 2.15,
+"proteinas": 84.2,
+"sal": 1.43
+},
+"prac": {
+"kj": 450.5,
+"kcal": 107.7,
+"grasas": 0.24,
+"saturadas": 0.12,
+"hidratos": 0.82,
+"azucares": 0.25,
+"fibra": 0.65,
+"proteinas": 25.26,
+"sal": 0.43
+}
+},
+"456": {
+"tipo": "macros",
+"nota": "Etiqueta del mismo producto en formato de 1,8 kg.",
+"racion": "1 cazo raso (30 g)",
+"como": "30 g (1 cazo raso) en 200 ml de agua, 1 vez al día, mejor después de entrenar",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Vitamina B6",
+"c": "0,49 mg",
+"vrn": "35 %"
+}
+],
+"g": 30,
+"ud": "g",
+"cacito": 30,
+"base": "100 g",
+"p100": {
+"kj": 1626,
+"kcal": 389,
+"grasas": 0.5,
+"saturadas": 0.1,
+"hidratos": 1.7,
+"azucares": 0.5,
+"fibra": null,
+"proteinas": 94.4,
+"sal": 0.5
+},
+"prac": {
+"kj": 489,
+"kcal": 117,
+"grasas": 0.15,
+"saturadas": 0.03,
+"hidratos": 0.51,
+"azucares": 0.15,
+"fibra": null,
+"proteinas": 28.32,
+"sal": 0.15
+}
+},
+"444": {
+"tipo": "macros",
+"racion": "1 cazo (30 g)",
+"como": "30 g (1 cazo) en 100-300 ml de leche semidesnatada, 1-3 veces al día",
+"fuente": "ficha AJ7",
+"g": 30,
+"ud": "g",
+"cacito": 30,
+"base": "100 g"
+},
+"13": {
+"tipo": "macros",
+"racion": "1 cazo o 1 cazo y medio",
+"como": "1 o 1,5 cazos en 200-300 ml de agua o leche desnatada, 2 veces al día (después de entrenar y en ayunas)",
+"fuente": "ficha AJ7",
+"ud": "g",
+"base": "100 g"
+},
+"405": {
+"tipo": "macros",
+"nota": "La ficha solo da los activos por dosis, no los macros. Scoop de unos 6 g (12 g = 2 scoops).",
+"racion": "2 scoops (12 g)",
+"raciones": 30,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Super Greens Complex (clorela, espirulina, hierba de trigo y de cebada)",
+"c": "6000 mg",
+"vrn": null
+}
+],
+"g": 12,
+"ud": "g",
+"cacito": 6,
+"base": "100 g"
+},
+"425": {
+"tipo": "macros",
+"racion": "1 dosis (30 g)",
+"raciones": 15,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Complejo de nitratos (remolacha y Oxystorm®)",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "Malato de L-citrulina",
+"c": "1000 mg",
+"vrn": null
+},
+{
+"n": "Extracto de ginkgo biloba",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "BioPerine® (95 % piperina)",
+"c": "2,5 mg",
+"vrn": null
+},
+{
+"n": "Sodio",
+"c": "160 mg",
+"vrn": null
+},
+{
+"n": "Potasio",
+"c": "500 mg",
+"vrn": "25 %"
+},
+{
+"n": "Magnesio",
+"c": "120 mg",
+"vrn": "32 %"
+},
+{
+"n": "Vitamina C",
+"c": "100 mg",
+"vrn": "125 %"
+}
+],
+"g": 30,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1437,
+"kcal": 341,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 75,
+"azucares": 28,
+"fibra": 0.42,
+"proteinas": 0.15,
+"sal": 1.38
+},
+"prac": {
+"kj": 431,
+"kcal": 102,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 23,
+"azucares": 8.4,
+"fibra": 0.12,
+"proteinas": 0.04,
+"sal": 0.41
+}
+},
+"424": {
+"tipo": "dosis",
+"nota": "La ficha solo detalla el complejo de nitratos.",
+"racion": "1 vial (60 ml)",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Complejo de nitratos (remolacha y Oxystorm®)",
+"c": "500 mg",
+"vrn": null
+}
+]
+},
+"403": {
+"tipo": "dosis",
+"nota": "Composición tal como la da la ficha; se entiende por vial.",
+"racion": "1 vial (60 ml)",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Beta-alanina",
+"c": "3000 mg",
+"vrn": null
+},
+{
+"n": "AAKG",
+"c": "2000 mg",
+"vrn": null
+},
+{
+"n": "Citrulina",
+"c": "2000 mg",
+"vrn": null
+},
+{
+"n": "L-taurina",
+"c": "2000 mg",
+"vrn": null
+},
+{
+"n": "Cafeína",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Vitaminas B3 y B6",
+"c": "—",
+"vrn": null
+}
+]
+},
+"358": {
+"tipo": "macros",
+"nota": "Lleva 200 mg de cafeína por dosis. La ficha no da los macros.",
+"racion": "1 cazo raso (20 g)",
+"como": "20 g (1 cazo raso) en agua, una hora antes de entrenar",
+"raciones": 20,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "L-citrulina DL-malato",
+"c": "8 g",
+"vrn": null
+},
+{
+"n": "Beta-alanina",
+"c": "3 g",
+"vrn": null
+},
+{
+"n": "Taurina",
+"c": "1,5 g",
+"vrn": null
+},
+{
+"n": "Cafeína anhidra",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "BioPerine®",
+"c": "20 mg",
+"vrn": null
+},
+{
+"n": "Potasio",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Sodio",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Calcio",
+"c": "238 mg",
+"vrn": null
+}
+],
+"g": 20,
+"ud": "g",
+"cacito": 20,
+"base": "100 g"
+},
+"235": {
+"tipo": "macros",
+"nota": "Unos 300 mg de cafeína por cazo: solo para usuarios avanzados. Los valores con «<» se muestran como el límite. La «proteína» de la tabla son sobre todo aminoácidos (citrulina, beta-alanina).",
+"racion": "1 cazo (19 g)",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "L-citrulina",
+"c": "8 g",
+"vrn": null
+},
+{
+"n": "Beta-alanina",
+"c": "2,5 g",
+"vrn": null
+},
+{
+"n": "AAKG",
+"c": "2 g",
+"vrn": null
+},
+{
+"n": "GlycerSize™",
+"c": "1,5 g",
+"vrn": null
+},
+{
+"n": "Nitrato de L-arginina",
+"c": "1 g",
+"vrn": null
+},
+{
+"n": "D-glucuronolactona",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Cafeína anhidra",
+"c": "295,5 mg",
+"vrn": null
+},
+{
+"n": "S7™",
+"c": "100 mg",
+"vrn": null
+}
+],
+"g": 19,
+"ud": "g",
+"cacito": 19,
+"base": "100 g",
+"p100": {
+"kj": 1458,
+"kcal": 342,
+"grasas": 0.5,
+"saturadas": 0.1,
+"hidratos": 9,
+"azucares": 2.6,
+"fibra": null,
+"proteinas": 74,
+"sal": 0.53
+},
+"prac": {
+"kj": 277,
+"kcal": 65,
+"grasas": 0.1,
+"saturadas": 0.01,
+"hidratos": 1.7,
+"azucares": 0.5,
+"fibra": null,
+"proteinas": 14,
+"sal": 0.1
+}
+},
+"141": {
+"tipo": "macros",
+"nota": "La ficha da la composición por 100 g (beta-alanina 33,3 g, arginina AKG 16,6 g, citrulina 12,5 g, taurina 8,3 g, cafeína 3,3 g); aquí está calculada para 6 g. No da macros.",
+"racion": "1 porción (6 g)",
+"como": "1 porción (6 g) al día en 150-200 ml de agua, 30 min antes de entrenar",
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Beta-alanina (Carnosyn®)",
+"c": "2 g",
+"vrn": null
+},
+{
+"n": "L-arginina AKG",
+"c": "1 g",
+"vrn": null
+},
+{
+"n": "Citrulina malato",
+"c": "0,75 g",
+"vrn": null
+},
+{
+"n": "Taurina",
+"c": "0,5 g",
+"vrn": null
+},
+{
+"n": "Cafeína",
+"c": "0,2 g",
+"vrn": null
+}
+],
+"g": 6,
+"ud": "g",
+"base": "100 g"
+},
+"410": {
+"tipo": "macros",
+"nota": "La ficha da saturadas y sal como «menos de»; se muestra el límite.",
+"racion": "2 cacitos (50 g)",
+"raciones": 20,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Vitamina C",
+"c": "45 mg",
+"vrn": "56 %"
+},
+{
+"n": "Calcio",
+"c": "75 mg",
+"vrn": "9,4 %"
+},
+{
+"n": "Magnesio",
+"c": "40 mg",
+"vrn": "10,6 %"
+},
+{
+"n": "Fósforo",
+"c": "180 mg",
+"vrn": "25,7 %"
+}
+],
+"g": 50,
+"ud": "g",
+"cacito": 25,
+"base": "100 g",
+"p100": {
+"kj": 1627,
+"kcal": 384,
+"grasas": 5,
+"saturadas": 3,
+"hidratos": 34.8,
+"azucares": 5,
+"fibra": null,
+"proteinas": 50,
+"sal": 0.5
+},
+"prac": {
+"kj": 813,
+"kcal": 192,
+"grasas": 2.5,
+"saturadas": 1.5,
+"hidratos": 17.4,
+"azucares": 2.5,
+"fibra": null,
+"proteinas": 25,
+"sal": 0.25
+}
+},
+"409": {
+"tipo": "macros",
+"nota": "La ficha da saturadas y sal como «menos de»; se muestra el límite.",
+"racion": "2 cacitos (50 g)",
+"raciones": 10,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Vitamina C",
+"c": "45 mg",
+"vrn": "56 %"
+},
+{
+"n": "Calcio",
+"c": "75 mg",
+"vrn": "9,4 %"
+},
+{
+"n": "Magnesio",
+"c": "40 mg",
+"vrn": "10,6 %"
+},
+{
+"n": "Fósforo",
+"c": "180 mg",
+"vrn": "25,7 %"
+}
+],
+"g": 50,
+"ud": "g",
+"cacito": 25,
+"base": "100 g",
+"p100": {
+"kj": 1627,
+"kcal": 384,
+"grasas": 5,
+"saturadas": 3,
+"hidratos": 34.8,
+"azucares": 5,
+"fibra": null,
+"proteinas": 50,
+"sal": 0.5
+},
+"prac": {
+"kj": 813,
+"kcal": 192,
+"grasas": 2.5,
+"saturadas": 1.5,
+"hidratos": 17.4,
+"azucares": 2.5,
+"fibra": null,
+"proteinas": 25,
+"sal": 0.25
+}
+},
+"311": {
+"tipo": "macros",
+"nota": "Aislado de soja con leucina, apto para intolerantes a la lactosa.",
+"racion": "1 porción (50 g, unas 3 cucharadas)",
+"como": "50 g en los 30 minutos después del ejercicio",
+"raciones": 10,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Vitamina C",
+"c": "24 mg",
+"vrn": "30 %"
+},
+{
+"n": "Vitamina B6",
+"c": "0,8 mg",
+"vrn": "57 %"
+},
+{
+"n": "Niacina",
+"c": "7,3 mg",
+"vrn": "46 %"
+}
+],
+"g": 50,
+"ud": "g",
+"base": "100 g",
+"prac": {
+"kj": 782,
+"kcal": 184,
+"grasas": 1.3,
+"saturadas": 0.2,
+"hidratos": 22,
+"azucares": 5.1,
+"fibra": 0.3,
+"proteinas": 20,
+"sal": 1
+}
+},
+"300": {
+"tipo": "dosis",
+"racion": "1 cápsula",
+"como": "1 cápsula con 200 ml de agua cada 30-60 min durante el ejercicio; máximo 4 al día",
+"raciones": 120,
+"fuente": "ficha AJ7",
+"activos": [
+{
+"n": "Sodio",
+"c": "230 mg",
+"vrn": null
+},
+{
+"n": "Potasio",
+"c": "100 mg",
+"vrn": "5 %"
+},
+{
+"n": "Calcio",
+"c": "26,5 mg",
+"vrn": "3,3 %"
+},
+{
+"n": "Magnesio",
+"c": "18,9 mg",
+"vrn": "5 %"
+},
+{
+"n": "Vitamina D3",
+"c": "5 µg",
+"vrn": "100 %"
+},
+{
+"n": "Vitamina B5",
+"c": "6 mg",
+"vrn": "100 %"
+}
+]
+},
+"293": {
+"tipo": "macros",
+"fuente": "etiqueta",
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1665,
+"kcal": 394,
+"grasas": 6.5,
+"saturadas": 1.7,
+"hidratos": 65.6,
+"azucares": 5.8,
+"fibra": 3.5,
+"proteinas": 16.5,
+"sal": 1
+}
+},
+"407": {
+"tipo": "dosis",
+"nota": "Separar 2 h de cualquier medicación oral. No usar más de 15 días seguidos sin consejo profesional.",
+"racion": "6 cápsulas al día",
+"como": "Alejado de las comidas, con agua",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Carbón vegetal activado",
+"c": "1500 mg",
+"vrn": null
+},
+{
+"n": "Chlorella (pared rota)",
+"c": "750 mg",
+"vrn": null
+},
+{
+"n": "Extracto de cilantro",
+"c": "750 mg",
+"vrn": null
+},
+{
+"n": "Caolín (arcilla blanca)",
+"c": "390 mg",
+"vrn": null
+},
+{
+"n": "Anís verde",
+"c": "390 mg",
+"vrn": null
+}
+]
+},
+"406": {
+"tipo": "dosis",
+"nota": "No usar en caso de úlcera péptica.",
+"racion": "2 cápsulas al día (1 antes de cada comida principal)",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Betaína HCl",
+"c": "332 mg",
+"vrn": null
+},
+{
+"n": "DigeZyme®",
+"c": "400 mg",
+"vrn": null
+},
+{
+"n": "Papaína",
+"c": "180 mg",
+"vrn": null
+},
+{
+"n": "Bromelaína",
+"c": "180 mg",
+"vrn": null
+},
+{
+"n": "Tolerase® L (lactasa)",
+"c": "20 mg",
+"vrn": null
+},
+{
+"n": "Extracto de fumaria",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Extracto de hinojo",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Extracto de manzanilla",
+"c": "100 mg",
+"vrn": null
+}
+]
+},
+"298": {
+"tipo": "dosis",
+"racion": "1 cápsula al día",
+"como": "45 minutos antes de las comidas o 2 horas después",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Mezcla de 20 cepas probióticas",
+"c": "100 mg (15 × 10⁹ UFC)",
+"vrn": null
+},
+{
+"n": "F-biotic™ (almidón resistente tipo 2)",
+"c": "390 mg",
+"vrn": null
+}
+]
+},
+"296": {
+"tipo": "dosis",
+"racion": "2 cápsulas al día",
+"como": "2 cápsulas al día; se pueden dividir en dos tomas",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Saccharomyces boulardii CNCM I-3799",
+"c": "400 mg (10 × 10⁹ UFC)",
+"vrn": null
+}
+]
+},
+"85": {
+"tipo": "dosis",
+"nota": "La foto de la etiqueta dice «ácido alfa-lipoico racémico» y «por 1 comprimido»; el producto se llama R-ALA 50 cápsulas. Confirmar con el envase.",
+"racion": "1 comprimido",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Ácido alfa-lipoico (Alipure®)",
+"c": "125 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 785,
+"kcal": 190,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 0,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": null
+}
+},
+"84": {
+"tipo": "dosis",
+"racion": "2 cápsulas vegetales",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Cardo mariano ext. seco (80 % silimarina)",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Diente de león ext. seco",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Rábano negro ext. seco 5:1",
+"c": "250 mg",
+"vrn": null
+},
+{
+"n": "Desmodium ext. seco 10:1",
+"c": "70 mg",
+"vrn": null
+},
+{
+"n": "Calcio",
+"c": "22,86 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 60,
+"kcal": 15,
+"grasas": 1.59,
+"saturadas": 1.58,
+"hidratos": 0,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": null
+}
+},
+"79": {
+"tipo": "dosis",
+"racion": "3 perlas",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Aceite de pescado (omega 3)",
+"c": "3000 mg",
+"vrn": null
+},
+{
+"n": "· ácidos grasos omega 3",
+"c": "900 mg",
+"vrn": null
+},
+{
+"n": "· EPA",
+"c": "540 mg",
+"vrn": null
+},
+{
+"n": "· DHA",
+"c": "360 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 3031.28,
+"kcal": 734.58,
+"grasas": 71.43,
+"saturadas": null,
+"hidratos": 7.1,
+"azucares": null,
+"fibra": null,
+"proteinas": 18.67,
+"sal": null
+}
+},
+"78": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Vitamina A",
+"c": "800 µg RE",
+"vrn": null
+},
+{
+"n": "Vitamina C",
+"c": "80 mg",
+"vrn": null
+},
+{
+"n": "Vitamina D3",
+"c": "5 µg",
+"vrn": null
+},
+{
+"n": "Vitamina E",
+"c": "12 mg α-TE",
+"vrn": null
+},
+{
+"n": "Vitamina B1",
+"c": "1,1 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B2",
+"c": "1,4 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B3",
+"c": "16 mg NE",
+"vrn": null
+},
+{
+"n": "Vitamina B5",
+"c": "6 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B6",
+"c": "1,4 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B9",
+"c": "200 µg",
+"vrn": null
+},
+{
+"n": "Vitamina B12",
+"c": "2,5 µg",
+"vrn": null
+},
+{
+"n": "Biotina",
+"c": "50 µg",
+"vrn": null
+},
+{
+"n": "Magnesio (citrato)",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Calcio (bisglicinato)",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Hierro (Ferrochel®)",
+"c": "14 mg",
+"vrn": null
+},
+{
+"n": "Zinc (bisglicinato)",
+"c": "10 mg",
+"vrn": null
+},
+{
+"n": "Manganeso",
+"c": "2 mg",
+"vrn": null
+},
+{
+"n": "Cobre",
+"c": "1 mg",
+"vrn": null
+},
+{
+"n": "L-selenometionina",
+"c": "50 µg",
+"vrn": null
+},
+{
+"n": "Cromo (Chromax®)",
+"c": "40 µg",
+"vrn": null
+}
+]
+},
+"4": {
+"tipo": "macros",
+"nota": "La etiqueta dice «0 kcal (acalórico)» pero también 1656,28 kJ por 100 g y 99 g de proteína: los datos de energía de la etiqueta se contradicen.",
+"racion": "1 servicio (10 g)",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "GFS Aminos (10 aminoácidos esenciales y arginina)",
+"c": "10 g",
+"vrn": null
+},
+{
+"n": "Vitamina B6",
+"c": "1,4 mg",
+"vrn": "100 %"
+}
+],
+"g": 10,
+"ud": "g",
+"base": "100 g",
+"calculado": true,
+"p100": {
+"kj": 1656.28,
+"kcal": 0,
+"grasas": 0,
+"saturadas": null,
+"hidratos": 0.06,
+"azucares": null,
+"fibra": null,
+"proteinas": 99,
+"sal": null
+},
+"prac": {
+"kj": 165.63,
+"kcal": 0.0,
+"grasas": 0.0,
+"saturadas": null,
+"hidratos": 0.01,
+"azucares": null,
+"fibra": null,
+"proteinas": 9.9,
+"sal": null
+}
+},
+"379": {
+"tipo": "dosis",
+"nota": "La etiqueta no da los gramos de creatina por cápsula. El beneficio de la creatina se obtiene con 3 g al día.",
+"racion": "4 cápsulas al día",
+"como": "4 cápsulas al día con un vaso de agua",
+"raciones": 45,
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Creatina monohidrato (Creapure®)",
+"c": "100 % del contenido",
+"vrn": null
+}
+]
+},
+"45": {
+"tipo": "dosis",
+"racion": "2 cápsulas",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Creatina monohidrato alcalina (Kre-Alkalyn®)",
+"c": "1500 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 1273.04,
+"kcal": 304.89,
+"grasas": 0.54,
+"saturadas": 0.54,
+"hidratos": 0,
+"azucares": 0,
+"fibra": null,
+"proteinas": 10.88,
+"sal": null
+}
+},
+"455": {
+"tipo": "macros",
+"racion": "1 cazo raso (30 g)",
+"como": "30 g (1 cazo raso) en 200 ml de agua, 1 vez al día, mejor después de entrenar",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Vitamina B6",
+"c": "0,49 mg",
+"vrn": "35 %"
+}
+],
+"g": 30,
+"ud": "g",
+"cacito": 30,
+"base": "100 g",
+"p100": {
+"kj": 1626,
+"kcal": 389,
+"grasas": 0.5,
+"saturadas": 0.1,
+"hidratos": 1.7,
+"azucares": 0.5,
+"fibra": null,
+"proteinas": 94.4,
+"sal": 0.5
+},
+"prac": {
+"kj": 489,
+"kcal": 117,
+"grasas": 0.15,
+"saturadas": 0.03,
+"hidratos": 0.51,
+"azucares": 0.15,
+"fibra": null,
+"proteinas": 28.32,
+"sal": 0.15
+}
+},
+"82": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Vitamina B3",
+"c": "74,4 mg",
+"vrn": null
+},
+{
+"n": "Inositol",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B5",
+"c": "49,7 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B2",
+"c": "49,5 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B1",
+"c": "47,3 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B6",
+"c": "4,99 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B9",
+"c": "0,95 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B12",
+"c": "0,5 µg",
+"vrn": null
+},
+{
+"n": "Vitamina B7 (biotina)",
+"c": "0,1 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 423.67,
+"kcal": 100.44,
+"grasas": 8.88,
+"saturadas": 2.83,
+"hidratos": 10.6,
+"azucares": 0.37,
+"fibra": null,
+"proteinas": 0.07,
+"sal": null
+}
+},
+"81": {
+"tipo": "dosis",
+"racion": "1 comprimido",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Picolinato de cromo (Chromax®)",
+"c": "16 mg",
+"vrn": null
+},
+{
+"n": "· cromo",
+"c": "200 µg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 115,
+"kcal": 25,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 6.84,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0,
+"sal": null
+}
+},
+"404": {
+"tipo": "dosis",
+"nota": "Ingredientes (sabor lima-limón): beta-alanina, AAKG, L-citrulina, L-taurina, cafeína y vitaminas B3 y B6; la etiqueta no da las cantidades salvo la cafeína. No recomendado a menores ni embarazadas.",
+"racion": "1 vial (60 ml) al día",
+"como": "1 vial en 800 ml de líquido media hora antes de entrenar",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "Cafeína",
+"c": "200 mg",
+"vrn": null
+}
+]
+},
+"397": {
+"tipo": "macros",
+"nota": "La etiqueta da la ración en 50 g.",
+"racion": "1 ración (50 g)",
+"fuente": "etiqueta",
+"activos": [
+{
+"n": "DigeZyme® (complejo de enzimas)",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "Vitamina B6",
+"c": "1,40 mg",
+"vrn": "100 %"
+}
+],
+"g": 50,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 1613,
+"kcal": 386,
+"grasas": 2.4,
+"saturadas": 0.2,
+"hidratos": 5.7,
+"azucares": 4.8,
+"fibra": null,
+"proteinas": 85.5,
+"sal": 0.1
+},
+"prac": {
+"kj": 806.5,
+"kcal": 193,
+"grasas": 1.2,
+"saturadas": 0.1,
+"hidratos": 2.85,
+"azucares": 2.4,
+"fibra": null,
+"proteinas": 42.75,
+"sal": 0.05
+}
+},
+"457": {
+"tipo": "dosis",
+"racion": "5 cápsulas vegetales al día",
+"como": "3 por la mañana en ayunas y 2 antes de dormir; 14 días seguidos, 10 de descanso y otros 14",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/potenciadores-vitobest/506-daa-d-aspartic-acid.html",
+"activos": [
+{
+"n": "Ácido D-aspártico",
+"c": "3000 mg",
+"vrn": null
+},
+{
+"n": "Bisglicinato de zinc",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "· zinc",
+"c": "10 mg",
+"vrn": "100 %"
+}
+]
+},
+"269": {
+"tipo": "dosis",
+"nota": "Datos de la ALC de Vitobest; confirmar que es la misma marca.",
+"racion": "4 cápsulas vegetales al día",
+"como": "2 media hora antes de una comida y 2 antes de hacer ejercicio",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/aminoacidos-vitobest/763-alc-acetil-l-carnitina.html",
+"activos": [
+{
+"n": "Acetil L-carnitina",
+"c": "3000 mg",
+"vrn": null
+}
+]
+},
+"265": {
+"tipo": "dosis",
+"racion": "2 cápsulas vegetales al día",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/salud-femenina/179-candida-support.html",
+"activos": [
+{
+"n": "Caprilato de sodio",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "Pau de arco ext. seco 4:1",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Orégano ext. seco 5:1",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Semillas de pomelo ext. seco 10:1",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Ajo ext. seco (1 % alicina)",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Clavo ext. seco",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "Lactoferrina",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "Lactobacillus acidophilus La-14® (9 × 10⁹ UFC)",
+"c": "30 mg",
+"vrn": null
+}
+]
+},
+"135": {
+"tipo": "dosis",
+"racion": "3 cápsulas vegetales al día",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/formulas-vitobest/668-v-col.html",
+"activos": [
+{
+"n": "Bergavit™ (bergamota, 40 % flavonoides)",
+"c": "375 mg",
+"vrn": null
+},
+{
+"n": "Berberis aristata (97 % berberina)",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Espino blanco ext. seco 10:1",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Capros® (amla)",
+"c": "300 mg",
+"vrn": null
+},
+{
+"n": "Bisglicinato de magnesio (Albion™)",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "· magnesio",
+"c": "36,6 mg",
+"vrn": null
+},
+{
+"n": "Policosanoles de caña",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Mediteanox® (olivo, 15 % hidroxitirosol)",
+"c": "45 mg",
+"vrn": null
+},
+{
+"n": "Vitamina D",
+"c": "100 µg",
+"vrn": "2000 %"
+}
+]
+},
+"130": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal al día",
+"como": "1 cápsula al día en la comida principal",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/especiales-vitobest/168-digestyme.html",
+"activos": [
+{
+"n": "Aloe ext. seco 200:1",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Regaliz ext. seco (2 % glicirricina)",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Carbonato de magnesio",
+"c": "150 mg",
+"vrn": null
+},
+{
+"n": "· magnesio",
+"c": "28,6 mg",
+"vrn": null
+},
+{
+"n": "Bicarbonato sódico",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "DigeZyme™ (enzimas digestivas)",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "FloraMix® (probióticos)",
+"c": "40 mg",
+"vrn": null
+},
+{
+"n": "Pylopass™ (L. reuteri)",
+"c": "10 mg",
+"vrn": null
+}
+]
+},
+"118": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal al día",
+"como": "1 cápsula al día, 30 min antes de una comida",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/aminoacidos-vitobest/161-nac.html",
+"activos": [
+{
+"n": "N-acetil L-cisteína (NAC)",
+"c": "300 mg",
+"vrn": null
+}
+]
+},
+"272": {
+"tipo": "dosis",
+"nota": "Si tomas medicación para la glucosa, consúltalo antes con tu médico.",
+"racion": "2 cápsulas vegetales al día",
+"como": "2 cápsulas al día antes de las comidas",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/formulas-vitobest/771-glucobest.html",
+"activos": [
+{
+"n": "Gymnema sylvestre ext. seco (25 % ácidos gymnémicos)",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "Berberis aristata (98 % berberina)",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "Ácido R-alfa lipoico (Alipure®)",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Canela ext. seco 5:1",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Picolinato de cromo (Chromax®)",
+"c": "16 mg",
+"vrn": null
+},
+{
+"n": "· cromo",
+"c": "200 µg",
+"vrn": "500 %"
+}
+]
+},
+"83": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal al día",
+"como": "1 cápsula al día, mejor con las comidas",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/vitaminas-vitobest/226-vitamin-c-1000.html",
+"activos": [
+{
+"n": "Vitamina C",
+"c": "900 mg",
+"vrn": "1125 %"
+},
+{
+"n": "Bioflavonoides de cítricos (50 % hesperidina)",
+"c": "100 mg",
+"vrn": null
+}
+]
+},
+"441": {
+"tipo": "dosis",
+"racion": "1 cápsula vegetal al día",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/minerales-vitobest/200-magnesium-bisglycinate-chelapure.html",
+"activos": [
+{
+"n": "Bisglicinato de magnesio (ChelaPure®)",
+"c": "500 mg",
+"vrn": null
+},
+{
+"n": "· magnesio",
+"c": "100 mg",
+"vrn": "26,7 %"
+}
+]
+},
+"355": {
+"tipo": "dosis",
+"nota": "Datos de la Vitamina D de Vitobest; confirmar que es la misma marca.",
+"racion": "1 cápsula vegetal al día",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/vitaminas-vitobest/627-Vitamina-d-vitobest.html",
+"activos": [
+{
+"n": "Vitamina D",
+"c": "100 µg (4000 UI)",
+"vrn": "2000 %"
+}
+]
+},
+"446": {
+"tipo": "dosis",
+"nota": "Datos de Caffeine 200 de Vitobest. No apto para menores ni embarazadas.",
+"racion": "1 cápsula vegetal al día",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/especiales-vitobest/1059-caffeine-200.html",
+"activos": [
+{
+"n": "Cafeína anhidra",
+"c": "200 mg",
+"vrn": null
+}
+]
+},
+"262": {
+"tipo": "dosis",
+"racion": "2 cápsulas vegetales al día",
+"como": "2 al día, 20 minutos antes del desayuno y de la comida",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/control-de-peso-vitobest/144-w-retic.html",
+"activos": [
+{
+"n": "Cebolla ext. seco",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Ortosifón ext. seco",
+"c": "160 mg",
+"vrn": null
+},
+{
+"n": "Vara de oro ext. seco",
+"c": "160 mg",
+"vrn": null
+},
+{
+"n": "Abedul ext. seco",
+"c": "150 mg",
+"vrn": null
+},
+{
+"n": "Diente de león ext. seco",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Enebro ext. seco",
+"c": "100 mg",
+"vrn": null
+},
+{
+"n": "Gluconato de potasio",
+"c": "50 mg",
+"vrn": null
+},
+{
+"n": "Fosfato bicálcico",
+"c": "40 mg",
+"vrn": null
+},
+{
+"n": "Vellosilla ext. seco",
+"c": "20 mg",
+"vrn": null
+}
+]
+},
+"230": {
+"tipo": "dosis",
+"nota": "Datos de la Ashwagandha de Vitobest; confirmar que es la misma marca.",
+"racion": "2 cápsulas vegetales al día",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/salud-y-bienestar/plantas-vitobest/545-ashwagandha-ashwanature-root.html",
+"activos": [
+{
+"n": "Ashwagandha ext. seco de raíz (AshwaNature Root®, 5 % withanólidos)",
+"c": "600 mg",
+"vrn": null
+}
+]
+},
+"268": {
+"tipo": "dosis",
+"racion": "1 vial (10 ml)",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/aminoacidos-vitobest/485-l-carnitine-3000-viales.html",
+"activos": [
+{
+"n": "L-carnitina tartrato (Carnipure™)",
+"c": "3000 mg",
+"vrn": null
+}
+],
+"p100": {
+"kj": 432.51,
+"kcal": 103.37,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 0.0021,
+"azucares": 0.0012,
+"fibra": null,
+"proteinas": 30,
+"sal": 0.00454
+},
+"prac": {
+"kj": 43.25,
+"kcal": 10.34,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 0.00021,
+"azucares": 0.00012,
+"fibra": null,
+"proteinas": 3,
+"sal": 0.00045
+}
+},
+"61": {
+"tipo": "macros",
+"nota": "Valores del primer sabor de la web de Vitobest; según el sabor, la proteína va de 45 a 50 g por 100 g.",
+"racion": "1 dosificador (30 g)",
+"como": "30 g en 250 ml de agua, 1-2 veces al día, una después de entrenar",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/proteinas-vitobest/295-whey-matrix-5050.html",
+"activos": [
+{
+"n": "L-glutamina (Ajinomoto®)",
+"c": "3 g",
+"vrn": null
+},
+{
+"n": "Creatina (Clonapure®)",
+"c": "0,75 g",
+"vrn": null
+}
+],
+"g": 30,
+"ud": "g",
+"cacito": 30,
+"base": "100 g",
+"p100": {
+"kj": 1512,
+"kcal": 361,
+"grasas": 1.3,
+"saturadas": 0.8,
+"hidratos": 38,
+"azucares": 11,
+"fibra": null,
+"proteinas": 50,
+"sal": 1.9
+},
+"prac": {
+"kj": 454,
+"kcal": 108,
+"grasas": 0.4,
+"saturadas": 0.3,
+"hidratos": 11,
+"azucares": 3.2,
+"fibra": null,
+"proteinas": 15,
+"sal": 0.6
+}
+},
+"44": {
+"tipo": "macros",
+"nota": "Datos de la Amylopectin de Vitobest; confirmar la marca. Con sabor cambian un poco (manzana: 347 kcal/100 g).",
+"racion": "1 ración (50 g)",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/carbohidratos-vitobest/474-amylopectin.html",
+"g": 50,
+"ud": "g",
+"sabor": "Neutro",
+"base": "100 g",
+"p100": {
+"kj": 1500,
+"kcal": 353,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 88,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0.3,
+"sal": 0.2
+},
+"prac": {
+"kj": 750,
+"kcal": 176,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 44,
+"azucares": 0,
+"fibra": null,
+"proteinas": 0.2,
+"sal": 0.1
+}
+},
+"80": {
+"tipo": "macros",
+"nota": "La página de la marca ya no existe y la ficha de AJ7 no trae la tabla: falta copiar los macros de la etiqueta.",
+"racion": "1 cacito colmado (50 g)",
+"como": "50 g (1 cacito colmado) o 100 g (2) al día, antes y después de entrenar o solo después",
+"fuente": "ficha AJ7",
+"g": 50,
+"ud": "g",
+"cacito": 50,
+"base": "100 g"
+},
+"310": {
+"tipo": "macros",
+"nota": "Valores del primer sabor de la web; varían poco según el sabor.",
+"racion": "1 dosificador (50 g)",
+"como": "50 g en 250 ml de agua después del ejercicio",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/endurance-vitobest/507-recovery-total.html",
+"activos": [
+{
+"n": "Proteína de suero hidrolizada (Lacprodan® HYDRO.power)",
+"c": "10 g",
+"vrn": null
+},
+{
+"n": "L-glutamina",
+"c": "3 g",
+"vrn": null
+},
+{
+"n": "BCAA 2:1:1",
+"c": "3 g",
+"vrn": null
+},
+{
+"n": "MSM",
+"c": "0,5 g",
+"vrn": null
+},
+{
+"n": "Sulfato de glucosamina",
+"c": "0,5 g",
+"vrn": null
+},
+{
+"n": "Zinc",
+"c": "10 mg",
+"vrn": "100 %"
+}
+],
+"g": 50,
+"ud": "g",
+"cacito": 50,
+"base": "100 g",
+"p100": {
+"kj": 1526,
+"kcal": 364,
+"grasas": 1.2,
+"saturadas": 0,
+"hidratos": 60,
+"azucares": 55,
+"fibra": null,
+"proteinas": 29,
+"sal": 1
+},
+"prac": {
+"kj": 763,
+"kcal": 182,
+"grasas": 0.6,
+"saturadas": 0,
+"hidratos": 30,
+"azucares": 28,
+"fibra": null,
+"proteinas": 14,
+"sal": 0.5
+}
+},
+"257": {
+"tipo": "macros",
+"nota": "Valores del primer sabor de la web; varían poco según el sabor.",
+"racion": "1 dosificador (50 g)",
+"como": "50 g en 500 ml de agua durante el entrenamiento",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/nutricion-deportiva-vitobest/endurance-vitobest/335-sport-drink.html",
+"activos": [
+{
+"n": "Mezcla de carbohidratos",
+"c": "44,8 g",
+"vrn": null
+},
+{
+"n": "ATP Extreme (ribosa, beta-alanina, citrulina, arginina)",
+"c": "3,25 g",
+"vrn": null
+},
+{
+"n": "Vitamina C",
+"c": "80 mg",
+"vrn": "100 %"
+},
+{
+"n": "Calcio",
+"c": "132 mg",
+"vrn": "16,5 %"
+},
+{
+"n": "Hierro",
+"c": "4 mg",
+"vrn": "28,6 %"
+}
+],
+"g": 50,
+"ud": "g",
+"cacito": 50,
+"base": "100 g",
+"p100": {
+"kj": 1532,
+"kcal": 366,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 88,
+"azucares": 5.3,
+"fibra": null,
+"proteinas": 3.1,
+"sal": 0
+},
+"prac": {
+"kj": 766,
+"kcal": 183,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 44,
+"azucares": 2.6,
+"fibra": null,
+"proteinas": 1.5,
+"sal": 0
+}
+},
+"116": {
+"tipo": "macros",
+"nota": "Con sabor cambian un poco (brownie: 355 kcal y 8,3 g de proteína por 100 g).",
+"como": "Para desayunos y postres",
+"fuente": "web de la marca",
+"url": "https://www.vitobest.com/es/alimentacion/cereales-vitobest/594-harina-de-arroz.html",
+"ud": "g",
+"sabor": "Neutro",
+"base": "100 g",
+"p100": {
+"kj": 1550,
+"kcal": 365,
+"grasas": 1,
+"saturadas": 0.4,
+"hidratos": 81,
+"azucares": 0,
+"fibra": null,
+"proteinas": 8,
+"sal": 0
+}
+},
+"376": {
+"tipo": "macros",
+"nota": "Sin azúcar ni grasa según la marca; no publica la tabla de energía.",
+"racion": "1 servicio (2 g)",
+"como": "1 servicio en 400 ml de agua, 2 al día (días de entreno: uno 30 min antes y otro antes de dormir)",
+"raciones": 150,
+"fuente": "web de la marca",
+"url": "https://shop.biotechusa.com/products/l-arginine-300-g",
+"activos": [
+{
+"n": "L-arginina clorhidrato",
+"c": "1,8 g",
+"vrn": null
+},
+{
+"n": "· L-arginina",
+"c": "1,5 g",
+"vrn": null
+}
+],
+"g": 2,
+"ud": "g",
+"base": "100 g"
+},
+"194": {
+"tipo": "macros",
+"nota": "Puede dar hormigueo (parestesia), es normal y pasa solo.",
+"racion": "1 medida de 5 ml (3 g)",
+"como": "3 g (1 medida de 5 ml) en agua u otra bebida, 1 vez al día",
+"fuente": "tienda",
+"url": "https://www.decathlon.be/fr/p/mp/betalanina-professional-300g-de-io-genix/cf45b425-a6fb-409f-a5f9-d5f0af52d679/g410",
+"activos": [
+{
+"n": "Beta-alanina",
+"c": "3000 mg",
+"vrn": null
+}
+],
+"g": 3,
+"ud": "g",
+"cacito": 3,
+"base": "100 g"
+},
+"185": {
+"tipo": "macros",
+"nota": "La marca solo publica los hidratos por gel; falta el resto de la tabla.",
+"racion": "1 gel (60 ml)",
+"como": "No necesita agua",
+"fuente": "web de la marca",
+"url": "https://www.scienceinsport.com/eu/go-isotonic-energy-gels-sis",
+"activos": [
+{
+"n": "Hidratos de carbono",
+"c": "22 g",
+"vrn": null
+}
+],
+"g": 60,
+"ud": "ml",
+"base": "100 g"
+},
+"459": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"328": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"188": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"294": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"98": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"177": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"96": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"5": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"391": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"388": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"221": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"396": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"390": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"246": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"212": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"207": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"174": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"12": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"375": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"340": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"245": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"182": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"143": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"106": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"95": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+},
+"186": {
+"tipo": "sin_dato",
+"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+}
+}

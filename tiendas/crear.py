@@ -886,6 +886,7 @@ if os.path.isdir(_dsab): AJ7["iconosSabor"] = {os.path.splitext(f)[0]: f"arte/sa
 _dico = os.path.join(os.path.dirname(_dsab), "i"); AJ7["iconosPerfil"] = sorted(os.path.splitext(f)[0] for f in os.listdir(_dico) if f.startswith("perfil-") and f.endswith(".png")) if os.path.isdir(_dico) else []  # iconos del menú de «Mi cuenta» (encargo 03, sección C)
 _n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
 _dfot = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "fotos"); AJ7["etiquetas"] = {d: f"fotos/{d}/etiqueta.jpg" for d in sorted(os.listdir(_dfot)) if os.path.isfile(os.path.join(_dfot, d, "etiqueta.jpg"))} if os.path.isdir(_dfot) else {}  # tabla nutricional de la etiqueta (de la web de AJ7 o de la marca)
+_dnut = os.path.join(AQUI, "datos", "aj7-nutricion.json"); AJ7["nutricion"] = {"p" + k: v for k, v in json.load(open(_dnut, encoding="utf-8")).items()} if os.path.exists(_dnut) else {}  # tabla nutricional normalizada (datos/nutricion/datos.py)
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
 for c in TODAS:

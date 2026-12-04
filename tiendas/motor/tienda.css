@@ -895,6 +895,22 @@ details.aviso-salud p{margin:8px 0 0}
 .f-nutri figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--linea)}
 .f-nutri figcaption b{font-size:14.5px}.f-nutri figcaption small{font-size:12px;color:var(--suave)}
 .f-nutri-img{display:block;width:100%;cursor:zoom-in;background:#fff;padding:0}
+.fn-racion{list-style:none;margin:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--linea)}
+.fn-racion li{display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:calc(var(--radio) * .8);background:var(--tarjeta, #fff);border:1px solid var(--linea);min-width:0}
+.fn-racion span{font-size:11.5px;color:var(--suave)}.fn-racion b{font-size:14px;font-variant-numeric:tabular-nums}
+.fn-como{margin:0;padding:10px 12px 0;font-size:13.5px;line-height:1.45}
+.fn-tabla{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin-top:6px}
+.fn-tabla th,.fn-tabla td{padding:7px 12px;border-bottom:1px solid var(--linea);text-align:right;vertical-align:top}
+.fn-tabla th[scope=row],.fn-tabla thead th:first-child{text-align:left;font-weight:500}
+.fn-tabla thead th{font-size:12px;font-weight:600;color:var(--suave);background:var(--fondo)}
+.fn-tabla tr.sub th[scope=row]{padding-left:26px;font-weight:400;color:var(--suave)}
+.fn-tabla tbody tr:first-child th,.fn-tabla tbody tr:first-child td{font-weight:600}
+.fn-act tbody tr:first-child th,.fn-act tbody tr:first-child td{font-weight:inherit}
+.fn-pie,.fn-vacio{margin:0;padding:10px 12px;font-size:12px;line-height:1.45;color:var(--suave)}.fn-vacio{font-size:13.5px}
+.fn-pie a{color:inherit;text-decoration:underline}
+.f-nutri-et{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-top:1px solid var(--linea);background:none;cursor:zoom-in;font:inherit;font-size:13px;color:inherit;text-align:left}
+.f-nutri-et img{width:56px;height:42px;object-fit:cover;border-radius:6px;outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .f-nutri-img img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}
 @media (hover:hover){.f-nutri-img:hover img{opacity:.92}}
 
@@ -913,3 +929,6 @@ details.aviso-salud p{margin:8px 0 0}
 
 /* comprobación anti-bots (Turnstile) */
 .humano-velo{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,12,20,.55)}.humano-caja{background:#fff;color:#111;border-radius:16px;padding:18px 20px;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}.humano-caja p{margin:0 0 12px;font-size:14px;line-height:1.45}
+
+/* móvil: la ficha en una columna (la regla de 2 columnas de arriba pisaba la de 760px) */
+@media (max-width:760px){.ficha.f2{grid-template-columns:1fr}}

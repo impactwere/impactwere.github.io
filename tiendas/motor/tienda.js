@@ -215,6 +215,27 @@
     const caja = fi.querySelector('.ficha-img'); caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
   });
   // al pulsar la foto se abre a pantalla completa
+  /* Información nutricional normalizada: ración, cacito, macros por 100 y por ración, activos por dosis y la fuente de cada dato */
+  const numN = (v) => (v == null ? '—' : Number(v).toLocaleString('es-ES', { maximumFractionDigits: v < 1 && v > 0 ? 3 : 2 }));
+  const FILAS_N = [['Valor energético', 'kcal'], ['Grasas', 'grasas'], ['de las cuales saturadas', 'saturadas', 1], ['Hidratos de carbono', 'hidratos'], ['de los cuales azúcares', 'azucares', 1], ['Fibra alimentaria', 'fibra'], ['Proteínas', 'proteinas'], ['Sal', 'sal']];
+  const celdaN = (t, k) => { if (!t) return '—'; if (k === 'kcal') return t.kcal == null && t.kj == null ? '—' : `${t.kj != null ? numN(t.kj) + ' kJ' : ''}${t.kj != null && t.kcal != null ? ' / ' : ''}${t.kcal != null ? numN(t.kcal) + ' kcal' : ''}`; return t[k] == null ? '—' : numN(t[k]) + ' g'; };
+  const tablaNutri = (p) => {
+    const n = C.nutricion?.[p.id]; const et = C.etiquetas?.[p.id];
+    const foto = et ? `<button class="f-nutri-et" data-nutri aria-label="Ver la foto de la etiqueta de ${esc(p.nombre)} en grande"><img src="${esc(et)}" alt="Etiqueta de ${esc(p.nombre)}" loading="lazy"><span>Ver la etiqueta original</span></button>` : '';
+    if (!n) return et ? `<figure class="f-nutri"><figcaption><b>Información nutricional</b></figcaption>${foto}</figure>` : '';
+    if (n.tipo === 'sin_dato') return `<figure class="f-nutri"><figcaption><b>Información nutricional</b></figcaption><p class="fn-vacio">Estamos pasando la tabla de este producto desde su etiqueta. Mientras tanto, pídenosla por el chat o consúltala en la tienda.</p>${foto}</figure>`;
+    const rac = n.racion ? `<li><span>Ración</span><b>${esc(n.racion)}</b></li>` : '';
+    const caz = n.cacito ? `<li><span>1 cacito</span><b>${numN(n.cacito)} ${esc(n.ud || 'g')}</b></li>` : '';
+    const nr = n.raciones ? `<li><span>Raciones por envase</span><b>${numN(n.raciones)}</b></li>` : '';
+    const hayRac = !!n.prac, hay100 = !!n.p100;
+    const filas = FILAS_N.filter(([, k]) => (n.p100 && (n.p100[k] != null || (k === 'kcal' && n.p100.kj != null))) || (n.prac && (n.prac[k] != null || (k === 'kcal' && n.prac.kj != null))));
+    const enc = n.tipo === 'dosis' ? (n.racion ? `Por ${esc(n.racion)}` : 'Por ración') : `Por ración${n.g ? ` (${numN(n.g)} ${esc(n.ud || 'g')})` : ''}`;
+    const tabla = filas.length ? `<table class="fn-tabla"><caption class="vh">Macronutrientes de ${esc(p.nombre)}</caption><thead><tr><th scope="col"></th>${hay100 ? `<th scope="col">Por ${esc(n.base || '100 g')}</th>` : ''}${hayRac ? `<th scope="col">${enc}</th>` : ''}</tr></thead><tbody>${filas.map(([t, k, sub]) => `<tr${sub ? ' class="sub"' : ''}><th scope="row">${t}</th>${hay100 ? `<td>${celdaN(n.p100, k)}</td>` : ''}${hayRac ? `<td>${celdaN(n.prac, k)}</td>` : ''}</tr>`).join('')}</tbody></table>` : (n.tipo === 'macros' ? '<p class="fn-vacio">La marca no publica la tabla de energía y macronutrientes de este producto; mira la etiqueta del envase.</p>' : '');
+    const act = (n.activos || []).length ? `<table class="fn-tabla fn-act"><caption class="vh">Composición por toma</caption><thead><tr><th scope="col">${n.tipo === 'dosis' ? `Composición · ${esc(n.racion || 'por toma')}` : 'Activos por ración'}</th><th scope="col">Cantidad</th><th scope="col">% VRN</th></tr></thead><tbody>${n.activos.map((a) => `<tr${/^·/.test(a.n) ? ' class="sub"' : ''}><th scope="row">${esc(a.n.replace(/^·\s*/, ''))}</th><td>${esc(a.c)}</td><td>${esc(a.vrn || '—')}</td></tr>`).join('')}</tbody></table>` : '';
+    const fuente = { 'ficha AJ7': 'ficha del producto de AJ7', etiqueta: 'etiqueta del fabricante', 'web de la marca': 'web oficial de la marca', tienda: 'tienda online que publica la etiqueta' }[n.fuente] || n.fuente || '';
+    const pie = `<p class="fn-pie">${n.sabor ? `Valores del sabor ${esc(n.sabor)}. ` : ''}${n.calculado ? 'La columna por ración está calculada a partir de los valores por 100. ' : ''}${n.nota ? esc(n.nota) + ' ' : ''}Fuente: ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(fuente)}</a>` : esc(fuente)}. Ante cualquier duda, manda la etiqueta del envase.</p>`;
+    return `<figure class="f-nutri"><figcaption><b>Información nutricional</b>${n.tipo === 'dosis' ? '<small>Lo que lleva cada toma</small>' : ''}</figcaption>${rac || caz || nr ? `<ul class="fn-racion">${rac}${caz}${nr}</ul>` : ''}${n.como ? `<p class="fn-como"><b>Cómo tomarlo:</b> ${esc(n.como)}</p>` : ''}${tabla}${act}${pie}${foto}</figure>`;
+  };
   const abreLupa = (c) => { const img = c.querySelector('img'); if (!img) return; const d = document.createElement('div'); d.id = 'lupa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Foto ampliada'); d.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}"><button class="cerrar" aria-label="Cerrar foto">${ICO.x}</button><p>${esc(img.alt)}</p>`; d.addEventListener('click', () => { d.remove(); c.focus(); }); document.body.append(d); d.querySelector('button').focus(); };
   // Zoom como Amazon: con ratón, una lupa sobre la foto y la ampliación encima de la columna de texto; en el móvil, toca para acercar donde tocas
   const ZOOM = 2.5; let zp = null;
@@ -264,7 +285,7 @@
           ${ops.length && /sabor/i.test(p.variantes.nombre) ? `<span class="f-sabor ${icoSab(o0) ? 'con-ico' : ''}" data-var-tono style="--t:${tono(o0)}"><i></i><img class="f-sabor-ico" src="${esc(icoSab(o0))}" alt="" width="34" height="34" ${icoSab(o0) ? '' : 'hidden'}><span><small>${esc(p.variantes.nombre)}</small><b data-var-txt>${esc(o0)}</b></span></span>` : ''}
 
         </div>
-        ${C.etiquetas?.[p.id] ? `<figure class="f-nutri"><figcaption><b>Información nutricional</b><small>Tabla de la etiqueta del fabricante · pulsa para verla en grande</small></figcaption><button class="f-nutri-img" data-nutri aria-label="Ver la tabla nutricional de ${esc(p.nombre)} en grande"><img src="${esc(C.etiquetas[p.id])}" alt="Tabla nutricional de ${esc(p.nombre)}" loading="lazy"></button></figure>` : ''}
+        ${tablaNutri(p)}
         ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
       </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
