@@ -308,7 +308,7 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);z-index:60;background:var(--tinta);color:var(--fondo);padding:11px 16px;border-radius:11px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100% - 32px)}
 #toast.ver{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){
-  .hero .env,.partido,.ficha,.compra-g{grid-template-columns:1fr}
+  .hero .env,.partido,.ficha,.compra-g{grid-template-columns:minmax(0,1fr)}
   .cab-f{flex-wrap:wrap;gap:10px}#fBusca{order:3;flex-basis:100%;max-width:none}.cab-acc{margin-left:auto}.cab-acc a{display:none}.logo{font-size:19px;min-width:0;flex:1}.logo span{min-width:0;overflow:hidden;text-overflow:ellipsis}.logo small{display:none}.logo img{height:38px;width:38px}#carroBtn span{display:none}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{padding:8px}.tile b{font-size:13px}.carril-f{grid-auto-columns:46%}.boletin{flex-direction:column}
   #heroVisual{min-height:0}#heroVisual button{max-width:150px}
