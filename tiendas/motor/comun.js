@@ -485,7 +485,9 @@
         if (m) { const resto = q.split(' ').filter((w) => !norm(m).split(' ').includes(w) && w !== 'nutrition'); const c = C.productos.filter((x) => x.marca === m && !x.servicio && resto.every((w) => norm(x.nombre).includes(w.replace(/^isolate$/, 'iso'))));
           if (c.length === 1) return c[0]; }
       }
-      const l2 = porPalabra(q) || porClave(q); return l2 && l2.length === 1 ? l2[0] : null;
+      const l2 = porPalabra(q) || porClave(q); if (l2 && l2.length === 1) return l2[0];
+      const tm = tr.match(/(\d+(?:[.,]\d+)?) ?(kg|kilos?|g|gr|gramos)\b/); if (l2 && l2.length > 1 && tm) { const g = /^k/.test(tm[2]) ? parseFloat(tm[1].replace(',', '.')) * 1000 : parseFloat(tm[1].replace(',', '.')); const c = l2.filter((x) => medida(x)?.g === g); if (c.length === 1) return c[0]; }
+      return null;
     };
     const l = [];
     for (const tr of t.split(/\s*(?:,|;|\bcon\b|\by\b|\be\b|\bvs\b|\bversus\b|\bo\b|\bu\b|\bfrente a\b|\bcontra\b|\bentre\b|\bmejor que\b)\s*/)) { if (tr.split(' ').filter((w) => w.length > 2).length === 0) continue; const p = uno(tr); if (p && !l.includes(p) && !p.servicio) l.push(p); }
@@ -923,10 +925,16 @@
 
     // 7) preguntas frecuentes, producto, objetivo y categoría
     const quierePrecio = /\b(cuanto|precio|vale|cuesta|sale|apart\w*|reserv\w*|quiero|teneis|hay|queda|guarda\w*|stock)\b/.test(t);
-    const p = buscarProducto(t);
+    const p = buscarProducto(t) || (/\b(apart\w*|aprt\w*|reserv\w*|guardame\w*)\b/.test(t) ? productosNombrados(t.replace(/\b\d{1,2} (botes?|unidades|uds)\b/g, ' ').replace(/\b(pues|apart\w*|aprt\w*|reserv\w*|guardame\w*|para recoger|en tienda|los|las|botes?|unidades)\b/g, ' ').replace(/\s+/g, ' ').trim())[0] || null : null);
+    { const nc = Number((t.match(/\b(\d{1,2}) (botes?|unidades|uds|paquetes|cajas|de (la|el|esa|ese|esta|este))\b/) || [])[1]) || 0; if (nc >= 1 && nc <= 50 && /\b(apart\w*|aprt\w*|reserv\w*|guardame\w*)\b/.test(t)) s.cant = nc; }
     const aparta = !/\b(datos|informacion|contrasena|privacidad|politica)\b/.test(t) && /\b(apart\w*|aprt\w*|apatr\w*|apa?e?r?t[ae]m\w*|apar\w*ame\w*|reserv\w*|guardame\w*|guardais (el|la|uno|una|lo)\b|paso a por|me lo quedo|me la quedo|lo quiero en tienda|la quiero en tienda|lo recojo|la recojo|lo recogo|paso a recogerlo|paso a recogerla)\b/.test(t);
     const previo = prodCfg(s.prod);
-    if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return responder({ id: `ap_${previo.id}` });
+    if (!p && previo && aparta && C.tiendaFisica && !s.delicado) return pal.length <= 6 || /\b(la|lo|las|los|me la|me lo) (apart\w*|aprt\w*|guard\w*|reserv\w*|quedo)\b|\b(apart|aprt|guard|reserv)\w*(la|lo|las|los|melo|mela)\b/.test(t) ? responder({ id: `ap_${previo.id}` }) : B(`¿Te aparto *${previo.nombre}*${(s.cant || 1) > 1 ? ` (${s.cant} unidades)` : ''}? Si es otro, dime el nombre exacto.`, [[`ap_${previo.id}`, 'Sí, apártamelo'], ['m_cat', 'No, es otro']]);
+    { const pa = p || (tipoDuda(t) === 'alerg' ? productosNombrados(t)[0] : null); if (pa && tipoDuda(t) === 'alerg' && !s.delicado) { const x = dudaProducto('alerg', pa, t); if (x) return x; } } // «¿la HydroBeef es sin lactosa?»: la de ese producto, no la lista general
+    if (!p && !s.delicado && /\b(sin lactosa|sin leche|sin lacteos|vegan\w*)\b/.test(t) && /\b(solo una|dime una|una sola|una de verdad|cual me recomiendas|recomiendame una)\b/.test(t)) {
+      const veg = /vegan/.test(t); const c = C.productos.filter((x) => x.cat === 'proteinas' && stock(x.id) > 0 && (veg ? tipoDe(x).vegan : tipoDe(x).beef || tipoDe(x).vegan)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999));
+      if (c.length) { s.prod = c[0].id; guardar(); return B(`Te diría *${c[0].nombre}* (${euro(c[0].precio)}${porKg(c[0]) ? ` · ${eurKg(c[0])}` : ''}): ${tipoDe(c[0]).beef ? 'es de vacuno, sin leche ni lactosa' : 'es vegetal, sin lácteos'}. Revisa siempre la etiqueta por las trazas.`, [[`ver_${c[0].id}`, 'Ver la ficha'], [`pq_${c[0].id}`, 'Más dudas de este']]); }
+    }
     if (/\b(en oferta|ofertas|rebajad\w*|rebajas)\b/.test(t) && (categoriaEnTexto(t) || marcaEnTexto(t))) { const r = busquedaFiltrada(t, s); if (r) return r; }
     if (/\b(gainers?|ganador\w*)\b/.test(t) && /\b(definir|definicion|perder (peso|grasa)|adelgaz\w*|quemar|bajar (peso|grasa))\b/.test(t) && !s.delicado) return B('Para definir *no*: un gainer es justo lo contrario, aporta muchas calorías (sobre todo hidratos) para subir de peso. Para perder grasa lo que ayuda es una proteína aislada, que sacia con pocas calorías, y un déficit en la dieta.', [['c_proteinas', 'Ver proteínas']]);
     if (/\b(gainers?|ganador\w*)\b/.test(t) && /\b(engorda\w*|calorias|sirve|que es|merece|vale la pena|hace falta|necesito)\b/.test(t) && !s.delicado) { // «¿y el gainer?, ¿engorda mucho?»
@@ -996,7 +1004,7 @@
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
     if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = afinaConcreto(C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0), t, new Set(norm(cat.nombre).split(' ').map(sing))).sort((a, b) => a.precio - b.precio).slice(0, 3); recuerdaLista(s, l); guardar(); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
     { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos|pavitos|napos)/) || [])[1]) || Number((String(ent.texto || '').match(/(\d{2,3}) ?€/) || [])[1]) || 0;
-      if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*)\b/.test(t)) {
+      if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*|con|al mes|me llevo|me compro)\b/.test(t)) {
         const base = C.productos.filter((x) => !x.servicio && x.precio <= tope && stock(x.id) > 0 && (!cat || x.cat === cat.id));
         const empieza = !cat && /\b(empezar|empiezo|empezando|principiante\w*|novat\w*|primera vez|para empezar|no se nada|no tengo ni idea)\b/.test(t);
         const basico = empieza ? [...base.filter((x) => x.cat === 'creatinas' && /creapure|monohidrat/i.test(x.nombre)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 1), ...base.filter((x) => x.cat === 'proteinas' && !/^pack/i.test(x.nombre)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 2)] : [];
@@ -1018,6 +1026,7 @@
     if (telDado || correo) { aviso('humano', `Deja sus datos de contacto: ${contacto}. «${ent.texto}»`); guardar(); return B(`Apuntado 👍 Le paso tus datos (${contacto}) al equipo y te contestan.`); }
     if (/\b(teneis|vendeis|hay|trabajais|os queda|os quedan|tendreis)\b/.test(t)) { s.pedia = ent.texto; aviso('noentiendo', `Preguntan por algo que no está en el catálogo: «${ent.texto}»`); return B('Eso no lo veo en nuestro catálogo ahora mismo 😕 Si me dices para qué lo quieres, te busco algo parecido de lo que sí tenemos. Le dejo la consulta al equipo por si pueden traerlo.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]); }
     aviso('noentiendo', `El asistente no supo contestar: «${ent.texto}»`);
+    if (!/\?/.test(ent.texto) && /\b(gracias|adios|hasta luego|hasta pronto|chao|nos vemos|me voy)\b/.test(base) && !buscarProducto(t) && pal.length <= 16) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`);
     if (/\b(eres (un )?(robot|bot|ia|maquina|humano|persona|real)|hablo con (un )?(robot|bot|una persona|alguien)|eres de verdad)\b/.test(base)) return B('Soy el asistente virtual de AJ7 Fitness 🤖 Te ayudo con productos, precios, envíos y pedidos al momento. Si prefieres hablar con una persona del equipo, te paso con ellos.', [['m_humano', 'Hablar con una persona'], ['m_cat', 'Ver productos']]);
     if (/\b(chiste|algo gracioso|hazme reir)\b/.test(base)) return B('Ahí va uno 😄 ¿Por qué la mancuerna nunca discute? Porque siempre lleva el peso de la conversación. ¿Te ayudo a buscar algo?', [['m_cat', 'Ver productos']]);
     if (/^(ja|je|ji|xd|lol|jaja\w*|jeje\w*|jiji\w*)( |$)/.test(t) && pal.length <= 4) return B('😄 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);
