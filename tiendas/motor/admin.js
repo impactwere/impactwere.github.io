@@ -186,7 +186,8 @@
   function subeFoto(file) {
     if (!file) return; if (!file.type.startsWith('image/')) { error('Ese archivo no es una imagen.'); return; }
     const lector = new FileReader();
-    lector.onload = () => { const im = new Image(); im.onload = () => { const lado = 700; const k = Math.min(1, lado / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); foto = cv.toDataURL('image/jpeg', 0.85); $('fProd').url.value = ''; previa(); }; im.onerror = () => error('No se ha podido leer la imagen.'); im.src = lector.result; };
+    lector.onload = () => { const im = new Image(); im.onload = () => { const lado = 700; const k = Math.min(1, lado / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); foto = cv.toDataURL('image/jpeg', 0.85); $('fProd').url.value = ''; previa();
+      if (window.TO.servidor?.().api) { const local = foto; window.TO.subeFoto(local).then((url) => { if (url && foto === local) { foto = url; previa(); } else if (!url) error('No se ha podido subir la foto al servidor. Prueba otra vez.'); }); } }; im.onerror = () => error('No se ha podido leer la imagen.'); im.src = lector.result; };
     lector.readAsDataURL(file);
   }
   function error(t) { const e = $('edErr'); e.textContent = t; e.hidden = false; }
