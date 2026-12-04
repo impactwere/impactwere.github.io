@@ -523,3 +523,5 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .fid-b button.b2,.bol-b button.b2{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--linea,#3a4658);background:transparent;color:inherit;cursor:pointer}.fid-b button.b2:hover,.bol-b button.b2:hover{border-color:var(--marca)}
 .tabla button.b2.baja{font:inherit;font-size:11.5px;font-weight:600;padding:3px 9px;margin-left:4px;border-radius:999px;border:1px solid var(--linea,#3a4658);background:transparent;color:inherit;cursor:pointer}@media (hover:hover){.tabla button.b2.baja:hover{border-color:var(--marca)}}
 .fid-b .fid-cab input[type=number]{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit}
+
+.humano-velo{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,12,20,.55)}.humano-caja{background:#fff;color:#111;border-radius:16px;padding:18px 20px;max-width:340px;text-align:center}.humano-caja p{margin:0 0 12px;font-size:14px}

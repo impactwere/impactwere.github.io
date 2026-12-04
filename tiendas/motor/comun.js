@@ -71,8 +71,8 @@
   const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { c = `web-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
   const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
-  let pagoRealCache = null;
-  const cabeceras = () => ({ 'Content-Type': 'application/json', ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
+  let pagoRealCache = null; let humanoTok = null;
+  const cabeceras = () => ({ 'Content-Type': 'application/json', ...(humanoTok ? { 'X-Turnstile': humanoTok } : {}), ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
   function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
   function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
   function marcaSync(sucio) { sync = { ver, sucio }; try { localStorage.setItem(KSYNC, JSON.stringify(sync)); } catch { /* nada */ } }
@@ -85,8 +85,9 @@
     try {
       const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
       const d = await r.json(); caducada(d);
+      if (r.status === 428 && d.humano) { humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
       if ((r.status === 409 || r.status === 429) && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
-      if (!r.ok) throw new Error(d.error || r.status); ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
+      if (!r.ok) throw new Error(d.error || r.status); humanoTok = null; ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
       if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
     } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
   }
@@ -102,10 +103,21 @@
   }
   async function subeYa() { if (tSubida) { clearTimeout(tSubida); tSubida = null; await sube(); } for (let i = 0; enVuelo && i < 100; i++) await new Promise((r) => setTimeout(r, 50)); }
   async function bajaYa() { const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } }
+  // anti-bots (Cloudflare Turnstile): solo cuando el servidor lo pide (428, tras fallos o varias cuentas seguidas); se muestra el reto y se reintenta
+  function cargaTurnstile() { if (typeof window === 'undefined' || window.turnstile) return Promise.resolve(); return new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = () => ok(); sc.onerror = () => ok(); document.head.append(sc); }); }
+  async function tokenHumano(sitio) {
+    if (!sitio || typeof document === 'undefined') return null; await cargaTurnstile(); if (!window.turnstile) return null;
+    return new Promise((ok) => { const velo = document.createElement('div'); velo.className = 'humano-velo'; velo.setAttribute('role', 'dialog'); velo.setAttribute('aria-label', 'Comprobación anti-bots');
+      velo.innerHTML = '<div class="humano-caja"><p><b>Un momento</b><br>Confirma que eres una persona para seguir.</p><div class="humano-w"></div></div>'; document.body.append(velo);
+      let hecho = false; const fin = (t) => { if (hecho) return; hecho = true; velo.remove(); ok(t || null); };
+      try { window.turnstile.render(velo.querySelector('.humano-w'), { sitekey: sitio, callback: fin, 'error-callback': () => fin(null), 'expired-callback': () => fin(null) }); } catch { fin(null); }
+      setTimeout(() => fin(null), 90000); });
+  }
   async function sesionServidor(ruta, cuerpo) { // entra en el servidor (cliente o portal) y trae lo suyo
     if (!API) return { ok: true };
     try {
-      await subeYa(); const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); const d = await r.json().catch(() => ({}));
+      await subeYa(); let r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
+      if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
       if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
       ponFicha(d.ficha); await bajaYa(); return { ok: true };
     } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
