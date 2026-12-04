@@ -173,5 +173,14 @@ caso('h22b', 'el sabor era chocolate y me han mandado vainilla', /número de ped
 di('h22c', 'donde esta mi pedido'); caso('h22c', 'no lo tengo a mano', /correo o teléfono/, NOSE);
 caso('h22d', 'aceptais efectivo?', /efectivo/, NOSE);
 caso('h22e', 'me habeis cobrado dos veces', /número de pedido/, /hoy mismo|entero/);
+// simulación h23 (mismos temas con otras palabras)
+caso('h23a', 'me cobrasteis dos veces el pedido, mirad el banco', /cobro doble/, /Tengo estos/);
+di('h23b', 'estoy embarazada puedo tomar proteina?'); caso('h23b', 'y la de vainilla que me recomendais', /médico/, /sabor Vainilla/);
+caso('h23c', 'gracias, y la tienda esta en guadalajara?', /Alto Tajo/, NOSE);
+caso('h23d', 'me arrepiento de la compra', /14 días/, NOSE);
+caso('h23e', 'cuantos dias tengo para mandarlo de vuelta', /14 días/, NOSE);
+caso('h23f', 'que tengo que gastar para que me toque el regalo?', /50 €/, NOSE);
+caso('h23g', 'y si me doy de baja no me llega nada mas ni las ofertas?', /Mis datos/, /número de tu pedido/);
+caso('h23h', 'darme de baja de la cuenta', /Borrar mi cuenta/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
