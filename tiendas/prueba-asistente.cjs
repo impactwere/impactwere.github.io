@@ -167,5 +167,11 @@ caso('h21b', 'para 20 euros que hay?', /20 €/, /no lo veo/);
 caso('h21c', 'cuantos cacitos al dia de proteina', /30 g/);
 caso('h21d', 'la proteina antes o despues de entrenar', /después de entrenar/, /Rego/);
 di('h21e', 'la premium isolate'); caso('h21e', 'avisame cuando vuelva', /en stock ahora mismo/, /Apuntado/);
+// simulación h22: código caducado, sabor equivocado, sin número de pedido, efectivo, cobro doble sin prometer plazos
+caso('h22a', 'y si el codigo ya caduco?', /condiciones/, /foto del paquete/);
+caso('h22b', 'el sabor era chocolate y me han mandado vainilla', /número de pedido/, /sabor Chocolate\*/);
+di('h22c', 'donde esta mi pedido'); caso('h22c', 'no lo tengo a mano', /correo o teléfono/, NOSE);
+caso('h22d', 'aceptais efectivo?', /efectivo/, NOSE);
+caso('h22e', 'me habeis cobrado dos veces', /número de pedido/, /hoy mismo|entero/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
