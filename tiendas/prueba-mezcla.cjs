@@ -91,4 +91,7 @@ caso('x48', '¿Tenéis precio por cantidad? soy entrenador', /precio especial/, 
 caso('x49', 'la premium whey', /Premium Whey/, 'producto');
 caso('x49', 'apartamela', /Apartado/, 'apartar');
 caso('x49', 'Que sean 2 botes, por favor', /Para dejarlo en \*2\*/, 'cambiar la cantidad del apartado');
+caso('x50', 'la glutamina', /Glutamina/, 'lista con un agotado');
+caso('x50', 'Pues avísame cuando llegue', /Te aviso en cuanto llegue \*GN NUTRITION Premium Glutamina/, 'avísame: el agotado de la lista');
+caso('x51', '¿Cuándo vuelve la Whey Isolate?', /No tengo fecha de reposición/, 'cuándo vuelve (no los tipos de proteína)');
 console.log(`${n} comprobaciones · ${mal} mal`);

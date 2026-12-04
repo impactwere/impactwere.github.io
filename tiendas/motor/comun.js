@@ -914,8 +914,10 @@
     if ((telDado || correo || nomDado) && s.pendiente && !/\?/.test(ent.texto)) { aviso('humano', `Datos para «${s.pendiente}»: ${contacto}. Mensaje: «${ent.texto}»`); guardar(); return B(`Apuntado 👍 Le paso al equipo tus datos (${contacto}) para ${s.pendiente}. Te contestan por aquí${s.tel ? ' o te llaman' : ''}.`); }
     // 3) «avísame cuando vuelva»
     if (/\bavis\w*\b/.test(t) && /\b(vuelva|llegue|haya|repong\w*|stock|entre|tengais|este)\b/.test(t)) {
-      const pr = buscarProducto(t) || prodCfg(s.prod);
+      const agot = (s.lista || []).map(prodCfg).filter((x) => x && stock(x.id) <= 0);
+      const pr = buscarProducto(t) || (prodCfg(s.prod) && stock(s.prod) <= 0 ? prodCfg(s.prod) : null) || (agot.length === 1 ? agot[0] : null) || prodCfg(s.prod);
       if (pr && stock(pr.id) <= 0) return responder({ id: `esp_${pr.id}` });
+      if (agot.length > 1) return B('¿De cuál te aviso?', agot.slice(0, 3).map((x) => [`esp_${x.id}`, `Avísame: ${x.nombre.length > 20 ? `${x.nombre.slice(0, 18)}…` : x.nombre}`]));
       aviso('humano', `Quiere que le avisen cuando llegue un producto${s.pedia ? ` («${s.pedia}»)` : ''}${contacto ? `. Contacto: ${contacto}` : ''}.`); guardar();
       return B(`Apuntado 👍 Se lo paso al equipo${correo ? ` con tu correo (${correo})` : ''} y te avisan cuando lo tengan. Si me dices el producto exacto, lo anoto también.`);
     }
