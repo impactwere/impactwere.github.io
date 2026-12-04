@@ -17,4 +17,13 @@ caso('x7', 'hola, quiero comparar la whey isolate de GN con la premium whey de G
 caso('x7', '#cmp_lact', /te sentará mejor \*GN Nutrition Premium Isolate/, 'botón de lactosa con esa comparación');
 caso('x8', 'y el hydrobeef de 900g vs el de 1,8kg, cual es mejor', /Te comparo los dos/, 'dos tamaños del mismo producto');
 caso('x8', '#cmp_kilo', /Por kilo sale mejor[\s\S]*1,8 kg/, 'por kilo, el grande');
+caso('x9', 'la premium isolate', /Premium Isolate/, 've el aislado');
+caso('x9', 'si tomo 2 al día, ¿cuánto me dura el de 2kg?', /A \*2 tomas\* al día te dura unos 33 días/, '«2 al día» parte las tomas');
+caso('x10', 'que creatinas teneis', /Creatinas/, 'lista de creatinas');
+caso('x10', 'y la más barata?', /De esas, la más barata es \*Crealuxe/, 'la más barata de esa lista');
+caso('x10', '¿y la más cara de esas?', /De esas, la más cara es/, 'la más cara de esa lista');
+caso('x10', 'más dudas', /qué quieres saber de/, '«más dudas» ofrece las dudas del producto');
+caso('x11', 'npro multiprobiota', /Multiprobiota/, 'producto en cápsulas');
+caso('x11', '¿cuánto dura si tomo 2 al día?', /Con \*2 al día\* te duran unos \*15 días\*/, 'cápsulas: días con 2 al día');
+caso('x11', 'como se toma', /no te doy una cifra a ciegas/, 'cápsulas: dosis de la etiqueta, sin inventar gramos');
 console.log(`${n} comprobaciones · ${mal} mal`);
