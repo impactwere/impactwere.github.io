@@ -68,7 +68,7 @@
   // con servidor, cada visitante solo recibe lo suyo: su sesión (ficha firmada) y sus canales de chat (uno por dispositivo)
   const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; const pon = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* nada */ } };
   const KFICHA = `${CLAVE}-ficha`; const KCANALES = `${CLAVE}-canales`; let fichaSes = (API && lee(KFICHA)) || '';
-  const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { c = `web-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
+  const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { const az = new Uint8Array(16); (globalThis.crypto || {}).getRandomValues?.(az); c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
   const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
   let pagoRealCache = null; let humanoTok = null;
