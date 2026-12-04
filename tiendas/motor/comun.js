@@ -825,6 +825,8 @@
         estadoPedido(ped.id, 'anulado'); if (s.apartado === ped.id) delete s.apartado; return B(`Hecho: he cancelado el apartado *${ped.id}* y las unidades vuelven a la tienda. ¿Te busco otra cosa?`, [['m_cat', 'Ver productos']]); }
       return menu();
     }
+    // «apúntame ese / apúntamela» con un producto delante es apartarlo (no «apúntame a la lista» ni «avísame cuando…»)
+    if (typeof ent.texto === 'string' && !/\b(lista|cuando|aviso|avis\w*|boletin|ofertas|correo)\b/i.test(ent.texto)) ent = { ...ent, texto: ent.texto.replace(/\bap[uú]nta(me|mel[oa]s?|lo|la)\b/gi, (_, x) => `apárta${x}`) };
     const crudo = String(ent.texto || ''); const propios = crudo.split(/[ ,.;:!?¿¡]+/).slice(1).filter((w) => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/.test(w)); // nombres propios («Marta») no se tocan
     if (/https?:\/\/|\bbit\.ly\b|\bwww\./i.test(crudo) && !/impactwere\.github\.io|aj7fitness\.com/i.test(crudo)) { aviso('humano', `Han enviado un enlace por el chat (revisar si es un intento de engaño): «${crudo.slice(0, 120)}»`); return B('No abro enlaces que lleguen por el chat 🔒 Nosotros nunca pedimos pagos ni datos por enlaces acortados: si te ha llegado algo así en nombre de la tienda, no lo abras. Se lo paso al equipo por si acaso. ¿En qué te ayudo?', [['m_humano', 'Hablar con nosotros']]); }
     if (ent.sensible) { aviso('humano', 'Un cliente ha escrito datos sensibles en el chat (se han guardado tapados).'); return B('🔒 Por seguridad, *no escribas por el chat* números de tarjeta, CVV, IBAN, DNI ni contraseñas: no los necesitamos y no los guardamos (te los he tapado). Los pagos se hacen solo en la pasarela segura al terminar la compra, y nadie del equipo te pedirá tu contraseña. Si ya has compartido tu tarjeta en algún sitio que no conoces, avisa a tu banco.', [['m_humano', 'Hablar con nosotros']]); }
@@ -941,11 +943,14 @@
       return B(`Apuntado 👍 Se lo paso al equipo${correo ? ` con tu correo (${correo})` : ''} y te avisan cuando lo tengan. Si me dices el producto exacto, lo anoto también.`);
     }
     // 4) pedidos y reclamaciones
-    const faq = mejorFaq(t);
+    const ordenApartar = /\b(apart\w*|reserv\w*)\b/.test(t) && !/\b(como|cuanto|cuantos|tiempo|dias|horas|hasta cuando|se puede|podeis|puedo)\b/.test(t); // «apártame ese»: es una orden, no una pregunta frecuente
+    const faq = ordenApartar ? null : mejorFaq(t);
     const responderFaq = (f0) => {
       if (/\{(premios|porEuro)\}/.test(f0.texto) && !FID()) return B('Ahora mismo no tenemos un programa de puntos activo 🙏 Si te interesa, pregúntale al equipo por las ofertas del momento.', [['m_humano', 'Hablar con nosotros']]);
       f0 = { ...f0, texto: f0.texto.replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }) }; // los premios que haya puestos en el portal
-      const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) }; if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
+      const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) };
+      { const nombrados = productosNombrados(norm(f.texto.replace(/\*/g, ' '))).filter((x) => x && !x.servicio); if (nombrados.length) { recuerdaLista(s, nombrados); if (nombrados.length === 1) s.prod = nombrados[0].id; guardar(); } } // «apúntame ese» después de una respuesta que nombra productos
+      if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
     { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
@@ -1065,6 +1070,8 @@
       const l = C.productos.filter((x) => re.test(norm(x.nombre)) && stock(x.id) > 0 && (!cat || x.cat === cat.id) && (!sinLeche || !tipoDe(x).leche)).sort((a, b) => a.precio - b.precio).slice(0, 5);
       if (!l.length && cat && !dieta.claves.some((k) => casa(k, t))) return B(`En *${cat.nombre.toLowerCase()}* no tengo nada marcado como ${dieta.nombre}. Esto es lo que hay; revisa los ingredientes en la ficha o pregúntanos antes de comprar:\n${C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0).slice(0, 6).map(linea).join('\n')}`, [[`web_${cat.id}`, 'Verlos en la web'], ['m_humano', 'Hablar con nosotros']]);
       if (!l.length) { aviso('humano', `Busca producto ${dieta.nombre} y no hay en el catálogo: «${ent.texto}»`); return B(`${dieta.sin}`, [['m_humano', 'Hablar con nosotros']]); }
+      if (s.dietaVista === dieta.id && /\b(mas|otra|otras|otro|otros|alguna mas|alguno mas|algo mas)\b/.test(t)) return B(`Ahora mismo eso es todo lo que tenemos marcado como *${dieta.nombre}* (${l.length === 1 ? `solo *${l[0].nombre}*` : `${l.length} productos`}). Si quieres, el equipo te avisa cuando entre algo nuevo.`, [['m_humano', 'Avisadme']]);
+      s.dietaVista = dieta.id; guardar();
       return B(`${dieta.texto}\n\n${l.map(linea).join('\n')}\n\nSi dudas de un ingrediente, mira la etiqueta en la ficha o pregúntanos.`, [['m_humano', 'Hablar con nosotros']]);
     }
     const cant = Number((t.match(/\b(\d{1,2}) (?:unidades|uds?|botes|cajas|de )?/) || [])[1]) || 1;

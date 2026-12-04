@@ -199,5 +199,12 @@ caso('h25f', 'vale, el premio por pedido cual es?', /premios/, NOSE);
 caso('h25g', 'cuantos gramos de proteina al dia recomendais?', /30 g/);
 caso('h25h', 'que es lo mejor para empezar sin gastar mucho?', /creatina/, NOSE);
 caso('h25i', 'abris los domingos?', /cerrado/);
+// simulación h26 (contexto)
+di('h26a', 'tengo unos 40 euros para suplementos'); caso('h26a', 'y la de 900 gramos sirve para vegetarianos?', /ternera/);
+di('h26b', 'teneis proteina vegana?'); caso('h26b', 'y teneis mas proteinas vegetales?', /eso es todo/, /repitiendo/);
+caso('h26c', 'cuanto era en total?', /bolsa/, /Recovery Total/);
+di('h26d', 'cuanto cuesta el quantum leap?'); caso('h26d', 'apuntame ese', /Apartado/, /Sin estimulantes tienes/);
+caso('h26e', 'cuanto tiempo me lo apartais?', /48 h/, NOSE);
+caso('h26f', 'y tenéis algún pre-entreno con cafeína?', null, /Sin estimulantes tienes/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
