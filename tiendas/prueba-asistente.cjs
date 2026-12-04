@@ -182,5 +182,12 @@ caso('h23e', 'cuantos dias tengo para mandarlo de vuelta', /14 días/, NOSE);
 caso('h23f', 'que tengo que gastar para que me toque el regalo?', /50 €/, NOSE);
 caso('h23g', 'y si me doy de baja no me llega nada mas ni las ofertas?', /Mis datos/, /número de tu pedido/);
 caso('h23h', 'darme de baja de la cuenta', /Borrar mi cuenta/);
+// simulación h24 (entradas difíciles) y sabor con la palabra de la categoría
+caso('h24a', 'hola, busco una proteina de chocolate', /Premium Whey/, /\(2\)/);
+di('h24b', 'teneis whey?'); caso('h24b', 'pasame la mas barata de whey', /Whey/, /Vegan Amino/);
+caso('h24c', 'QUE PROTEINA ES LA MAS BARATA??? Y SI COMPRO 2 ME HACEIS DESCUENTO???', null, /código \*PROTEINA\*/);
+caso('h24d', 'tengo el codigo VERANO25 y no funciona', /VERANO25/);
+caso('h24e', 'y si tomo mucha proteina me hace dano a los rinyones?', /médico/, /Proteínas\*/);
+caso('h24f', "Quant triga l'enviament a Barcelona?", /MRW/, NOSE);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
