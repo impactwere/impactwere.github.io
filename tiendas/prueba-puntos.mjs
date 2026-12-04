@@ -56,5 +56,11 @@ ok(/puntos/.test(txt) && /Canje: 5 € de descuento/.test(txt) && /Canje: Shaker
 // no se puede canjear sin puntos
 const sinPuntos = await p.evaluate(() => window.TO.crearPedido({ origen: 'web', cliente: { nombre: 'X', email: 'nadie@correo.es' }, lineas: [{ id: 'p396', cant: 1, precio: 56.9 }], envio: 'tienda', pago: 'tienda', canje: 'd10' }));
 ok(sinPuntos === null, 'sin puntos, el canje no deja crear el pedido');
+// el asistente cuenta los premios que haya puestos en el portal, y si el programa está apagado lo dice
+{ const pregunta = (t) => p.evaluate(async (t) => { await window.TO.recibir({ texto: t }, undefined, 'web-pruebapuntoschat'); return window.TO.chatDe('web-pruebapuntoschat').filter((m) => m.dir === 'out').at(-1)?.txt || ''; }, t);
+  await p.evaluate(() => { const E = window.TO.E(); E.fidelidad = { activo: true, porEuro: 2, catalogo: [{ id: 'z1', nombre: 'Toalla AJ7', puntos: 300, tipo: 'descuento', valor: 6 }] }; window.TO.cambio(); });
+  const r1 = await pregunta('como van los puntos?'); ok(/Toalla AJ7\* \(300 puntos\)/.test(r1) && /2 puntos por euro/.test(r1) && !/Barrita/.test(r1), 'el asistente cuenta los premios y los puntos por euro del portal');
+  await p.evaluate(() => { window.TO.E().fidelidad.activo = false; window.TO.cambio(); });
+  ok(/no tenemos un programa de puntos activo/.test(await pregunta('teneis puntos?')), 'con el programa apagado, el asistente lo dice'); }
 ok(errs.length === 0, `sin errores ${errs.join(' | ').slice(0, 200)}`);
 await b.close(); console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

@@ -942,7 +942,10 @@
     }
     // 4) pedidos y reclamaciones
     const faq = mejorFaq(t);
-    const responderFaq = (f0) => { const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) }; if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
+    const responderFaq = (f0) => {
+      if (/\{(premios|porEuro)\}/.test(f0.texto) && !FID()) return B('Ahora mismo no tenemos un programa de puntos activo 🙏 Si te interesa, pregúntale al equipo por las ofertas del momento.', [['m_humano', 'Hablar con nosotros']]);
+      f0 = { ...f0, texto: f0.texto.replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }) }; // los premios que haya puestos en el portal
+      const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) }; if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto + (f.avisa && s.tel ? `\nTenemos tu teléfono (${s.tel}) para llamarte.` : f.pideTel && !s.tel ? '\nSi me dejas un teléfono, te llaman.' : ''), f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
     { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
