@@ -1,5 +1,6 @@
 /* La tienda: catálogo con filtros, ficha de producto, carrito, compra con pasarelas en modo prueba y el asistente. */
 (() => {
+  const TEXTO_OFERTAS = 'Quiero recibir ofertas y novedades por correo (opcional; te puedes dar de baja cuando quieras).';
   const { C, esc, euro, fmt, hora, PAGOS, prodCfg, stock, estadoStock, crearPedido, recibir, alCambiar, imagen, norm } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
@@ -302,7 +303,7 @@
   const canjeActual = () => { const pt = misPuntos(); if (!pt || !canjeSel || !carro.length) return null; const it = window.TO.premios().find((x) => x.id === canjeSel); return it && pt.saldo >= it.puntos && (it.tipo !== 'producto' || stock(it.producto) > 0) ? it : null; };
   const dtoCanje = () => { const it = canjeActual(); return it?.tipo === 'descuento' ? Math.min(it.valor, Math.max(0, neto())) : 0; };
   function guardaCuenta() {
-    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
+    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) { const cs = c.consentimiento || {}; if (cuenta.marketing && (!cs.ofertas || cs.baja)) c.consentimiento = { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'web' }; else if (!cuenta.marketing && cs.ofertas && !cs.baja) c.consentimiento = { ...cs, baja: Date.now() }; } if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
     else { localStorage.removeItem(KCU); TO.salirServidor?.(); }
     pintaCuenta(); pintaCarro(); pintaFavs();
   }
@@ -520,7 +521,7 @@
       sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo' }); return;
     }
     const l = clientes(); const c = l.find((x) => x.email === email || (x.alias || []).includes(email)); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
-    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
+    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
   }

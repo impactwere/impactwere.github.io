@@ -312,7 +312,7 @@
     }
     if (d.a === 'baja-ofertas') { // alguien pide no recibir más ofertas (por correo o en la tienda): se le quita al momento
       if (window.ACCESO?.invitado()) { toast('Como invitado no se puede cambiar.'); return; }
-      const c = (E().clientes || []).find((x) => x.email === d.email); if (!c) return; c.marketing = false;
+      const c = (E().clientes || []).find((x) => x.email === d.email); if (!c) return; c.marketing = false; c.consentimiento = { ...(c.consentimiento || {}), baja: Date.now(), bajaVia: 'portal' };
       window.TO.cuentaLog?.(`Baja de ofertas: ${c.email} · desde el portal`); window.TO.cambio(); toast(`${c.email} ya no recibirá ofertas.`); pintar(true); return;
     }
     if (d.a === 'bol-copia-correos' || d.a === 'bol-copia-texto') {
