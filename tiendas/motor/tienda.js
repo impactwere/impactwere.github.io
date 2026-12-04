@@ -463,6 +463,16 @@
     D.nombre = ''; D.email = ''; guardaCuenta();
     toast(email !== antes ? `Guardado. Ahora entras con ${email}.` : cambiaNombre ? `Listo, ${nombre.split(' ')[0]}.` : 'Sin cambios.'); perfil('datos');
   }
+  // IVA desglosado: solo si la tienda tiene sus tipos por categoría (C.iva = { general, envio, <categoría>: tipo }), confirmados por su gestoría.
+  // Los descuentos se reparten en proporción entre las líneas. Sin tipos configurados, solo «IVA incluido».
+  function ivaTexto(sub, bruto, gastos) {
+    const T = C.iva; if (!T || typeof T.general !== 'number') return 'IVA incluido.';
+    const k = bruto > 0 ? sub / bruto : 1; const por = {};
+    for (const l of carro) { const p = prodCfg(l.id); if (!p) continue; const t = typeof T[p.cat] === 'number' ? T[p.cat] : T.general; const imp = p.precio * l.cant * k; por[t] = (por[t] || 0) + imp - imp / (1 + t / 100); }
+    if (gastos) { const t = typeof T.envio === 'number' ? T.envio : T.general; por[t] = (por[t] || 0) + gastos - gastos / (1 + t / 100); }
+    const l = Object.entries(por).filter(([, v]) => v > 0.004).sort((a, b) => a[0] - b[0]);
+    return l.length ? `Precios con IVA incluido. De este total, IVA: ${l.map(([t, v]) => `${String(t).replace('.', ',')} %: ${euro(v)}`).join(' · ')}.` : 'IVA incluido.';
+  }
   async function claveBuena(c, email, clave) { const s = await window.TO.claveServidor?.(email, clave); return s == null ? c.clave === await hash(`${email}:${clave}`) : s; }
   async function cambiaClave(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilClave'); const err = (t) => { e.hidden = false; e.textContent = t; }; const c = yoCli();
@@ -542,7 +552,7 @@
     if (cuenta && n === 1 && !D.nombre) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email });
     const bruto = subtotal(); const dto = descuento(); const cjx = canjeActual(); const dcj = dtoCanje(); const sub = bruto - dto - dcj; const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const pasos = `<ol class="pasos">${(soloServ() ? [[1, 'Tus datos'], [3, 'Pago']] : [[1, 'Tus datos'], [2, 'Envío'], [3, 'Pago']]).map(([k, t], i) => `<li class="${k === n ? 'act' : k < n ? 'hecho' : ''}"><span>${k < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>`;
-    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>🎁 Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>⭐ Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">IVA incluido.</p></aside>`;
+    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>🎁 Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>⭐ Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">${ivaTexto(sub, bruto, gastos)}</p></aside>`;
     let cuerpo = '';
     if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
       <label>Nombre y apellidos<input name="nombre" autocomplete="name" required value="${esc(D.nombre)}"></label>

@@ -46,6 +46,7 @@ const priv = await leer('privacidad.html');
 ok(/Agencia Española de Protección de Datos/.test(priv) && /PCI DSS/.test(priv) && /72 horas/.test(priv) && /portabilidad/.test(priv), 'privacidad: base legal, encargados, PCI DSS, brechas en 72 h y derechos');
 const cond = await leer('condiciones.html');
 ok(/14 días naturales/.test(cond) && /3 años/.test(cond) && /desprecintado/.test(cond), 'condiciones: 14 días de desistimiento, excepción de precintados y 3 años de garantía');
+ok(/Programa de puntos/.test(cond) && /uno por pedido/.test(cond) && /no se pueden cambiar por dinero/.test(cond), 'condiciones: reglas del programa de puntos');
 ok(/dieta variada y equilibrada|dieta equilibrada/.test(cond), 'y el aviso legal de los complementos alimenticios');
 await foto(lg, '2-condiciones');
 await leer('desistimiento.html'); await clic(lg, '#fDesist .lg-btn'); await espera(150);

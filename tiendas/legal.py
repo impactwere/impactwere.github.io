@@ -46,6 +46,16 @@ def paginas_legales(c, prof):
     nom = e(c["nombre"]); dire = e(c["direccion"]); mail = e(c.get("email", "")); tel = e(c.get("telefono", ""))
     env = c["envio"]; gr = f'{env["gratisDesde"]:.2f}'.replace(".", ",").replace(",00", ""); co = f'{env["coste"]:.2f}'.replace(".", ",")
     complementos = c.get("complementos", False)
+    F = c.get("fidelidad") or {}
+    if F.get("activo"):  # programa de puntos: sus reglas, tal como funciona la tienda
+        pe = F.get("porEuro", 1); pe_t = "1 punto" if pe == 1 else f"{pe} puntos".replace(".", ",")
+        prem = "".join(f'<li>{e(x["nombre"])}: {x["puntos"]} puntos</li>' for x in F.get("catalogo", []))
+        puntos = f"""<h2>Programa de puntos</h2>
+<p>Si compras con tu cuenta, cada pedido suma <b>{pe_t} por euro</b> pagado en productos (los gastos de envío no suman). Tus puntos y sus movimientos están en «Mi cuenta › Mis puntos».</p>
+<p>Los puntos se canjean en el carrito por uno de estos premios, <b>uno por pedido</b> (los productos de regalo, mientras haya stock):</p><ul>{prem}</ul>
+<p>Si un pedido se anula (por ejemplo, porque lo devuelves), sus puntos se descuentan; y si en ese pedido usaste puntos, vuelven a tu saldo. Los puntos no se pueden cambiar por dinero ni pasar a otra persona. Podemos cambiar los premios o terminar el programa avisándolo en esta página con antelación; los puntos que tengas los podrás canjear hasta la fecha que indiquemos.</p>"""
+    else:
+        puntos = ""
     p = {}
     p["aviso-legal.html"] = _pagina(c, prof, "Aviso legal", f"""
 <h2>Quién está detrás de esta web</h2>
@@ -125,6 +135,7 @@ def paginas_legales(c, prof):
 <h2>Garantía y productos defectuosos</h2>
 <p>Todos los productos tienen la garantía legal de conformidad: <b>3 años</b> desde la entrega (arts. 114 y siguientes de la Ley General para la Defensa de los Consumidores y Usuarios); en los productos con fecha de consumo preferente, se aplica hasta esa fecha. Si un producto llega dañado, no es lo que pediste o tiene un defecto, escríbenos con una foto y lo cambiamos o te devolvemos el dinero, sin coste para ti.</p>
 {salud}
+{puntos}
 <h2>Reclamaciones</h2>
 <p>Si algo no ha ido bien, escríbenos a {mail}: contestamos en un máximo de 30 días. Tenemos hojas de reclamaciones a tu disposición en la tienda física, y también puedes acudir a la oficina de consumo de tu municipio o comunidad autónoma.</p>
 <h2>Ley aplicable</h2>

@@ -399,7 +399,7 @@ MODA = {
              "--f-titulo": "Fraunces,Georgia,serif", "--f-texto": "'DM Sans',system-ui,sans-serif", "--t-peso": "500", "--t-caja": "none", "--t-espacio": "-.02em", "--prod-fondo": "#f0ece4",
              "--cab-fondo": "#faf8f4", "--cab-tinta": "#1d1b18", "--hero-fondo": "#e6dfd2", "--hero-tinta": "#1d1b18", "--hero-acento": "#23392d"},
     "hero": {"h1": "Ropa que aguanta <em>más de una temporada</em>", "p": "Básicos de algodón orgánico y lino, hechos cerca y pensados para que no tengas que volver a comprarlos el año que viene.", "cta": ["Ver la colección", "#catalogo"], "cta2": "¿Dudas con la talla?", "datos": ["Cambios de talla gratis", "Envío en 24-48 h", "Hecho en España y Portugal"]},
-    "textos": {"todo": "Toda la colección"}, "direccion": "Calle de los Tintes, 9 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "textos": {"todo": "Toda la colección"}, "iva": {"general": 21}, "direccion": "Calle de los Tintes, 9 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
     "envio": {"empresa": "mensajería", "plazo": "24-48 h", "coste": 3.95, "gratisDesde": 60, "nota": "Con seguimiento por WhatsApp."}, "pagos": ["tarjeta", "bizum", "paypal"],
     "categorias": [
         {"id": "camisetas", "nombre": "Camisetas", "claves": ["camiseta", "camisetas"], "descripcion": "Algodón orgánico de 180 g."},
@@ -857,6 +857,7 @@ PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota":
 AJ7["productos"] = aj7_productos()
 AJ7["cuentas"] = {"regaloDesde": 50, "regalos": ["p461", "p460", "p459", "p236"], "googleClientId": ""}
 # programa de puntos (opcional: se enciende, se apaga y se cambia desde el portal, en «Usuarios»): 1 punto por cada euro de compra
+# IVA desglosado en el pago: AJ7["iva"] = {"general": 21, "envio": 21, "<categoría>": tipo} cuando su gestoría confirme los tipos (no se inventan)
 AJ7["fidelidad"] = {"activo": True, "porEuro": 1, "catalogo": [
     {"id": "barrita", "nombre": "Barrita proteica", "puntos": 100, "tipo": "producto", "producto": "p461"},
     {"id": "shaker", "nombre": "Shaker AJ7", "puntos": 100, "tipo": "producto", "producto": "p236"},
