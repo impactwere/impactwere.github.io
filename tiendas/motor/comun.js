@@ -566,7 +566,7 @@
     if (/\b(perder|bajar) (peso|grasa|kilos|barriga)|adelgaz\w*|engorda\w*|definir|definicion|quemar grasa|ganar (peso|masa|musculo|volumen|kilos)|volumen|subir de peso|engordar|hipertrofia|para que sirve|para que es\b|me sirve para|es bueno para|vale para/.test(t)) return 'obj';
     if (/\b(cunde|me dura|cuanto dura|para cuanto|cuantos dias|cuantos meses|cada uno|cada una|cada vial|cada capsula|por vial|por capsula|por unidad|cuantos (viales|sobres|geles|comprimidos) (trae|tiene|lleva|vienen))\b/.test(t)) return 'precio';
     if (/\b(precio por|por kilos?|el kilos?|al kilo|euros? el kilos?|precio kilo|por toma|por dosis|por racion|cuantas (tomas|dosis|raciones|servicios)|cunde|rinde|relacion (calidad )?precio|cantidad precio|merece la pena|vale la pena|es caro|sale caro|sale barato|a cuanto sale)\b/.test(t)) return 'precio';
-    if (/\b(cuant[oa]s? (me )?tom\w*|cuant[oa]s? al dia|antes de dormir|por la noche|en ayunas|ayunas|con cafe|antes o despues|a que hora|cuanto hay que tomar|gramos por toma|cacitos al dia|cuantos cacitos|cuantas (capsulas|gotas|pastillas)|cuando (es mejor|conviene))\b/.test(t)) return 'dosis';
+    if (!/\b(cierra\w*|abre\w*|abris|abrís|cerrais|horario|la tienda)\b/.test(t) && /\b(cuant[oa]s? (me )?tom\w*|cuant[oa]s? al dia|antes de dormir|por la noche|en ayunas|ayunas|con cafe|antes o despues|a que hora|cuanto hay que tomar|gramos por toma|cacitos al dia|cuantos cacitos|cuantas (capsulas|gotas|pastillas)|cuando (es mejor|conviene))\b/.test(t)) return 'dosis';
     if (/\b(como se toma|como lo tomo|como la tomo|como tomarlo|como tomarla|cuando (se )?(lo |la )?tom\w*|cuanto (me )?tomo|cuanto tomar|cuantos cacitos|cacito|scoop|dosis|cada cuanto)\b/.test(t)) return 'dosis';
     if (/\b(que sabores|sabores tiene|sabores hay|cuantos sabores|en que sabores)\b/.test(t)) return 'sab';
     return '';
@@ -866,9 +866,14 @@
       if (tm && tipo && /\b(dura\w*|durar|me da para)\b/.test(base) && !buscarProducto(base)) { const g = /^k/.test(tm[2]) ? parseFloat(tm[1].replace(',', '.')) * 1000 : parseFloat(tm[1].replace(',', '.')); const n = porDiaDe(base); const tomas = Math.floor(g / tipo); const dias = Math.floor(tomas / n);
         if (tomas > 0) return B(`Un bote de ${tm[1]} ${tm[2]} de ${tipo === 30 ? 'proteína, a unos 30 g por toma,' : 'creatina, a 5 g al día,'} son unas *${tomas} tomas*: con ${n === 1 ? 'una' : n} al día te dura unos *${dias >= 60 ? `${Math.round(dias / 30)} meses` : `${dias} días`}*. Cada producto marca su toma en la etiqueta; si me dices cuál es, lo calculo con el suyo.`); } }
     const t = corrige(base.replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
-    if (!t) return menu();
+    if (!t) { const c = String(ent.texto || '');
+      if (/[👍👌🙏💪✅😊🙂😀😁👏]/u.test(c)) return B('👍 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);
+      if (/[😡😠🤬😤👎]/u.test(c)) return B('Siento que algo no vaya bien 🙏 Cuéntame qué ha pasado o te paso con una persona del equipo.', [['m_humano', 'Hablar con una persona'], ['m_pedido', 'Mi pedido']]);
+      if (/\?/.test(c)) return B('Dime, ¿en qué te ayudo? Puedes preguntarme por un producto, tu pedido, envíos o pagos.', [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido']]);
+      return menu(); }
     const pal = t.split(' ');
-    if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && pal.length <= 3) return menu();
+    if (!/\?/.test(String(ent.texto || '')) && pal.length <= 8 && /\b(gracias|lo pienso|ya te digo|ya os digo|adios|hasta luego|hasta pronto|chao)\b/.test(t) && !/\b(pero|aunque|y (cuanto|cual|que|si))\b/.test(t)) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`); // despedida aunque antes se hablara de un producto
+    if (/^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|menu|empezar)\b/.test(t) && /^((hola|holi|buenas|buenos|dias|tardes|noches|hey|menu|empezar|que|tal|como|estas|estais|hay|alguien|ahi|wenas)\s*)+$/.test(t)) return menu();
     if (/\b(audio|nota de voz|mensaje de voz)\b/.test(t) && /^\W*[\[(]/.test(ent.texto)) return B('No puedo escuchar audios por aquí 🙏 ¿Me lo escribes en un mensaje y te contesto al momento?');
 
     // 1) salud: siempre lo primero, y nunca se recomienda producto
@@ -1059,7 +1064,7 @@
     if (telDado || correo) { aviso('humano', `Deja sus datos de contacto: ${contacto}. «${ent.texto}»`); guardar(); return B(`Apuntado 👍 Le paso tus datos (${contacto}) al equipo y te contestan.`); }
     if (/\b(teneis|vendeis|hay|trabajais|os queda|os quedan|tendreis)\b/.test(t)) { s.pedia = ent.texto; aviso('noentiendo', `Preguntan por algo que no está en el catálogo: «${ent.texto}»`); return B('Eso no lo veo en nuestro catálogo ahora mismo 😕 Si me dices para qué lo quieres, te busco algo parecido de lo que sí tenemos. Le dejo la consulta al equipo por si pueden traerlo.', [['m_cat', 'Ver productos'], ['m_humano', 'Hablar con nosotros']]); }
     aviso('noentiendo', `El asistente no supo contestar: «${ent.texto}»`);
-    if (!/\?/.test(ent.texto) && /\b(gracias|adios|hasta luego|hasta pronto|chao|nos vemos|me voy)\b/.test(base) && !buscarProducto(t) && pal.length <= 16) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`);
+    if (!/\?/.test(ent.texto) && /\b(gracias|adios|hasta luego|hasta pronto|chao|nos vemos|me voy|lo pienso|ya te digo|ya os digo)\b/.test(base) && (!buscarProducto(t) || (/\b(gracias|lo pienso|adios)\b/.test(base) && pal.length <= 7)) && pal.length <= 16) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`);
     if (/\b(eres (un )?(robot|bot|ia|maquina|humano|persona|real)|hablo con (un )?(robot|bot|una persona|alguien)|eres de verdad)\b/.test(base)) return B('Soy el asistente virtual de AJ7 Fitness 🤖 Te ayudo con productos, precios, envíos y pedidos al momento. Si prefieres hablar con una persona del equipo, te paso con ellos.', [['m_humano', 'Hablar con una persona'], ['m_cat', 'Ver productos']]);
     if (/\b(chiste|algo gracioso|hazme reir)\b/.test(base)) return B('Ahí va uno 😄 ¿Por qué la mancuerna nunca discute? Porque siempre lleva el peso de la conversación. ¿Te ayudo a buscar algo?', [['m_cat', 'Ver productos']]);
     if (/^(ja|je|ji|xd|lol|jaja\w*|jeje\w*|jiji\w*)( |$)/.test(t) && pal.length <= 4) return B('😄 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);

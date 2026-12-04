@@ -65,4 +65,12 @@ caso('x34', '¿Qué regalos hay?', /barrita proteica[\s\S]*shaker/, 'qué regalo
 caso('x35', '¿Cuándo me devolvéis el dinero?', /mismo medio de pago/, 'cuándo se devuelve el dinero');
 caso('x36', 'que planes teneis', /Planes personalizados/, 'lista de planes');
 caso('x36', '¿Cuánto cuesta?', /Los precios:[\s\S]*Rutina/, '«¿cuánto cuesta?» tras la lista');
+caso('x37', 'HOLA!!! TENEIS CREATINA???', /Creatinas/, '«hola, ¿tenéis creatina?» no es solo un saludo');
+caso('x37', 'a k hora cierra', /De lunes a viernes/, '«a qué hora cierra» es el horario, no la dosis');
+caso('x38', '👍', /¿Te ayudo con algo más/, 'emoji de pulgar');
+caso('x38', '??', /en qué te ayudo/, 'solo interrogaciones');
+caso('x38', '😡😡', /Siento que algo no vaya bien/, 'emoji de enfado');
+caso('x39', 'la premium whey', /Premium Whey/, 've la whey');
+caso('x39', 'ya vale gracias, lo pienso', /¡A ti/, 'despedida tras ver un producto');
+caso('x40', 'cuando sale el pedido si pago por transferencia', /sale cuando nos llega el ingreso/, 'transferencia: cuándo sale');
 console.log(`${n} comprobaciones · ${mal} mal`);
