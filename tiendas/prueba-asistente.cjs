@@ -154,5 +154,12 @@ caso('h19k', 'como canjeo los puntos', /bolsa/);
 caso('h19l', 'cual es vuestro correo', /info@aj7fitness\.com/, NOSE);
 di('h19m', 'la one more rep cuanto vale'); caso('h19m', 'cuantos dias tengo para devolver', /14 días/, /precio por kilo/);
 caso('h19n', 'llamo al 949 028 282 o hay whatsapp', /624 025 626/, /Apuntado/);
+// simulación h20: «14 días» no es una edad, la ropa no es salud, «gracias, y…» sigue la conversación, dosis para un menor no
+caso('h20a', 'tengo 14 dias para devolverla?', /14 días/, /menores/);
+di('h20b', 'los quemadores son seguros?'); caso('h20b', 'y teneis ropa de mujer?', /Ropa/, /médico|pediatra/);
+di('h20c', 'es para mi hijo de 16 años, que proteina le compro'); caso('h20c', 'vale, y que dosis le pongo', /médico/, /Perfecto 👍/);
+caso('h20d', 'gracias, y teneis creatina?', /reatina/, /¡A ti/);
+caso('h20e', 'tengo 15 años, que creatina tomo', /menores/);
+caso('h20f', 'gracias', /¡A ti/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
