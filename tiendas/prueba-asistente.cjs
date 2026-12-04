@@ -206,5 +206,12 @@ caso('h26c', 'cuanto era en total?', /bolsa/, /Recovery Total/);
 di('h26d', 'cuanto cuesta el quantum leap?'); caso('h26d', 'apuntame ese', /Apartado/, /Sin estimulantes tienes/);
 caso('h26e', 'cuanto tiempo me lo apartais?', /48 h/, NOSE);
 caso('h26f', 'y tenéis algún pre-entreno con cafeína?', null, /Sin estimulantes tienes/);
+// simulación h27
+caso('h27a', 'quiero montarme un stack completo de suplementos con 100 euros, que me recomiendas?', /stack/, /Complete Workout/);
+caso('h27b', 'son las 19:30, todavia llego?', /20:00/, NOSE);
+caso('h27c', 'si me hackean la cuenta, que pasa con mi tarjeta?', /no vemos ni guardamos/);
+caso('h27d', 'que haceis con mis datos?', /No los vendemos/);
+caso('h27e', 'pedi una whey, unos guantes y una camiseta, solo llego la whey', /número de pedido/, /Tengo estos/);
+di('h27f', 'me he lesionado la rodilla, que me recomendais?'); caso('h27f', 'y la creatina cual teneis y cuanto cuesta?', /Creatinas/, /prefiero no recomendarte/); caso('h27f', 'y si me la tomo cuantos gramos al dia?', /médico/, /HydroBeef/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
