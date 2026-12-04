@@ -35,4 +35,9 @@ caso('x15', 'Con 20 € al mes, ¿qué me llevo?', /Con 20 € de tope/, 'presup
 caso('x16', 'Gracias por todo, me ha quedado claro. Adiós!', /¡A ti/, 'despedida');
 caso('x17', 'tengo 17 años y juego al futbol', /A menores no les recomendamos/, 'menor');
 caso('x17', '¿Qué como para ganar músculo a mi edad?', /prefiero no recomendarte/, 'menor: no sale el consejo de creatina');
+caso('x18', 'si tomo la de suero, ¿cuánto me dura un bote de 1 kg?', /unas \*33 tomas\*/, '«la de suero» no es melatonina: cuánto dura 1 kg');
+caso('x19', 'Soy mujer, no hombre. No entreno nada, solo quiero bajar peso. ¿Qué producto me sirve para bajar de peso?', /^(?![\s\S]*Rutina Entrenamiento Hombre)/, '«no hombre» no ofrece la rutina de hombre');
+caso('x19', 'Algo que me quite las ganas de picar', /ganas de picar no hay pastilla/, 'ganas de picar');
+caso('x20', 'Me sientan mal las cosas con lácteos', /intolerancia a la lactosa/, '«lácteos» es lactosa');
+caso('x21', 'tengo una creatina que caduca en marzo de 2025, me lo cambiais?', /Mándanos una foto/, 'producto caducado');
 console.log(`${n} comprobaciones · ${mal} mal`);
