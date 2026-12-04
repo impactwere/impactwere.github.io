@@ -47,4 +47,9 @@ caso('x22', '¿Cuánto llevo ahora?', /Esto es lo que tienes apartado[\s\S]*En t
 caso('x22', 'Quita la creatina, no la quiero', /¿Cancelo el apartado \*AJ-\d+\*\? \(1 × Premium Creatina/, 'quitar el apartado de la creatina');
 caso('x23', 'proteína premium whey, creapure 300gr y premium isolate, ¿cuánto es en total?', /Total: \*146,80 €\*/, 'total de varios productos');
 caso('x24', '¿Cuánto tiempo me guardáis un producto apartado y cómo lo cancelo?', /48 h/, 'cuánto se guarda un apartado (no el tiempo)');
+caso('x25', 'hydrobeef 1,8 kg frente a 900 g', /Te comparo los dos/, '«frente a» compara');
+caso('x26', 'que gainers teneis', /Gainers/, 'lista de gainers');
+caso('x26', '¿cuál tiene más kilos por euro?', /la más barata por kilo es \*Monster Gainer/, '«más kilos por euro»');
+caso('x27', 'la premium whey', /Premium Whey/, 've la whey');
+caso('x27', 'apártame dos de la de fresa', /2 × GN Nutrition Premium Whey 100% 2kg \(Fresa\)/, 'apartado con cantidad y sabor');
 console.log(`${n} comprobaciones · ${mal} mal`);
