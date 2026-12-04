@@ -161,5 +161,11 @@ di('h20c', 'es para mi hijo de 16 años, que proteina le compro'); caso('h20c', 
 caso('h20d', 'gracias, y teneis creatina?', /reatina/, /¡A ti/);
 caso('h20e', 'tengo 15 años, que creatina tomo', /menores/);
 caso('h20f', 'gracias', /¡A ti/);
+// simulación h21: tras una dieta (lactosa), preguntar por sabores o comprar ya no repite la lista; presupuesto «para 20 €»; uso de la proteína; aviso de algo en stock
+di('h21a', 'soy intolerante a la lactosa, que proteina me vale'); caso('h21a', 'y la isolate tiene sabores?', /Isolate/, /repitiendo/); caso('h21a', 'vale, me llevo la isolate de fresa', /Fresa/, /intolerancia a la lactosa suelen/);
+caso('h21b', 'para 20 euros que hay?', /20 €/, /no lo veo/);
+caso('h21c', 'cuantos cacitos al dia de proteina', /30 g/);
+caso('h21d', 'la proteina antes o despues de entrenar', /después de entrenar/, /Rego/);
+di('h21e', 'la premium isolate'); caso('h21e', 'avisame cuando vuelva', /en stock ahora mismo/, /Apuntado/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

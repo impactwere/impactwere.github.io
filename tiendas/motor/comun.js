@@ -934,6 +934,7 @@
       const agot = (s.lista || []).map(prodCfg).filter((x) => x && stock(x.id) <= 0);
       const pr = buscarProducto(t) || (prodCfg(s.prod) && stock(s.prod) <= 0 ? prodCfg(s.prod) : null) || (agot.length === 1 ? agot[0] : null) || prodCfg(s.prod);
       if (pr && stock(pr.id) <= 0) return responder({ id: `esp_${pr.id}` });
+      if (pr && stock(pr.id) > 0 && !agot.length) return B(`Buena noticia: *${pr.nombre}* está en stock ahora mismo, así que puedes pedirla ya 👍 Si buscas un sabor o un tamaño que no ves, dime cuál y lo miro.`);
       if (agot.length > 1) return B('¿De cuál te aviso?', agot.slice(0, 3).map((x) => [`esp_${x.id}`, `Avísame: ${x.nombre.length > 20 ? `${x.nombre.slice(0, 18)}…` : x.nombre}`]));
       aviso('humano', `Quiere que le avisen cuando llegue un producto${s.pedia ? ` («${s.pedia}»)` : ''}${contacto ? `. Contacto: ${contacto}` : ''}.`); guardar();
       return B(`Apuntado 👍 Se lo paso al equipo${correo ? ` con tu correo (${correo})` : ''} y te avisan cuando lo tengan. Si me dices el producto exacto, lo anoto también.`);
@@ -1052,7 +1053,7 @@
     if (cats.length && (/\b(que es|que son|para que|sirve|sirven|que hace|que hacen|diferencia|cual es mejor|que es mejor|mejor|eso de)\b/.test(t) || (cats.length >= 2 && / (o|vs|u) /.test(` ${t} `)))) { s.cat = cats[0].id; guardar(); return B(`${cats.slice(0, 3).map((c) => `*${c.nombre}*: ${c.explica}`).join('\n\n')}\n\nSi me cuentas tu objetivo y cómo entrenas, te digo cuál te encaja.`, cats.slice(0, 2).map((c) => [`c_${c.id}`, `Ver ${c.nombre.toLowerCase()}`])); }
     { const r = variasCosas(t, s); if (r) return r; }
     // dietas y alergias: solo se enseña lo que encaja; si no hay, se dice
-    const dieta = (C.bot.dietas || []).find((d) => d.claves.some((k) => casa(k, t))) || (!p && categoriaEnTexto(t) && (C.bot.dietas || []).find((d) => d.id === s.dieta));
+    const dieta = (C.bot.dietas || []).find((d) => d.claves.some((k) => casa(k, t))) || (!p && categoriaEnTexto(t) && !/\b(sabor\w*|me llevo|lo compro|me lo llevo|me quedo|pillo|precio|cuesta|cuanto vale|tamano|formato|kilos?|ingredientes|azucar|edulcorante)\b/.test(t) && (C.bot.dietas || []).find((d) => d.id === s.dieta)); // «¿y la isolate tiene sabores?» es otra pregunta, no repetir la lista de la dieta
     if (dieta && (!p || !quierePrecio)) {
       s.dieta = dieta.id; guardar();
       const re = new RegExp(dieta.busca); const cat = categoriaEnTexto(t);
@@ -1083,7 +1084,7 @@
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
     if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = afinaConcreto(C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0), t, new Set(norm(cat.nombre).split(' ').map(sing))).sort((a, b) => a.precio - b.precio).slice(0, 3); recuerdaLista(s, l); guardar(); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
     { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos|pavitos|napos)/) || [])[1]) || Number((String(ent.texto || '').match(/(\d{2,3}) ?€/) || [])[1]) || 0;
-      if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*|con|al mes|me llevo|me compro)\b/.test(t)) {
+      if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*|con|al mes|me llevo|me compro|para|que hay|que puedo|que me (compro|recomiendas|llevo))\b/.test(t)) {
         const ob = objetivoEnTexto(t); s.tope = tope; const veg = s.dieta === 'vegano' || /\bvegan\w*\b/.test(t);
         const base = C.productos.filter((x) => !x.servicio && x.precio <= tope && stock(x.id) > 0 && (!cat || x.cat === cat.id) && (!ob || (x.objetivos || []).includes(ob.id)) && (!veg || !(tipoDe(x).leche || tipoDe(x).beef)));
         const empieza = !cat && /\b(empezar|empiezo|empezando|principiante\w*|novat\w*|primera vez|para empezar|no se nada|no tengo ni idea)\b/.test(t);
