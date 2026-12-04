@@ -42,6 +42,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 
 def paginas_legales(c, prof):
     titular, nif, reg = _datos(c)
+    L = c.get("legal", {})  # cortafuegos / servidoresUE: solo se cuentan si de verdad se publica así
     nom = e(c["nombre"]); dire = e(c["direccion"]); mail = e(c.get("email", "")); tel = e(c.get("telefono", ""))
     env = c["envio"]; gr = f'{env["gratisDesde"]:.2f}'.replace(".", ",").replace(",00", ""); co = f'{env["coste"]:.2f}'.replace(".", ",")
     complementos = c.get("complementos", False)
@@ -51,7 +52,7 @@ def paginas_legales(c, prof):
 <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), estos son los datos del titular de esta tienda online:</p>
 <ul class="lg-datos"><li><b>Titular:</b> {titular}</li><li><b>Nombre comercial:</b> {nom}</li><li><b>NIF:</b> {nif}</li><li><b>Domicilio:</b> {dire}</li><li><b>Correo:</b> {mail}</li><li><b>Teléfono:</b> {tel}</li><li><b>Registro:</b> {reg}</li></ul>
 <h2>Uso de la web</h2>
-<p>Al navegar por esta web aceptas usarla de forma lícita y no realizar acciones que puedan dañarla, sobrecargarla o impedir su uso normal (por ejemplo, ataques, envío masivo de peticiones automáticas o intentos de acceso no autorizados). Para proteger la tienda, el tráfico pasa por un cortafuegos que bloquea los accesos automatizados y maliciosos.</p>
+<p>Al navegar por esta web aceptas usarla de forma lícita y no realizar acciones que puedan dañarla, sobrecargarla o impedir su uso normal (por ejemplo, ataques, envío masivo de peticiones automáticas o intentos de acceso no autorizados). {'Para proteger la tienda, el tráfico pasa por un cortafuegos que bloquea los accesos automatizados y maliciosos.' if L.get('cortafuegos') else 'Para proteger la tienda, el servidor limita y bloquea los accesos automatizados y abusivos.'}</p>
 <h2>Propiedad intelectual</h2>
 <p>Los textos, diseños, logotipos e imágenes de esta web pertenecen a {nom} o a sus legítimos propietarios (por ejemplo, las fotos de producto de cada marca). No se pueden copiar ni usar con fines comerciales sin permiso.</p>
 <h2>Responsabilidad</h2>
@@ -76,8 +77,8 @@ def paginas_legales(c, prof):
 <p>Los pagos con tarjeta y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys) y los de PayPal, en PayPal. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho.</p>
 <h2>Quién más trata tus datos (encargados del tratamiento)</h2>
 <p>Solo los proveedores necesarios para que la tienda funcione, con contrato que les obliga a proteger tus datos y a usarlos únicamente para lo que les encargamos:</p>
-<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> ImpactWere. Servidores en la Unión Europea.</li>
-<li><b>Protección frente a ataques y red de distribución:</b> proveedor de cortafuegos y CDN, adherido al Marco de Privacidad de Datos UE-EE. UU.</li>
+<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> ImpactWere. {'Servidores en la Unión Europea.' if L.get('servidoresUE') else _falta('Dónde están los servidores (país o «Unión Europea»)')}</li>
+{'<li><b>Protección frente a ataques y red de distribución:</b> proveedor de cortafuegos y CDN, adherido al Marco de Privacidad de Datos UE-EE. UU.</li>' if L.get('cortafuegos') else ''}
 <li><b>Pagos:</b> nuestro banco a través de Redsys, y PayPal (Europe) S.à r.l. et Cie, S.C.A.</li>
 <li><b>Envíos:</b> MRW, que recibe tu nombre, dirección y teléfono para entregarte el pedido.</li>
 <li><b>Mensajería:</b> WhatsApp Business (Meta Platforms Ireland Ltd.), si nos escribes por WhatsApp. Puede implicar transferencias a EE. UU. amparadas en el Marco de Privacidad de Datos UE-EE. UU.</li></ul>
@@ -99,7 +100,7 @@ def paginas_legales(c, prof):
 <tr><td>carro-…, cupon-…</td><td>Recordar lo que llevas en el carrito y el código de descuento</td><td>Técnica, propia (no necesita consentimiento)</td><td>Hasta que la borres</td></tr>
 {('<tr><td>cuenta-…, regalo-…</td><td>Mantener abierta tu sesión de cliente y recordar el regalo elegido</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que cierres sesión</td></tr>' if c.get("cuentas") else '')}<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
 <tr><td>cookies-…</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
-<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>
+{'<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>' if L.get('cortafuegos') else ''}
 <tr><td>Google Maps</td><td>Mostrar el mapa de la tienda física</td><td>De terceros (Google). <b>Solo si aceptas</b></td><td>Según la política de Google</td></tr>
 </tbody></table></div>
 <h2>Cómo cambiar tu elección</h2>

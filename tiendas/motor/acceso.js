@@ -23,7 +23,7 @@
   function semillaLog() { // accesos de ejemplo de los últimos días
     const h = Date.now(); const d = 864e5; const c = (C.email || 'info@tienda.com').replace(/^[^@]+/, 'chechu');
     return [{ ts: h - 3 * 36e5, correo: c, resultado: 'ok', disp: 'Ordenador · Chrome' }, { ts: h - d - 2 * 36e5, correo: c, resultado: 'ok', disp: 'Móvil · Safari' },
-      { ts: h - d - 5 * 36e5, correo: 'admin@admin.com', resultado: 'bloqueado', disp: 'Bot automático · bloqueado por el cortafuegos' }, { ts: h - 2 * d, correo: c, resultado: 'fallo', disp: 'Móvil · Safari' }, { ts: h - 2 * d + 6e4, correo: c, resultado: 'ok', disp: 'Móvil · Safari' }];
+      { ts: h - d - 5 * 36e5, correo: 'admin@admin.com', resultado: 'bloqueado', disp: 'Bot automático · bloqueado por exceso de intentos' }, { ts: h - 2 * d, correo: c, resultado: 'fallo', disp: 'Móvil · Safari' }, { ts: h - 2 * d + 6e4, correo: c, resultado: 'ok', disp: 'Móvil · Safari' }];
   }
 
   // ---------------------------------------------------------------- pantalla de acceso
@@ -234,11 +234,13 @@
   function vista() {
     const l = leer(LOG) || semillaLog(); const x = intentos();
     const tarj = [
-      ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura del banco (Redsys) o de PayPal. La tienda nunca la ve ni la guarda: así se cumple PCI DSS.'],
-      ['Cortafuegos y anti-bots', 'Todo el tráfico pasa por un cortafuegos (WAF) que frena ataques, bots y avalanchas de visitas antes de llegar a la web, para que no se caiga.'],
+      ['Pagos con tarjeta fuera de la web', 'Con la tienda en marcha, el cliente escribe la tarjeta en la página segura del banco (Redsys) o de PayPal: la tienda nunca la ve ni la guarda.'],
+      ['Freno a abusos y bots', 'El servidor limita los cambios, pedidos y cuentas nuevas por visitante, rechaza peticiones malformadas y frena a quien prueba contraseñas. Al publicarla se puede añadir además un cortafuegos (WAF).'],
+      ['Cada cliente ve solo lo suyo', 'Un visitante solo recibe su carrito, sus pedidos, su cuenta y su chat; los datos de los demás solo los ve el portal, con su contraseña.'],
+      ['Precios y stock comprobados', 'El servidor revisa cada pedido con el catálogo (precio, cupón, regalo, envío y total) y lleva él la cuenta del stock: no se vende de más aunque compren muchos a la vez.'],
       ['Acceso al panel protegido', `Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
       ['Formularios a prueba de bots', 'Compra, boletín y códigos de descuento llevan trampas para bots y límite de intentos (nadie puede probar cupones a lo loco).'],
-      ['Datos de clientes cuidados', 'Conexión cifrada (HTTPS), servidores en la UE, solo el equipo con cuenta ve los datos y queda registro de quién entra (RGPD).'],
+      ['Datos de clientes cuidados', 'Las contraseñas no se guardan en claro, las tarjetas, DNI o contraseñas escritos en el chat se guardan tapados, solo el equipo con cuenta ve los datos y queda registro de quién entra (RGPD). Publicada, va por conexión cifrada (HTTPS).'],
       ['Copias y vigilancia', 'Copias de seguridad cifradas (AES-256) que se pueden descargar y comprobar aquí abajo, y aviso si la web o el asistente dejan de responder.'],
       ['Pedidos comprobados', 'Cada pedido lleva número único y huella: el panel avisa si falta un número, si hay uno repetido o si alguien lo ha cambiado por fuera.'],
     ];

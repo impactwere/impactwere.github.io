@@ -1,6 +1,6 @@
 /* Gestión de productos para el panel: buscar, crear, editar (precio, rebaja, foto, descripción, sabores o tallas,
    stock, visible o no), rebajas por categoría o marca y eliminar. Lo que se guarda aquí se ve al momento en la
-   tienda online y lo usa el asistente de WhatsApp. En la versión real va detrás de un acceso con contraseña. */
+   tienda online y lo usa el asistente de la web. En la versión real va detrás de un acceso con contraseña. */
 (() => {
   const TO = window.TO; const { C, esc, euro, imagen, norm, estadoStock } = TO;
   const E = () => TO.E();
@@ -71,7 +71,7 @@
     const l = lista(); const T = C.todos;
     const nOfe = T.filter((p) => p.antes).length; const nOc = T.filter((p) => p.oculto).length;
     const chips = [['todos', `Todos (${T.length})`], ['oferta', `En oferta (${nOfe})`], ['nuevos', 'Novedades'], ['bajo', `Stock bajo (${T.filter(bajo).length})`], ['agotados', 'Agotados'], ['sinfoto', 'Sin foto'], ['ocultos', `Ocultos (${nOc})`]];
-    return `<p class="intro">Aquí cambias lo que se ve en la tienda: precios, rebajas, fotos, descripciones, sabores y productos nuevos. Al guardar, la web y el asistente de WhatsApp lo usan al momento.</p>
+    return `<p class="intro">Aquí cambias lo que se ve en la tienda: precios, rebajas, fotos, descripciones, sabores y productos nuevos. Al guardar, la web y su asistente lo usan al momento.</p>
       <div class="adm-barra"><button class="p" data-adm="nuevo">+ Nuevo producto</button><button class="sec-b ${rebajasAbierto ? 'sel' : ''}" data-adm="rebajas" aria-expanded="${rebajasAbierto}">Rebajas</button><button class="sec-b ${cuponesAbierto ? 'sel' : ''}" data-adm="cupones" aria-expanded="${cuponesAbierto}">Cupones (${TO.cupones().filter((x) => x.activo).length})</button>
         <span class="busca-c"><input class="buscar" id="qProd" type="search" placeholder="Buscar: nombre, marca, sabor, referencia… (tecla /)" value="${esc(q)}" aria-label="Buscar producto" autocomplete="off"></span>
         <select id="fMarcaProd" class="sel-c" aria-label="Marca"><option value="">Todas las marcas</option>${marcas().map((m) => `<option ${fMarca === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>

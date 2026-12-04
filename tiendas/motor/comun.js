@@ -1,5 +1,5 @@
 /* Motor común de las tiendas de ejemplo de ImpactWere: estado compartido entre la tienda y el panel (localStorage),
-   el asistente de WhatsApp y las utilidades. Sin servidor: es una demostración que funciona entera en el navegador.
+   el asistente de la web y las utilidades. Sin servidor: es una demostración que funciona entera en el navegador.
    La configuración de cada tienda llega en window.TIENDA. */
 (() => {
   const C = window.TIENDA;
@@ -306,7 +306,7 @@
   }
   function ajuste(id, n) { const p = E.productos[id]; if (p.stock + n < 0) return; p.stock += n; mover(`Ajuste de stock (recuento): ${n > 0 ? '+' : ''}${n} ${prodCfg(id).nombre}`, { tipo: 'stock', prod: id, delta: n, stock: p.stock }); cambio(); }
 
-  // ---------------------------------------------------------------- el asistente de WhatsApp
+  // ---------------------------------------------------------------- el asistente (chat de la web y de la app)
   const B = (texto, botones = []) => ({ texto, botones });
   const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
   const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
