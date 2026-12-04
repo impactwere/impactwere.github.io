@@ -130,7 +130,7 @@ caso('k6', 'tengo un gimnasio y quiero comprar al por mayor', /equipo/);
 caso('k6', 'que precio me haceis por caja', /mayor|equipo/, /5,50/);
 caso('k7', 'soy vegetariana, que proteina me vale', /Vegetariana no es lo mismo/, /No veo ahora mismo/);
 caso('k7', 'las capsulas llevan gelatina?', /gelatina/);
-caso('k8', 'teneis tarjeta de puntos o algo?', /no tengo información/, /Puedes pagar/);
+caso('k8', 'teneis tarjeta de puntos o algo?', /1 punto por euro/, /Puedes pagar/); // ahora hay programa de puntos
 caso('k8', 'y el sorteo de instagram como va', /Instagram/);
 caso('k9', 'SI HAGO UN PEDIDO AHORA A LAS 19:30 LLEGA MAÑANA???', /18:00/, /número de tu pedido/);
 caso('k10', 'cuantos geles me llevo para un maraton', /40-45 minutos/);
