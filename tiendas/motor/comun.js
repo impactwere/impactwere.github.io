@@ -84,7 +84,7 @@
     try {
       const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
       const d = await r.json(); caducada(d);
-      if (r.status === 409 && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
+      if ((r.status === 409 || r.status === 429) && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
       if (!r.ok) throw new Error(d.error || r.status); ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
       if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
     } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
