@@ -94,4 +94,9 @@ caso('x49', 'Que sean 2 botes, por favor', /Para dejarlo en \*2\*/, 'cambiar la 
 caso('x50', 'la glutamina', /Glutamina/, 'lista con un agotado');
 caso('x50', 'Pues avísame cuando llegue', /Te aviso en cuanto llegue \*GN NUTRITION Premium Glutamina/, 'avísame: el agotado de la lista');
 caso('x51', '¿Cuándo vuelve la Whey Isolate?', /No tengo fecha de reposición/, 'cuándo vuelve (no los tipos de proteína)');
+caso('x52', 'BIG Nitro Speed, ¿cuánta cafeína tiene?', /^(?![\s\S]*No lo mezcles)[\s\S]*BIG Nitro Speed/, '«Speed» del nombre no es una droga');
+caso('x53', 'Recovery Total y RecoPro 500, ¿las tenéis?', /^(?![\s\S]*Una unidad de cada)/, '«Total» del nombre no pide sumar');
+caso('x54', '¿Cuánto aguanta el bote una vez abierto?', /fresco y seco/, 'conservar el bote abierto (no el horario)');
+caso('x55', 'tengo 52 años y me duelen las rodillas, que me recomiendas', /lo primero es tu médico/, 'dolor: al médico');
+caso('x56', 'quiero quemar grasa, sin lactosa, que no sea proteína de leche', /^(?![\s\S]*(Isolate|ISO CFM))[\s\S]*HydroBeef/, '«que no sea de leche» quita los aislados');
 console.log(`${n} comprobaciones · ${mal} mal`);
