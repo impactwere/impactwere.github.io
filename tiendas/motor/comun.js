@@ -234,18 +234,33 @@
   // huella de un pedido: si alguien cambia líneas, total o cliente sin pasar por el sistema, deja de cuadrar
   function huellaDe(p) { const t = JSON.stringify([p.id, p.lineas.map((l) => [l.id, l.cant, l.precio, l.var || '']), p.total, p.cliente?.nombre || '', p.ts]); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
   const quienSoy = () => { try { return JSON.parse(sessionStorage.getItem(`acceso-panel-${C.id}`) || localStorage.getItem(`acceso-panel-${C.id}`) || 'null')?.nombre || ''; } catch { return ''; } };
-  function crearPedido({ origen, cliente, lineas, envio, pago, cupon, clave }) {
+  // ---- programa de puntos: los puntos salen de los pedidos de cada cliente (no hay un saldo guardado que se pueda tocar)
+  const FID = () => { const f = E.fidelidad || C.fidelidad; return f && f.activo ? f : null; };
+  function puntosDe(email) {
+    const f = FID(); const e = String(email || '').trim().toLowerCase(); if (!f || !e) return { saldo: 0, ganados: 0, gastados: 0, mov: [] };
+    const cl = (E.clientes || []).find((c) => c.email === e || (c.alias || []).includes(e)); const mails = new Set(cl ? [cl.email, ...(cl.alias || [])] : [e]);
+    let ganados = 0, gastados = 0; const mov = [];
+    for (const p of [...E.pedidos].filter((x) => mails.has(String(x.cliente?.email || '').toLowerCase()) && x.estado !== 'anulado').sort((a, b) => a.ts - b.ts)) {
+      const g = Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); ganados += g; if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
+      if (p.canje?.puntos) { gastados += p.canje.puntos; mov.push({ ts: p.ts, n: -p.canje.puntos, txt: `Canje: ${p.canje.nombre}` }); }
+    }
+    return { saldo: ganados - gastados, ganados, gastados, mov: mov.reverse() };
+  }
+  const premios = () => (FID()?.catalogo || []).filter((x) => x && x.id && x.puntos > 0 && (x.tipo === 'descuento' ? x.valor > 0 : prodCfg(x.producto)));
+  function crearPedido({ origen, cliente, lineas, envio, pago, cupon, clave, canje }) {
     if (clave) { const ya = E.pedidos.find((x) => x.clave === clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
-    lineas = (lineas || []).filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0 && l.precio >= 0); if (!lineas.some((l) => !l.regalo)) return null;
+    lineas = (lineas || []).filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0 && l.precio >= 0 && !l.canje); if (!lineas.some((l) => !l.regalo)) return null;
+    let cj = null; if (canje) { cj = premios().find((x) => x.id === canje) || null; if (!cj || puntosDe(cliente?.email).saldo < cj.puntos) return null; if (cj.tipo === 'producto') lineas = [...lineas, { id: cj.producto, cant: 1, precio: 0, canje: true }]; } // un premio por pedido, si llegan los puntos
     { const pide = {}; for (const l of lineas) if (!prodCfg(l.id)?.servicio) pide[l.id] = (pide[l.id] || 0) + l.cant; for (const [id, n] of Object.entries(pide)) if ((E.productos[id]?.stock ?? 0) < n) return null; } // nunca vender lo que no hay
     const sub0 = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
     const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
     if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`, { tipo: 'cupon', pedido: `${C.prefijo}-${E.seq + 1}`, importe: -desc }); }
-    const sub = redondea(sub0 - desc);
+    const dCj = cj?.tipo === 'descuento' ? redondea(Math.min(cj.valor, sub0 - desc)) : 0;
+    const sub = redondea(sub0 - desc - dCj);
     const gastos = envio === 'tienda' || envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const estado = pago === 'transferencia' ? 'pendiente' : pago === 'tienda' ? 'listo' : 'pagado';
-    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(clave ? { clave } : {}), ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}) };
-    ped.huella = huellaDe(ped);
+    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(clave ? { clave } : {}), ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}), ...(cj ? { canje: { id: cj.id, nombre: cj.nombre, puntos: cj.puntos, valor: dCj } } : {}) };
+    ped.huella = huellaDe(ped); if (cj) mover(`Canje de puntos en ${ped.id}: ${cj.nombre} (−${cj.puntos} puntos)`, { tipo: 'cupon', pedido: ped.id, importe: -dCj });
     E.pedidos.unshift(ped);
     for (const l of lineas) {
       const p = E.productos[l.id]; const cfg = prodCfg(l.id); if (!p || cfg?.servicio) continue;
@@ -1174,7 +1189,7 @@
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
   const _imagenVieja = (p, grande = false) => (p.img ? `<img src="${esc(grande && p.grande ? p.grande : p.img)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, E: () => E, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
+  window.TO = { C, E: () => E, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),

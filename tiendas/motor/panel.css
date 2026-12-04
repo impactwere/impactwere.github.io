@@ -514,3 +514,10 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .pill.p-nuevo{background:color-mix(in srgb,#ef4444 20%,transparent);color:#fca5a5}
 .pill.p-contacto{background:color-mix(in srgb,#f59e0b 20%,transparent);color:#fbbf24}
 .pill.p-entregado{background:color-mix(in srgb,#22c55e 20%,transparent);color:#4ade80}
+
+/* programa de puntos y boletín (Usuarios) */
+.fid-b .fid-cab{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}.fid-b .fid-cab input[type=number]{width:80px;margin-left:6px}
+.fid-t input,.fid-t select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit;max-width:220px}.fid-t input[data-k=puntos],.fid-t input[data-k=valor]{width:80px}
+.fid-acc{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.bol-b label{display:block;margin:8px 0;font-size:13px}.bol-b input,.bol-b textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit;box-sizing:border-box}
+.fid-b button.b2,.bol-b button.b2{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--linea,#3a4658);background:transparent;color:inherit;cursor:pointer}.fid-b button.b2:hover,.bol-b button.b2:hover{border-color:var(--marca)}
