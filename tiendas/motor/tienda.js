@@ -473,6 +473,19 @@
     const l = Object.entries(por).filter(([, v]) => v > 0.004).sort((a, b) => a[0] - b[0]);
     return l.length ? `Precios con IVA incluido. De este total, IVA: ${l.map(([t, v]) => `${String(t).replace('.', ',')} %: ${euro(v)}`).join(' · ')}.` : 'IVA incluido.';
   }
+  // los datos del pedido (los mismos para la pasarela de demostración y para el pago real)
+  function datosPedido(clave) { return { clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : D.envio === 'servicio' ? 'Plan personalizado (sin envío)' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: window.TO.canalWeb?.() || 'web' }, lineas: [...carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), ...(regaloActual() ? [{ id: regaloActual().id, cant: 1, precio: 0, regalo: true }] : [])], envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null, canje: canjeActual()?.id || null }; }
+  // vuelta del banco (?pago=ok|ko&clave=…): con «ok» se vacía la bolsa y se confirma; con «ko» el pedido pendiente se anula y la bolsa sigue ahí
+  function vueltaDelBanco() {
+    const q = new URLSearchParams(location.search); const pg = q.get('pago'); if (!pg) return; const clave = q.get('clave') || ''; history.replaceState(null, '', location.pathname + location.hash);
+    const guard = JSON.parse(sessionStorage.getItem(`pago-${C.id}`) || 'null'); sessionStorage.removeItem(`pago-${C.id}`);
+    setTimeout(() => { const ped = (window.TO.E().pedidos || []).find((x) => x.clave === clave) || (guard && (window.TO.E().pedidos || []).find((x) => x.id === guard.id));
+      if (pg === 'ok') { carro = []; guardaCarro(); pintaCarro(); D.clave = ''; codigo = ''; localStorage.removeItem(`cupon-${C.id}`); canjeSel = ''; localStorage.removeItem(KCJ);
+        modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pago recibido</h2>${ped ? `<p class="num">${esc(ped.id)}</p>` : ''}<p>El banco ha aceptado el pago. En unos segundos tu pedido aparece como pagado y te avisamos de cada paso.</p><div class="acciones centro"><button class="btn" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
+      } else { if (ped && ped.estado === 'pendiente') { window.TO.estadoPedido(ped.id, 'anulado'); window.TO.cambio(); } D.clave = ''; toast('El pago no se ha completado y no se ha cobrado nada. Tu bolsa sigue aquí: puedes intentarlo otra vez o elegir otra forma de pago.'); }
+    }, 1800);
+  }
+  vueltaDelBanco();
   async function claveBuena(c, email, clave) { const s = await window.TO.claveServidor?.(email, clave); return s == null ? c.clave === await hash(`${email}:${clave}`) : s; }
   async function cambiaClave(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilClave'); const err = (t) => { e.hidden = false; e.textContent = t; }; const c = yoCli();
@@ -591,10 +604,15 @@
     if (!cambios.length) return true;
     guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); toast(`He ajustado tu bolsa: ${cambios.join('; ')}.`); return false;
   }
-  function terminaCompra() {
+  async function terminaCompra() {
     if (!revisaStock()) return;
     const sub = subtotal() - descuento() - dtoCanje(); const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const clave = D.clave || (D.clave = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`); // un pedido por compra aunque se pulse dos veces o se reintente
+    if (['tarjeta', 'bizum'].includes(D.pago) && await window.TO.pagoRealActivo?.()) { // pago real: el pedido queda pendiente y se paga en la página del banco
+      const ped = crearPedido(datosPedido(clave)); if (!ped) { D.clave = ''; cierraModal(); if (revisaStock()) toast('No se ha podido hacer el pedido: revisa tu bolsa.'); return; }
+      sessionStorage.setItem(`pago-${C.id}`, JSON.stringify({ clave, id: ped.id })); modal(`<div class="gracias"><h2 id="mTit">Te llevamos al banco…</h2><p>Vas a pagar en la página segura de ${D.pago === 'bizum' ? 'Bizum (Redsys)' : 'tu banco (Redsys)'}. No cierres esta ventana.</p></div>`, 'mTit');
+      const r = await window.TO.pagaReal(clave, D.pago); if (!r.ok) { cierraModal(); toast(r.msg); } return;
+    }
     pasarela(sub + gastos, () => {
       const ped = crearPedido({ clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : D.envio === 'servicio' ? 'Plan personalizado (sin envío)' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: window.TO.canalWeb?.() || 'web' }, lineas: [...carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), ...(regaloActual() ? [{ id: regaloActual().id, cant: 1, precio: 0, regalo: true }] : [])], envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null, canje: canjeActual()?.id || null });
       if (!ped) { D.clave = ''; cierraModal(); if (revisaStock()) toast('No se ha podido hacer el pedido: revisa tu bolsa.'); return; } // stock agotado mientras pagaba: no se cobra ni se crea

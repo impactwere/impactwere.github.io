@@ -71,6 +71,7 @@
   const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { c = `web-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
   const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
+  let pagoRealCache = null;
   const cabeceras = () => ({ 'Content-Type': 'application/json', ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
   function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
   function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
@@ -1218,6 +1219,17 @@
     canalWeb: () => canalWeb, usaCanal,
     async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor; null = no hay servidor
       if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); return r.ok; } catch { return false; }
+    },
+    // pago real (Redsys): solo si el servidor lo tiene activado. El pedido ya está creado (pendiente); aquí se pide al servidor la
+    // petición firmada (importe calculado por él) y se va a la página del banco. Lo marca pagado el aviso del banco al servidor.
+    async pagoRealActivo() { if (!API) return false; if (pagoRealCache != null) return pagoRealCache; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); pagoRealCache = d.pagoReal === 'redsys'; } catch { pagoRealCache = false; } return pagoRealCache; },
+    async pagaReal(clave, metodo) {
+      if (!API) return { ok: false, msg: 'Sin servidor no hay pago real.' };
+      try { await subeYa(); await bajaYa(); const r = await fetch(`${API}/pago`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ clave, metodo, vuelta: `${location.origin}${location.pathname}` }) }); const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.url) return { ok: false, msg: d.error || 'No se ha podido iniciar el pago.' };
+        const f = document.createElement('form'); f.method = 'POST'; f.action = d.url; for (const [k, v] of Object.entries(d.campos || {})) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
+        document.body.append(f); f.submit(); return { ok: true, pedido: d.pedido };
+      } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
     },
     async subeFoto(datos) { // con servidor, las fotos del portal se guardan como archivos y el estado solo lleva su dirección
       if (!API) return null; try { const r = await fetch(`${API}/foto`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ datos }) }); const d = await r.json().catch(() => ({})); return r.ok && d.url ? d.url : null; } catch { return null; }
