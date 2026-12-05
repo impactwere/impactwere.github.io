@@ -736,6 +736,19 @@
   }
   // ---------------------------------------------------------------- botes en 3D (modelados y renderizados en Blender): al pasar el cursor, el bote se abre
   // C.botes3d = { id: { src, n, cols, px } }: una hoja de fotogramas por producto. Sin ella, la tarjeta sigue con su foto.
+  // guía de suplementos: tres recomendados por fila (los más vendidos de la categoría con stock) y entrada de las siluetas al verlas
+  function pintaGuia() {
+    document.querySelectorAll('[data-recos]').forEach((d) => {
+      let ps = C.productos.filter((p) => p.cat === d.dataset.recos && !p.servicio && stock(p.id) > 0);
+      if (d.dataset.filtro) { const rx = new RegExp(d.dataset.filtro, 'i'); const f = ps.filter((p) => rx.test(p.nombre)); if (f.length) ps = f; } // solo los del tema de la fila (p. ej. omega 3)
+      ps = ps.sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0)).slice(0, 3);
+      if (!ps.length) { d.previousElementSibling?.remove(); d.remove(); return; }
+      d.innerHTML = ps.map((p) => `<button class="gs-r" data-ver="${esc(p.id)}"><span class="gs-r-f">${imagen(p)}</span><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></button>`).join('');
+    });
+    if (!('IntersectionObserver' in window)) return document.querySelectorAll('.gs').forEach((g) => g.classList.add('visto'));
+    const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('visto'); io.unobserve(x.target); } }), { threshold: 0.25 });
+    document.querySelectorAll('.gs').forEach((g) => io.observe(g));
+  }
   function monta3d(raiz) {
     const B3 = C.botes3d || {}; const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     raiz.querySelectorAll('.hv[data-ver]').forEach((hv) => {
@@ -806,6 +819,7 @@
       <div class="car-cta" id="carCta"></div>
       <div class="car-nav"><div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div></div>`;
     monta3d(el);
+    if (!pintaGuia.hecho) { pintaGuia.hecho = true; pintaGuia(); }
     let act = 0; let reloj = null; let dentro = false;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const programa = () => { clearTimeout(reloj); if (!quieto && !dentro && !document.hidden) reloj = setTimeout(() => pon(act + 1), 7000); };
