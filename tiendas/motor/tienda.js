@@ -307,7 +307,9 @@
     const ya = carro.filter((x) => x.id === id).reduce((t, x) => t + x.cant, 0);
     if (ya + cant > max) { toast(max ? `Solo quedan ${max} de ${p.nombre}` : `${p.nombre} está agotado`); return false; }
     if (l) l.cant += cant; else carro.push({ id, cant, var: variante });
-    guardaCarro(); pintaCarro(); return true;
+    anade.ult = id + '|' + variante; guardaCarro(); pintaCarro(); anade.ult = '';
+    { const n = $('nCarro'); n.classList.remove('salto'); void n.offsetWidth; n.classList.add('salto'); } // la línea recién añadida se ilumina y el contador da un salto
+    return true;
   }
 
   // ---------------------------------------------------------------- cuenta del cliente (correo o Google) y regalo en pedidos grandes
@@ -598,7 +600,7 @@
     $('carroCuerpo').innerHTML = carro.length ? `
       <div class="envio-barra"><p>${falta > 0 ? `Te faltan <b>${euro(falta)}</b> para el envío gratis` : '<b>Tienes el envío gratis</b>'}</p><div class="barra"><i style="width:${Math.min(100, (sub / C.envio.gratisDesde) * 100)}%"></i></div></div>
       ${(() => { if (falta <= 0) return ''; const s = C.productos.filter((p) => !p.servicio && stock(p.id) > 0 && p.precio >= falta && !carro.some((l) => l.id === p.id)).sort((a, b) => a.precio - b.precio)[0]; return s ? `<div class="sugiere"><span class="mini">${imagen(s)}</span><span>Añade <b>${esc(s.nombre)}</b> (${euro(s.precio)}) y el envío te sale gratis</span><button class="btn" data-add="${esc(s.id)}">Añadir</button></div>` : ''; })()}
-      <ul class="lineas">${carro.map((l, i) => { const p = prodCfg(l.id); return `<li><div class="mini">${imagenVar(p, l.var)}</div><div><b>${esc(p.nombre)}</b>${l.var ? `<small>${esc(l.var)}</small>` : ''}<div class="cant peq"><button data-c="${i}" data-d="-1" aria-label="Una menos">−</button><output>${l.cant}</output><button data-c="${i}" data-d="1" aria-label="Una más">+</button></div></div><div class="imp">${euro(p.precio * l.cant)}<button class="enlace" data-quita="${i}">Quitar</button></div></li>`; }).join('')}</ul>`
+      <ul class="lineas">${carro.map((l, i) => { const p = prodCfg(l.id); return `<li${anade.ult === l.id + '|' + l.var ? ' class="nueva"' : ''}><div class="mini">${imagenVar(p, l.var)}</div><div><b>${esc(p.nombre)}</b>${l.var ? `<small>${esc(l.var)}</small>` : ''}<div class="cant peq"><button data-c="${i}" data-d="-1" aria-label="Una menos">−</button><output>${l.cant}</output><button data-c="${i}" data-d="1" aria-label="Una más">+</button></div></div><div class="imp">${euro(p.precio * l.cant)}<button class="enlace" data-quita="${i}">Quitar</button></div></li>`; }).join('')}</ul>`
       : `<div class="carro-vacio"><b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
     if (carro.length) $('carroCuerpo').insertAdjacentHTML('beforeend', bloqueRegalo() + bloquePuntos());
     const dto = descuento();
