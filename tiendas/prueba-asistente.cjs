@@ -7,7 +7,7 @@ const di = (c, m) => execFileSync('node', [sim, 'propuestas/aj7', c, m], { encod
 execFileSync('node', [sim, 'propuestas/aj7', '--reiniciar']);
 let mal = 0, n = 0;
 const caso = (c, m, si, no) => { const r = di(c, m); n++; const ok = (!si || si.test(r)) && (!no || !no.test(r)); if (!ok) { mal++; console.log(`✗ [${c}] «${m}»\n   ${r.replace(/\n/g, '\n   ').slice(0, 420)}\n`); } return r; };
-const NOSE = /no lo sé contestar/;
+const NOSE = /No he entendido bien|no lo sé contestar/;
 // salud: nunca producto, siempre médico
 caso('s1', 'tomo pastillas para la tension, puedo tomar creatina?', /médico/, /€/);
 caso('s1', 'un pre entreno con cafeina, me sentaria mal con la tension?', /médico/, /€/);
@@ -138,7 +138,7 @@ caso('k10', 'teneis geles sis con cafeina?', null, /sin Cafeina/i);
 caso('k11', 'me voy a poner grande si tomo proteina?', /nadie se pone grande/);
 caso('k11', 'entonces me compro proteina o no hace falta?', /Depende de lo que comas/);
 // no se repite la misma lista dos veces seguidas
-di('k12', 'que creatinas teneis'); n++; { const r = di('k12', 'pero cual es la mejor para mi'); const r2 = di('k12', 'que creatinas teneis'); if (!/repitiendo|equipo/.test(r + r2)) { mal++; console.log('✗ repite la misma lista sin pasar al equipo\n' + r2.slice(0, 300)); } }
+di('k12', 'que creatinas teneis'); n++; { const r = di('k12', 'pero cual es la mejor para mi'); const r2 = di('k12', 'que creatinas teneis'); if (!/repitiendo|equipo|monohidrato/.test(r + r2)) { mal++; console.log('✗ repite la misma lista sin pasar al equipo\n' + r2.slice(0, 300)); } }
 // simulación h19: puntos, regalo, ofertas por correo, contacto y devoluciones (antes «no lo sé» o respuestas cambiadas)
 caso('h19a', 'el regalo se mete en la bolsa?', /50 €/, /HARINA|NOSE/);
 caso('h19b', 'teneis whatsapp?', /624 025 626/, /catálogo/);

@@ -344,7 +344,7 @@
 .guia-c::before{content:attr(data-eco);position:absolute;inset:0 0 auto 0;height:116px;z-index:-1;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 4px;font:var(--t-peso) 64px/.8 var(--f-titulo);color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--marca) 40%,transparent);overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--marca) 38%,transparent),transparent 60%),#0a1222;right:auto;bottom:auto;width:100%}
 .guia-c .guia-i,.guia-c.osc .guia-i{position:absolute;left:18px;top:26px;font-size:46px;color:#fff;filter:drop-shadow(0 6px 14px color-mix(in srgb,var(--marca) 60%,transparent))}
 .guia-c h3{font-size:25px;line-height:.98}
-.guia-c p,.guia-c.osc p{font-size:13.5px;color:var(--suave);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+.guia-c p,.guia-c.osc p{font-size:13.5px;color:var(--suave);display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;flex:none}
 .guia-c button{margin-top:auto;font-size:10.5px;letter-spacing:.18em}
 @media (hover:hover){.guia-c:hover{border-color:color-mix(in srgb,var(--marca) 60%,transparent);transform:translateY(-4px);box-shadow:0 22px 40px -26px color-mix(in srgb,var(--marca) 80%,#000)}}
 @media (max-width:1000px){.guias{grid-auto-columns:calc((100% - 14px) / 2.2)}}

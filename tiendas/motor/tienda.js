@@ -443,8 +443,35 @@
       <p class="nota cu-demo">Demostración: la cuenta se guarda en este navegador. En la tienda real se guarda en el servidor y la contraseña, cifrada.</p></div>`, 'mTit');
     $('fCuenta')?.querySelector('input')?.focus();
   }
-  function abreGoogle() {
-    if (CU?.googleClientId && window.google?.accounts?.id) { window.google.accounts.id.prompt(); return; }
+  /* «Continuar con Google»: con servidor y su ID de Google Cloud, botón oficial de Google; el servidor comprueba el token y abre la sesión.
+     Sin servidor (la demo en GitHub Pages) queda el formulario de demostración. */
+  let gid = CU?.googleClientId || ''; let gListo = null;
+  const cargaGoogle = () => gListo || (gListo = new Promise((ok) => {
+    if (window.google?.accounts?.id) return ok(true);
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => ok(!!window.google?.accounts?.id); s.onerror = () => { gListo = null; ok(false); }; document.head.append(s);
+  }));
+  async function alVolverDeGoogle(r) {
+    const e = $('eGoogle'); const err = (t) => { if (e) { e.hidden = false; e.textContent = t; } else toast(t); };
+    if (TO.servidor().api) {
+      const x = await TO.googleServidor(r.credential); if (!x.ok) return err(x.msg);
+      let pl = {}; try { pl = JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch { /* solo para el nombre */ }
+      const cs = clientes().find((c) => c.email === String(pl.email || '').toLowerCase() || (c.alias || []).includes(String(pl.email || '').toLowerCase()));
+      if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
+      entraCon({ nombre: cs.nombre, email: cs.email, via: 'google' }); return;
+    }
+    err('El inicio con Google necesita la tienda conectada a su servidor.');
+  }
+  async function abreGoogle() {
+    if (!gid && TO.servidor().api) gid = await TO.googleId();
+    if (gid && await cargaGoogle()) {
+      modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
+        <p class="cu-aviso">Elige tu cuenta de Google. La tienda solo recibe tu nombre y tu correo; no ve tu contraseña.</p>
+        <div id="gBoton" class="g-boton"></div><p id="eGoogle" class="error" role="alert" hidden></p>
+        <p class="cu-mini">Al continuar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p></div>`, 'mTit');
+      window.google.accounts.id.initialize({ client_id: gid, callback: alVolverDeGoogle, ux_mode: 'popup', context: 'signin', itp_support: true });
+      window.google.accounts.id.renderButton($('gBoton'), { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 300 });
+      return;
+    }
     modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
       <p class="cu-aviso">Modo demostración: en la tienda real aquí se abre la ventana oficial de Google para elegir tu cuenta, y la tienda solo recibe tu nombre y tu correo.</p>
       <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required value="Lucía Martín"></label><label>Correo de Google<input name="email" type="email" required value="lucia.martin@gmail.com"></label>
@@ -546,7 +573,7 @@
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
   }
-  if (CU?.googleClientId) { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => window.google?.accounts?.id.initialize({ client_id: CU.googleClientId, callback: (r) => { try { const pl = JSON.parse(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); entraCon({ nombre: pl.name || pl.email, email: pl.email, via: 'google' }); } catch { toast('No se ha podido entrar con Google. Prueba con tu correo.'); } } }); document.head.append(s); }
+  /* el script de Google se carga solo al pulsar «Continuar con Google» (abreGoogle) */
   function bloquePuntos() {
     const F = window.TO.FID?.(); if (!F || !carro.length) return '';
     const gana = Math.floor(Math.max(0, neto() - dtoCanje()) * (F.porEuro || 1));
@@ -664,13 +691,15 @@
   // ---------------------------------------------------------------- asistente
   function pintaChat() {
     const l = window.TO.chatDe();
-    $('chatCuerpo').innerHTML = l.length ? l.map((m, i) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Una persona del equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div>${m.botones?.length && i === l.length - 1 ? `<div class="bts">${m.botones.map(([id, t]) => `<button data-bot="${esc(id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
+    const html = l.length ? l.map((m, i) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Una persona del equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div>${m.botones?.length && i === l.length - 1 ? `<div class="bts">${m.botones.map(([id, t]) => `<button data-bot="${esc(id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
       : `<div class="m out"><div class="b">¡Hola! 👋 Soy el asistente de <b>${esc(C.nombre)}</b>. Te digo precios y stock, cómo va tu pedido o qué tomar según tu objetivo.</div></div><div class="chat-sug"><p>Prueba con una de estas:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}"><span>${esc(s)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
+    if (pintaChat.h === html) return; pintaChat.h = html; $('chatCuerpo').innerHTML = html;
     $('chatCuerpo').scrollTop = 1e9;
   }
   function accionChat(a) {
     if (!a) return;
     if (a.mira) enfoca(a.mira);
+    if (a.marca?.length) enfocaVarios(a.marca);
     if (a.miraCat) { const g = (C.menu || []).find((x) => x.cats.includes(a.miraCat))?.id || a.miraCat; filtra({ cat: g, objetivo: '', q: '', marca: '' }); }
     if (a.busca) { const f = a.busca; abreChat(false); filtra({ cat: (C.menu || []).find((x) => x.cats.includes(f.cat))?.id || f.cat || '', objetivo: '', q: '', marca: f.marca || '', sabor: f.sabor || '', saborTxt: f.saborTxt || '', min: f.min || 0, max: f.max || 0, oferta: !!f.oferta }); }
     if (a.miraObj) filtra({ objetivo: a.miraObj, cat: '', q: '', marca: '' });
@@ -682,6 +711,16 @@
   const abreChat = (si = true) => { if (si && $('flot')) ancla($('chat'), $('chatBtn')); $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
 
   // ---------------------------------------------------------------- eventos
+  // varios productos (una lista del asistente): lleva al primero y los marca todos con el recuadro azul
+  function enfocaVarios(ids) {
+    const ps = ids.map(prodCfg).filter((p) => p && !p.oculto); if (!ps.length) return; if (ps.length === 1) return enfoca(ps[0].id);
+    const grupo = (p) => (C.menu || []).find((x) => x.cats.includes(p.cat))?.id || p.cat; const g = new Set(ps.map(grupo));
+    Object.assign(F, { cat: g.size === 1 ? [...g][0] : '', objetivo: '', q: '', marca: '', sabor: '', saborTxt: '', min: 0, max: 0, oferta: false, orden: 'destacados', n: 999 }); if ($('orden')) $('orden').value = 'destacados';
+    if (PEST) vistaAct = 'catalogo'; pintaCatalogo(); if (PEST) ver('catalogo', true, false);
+    requestAnimationFrame(() => { const ts = ps.map((p) => [...document.querySelectorAll('#grid [data-p]')].find((x) => x.dataset.p === p.id)).filter(Boolean); if (!ts.length) return;
+      ts[0].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      document.querySelectorAll('#grid .resalta').forEach((x) => x.classList.remove('resalta')); ts.forEach((t) => { void t.offsetWidth; t.classList.add('resalta'); }); setTimeout(() => ts.forEach((t) => t.classList.remove('resalta')), 6000); });
+  }
   // lleva la página hasta un producto y lo resalta (lo usa el asistente al hablar de él)
   function enfoca(id) {
     const p = prodCfg(id); if (!p || p.oculto) return;

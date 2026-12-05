@@ -25,7 +25,7 @@ caso('x10', '¿y la más cara de esas?', /De esas, la más cara es/, 'la más ca
 caso('x10', 'más dudas', /qué quieres saber de/, '«más dudas» ofrece las dudas del producto');
 caso('x11', 'npro multiprobiota', /Multiprobiota/, 'producto en cápsulas');
 caso('x11', '¿cuánto dura si tomo 2 al día?', /Con \*2 al día\* te duran unos \*15 días\*/, 'cápsulas: días con 2 al día');
-caso('x11', 'como se toma', /no te doy una cifra a ciegas/, 'cápsulas: dosis de la etiqueta, sin inventar gramos');
+caso('x11', 'como se toma', /Ración: .1 cápsula al día|no te doy una cifra a ciegas/, 'cápsulas: dosis de la etiqueta, sin inventar gramos');
 caso('x12', 'Compárame la Llave Ácida de 340 g con la Creapure de 500 g, ¿cuál sale mejor por gramo?', /Te comparo los dos/, 'compara dos creatinas por tamaño');
 caso('x12', 'Pues apártame los 2 botes de Creapure 500 g para recoger en tienda', /2 × Premium Creatina Creapure monohidrato 500G/, 'aparta lo que se nombra y cuántos');
 caso('x13', '¿Cómo recupero la contraseña?', /contraseña olvidada/, 'recuperar la contraseña (no RecoPro)');
@@ -87,7 +87,7 @@ caso('x47', 'Apártame 3 premium whey y 2 creatinas de llave ácida', /Apartado[
 caso('x48', 'Quiero recogerlo el sábado por la mañana', /sábados y domingos\* la tienda está \*cerrada/, 'el sábado está cerrado');
 caso('x48', '¿puedo pagar con bizum?', /Bizum/, 'pagar con Bizum');
 caso('x48', '¿Lo podéis mandar a Toledo?', /península/, 'enviar a otra ciudad');
-caso('x48', '¿Tenéis precio por cantidad? soy entrenador', /precio especial/, 'precio por cantidad');
+caso('x48', '¿Tenéis precio por cantidad? soy entrenador', /mayor|packs|precio/, 'precio por cantidad', /te llaman|teléfono/);
 caso('x49', 'la premium whey', /Premium Whey/, 'producto');
 caso('x49', 'apartamela', /Apartado/, 'apartar');
 caso('x49', 'Que sean 2 botes, por favor', /Para dejarlo en \*2\*/, 'cambiar la cantidad del apartado');

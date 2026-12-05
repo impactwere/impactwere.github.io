@@ -17,7 +17,7 @@ const TO = global.window.TO;
 const verbose = process.argv.includes('-v');
 let n = 0, mal = 0, cli = 0;
 const LINK = /https:\/\/impactwere\.github\.io\/propuestas\/aj7\/#/;
-const NOSE = /no lo sé contestar/;
+const NOSE = /No he entendido bien|no lo sé contestar/;
 function habla(canal, texto) {
   const ent = texto.startsWith('#') ? { id: texto.slice(1) } : { texto };
   const accion = TO.recibir(ent, undefined, canal); const r = TO.chatDe(canal).at(-1);
