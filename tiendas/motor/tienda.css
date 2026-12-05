@@ -1046,3 +1046,16 @@ details.aviso-salud p{margin:8px 0 0}
 @keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .faq summary{transition:color .15s}
 @media (hover:hover){.faq summary:hover{color:var(--marca)}}
+
+.cu-vacio2 .cu-ilu{display:block;width:min(230px,70%);height:auto;margin:0 auto 6px}
+.cu-vacio2 span:has(.cu-ilu){font-size:inherit;background:none;width:auto;height:auto;display:block}
+@media (prefers-reduced-motion:no-preference){.cu-vacio2 .cu-ilu{animation:flota 5s ease-in-out infinite}}
+
+/* filas de productos con flechas (solo con ratón) */
+.carril-m{position:relative}
+.carril-fl{position:absolute;top:calc(50% - 6px);translate:0 -50%;z-index:3;width:46px;height:46px;border-radius:50%;display:none;place-items:center;background:var(--fondo,#fff);color:var(--tinta);font-size:26px;line-height:1;border:1px solid var(--linea);box-shadow:0 10px 26px -10px rgb(0 0 0/.4);transition:transform .15s cubic-bezier(.2,0,0,1),background .15s,color .15s}
+.carril-fl.ant{left:-18px}.carril-fl.sig{right:-18px}
+.carril-fl.ant svg{transform:scaleX(-1)}
+.carril-fl svg{width:20px;height:20px}
+@media (hover:hover) and (min-width:900px){.carril-fl:not([hidden]){display:grid}.carril-fl:hover{background:var(--marca);color:#fff;transform:scale(1.08)}.carril-fl:active{transform:scale(.96)}
+  .carril-f{scrollbar-width:none}.carril-f::-webkit-scrollbar{display:none}}
