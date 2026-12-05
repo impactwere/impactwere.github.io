@@ -7,11 +7,11 @@ execFileSync('node', [path.join(__dirname, 'simular.cjs'), 'propuestas/aj7', '--
 caso('k1', 'olvidé la contraseña, cómo la recupero?', /contraseña olvidada/, 'contraseña olvidada (no RecoPro)');
 caso('k2', 'quiero borrar mi cuenta y todos mis datos, lo que dice la ley', /Borrar mi cuenta[\s\S]*info@aj7fitness\.com/, 'borrar cuenta y datos (RGPD)');
 caso('k3', 'quiero cambiar el correo de mi cuenta', /Mi cuenta › Mis datos/, 'cambiar el correo');
-caso('k4', 'me ha llegado roto el bote, estaba abierto', /Mándanos una foto/, 'llegó roto (no el horario)');
+caso('k4', 'me ha llegado roto el bote, estaba abierto', /Haz una foto del paquete/, 'llegó roto (no el horario)');
 caso('k5', 'me equivoqué de sabor, quería vainilla y pedí chocolate', /14 días desde que lo recibes/, 'se equivocó de sabor');
 caso('k6', 'y dadme de baja de los correos', /desmarca «Quiero recibir ofertas/, 'baja de los correos');
 caso('k7', 'los 14 días cuentan desde que pido o desde que llega?', /desde que recibes el pedido/, 'desde cuándo cuentan los 14 días');
-caso('k8', 'el pedido me llegó con un bote menos, qué hago', /Mándanos una foto/, 'falta un bote');
+caso('k8', 'el pedido me llegó con un bote menos, qué hago', /Haz una foto del paquete/, 'falta un bote');
 caso('k9', 'si no me gusta el plan me devolvéis el dinero?', /Los planes los prepara el equipo/, 'devolución de un plan');
 caso('k10', 'quiero crear una cuenta, cómo lo hago?', /Si te creas una cuenta/, 'crear una cuenta');
 console.log(`${n} comprobaciones · ${mal} mal`);

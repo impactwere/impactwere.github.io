@@ -3,6 +3,7 @@
    El asistente contesta solo y al momento; una persona del equipo puede escribir ella misma: entonces el asistente
    se queda en pausa en ese chat (30 min) para no contestar por encima. Cada mensaje enseña su estado de entrega. */
 (() => {
+  if (!document.getElementById('fMovil')) return; // portal sin el WhatsApp de demostración (solo panel): nada que montar
   const { C, esc, fmt, hora, recibir, chatDe, alCambiar } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
