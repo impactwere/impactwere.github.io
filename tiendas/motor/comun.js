@@ -1364,7 +1364,8 @@
     entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
     googleServidor: (credential) => sesionServidor('google', { credential }), // cuenta de cliente con Google (el servidor comprueba el token con Google)
     async googleId() { if (!API) return ''; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); return d.google || ''; } catch { return ''; } },
-    gestorServidor: (clave) => sesionServidor('gestor', { clave }), // portal de gestión
+    gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
+    async modoPrueba() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).prueba; } catch { return false; } },
     async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); ponFicha(''); try { await bajaYa(); } catch { /* nada */ } },
     cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)
     ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },

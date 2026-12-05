@@ -44,12 +44,13 @@
         <p class="acc-msg" id="accMsg" role="alert" hidden></p>
         <button class="p acc-entrar" type="submit">Entrar</button>
       </form>
-      ${SRV ? '' : `<div class="acc-o"><span>o</span></div>
+      <div class="acc-inv"${SRV ? ' hidden' : ''}><div class="acc-o"><span>o</span></div>
       <button class="acc-invitado" data-acc="invitado">Continuar como invitado</button>
-      <p class="acc-nota">Como invitado puedes ver el panel, pero no cambiar nada.</p>`}
+      <p class="acc-nota">${SRV ? 'Modo de prueba: como invitado entras con acceso completo. Con la tienda en marcha, cada persona entrará con su usuario y contraseña.' : 'Como invitado puedes ver el panel, pero no cambiar nada.'}</p></div>
       <p class="acc-seg">🔒 Conexión cifrada · acceso protegido contra intentos automáticos</p>
     </div>`;
     document.body.append(d); document.body.classList.add('con-acceso');
+    if (SRV) window.TO.modoPrueba().then((si) => { if (si) d.querySelector('.acc-inv').hidden = false; }); // el botón de invitado solo existe en el servidor de pruebas
     const f = d.querySelector('#fAcceso'); setTimeout(() => f.correo.focus(), 50);
     const msg = (t, tipo = 'error') => { const m = d.querySelector('#accMsg'); m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; };
     const capt = d.querySelector('#accCaptcha'); let verificado = false;
@@ -66,6 +67,7 @@
     d.querySelector('.ver-clave').addEventListener('click', (e) => { const b = e.currentTarget; const v = f.clave.type === 'password'; f.clave.type = v ? 'text' : 'password'; b.textContent = v ? 'Ocultar' : 'Ver'; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); });
     d.addEventListener('click', (e) => {
       const el = e.target.closest('[data-acc]'); const a = el?.dataset.acc; if (!a) return;
+      if (a === 'invitado' && SRV) { (async () => { const r = await window.TO.gestorServidor('', true); if (!r.ok) { msg(r.msg || 'El acceso como invitado no está disponible en este servidor.'); return; } registra('—', 'invitado (prueba)'); entra({ nombre: 'Invitado (prueba)', rol: 'admin' }, false); })(); return; }
       if (a === 'invitado') { registra('—', 'invitado'); entra({ nombre: 'Invitado', rol: 'invitado' }, false); }
       if (a === 'olvido' && SRV) { msg('La contraseña del portal es la misma para todo el equipo y la guarda quien administra el servidor. Pídesela a él; si hay que cambiarla, se cambia en el servidor.', 'ok'); return; }
       if (a === 'olvido') { const c = f.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) { msg('Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.'); f.correo.focus(); } else msg('Si ese correo tiene cuenta, le llegará un enlace para cambiar la contraseña.', 'ok'); }
