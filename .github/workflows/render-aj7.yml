@@ -1,0 +1,19 @@
+# Avisa a Render (servidor de prueba de AJ7, aj7-prueba) cada vez que cambia la web, para que la vuelva a descargar.
+# La dirección del aviso (Deploy Hook) es secreta: está en el secreto RENDER_DEPLOY_HOOK del repositorio, nunca en el código.
+name: Actualizar Render (AJ7)
+on:
+  push:
+    branches: [master]
+    paths: ['propuestas/aj7/**', 'propuestas/aj7-gestion/**', 'tiendas/motor/**', 'marca/**']
+  workflow_dispatch:
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar a Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "Falta el secreto RENDER_DEPLOY_HOOK: no se avisa a Render."; exit 0; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$HOOK")
+          echo "Render ha respondido $code"; [ "$code" -lt 300 ]
