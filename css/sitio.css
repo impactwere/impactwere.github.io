@@ -694,7 +694,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
 }
 @media (max-width:820px){.seg-rejilla{grid-template-columns:1fr 1fr}}
 @media (max-width:720px){.menu-cab a.solo-esc{display:none}}
-@media (min-width:721px) and (max-width:1500px){.marca small{display:none}}
+@media (min-width:721px) and (max-width:1599px){.marca small{display:none}}
 .cab .boton{white-space:nowrap}
 @media (max-width:620px){
   .srv-rejilla,.seg-rejilla,.etapas{grid-template-columns:1fr}
@@ -733,8 +733,8 @@ main{min-height:calc(100svh - 160px)}
 .mas-hoja a{display:block;padding:13px 14px;border-radius:12px;text-decoration:none;font-weight:700;color:var(--tinta)}
 .mas-hoja a:hover,.mas-hoja a[aria-current="page"]{background:#ffffff10}
 .mas-hoja a[href^="tel:"]{color:var(--wa)}
-@media (min-width:1501px){.mas-hoja{display:none!important}}
-@media (min-width:721px) and (max-width:1500px){.menu-cab a.solo-esc{display:none}.menu-cab .mas-m{display:flex}.mas-hoja{top:84px;bottom:auto;right:max(12px,calc(50vw - 640px))}}
+@media (min-width:1600px){.mas-hoja{display:none!important}}
+@media (min-width:721px) and (max-width:1599px){.menu-cab a.solo-esc{display:none}.menu-cab .mas-m{display:flex}.mas-hoja{top:84px;bottom:auto;right:max(12px,calc(50vw - 640px))}}
 @media (max-width:720px){
   .menu-cab .mas-m{display:flex;flex:1;flex-direction:column;gap:3px;padding:7px 4px;border-radius:14px;font-size:11px}
   .menu-cab .mas-m b{display:block;font-size:11px;font-weight:700}
@@ -1150,5 +1150,31 @@ form.sol{flex:1}
 .pagina-contacto .cierre-pag{display:none}
 @media (max-width:980px){.cierre-caja{grid-template-columns:1fr;padding:22px 22px 22px 130px}.cierre-txt,.cierre-btn{grid-column:1}.cierre-btn{justify-content:flex-start;max-width:none}.cierre-robot{width:120px;left:2px;bottom:auto;top:14px}}
 @media (max-width:620px){.cierre-caja{padding:120px 18px 20px;text-align:left}.cierre-robot{width:130px;left:10px;top:-22px}.cierre-btn .boton{flex:1 1 100%;justify-content:center}}
+
+@media (max-width:980px){.charla{min-height:0}}
+
+/* pantallas grandes: más ancho y piezas más grandes, para que no quede todo pequeño en el centro */
+@media (min-width:1600px){
+  :root{--ancho:1400px}
+  .hero-p h1{font-size:clamp(60px,4.2vw,84px)}
+  .portada h1{font-size:clamp(56px,min(4vw,7.4vh),78px)}
+  .hero-p .entradilla,.sub{font-size:20px}
+  .claves li{font-size:18.5px}
+  .obj3d{height:clamp(420px,calc(var(--alto,100svh) - 150px),780px)}
+  .boveda{height:clamp(460px,calc(var(--alto,100svh) - 130px),780px)}
+  .capa{font-size:15.5px;padding:10px 18px 10px 10px}
+  .capa-info{width:min(520px,92%)}
+  .capa-info span{font-size:16px}
+  .movil{--tel:clamp(420px,calc(var(--alto) - 230px),680px)}
+  .oferta b{font-size:17px}.oferta small{font-size:14px}
+  .ofertas{max-width:660px}
+  .srv h3{font-size:22px}.srv p,.srv li{font-size:15.5px}
+  .capa-c p{font-size:16.5px}
+  .obj-robot{height:clamp(380px,calc(var(--alto,100svh) - 340px),620px)}
+  .obj-mensaje{width:360px;height:320px;top:-110px}
+  .con-texto h1{font-size:60px}
+  .cabeza-c h2{font-size:clamp(34px,2.6vw,50px)}
+}
+@media (min-width:2200px){:root{--ancho:1640px}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
