@@ -734,6 +734,30 @@
       t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       t.classList.remove('resalta'); void t.offsetWidth; t.classList.add('resalta'); setTimeout(() => t.classList.remove('resalta'), 3200); });
   }
+  // ---------------------------------------------------------------- botes en 3D (modelados y renderizados en Blender): al pasar el cursor, el bote se abre
+  // C.botes3d = { id: { src, n, cols, px } }: una hoja de fotogramas por producto. Sin ella, la tarjeta sigue con su foto.
+  function monta3d(raiz) {
+    const B3 = C.botes3d || {}; const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    raiz.querySelectorAll('.hv[data-ver]').forEach((hv) => {
+      const b = B3[hv.dataset.ver]; if (!b || hv.querySelector('.hv-3d')) return;
+      const cv = document.createElement('canvas'); cv.className = 'hv-3d'; cv.setAttribute('aria-hidden', 'true'); hv.prepend(cv);
+      const hoja = new Image(); let f = 0, meta = 0, raf = 0, t0 = 0;
+      const pinta = () => {
+        const w = hv.clientWidth, h = hv.clientHeight; if (!w || !h) return; const dpr = Math.min(2, devicePixelRatio || 1);
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); const i = Math.round(f);
+        const lado = Math.min(w * 1.12, h * 0.98) * dpr; /* el fotograma (cuadrado) centrado y algo por encima del pie con el precio */
+        x.drawImage(hoja, (i % b.cols) * b.px, Math.floor(i / b.cols) * b.px, b.px, b.px, (cv.width - lado) / 2, cv.height * 0.44 - lado / 2, lado, lado);
+      };
+      const paso = (t) => { const dt = Math.min(64, t - t0); t0 = t; const v = (b.n - 1) / 620 * dt; /* la apertura dura unos 0,6 s */
+        f = meta > f ? Math.min(meta, f + v) : Math.max(meta, f - v); pinta(); raf = f === meta ? 0 : requestAnimationFrame(paso); };
+      const va = (m) => { if (quieto) return; meta = m; if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(paso); } };
+      hoja.onload = () => { hv.classList.add('con-3d'); pinta(); new ResizeObserver(pinta).observe(hv);
+        if (matchMedia('(hover:hover)').matches) { hv.addEventListener('pointerenter', () => va(b.n - 1)); hv.addEventListener('pointerleave', () => va(0)); }
+        hv.addEventListener('focus', () => va(b.n - 1)); hv.addEventListener('blur', () => va(0)); };
+      hoja.src = b.src;
+    });
+  }
   // ---------------------------------------------------------------- pestañas: Inicio y una vista propia por categoría
   const PEST = !!C.pestanas;
   let vistaAct = 'inicio';
@@ -781,6 +805,7 @@
       <div class="car-esc">${S.map((s, i) => `<div class="car-s" data-i="${i}" ${i ? 'inert' : ''}>${s.h}</div>`).join('')}</div>
       <div class="car-cta" id="carCta"></div>
       <div class="car-nav"><div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div></div>`;
+    monta3d(el);
     let act = 0; let reloj = null; let dentro = false;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const programa = () => { clearTimeout(reloj); if (!quieto && !dentro && !document.hidden) reloj = setTimeout(() => pon(act + 1), 7000); };
