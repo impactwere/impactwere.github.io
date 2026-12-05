@@ -625,7 +625,7 @@ def bodegon(c, arte, eco, cat=""):
     ilus = os.path.join(RAIZ, "propuestas", "aj7", "arte", "guia", f"{cat}.png")
     if cat and c.get("icoBase") and os.path.isfile(ilus):
         src = c["icoBase"].replace("/i/", "/guia/") + f"{cat}.png?v={int(os.path.getmtime(ilus))}"
-        return f'<div class="gs-arte con-ilus" aria-hidden="true" data-eco="{e(eco)}"><img class="gs-ilus" src="{src}" alt="" loading="lazy" decoding="async"></div>'
+        return f'<div class="gs-arte con-ilus" aria-hidden="true" data-eco="{e(eco)}" style="--n:{len(eco)}"><img class="gs-ilus" src="{src}" alt="" loading="lazy" decoding="async"></div>'
     out = []
     for i, (forma, x, y, t, tono) in enumerate(arte):
         est = f'left:{x}%;top:{y}%;width:{t}%;--i:{i}'
@@ -633,7 +633,7 @@ def bodegon(c, arte, eco, cat=""):
             out.append(f'<i class="gs-pz t-{tono} gs-ico" style="{est};--ico:url({c.get("icoBase", "")}{forma[4:]}.png)"></i>')
         else:
             out.append(f'<svg class="gs-pz t-{tono}" style="{est}" viewBox="0 0 100 100" fill="currentColor">{SIL[forma].replace('id="mk-', f'id="mk{i}{len(eco)}-').replace('url(#mk-', f'url(#mk{i}{len(eco)}-')}</svg>')
-    return f'<div class="gs-arte" aria-hidden="true" data-eco="{e(eco)}"><div class="gs-escena">{"".join(out)}</div></div>'
+    return f'<div class="gs-arte" aria-hidden="true" data-eco="{e(eco)}" style="--n:{len(eco)}"><div class="gs-escena">{"".join(out)}</div></div>'
 
 def titulo(b):
     k = f'<span class="kicker">{e(b["kicker"])}</span>' if b.get("kicker") else ""
@@ -660,7 +660,7 @@ def _bloque(b, c):
         return f'<section class="bloque oscuro{" gris" if b.get("clase") == "gris" else ""} manifiesto"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="criterios">{cr}</div></div></section>'
     if b["tipo"] == "guia":
         filas = "".join(
-            f'<article class="gs" id="gs-{e(g["cat"])}">{bodegon(c, g.get("arte", []), g["eco"], g["cat"])}<div class="gs-txt">'
+            f'<article class="gs" id="gs-{e(g["cat"])}">{bodegon(c, g.get("arte", []), g["t1"].rstrip(":").split(" y ")[0].upper(), g["cat"])}<div class="gs-txt">'
             f'<span class="gs-k">{e(g["t1"].rstrip(":"))}</span><h3>{e(g["t2"][:1].upper() + g["t2"][1:])}</h3><p class="gs-p">{e(g["p"])}</p>'
             + (f'<p class="gs-st">Te conviene si…</p><ul class="gs-por">{"".join(f"<li>{ico(c, 'ok', 'ico gs-ok')}<span>{e(x)}</span></li>" for x in g["por"])}</ul>' if g.get("por") else "")
             + f'<p class="gs-st">Los que más se llevan</p><div class="gs-recos" data-recos="{e(g["cat"])}" data-filtro="{e(g.get("filtro", ""))}"></div>'
