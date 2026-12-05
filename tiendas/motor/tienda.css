@@ -1031,3 +1031,18 @@ details.aviso-salud p{margin:8px 0 0}
 
 /* botones flotantes en el móvil: más pequeños para tapar menos */
 @media (max-width:640px){#flot{gap:5px;right:10px;bottom:10px}#flot .ig-btn,#flot #ubiBtn,#flot .wa-btn,#flot a,#flot>button{transform:scale(.88);transform-origin:bottom right;margin-left:-4px}}
+
+/* carrito vacío con ilustración 3D; preguntas frecuentes que se abren con suavidad (donde el navegador lo permite) */
+.carro-vacio img{display:block;width:min(220px,70%);height:auto;margin:0 auto 18px;opacity:.95}
+.carro-vacio b{font-size:18px}
+@media (prefers-reduced-motion:no-preference){
+  .carro-vacio img{animation:flota 5s ease-in-out infinite}
+  @supports (interpolate-size:allow-keywords){
+    .faq{interpolate-size:allow-keywords}
+    .faq details::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .32s cubic-bezier(.2,0,0,1),opacity .25s ease-out,content-visibility .32s allow-discrete}
+    .faq details[open]::details-content{block-size:auto;opacity:1}
+  }
+}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.faq summary{transition:color .15s}
+@media (hover:hover){.faq summary:hover{color:var(--marca)}}
