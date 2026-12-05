@@ -1,0 +1,162 @@
+/* ImpactWere · código común a todas las páginas: datos de las plantillas, fondo animado, luz del cursor y menú.
+   Cada página añade el suyo (js/movil.js, js/plantillas.js, js/panel.js, js/solicitud.js, js/extras.js). */
+// ---------- configuración del grupo: cambiar aquí ----------
+const CONFIG = { telefono: '659 36 72 17', whatsapp: '34659367217' }; // teléfono que se ve en la web y número de WhatsApp con prefijo, sin espacios ni +
+
+const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fino = matchMedia('(pointer: fine)').matches;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (s) => esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const raiz = document.documentElement;
+const css = (v) => getComputedStyle(raiz).getPropertyValue(v).trim();
+const ic = (f, extra = '') => `<i class="ic ${extra}" style="--i:url(/iconos/${f}.png)" aria-hidden="true"></i>`;
+
+// ---------- las plantillas (una por sector) ----------
+const PLANTILLAS = {
+  gym: { nombre: 'Gimnasio', palabra: 'gimnasio', color: '--gym', icono: 'h04-01', quien: 'Para socios y para quien aún no lo es', video: 'gimnasio', dur: '3 min', que: 'alta, pago, reservas, baja e imprevistos',
+    orbita: ['h04-01', 'h04-02', 'h04-03', 'h04-05', 'h04-09', 'h04-10', 'h04-14', 'h04-15'],
+    puntos: [['h02-01', 'Reservas de clases con plazas y lista de espera'], ['h03-01', 'Altas con pago por Bizum que confirma recepción'], ['h01-07', 'Clases que no se dan: avisa a los apuntados'], ['h02-15', 'Quién pregunta por la baja, apuntado para recepción']] },
+  auto: { nombre: 'Autoescuela', palabra: 'autoescuela', color: '--auto', icono: 'h05-01', quien: 'Para alumnos y familias que preguntan', video: 'autoescuela', dur: '2 min 34 s', que: 'prácticas, exámenes y bonos',
+    orbita: ['h05-01', 'h05-02', 'h05-05', 'h05-06', 'h05-08', 'h05-09', 'h05-12', 'h05-16'],
+    puntos: [['h05-01', 'Prácticas reservadas con su profesor'], ['h05-16', 'Teórico, exámenes y documentación'], ['h03-06', 'Bonos, saldo y matrícula al día'], ['h02-01', 'La oficina ve la agenda de cada profesor']] },
+  rest: { nombre: 'Restaurante', palabra: 'restaurante', color: '--rest', icono: 'h06-01', quien: 'Para llenar mesas sin coger el teléfono', video: 'restaurante', dur: '1 min 36 s', que: 'el bot y el panel por dentro',
+    orbita: ['h06-01', 'h06-03', 'h06-04', 'h06-05', 'h06-07', 'h06-08', 'h06-11', 'h06-16'],
+    puntos: [['h06-13', 'Mesa para cuántos, qué día y a qué hora'], ['h06-12', 'Alergias anotadas para cocina'], ['h01-11', 'Lista de espera cuando un día está lleno'], ['h06-14', 'Menú del día y novedades que cambias tú']] },
+  pelu: { nombre: 'Peluquería', palabra: 'peluquería', color: '--pelu', icono: 'h07-01', quien: 'Citas por servicio y por profesional', video: 'peluqueria', dur: '1 min 55 s', que: 'una tarde de citas simulada',
+    orbita: ['h07-01', 'h07-02', 'h07-03', 'h07-04', 'h07-06', 'h07-07', 'h07-13', 'h07-16'],
+    puntos: [['h01-10', 'Huecos reales según lo que dura cada servicio'], ['h02-13', 'Con quién quiere la cita, o con cualquiera'], ['h01-03', 'Cambiar o anular sin llamar'], ['h07-14', 'La agenda del salón, por profesional']] },
+  este: { nombre: 'Estética', palabra: 'centro de estética', color: '--este', icono: 'h09-01', quien: 'Citas por tratamiento y por profesional', video: 'estetica', dur: '1 min 35 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-01', 'h09-02', 'h01-01', 'h02-01', 'h03-07', 'h03-08', 'h01-10', 'h01-15'],
+    puntos: [['h01-10', 'Cada tratamiento con su duración real'], ['h02-13', 'Con quién quiere la cita, o con cualquiera'], ['h03-09', 'Bonos y ofertas que cambias tú'], ['h01-13', 'Embarazo, alergias o dudas de salud: a una persona']] },
+  fisio: { nombre: 'Fisioterapia', palabra: 'clínica de fisio', color: '--fisio', icono: 'h09-03', quien: 'Sesiones, valoraciones y mutuas', video: 'fisioterapia', dur: '1 min 29 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-03', 'h09-04', 'h01-01', 'h02-01', 'h02-05', 'h01-10', 'h03-07', 'h01-14'],
+    puntos: [['h02-01', 'Sesiones con el fisio que elijan, sin solapes'], ['h03-06', 'Precios, bonos y mutuas sin repetirlos'], ['h01-13', 'Dolor fuerte o caídas: siempre a una persona'], ['h02-15', 'Recordatorio la víspera, aprobado por ti']] },
+  dental: { nombre: 'Clínica dental', palabra: 'clínica dental', color: '--dental', icono: 'h09-05', quien: 'Revisiones, limpiezas y urgencias', video: 'dental', dur: '1 min 30 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-05', 'h09-06', 'h01-01', 'h02-01', 'h02-05', 'h03-03', 'h01-10', 'h01-15'],
+    puntos: [['h02-01', 'La agenda de cada doctor e higienista'], ['h03-03', 'Financiación y presupuestos, bien explicados'], ['h01-07', 'Dolor o un diente roto: pasa a la clínica'], ['h02-15', 'Revisiones y recordatorios sin llamar']] },
+  vet: { nombre: 'Veterinaria', palabra: 'clínica veterinaria', color: '--vet', icono: 'h09-07', quien: 'Consultas, vacunas y urgencias', video: 'veterinaria', dur: '1 min 34 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-07', 'h09-08', 'h01-01', 'h02-01', 'h01-07', 'h01-15', 'h01-10', 'h02-05'],
+    puntos: [['h09-07', 'Consulta, vacuna o peluquería, con su veterinario'], ['h01-07', 'Urgencias: directas al teléfono de guardia'], ['h02-01', 'Cuándo toca vacuna o desparasitar'], ['h02-14', 'Perros, gatos y exóticos, cada uno a su sitio']] },
+  clin: { nombre: 'Clínica', palabra: 'consulta', color: '--clin', icono: 'h09-09', quien: 'Podología, psicología, nutrición, logopedia', video: 'clinica', dur: '1 min 32 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-09', 'h09-10', 'h01-01', 'h02-01', 'h02-06', 'h02-13', 'h01-10', 'h01-15'],
+    puntos: [['h02-13', 'Cada especialista con su agenda'], ['h02-06', 'Nada de datos clínicos por el chat'], ['h01-04', 'Sesiones online cuando se pueda'], ['h01-13', 'Lo delicado, siempre a una persona']] },
+  acad: { nombre: 'Academia', palabra: 'academia', color: '--acad', icono: 'h09-11', quien: 'Pruebas de nivel, grupos y precios', video: 'academia', dur: '1 min 38 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-11', 'h09-12', 'h01-01', 'h02-01', 'h02-14', 'h03-13', 'h01-10', 'h01-16'],
+    puntos: [['h09-11', 'Pruebas de nivel y clases de prueba'], ['h02-14', 'Grupos, horarios y precios sin repetirlos'], ['h03-13', 'Exámenes oficiales que preparáis'], ['h02-10', 'Bajas y devoluciones, a secretaría']] },
+  opt: { nombre: 'Óptica', palabra: 'óptica', color: '--opt', icono: 'h09-13', quien: 'Graduación, lentillas y audición', video: 'optica', dur: '1 min 31 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-13', 'h09-14', 'h01-01', 'h02-01', 'h03-09', 'h01-07', 'h01-10', 'h01-14'],
+    puntos: [['h09-14', 'Citas de graduación con el optometrista'], ['h01-07', '«¿Están mis gafas?», directo a una persona'], ['h01-10', 'Plazos de gafas y progresivas'], ['h03-09', 'Ofertas que cambias tú']] },
+  taller: { nombre: 'Taller', palabra: 'taller', color: '--taller', icono: 'h09-15', quien: 'Revisiones, ITV y averías', video: 'taller', dur: '1 min 32 s', que: 'una tarde de citas simulada',
+    orbita: ['h09-15', 'h09-16', 'h01-01', 'h02-01', 'h02-08', 'h03-06', 'h01-10', 'h01-07'],
+    puntos: [['h09-16', 'Citas por servicio y por mecánico'], ['h01-07', '«¿Está mi coche?», directo al taller'], ['h02-08', 'Luces del salpicadero y averías, bien explicadas'], ['h03-06', 'Presupuestos y coche de sustitución']] },
+  escuela: { nombre: 'Escuela infantil', palabra: 'escuela infantil', color: '--escuela', icono: 'h09-17', quien: 'Visitas, plazas y familias', video: 'escuela-infantil', dur: '1 min 26 s', que: 'una tarde de visitas simulada',
+    orbita: ['h09-17', 'h09-18', 'h01-01', 'h02-01', 'h01-15', 'h02-14', 'h01-10', 'h03-01'],
+    puntos: [['h02-01', 'Visitas a la escuela con día y hora'], ['h03-01', 'Cuotas, cheque guardería y ayudas'], ['h01-07', 'Ausencias y recogidas, directas a la escuela'], ['h02-14', 'Plazas por aula, sin repetirlo cada día']] },
+};
+const ORDEN = ['gym', 'auto', 'rest', 'pelu', 'este', 'fisio', 'dental', 'vet', 'clin', 'acad', 'opt', 'taller', 'escuela'];
+
+let colorFondo = css('--gym') || '#A07BE0'; let plantillaActiva = 'gym';
+function colorActivo(k) { plantillaActiva = k; raiz.style.setProperty('--c', `var(${PLANTILLAS[k].color})`); colorFondo = css(PLANTILLAS[k].color) || colorFondo; }
+function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').style.fontSize = w.length > 15 ? '.68em' : w.length > 11 ? '.8em' : ''; $('rota').innerHTML = `${ic(PLANTILLAS[k].icono)}<span>${w}</span>`; }
+
+// ---------- cinta de funciones ----------
+const CINTA = [['h02-01', 'Reservas', '--gym'], ['h03-01', 'Pagos por Bizum', '--led'], ['h01-11', 'Listas de espera', '--auto'], ['h01-07', 'Recordatorios', '--rest'], ['h02-10', 'Avisos al equipo', '--pelu'], ['h05-01', 'Prácticas', '--auto'], ['h06-14', 'Menú del día', '--rest'], ['h07-01', 'Citas por profesional', '--pelu'], ['h04-05', 'Clases con plazas', '--gym'], ['h02-15', 'Bajas apuntadas', '--led'], ['h01-16', 'Lo que no sabe, lo pregunta', '--auto'], ['h01-13', 'También en inglés', '--rest']];
+if ($('cinta')) $('cinta').innerHTML = [...CINTA, ...CINTA].map(([f, t, c]) => `<span style="--k:var(${c})">${ic(f)}${t}</span>`).join('');
+
+// ---------- fondo: rejilla de puntos y burbujas de chat que suben y se enlazan ----------
+const campo = (() => {
+  const cv = $('fondo'); const cx = cv.getContext('2d');
+  let W = 0, H = 0; const burbujas = []; let destello = 0; let corriendo = false; let mx = -999, my = -999;
+  function medir() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
+  function nueva(yo, abajo) {
+    burbujas.push({ x: yo ? W * (.6 + Math.random() * .36) : W * (.01 + Math.random() * .3), y: abajo ? H + 30 : Math.random() * H, w: 46 + Math.random() * 70, h: 22 + Math.random() * 10, v: .2 + Math.random() * .3, yo, a: abajo ? 0 : 1, ox: 0, oy: 0 });
+    if (burbujas.length > 28) burbujas.shift();
+  }
+  function forma(x, y, w, h, r, cola) {
+    cx.beginPath(); cx.moveTo(x + r, y); cx.lineTo(x + w - r, y); cx.quadraticCurveTo(x + w, y, x + w, y + r); cx.lineTo(x + w, y + h - r); cx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    if (cola > 0) { cx.lineTo(x + w - 6, y + h); cx.lineTo(x + w + 5, y + h + 6); cx.lineTo(x + w - 14, y + h); }
+    cx.lineTo(x + r, y + h); if (cola < 0) { cx.lineTo(x + 14, y + h); cx.lineTo(x - 5, y + h + 6); cx.lineTo(x + 6, y + h); }
+    cx.quadraticCurveTo(x, y + h, x, y + h - r); cx.lineTo(x, y + r); cx.quadraticCurveTo(x, y, x + r, y); cx.closePath();
+  }
+  function dibujar() {
+    cx.clearRect(0, 0, W, H);
+    const paso = 28; const off = (scrollY * .15) % paso;
+    cx.fillStyle = '#1A2742'; cx.globalAlpha = .6;
+    for (let y = -off, f = 0; y < H; y += paso, f++) for (let x = (f % 2) * 14; x < W; x += paso) cx.fillRect(x, y, 1.4, 1.4);
+    for (const b of burbujas) {
+      if (!reducido) b.y -= b.v; b.a = Math.min(1, b.a + .02);
+      const dx = b.x + b.w / 2 - mx, dy = b.y - my; const d = Math.hypot(dx, dy); const fuerza = d < 150 ? (1 - d / 150) * 24 : 0;
+      b.ox += ((d ? dx / d : 0) * fuerza - b.ox) * .1; b.oy += ((d ? dy / d : 0) * fuerza - b.oy) * .1;
+      const vis = Math.min(1, Math.max(0, b.y / (H * .3))) * b.a; if (vis <= 0) continue;
+      const col = b.yo ? '#25D366' : colorFondo; const x = b.x + b.ox, y = b.y + b.oy;
+      forma(x, y, b.w, b.h, 9, b.yo ? 1 : -1);
+      cx.globalAlpha = .34 * vis; cx.lineWidth = 1.1; cx.strokeStyle = col; cx.stroke();
+      cx.globalAlpha = .05 * vis; cx.fillStyle = col; cx.fill();
+      cx.globalAlpha = .22 * vis; cx.fillRect(x + 9, y + 8, b.w * .55, 2); cx.fillRect(x + 9, y + 14, b.w * .35, 2);
+    }
+    cx.lineWidth = 1; cx.strokeStyle = colorFondo;
+    for (let i = 0; i < burbujas.length; i++) for (let j = i + 1; j < burbujas.length; j++) {
+      const p = burbujas[i], q = burbujas[j]; const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < 190) { cx.globalAlpha = (1 - d / 190) * .11 * Math.min(p.a, q.a); cx.beginPath(); cx.moveTo(p.x + p.ox + p.w / 2, p.y + p.oy + p.h / 2); cx.lineTo(q.x + q.ox + q.w / 2, q.y + q.oy + q.h / 2); cx.stroke(); }
+    }
+    if (destello > 0) { cx.globalAlpha = destello * .12; const g = cx.createRadialGradient(W * .78, H * .45, 0, W * .78, H * .45, W * .5); g.addColorStop(0, '#9D4DFF'); g.addColorStop(1, 'rgba(255,90,71,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); destello = Math.max(0, destello - .02); }
+    cx.globalAlpha = 1;
+    for (let i = burbujas.length - 1; i >= 0; i--) if (burbujas[i].y < -60) burbujas.splice(i, 1);
+    if (!reducido && burbujas.length < (W < 720 ? 8 : 12) && Math.random() < .012) nueva(Math.random() < .5, true);
+  }
+  function bucle() { if (document.hidden || reducido) { corriendo = false; return; } dibujar(); requestAnimationFrame(bucle); }
+  function arranca() { if (!corriendo && !reducido) { corriendo = true; requestAnimationFrame(bucle); } }
+  medir(); for (let i = 0; i < (innerWidth < 720 ? 7 : 12); i++) nueva(i % 2 === 0, false);
+  addEventListener('resize', medir); document.addEventListener('visibilitychange', arranca);
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  if (reducido) dibujar(); else arranca();
+  return { destello() { destello = 1; }, empuja(yo) { if (!reducido) nueva(yo, true); } };
+})();
+
+// ---------- luz del cursor, tarjetas iluminadas, palabras gigantes y barra de lectura ----------
+let pendL = false; let ex = 0, ey = 0;
+addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; if (!pendL) { pendL = true; requestAnimationFrame(() => { raiz.style.setProperty('--mx', ex + 'px'); raiz.style.setProperty('--my', ey + 'px'); pendL = false; }); } }, { passive: true });
+document.addEventListener('pointermove', (e) => { const t = e.target.closest?.('.luz'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--x', `${e.clientX - r.left}px`); t.style.setProperty('--y', `${e.clientY - r.top}px`); }, { passive: true });
+const palabras = [...document.querySelectorAll('.palabra')];
+function alScroll() {
+  const alto = raiz.scrollHeight - innerHeight; raiz.style.setProperty('--leido', alto > 0 ? (scrollY / alto).toFixed(4) : 0);
+  if (!reducido) for (const p of palabras) { const r = p.parentElement.getBoundingClientRect(); p.style.setProperty('--p', ((innerHeight - r.top) / (innerHeight + r.height)).toFixed(3)); }
+}
+addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: true }); alScroll();
+
+// ---------- menú: la píldora marca la página actual y se desliza a la que pulsas; «Más» en el móvil ----------
+(() => {
+  const menu = $('menu'); if (!menu) return;
+  const pild = $('pildora');
+  const visible = (a) => a && getComputedStyle(a).display !== 'none';
+  const pon = (a, sinTransicion) => {
+    if (!visible(a)) { pild.style.opacity = 0; return; }
+    if (sinTransicion) pild.style.transition = 'none';
+    pild.style.opacity = 1; pild.style.left = a.offsetLeft + 'px'; pild.style.width = a.offsetWidth + 'px';
+    if (sinTransicion) requestAnimationFrame(() => { pild.style.transition = ''; });
+  };
+  const actual = () => menu.querySelector('a[aria-current="page"]') || ($('masHoja')?.querySelector('a[aria-current="page"]') ? $('masBtn') : null);
+  pon(actual(), true);
+  addEventListener('resize', () => pon(actual(), true));
+  document.fonts?.ready.then(() => pon(actual(), true));
+  menu.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !e.metaKey && !e.ctrlKey) pon(a); });
+  document.querySelector('.acciones-cab .boton')?.classList.toggle('marcado', !!document.querySelector('.acciones-cab a[aria-current="page"]'));
+
+  const btn = $('masBtn'), hoja = $('masHoja'); if (!btn || !hoja) return;
+  const abre = (si) => { hoja.hidden = !si; btn.setAttribute('aria-expanded', String(si)); if (si) hoja.querySelector('a')?.focus(); };
+  btn.addEventListener('click', () => abre(hoja.hidden));
+  document.addEventListener('click', (e) => { if (!hoja.hidden && !hoja.contains(e.target) && !btn.contains(e.target)) abre(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !hoja.hidden) { abre(false); btn.focus(); } });
+})();
+
+// ---------- enlaces antiguos (cuando todo estaba en una sola página) ----------
+(() => {
+  if (!document.body.classList.contains('pagina-inicio')) return;
+  const h = decodeURIComponent(location.hash.slice(1)); if (!h || h === 'inicio' || h === 'principal') return;
+  const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#panel', trabajos: 'trabajos.html', trato: 'nosotros.html#trato', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'contacto.html' };
+  const plantilla = ORDEN.find((k) => k === h || PLANTILLAS[k].video === h);
+  const destino = PAGINA[h] || (plantilla ? `plantillas.html#${h}` : null);
+  if (destino) location.replace(destino);
+})();

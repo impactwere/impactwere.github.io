@@ -1,0 +1,122 @@
+/* Móvil 3D de la portada: el modelo de Blender (3d/movil.glb, hecho con 3d/movil.py) con la conversación
+   de WhatsApp en HTML encima de su pantalla. Se gira arrastrando (ratón o dedo), con inercia; doble clic: una vuelta entera.
+   Si el navegador no tiene WebGL o no carga three.js, se queda el móvil dibujado con CSS de siempre. */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const escenario = document.getElementById('escenario');
+const movil = document.getElementById('movil');
+const pantalla = movil?.querySelector('.pantalla');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function hayWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+
+async function arranca() {
+  if (!escenario || !pantalla || !hayWebGL()) return;
+  const gltf = await new GLTFLoader().loadAsync('3d/movil.glb');
+
+  // ---------- capas: WebGL (el móvil) y CSS3D (la pantalla en HTML) ----------
+  const lienzo = document.createElement('div'); lienzo.className = 'lienzo3d';
+  const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.outputColorSpace = THREE.SRGBColorSpace;
+  gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+  const css = new CSS3DRenderer(); css.domElement.className = 'capa-css3d';
+  lienzo.append(gl.domElement, css.domElement);
+
+  const escena = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(gl);
+  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const camara = new THREE.PerspectiveCamera(24, 1, 1, 400);
+  const clave = new THREE.DirectionalLight(0xffffff, 1.6); clave.position.set(12, 18, 30); escena.add(clave);
+  const borde = new THREE.PointLight(0x9d4dff, 900, 0, 2); borde.position.set(-14, 6, -6); escena.add(borde);
+  const borde2 = new THREE.PointLight(0x25d366, 500, 0, 2); borde2.position.set(14, -8, -4); escena.add(borde2);
+
+  const raiz = new THREE.Group(); escena.add(raiz);
+  const modelo = gltf.scene; raiz.add(modelo);
+  modelo.updateMatrixWorld(true);
+  const caja = new THREE.Box3().setFromObject(modelo); const centro = caja.getCenter(new THREE.Vector3());
+  modelo.position.sub(centro); modelo.updateMatrixWorld(true);
+
+  // la pantalla del modelo: su tamaño manda el del HTML
+  let malla = null; modelo.traverse((o) => { if (!malla && /pantalla/i.test(o.name) && o.isMesh) malla = o; });
+  const cajaP = new THREE.Box3().setFromObject(malla || modelo);
+  const anchoP = cajaP.max.x - cajaP.min.x, altoP = cajaP.max.y - cajaP.min.y;
+  const ANCHO_PX = 300, ALTO_PX = Math.round(ANCHO_PX * altoP / anchoP);
+  pantalla.style.width = ANCHO_PX + 'px'; pantalla.style.height = ALTO_PX + 'px';
+  pantalla.style.borderRadius = Math.round(ANCHO_PX * 0.112) + 'px';
+  const obj = new CSS3DObject(pantalla);
+  obj.position.set((cajaP.min.x + cajaP.max.x) / 2, (cajaP.min.y + cajaP.max.y) / 2, cajaP.max.z + 0.01);
+  obj.scale.setScalar(anchoP / ANCHO_PX);
+  raiz.add(obj);
+  const ALTO_MOVIL = caja.max.y - caja.min.y;
+
+  escenario.prepend(lienzo); escenario.classList.add('en3d');
+
+  // ---------- tamaño: el móvil ocupa lo mismo que ocupaba el de CSS ----------
+  function mide() {
+    const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return;
+    gl.setSize(w, h); css.setSize(w, h);
+    camara.aspect = w / h;
+    const objetivo = Math.min(movil.offsetHeight || 560, h * 0.86); // píxeles de alto del móvil
+    const visible = ALTO_MOVIL * h / objetivo;
+    camara.position.set(0, 0, visible / 2 / Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)));
+    camara.updateProjectionMatrix(); pinta();
+  }
+  new ResizeObserver(mide).observe(lienzo);
+
+  // ---------- girar: arrastrar con inercia, inclinarse hacia el ratón, volver a su sitio ----------
+  let giroY = 0, giroX = 0, velY = 0, arrastrando = false, ultimoX = 0, ultimoY = 0, quietoDesde = performance.now();
+  let miraX = 0, miraY = 0, vuelta = 0;
+  const pista = document.getElementById('pistaGiro'); if (pista) pista.hidden = false;
+  lienzo.addEventListener('pointerdown', (e) => {
+    arrastrando = true; ultimoX = e.clientX; ultimoY = e.clientY; velY = 0; lienzo.setPointerCapture(e.pointerId);
+    lienzo.classList.add('agarrado'); pista?.classList.add('usada'); despierta();
+  });
+  lienzo.addEventListener('pointermove', (e) => {
+    const r = lienzo.getBoundingClientRect();
+    miraX = ((e.clientX - r.left) / r.width - .5); miraY = ((e.clientY - r.top) / r.height - .5);
+    if (!arrastrando) { despierta(); return; }
+    const dx = e.clientX - ultimoX, dy = e.clientY - ultimoY; ultimoX = e.clientX; ultimoY = e.clientY;
+    velY = dx * 0.012; giroY += velY; giroX = THREE.MathUtils.clamp(giroX + dy * 0.006, -0.5, 0.5);
+  });
+  const suelta = () => { if (!arrastrando) return; arrastrando = false; quietoDesde = performance.now(); lienzo.classList.remove('agarrado'); };
+  lienzo.addEventListener('pointerup', suelta); lienzo.addEventListener('pointercancel', suelta);
+  lienzo.addEventListener('pointerleave', () => { miraX = 0; miraY = 0; });
+  lienzo.addEventListener('dblclick', () => { vuelta = Math.PI * 2; despierta(); });
+  pista?.addEventListener('click', () => { vuelta = Math.PI * 2; pista.classList.add('usada'); despierta(); });
+
+  // ---------- bucle: solo mientras se ve ----------
+  let visible = true, corriendo = false, t0 = performance.now();
+  const colorBorde = new THREE.Color();
+  function paso(ahora) {
+    if (!visible || document.hidden) { corriendo = false; return; }
+    const t = (ahora - t0) / 1000;
+    if (!arrastrando) {
+      giroY += velY; velY *= 0.94;
+      if (vuelta > 0.001) { const d = vuelta * 0.06; giroY += d; vuelta -= d; }
+      if (performance.now() - quietoDesde > 1800 && Math.abs(velY) < 0.002 && vuelta < 0.01) {
+        const casa = Math.round(giroY / (Math.PI * 2)) * Math.PI * 2; // vuelve de frente por el camino corto
+        giroY += (casa - giroY) * 0.05; giroX += (0 - giroX) * 0.05;
+        if (Math.abs(casa - giroY) < 0.001) { giroY = 0; }
+      }
+    }
+    const balanceo = quieto ? 0 : Math.sin(t * 0.55) * 0.22;
+    raiz.rotation.y = giroY + balanceo + miraX * 0.35;
+    raiz.rotation.x = giroX + (quieto ? 0 : Math.sin(t * 0.4) * 0.05) + miraY * 0.18;
+    raiz.rotation.z = quieto ? 0 : Math.sin(t * 0.33) * 0.025;
+    raiz.position.y = quieto ? 0 : Math.sin(t * 0.8) * 0.18;
+    // la luz de borde toma el color de la plantilla que se está viendo
+    if (typeof colorFondo === 'string' && colorFondo) { try { colorBorde.set(colorFondo); borde.color.lerp(colorBorde, 0.06); } catch {} }
+    pinta();
+    requestAnimationFrame(paso);
+  }
+  function pinta() { gl.render(escena, camara); css.render(escena, camara); }
+  function despierta() { if (!corriendo && visible && !document.hidden) { corriendo = true; requestAnimationFrame(paso); } }
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) despierta(); }).observe(lienzo);
+  document.addEventListener('visibilitychange', despierta);
+  mide(); despierta();
+}
+
+arranca().catch((e) => { console.warn('Móvil 3D no disponible, se queda el de CSS:', e); });
