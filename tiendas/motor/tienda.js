@@ -217,13 +217,14 @@
   });
   // al pulsar la foto se abre a pantalla completa
   /* Información nutricional normalizada: ración, cacito, macros por 100 y por ración, activos por dosis y la fuente de cada dato */
-  const numN = (v) => (v == null ? '—' : Number(v).toLocaleString('es-ES', { maximumFractionDigits: v < 1 && v > 0 ? 3 : 2 }));
+  const numN = (v) => (v == null ? '—' : typeof v === 'string' ? v : Number(v).toLocaleString('es-ES', { maximumFractionDigits: v < 1 && v > 0 ? 3 : 2 }));
   const FILAS_N = [['Valor energético', 'kcal'], ['Grasas', 'grasas'], ['de las cuales saturadas', 'saturadas', 1], ['Hidratos de carbono', 'hidratos'], ['de los cuales azúcares', 'azucares', 1], ['Fibra alimentaria', 'fibra'], ['Proteínas', 'proteinas'], ['Sal', 'sal']];
   const celdaN = (t, k) => { if (!t) return '—'; if (k === 'kcal') return t.kcal == null && t.kj == null ? '—' : `${t.kj != null ? numN(t.kj) + ' kJ' : ''}${t.kj != null && t.kcal != null ? ' / ' : ''}${t.kcal != null ? numN(t.kcal) + ' kcal' : ''}`; return t[k] == null ? '—' : numN(t[k]) + ' g'; };
   const tablaNutri = (p) => {
     const n = C.nutricion?.[p.id]; const et = C.etiquetas?.[p.id];
     const foto = et ? `<button class="f-nutri-et" data-nutri aria-label="Ver la foto de la etiqueta de ${esc(p.nombre)} en grande"><img src="${esc(et)}" alt="Etiqueta de ${esc(p.nombre)}" loading="lazy"><span>Ver la etiqueta original</span></button>` : '';
     if (!n) return et ? `<figure class="f-nutri"><figcaption><b>Información nutricional</b></figcaption>${foto}</figure>` : '';
+    if (n.tipo === 'pack') return n.partes.map((id) => prodCfg(id)).filter(Boolean).map((q) => `<div class="fn-parte"><p class="fn-parte-t">Incluye: <b>${esc(q.nombre)}</b></p>${tablaNutri(q)}</div>`).join('');
     if (n.tipo === 'sin_dato') return `<figure class="f-nutri"><figcaption><b>Información nutricional</b></figcaption><p class="fn-vacio">Estamos pasando la tabla de este producto desde su etiqueta. Mientras tanto, pídenosla por el chat o consúltala en la tienda.</p>${foto}</figure>`;
     const rac = n.racion ? `<li><span>Ración</span><b>${esc(n.racion)}</b></li>` : '';
     const caz = n.cacito ? `<li><span>1 cacito</span><b>${numN(n.cacito)} ${esc(n.ud || 'g')}</b></li>` : '';

@@ -968,3 +968,6 @@ details.aviso-salud p{margin:8px 0 0}
 .hv.con-3d .hv-3d{display:block}
 .hv.con-3d>img,.hv.con-3d>svg{visibility:hidden}
 .modal-c:focus{outline:none}
+.fn-parte+.fn-parte{margin-top:14px}
+.fn-parte-t{margin:0 0 6px;font-size:14px;color:var(--suave)}
+.fn-parte-t b{color:var(--tinta)}

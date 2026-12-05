@@ -249,3 +249,55 @@ M('207', rac=30, txt='1 cacito (30 g)', cacito=30, sabor='Natillas', fuente=TI, 
 M('95', rac=18.9, txt='1 ración (18,9 g)', fuente=TI, url='https://www.fitadium.com/es/4251-moonstruck-ii-pre-entrenamiento-510g.html',
   prac=(255, 60, _, _, _, _, _, 13, 0.1), activos=[('Complejo bomba (arginina, AAKG, beta-alanina, citrulina)', '13 g', _), ('Complejo Nox (remolacha y vid)', '2 g', _), ('Energía y concentración (cafeína, ginkgo, ginseng, té verde)', '450 mg', _)],
   nota='Lleva cafeína: solo adultos. La tienda no deja claro a qué fila corresponden los 2 g de la tabla, así que no se muestran grasas ni hidratos.')
+
+# ---------- Tercera búsqueda (5-12-2026): fotos de la etiqueta real en Open Food Facts y webs de las marcas ----------
+# Cada número está copiado de la foto de la etiqueta (enlace en url). Los «<x» se copian tal cual.
+OFF = 'https://world.openfoodfacts.org/product/'
+M('13', rac=35, txt='1 cacito colmado (35 g)', cacito=35, nrac=57, fuente=ET, url=OFF + '8594159531161',
+  tomar='1 o 1,5 cazos en 200-300 ml de agua o leche desnatada, 2 veces al día (después de entrenar y en ayunas)',
+  p100=(1627, 383, 1.8, '<0,8', 1.8, '<1', _, 90, '<1'), prac=(569, 134, 0.6, '<0,3', 0.6, '<0,4', _, 31.5, '<0,4'),
+  activos=[('DigeZyme® (complejo de enzimas)', '52,5 mg', _)], nota='Etiqueta de Amix IsoPrime CFM (envase de 2 kg). Proteína en base seca.')
+S('6', '2 cacitos (12 g)', fuente=ET, url=OFF + '8594060004181', nrac=44,
+  tomar='12 g (2 cacitos) en 200 ml de agua o zumo, antes y/o después de entrenar',
+  activos=[('BCAA instantáneos', '5000 mg', _), ('· L-leucina', '2500 mg', _), ('· L-isoleucina', '1250 mg', _), ('· L-valina', '1250 mg', _), ('L-glutamina micronizada', '5000 mg', _)],
+  nota='La etiqueta de Amix solo declara los aminoácidos por dosis, no la tabla de energía (el aporte es mínimo). Datos del envase de 530 g; la dosis es la misma.')
+M('80', rac=50, txt='1 cacito colmado (50 g)', cacito=50, fuente=ET, url=OFF + '8436540531490',
+  tomar='50 g (1 cacito colmado) o 100 g (2) al día, antes y después de entrenar o solo después',
+  p100=(1540, 368.07, 2.59, 1.47, 68.89, 43.24, _, 20, 0.15), prac=(770, 184.03, 1.30, 0.74, 34.45, 21.62, _, 10, 0.08),
+  activos=[('Concentrado de proteína de suero (Lacprodan® 80)', '11,5 g', _), ('Creatina monohidrato (Creapure®)', '0,86 g', _)],
+  nota='Etiqueta del mismo Monster Gainer 2200 en formato de 1,5 kg.')
+M('221', rac=4, txt='1 dosis (4 g)', fuente=ET, url=OFF + '0659675609607', tomar='1 dosis (4 g) al día',
+  p100=(201.82, 48.3, 0, 0, 12, 0.1, 0.2, 0, 0), prac=(8.07, 1.93, 0, 0, 0.48, 0, 0.01, 0, 0),
+  activos=[('Creatina monohidrato (Creapure®)', '3 g', _)], nota='Etiqueta de la creatina BIG sabor Kojak.')
+S('106', '1 dosis (17 g)', fuente=ET, url=OFF + '5999076253555', nrac=20, tomar='1 dosis (17 g) al día, antes de entrenar',
+  activos=[('L-arginina HCl', '1496 mg', _), ('· de la cual L-arginina', '1237 mg', _), ('Beta-alanina', '1400 mg', _), ('L-citrulina', '1000 mg', _),
+           ('Cafeína anhidra', '200 mg', _), ('BCAA', '136 mg', _), ('· L-leucina', '68 mg', _), ('· L-isoleucina', '34 mg', _), ('· L-valina', '34 mg', _),
+           ('Citrato', '219 mg', _), ('Fumarato', '4,5 mg', _), ('Dextrosa', '8,4 g', _), ('Niacina', '8,0 mg', '50 %'), ('Vitamina B6', '0,21 mg', '15 %'),
+           ('Magnesio', '56,2 mg', '15 %'), ('Hierro', '2,1 mg', '15 %'), ('Zinc', '1,5 mg', '15 %'), ('Cromo', '6,0 µg', '15 %')],
+  nota='Lleva 200 mg de cafeína por dosis: solo adultos, no más de una al día. BioTech no da tabla de energía en este producto.')
+M('185', rac=60, ud='ml', txt='1 gel (60 ml)', base='100 ml', fuente=ET, url=OFF + '5025324004287', tomar='No necesita agua',
+  p100=(613, 144, 0.1, 0.0, 36, 1.0, _, 0.0, 0.01), prac=(_, 87, 0.0, 0.0, 22, 0.6, _, 0.0, 0.01),
+  nota='Etiqueta de SIS GO Isotonic Energy Gel. Los kJ por gel no se leen bien en la foto.')
+S('186', '1 gel (60 ml)', fuente=ET, url=OFF + '0816435023435', tomar='Durante esfuerzos largos, sobre todo en la última parte; no más de 1 al día',
+  prac=(_, 160, _, _, 40, 19, _, _, _),
+  activos=[('L-taurina', '1000 mg', _), ('Citicolina', '250 mg', _), ('L-teanina', '200 mg', _), ('Cafeína', '200 mg', _), ('Sodio', '15 mg', _)],
+  nota='Valores de la etiqueta de SIS Beta Fuel + Nootropics (formato de EE. UU., que da calorías e hidratos por gel). Lleva 200 mg de cafeína: solo adultos.')
+M('188', rac=_, txt='Al gusto (100 g de referencia)', fuente=ET, url=OFF + '8435569306485', sabor='Praliné',
+  p100=(1568, 376, 6.6, 1.4, 61, 1.3, 9.7, 13, 0.04), nota='Etiqueta de IO Genix Oatmeal sabor praliné; los otros sabores varían un poco.')
+M('376', rac=4, txt='1 dosis (4 g, 2 × 2 g)', nrac=75, fuente=ET, url=OFF + '5999076227716', tomar='4 g al día (2 tomas de 2 g)',
+  p100=(1635, 384, 0, 0, 8.0, '<0,5', _, 75, 0), prac=(65, 15, 0, 0, '<0,5', '<0,5', _, 3.0, 0),
+  activos=[('Complejo de L-arginina', '4 g', _), ('· del cual L-arginina', '3 g', _)], nota='Etiqueta de BioTech USA L-Arginine en polvo.')
+S('387', '3 g', nrac=100, fuente='web de la marca', url=ANW + '100-creatina-monohidrato-creapure', tomar='3 g al día disueltos en agua, antes o después de entrenar',
+  activos=[('Creatina monohidrato (Creapure®)', '3 g', _)], nota='100 % creatina, sin aditivos: la marca solo declara la creatina por dosis.')
+S('177', '1 dosis (10 g)', nrac=30, fuente='web de la marca', url=ANW + 'maps-essentials', tomar='10 g al día en 200-250 ml de agua, antes o después de entrenar',
+  activos=[('L-leucina', '2,2 g', _), ('L-isoleucina', '1,3 g', _), ('L-valina', '1,3 g', _), ('L-lisina', '1 g', _), ('L-fenilalanina', '1 g', _), ('L-treonina', '0,9 g', _), ('L-metionina', '0,6 g', _), ('L-triptófano', '0,5 g', _)],
+  nota='La marca solo declara los aminoácidos por dosis.')
+S('182', '1 servicio (20 g)', nrac=20, fuente='tienda', url='https://www.decathlon.es/es/p/mp/preentreno-life-pro-elektro-400g-aumenta-rendidimiento-y-reduce-fatiga/643261ef-51c7-49cc-abdf-580225838c85/g287',
+  tomar='1 cazo (20 g) en 200-250 ml de agua, 30-40 minutos antes de entrenar',
+  activos=[('L-citrulina malato (2:1)', '8 g', _), ('Beta-alanina', '3 g', _), ('Taurina', '1,5 g', _), ('Cafeína anhidra', '200 mg', _), ('BioPerine® (pimienta negra)', '20 mg', _), ('· piperina', '19 mg', _),
+           ('Extracto seco de menta', '4 mg', _), ('· mentol', '1,6 mg', _), ('Potasio', '300 mg', '15 %'), ('Sodio', '346,5 mg', _), ('Calcio', '238 mg', '30 %')],
+  nota='Tabla publicada por Life Pro (vendedor oficial en Decathlon) y foto de la etiqueta. Lleva 200 mg de cafeína: solo adultos.')
+M('444', rac=30, txt='1 cazo (30 g)', cacito=30, fuente=ET, url=OFF + '8425252160883', tomar='30 g (1 cazo) en 100-300 ml de leche semidesnatada, 1-3 veces al día',
+  p100=(1559.65, 373.12, 1.39, 0.85, 1.57, 0.21, 1.36, 87.91, 1.24), prac=(467.94, 111.93, 0.42, 0.25, 0.47, 0.06, 0.41, 26.38, 0.37),
+  activos=[('Aislado de proteína de suero (Lacprodan® SP-9225)', '28,35 g', _)],
+  nota='Etiqueta de CFM ISO ZERO de BIG; la del sabor Cacaolat todavía no está publicada y sus valores pueden variar un poco.')

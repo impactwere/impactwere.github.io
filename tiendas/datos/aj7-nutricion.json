@@ -1195,14 +1195,40 @@
 "base": "100 g"
 },
 "6": {
-"tipo": "macros",
-"racion": "1 cacito (5 g)",
-"como": "1 cacito (5 g) en 200 ml de agua o zumo 30-60 min antes de entrenar y otro después (10 g al día)",
-"fuente": "ficha AJ7",
-"g": 5,
-"ud": "g",
-"cacito": 5,
-"base": "100 g"
+"tipo": "dosis",
+"nota": "La etiqueta de Amix solo declara los aminoácidos por dosis, no la tabla de energía (el aporte es mínimo). Datos del envase de 530 g; la dosis es la misma.",
+"racion": "2 cacitos (12 g)",
+"como": "12 g (2 cacitos) en 200 ml de agua o zumo, antes y/o después de entrenar",
+"raciones": 44,
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/8594060004181",
+"activos": [
+{
+"n": "BCAA instantáneos",
+"c": "5000 mg",
+"vrn": null
+},
+{
+"n": "· L-leucina",
+"c": "2500 mg",
+"vrn": null
+},
+{
+"n": "· L-isoleucina",
+"c": "1250 mg",
+"vrn": null
+},
+{
+"n": "· L-valina",
+"c": "1250 mg",
+"vrn": null
+},
+{
+"n": "L-glutamina micronizada",
+"c": "5000 mg",
+"vrn": null
+}
+]
 },
 "398": {
 "tipo": "macros",
@@ -1283,20 +1309,20 @@
 "base": "100 g"
 },
 "387": {
-"tipo": "macros",
+"tipo": "dosis",
+"nota": "100 % creatina, sin aditivos: la marca solo declara la creatina por dosis.",
 "racion": "3 g",
+"como": "3 g al día disueltos en agua, antes o después de entrenar",
 "raciones": 100,
-"fuente": "ficha AJ7",
+"fuente": "web de la marca",
+"url": "https://americannutrition.es/productos/100-creatina-monohidrato-creapure",
 "activos": [
 {
 "n": "Creatina monohidrato (Creapure®)",
 "c": "3 g",
 "vrn": null
 }
-],
-"g": 3,
-"ud": "g",
-"base": "100 g"
+]
 },
 "438": {
 "tipo": "macros",
@@ -1449,21 +1475,86 @@
 },
 "444": {
 "tipo": "macros",
+"nota": "Etiqueta de CFM ISO ZERO de BIG; la del sabor Cacaolat todavía no está publicada y sus valores pueden variar un poco.",
 "racion": "1 cazo (30 g)",
 "como": "30 g (1 cazo) en 100-300 ml de leche semidesnatada, 1-3 veces al día",
-"fuente": "ficha AJ7",
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/8425252160883",
+"activos": [
+{
+"n": "Aislado de proteína de suero (Lacprodan® SP-9225)",
+"c": "28,35 g",
+"vrn": null
+}
+],
 "g": 30,
 "ud": "g",
 "cacito": 30,
-"base": "100 g"
+"base": "100 g",
+"p100": {
+"kj": 1559.65,
+"kcal": 373.12,
+"grasas": 1.39,
+"saturadas": 0.85,
+"hidratos": 1.57,
+"azucares": 0.21,
+"fibra": 1.36,
+"proteinas": 87.91,
+"sal": 1.24
+},
+"prac": {
+"kj": 467.94,
+"kcal": 111.93,
+"grasas": 0.42,
+"saturadas": 0.25,
+"hidratos": 0.47,
+"azucares": 0.06,
+"fibra": 0.41,
+"proteinas": 26.38,
+"sal": 0.37
+}
 },
 "13": {
 "tipo": "macros",
-"racion": "1 cazo o 1 cazo y medio",
+"nota": "Etiqueta de Amix IsoPrime CFM (envase de 2 kg). Proteína en base seca.",
+"racion": "1 cacito colmado (35 g)",
 "como": "1 o 1,5 cazos en 200-300 ml de agua o leche desnatada, 2 veces al día (después de entrenar y en ayunas)",
-"fuente": "ficha AJ7",
+"raciones": 57,
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/8594159531161",
+"activos": [
+{
+"n": "DigeZyme® (complejo de enzimas)",
+"c": "52,5 mg",
+"vrn": null
+}
+],
+"g": 35,
 "ud": "g",
-"base": "100 g"
+"cacito": 35,
+"base": "100 g",
+"p100": {
+"kj": 1627,
+"kcal": 383,
+"grasas": 1.8,
+"saturadas": "<0,8",
+"hidratos": 1.8,
+"azucares": "<1",
+"fibra": null,
+"proteinas": 90,
+"sal": "<1"
+},
+"prac": {
+"kj": 569,
+"kcal": 134,
+"grasas": 0.6,
+"saturadas": "<0,3",
+"hidratos": 0.6,
+"azucares": "<0,4",
+"fibra": null,
+"proteinas": 31.5,
+"sal": "<0,4"
+}
 },
 "405": {
 "tipo": "macros",
@@ -3063,14 +3154,49 @@
 },
 "80": {
 "tipo": "macros",
-"nota": "La página de la marca ya no existe y la ficha de AJ7 no trae la tabla: falta copiar los macros de la etiqueta.",
+"nota": "Etiqueta del mismo Monster Gainer 2200 en formato de 1,5 kg.",
 "racion": "1 cacito colmado (50 g)",
 "como": "50 g (1 cacito colmado) o 100 g (2) al día, antes y después de entrenar o solo después",
-"fuente": "ficha AJ7",
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/8436540531490",
+"activos": [
+{
+"n": "Concentrado de proteína de suero (Lacprodan® 80)",
+"c": "11,5 g",
+"vrn": null
+},
+{
+"n": "Creatina monohidrato (Creapure®)",
+"c": "0,86 g",
+"vrn": null
+}
+],
 "g": 50,
 "ud": "g",
 "cacito": 50,
-"base": "100 g"
+"base": "100 g",
+"p100": {
+"kj": 1540,
+"kcal": 368.07,
+"grasas": 2.59,
+"saturadas": 1.47,
+"hidratos": 68.89,
+"azucares": 43.24,
+"fibra": null,
+"proteinas": 20,
+"sal": 0.15
+},
+"prac": {
+"kj": 770,
+"kcal": 184.03,
+"grasas": 1.3,
+"saturadas": 0.74,
+"hidratos": 34.45,
+"azucares": 21.62,
+"fibra": null,
+"proteinas": 10,
+"sal": 0.08
+}
 },
 "310": {
 "tipo": "macros",
@@ -3222,27 +3348,49 @@
 },
 "376": {
 "tipo": "macros",
-"nota": "Sin azúcar ni grasa según la marca; no publica la tabla de energía.",
-"racion": "1 servicio (2 g)",
-"como": "1 servicio en 400 ml de agua, 2 al día (días de entreno: uno 30 min antes y otro antes de dormir)",
-"raciones": 150,
-"fuente": "web de la marca",
-"url": "https://shop.biotechusa.com/products/l-arginine-300-g",
+"nota": "Etiqueta de BioTech USA L-Arginine en polvo.",
+"racion": "1 dosis (4 g, 2 × 2 g)",
+"como": "4 g al día (2 tomas de 2 g)",
+"raciones": 75,
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/5999076227716",
 "activos": [
 {
-"n": "L-arginina clorhidrato",
-"c": "1,8 g",
+"n": "Complejo de L-arginina",
+"c": "4 g",
 "vrn": null
 },
 {
-"n": "· L-arginina",
-"c": "1,5 g",
+"n": "· del cual L-arginina",
+"c": "3 g",
 "vrn": null
 }
 ],
-"g": 2,
+"g": 4,
 "ud": "g",
-"base": "100 g"
+"base": "100 g",
+"p100": {
+"kj": 1635,
+"kcal": 384,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 8.0,
+"azucares": "<0,5",
+"fibra": null,
+"proteinas": 75,
+"sal": 0
+},
+"prac": {
+"kj": 65,
+"kcal": 15,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": "<0,5",
+"azucares": "<0,5",
+"fibra": null,
+"proteinas": 3.0,
+"sal": 0
+}
 },
 "194": {
 "tipo": "macros",
@@ -3265,21 +3413,36 @@
 },
 "185": {
 "tipo": "macros",
-"nota": "La marca solo publica los hidratos por gel; falta el resto de la tabla.",
+"nota": "Etiqueta de SIS GO Isotonic Energy Gel. Los kJ por gel no se leen bien en la foto.",
 "racion": "1 gel (60 ml)",
 "como": "No necesita agua",
-"fuente": "web de la marca",
-"url": "https://www.scienceinsport.com/eu/go-isotonic-energy-gels-sis",
-"activos": [
-{
-"n": "Hidratos de carbono",
-"c": "22 g",
-"vrn": null
-}
-],
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/5025324004287",
 "g": 60,
 "ud": "ml",
-"base": "100 g"
+"base": "100 ml",
+"p100": {
+"kj": 613,
+"kcal": 144,
+"grasas": 0.1,
+"saturadas": 0.0,
+"hidratos": 36,
+"azucares": 1.0,
+"fibra": null,
+"proteinas": 0.0,
+"sal": 0.01
+},
+"prac": {
+"kj": null,
+"kcal": 87,
+"grasas": 0.0,
+"saturadas": 0.0,
+"hidratos": 22,
+"azucares": 0.6,
+"fibra": null,
+"proteinas": 0.0,
+"sal": 0.01
+}
 },
 "459": {
 "tipo": "sin_dato",
@@ -3290,8 +3453,25 @@
 "nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
 },
 "188": {
-"tipo": "sin_dato",
-"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+"tipo": "macros",
+"nota": "Etiqueta de IO Genix Oatmeal sabor praliné; los otros sabores varían un poco.",
+"racion": "Al gusto (100 g de referencia)",
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/8435569306485",
+"ud": "g",
+"sabor": "Praliné",
+"base": "100 g",
+"p100": {
+"kj": 1568,
+"kcal": 376,
+"grasas": 6.6,
+"saturadas": 1.4,
+"hidratos": 61,
+"azucares": 1.3,
+"fibra": 9.7,
+"proteinas": 13,
+"sal": 0.04
+}
 },
 "294": {
 "tipo": "sin_dato",
@@ -3302,8 +3482,8 @@
 "nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
 },
 "177": {
-"tipo": "macros",
-"nota": "La marca solo da los aminoácidos, no la tabla de energía.",
+"tipo": "dosis",
+"nota": "La marca solo declara los aminoácidos por dosis.",
 "racion": "1 dosis (10 g)",
 "como": "10 g al día en 200-250 ml de agua, antes o después de entrenar",
 "raciones": 30,
@@ -3350,10 +3530,7 @@
 "c": "0,5 g",
 "vrn": null
 }
-],
-"g": 10,
-"ud": "g",
-"base": "100 g"
+]
 },
 "96": {
 "tipo": "sin_dato",
@@ -3372,8 +3549,44 @@
 "nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
 },
 "221": {
-"tipo": "sin_dato",
-"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+"tipo": "macros",
+"nota": "Etiqueta de la creatina BIG sabor Kojak.",
+"racion": "1 dosis (4 g)",
+"como": "1 dosis (4 g) al día",
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/0659675609607",
+"activos": [
+{
+"n": "Creatina monohidrato (Creapure®)",
+"c": "3 g",
+"vrn": null
+}
+],
+"g": 4,
+"ud": "g",
+"base": "100 g",
+"p100": {
+"kj": 201.82,
+"kcal": 48.3,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 12,
+"azucares": 0.1,
+"fibra": 0.2,
+"proteinas": 0,
+"sal": 0
+},
+"prac": {
+"kj": 8.07,
+"kcal": 1.93,
+"grasas": 0,
+"saturadas": 0,
+"hidratos": 0.48,
+"azucares": 0,
+"fibra": 0.01,
+"proteinas": 0,
+"sal": 0
+}
 },
 "396": {
 "tipo": "macros",
@@ -3565,16 +3778,175 @@
 "nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
 },
 "182": {
-"tipo": "sin_dato",
-"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+"tipo": "dosis",
+"nota": "Tabla publicada por Life Pro (vendedor oficial en Decathlon) y foto de la etiqueta. Lleva 200 mg de cafeína: solo adultos.",
+"racion": "1 servicio (20 g)",
+"como": "1 cazo (20 g) en 200-250 ml de agua, 30-40 minutos antes de entrenar",
+"raciones": 20,
+"fuente": "tienda",
+"url": "https://www.decathlon.es/es/p/mp/preentreno-life-pro-elektro-400g-aumenta-rendidimiento-y-reduce-fatiga/643261ef-51c7-49cc-abdf-580225838c85/g287",
+"activos": [
+{
+"n": "L-citrulina malato (2:1)",
+"c": "8 g",
+"vrn": null
+},
+{
+"n": "Beta-alanina",
+"c": "3 g",
+"vrn": null
+},
+{
+"n": "Taurina",
+"c": "1,5 g",
+"vrn": null
+},
+{
+"n": "Cafeína anhidra",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "BioPerine® (pimienta negra)",
+"c": "20 mg",
+"vrn": null
+},
+{
+"n": "· piperina",
+"c": "19 mg",
+"vrn": null
+},
+{
+"n": "Extracto seco de menta",
+"c": "4 mg",
+"vrn": null
+},
+{
+"n": "· mentol",
+"c": "1,6 mg",
+"vrn": null
+},
+{
+"n": "Potasio",
+"c": "300 mg",
+"vrn": "15 %"
+},
+{
+"n": "Sodio",
+"c": "346,5 mg",
+"vrn": null
+},
+{
+"n": "Calcio",
+"c": "238 mg",
+"vrn": "30 %"
+}
+]
 },
 "143": {
 "tipo": "sin_dato",
 "nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
 },
 "106": {
-"tipo": "sin_dato",
-"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+"tipo": "dosis",
+"nota": "Lleva 200 mg de cafeína por dosis: solo adultos, no más de una al día. BioTech no da tabla de energía en este producto.",
+"racion": "1 dosis (17 g)",
+"como": "1 dosis (17 g) al día, antes de entrenar",
+"raciones": 20,
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/5999076253555",
+"activos": [
+{
+"n": "L-arginina HCl",
+"c": "1496 mg",
+"vrn": null
+},
+{
+"n": "· de la cual L-arginina",
+"c": "1237 mg",
+"vrn": null
+},
+{
+"n": "Beta-alanina",
+"c": "1400 mg",
+"vrn": null
+},
+{
+"n": "L-citrulina",
+"c": "1000 mg",
+"vrn": null
+},
+{
+"n": "Cafeína anhidra",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "BCAA",
+"c": "136 mg",
+"vrn": null
+},
+{
+"n": "· L-leucina",
+"c": "68 mg",
+"vrn": null
+},
+{
+"n": "· L-isoleucina",
+"c": "34 mg",
+"vrn": null
+},
+{
+"n": "· L-valina",
+"c": "34 mg",
+"vrn": null
+},
+{
+"n": "Citrato",
+"c": "219 mg",
+"vrn": null
+},
+{
+"n": "Fumarato",
+"c": "4,5 mg",
+"vrn": null
+},
+{
+"n": "Dextrosa",
+"c": "8,4 g",
+"vrn": null
+},
+{
+"n": "Niacina",
+"c": "8,0 mg",
+"vrn": "50 %"
+},
+{
+"n": "Vitamina B6",
+"c": "0,21 mg",
+"vrn": "15 %"
+},
+{
+"n": "Magnesio",
+"c": "56,2 mg",
+"vrn": "15 %"
+},
+{
+"n": "Hierro",
+"c": "2,1 mg",
+"vrn": "15 %"
+},
+{
+"n": "Zinc",
+"c": "1,5 mg",
+"vrn": "15 %"
+},
+{
+"n": "Cromo",
+"c": "6,0 µg",
+"vrn": "15 %"
+}
+]
 },
 "95": {
 "tipo": "macros",
@@ -3615,7 +3987,49 @@
 }
 },
 "186": {
-"tipo": "sin_dato",
-"nota": "Ni la web de AJ7 ni la de la marca publican la tabla: hay que copiarla de la etiqueta del envase."
+"tipo": "dosis",
+"nota": "Valores de la etiqueta de SIS Beta Fuel + Nootropics (formato de EE. UU., que da calorías e hidratos por gel). Lleva 200 mg de cafeína: solo adultos.",
+"racion": "1 gel (60 ml)",
+"como": "Durante esfuerzos largos, sobre todo en la última parte; no más de 1 al día",
+"fuente": "etiqueta",
+"url": "https://world.openfoodfacts.org/product/0816435023435",
+"activos": [
+{
+"n": "L-taurina",
+"c": "1000 mg",
+"vrn": null
+},
+{
+"n": "Citicolina",
+"c": "250 mg",
+"vrn": null
+},
+{
+"n": "L-teanina",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Cafeína",
+"c": "200 mg",
+"vrn": null
+},
+{
+"n": "Sodio",
+"c": "15 mg",
+"vrn": null
+}
+],
+"prac": {
+"kj": null,
+"kcal": 160,
+"grasas": null,
+"saturadas": null,
+"hidratos": 40,
+"azucares": 19,
+"fibra": null,
+"proteinas": null,
+"sal": null
+}
 }
 }
