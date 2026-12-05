@@ -32,6 +32,7 @@
 <meta property="og:url" content="https://impactwere.github.io/contacto.html">
 <link rel="canonical" href="https://impactwere.github.io/contacto.html">
 <script src="js/solicitud.js" defer></script>
+<script type="module" src="js/objeto3d.js"></script>
 </head>
 <body class="pagina-contacto">
 <!-- comun:cabecera -->
@@ -73,8 +74,9 @@
     <span class="palabra" aria-hidden="true">hablamos · hablamos</span>
     <div class="env contacto">
       <div class="con-texto">
+        <div class="obj3d obj-mensaje" data-3d="3d/mensaje.glb" data-alto="0.12" data-zoom="1.25" style="--k:var(--wa)" aria-hidden="true"></div>
         <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.3 21 3.5l-6.6 17.8-3.3-7.6z" fill="currentColor"/></svg>Contacto</span>
-        <h2>Cuéntanos qué necesita tu negocio.</h2>
+        <h1>Cuéntanos qué necesita tu negocio.</h1>
         <p class="entradilla">Hablas con quien lo construye, sin centralitas. Antes de decidir nada, te enseñamos el servicio funcionando con tus horarios, tus precios o tus productos.</p>
         <div class="directo">
           <a class="dir luz" href="tel:+34659367217" style="--k:var(--led)">
@@ -101,10 +103,12 @@
 
       <div class="charla luz" id="charla">
         <div class="charla-cab">
-          <span class="charla-foto"><img src="marca/icono-180.png" alt="" width="40" height="40"></span>
-          <span><b>ImpactWere</b><small>Solicitud del servicio · te contestamos en 24 h laborables</small></span>
+          <span class="charla-foto"><img src="render/robot-cara.webp" alt="" width="160" height="160"></span>
+          <span><b>ImpactWere</b><small><i class="en-linea"></i>Te contestamos en menos de 24 h laborables</small></span>
+          <span class="paso-n-c" id="pasoN" aria-live="polite"></span>
         </div>
         <form class="sol" id="formSol" novalidate>
+          <div class="msg ella intro">Soy el asistente de ImpactWere. Te hago <b>seis preguntas rápidas</b> (menos de un minuto) y el equipo te contesta en persona.</div>
           <div class="hilo-c" id="hiloC" aria-live="polite"></div>
 
           <fieldset class="paso" data-p="nombre">

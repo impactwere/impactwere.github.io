@@ -1,0 +1,273 @@
+"""Más piezas de Blender para la web (sin interfaz):
+   "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --python 3d/renders.py -- <carpeta de la web> [carpeta de previas]
+Modelos animados (.glb, en 3d/):
+  robot.glb    la mascota del logo: flota, saluda, parpadea y le sale un bocadillo
+  mensaje.glb  (contacto) bocadillo de WhatsApp con un avión de papel y un sobre dando vueltas
+Imágenes renderizadas (en render/, PNG con transparencia; luego se pasan a WebP con ffmpeg, ver README):
+  ico-whatsapp, ico-tienda, ico-web, ico-app, ico-panel, ico-mantenimiento, ico-seguridad   iconos 3D de los servicios
+  fondo.png    fondo abstracto para las portadas
+Elegir qué hacer: variable de entorno PIEZAS=robot,mensaje,iconos,fondo (por defecto, todo)."""
+import bpy, bmesh, sys, os, math, random
+from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import objetos as O
+from objetos import material, caja, esfera, cilindro, arco, objeto, vacio, clave, exporta, nueva_escena, WEB, PREVIAS, TAU
+
+RENDER = os.path.join(WEB, 'render'); os.makedirs(RENDER, exist_ok=True)
+
+
+# ---------------------------------------------------------------- foto: luces de estudio y cámara
+def quita(tipos=('LIGHT', 'CAMERA')):
+    for o in list(bpy.context.scene.objects):
+        if o.type in tipos: bpy.data.objects.remove(o, do_unlink=True)
+
+
+def estudio(fondo=None, fuerza=1.0):
+    """Tres soles (no dependen de la distancia) y un mundo suave. fondo=None: película transparente."""
+    e = bpy.context.scene
+    for n_, en, rot, col in [('Clave', 3.2, (50, 0, 35), (1, .97, .94)), ('Relleno', 1.3, (65, 0, -60), (.72, .62, 1)), ('Contra', 2.6, (-50, 0, 160), (.55, 1, .8))]:
+        l = bpy.data.lights.new(n_, 'SUN'); l.energy = en * fuerza; l.color = col; l.angle = math.radians(18)
+        o = bpy.data.objects.new(n_, l); e.collection.objects.link(o); o.rotation_euler = tuple(math.radians(a) for a in rot)
+    w = bpy.data.worlds.new('Mundo'); e.world = w; w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
+    bg.inputs[0].default_value = (*(fondo or (0.35, 0.3, 0.5)), 1); bg.inputs[1].default_value = 1.0 if fondo else 0.9
+    e.render.film_transparent = fondo is None
+    motores = [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
+    e.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in motores else motores[0]
+    try: e.eevee.taa_render_samples = 64
+    except Exception: pass
+    try: e.view_settings.view_transform = 'Standard'   # colores de la marca tal cual, sin lavar
+    except Exception: pass
+
+
+def camara(pos, objetivo=(0, 0, 0), orto=None, lente=70):
+    e = bpy.context.scene
+    cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); e.collection.objects.link(cam); e.camera = cam
+    if orto: cd.type = 'ORTHO'; cd.ortho_scale = orto
+    else: cd.lens = lente
+    cd.clip_end = 2000
+    cam.location = pos; cam.rotation_euler = (Vector(objetivo) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    return cam
+
+
+def dispara(ruta, ancho, alto, cuadro=None):
+    e = bpy.context.scene; e.render.resolution_x, e.render.resolution_y = ancho, alto; e.render.resolution_percentage = 100
+    e.render.image_settings.file_format = 'PNG'; e.render.image_settings.color_mode = 'RGBA'
+    if cuadro is not None: e.frame_set(cuadro)
+    e.render.filepath = ruta; bpy.ops.render.render(write_still=True); print('RENDER', ruta)
+
+
+# ---------------------------------------------------------------- robot (la mascota del logo)
+def robot(exportar=True):
+    e = nueva_escena(120)
+    M_BLANCO = material('Carcasa', '#EEEAFB', metal=0.1, rugo=0.28, coat=0.8)
+    M_VIOLETA = material('Violeta', '#7C4DFF', metal=0.7, rugo=0.25)
+    M_VISOR = material('Visor', '#0A0618', metal=0.2, rugo=0.12, coat=1.0)
+    M_OJO = material('Ojo', '#C4B5FD', rugo=0.3, emite=('#A78BFA', 4))
+    M_VERDE = material('Luz', '#25D366', rugo=0.3, emite=('#25D366', 3.5))
+    M_OSC = material('Junta', '#2A2140', metal=0.5, rugo=0.4)
+    M_WA = material('Bocadillo', '#25D366', metal=0.1, rugo=0.3, coat=0.6)
+    M_PUNTO = material('Punto', '#FFFFFF', rugo=0.4, emite=('#FFFFFF', 0.6))
+    raiz = vacio('Robot'); flota = vacio('Flota', raiz)
+    cuerpo = caja('Cuerpo', 3.5, 3.0, 2.5, 1.15, 0.25, M_BLANCO, padre=flota, segs=14)
+    caja('Pecho', 1.9, 1.0, 0.12, 0.35, 0.03, M_VISOR, padre=cuerpo, pos=(0, -1.23, 0.25))
+    latido = caja('Latido', 1.1, 0.22, 0.1, 0.1, 0, M_VERDE, padre=cuerpo, pos=(0, -1.3, 0.25))
+    cilindro('Cuello', 0.75, 0.5, M_OSC, eje='Z', padre=cuerpo, pos=(0, 0, 1.6))
+    cilindro('Base', 1.0, 0.3, M_OSC, eje='Z', padre=cuerpo, pos=(0, 0, -1.6))
+    llama = esfera('Propulsor', 0.75, M_OJO, padre=cuerpo, pos=(0, 0, -2.0)); llama.scale = (1, 1, 0.45)
+    cabeza = vacio('Cabeza', flota, (0, 0, 3.45))
+    caja('Casco', 4.7, 3.3, 3.1, 1.3, 0.3, M_BLANCO, padre=cabeza, segs=14)
+    caja('Cara', 3.8, 2.1, 0.2, 0.8, 0.05, M_VISOR, padre=cabeza, pos=(0, -1.5, -0.05))
+    ojos = []
+    for x in (-0.85, 0.85):
+        ojos.append(caja('OjoI' if x < 0 else 'OjoD', 0.6, 0.95, 0.12, 0.28, 0.02, M_OJO, padre=cabeza, pos=(x, -1.63, 0.0)))
+    for x in (-2.5, 2.5): cilindro('OrejaI' if x < 0 else 'OrejaD', 0.62, 0.45, M_VIOLETA, eje='X', padre=cabeza, pos=(x, 0, 0))
+    antena = vacio('Antena', cabeza, (0, 0, 1.65))
+    cilindro('Varilla', 0.09, 1.0, M_OSC, eje='Z', padre=antena, pos=(0, 0, 0.5))
+    bola = esfera('Bola', 0.34, M_VERDE, padre=antena, pos=(0, 0, 1.15))
+    brazos = {}
+    for lado, x in (('I', -2.1), ('D', 2.1)):
+        h = vacio('Hombro' + lado, cuerpo, (x, 0, 0.75)); brazos[lado] = h
+        esfera('Art' + lado, 0.5, M_VIOLETA, padre=h, segs=20)
+        caja('Brazo' + lado, 0.85, 2.0, 0.85, 0.4, 0.1, M_BLANCO, padre=h, pos=(0, 0, -1.05))
+        esfera('Mano' + lado, 0.52, M_VIOLETA, padre=h, pos=(0, 0, -2.2), segs=20)
+    # bocadillo que le sale al saludar
+    boc = vacio('Bocadillo', flota, (4.1, -0.4, 5.6))
+    b = caja('Globo', 2.6, 1.8, 0.7, 0.8, 0.2, M_WA, padre=boc)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.4, radius2=0.0, depth=0.8)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(150), 3, 'Y'))
+    objeto('Cola', bm, M_WA, padre=b, pos=(-0.85, 0, -1.0))
+    puntos = [esfera(f'P{k}', 0.17, M_PUNTO, padre=b, pos=(x, -0.38, 0), segs=14) for k, x in enumerate((-0.6, 0, 0.6))]
+
+    # --- animación (4 s en bucle): flota, ladea la cabeza, saluda, parpadea, bocadillo
+    for f, z in [(0, 0), (30, 0.35), (60, 0), (90, 0.35), (120, 0)]: clave(flota, f, loc=(0, 0, z))
+    for f, a in [(0, 0), (25, 0.13), (70, -0.1), (100, 0.06), (120, 0)]: clave(cabeza, f, rot=(0, a, a * 0.6))
+    for f, a in [(0, 0.12), (14, -2.35), (24, -2.75), (34, -2.3), (44, -2.75), (54, -2.3), (64, -2.75), (78, 0.12), (120, 0.12)]:
+        clave(brazos['D'], f, rot=(0, a, 0))
+    for f, a in [(0, -0.12), (40, -0.3), (80, -0.05), (120, -0.12)]: clave(brazos['I'], f, rot=(0, a, 0))
+    for f, s in [(0, 1), (46, 1), (49, 0.08), (52, 1), (98, 1), (101, 0.08), (104, 1), (120, 1)]:
+        for o in ojos: clave(o, f, esc=(1, 1, s))
+    for f, s in [(0, 0), (12, 0), (20, 1.12), (24, 1), (76, 1), (84, 0), (120, 0)]: clave(boc, f, esc=(max(s, 0.001),) * 3)
+    for k, p_ in enumerate(puntos):
+        for f, z in [(0, 0), (24 + k * 6, 0), (30 + k * 6, 0.28), (36 + k * 6, 0), (48 + k * 6, 0), (54 + k * 6, 0.28), (60 + k * 6, 0), (120, 0)]:
+            clave(p_, f, loc=(p_.location.x, -0.38, z))
+    for f, s in [(0, 1), (15, 1.5), (30, 1), (45, 1.5), (60, 1), (75, 1.5), (90, 1), (105, 1.5), (120, 1)]: clave(bola, f, esc=(s,) * 3)
+    for f, s in [(0, 1), (20, 1.35), (40, 1), (60, 1.35), (80, 1), (100, 1.35), (120, 1)]: clave(llama, f, esc=(s, s, 0.45 * s))
+    for f, s in [(0, 1), (10, 0.25), (20, 1), (60, 1), (70, 0.25), (80, 1), (120, 1)]: clave(latido, f, esc=(s, 1, 1))
+    for f, a in [(0, 0), (30, 0.2), (60, -0.2), (90, 0.12), (120, 0)]: clave(antena, f, rot=(0, a, 0))
+    if exportar: exporta('robot')
+    return raiz
+
+
+# ---------------------------------------------------------------- mensaje (contacto)
+def mensaje():
+    e = nueva_escena(180, 'LINEAR')
+    M_WA = material('WhatsApp', '#25D366', metal=0.15, rugo=0.28, coat=0.7)
+    M_PUNTO = material('Punto', '#FFFFFF', rugo=0.4, emite=('#FFFFFF', 0.5))
+    M_PAPEL = material('Papel', '#F5F3FF', rugo=0.55); M_PAPEL.use_backface_culling = False
+    M_SOBRE = material('Sobre', '#7C4DFF', metal=0.2, rugo=0.35, coat=0.5)
+    M_SOLAPA = material('Solapa', '#C4B5FD', metal=0.1, rugo=0.4)
+    M_ESTELA = material('Estela', '#C4B5FD', emite=('#9D4DFF', 2.5))
+    raiz = vacio('Mensaje')
+    globo = vacio('GloboRaiz', raiz)
+    b = caja('Globo', 5.2, 3.9, 1.5, 1.6, 0.4, M_WA, padre=globo, segs=16)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.85, radius2=0.0, depth=1.7)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(150), 3, 'Y'))
+    objeto('Cola', bm, M_WA, padre=b, pos=(-1.7, 0, -2.15))
+    puntos = [esfera(f'P{k}', 0.36, M_PUNTO, padre=b, pos=(x, -0.8, 0), segs=20) for k, x in enumerate((-1.25, 0, 1.25))]
+    plano = vacio('Plano', raiz); plano.rotation_euler = (math.radians(18), math.radians(-8), 0)
+    giro = vacio('Giro', plano)
+    R = 6.4
+    # avión de papel (morro hacia +X en su sitio; se coloca tangente a la órbita)
+    porta = vacio('PortaAvion', giro, (R, 0, 0)); porta.rotation_euler = (0, 0, math.pi / 2)
+    balanceo = vacio('Balanceo', porta); balanceo.rotation_euler = (math.radians(-28), 0, 0)
+    bm = bmesh.new()
+    n_ = bm.verts.new((1.9, 0, 0)); c = bm.verts.new((-1.4, 0, 0.12)); q = bm.verts.new((-1.4, 0, -0.75))
+    ti = bm.verts.new((-1.4, 1.5, 0.3)); td = bm.verts.new((-1.4, -1.5, 0.3)); pi_ = bm.verts.new((-1.4, 0.32, 0.12)); pd = bm.verts.new((-1.4, -0.32, 0.12))
+    for cara in [(n_, pi_, ti), (n_, td, pd), (n_, q, pi_), (n_, pd, q)]: bm.faces.new(cara)
+    objeto('Avion', bm, M_PAPEL, suave=False, padre=balanceo)
+    for k in range(5):   # estela
+        a = -(0.16 + k * 0.13); s = 0.2 - k * 0.03
+        esfera(f'Estela{k}', s, M_ESTELA, padre=giro, pos=(math.cos(a) * R, math.sin(a) * R, 0), segs=10)
+    # sobre, al otro lado
+    porta2 = vacio('PortaSobre', giro, (-R, 0, 0))
+    sobre = vacio('Sobre', porta2)
+    caja('Cuerpo', 2.6, 1.8, 0.28, 0.25, 0.06, M_SOBRE, padre=sobre)
+    for sx in (-1, 1):
+        l = caja('Solapa' + ('I' if sx < 0 else 'D'), 1.55, 0.12, 0.06, 0.04, 0, M_SOLAPA, padre=sobre, pos=(sx * 0.62, -0.16, 0.35))
+        l.rotation_euler = (0, sx * math.radians(32), 0)
+    for f in range(0, 181, 15):
+        ang = TAU * f / 180
+        giro.rotation_euler = (0, 0, ang); giro.keyframe_insert('rotation_euler', frame=f)
+        sobre.rotation_euler = (0, 0, -ang); sobre.keyframe_insert('rotation_euler', frame=f)   # el sobre siempre de cara
+        clave(globo, f, loc=(0, 0, 0.3 * math.sin(TAU * 2 * f / 180)))
+        clave(balanceo, f, loc=(0, 0, 0.45 * math.sin(TAU * 3 * f / 180)))
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = 'BEZIER'
+    for k, p_ in enumerate(puntos):
+        for rep in range(3):
+            b0 = rep * 60 + k * 8
+            for f, s in [(b0, 1), (b0 + 7, 1.45), (b0 + 14, 1)]: clave(p_, min(f, 180), esc=(s,) * 3)
+        clave(p_, 0, esc=(1, 1, 1)); clave(p_, 180, esc=(1, 1, 1))
+    exporta('mensaje')
+
+
+# ---------------------------------------------------------------- iconos 3D de los servicios (imágenes)
+def iconos():
+    def base():
+        nueva_escena(1); return vacio('Icono')
+
+    def foto(nombre, orto=6.2, pos=(4.2, -14, 3.6), objetivo=(0, 0, 0)):
+        quita(); estudio(); camara(pos, objetivo, orto=orto); dispara(os.path.join(RENDER, f'ico-{nombre}.png'), 512, 512)
+
+    BL = lambda: material('Blanco', '#F5F3FF', rugo=0.35, emite=('#FFFFFF', 0.15))
+    OS = lambda: material('Oscuro', '#150E28', rugo=0.7)
+
+    # whatsapp
+    r = base(); m = material('WA', '#25D366', metal=0.1, rugo=0.25, coat=0.8)
+    b = caja('Globo', 4.6, 3.6, 1.5, 1.5, 0.4, m, padre=r, pos=(0, 0, 0.3), segs=16)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=0.8, radius2=0.0, depth=1.6)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(150), 3, 'Y'))
+    objeto('Cola', bm, m, padre=b, pos=(-1.45, 0, -2.0))
+    for x in (-1.15, 0, 1.15): esfera('P', 0.34, BL(), padre=b, pos=(x, -0.8, 0), segs=20)
+    foto('whatsapp')
+
+    # tienda
+    r = base(); m = material('Bolsa', '#FB923C', metal=0.1, rugo=0.3, coat=0.7)
+    b = caja('Bolsa', 3.9, 4.0, 1.8, 0.5, 0.2, m, padre=r, pos=(0, 0, -0.5))
+    arco('Asa', 1.05, 0.17, OS(), padre=b, pos=(0, -0.35, 2.0)); arco('Asa2', 1.05, 0.17, OS(), padre=b, pos=(0, 0.35, 2.0))
+    caja('Etiqueta', 1.7, 0.9, 0.08, 0.22, 0, BL(), padre=b, pos=(0, -0.93, 0.5))
+    caja('Raya', 3.9, 0.35, 1.82, 0.1, 0, material('Raya', '#EA6A14', rugo=0.3), padre=b, pos=(0, 0, -1.3))
+    foto('tienda')
+
+    # web
+    r = base(); m = material('Web', '#60A5FA', metal=0.1, rugo=0.28, coat=0.7)
+    b = caja('Ventana', 5.2, 3.8, 0.55, 0.5, 0.14, m, padre=r)
+    caja('Contenido', 4.7, 2.7, 0.08, 0.25, 0, OS(), padre=b, pos=(0, -0.28, -0.32))
+    for k, x in enumerate((-2.05, -1.6, -1.15)): esfera('B', 0.14, BL(), padre=b, pos=(x, -0.3, 1.45), segs=14)
+    caja('Titular', 2.3, 0.4, 0.07, 0.14, 0, m, padre=b, pos=(-0.85, -0.34, 0.25))
+    caja('Linea', 3.2, 0.2, 0.07, 0.08, 0, BL(), padre=b, pos=(-0.4, -0.34, -0.45))
+    caja('Linea2', 2.4, 0.2, 0.07, 0.08, 0, BL(), padre=b, pos=(-0.8, -0.34, -0.85))
+    caja('Boton', 1.4, 0.48, 0.09, 0.2, 0, material('Naranja', '#FB923C', rugo=0.3), padre=b, pos=(-1.3, -0.35, -1.4))
+    foto('web')
+
+    # app
+    r = base(); m = material('App', '#F472B6', metal=0.25, rugo=0.28, coat=0.7)
+    b = caja('Movil', 2.7, 5.0, 0.5, 0.6, 0.14, m, padre=r); b.rotation_euler = (0, math.radians(-8), 0)
+    caja('Pantalla', 2.3, 4.4, 0.06, 0.45, 0, OS(), padre=b, pos=(0, -0.27, 0))
+    for k in range(3): caja(f'T{k}', 1.8, 0.8, 0.06, 0.2, 0, BL() if k == 0 else m, padre=b, pos=(0, -0.31, 1.25 - k * 1.05))
+    esfera('Aviso', 0.42, material('Aviso', '#25D366', rugo=0.3, emite=('#25D366', 1.5)), padre=b, pos=(1.25, -0.2, 2.4), segs=20)
+    foto('app')
+
+    # panel
+    r = base(); m = material('Panel', '#A78BFA', metal=0.2, rugo=0.28, coat=0.7)
+    b = caja('Tablero', 5.2, 3.9, 0.5, 0.5, 0.14, m, padre=r)
+    caja('Fondo', 4.7, 3.4, 0.07, 0.3, 0, OS(), padre=b, pos=(0, -0.26, 0))
+    caja('Lateral', 1.0, 3.0, 0.07, 0.2, 0, material('Lat', '#3B2A7A', rugo=0.4), padre=b, pos=(-1.7, -0.3, 0))
+    for k, (h, col) in enumerate([(0.9, '#25D366'), (1.7, '#A78BFA'), (1.2, '#60A5FA'), (2.2, '#FB923C')]):
+        caja(f'Barra{k}', 0.5, h, 0.3, 0.14, 0.03, material(f'B{k}', col, rugo=0.3, emite=(col, 0.4)), padre=b, pos=(-0.55 + k * 0.72, -0.42, -1.2 + h / 2))
+    foto('panel')
+
+    # mantenimiento y seguridad: los modelos que ya hay, con cámara de icono
+    O.engranajes(); foto('mantenimiento', orto=14.5, pos=(4, -30, 4), objetivo=(0.4, 0, 0.3))
+    O.escudo()
+    for o in bpy.context.scene.objects:
+        if o.name.startswith('Dato'): o.hide_render = True
+    foto('seguridad', orto=12.5, pos=(4.5, -30, 3), objetivo=(0, 0, -0.3))
+
+    # el robot, de cuerpo entero (para nosotros, contacto y el «no hay nada aquí»)
+    robot(exportar=False); quita(); estudio(); camara((6, -30, 5), (0.9, 0, 2.2), orto=12.5)
+    dispara(os.path.join(RENDER, 'robot.png'), 900, 900, cuadro=44)
+
+
+# ---------------------------------------------------------------- fondo abstracto de las portadas
+def fondo():
+    e = nueva_escena(1); random.seed(7)
+    mats = [material('V1', '#7C4DFF', metal=0.85, rugo=0.22), material('V2', '#3B1D8F', metal=0.6, rugo=0.3, coat=0.6),
+            material('V3', '#1A1033', metal=0.2, rugo=0.18, coat=1.0), material('Luz', '#C4B5FD', emite=('#9D4DFF', 6)),
+            material('Verde', '#25D366', emite=('#25D366', 5))]
+    raiz = vacio('Fondo')
+    def toro(nombre, R, r, mat, pos, rot):
+        bm = bmesh.new(); n, m = 72, 20
+        filas = [[bm.verts.new((math.cos(TAU * i / n) * (R + math.cos(TAU * j / m) * r), math.sin(TAU * i / n) * (R + math.cos(TAU * j / m) * r), math.sin(TAU * j / m) * r)) for j in range(m)] for i in range(n)]
+        for i in range(n):
+            for j in range(m): bm.faces.new((filas[i][j], filas[i][(j + 1) % m], filas[(i + 1) % n][(j + 1) % m], filas[(i + 1) % n][j]))
+        o = objeto(nombre, bm, mat, padre=raiz, pos=pos); o.rotation_euler = rot; return o
+    toro('Aro1', 9, 0.9, mats[0], (11, 14, 2), (1.1, 0.3, 0.4))
+    toro('Aro2', 5, 0.55, mats[1], (-15, 8, -5), (0.5, 0.9, 0))
+    toro('Aro3', 13, 0.25, mats[3], (9, 18, 1), (1.25, 0.2, 0.5))
+    toro('Aro4', 3.2, 0.2, mats[4], (-11, 4, 6), (0.9, -0.5, 0.3))
+    for k in range(16):
+        r_ = random.uniform(0.5, 2.6); p = (random.uniform(-26, 26), random.uniform(2, 40), random.uniform(-12, 12))
+        esfera(f'E{k}', r_, random.choice(mats[:3]), padre=raiz, pos=p, segs=40)
+    for k in range(10):
+        s = random.uniform(0.8, 2.2); p = (random.uniform(-24, 24), random.uniform(0, 30), random.uniform(-11, 11))
+        c = caja(f'C{k}', s * 1.6, s, s * 0.5, s * 0.3, s * 0.08, random.choice(mats[:3]), padre=raiz, pos=p)
+        c.rotation_euler = (random.uniform(-0.6, 0.6), random.uniform(-0.6, 0.6), random.uniform(-0.6, 0.6))
+    quita(); estudio(fondo=(0.004, 0.003, 0.012), fuerza=0.9)
+    cam = camara((0, -34, 0), (0, 10, 0), lente=42)
+    cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 50; cam.data.dof.aperture_fstop = 0.9
+    dispara(os.path.join(RENDER, 'fondo.png'), 1920, 1080)
+
+
+if __name__ == '__main__':
+    for pieza in os.environ.get('PIEZAS', 'robot,mensaje,iconos,fondo').split(','): globals()[pieza]()

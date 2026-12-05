@@ -326,5 +326,6 @@ def servicios():
     exporta('servicios'); previa('servicios', (0, -26, 7), (0, 0, 0), cuadro=20)
 
 
-QUE = os.environ.get('OBJETOS', 'escudo,portatil,engranajes,servicios').split(',')
-for nombre in QUE: globals()[nombre]()
+if __name__ == '__main__':   # 3d/renders.py importa este archivo para usar sus utilidades
+    QUE = os.environ.get('OBJETOS', 'escudo,portatil,engranajes,servicios').split(',')
+    for nombre in QUE: globals()[nombre]()

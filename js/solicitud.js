@@ -52,6 +52,7 @@
       setTimeout(() => { hilo.querySelector('.escribe')?.remove(); actual.classList.remove('espera'); enfoca(); }, 520);
     } else enfoca();
     $('charla').style.setProperty('--avance', (i / (pasos.length - 1)).toFixed(3));
+    $('pasoN').textContent = `${Math.min(i + 1, pasos.length)} de ${pasos.length}`;
   }
   function enfoca() {
     const c = pasos[i].querySelector('input:not([type=radio]):not([type=checkbox]):not(.miel),textarea') || pasos[i].querySelector('input,button');
@@ -95,7 +96,7 @@
       hilo.innerHTML = historia(pasos.length).replace(/<small>Cambiar<\/small>/g, '').replace(/data-vuelve="\d+"/g, 'disabled');
       pasos.forEach((p) => p.classList.remove('activo'));
       hilo.insertAdjacentHTML('beforeend', `<div class="msg ella hecho">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34659367217">${CONFIG.telefono}</a>.</div>`);
-      $('formNota').textContent = ''; $('charla').classList.add('enviada'); $('charla').style.setProperty('--avance', 1);
+      $('formNota').textContent = ''; $('pasoN').textContent = 'Enviada'; $('charla').classList.add('enviada'); $('charla').style.setProperty('--avance', 1);
       hilo.scrollTop = hilo.scrollHeight; campo.destello();
     } catch {
       // plan B: que lo mande por WhatsApp o correo, o lo copie
