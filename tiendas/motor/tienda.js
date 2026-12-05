@@ -758,11 +758,11 @@
       const cv = document.createElement('canvas'); cv.className = 'hv-3d'; cv.setAttribute('aria-hidden', 'true'); hv.prepend(cv);
       const hoja = new Image(); let f = 0, meta = 0, raf = 0, t0 = 0;
       const pinta = () => {
-        const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; /* el lienzo es algo mayor que la tarjeta: el bote sobresale */ const dpr = Math.min(2, devicePixelRatio || 1);
+        const w = hv.clientWidth, h = hv.clientHeight; if (!w || !h) return; const dpr = Math.min(2, devicePixelRatio || 1);
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
         const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); const i = Math.round(f);
-        const lado = Math.min(w * 1.04, h * 0.96) * dpr; /* el fotograma (cuadrado) centrado y algo por encima del pie con el precio */
-        x.drawImage(hoja, (i % b.cols) * b.px, Math.floor(i / b.cols) * b.px, b.px, b.px, (cv.width - lado) / 2, cv.height * 0.45 - lado / 2, lado, lado);
+        const lado = Math.min(w * 1.12, h * 0.98) * dpr; /* el fotograma (cuadrado) centrado y algo por encima del pie con el precio */
+        x.drawImage(hoja, (i % b.cols) * b.px, Math.floor(i / b.cols) * b.px, b.px, b.px, (cv.width - lado) / 2, cv.height * 0.44 - lado / 2, lado, lado);
       };
       const paso = (t) => { const dt = Math.min(64, t - t0); t0 = t; const v = (b.n - 1) / 620 * dt; /* la apertura dura unos 0,6 s */
         f = meta > f ? Math.min(meta, f + v) : Math.max(meta, f - v); pinta(); raf = f === meta ? 0 : requestAnimationFrame(paso); };
