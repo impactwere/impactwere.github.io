@@ -39,7 +39,7 @@ caso('x18', 'si tomo la de suero, ¿cuánto me dura un bote de 1 kg?', /unas \*3
 caso('x19', 'Soy mujer, no hombre. No entreno nada, solo quiero bajar peso. ¿Qué producto me sirve para bajar de peso?', /^(?![\s\S]*Rutina Entrenamiento Hombre)/, '«no hombre» no ofrece la rutina de hombre');
 caso('x19', 'Algo que me quite las ganas de picar', /ganas de picar no hay pastilla/, 'ganas de picar');
 caso('x20', 'Me sientan mal las cosas con lácteos', /intolerancia a la lactosa/, '«lácteos» es lactosa');
-caso('x21', 'tengo una creatina que caduca en marzo de 2025, me lo cambiais?', /Mándanos una foto/, 'producto caducado');
+caso('x21', 'tengo una creatina que caduca en marzo de 2025, me lo cambiais?', /Haz una foto[\s\S]*info@aj7fitness\.com/, 'producto caducado');
 caso('x22', 'Me quedo con la creatina Creapure de 500 g', /^(?![\s\S]*No lo hagas)[\s\S]*Creapure monohidrato 500G/, '«de 500 g» es el tamaño, no una dosis');
 caso('x22', 'apartamela', /Apartado[\s\S]*Creapure monohidrato 500G/, 'aparta la de 500 g');
 caso('x22', 'Vale, ahora apártame también la premium isolate', /Apartado[\s\S]*Premium Isolate/, '«Vale,» no es un nombre: aparta la segunda');

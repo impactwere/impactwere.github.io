@@ -690,6 +690,7 @@
 
   // ---------------------------------------------------------------- asistente
   function pintaChat() {
+    { const sel = window.getSelection?.(); if (sel && !sel.isCollapsed && $('chatCuerpo')?.contains(sel.anchorNode)) { pintaChat.pend = 1; return; } } // con texto seleccionado no se redibuja: así se puede copiar
     const l = window.TO.chatDe();
     const html = l.length ? l.map((m, i) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Una persona del equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div>${m.botones?.length && i === l.length - 1 ? `<div class="bts">${m.botones.map(([id, t]) => `<button data-bot="${esc(id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
       : `<div class="m out"><div class="b">¡Hola! 👋 Soy el asistente de <b>${esc(C.nombre)}</b>. Te digo precios y stock, cómo va tu pedido o qué tomar según tu objetivo.</div></div><div class="chat-sug"><p>Prueba con una de estas:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}"><span>${esc(s)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
@@ -708,6 +709,7 @@
     if (a.objetivo) { abreChat(false); filtra({ objetivo: a.objetivo, cat: '', q: '' }); }
   }
   const dice = (ent, titulo) => { const a = recibir(ent, titulo); pintaChat(); pintaCatalogo(); if (a) setTimeout(() => accionChat(a), 650); };
+  document.addEventListener('selectionchange', () => { if (pintaChat.pend && window.getSelection().isCollapsed) { pintaChat.pend = 0; pintaChat(); } });
   const abreChat = (si = true) => { if (si && $('flot')) ancla($('chat'), $('chatBtn')); $('chat').classList.toggle('abierto', si); $('chatBtn').classList.remove('nuevo'); $('chatBtn').setAttribute('aria-expanded', String(si)); if (si) { pintaChat(); $('chatTexto').focus(); } };
 
   // ---------------------------------------------------------------- eventos

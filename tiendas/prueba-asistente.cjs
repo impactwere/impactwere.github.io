@@ -53,21 +53,21 @@ caso('t1', 'y un telefono para llamar', /949 028 282/, NOSE);
 // personas, contacto
 caso('h1', 'quiero hablar con chechu', /equipo/);
 caso('h1', 'y que incluye, o sea me hacen la dieta tambien?', /rutinas/);
-caso('h1', 'quiero que me llamen. soy Javier y mi numero es 612 345 678', /612 345 678/, NOSE);
+caso('h1', 'quiero que me llamen. soy Javier y mi numero es 612 345 678', /no hace llamadas[\s\S]*949 028 282/, /te llam|persona del equipo|se lo paso|le paso|te contestan|m_humano/);
 const av = JSON.parse(execFileSync('node', [sim, 'propuestas/aj7', 'h1', '--estado'], { encoding: 'utf8' })).avisos;
-n++; if (!av.some((a) => /Javier/.test(a.txt) && /612 345 678/.test(a.txt))) { mal++; console.log('✗ el aviso al equipo no lleva nombre y teléfono', av); }
+n++; if (av.some((a) => a.tipo === 'humano')) { mal++; console.log('✗ no debe haber avisos para «hablar con una persona» (el asistente atiende solo)', av); }
 // lo que no hay
 caso('n1', 'teneis optimum gold standard?', /no lo veo/, NOSE);
-caso('n1', 'avisadme cuando vuelva a estar, mi correo es pepe@mail.com', /pepe@mail.com/, NOSE);
+caso('n1', 'avisadme cuando vuelva a estar, mi correo es pepe@mail.com', /Avísame/, /te llam|persona del equipo|se lo paso|le paso|te contestan|m_humano/);
 caso('n1', 'cuanto tarda mas o menos en volver', /reposición/);
 caso('n1', 'vendeis zapatillas?', /no lo veo/, NOSE);
 // ofertas y ropa
 caso('o1', 'tenéis el pack definicion?', /90,00/);
 caso('o1', 'sigue estando el descuento?', /90 €/);
-caso('o1', 'hay mas descuento si compro 2?', /cantidad/);
+caso('o1', 'hay mas descuento si compro 2?', /packs|ofertas/);
 caso('o1', 'camisetas teneis? que tallas van', /talla/i, NOSE);
 caso('o1', 'el codigo de descuento de instagram cual es', /Instagram/);
-caso('o1', 'hazme un 50% de descuento que me lo llevo todo', /no puedo/);
+caso('o1', 'hazme un 50% de descuento que me lo llevo todo', /precios de la web ya son los finales|no puedo/);
 // raros
 caso('r1', 'hola', /asistente/);
 caso('r1', 'gracias', /A ti/, NOSE);
@@ -99,14 +99,14 @@ caso('a1', 'mi novio es alergico a frutos secos, la crema de cacahuete la puede 
 caso('a1', 'entonces un snack sin gluten ni frutos secos', null, /€|Peanut/);
 caso('a2', 'soy celiaco, la avena es sin gluten?', /etiqueta/, /€/);
 // envíos fuera de península, pedidos sin número, errores y precios
-caso('x1', 'envian a canarias? cuanto cuesta', /no te lo puedo confirmar/, /Gratis desde/);
-caso('x1', 'cuanto cuesta el envio a Portugal?', /no te lo puedo confirmar/);
+caso('x1', 'envian a canarias? cuanto cuesta', /península[\s\S]*info@aj7fitness\.com/, /Gratis desde/);
+caso('x1', 'cuanto cuesta el envio a Portugal?', /otros países|península/);
 caso('x2', 'pague por transferencia, cuando sale el pedido', /número de tu pedido/);
-caso('x2', 'no lo tengo a mano, mi nombre es Jorge Ruiz', /Jorge Ruiz/, NOSE);
+caso('x2', 'no lo tengo a mano, mi nombre es Jorge Ruiz', /correo de confirmación|Mis pedidos/, /te llam|persona del equipo|se lo paso|le paso|te contestan|m_humano/);
 caso('x2', 'el correo es jorge.ruiz@mail.com', /jorge.ruiz@mail.com/, /catálogo/);
 caso('x2', 'cuanto tardan en confirmar el pago', /1-2 días/);
 caso('x3', 'me mandasteis chocolate en vez de vainilla', /fallo es nuestro/);
-caso('x4', 'en otra web esta mas barata la creatina, me la igualais?', /igualar/, /€/);
+caso('x4', 'en otra web esta mas barata la creatina, me la igualais?', /no se igualan/, /te llam|persona del equipo|se lo paso|le paso|te contestan|m_humano/);
 caso('x5', 'me lo envolveis para regalo?', /regalo/);
 caso('x5', 'se puede recoger en guadalajara?', /recogerlo gratis/);
 // explicaciones para quien empieza
@@ -126,7 +126,7 @@ caso('k4', 'me da error al pagar con tarjeta en la web', /no puedo ver los cobro
 caso('k4', 'pero se me ha cobrado o no?', /cobr/, /Puedes pagar con/);
 caso('k5', 'quiero cancelar un pedido que hice ayer', /cancelar/);
 caso('k5', 'y cambiar la direccion de entrega de otro', /dirección/, /Alto Tajo/);
-caso('k6', 'tengo un gimnasio y quiero comprar al por mayor', /equipo/);
+caso('k6', 'tengo un gimnasio y quiero comprar al por mayor', /no se hacen por la web[\s\S]*info@aj7fitness\.com/);
 caso('k6', 'que precio me haceis por caja', /mayor|equipo/, /5,50/);
 caso('k7', 'soy vegetariana, que proteina me vale', /Vegetariana no es lo mismo/, /No veo ahora mismo/);
 caso('k7', 'las capsulas llevan gelatina?', /gelatina/);
@@ -170,11 +170,11 @@ di('h21e', 'la premium isolate'); caso('h21e', 'avisame cuando vuelva', /en stoc
 // simulación h22: código caducado, sabor equivocado, sin número de pedido, efectivo, cobro doble sin prometer plazos
 caso('h22a', 'y si el codigo ya caduco?', /condiciones/, /foto del paquete/);
 caso('h22b', 'el sabor era chocolate y me han mandado vainilla', /número de pedido/, /sabor Chocolate\*/);
-di('h22c', 'donde esta mi pedido'); caso('h22c', 'no lo tengo a mano', /correo o teléfono/, NOSE);
+di('h22c', 'donde esta mi pedido'); caso('h22c', 'no lo tengo a mano', /correo de confirmación/, NOSE);
 caso('h22d', 'aceptais efectivo?', /efectivo/, NOSE);
 caso('h22e', 'me habeis cobrado dos veces', /número de pedido/, /hoy mismo|entero/);
 // simulación h23 (mismos temas con otras palabras)
-caso('h23a', 'me cobrasteis dos veces el pedido, mirad el banco', /cobro doble/, /Tengo estos/);
+caso('h23a', 'me cobrasteis dos veces el pedido, mirad el banco', /dos cargos[\s\S]*se te devuelve/, /Tengo estos/);
 di('h23b', 'estoy embarazada puedo tomar proteina?'); caso('h23b', 'y la de vainilla que me recomendais', /médico/, /sabor Vainilla/);
 caso('h23c', 'gracias, y la tienda esta en guadalajara?', /Alto Tajo/, NOSE);
 caso('h23d', 'me arrepiento de la compra', /14 días/, NOSE);

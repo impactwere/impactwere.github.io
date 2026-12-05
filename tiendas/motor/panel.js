@@ -191,8 +191,7 @@
     if (pest === 'hoy') {
       const porHacer = [...ab.filter((p) => p.estado === 'pagado').map((p) => ({ t: 'Preparar', txt: `${p.id} · ${nomCli(p.cliente)} · ${p.lineas.length} ${p.lineas.length === 1 ? 'producto' : 'productos'}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="preparado">Preparado</button>` })),
         ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de recogida' : `Dar a ${C.envio.empresa}`, txt: `${p.id} · ${nomCli(p.cliente)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">Hecho</button>` })),
-        ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` })),
-        ...avisos.filter((a) => a.tipo !== 'stock').map((a) => ({ t: a.tipo === 'humano' ? 'Quieren hablar con vosotros' : 'El asistente no supo contestar', txt: a.txt, btn: '<button data-p="atencion">Ver chat</button>', cls: 'at' }))];
+        ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` }))];
       return `${controlHTML()}<div class="kpis">
           <div class="kpi"><b>${euro(deHoy.reduce((t, p) => t + p.total, 0))}</b><span>Vendido hoy · ${deHoy.length} ${deHoy.length === 1 ? 'pedido' : 'pedidos'}</span></div>
           <div class="kpi"><b>${ab.length}</b><span>Pedidos en marcha</span></div>
@@ -234,6 +233,7 @@
             <td class="acc"><button data-a="menos" data-id="${esc(p.id)}" title="Recuento: una menos" aria-label="Una menos">−</button><button data-a="mas" data-id="${esc(p.id)}" title="Recuento: una más" aria-label="Una más">+</button>${s.stock > 0 ? `<button data-adm="sin-stock" data-id="${esc(p.id)}">Sin stock</button>` : ''}<button class="p" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button></td></tr>`; }).join('')}
         </tbody></table></div>${l.length > 80 ? `<p class="intro">Se muestran 80 de ${l.length}. Usa el buscador para afinar.</p>` : ''}`;
     }
+    if (pest === 'atencion') pest = 'hoy'; // la columna de Atención ya no existe: el asistente atiende solo
     if (pest === 'atencion' && window.ACCESO?.invitado()) return '<div class="vacio">Las conversaciones con clientes solo las ve el equipo con cuenta. Inicia sesión para verlas.</div>';
     if (pest === 'atencion') {
       const canales = Object.keys(S.chats).filter((k) => S.chats[k].length).sort((a, b) => (S.chats[b].at(-1)?.ts || 0) - (S.chats[a].at(-1)?.ts || 0)); // la conversación más reciente, primero const canal = S.chats[S.canal]?.length ? S.canal : canales[0] || 'web'; S.canal = canal; const chat = window.TO.chatDe(canal);
@@ -275,7 +275,7 @@
   }
   function pintar0(conservaFoco = false) {
     const S = E(); const n = { planes: (S.planes || []).filter((x) => x.estado === 'nuevo').length, hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(C.productos.some((p) => p.servicio) ? [['planes', 'Planes']] : []), ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ['atencion', 'Atención'], ...(C.cuentas ? [['usuarios', 'Usuarios']] : []), ['cifras', 'Estadísticas'], ['mov', 'Logs'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(C.productos.some((p) => p.servicio) ? [['planes', 'Planes']] : []), ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ...(C.cuentas ? [['usuarios', 'Usuarios']] : []), ['cifras', 'Estadísticas'], ['mov', 'Logs'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
     const foco = conservaFoco && ['qStock', 'qProd', 'qPed', 'qLog', 'qUsu'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     $('cont').innerHTML = `<header class="cont-cab"><h2>${TIT[pest] || ''}</h2><span>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>` + vista();
     if (foco && $(foco)) { const i = $(foco); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }

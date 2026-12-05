@@ -173,7 +173,7 @@ una('t2', 'quiero dormir mejor, algo natural me sirve', /médico/);
 una('t2', 'quiero correr mi primera 10k, que tomo', /Endurance|Geles|SIS/);
 una('t2', 'y una dieta, la hacéis también?', /dieta/);
 una('t2', 'me llegó el paquete con la caja aplastada, y el producto bien pero', /foto/);
-conversacion('t2', [['cual es el estado del AJ-1050', /seguridad/], ['lleva 10 dias y no me ha llegado nada', /Ya tiene el equipo/]]);
+conversacion('t2', [['cual es el estado del AJ-1050', /seguridad/], ['lleva 10 dias y no me ha llegado nada', /Mis pedidos[\s\S]*949 028 282/]]);
 // 10e) simulación con agentes · tanda 3 (pedidos, apartados y lista de espera)
 conversacion('t3', [['quiero la whey magnum', /Whey Magnum/], ['apartamela', /Apartado/], ['hasta cuando me la guardais?', /48 h/, /Apartado ·/], ['apartamela', /Ya lo tienes apartado/], ['que pasa si no voy a recoger?', /48 h/], ['cancela el apartado', /cancelado/]]);
 conversacion('t3', [['quiero el diet shake', /Diet Shake/], ['apartamelo', /Apartado/], ['mejor la otra, la de vainilla', /Vainilla/]]);
@@ -185,7 +185,7 @@ conversacion('t3', [['quiero el carbomix', /agotado/], ['y si lo quiero en 1 kg'
 una('t3', 'busco algo para recuperarme despues de entrenar', /Rego|Recovery|RecoPro/);
 una('t3', 'que tengo pendiente?', /No veo ningún pedido/);
 una('t3', 'te mando un audio explicandote lo que quiero', /texto/);
-conversacion('t3', [['quiero hablar con una persona', /equipo/], ['quiero hablar con una persona', /Ya se lo he pasado/]]);
+conversacion('t3', [['quiero hablar con una persona', /Te atiendo yo/], ['quiero hablar con una persona', /Te atiendo yo/]]); // repetir la pregunta no es un error: misma respuesta
 una('t3', 'la BCAA y la vitamina D', /Bcaa[\s\S]*Vitamina D/i);
 // 10f) simulación con agentes · tanda 4 (cliente difícil)
 una('t4', 'apártame 50 botes de la creatina Creapure 500g', /solo quedan/);
