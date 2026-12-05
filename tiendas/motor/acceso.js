@@ -29,30 +29,31 @@
   // ---------------------------------------------------------------- pantalla de acceso
   let reloj = null;
   function pantalla() {
+    const SRV = !!window.TO?.servidor?.().api; // con servidor: la contraseña del portal la comprueba el servidor (AJ7_GESTOR_CLAVE)
     const d = document.createElement('div'); d.id = 'acceso'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'accTit');
     d.innerHTML = `<div class="acc-caja">
       <div class="acc-logo">${logo}</div>
       <h1 id="accTit">Panel de ${esc(C.nombre)}</h1>
-      <p class="acc-sub">Entra para gestionar pedidos, productos, stock${C.contactoWhatsapp ? ' y las consultas del asistente' : ' y la atención por WhatsApp'}.</p>
+      <p class="acc-sub">Entra para gestionar pedidos, productos, stock${C.contactoWhatsapp ? ' y las consultas del asistente' : ' y la atención por WhatsApp'}.${SRV ? ' Escribe tu correo (queda en el registro de actividad) y la contraseña del portal del equipo.' : ''}</p>
       <form id="fAcceso" novalidate>
-        <label class="campo">Correo<input name="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></label>
-        <label class="campo">Contraseña<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" placeholder="10+ caracteres, letras y números" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
+        <label class="campo">${SRV ? 'Tu correo' : 'Correo'}<input name="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></label>
+        <label class="campo">${SRV ? 'Contraseña del portal' : 'Contraseña'}<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" placeholder="${SRV ? 'La contraseña del equipo' : '10+ caracteres, letras y números'}" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
         <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="acc-fila"><label class="recuerda"><input type="checkbox" name="recordar"><span>Recordarme en este equipo</span></label><button type="button" class="enl-acc" data-acc="olvido">¿Has olvidado la contraseña?</button></div>
         <div class="captcha-c" id="accCaptcha" hidden><button type="button" class="captcha" role="checkbox" aria-checked="false" data-acc="captcha"><i></i><span>Confirmo que soy una persona</span></button><small>Protección anti-bots</small></div>
         <p class="acc-msg" id="accMsg" role="alert" hidden></p>
         <button class="p acc-entrar" type="submit">Entrar</button>
       </form>
-      <div class="acc-o"><span>o</span></div>
+      ${SRV ? '' : `<div class="acc-o"><span>o</span></div>
       <button class="acc-invitado" data-acc="invitado">Continuar como invitado</button>
-      <p class="acc-nota">Como invitado puedes ver el panel, pero no cambiar nada.</p>
+      <p class="acc-nota">Como invitado puedes ver el panel, pero no cambiar nada.</p>`}
       <p class="acc-seg">🔒 Conexión cifrada · acceso protegido contra intentos automáticos</p>
     </div>`;
     document.body.append(d); document.body.classList.add('con-acceso');
     const f = d.querySelector('#fAcceso'); setTimeout(() => f.correo.focus(), 50);
     const msg = (t, tipo = 'error') => { const m = d.querySelector('#accMsg'); m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; };
     const capt = d.querySelector('#accCaptcha'); let verificado = false;
-    const pideCaptcha = () => { capt.hidden = intentos().fallos < CAPTCHA_DESDE; };
+    const pideCaptcha = () => { capt.hidden = SRV || intentos().fallos < CAPTCHA_DESDE; }; // con servidor, la protección real la hace él (freno de intentos y Cloudflare si está configurado)
     function bloqueado() {
       const x = intentos(); const btn = f.querySelector('.acc-entrar'); clearInterval(reloj);
       if (x.hasta <= Date.now()) { btn.disabled = false; btn.textContent = 'Entrar'; return false; }
@@ -66,6 +67,7 @@
     d.addEventListener('click', (e) => {
       const el = e.target.closest('[data-acc]'); const a = el?.dataset.acc; if (!a) return;
       if (a === 'invitado') { registra('—', 'invitado'); entra({ nombre: 'Invitado', rol: 'invitado' }, false); }
+      if (a === 'olvido' && SRV) { msg('La contraseña del portal es la misma para todo el equipo y la guarda quien administra el servidor. Pídesela a él; si hay que cambiarla, se cambia en el servidor.', 'ok'); return; }
       if (a === 'olvido') { const c = f.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) { msg('Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.'); f.correo.focus(); } else msg('Si ese correo tiene cuenta, le llegará un enlace para cambiar la contraseña.', 'ok'); }
       if (a === 'captcha' && !verificado) { el.classList.add('comprueba'); el.querySelector('span').textContent = 'Comprobando…'; setTimeout(() => { verificado = true; el.classList.remove('comprueba'); el.classList.add('hecho'); el.setAttribute('aria-checked', 'true'); el.querySelector('span').textContent = 'Verificado'; msg(''); }, 900); }
     });
@@ -79,8 +81,8 @@
       if (!capt.hidden && !verificado) { msg('Antes de seguir, confirma que eres una persona.'); capt.querySelector('button').focus(); return; }
       const b = f.querySelector('.acc-entrar'); b.disabled = true; b.textContent = 'Entrando…';
       setTimeout(async () => {
-        if (fuerte(clave) && window.TO?.servidor?.().api) { const r = await window.TO.gestorServidor(clave); if (!r.ok) { b.disabled = false; b.textContent = 'Entrar'; f.clave.value = ''; registra(correo, 'fallo'); msg(r.msg); return; } } // con servidor, también tiene que aceptarla él
-        if (fuerte(clave)) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
+        if (SRV) { const r = await window.TO.gestorServidor(clave); if (!r.ok) { b.disabled = false; b.textContent = 'Entrar'; f.clave.value = ''; registra(correo, 'fallo'); msg(r.msg || 'Contraseña incorrecta.'); return; } } // con servidor decide él (y frena los intentos)
+        if (SRV || fuerte(clave)) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
         const x = intentos(); x.fallos++; b.disabled = false; b.textContent = 'Entrar';
         if (x.fallos >= MAX) { x.hasta = Date.now() + BLOQUEO; guardaInt(x); registra(correo, 'bloqueado'); bloqueado(); return; }
         guardaInt(x); registra(correo, 'fallo'); f.clave.value = ''; f.clave.focus(); verificado = false;
