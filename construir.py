@@ -12,7 +12,7 @@ import pathlib, re
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas', 'trabajos.html': 'trabajos',
-           'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'nosotros.html': 'nosotros', 'contacto.html': 'contacto'}
+           'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'nosotros.html': 'nosotros', 'contacto.html': 'contacto', '404.html': '404'}
 
 
 def parte(nombre):

@@ -77,6 +77,8 @@ def esfera(nombre, r, mat=None, padre=None, pos=(0, 0, 0), segs=24):
 
 def cilindro(nombre, r, largo, mat=None, eje='Y', padre=None, pos=(0, 0, 0), segs=32):
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r, radius2=r, depth=largo)
+    tapas = [f for f in bm.faces if len(f.verts) > 4]   # las tapas, con su borde vivo (si no, el sombreado suave las abomba)
+    bmesh.ops.split_edges(bm, edges=list({e for f in tapas for e in f.edges}))
     if eje == 'Y': bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'X'))
     if eje == 'X': bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'Y'))
     return objeto(nombre, bm, mat, padre=padre, pos=pos)
@@ -229,6 +231,8 @@ def engranajes():
     M = [material('Violeta', '#7C4DFF', metal=0.9, rugo=0.25), material('Verde', '#25D366', metal=0.85, rugo=0.28),
          material('Plata', '#D6D1E6', metal=1.0, rugo=0.2)]
     M_EJE = material('Eje', '#140E24', metal=0.4, rugo=0.4)
+    M_REALCE = material('Realce', '#2A1F4A', metal=0.7, rugo=0.35)
+    M_BUJE = material('Buje', '#E7E3F5', metal=1.0, rugo=0.18)
     raiz = vacio('Engranajes')
     MOD = 0.42
 
@@ -246,11 +250,13 @@ def engranajes():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bmesh.ops.translate(bm, verts=bm.verts, vec=(0, -0.45, 0))
         ob = objeto(nombre, bm, mat, suave=False, padre=raiz, pos=pos)
-        cilindro(nombre + 'Eje', rp * 0.32, 1.3, M_EJE, padre=ob)
-        for k in range(4):   # radios en relieve
-            a = TAU * k / 4 + paso / 2
-            b = caja(nombre + f'R{k}', rp * 1.1, 0.34, 1.05, 0.1, 0, M_EJE, padre=ob)
-            b.rotation_euler = (0, -a, 0)
+        cilindro(nombre + 'Realce', rr * 0.86, 1.02, M_REALCE, padre=ob, segs=48)      # disco interior, un poco más claro
+        cilindro(nombre + 'Buje', rp * 0.3, 1.35, M_BUJE, padre=ob, segs=32)
+        cilindro(nombre + 'Eje', rp * 0.13, 1.5, M_EJE, padre=ob, segs=20)
+        n_ag = 5 if dientes >= 12 else 4
+        for k in range(n_ag):   # agujeros de aligerado
+            a = TAU * k / n_ag + paso / 2
+            cilindro(nombre + f'Agujero{k}', rp * 0.15, 1.06, M_EJE, padre=ob, pos=(math.cos(a) * rp * 0.58, 0, math.sin(a) * rp * 0.58), segs=20)
         return ob, rp
 
     N1, N2, N3 = 16, 10, 12

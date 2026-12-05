@@ -160,3 +160,20 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   const destino = PAGINA[h] || (plantilla ? `plantillas.html#${h}` : null);
   if (destino) location.replace(destino);
 })();
+
+// ---------- aparición al hacer scroll: las tarjetas entran una tras otra al verse ----------
+(() => {
+  if (reducido || !('IntersectionObserver' in window)) return;
+  const SEL = '.srv, .capa-c, .caso, .tienda-m, .paso-f, .cifra, .incluye li, .monitor, .etapas li, .cierre-caja, .cabeza, .cabeza-c, .ventana, .puntos li';
+  const els = [...document.querySelectorAll(SEL)].filter((el) => !el.closest('.hero-p, .portada'));
+  if (!els.length) return;
+  const obs = new IntersectionObserver((es) => {
+    es.filter((e) => e.isIntersecting).forEach((e, n) => {
+      obs.unobserve(e.target);
+      const hermanos = [...e.target.parentElement.children].filter((x) => x.classList.contains('rev'));
+      const retraso = Math.min(hermanos.indexOf(e.target), 6) * 70;
+      setTimeout(() => { e.target.classList.add('visto'); setTimeout(() => e.target.classList.remove('rev', 'visto'), 700); }, retraso);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  els.forEach((el) => { el.classList.add('rev'); obs.observe(el); });
+})();
