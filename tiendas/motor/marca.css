@@ -135,8 +135,11 @@
 .sec-t{font:var(--t-peso) clamp(30px,3.4vw,44px)/1 var(--f-titulo);text-transform:uppercase;letter-spacing:.01em;margin:0 0 16px}
 #inicio .carril{margin-top:44px}
 .hero.portada-m #heroVisual{width:100%;max-width:640px;margin-left:auto}
-.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie b{display:none}
-.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie{justify-content:flex-end}
+.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie b{font-size:11.5px}
+.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie{flex-direction:column;align-items:flex-start;gap:4px}
+.hero.portada-m #heroVisual .hv:not(:nth-child(2)) .hv-pie em{font-size:21px}
+.hero.portada-m #heroVisual .hv:nth-child(1) .hv-pie{padding-right:16%}
+.hero.portada-m #heroVisual .hv:nth-child(3) .hv-pie{align-items:flex-end;text-align:right;padding-left:16%}
 #inicio .tiles:has(.con-ico){grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:1000px){#inicio .tiles:has(.con-ico){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){#inicio .tiles:has(.con-ico){grid-template-columns:repeat(3,minmax(0,1fr))}}

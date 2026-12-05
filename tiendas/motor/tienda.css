@@ -536,7 +536,12 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 .hero:not(.portada-m) .hv-pie{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:26px 12px 10px;background:linear-gradient(transparent,color-mix(in srgb,var(--tinta) 88%,transparent) 62%);color:#fff;text-align:left}
 .hero:not(.portada-m) .hv-pie b{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hero:not(.portada-m) .hv-pie em{font:var(--t-peso,800) 20px/1 var(--f-titulo);font-style:normal;white-space:nowrap}
-.hero:not(.portada-m) .abanico .hv:not(:nth-child(2)) .hv-pie b{display:none}
+/* tarjetas de los lados: nombre arriba y precio debajo (son más estrechas) */
+.hero:not(.portada-m) .abanico .hv:not(:nth-child(2)) .hv-pie{flex-direction:column;align-items:flex-start;gap:4px}
+.hero:not(.portada-m) .abanico .hv:not(:nth-child(2)) .hv-pie b{font-size:11.5px}
+.hero:not(.portada-m) .abanico .hv:not(:nth-child(2)) .hv-pie em{font-size:18px}
+.hero:not(.portada-m) .abanico .hv:nth-child(1) .hv-pie{padding-right:16%}
+.hero:not(.portada-m) .abanico .hv:nth-child(3) .hv-pie{align-items:flex-end;text-align:right;padding-left:16%}
 .hero:not(.portada-m) .cs-dos{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:center;width:100%;height:100%}
 .hero:not(.portada-m) .hv.solo{position:relative;height:90%;border-radius:calc(var(--radio) * 2);overflow:hidden;background:var(--prod-fondo,#fff);transform:rotate(-3deg)}
 .hero:not(.portada-m) .cs-txt{display:grid;gap:10px;justify-items:start;color:var(--hero-tinta)}
