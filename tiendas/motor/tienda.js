@@ -24,6 +24,7 @@
   const bloqueCupon = () => { if (!window.TO.validarCupon || !(C.cuponesEnTienda ?? (window.TO.cupones().length > 0))) return ''; const v = cuponAct();
     return `<form class="cupon" id="fCupon"><label for="cuponCod">Código de descuento</label><div><input id="cuponCod" value="${esc(codigo)}" autocomplete="off" autocapitalize="characters" placeholder="Ej.: AJ7-10"><button class="btn sec">${codigo ? 'Cambiar' : 'Aplicar'}</button></div>${codigo ? `<p class="cupon-msg ${v?.ok ? 'ok' : 'mal'}" role="status">${esc(v?.msg || '')}${v?.ok ? ` <b>−${euro(v.descuento)}</b>` : ''} <button type="button" class="enlace" data-quita-cupon>Quitar</button></p>` : ''}</form>`; };
   const unidades = () => carro.reduce((t, l) => t + l.cant, 0);
+  const IC = (n) => (C.icoBase ? `<i class="ico ic-${n}" style="--ico:url(${C.icoBase}${n}.png)" aria-hidden="true"></i>` : ''); // iconos de silueta (encargo 04), del color del texto
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 3200); };
 
   // ---------------------------------------------------------------- catálogo
@@ -286,7 +287,7 @@
 
         </div>
         ${tablaNutri(p)}
-        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">📷 La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
+        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">${IC('info')} La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
       </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
@@ -340,7 +341,7 @@
   function yoCli() { return cuenta ? clientes().find((x) => x.email === cuenta.email) || null : null; }
   function esFav(id) { return !!yoCli()?.favoritos?.includes(id); }
   function tieneAviso(id) { return !!yoCli()?.avisos?.includes(id); }
-  function botonAviso(id, peq) { const si = tieneAviso(id); return `<button class="btn sec ${peq ? '' : 'ancho'} ${si ? 'avisado' : ''}" data-avisa="${esc(id)}" aria-pressed="${si}">${si ? '✓ Te avisaremos por correo' : peq ? 'Avísame' : 'Avísame cuando llegue'}</button>`; }
+  function botonAviso(id, peq) { const si = tieneAviso(id); return `<button class="btn sec ${peq ? '' : 'ancho'} ${si ? 'avisado' : ''}" data-avisa="${esc(id)}" aria-pressed="${si}">${si ? IC('ok') + ' Te avisaremos por correo' : peq ? 'Avísame' : 'Avísame cuando llegue'}</button>`; }
   function botonFav(id, clase = '') { const si = esFav(id); return `<button class="fav ${clase}" data-fav="${esc(id)}" aria-pressed="${si}" aria-label="${si ? 'Quitar de' : 'Guardar en'} favoritos" title="${si ? 'Quitar de' : 'Guardar en'} favoritos">${STAR}</button>`; }
   function pintaFavs() { document.querySelectorAll('[data-fav]').forEach((b) => { const si = esFav(b.dataset.fav); b.setAttribute('aria-pressed', si); const t = `${si ? 'Quitar de' : 'Guardar en'} favoritos`; b.setAttribute('aria-label', t); b.title = t; }); }
   function pideCuenta(txt, accion) { pendiente = accion; abreCarro(false); abreCuenta('entrar', txt); }
@@ -349,7 +350,7 @@
     if (!cuenta) return pideCuenta('Entra o crea tu cuenta para guardar tus favoritos.', () => toggleFav(id));
     const c = yoCli(); const p = prodCfg(id); if (!c || !p) return; const l = (c.favoritos ||= []); const i = l.indexOf(id);
     if (i >= 0) l.splice(i, 1); else l.unshift(id);
-    window.TO.guardar(); pintaFavs(); rePerfil(); toast(i >= 0 ? `Quitado de favoritos: ${p.nombre}` : `⭐ Guardado en favoritos: ${p.nombre}`);
+    window.TO.guardar(); pintaFavs(); rePerfil(); toast(i >= 0 ? `Quitado de favoritos: ${p.nombre}` : `Guardado en favoritos: ${p.nombre}`);
   }
   function toggleAviso(id) {
     if (!cuenta) return pideCuenta('Entra o crea tu cuenta y te escribimos por correo en cuanto vuelva a haber stock.', () => toggleAviso(id));
@@ -358,7 +359,7 @@
     else {
       if (stock(id) > 0) { toast(`${p.nombre} ya tiene stock: puedes pedirlo ahora.`); return; }
       l.unshift(id); if (!S.espera.some((e) => e.correo === cuenta.email && e.producto === id)) S.espera.push({ nombre: cuenta.nombre, correo: cuenta.email, producto: id, ts: Date.now(), via: 'correo' });
-      toast(`📧 Te escribiremos a ${cuenta.email} cuando vuelva ${p.nombre}.`);
+      toast(`Te escribiremos a ${cuenta.email} cuando vuelva ${p.nombre}.`);
     }
     window.TO.guardar(); refrescaTarjetas(); document.querySelectorAll('.ficha [data-avisa]').forEach((b) => { b.outerHTML = botonAviso(id); }); rePerfil();
   }
@@ -380,12 +381,12 @@
     };
     const fila = (p, acc) => { const ag = stock(p.id) <= 0; return `<li class="cu-prod"><button class="mini" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}</button><div class="cu-pt"><button class="cu-pn" data-ver="${esc(p.id)}">${esc(p.nombre)}</button><span>${euro(p.precio)} · <em class="${ag ? 'ag' : 'ok'}">${ag ? 'Agotado' : 'En stock'}</em></span></div><div class="cu-pa">${acc(p, ag)}</div></li>`; };
     let cuerpo = '';
-    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e e-${esc(p.estado)}">${esc(p.servicio && p.estado !== 'anulado' ? (window.TO.ESTADOS_PLAN[(S.planes || []).find((x) => x.pedido === p.id)?.estado] || 'Plan') : window.TO.ESTADOS[p.estado] || p.estado)}</em><b class="cu-tot">${euro(p.total)}</b></div>${prog(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(`${l.cant} × ${q.nombre}`)}" aria-label="${esc(`${l.cant} × ${q.nombre}`)}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">🎁</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}`).join(' · ')}</p></div>${p.seguimiento ? `<p class="cu-seg">📦 Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}</li>`).join('')}</ul>` : vacio('📦', 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí verás en qué punto está, paso a paso.', '<button class="btn" data-cierra-modal>Ver productos</button>');
-    else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio('⭐', 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
+    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e e-${esc(p.estado)}">${esc(p.servicio && p.estado !== 'anulado' ? (window.TO.ESTADOS_PLAN[(S.planes || []).find((x) => x.pedido === p.id)?.estado] || 'Plan') : window.TO.ESTADOS[p.estado] || p.estado)}</em><b class="cu-tot">${euro(p.total)}</b></div>${prog(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(`${l.cant} × ${q.nombre}`)}" aria-label="${esc(`${l.cant} × ${q.nombre}`)}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">' + IC('regalo') + '</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}`).join(' · ')}</p></div>${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}</li>`).join('')}</ul>` : vacio(IC('perfil-pedidos'), 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí verás en qué punto está, paso a paso.', '<button class="btn" data-cierra-modal>Ver productos</button>');
+    else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio(IC('perfil-favoritos'), 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
     else if (tab === 'puntos' && misPuntos()) { const pt = misPuntos(); const F = window.TO.FID(); cuerpo = `<div class="cu-card pts-cu"><p class="pts-saldo"><b>${pt.saldo}</b> puntos</p><p class="cu-nota">Cada compra suma ${F.porEuro === 1 ? '1 punto' : `${F.porEuro} puntos`} por euro (sin contar el envío). Canjéalos en la bolsa, un premio por pedido.</p><ul class="pts-prem">${window.TO.premios().map((x) => `<li class="${pt.saldo >= x.puntos ? 'si' : ''}"><b>${esc(x.nombre)}</b><span>${x.puntos} puntos${pt.saldo >= x.puntos ? ' · ya puedes' : ` · te faltan ${x.puntos - pt.saldo}`}</span></li>`).join('')}</ul>${pt.mov.length ? `<h4>Movimientos</h4><ul class="pts-mov">${pt.mov.slice(0, 12).map((m) => `<li><span>${fecha(m.ts)} · ${esc(m.txt)}</span><b class="${m.n > 0 ? 'mas' : 'menos'}">${m.n > 0 ? '+' : ''}${m.n}</b></li>`).join('')}</ul>` : '<p class="cu-nota">Aún no tienes movimientos: tu primera compra empieza a sumar.</p>'}</div>`; }
-    else if (tab === 'avisos') cuerpo = `<p class="cu-nota">🔔 Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
-      + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">🎉 Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}`)).join('')}</ul>` : '')
-      + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio('🔔', 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
+    else if (tab === 'avisos') cuerpo = `<p class="cu-nota">${IC('perfil-avisos')} Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
+      + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">${IC('ok')} Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}`)).join('')}</ul>` : '')
+      + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio(IC('perfil-avisos'), 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
     else cuerpo = `<form id="fPerfilCuenta" class="cu-card form" novalidate><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · desde ${fecha(c.alta)}` : ''}</small></div>
           <div class="cu-grid"><label>Tu nombre<input name="nombre" autocomplete="name" required value="${esc(cuenta.nombre || '')}"></label><label>Correo electrónico<input name="email" type="email" autocomplete="email" required value="${esc(cuenta.email)}"></label>
           ${cuenta.via === 'google' ? '' : '<label class="ancho cu-solo-correo" hidden>Contraseña actual (para cambiar el correo)<input name="clave" type="password" autocomplete="current-password"></label>'}</div>
@@ -404,12 +405,12 @@
         <div class="cu-card cu-peligro"><div class="cu-card-t"><h3>Borrar la cuenta</h3></div>
           <div class="cu-card-acc"><span class="cu-mini">Si la borras, se borran tus favoritos, avisos y datos guardados.</span><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
     const tabs = [
-      ['datos', 'Mis datos', dt.dir ? `${dt.ciudad || dt.dir}` : 'Dirección y correos', '👤', 0],
-      ['pedidos', 'Mis pedidos', vivos.length ? `${vivos.length} en curso` : mios.length ? `${mios.length} ${mios.length === 1 ? 'hecho' : 'hechos'}` : 'Aún ninguno', '📦', vivos.length],
-      ['favoritos', 'Favoritos', favs.length ? `${favs.length} ${favs.length === 1 ? 'guardado' : 'guardados'}` : 'Pulsa ★ en un producto', '⭐', 0],
-      ['avisos', 'Avisos de stock', avs.length ? `${avs.length} esperando` : lleg.length ? 'Ya han llegado' : 'Ninguno activo', '🔔', avs.length]];
-    if (misPuntos()) tabs.push(['puntos', 'Mis puntos', `${misPuntos().saldo} puntos`, '🏅', 0]);
-    const icP = (k, emo) => (C.iconosPerfil || []).includes(k) && C.icoBase ? `<img src="${esc(C.icoBase)}${k}.png" alt="" width="26" height="26">` : emo;
+      ['datos', 'Mis datos', dt.dir ? `${dt.ciudad || dt.dir}` : 'Dirección y correos', IC('perfil-datos'), 0],
+      ['pedidos', 'Mis pedidos', vivos.length ? `${vivos.length} en curso` : mios.length ? `${mios.length} ${mios.length === 1 ? 'hecho' : 'hechos'}` : 'Aún ninguno', IC('perfil-pedidos'), vivos.length],
+      ['favoritos', 'Favoritos', favs.length ? `${favs.length} ${favs.length === 1 ? 'guardado' : 'guardados'}` : 'Pulsa ★ en un producto', IC('perfil-favoritos'), 0],
+      ['avisos', 'Avisos de stock', avs.length ? `${avs.length} esperando` : lleg.length ? 'Ya han llegado' : 'Ninguno activo', IC('perfil-avisos'), avs.length]];
+    if (misPuntos()) tabs.push(['puntos', 'Mis puntos', `${misPuntos().saldo} puntos`, IC('perfil-puntos'), 0]);
+    const icP = (k, emo) => (C.icoBase ? IC(k) : emo);
     for (const t of tabs) t[3] = icP(`perfil-${t[0]}`, t[3]);
     const ini = (cuenta.nombre || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
     const html = `<div class="cuenta-m perfil" data-perfil="${tab}">
@@ -427,7 +428,7 @@
     const crear = modo === 'crear';
     modal(`<div class="cuenta-m"><h2 id="mTit">${crear ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h2>
       ${aviso ? `<p class="cu-aviso">${esc(aviso)}</p>` : ''}
-      <ul class="cu-ventajas"><li>🎁 <span>Un <b>regalo</b> en los pedidos desde ${euro(CU?.regaloDesde || 50)}</span></li><li>⚡ <span>Tus datos guardados para comprar en un momento</span></li><li>📦 <span>Tus pedidos y en qué estado están</span></li></ul>
+      <ul class="cu-ventajas"><li>${IC('regalo')}<span>Un <b>regalo</b> en los pedidos desde ${euro(CU?.regaloDesde || 50)}</span></li><li>${IC('cuenta')}<span>Tus datos guardados para comprar en un momento</span></li><li>${IC('perfil-pedidos')}<span>Tus pedidos y en qué estado están</span></li></ul>
       <form id="fCuenta" class="form" novalidate data-modo="${crear ? 'crear' : 'entrar'}">
         ${crear ? '<label>Nombre<input name="nombre" autocomplete="name" required></label>' : ''}
         <label>Correo<input name="email" type="email" autocomplete="email" required></label>
@@ -483,7 +484,7 @@
     const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
     window.TO.cuentaLog?.(`${nuevoCli ? 'Cuenta nueva' : 'Inicio de sesión'}: ${cuenta.nombre} (${cuenta.email}) · web · ${via === 'google' ? 'Google' : 'correo'}`);
-    guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]} 👋 ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
+    guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]}. ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
     if (pendiente) { const f = pendiente; pendiente = null; setTimeout(f, 60); return; }
     if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
   }
@@ -577,16 +578,16 @@
   function bloquePuntos() {
     const F = window.TO.FID?.(); if (!F || !carro.length) return '';
     const gana = Math.floor(Math.max(0, neto() - dtoCanje()) * (F.porEuro || 1));
-    if (!cuenta) return `<p class="regalo-n">⭐ Con cuenta, este pedido te da <b>${gana} puntos</b> para canjear por premios.</p>`;
+    if (!cuenta) return `<p class="regalo-n">${IC('puntos')} Con cuenta, este pedido te da <b>${gana} puntos</b> para canjear por premios.</p>`;
     const pt = misPuntos(); const l = window.TO.premios(); const sel = canjeActual();
-    return `<div class="puntos-b"><div class="pts-t"><span aria-hidden="true">⭐</span><b>Tienes ${pt.saldo} puntos</b><small>Con este pedido sumas ${gana}</small></div>${l.length ? `<div class="pts-l" role="radiogroup" aria-label="Canjear puntos">${l.map((x) => { const ok = pt.saldo >= x.puntos && (x.tipo !== 'producto' || stock(x.producto) > 0); return `<button type="button" role="radio" aria-checked="${sel?.id === x.id}" data-canje="${esc(x.id)}"${ok ? '' : ' disabled'}><b>${esc(x.nombre)}</b><small>${x.puntos} puntos</small></button>`; }).join('')}</div><small class="pts-n">${sel ? `Canjeas <b>${esc(sel.nombre)}</b> en este pedido.` : 'Toca un premio para canjearlo en este pedido.'}</small>` : ''}</div>`;
+    return `<div class="puntos-b"><div class="pts-t">${IC('puntos')}<b>Tienes ${pt.saldo} puntos</b><small>Con este pedido sumas ${gana}</small></div>${l.length ? `<div class="pts-l" role="radiogroup" aria-label="Canjear puntos">${l.map((x) => { const ok = pt.saldo >= x.puntos && (x.tipo !== 'producto' || stock(x.producto) > 0); return `<button type="button" role="radio" aria-checked="${sel?.id === x.id}" data-canje="${esc(x.id)}"${ok ? '' : ' disabled'}><b>${esc(x.nombre)}</b><small>${x.puntos} puntos</small></button>`; }).join('')}</div><small class="pts-n">${sel ? `Canjeas <b>${esc(sel.nombre)}</b> en este pedido.` : 'Toca un premio para canjearlo en este pedido.'}</small>` : ''}</div>`;
   }
   function bloqueRegalo() {
     if (!CU || !carro.length) return ''; const falta = CU.regaloDesde - neto(); const l = regalosDisp(); if (!l.length) return '';
-    if (!cuenta) return falta <= 0 ? `<div class="regalo-b"><span class="reg-i">🎁</span><div><b>Tienes un regalo esperando</b><span>Entra o crea tu cuenta y elige uno gratis.</span></div><button class="btn" data-cu-abre>Entrar</button></div>` : `<p class="regalo-n">🎁 Con cuenta, regalo en los pedidos desde ${euro(CU.regaloDesde)}. <button class="enlace" data-cu-abre>Entrar</button></p>`;
-    if (falta > 0) return `<div class="regalo-b falta"><span class="reg-i">🎁</span><div><b>Te faltan ${euro(falta)} para tu regalo</b><div class="barra"><i style="width:${Math.min(100, (neto() / CU.regaloDesde) * 100)}%"></i></div></div></div>`;
+    if (!cuenta) return falta <= 0 ? `<div class="regalo-b"><span class="reg-i">${IC('regalo')}</span><div><b>Tienes un regalo esperando</b><span>Entra o crea tu cuenta y elige uno gratis.</span></div><button class="btn" data-cu-abre>Entrar</button></div>` : `<p class="regalo-n">${IC('regalo')} Con cuenta, regalo en los pedidos desde ${euro(CU.regaloDesde)}. <button class="enlace" data-cu-abre>Entrar</button></p>`;
+    if (falta > 0) return `<div class="regalo-b falta"><span class="reg-i">${IC('regalo')}</span><div><b>Te faltan ${euro(falta)} para tu regalo</b><div class="barra"><i style="width:${Math.min(100, (neto() / CU.regaloDesde) * 100)}%"></i></div></div></div>`;
     const sel = regaloActual();
-    return `<div class="regalo-b si"><div class="reg-t"><span class="reg-i">🎁</span><b>Elige tu regalo</b><small>Gratis por tu pedido de más de ${euro(CU.regaloDesde)}</small></div><div class="reg-l" role="radiogroup" aria-label="Elige tu regalo">${l.map((p) => `<button role="radio" aria-checked="${p.id === sel.id}" data-regalo="${esc(p.id)}"><span class="mini">${imagen(p)}</span><span>${esc(p.nombre.replace(/\s*[·(].*$/, ''))}</span></button>`).join('')}</div></div>`;
+    return `<div class="regalo-b si"><div class="reg-t"><span class="reg-i">${IC('regalo')}</span><b>Elige tu regalo</b><small>Gratis por tu pedido de más de ${euro(CU.regaloDesde)}</small></div><div class="reg-l" role="radiogroup" aria-label="Elige tu regalo">${l.map((p) => `<button role="radio" aria-checked="${p.id === sel.id}" data-regalo="${esc(p.id)}"><span class="mini">${imagen(p)}</span><span>${esc(p.nombre.replace(/\s*[·(].*$/, ''))}</span></button>`).join('')}</div></div>`;
   }
   function pintaCarro() {
     queueMicrotask(refrescaTarjetas);
@@ -600,7 +601,7 @@
       : `<div class="carro-vacio"><b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
     if (carro.length) $('carroCuerpo').insertAdjacentHTML('beforeend', bloqueRegalo() + bloquePuntos());
     const dto = descuento();
-    $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${canjeActual() ? `<div class="tot dto"><span>⭐ ${esc(canjeActual().nombre)}</span><b>${dtoCanje() ? `−${euro(dtoCanje())}` : 'Gratis'}</b></div>` : ''}<p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
+    $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${canjeActual() ? `<div class="tot dto"><span>${IC('premio')} ${esc(canjeActual().nombre)}</span><b>${dtoCanje() ? `−${euro(dtoCanje())}` : 'Gratis'}</b></div>` : ''}<p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
   }
   const abreCarro = (si = true) => { $('carro').classList.toggle('abierto', si); $('velo').classList.toggle('ver', si); if (si) $('carro').querySelector('button')?.focus(); };
 
@@ -614,12 +615,12 @@
     if (cuenta && n === 1 && !D.nombre) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email });
     const bruto = subtotal(); const dto = descuento(); const cjx = canjeActual(); const dcj = dtoCanje(); const sub = bruto - dto - dcj; const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const pasos = `<ol class="pasos">${(soloServ() ? [[1, 'Tus datos'], [3, 'Pago']] : [[1, 'Tus datos'], [2, 'Envío'], [3, 'Pago']]).map(([k, t], i) => `<li class="${k === n ? 'act' : k < n ? 'hecho' : ''}"><span>${k < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>`;
-    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>🎁 Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>⭐ Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">${ivaTexto(sub, bruto, gastos)}</p></aside>`;
+    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>${IC('regalo')} Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>${IC('puntos')} Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot"><span>Envío</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">${ivaTexto(sub, bruto, gastos)}</p></aside>`;
     let cuerpo = '';
     if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
       <label>Nombre y apellidos<input name="nombre" autocomplete="name" required value="${esc(D.nombre)}"></label>
       <div class="dos"><label>Correo<input name="email" type="email" autocomplete="email" required value="${esc(D.email)}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" required value="${esc(D.tel)}"></label></div>
-      ${soloServ() ? '<p class="nota serv-nota">🏋️ Es un plan personalizado: no hay nada que enviar. Tras el pago, el equipo te escribe a este teléfono (WhatsApp) o correo para conocer tu nivel, tu objetivo y tus días, y preparar tu rutina contigo.</p>' : `<label>Dirección<input name="dir" autocomplete="street-address" required value="${esc(D.dir)}"></label>
+      ${soloServ() ? '<p class="nota serv-nota">' + IC('panel-planes') + ' Es un plan personalizado: no hay nada que enviar. Tras el pago, el equipo te escribe a este teléfono (WhatsApp) o correo para conocer tu nivel, tu objetivo y tus días, y preparar tu rutina contigo.</p>' : `<label>Dirección<input name="dir" autocomplete="street-address" required value="${esc(D.dir)}"></label>
       <div class="dos"><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" value="${esc(D.cp)}"></label><label>Población<input name="ciudad" autocomplete="address-level2" required value="${esc(D.ciudad)}"></label></div>`}
       <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="error" id="eDatos" role="alert" hidden></p>
@@ -638,7 +639,7 @@
   function pasarela(total, hecho) {
     const tel = D.tel || '600 111 222';
     const P = {
-      tarjeta: `<div class="tpv"><div class="tpv-url"><span aria-hidden="true">🔒</span>sis.redsys.es · página segura del banco</div><header><b>TPV Virtual</b><span>Redsys · entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><p class="com">${esc(C.nombre)}</p><label>Número de tarjeta<input value="4548 81•• •••• 0004" readonly></label><div class="dos"><label>Caducidad<input value="12/34" readonly></label><label>CVV<input value="•••" readonly></label></div><p class="nota">Estás en la página del banco: ${esc(C.nombre)} no ve ni guarda los datos de tu tarjeta. Tu banco te pedirá confirmarlo en su app.</p><button class="btn ancho grande" data-pagar>Pagar ${euro(total)}</button></div>`,
+      tarjeta: `<div class="tpv"><div class="tpv-url">${IC('pago-seguro')}sis.redsys.es · página segura del banco</div><header><b>TPV Virtual</b><span>Redsys · entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><p class="com">${esc(C.nombre)}</p><label>Número de tarjeta<input value="4548 81•• •••• 0004" readonly></label><div class="dos"><label>Caducidad<input value="12/34" readonly></label><label>CVV<input value="•••" readonly></label></div><p class="nota">Estás en la página del banco: ${esc(C.nombre)} no ve ni guarda los datos de tu tarjeta. Tu banco te pedirá confirmarlo en su app.</p><button class="btn ancho grande" data-pagar>Pagar ${euro(total)}</button></div>`,
       bizum: `<div class="tpv bizum"><header><b>Bizum</b><span>entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><label>Tu móvil<input value="${esc(tel)}" readonly></label><p class="nota">Te llegaría un aviso a la app de tu banco para confirmar. En esta demo se confirma solo.</p><button class="btn ancho grande" data-pagar>Enviar aviso al banco</button></div>`,
       paypal: `<div class="tpv paypal"><header><b>PayPal</b><span>sandbox</span></header><p class="imp-t">${euro(total)}</p><p class="nota">Aquí se abriría PayPal para que entres con tu cuenta. En esta demo se aprueba solo.</p><button class="btn ancho grande" data-pagar>Pagar con PayPal</button></div>`,
     }[D.pago];

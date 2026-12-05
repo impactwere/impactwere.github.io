@@ -61,6 +61,6 @@ ok(sinPuntos === null, 'sin puntos, el canje no deja crear el pedido');
   await p.evaluate(() => { const E = window.TO.E(); E.fidelidad = { activo: true, porEuro: 2, catalogo: [{ id: 'z1', nombre: 'Toalla AJ7', puntos: 300, tipo: 'descuento', valor: 6 }] }; window.TO.cambio(); });
   const r1 = await pregunta('como van los puntos?'); ok(/Toalla AJ7\* \(300 puntos\)/.test(r1) && /2 puntos por euro/.test(r1) && !/Barrita/.test(r1), 'el asistente cuenta los premios y los puntos por euro del portal');
   await p.evaluate(() => { window.TO.E().fidelidad.activo = false; window.TO.cambio(); });
-  ok(/no tenemos un programa de puntos activo/.test(await pregunta('teneis puntos?')), 'con el programa apagado, el asistente lo dice'); }
+  ok(/no (tenemos|hay) un programa de puntos activo/.test(await pregunta('teneis puntos?')), 'con el programa apagado, el asistente lo dice'); }
 ok(errs.length === 0, `sin errores ${errs.join(' | ').slice(0, 200)}`);
 await b.close(); console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

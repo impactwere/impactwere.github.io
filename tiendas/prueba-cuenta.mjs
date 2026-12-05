@@ -49,6 +49,6 @@ ok(stockDesp === stockAntes - 1, 'el regalo descuenta su stock');
 ok(cli.length === 1 && cli[0].marketing && cli[0].datos?.dir && /^[0-9a-f]{64}$/.test(cli[0].clave), 'la cuenta guarda consentimiento, datos de envío y la contraseña cifrada (no en claro)');
 ok(/incorrectos/.test(malTxt) && vuelve === 'Lucía', 'entrar: falla con la contraseña mala y entra con la buena');
 ok(/Usuarios registrados/.test(csv.t) && /1\s*Aceptan ofertas por correo/.test(csv.t), 'portal: pestaña Usuarios con quien se registra y cuántos aceptan ofertas');
-ok(/🎁 Regalo/.test(csv.pd) && /Cliente con cuenta/.test(csv.pd) && /Calle Mayor 12/.test(csv.pd), 'portal: el pedido enseña el regalo, que es cliente con cuenta y su dirección');
+ok(/Regalo/.test(csv.pd) && /Cliente con cuenta/.test(csv.pd) && /Calle Mayor 12/.test(csv.pd), 'portal: el pedido enseña el regalo, que es cliente con cuenta y su dirección');
 ok(!errs.length, `sin errores de JavaScript ${errs.join(' | ')}`);
 console.log(`${bien + mal} comprobaciones · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);

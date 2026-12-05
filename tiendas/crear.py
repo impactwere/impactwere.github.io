@@ -695,7 +695,7 @@ def pagina_tienda(c, prof):
         objs = ('<section class="objetivos grande"><div class="env"><h2>¿Qué buscas?</h2><div class="obj-g">' + "".join(
             f'<button class="obj-t" data-obj="{e(o["id"])}" aria-pressed="false" style="--ico:url({c["icoBase"]}{o.get("icono", "diana")}.png)">'
             f'<span class="obj-fondo" aria-hidden="true"></span><span class="obj-i" aria-hidden="true"></span>'
-            f'<b>{e(o["nombre"])}</b><small>{e(o.get("resumen", ""))}</small><em>{cuenta(o["id"])} productos</em><span class="obj-ok" aria-hidden="true">✓</span></button>'
+            f'<b>{e(o["nombre"])}</b><small>{e(o.get("resumen", ""))}</small><em>{cuenta(o["id"])} productos</em><span class="obj-ok" aria-hidden="true">{ico(c, "ok") or "✓"}</span></button>'
             for o in c["objetivos"]) + "</div></div></section>")
     else:
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
@@ -799,7 +799,7 @@ def pagina_tienda(c, prof):
 <section id="chat" aria-label="Asistente de la tienda">
   <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>{"Asistente · responde al momento" if c.get("contactoWhatsapp") else "En línea · contesta al momento"}</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chatCuerpo" aria-live="polite"></div>
-  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="{"Escribe tu pregunta" if c.get("contactoWhatsapp") else "Escribe un mensaje"}" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="{"Escribe tu pregunta" if c.get("contactoWhatsapp") else "Escribe un mensaje"}" autocomplete="off"><button aria-label="Enviar">{ico(c, "enviar") or "➤"}</button></form>
   <p class="chat-priv">No compartas datos de salud ni de pago. <a href="privacidad.html">Cómo tratamos tus datos</a></p>
 </section>
 <div id="toast" role="status"></div>

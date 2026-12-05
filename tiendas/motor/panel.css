@@ -525,3 +525,7 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .fid-b .fid-cab input[type=number]{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit}
 
 .humano-velo{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,12,20,.55)}.humano-caja{background:#fff;color:#111;border-radius:16px;padding:18px 20px;max-width:340px;text-align:center}.humano-caja p{margin:0 0 12px;font-size:14px}
+
+/* iconos de silueta (encargo 04) */
+.ico{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;vertical-align:-.15em}
+.c-ico .ico{font-size:18px}
