@@ -14,8 +14,10 @@ Los enlaces antiguos de la web de una sola página (`/#taller`, `/#contacto`…)
 
 ## Partes especiales
 - **Móvil 3D (portada):** el modelo es `3d/movil.glb`, hecho en Blender con `3d/movil.py` (`blender -b --python 3d/movil.py -- "<carpeta de la web>"`; también deja `3d/previa.png`). La web lo carga con three.js desde jsDelivr y pone la conversación de WhatsApp (HTML) encima de la pantalla. Se gira arrastrando; doble clic da una vuelta. Sin WebGL o sin conexión al CDN se queda el móvil de CSS.
+- **Objetos 3D animados** (servicios, trabajos, seguridad, mantenimiento): `3d/objetos.py` hace `servicios.glb`, `portatil.glb`, `escudo.glb` y `engranajes.glb` con su animación (`blender -b --python 3d/objetos.py -- "<carpeta de la web>"`; con `OBJETOS=portatil` rehace solo ese). En la página van como `<div class="obj3d" data-3d="3d/X.glb">` y los mueve `js/objeto3d.js` (opciones en su cabecera: `data-una-vez`, `data-pantalla`, `data-zoom`…).
+- **Seguridad:** las seis capas del escudo se encienden solas y al tocarlas se explican; los puntos rojos que rebotan son decorativos (no son ataques reales ni cifras).
 - **Conversaciones del móvil:** en `DEMOS` (`js/movil.js`), una por plantilla, resumidas de los bots de demostración. Si cambia un bot, actualizar su conversación.
-- **Visor de plantillas:** vídeos en `video/<nombre>.mp4` con portada `video/<nombre>.jpg`. La vista previa de la barra sale de `video/miniaturas/<nombre>.jpg` (un fotograma cada 3 s, 192×108, 10 por fila). Para rehacerla con un vídeo nuevo:
+- **Visor de plantillas:** luz ambiente, reflejo, haz de proyector, salto de imagen al cambiar, velocidad, hojear el vídeo sin empezar y tira que se anima al pasar por encima. Vídeos en `video/<nombre>.mp4` con portada `video/<nombre>.jpg`. La vista previa de la barra sale de `video/miniaturas/<nombre>.jpg` (un fotograma cada 3 s, 192×108, 10 por fila). Para rehacerla con un vídeo nuevo:
   `ffmpeg -i video/X.mp4 -vf "fps=1/3,scale=192:108,tile=10xN" -frames:v 1 -q:v 5 video/miniaturas/X.jpg` (N = filas: fotogramas / 10, redondeando hacia arriba).
 - **Solicitud (contacto):** conversación paso a paso; el tipo de negocio se escribe libre (con sugerencias). Llega a impactwere@gmail.com por FormSubmit; si falla, ofrece enviarlo por WhatsApp, por correo o copiarlo. Arriba están los botones de llamar y de WhatsApp directos.
 

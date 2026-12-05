@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
 <script src="js/comun.js" defer></script>
 <!-- /comun:cabeza -->
@@ -31,6 +32,7 @@
 <meta property="og:url" content="https://impactwere.github.io/mantenimiento.html">
 <link rel="canonical" href="https://impactwere.github.io/mantenimiento.html">
 <script src="js/extras.js" defer></script>
+<script type="module" src="js/objeto3d.js"></script>
 </head>
 <body class="pagina-mantenimiento">
 <!-- comun:cabecera -->
@@ -68,13 +70,23 @@
 <!-- /comun:cabecera -->
 
 <main id="principal">
+  <section class="seccion hero-p" id="mantenimiento-inicio" style="--k:var(--rest)">
+    <div class="env hero-p-env">
+      <div class="hero-p-txt">
+        <span class="antetitulo" style="color:var(--rest)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg>Mantenimiento mensual</span>
+        <h1>Después de entregarlo, seguimos ahí cada mes.</h1>
+        <p class="entradilla">Una cuota fija al mes que se acuerda en tu propuesta. Tú te ocupas de tu negocio; nosotros, de que el asistente, la tienda y el panel sigan funcionando.</p>
+        <ul class="claves"><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Vigilancia cada hora, con aviso si algo falla</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Arreglos, copias y alojamiento incluidos</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Mes a mes, se deja avisando con 30 días</li></ul>
+        <div class="botones"><a class="boton p" href="contacto.html">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="boton s" href="#mantenimiento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver qué incluye</a></div>
+      </div>
+      <div class="obj3d" data-3d="3d/engranajes.glb" data-alto="0.1" aria-hidden="true"><span class="obj-suelo"></span></div>
+    </div>
+  </section>
+
   <section class="seccion" id="mantenimiento">
     <span class="palabra" aria-hidden="true">cada mes · cada mes</span>
     <div class="env">
-      <div class="cabeza">
-        <div><span class="antetitulo" style="color:var(--rest)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg>Mantenimiento mensual</span><h2>Después de entregarlo, seguimos ahí cada mes.</h2></div>
-        <p class="entradilla">Una cuota fija al mes que se acuerda en tu propuesta. Tú te ocupas de tu negocio; nosotros, de que el asistente, la tienda y el panel sigan funcionando.</p>
-      </div>
+      <div class="cabeza-c"><h2>Qué hacemos cada mes.</h2></div>
       <div class="mant">
         <ul class="incluye">
           <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vigilancia cada hora</b>Comprobamos que el bot, la web y WhatsApp responden, y nos llega un aviso si algo falla.</span></li>

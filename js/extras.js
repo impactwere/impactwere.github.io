@@ -27,3 +27,28 @@
   }, 3000);
 })();
 
+
+// ---------- seguridad: las capas del escudo (se encienden solas una tras otra; al tocar una, se explica) ----------
+(() => {
+  const capas = [...document.querySelectorAll('.capa')]; if (!capas.length) return;
+  const tarjetas = [...document.querySelectorAll('.capa-c')], info = $('capaInfo'), boveda = $('boveda');
+  let actual = -1, quieta = false, visible = false;
+  function enciende(n) {
+    actual = n;
+    for (const el of [...capas, ...tarjetas]) el.classList.toggle('activa', Number(el.dataset.capa) === n);
+    const t = tarjetas[n]; if (!t) return;
+    boveda.style.setProperty('--k', getComputedStyle(t).getPropertyValue('--k'));
+    info.innerHTML = `<b>${t.querySelector('h3').textContent}</b><span>${t.querySelector('p').textContent}</span>`;
+    info.classList.remove('entra'); void info.offsetWidth; info.classList.add('entra');
+  }
+  for (const el of [...capas, ...tarjetas]) {
+    const n = Number(el.dataset.capa);
+    el.addEventListener('pointerenter', () => { quieta = true; enciende(n); });
+    el.addEventListener('focus', () => { quieta = true; enciende(n); });
+    el.addEventListener('click', () => { quieta = true; enciende(n); });
+    el.addEventListener('pointerleave', () => { quieta = false; });
+  }
+  enciende(0);
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: .3 }).observe(boveda);
+  if (!reducido) setInterval(() => { if (visible && !quieta) enciende((actual + 1) % capas.length); }, 3200);
+})();

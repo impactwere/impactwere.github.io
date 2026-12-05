@@ -5,6 +5,13 @@
   const v = $('plVideo'); if (!v) return;
   const panel = $('plPanel'), cine = $('cine'), ficha = $('plFicha'), tira = $('plTabs');
   const PASO = 3, COLS = 10;
+  const FOTOS = { academia: 33, autoescuela: 52, clinica: 31, dental: 31, 'escuela-infantil': 29, estetica: 32, fisioterapia: 30, gimnasio: 65, optica: 31, peluqueria: 39, restaurante: 32, taller: 31, veterinaria: 32 };
+  /* coloca el fotograma i del mosaico de un vídeo como fondo de un elemento (escala libre) */
+  function fotograma(el, video, i) {
+    const n = FOTOS[video] || 30, filas = Math.ceil(n / COLS); i = Math.max(0, Math.min(n - 1, i));
+    el.style.backgroundImage = `url(video/miniaturas/${video}.jpg)`; el.style.backgroundSize = `${COLS * 100}% ${filas * 100}%`;
+    el.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${filas > 1 ? Math.floor(i / COLS) / (filas - 1) * 100 : 0}%`;
+  }
   let actual = 'gym';
   const t2s = (t) => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
@@ -38,7 +45,8 @@
     v.setAttribute('aria-label', `Vídeo de la plantilla de ${p.nombre.toLowerCase()}, ${p.dur}`);
     $('tPreviaImg').style.backgroundImage = `url(video/miniaturas/${p.video}.jpg)`;
     if (sinVideo) return;
-    panel.classList.remove('barre'); void panel.offsetWidth; panel.classList.add('barre', 'cambia');
+    panel.classList.remove('barre', 'salto'); void panel.offsetWidth; panel.classList.add('barre', 'cambia', 'salto');
+    setTimeout(() => panel.classList.remove('salto'), 650);
     setTimeout(() => {
       v.pause(); $('plAviso').hidden = true; panel.classList.remove('suena');
       delete v.dataset.memoria; v.poster = `video/${p.video}.jpg`; v.src = `video/${p.video}.mp4`;
@@ -91,7 +99,7 @@
   const linea = $('lineaT');
   function pintaTiempo() {
     const d = v.duration || 0, t = v.currentTime || 0;
-    $('tHecho').style.transform = `scaleX(${d ? t / d : 0})`;
+    $('tHecho').style.transform = `scaleX(${d ? t / d : 0})`; $('tCabezal').style.left = `${d ? t / d * 100 : 0}%`;
     $('tTiempo').textContent = `${t2s(t)} / ${t2s(d)}`;
     linea.setAttribute('aria-valuenow', d ? Math.round(t / d * 100) : 0); linea.setAttribute('aria-valuetext', t2s(t));
     if (v.buffered.length && d) $('tCargado').style.transform = `scaleX(${v.buffered.end(v.buffered.length - 1) / d})`;
@@ -118,10 +126,13 @@
   // ---------- luz ambiente: los colores del vídeo se derraman alrededor ----------
   const amb = $('ambiente'), cx = amb.getContext('2d');
   const poster = new Image();
-  function pintaPoster() { poster.onload = () => { try { cx.drawImage(poster, 0, 0, amb.width, amb.height); } catch {} }; poster.src = v.poster; }
+  const refl = $('reflejo'), rx = refl.getContext('2d');
+  function espejo(fuente) { try { rx.save(); rx.setTransform(1, 0, 0, -1, 0, refl.height); rx.drawImage(fuente, 0, 0, refl.width, refl.height); rx.restore(); } catch {} }
+  function pintaPoster() { poster.onload = () => { try { cx.drawImage(poster, 0, 0, amb.width, amb.height); } catch {} espejo(poster); }; poster.src = v.poster; }
   function ambiente() {
     if (v.paused || v.ended) return;
     try { cx.drawImage(v, 0, 0, amb.width, amb.height); } catch {}
+    espejo(v);
     if (!reducido) setTimeout(() => requestAnimationFrame(ambiente), 90);
   }
 
@@ -134,6 +145,40 @@
     });
     esc.addEventListener('pointerleave', () => { esc.style.setProperty('--rx', 0); esc.style.setProperty('--ry', 0); });
   }
+
+
+  // ---------- velocidad ----------
+  const VEL = [1, 1.5, 2];
+  $('mVel').addEventListener('click', () => {
+    const n = VEL[(VEL.indexOf(v.playbackRate) + 1) % VEL.length] || 1; v.playbackRate = n;
+    $('mVel').textContent = `${String(n).replace('.', ',')}×`; $('mVel').setAttribute('aria-label', `Velocidad: ${n === 1 ? 'normal' : `${n} veces`}`);
+  });
+  v.addEventListener('loadstart', () => { v.playbackRate = 1; $('mVel').textContent = '1×'; });
+
+  // ---------- hojear: con el vídeo sin empezar, pasar el ratón por encima enseña lo que hay dentro ----------
+  const hoja = $('hojear'), hojaImg = hoja.querySelector('.hojear-img');
+  if (fino) {
+    panel.addEventListener('pointermove', (e) => {
+      if (!v.paused || v.currentTime > 0.2 || e.target.closest('.mandos')) { hoja.classList.remove('visible'); return; }
+      const r = panel.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const vid = PLANTILLAS[actual].video, n = FOTOS[vid] || 30;
+      fotograma(hojaImg, vid, Math.floor(f * n)); hoja.style.setProperty('--x', `${f * 100}%`); hoja.classList.add('visible');
+    });
+    panel.addEventListener('pointerleave', () => hoja.classList.remove('visible'));
+    v.addEventListener('play', () => hoja.classList.remove('visible'));
+  }
+
+  // ---------- la tira: cada tarjeta se anima como un folioscopio al pasar por encima ----------
+  tira.querySelectorAll('.tira-c').forEach((b) => {
+    const vid = PLANTILLAS[b.dataset.k].video, n = FOTOS[vid] || 30;
+    const anim = document.createElement('span'); anim.className = 'tira-anim'; b.querySelector('.tira-img').append(anim);
+    let i = 0, reloj = 0;
+    b.addEventListener('pointerenter', () => {
+      if (reducido) return; clearInterval(reloj); i = 0; fotograma(anim, vid, 0); b.classList.add('hojea');
+      reloj = setInterval(() => { i = (i + 1) % n; fotograma(anim, vid, i); }, 140);
+    });
+    b.addEventListener('pointerleave', () => { clearInterval(reloj); b.classList.remove('hojea'); });
+  });
 
   // ---------- arranque: plantilla del enlace (#taller, #veterinaria…) o la del gimnasio ----------
   function delEnlace() {
