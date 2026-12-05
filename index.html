@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <title>ImpactWere · Chatbots, apps y páginas web para tu negocio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="ImpactWere: haz más fácil tu negocio. Asistentes de WhatsApp, apps y páginas web para gimnasios, autoescuelas, restaurantes, peluquerías, centros de estética, clínicas, academias, ópticas, talleres y escuelas infantiles. Escríbenos a impactwere@gmail.com.">
+<meta name="description" content="ImpactWere: asistentes de WhatsApp, tiendas online, páginas web, paneles y apps para negocios de Guadalajara, con seguridad, protección de datos y mantenimiento mensual. Escríbenos a impactwere@gmail.com.">
 <meta name="theme-color" content="#06040C">
 <link rel="icon" type="image/png" sizes="32x32" href="marca/icono-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="marca/icono-512.png">
@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://impactwere.github.io/">
 <meta property="og:site_name" content="ImpactWere">
 <meta property="og:locale" content="es_ES">
-<meta property="og:description" content="Asistentes de WhatsApp, apps y páginas web para negocios: reservas, dudas y avisos al equipo. Mira las 13 plantillas funcionando.">
+<meta property="og:description" content="Asistentes de WhatsApp, tiendas online, webs y apps para negocios, con mantenimiento mensual. Mira las 13 plantillas y las tiendas de ejemplo funcionando.">
 <meta property="og:image" content="https://impactwere.github.io/marca/logo-horizontal.jpg">
 <meta property="og:image:secure_url" content="https://impactwere.github.io/marca/logo-horizontal.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* Noche en el mostrador: casi negro azulado, un rojo cálido de marca y un color por plantilla.
-   Cuatro pantallas: portada con el móvil en órbita · plantillas con sus vídeos · el panel y cómo funciona · cómo trabajamos y contacto.
+   Secciones: portada con el móvil en órbita · servicios · plantillas con sus vídeos · el panel · trabajos · cómo trabajamos · seguridad · mantenimiento · quiénes somos · contacto.
    Fondo: rejilla de puntos y burbujas de chat. Iconos propios (iconos/*.png) en la órbita, la cinta y las tarjetas, teñidos con CSS. */
 :root{
   --fondo:#06040C; --fondo2:#0B0716; --capa:#120C22; --capa2:#19112E; --linea:#251A3F; --linea2:#36265C;
@@ -582,6 +582,158 @@ form.demo .boton{justify-content:center;margin-top:4px}
 .correo-iw .flecha{margin-left:auto;width:22px;height:22px;flex:none}
 .pie a{color:var(--led2)}
 @media (max-width:980px){.nosotros{grid-template-columns:1fr;gap:26px}}
+/* ---------- servicios, trabajos, cómo trabajamos, seguridad, mantenimiento (dic. 2026) ---------- */
+.antetitulo .ic-svg{width:18px;height:18px;flex:none}
+.srv-rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.srv{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:14px;row-gap:8px;align-items:center;padding:20px;border-radius:18px;text-decoration:none;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--k) 10%,var(--capa)),var(--fondo2) 70%);border:1px solid var(--linea);transition:transform .25s,border-color .25s,box-shadow .25s}
+.srv::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--k);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.srv:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--k) 45%,var(--linea2));box-shadow:0 24px 44px -28px var(--k)}
+.srv:hover::before{transform:scaleX(1)}
+.srv:active{transform:translateY(0) scale(.99)}
+.srv-ic,.seg-ic,.cuadro-m{display:grid;place-items:center;flex:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.srv-ic{width:46px;height:46px;border-radius:14px;color:var(--k);background:color-mix(in srgb,var(--k) 15%,var(--capa2));border:1px solid color-mix(in srgb,var(--k) 30%,transparent)}
+.srv-ic svg{width:24px;height:24px}
+.srv:hover .srv-ic,.seg-c:hover .seg-ic,.incluye li:hover .cuadro-m{transform:rotate(-8deg) scale(1.08)}
+.srv h3{font-size:21px;font-weight:800}
+.srv>p,.srv>ul,.srv>.srv-ir{grid-column:1/-1}
+.srv>.srv-ir{align-self:end}
+.srv p{margin:0;color:var(--suave);font-size:14.5px;line-height:1.5}
+.srv ul{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:5px;font-size:14px}
+.srv li{display:flex;gap:9px;align-items:baseline}
+.srv li::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--k);flex:none;transform:translateY(-2px) rotate(45deg)}
+.srv-ir{padding-top:6px;display:inline-flex;justify-self:start;align-items:center;gap:6px;color:color-mix(in srgb,var(--k) 70%,#fff);font-weight:700;font-size:14.5px}
+.srv-ir svg{width:16px;height:16px;transition:transform .25s}
+.srv:hover .srv-ir svg{transform:translateX(4px)}
+
+.casos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.caso{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-radius:18px;overflow:hidden;border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s}
+.caso:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--k) 40%,var(--linea2))}
+.caso-foto{overflow:hidden;background:#000;min-height:100%}
+.caso-foto img{width:100%;height:100%;object-fit:cover;object-position:12% 50%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.caso:hover .caso-foto img{transform:scale(1.03)}
+.caso-cifras{display:grid;align-content:center;padding:14px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--k) 22%,var(--capa)),var(--capa))}
+.caso-cifras div{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14}
+.caso-cifras div:last-child{border-bottom:0}
+.caso-cifras b{font:800 clamp(28px,3vw,40px)/1 var(--d);color:var(--k);letter-spacing:-.03em}
+.caso-cifras span{font-size:13px;color:var(--tinta);opacity:.85;line-height:1.35}
+.caso-txt{padding:20px 22px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.caso-quien{font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--k) 75%,#fff);text-transform:uppercase;letter-spacing:.06em}
+.caso h3{font-size:21px;font-weight:800;line-height:1.12}
+.caso p{margin:0;color:var(--suave);font-size:14.5px}
+.etiquetas{list-style:none;margin:auto 0 0;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.etiquetas li{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--k) 12%,var(--capa2));border:1px solid color-mix(in srgb,var(--k) 28%,transparent)}
+.tiendas-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tienda-m{display:block;text-decoration:none;border-radius:14px;overflow:hidden;border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s,box-shadow .25s}
+.tienda-m:hover{transform:translateY(-3px);border-color:var(--linea2);box-shadow:0 22px 40px -24px #000}
+.tienda-m:active{transform:translateY(0) scale(.99)}
+.tm-foto{display:block;aspect-ratio:960/504;overflow:hidden;background:var(--capa)}
+.tm-foto img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tienda-m:hover .tm-foto img{transform:scale(1.03)}
+.tm-txt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:14px}
+.tm-txt b::after{content:" ↗";color:var(--tenue);font-weight:400}
+.tm-txt small{color:var(--tenue);font-size:12.5px}
+
+.etapas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.etapas li{padding:22px 20px;border-radius:18px;border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s}
+.etapas li:hover{transform:translateY(-3px);border-color:var(--linea2)}
+.etapas .num{display:block;font:800 46px/1 var(--d);letter-spacing:-.04em;background:linear-gradient(180deg,var(--led2),var(--led));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px}
+.etapas h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.etapas p{margin:0;color:var(--suave);font-size:14.5px}
+
+.seg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);gap:14px;align-items:stretch}
+.seg-lista{border-radius:18px;padding:22px;background:linear-gradient(165deg,#0F2A1C,var(--fondo2) 75%);border:1px solid #1F5A3A}
+.seg-cab{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.escudo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:#25D3661f;color:var(--wa)}
+.escudo svg{width:28px;height:28px}
+.seg-cab b{display:block;font:800 19px/1.15 var(--d)}
+.seg-cab small{color:var(--suave);font-size:13px}
+.seg-lista ul{list-style:none;margin:0;padding:0;display:grid}
+.seg-lista li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #ffffff12;font-size:14.5px;line-height:1.4}
+.tic{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #2E6B4A;position:relative;transition:background .3s,border-color .3s}
+.tic::after{content:"";position:absolute;left:6.5px;top:3px;width:5px;height:10px;border:solid #05140B;border-width:0 2.2px 2.2px 0;transform:rotate(45deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.seg-lista li.ok .tic{background:var(--wa);border-color:var(--wa)}
+.seg-lista li.ok .tic::after{transform:rotate(45deg) scale(1)}
+.seg-rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seg-c{--k:var(--wa);padding:18px;border-radius:16px;border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s}
+.seg-c:hover{transform:translateY(-2px);border-color:#1F5A3A}
+.seg-ic{width:42px;height:42px;border-radius:12px;color:var(--wa);background:#25D3661a;margin-bottom:10px}
+.seg-ic svg{width:22px;height:22px}
+.seg-c h3{font-size:17px;font-weight:800;margin-bottom:5px;line-height:1.15}
+.seg-c p{margin:0;font-size:13.8px;color:var(--suave);line-height:1.45}
+
+.mant{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.incluye{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.incluye li{display:flex;gap:14px;align-items:flex-start;padding:11px 14px;border-radius:14px;border:1px solid transparent;transition:background .25s,border-color .25s;font-size:14.5px;color:var(--suave)}
+.incluye li:hover{background:var(--fondo2);border-color:var(--linea)}
+.incluye b{display:block;color:var(--tinta);font:800 17px/1.2 var(--d);margin-bottom:2px}
+.cuadro-m{width:42px;height:42px;border-radius:12px;color:var(--rest);background:color-mix(in srgb,var(--rest) 15%,var(--capa2))}
+.cuadro-m svg{width:22px;height:22px}
+.monitor{--k:var(--rest);border-radius:20px;padding:20px;background:linear-gradient(165deg,#0E2219,var(--fondo2) 70%);border:1px solid #1E4A33;box-shadow:0 30px 60px -30px #52BE7E55}
+.mon-cab{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.mon-cab b{font:800 17px/1.2 var(--d)}
+.mon-cab em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--suave);font-variant-numeric:tabular-nums}
+.latido{width:10px;height:10px;border-radius:50%;background:var(--wa);box-shadow:0 0 0 0 #25D36688;animation:latido 2s infinite}
+@keyframes latido{70%{box-shadow:0 0 0 10px #25D36600}100%{box-shadow:0 0 0 0 #25D36600}}
+.mon-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mon-lista li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#ffffff08;font-size:14px;transition:background .3s}
+.mon-lista i{font-style:normal;font-weight:700;font-size:12.5px;color:var(--wa);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mon-lista i::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.mon-lista li.mirando{background:#ffffff12}
+.mon-lista li.mirando i{color:var(--suave)}
+.mon-lista li.mirando i::before{animation:parpadeo .5s infinite alternate}
+@keyframes parpadeo{to{opacity:.2}}
+.mon-pie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff14}
+.mon-pie b{display:block;font:800 16px/1.15 var(--d)}
+.mon-pie span{font-size:12.5px;color:var(--suave);line-height:1.35;display:block;margin-top:3px}
+
+.cifras-iw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cifra{padding:16px;border-radius:16px;background:linear-gradient(160deg,var(--capa2),var(--capa));border:1px solid var(--linea2);transition:transform .25s}
+.cifra:hover{transform:translateY(-2px)}
+.cifra b{display:block;font:800 clamp(28px,3vw,40px)/1 var(--d);letter-spacing:-.03em;background:linear-gradient(180deg,#fff,var(--led2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cifra span{display:block;margin-top:6px;font-size:13.5px;color:var(--suave);line-height:1.35}
+
+.enlaces-pie{display:flex;flex-wrap:wrap;gap:4px 18px}
+.pie .enlaces-pie a{text-decoration:none;color:var(--suave);padding:8px 0;background:linear-gradient(currentColor,currentColor) left 80%/0 1.5px no-repeat;transition:background-size .25s,color .2s}
+.pie .enlaces-pie a:hover{color:var(--tinta);background-size:100% 1.5px}
+
+@media (min-width:981px){
+  .srv{padding:clamp(14px,2vh,20px) 18px;gap:clamp(5px,.8vh,8px)}
+  .srv h3{font-size:clamp(18px,2.4vh,21px)}
+  .srv p{font-size:clamp(13.5px,1.7vh,14.5px)}
+  .srv ul{font-size:clamp(13px,1.6vh,14px)}
+  .seg-c{padding:clamp(12px,1.9vh,18px) 16px}
+  .seg-lista li{padding-block:clamp(6px,1.1vh,10px)}
+  .incluye li{padding-block:clamp(6px,1.1vh,11px)}
+  .mon-lista li{padding-block:clamp(7px,1.1vh,10px)}
+}
+@media (min-width:981px) and (max-height:800px){.srv ul{display:none}.seg-c p{font-size:13px}.tm-txt{padding-block:7px}}
+@media (min-width:981px) and (max-height:700px){.srv p,.etiquetas,.mon-pie{display:none}}
+@media (max-width:1120px){
+  .srv-rejilla{grid-template-columns:1fr 1fr}
+  .casos{grid-template-columns:1fr}
+  .seg{grid-template-columns:1fr}
+  .etapas{grid-template-columns:1fr 1fr}
+}
+@media (max-width:980px){
+  .mant{grid-template-columns:1fr}
+  .tiendas-mini{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){.seg-rejilla{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.menu-cab a.solo-esc{display:none}}
+@media (min-width:721px) and (max-width:1500px){.marca small{display:none}}
+.cab .boton{white-space:nowrap}
+@media (max-width:620px){
+  .srv-rejilla,.seg-rejilla,.etapas{grid-template-columns:1fr}
+  .caso{grid-template-columns:1fr}
+  .caso-foto{aspect-ratio:16/9;min-height:0}
+  .tiendas-mini{gap:10px}
+  .tm-txt{flex-direction:column;align-items:flex-start;gap:2px;font-size:13.5px}
+  .mon-pie{grid-template-columns:1fr}
+  .cifras-iw{gap:8px}
+  .cifra{padding:12px}
+  .cifra span{font-size:12.5px}
+  .etapas .num{font-size:38px;margin-bottom:8px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
 </style>
 
@@ -597,10 +749,11 @@ form.demo .boton{justify-content:center;margin-top:4px}
     <nav class="menu-cab" aria-label="Secciones" id="menu">
       <span class="pildora" id="pildora" aria-hidden="true"></span>
       <a href="#inicio" aria-label="Inicio"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><b>Inicio</b></a>
-      <a href="#plantillas" aria-label="Plantillas"><i class="ic" style="--i:url(iconos/h01-02.png)"></i><b>Plantillas</b></a>
-      <a href="#panel" aria-label="El panel"><i class="ic" style="--i:url(iconos/h02-04.png)"></i><b>El panel</b></a>
-      <a href="#trato" aria-label="Cómo trabajamos"><i class="ic" style="--i:url(iconos/h01-15.png)"></i><b><span class="largo">Cómo trabajamos</span><span class="corto">Contigo</span></b></a>
-      <a href="#nosotros" aria-label="Quiénes somos"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM14.5 19c.1-2-.6-3.7-1.8-4.9 3.7-.8 8.3.8 8.3 4.9z" fill="currentColor"/></svg><b>Nosotros</b></a>
+      <a href="#servicios" aria-label="Servicios"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg><b>Servicios</b></a>
+      <a href="#trabajos" aria-label="Trabajos"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6V4.6A1.6 1.6 0 0 1 10.1 3h3.8a1.6 1.6 0 0 1 1.6 1.6V6H20a1.5 1.5 0 0 1 1.5 1.5V12h-19V7.5A1.5 1.5 0 0 1 4 6zm2 0h3V5h-3zM2.5 13.5h8V15h3v-1.5h8V19a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19z" fill="currentColor"/></svg><b>Trabajos</b></a>
+      <a href="#seguridad" aria-label="Seguridad"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6zm-1.2 13.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z" fill="currentColor"/></svg><b>Seguridad</b></a>
+      <a href="#mantenimiento" aria-label="Mantenimiento"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg><b><span class="largo">Mantenimiento</span><span class="corto">Soporte</span></b></a>
+      <a href="#nosotros" class="solo-esc" aria-label="Quiénes somos"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM14.5 19c.1-2-.6-3.7-1.8-4.9 3.7-.8 8.3.8 8.3 4.9z" fill="currentColor"/></svg><b>Nosotros</b></a>
       <a href="#contacto" class="demo-m" aria-label="Solicita el servicio"><i class="ic" style="--i:url(iconos/h01-05.png)"></i><b>Solicitar</b></a>
     </nav>
     <div class="acciones-cab"><a class="boton p" href="#contacto">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
@@ -615,7 +768,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
       <div class="entra">
         <span class="etiqueta"><i></i>Contesta las 24 horas, también los domingos</span>
         <h1>Tu <span class="rota" id="rota"><i class="ic" style="--i:url(iconos/h04-01.png)"></i><span>gimnasio</span></span> contesta WhatsApp mientras atiendes.</h1>
-        <p class="sub">Reserva, resuelve las dudas de siempre y te avisa cuando hace falta una persona.</p>
+        <p class="sub">Reserva, resuelve las dudas de siempre y te avisa cuando hace falta una persona. Y si vendes, también tu tienda online y tu web.</p>
         <div class="botones">
           <a class="boton p" href="#contacto">Solicita el servicio para tu negocio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
           <a class="boton s" href="#plantillas"><i class="ic" style="--i:url(iconos/h08-06.png)"></i>Ver los vídeos</a>
@@ -647,7 +800,62 @@ form.demo .boton{justify-content:center;margin-top:4px}
 
   <div class="cinta" aria-hidden="true"><div class="pista-c" id="cinta"></div></div>
 
-  <!-- 2 · plantillas con sus vídeos -->
+  <!-- 2 · servicios -->
+  <section class="seccion" id="servicios">
+    <span class="palabra" aria-hidden="true">servicios · servicios</span>
+    <div class="env">
+      <div class="cabeza">
+        <div><span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>Qué hacemos</span><h2>Seis servicios, conectados entre sí.</h2></div>
+        <p class="entradilla">Se piden sueltos o juntos. Si los juntas, la tienda, el WhatsApp y el panel comparten pedidos, clientes y stock: lo que entra por un lado aparece en todos.</p>
+      </div>
+      <div class="srv-rejilla">
+        <a class="srv luz" href="#plantillas" style="--k:var(--wa)">
+          <span class="srv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="11" r="1.3" fill="currentColor"/><circle cx="16" cy="11" r="1.3" fill="currentColor"/></svg></span>
+          <h3>Asistente de WhatsApp</h3>
+          <p>En el WhatsApp oficial de tu negocio: reserva, cobra por Bizum con código y contesta las dudas de siempre.</p>
+          <ul><li>Citas, clases y plazas</li><li>Aviso a tu equipo si hace falta una persona</li><li>13 plantillas por oficio</li></ul>
+          <span class="srv-ir">Ver las plantillas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="srv luz" href="tiendas/" target="_blank" rel="noopener" style="--k:var(--taller)">
+          <span class="srv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.2 11h10.6l2-8H6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg></span>
+          <h3>Tienda online</h3>
+          <p>Catálogo, carrito y pago con tarjeta o Bizum en la pasarela de tu banco. El stock se descuenta solo.</p>
+          <ul><li>Pedidos de la web y de WhatsApp juntos</li><li>Cupones, rebajas y lotes</li><li>Textos legales y cookies incluidos</li></ul>
+          <span class="srv-ir">Abrir las tiendas de ejemplo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="srv luz" href="#trabajos" style="--k:var(--auto)">
+          <span class="srv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 19.5h21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h6M12 7c1.2 1.6 1.2 4.4 0 6" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></span>
+          <h3>Página web</h3>
+          <p>Rápida, clara en el móvil y con tus datos bien puestos para Google: horario, dirección, servicios y precios.</p>
+          <ul><li>Botón directo a tu WhatsApp</li><li>Formulario de contacto sin spam</li><li>Conexión cifrada (HTTPS)</li></ul>
+          <span class="srv-ir">Ver trabajos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="srv luz" href="#panel" style="--k:var(--led)">
+          <span class="srv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 8.5h19M8 8.5V18" stroke="currentColor" stroke-width="1.8"/><path d="M11 12h7M11 15h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <h3>Panel de gestión</h3>
+          <p>Para tu equipo, en el ordenador o el móvil: lo de hoy, la agenda, los pedidos y cada conversación.</p>
+          <ul><li>Contestas por el mismo chat</li><li>Estadísticas y quién hizo qué</li><li>Usuario de solo lectura para invitados</li></ul>
+          <span class="srv-ir">Probar el panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="srv luz" href="#trabajos" style="--k:var(--pelu)">
+          <span class="srv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 8.5h5M9.5 11.5h5M9.5 14.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></svg></span>
+          <h3>Apps</h3>
+          <p>Apps sencillas para tus clientes o tu equipo, en el móvil y en el navegador, con los mismos datos que el panel.</p>
+          <ul><li>Pedidos y avisos en el móvil</li><li>Android y navegador</li><li>Hechas para tu forma de trabajar</li></ul>
+          <span class="srv-ir">Ver trabajos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="srv srv-mant luz" href="#mantenimiento" style="--k:var(--rest)">
+          <span class="srv-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Mantenimiento mensual</h3>
+          <p>Lo dejamos funcionando y nos seguimos ocupando: vigilancia cada hora, copias, arreglos y tus cambios.</p>
+          <ul><li>Aviso si algo deja de responder</li><li>Primera respuesta en 24 h laborables</li><li>Mes a mes, sin permanencia larga</li></ul>
+          <span class="srv-ir">Qué incluye<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · plantillas con sus vídeos -->
   <section class="seccion" id="plantillas">
     <span class="palabra" aria-hidden="true">plantillas · plantillas</span>
     <div class="env">
@@ -669,7 +877,7 @@ form.demo .boton{justify-content:center;margin-top:4px}
     </div>
   </section>
 
-  <!-- 3 · el panel y cómo funciona -->
+  <!-- 4 · el panel y cómo funciona -->
   <section class="seccion" id="panel">
     <span class="palabra" aria-hidden="true">avisos · avisos · avisos</span>
     <div class="env">
@@ -706,58 +914,156 @@ form.demo .boton{justify-content:center;margin-top:4px}
     </div>
   </section>
 
-  <!-- 4 · cómo trabajamos y contacto -->
-  <section class="seccion" id="trato">
-    <span class="palabra" aria-hidden="true">contigo · contigo · contigo</span>
+  <!-- 5 · trabajos (portfolio) -->
+  <section class="seccion" id="trabajos">
+    <span class="palabra" aria-hidden="true">trabajos · trabajos</span>
     <div class="env">
-      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-15.png)"></i>Cómo trabajamos</span>
-      <h2>Lo hacemos contigo, no te damos un programa y adiós.</h2></div>
-      <div class="trato">
-      <div class="trato-c">
-        <div class="servicios">
-          <div class="servicio luz" style="--k:var(--led)"><i class="ic fondo-i" style="--i:url(iconos/h01-12.png)"></i><span class="cuadro"><i class="ic" style="--i:url(iconos/h01-12.png)"></i></span><h3>Asistente a medida</h3><p>Tus horarios, precios, normas y forma de hablar. Probado con cientos de conversaciones antes de estrenarlo.</p></div>
-          <div class="servicio luz" style="--k:var(--auto)"><i class="ic fondo-i" style="--i:url(iconos/h02-04.png)"></i><span class="cuadro"><i class="ic" style="--i:url(iconos/h02-04.png)"></i></span><h3>Panel para tu equipo</h3><p>Desde el ordenador o el móvil: lo de hoy, agenda, avisos y quién hizo cada cosa.</p></div>
-          <div class="servicio luz" style="--k:var(--rest)"><i class="ic fondo-i" style="--i:url(iconos/h02-05.png)"></i><span class="cuadro"><i class="ic" style="--i:url(iconos/h02-05.png)"></i></span><h3>Puesta en marcha</h3><p>WhatsApp oficial de tu negocio, contraseña, copias de seguridad y una prueba con un número real.</p></div>
-          <div class="servicio luz" style="--k:var(--gym)"><i class="ic fondo-i" style="--i:url(iconos/h02-08.png)"></i><span class="cuadro"><i class="ic" style="--i:url(iconos/h02-08.png)"></i></span><h3>Ajustes y mejoras</h3><p>Lo que el bot no supo contestar se revisa y se le enseña. Si necesitas algo nuevo, se añade.</p></div>
-        </div>
-        <ol class="pasos">
-          <li><span class="cuadro"><i class="ic" style="--i:url(iconos/h01-04.png)"></i></span><b>Demo con tu negocio</b>Con tus horarios y precios, para que veas cómo contestaría.</li>
-          <li><span class="cuadro"><i class="ic" style="--i:url(iconos/h02-08.png)"></i></span><b>Lo ajustamos contigo</b>Textos, casos especiales y qué pasa siempre por una persona.</li>
-          <li><span class="cuadro"><i class="ic" style="--i:url(iconos/h03-16.png)"></i></span><b>Lo encendemos</b>Primero con un número de prueba, después con tus clientes.</li>
-        </ol>
-        <p class="nota"><i class="ic" style="--i:url(iconos/h02-14.png)"></i><span>El asistente <b>no sustituye a tu equipo</b>: se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</span></p>
+      <div class="cabeza">
+        <div><span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6V4.6A1.6 1.6 0 0 1 10.1 3h3.8a1.6 1.6 0 0 1 1.6 1.6V6H20a1.5 1.5 0 0 1 1.5 1.5V12h-19V7.5A1.5 1.5 0 0 1 4 6zm2 0h3V5h-3zM2.5 13.5h8V15h3v-1.5h8V19a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19z" fill="currentColor"/></svg>Trabajos</span><h2>Lo que ya hemos construido.</h2></div>
+        <p class="entradilla">Dos proyectos para negocios de Guadalajara y cuatro tiendas de ejemplo abiertas: entra, añade al carrito y pregunta al asistente.</p>
       </div>
+      <div class="casos">
+        <article class="caso luz" style="--k:var(--gym)">
+          <div class="caso-foto"><img src="video/gimnasio.jpg" alt="Conversación del asistente de WhatsApp del gimnasio" width="1120" height="630" loading="lazy"></div>
+          <div class="caso-txt">
+            <span class="caso-quien">Gimnasio · Cabanillas del Campo</span>
+            <h3>Asistente de WhatsApp para socios y recepción</h3>
+            <p>Con su horario de clases y sus cuotas de verdad: altas, reservas de clase, bajas e imprevistos. Lo que necesita criterio llega a recepción.</p>
+            <ul class="etiquetas"><li>WhatsApp</li><li>Panel de recepción</li><li>Vigilancia cada hora</li></ul>
+          </div>
+        </article>
+        <article class="caso luz" style="--k:var(--taller)">
+          <div class="caso-cifras" aria-label="Cifras del proyecto">
+            <div><b>188</b><span>comprobaciones de compra con cada forma de pago</span></div>
+            <div><b>48</b><span>ataques simulados al servidor antes de darlo por bueno</span></div>
+            <div><b>4</b><span>piezas en un solo sistema</span></div>
+          </div>
+          <div class="caso-txt">
+            <span class="caso-quien">Tienda de suplementación · Guadalajara</span>
+            <h3>Tienda online, asistente de WhatsApp, portal y app de pedidos</h3>
+            <p>Un pedido por la web o por WhatsApp descuenta stock y aparece en el portal del equipo; el cliente recibe cada cambio de estado.</p>
+            <ul class="etiquetas"><li>Tienda online</li><li>WhatsApp</li><li>Portal de gestión</li><li>App</li></ul>
+          </div>
+        </article>
+      </div>
+      <div class="tiendas-mini">
+        <a class="tienda-m" href="tiendas/moda/" target="_blank" rel="noopener"><span class="tm-foto"><img src="trabajos/moda.jpg" alt="Portada de Lona &amp; Hilo, tienda de ropa de ejemplo" width="960" height="504" loading="lazy"></span><span class="tm-txt"><b>Lona &amp; Hilo</b><small>Moda</small></span></a>
+        <a class="tienda-m" href="tiendas/alimentacion/" target="_blank" rel="noopener"><span class="tm-foto"><img src="trabajos/alimentacion.jpg" alt="Portada de La Despensa de Olmo, tienda de alimentación de ejemplo" width="960" height="504" loading="lazy"></span><span class="tm-txt"><b>La Despensa de Olmo</b><small>Alimentación</small></span></a>
+        <a class="tienda-m" href="tiendas/perfumeria/" target="_blank" rel="noopener"><span class="tm-foto"><img src="trabajos/perfumeria.jpg" alt="Portada de Ámbar y Lirio, perfumería de ejemplo" width="960" height="504" loading="lazy"></span><span class="tm-txt"><b>Ámbar y Lirio</b><small>Perfumería</small></span></a>
+        <a class="tienda-m" href="tiendas/suplementos/" target="_blank" rel="noopener"><span class="tm-foto"><img src="trabajos/suplementos.jpg" alt="Portada de Forja Nutrición, tienda de suplementos de ejemplo" width="960" height="504" loading="lazy"></span><span class="tm-txt"><b>Forja Nutrición</b><small>Suplementos</small></span></a>
       </div>
     </div>
   </section>
 
-  <!-- 5 · quiénes somos -->
+  <!-- 6 · cómo trabajamos -->
+  <section class="seccion" id="trato">
+    <span class="palabra" aria-hidden="true">contigo · contigo · contigo</span>
+    <div class="env">
+      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led2)"><i class="ic" style="--i:url(iconos/h01-15.png)"></i>Cómo trabajamos</span>
+      <h2>Lo hacemos contigo, no te damos un programa y adiós.</h2></div>
+      <ol class="etapas">
+        <li class="luz"><span class="num">01</span><h3>Demo con tu negocio</h3><p>Montamos el asistente o la tienda con tus horarios, precios y productos, para que veas cómo quedaría antes de decidir nada.</p></li>
+        <li class="luz"><span class="num">02</span><h3>Lo ajustamos contigo</h3><p>Textos, casos especiales y qué pasa siempre por una persona. Lo probamos con cientos de conversaciones simuladas.</p></li>
+        <li class="luz"><span class="num">03</span><h3>Prueba real y entrega</h3><p>Desde un móvil que no es nuestro: reservas, pagos de prueba y un reinicio del servidor sin perder nada. Después, 15 minutos para enseñar el panel a tu equipo.</p></li>
+        <li class="luz"><span class="num">04</span><h3>Lo mantenemos</h3><p>15 días de garantía de montaje y, a partir de ahí, mantenimiento mensual: vigilancia, copias, arreglos y tus cambios.</p></li>
+      </ol>
+      <p class="nota"><i class="ic" style="--i:url(iconos/h02-14.png)"></i><span>El asistente <b>no sustituye a tu equipo</b>: se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</span></p>
+    </div>
+  </section>
+
+  <!-- 7 · seguridad -->
+  <section class="seccion" id="seguridad">
+    <span class="palabra" aria-hidden="true">seguridad · seguridad</span>
+    <div class="env">
+      <div class="cabeza">
+        <div><span class="antetitulo" style="color:var(--wa)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6zm-1.2 13.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z" fill="currentColor"/></svg>Seguridad y protección de datos</span><h2>Los datos de tus clientes, a salvo. Tu negocio, sin caídas.</h2></div>
+        <p class="entradilla">Lo que protege cada asistente y cada tienda que montamos, sin tecnicismos. Y lo dejamos por escrito en el contrato, con el encargo del tratamiento del RGPD.</p>
+      </div>
+      <div class="seg">
+        <div class="seg-lista" id="segLista">
+          <div class="seg-cab"><span class="escudo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6z" fill="currentColor"/><path d="m8.5 12 2.4 2.4 4.6-4.8" fill="none" stroke="#05140B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Antes de entregarlo</b><small>Si algo no sale en verde, no se entrega</small></div></div>
+          <ul>
+            <li><span class="tic" aria-hidden="true"></span>Intentamos romperlo: precios cambiados, pagos falsos y accesos sin contraseña</li>
+            <li><span class="tic" aria-hidden="true"></span>Restauramos una copia de seguridad para ver que funciona</li>
+            <li><span class="tic" aria-hidden="true"></span>Lo probamos desde un móvil que no es nuestro</li>
+            <li><span class="tic" aria-hidden="true"></span>Reiniciamos el servidor y comprobamos que no se pierde nada</li>
+            <li><span class="tic" aria-hidden="true"></span>Lo dejamos vigilado cada hora</li>
+          </ul>
+        </div>
+        <div class="seg-rejilla">
+          <div class="seg-c luz"><span class="seg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><h3>La tarjeta nunca pasa por nosotros</h3><p>Se paga en la pasarela del banco (Redsys o Stripe). Ni la web ni nuestro servidor ven los datos de la tarjeta. Bizum, PayPal y transferencia, en su propia app.</p></div>
+          <div class="seg-c luz"><span class="seg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg></span><h3>Panel con llave</h3><p>Contraseña larga y única por negocio, captcha al tercer fallo y bloqueo al quinto. Registro de accesos y usuario invitado de solo lectura.</p></div>
+          <div class="seg-c luz"><span class="seg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 11 2.3 2.3 4.7-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>WhatsApp oficial de Meta</h3><p>Nada de apps no oficiales. El bot solo acepta mensajes firmados por Meta y su llave de acceso es privada.</p></div>
+          <div class="seg-c luz"><span class="seg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.6-3.7 3.4-6 7-6s6.4 2.3 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><h3>RGPD de verdad</h3><p>Tú eres el responsable y nosotros tratamos los datos solo para dar el servicio. Desde el panel se buscan, descargan o borran los de una persona.</p></div>
+          <div class="seg-c luz"><span class="seg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 6v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><h3>Copias y servidores en Europa</h3><p>Copia de seguridad diaria y servidor de pago en Frankfurt con disco propio: un reinicio no borra reservas, pedidos ni chats.</p></div>
+          <div class="seg-c luz"><span class="seg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span><h3>Formularios contra robots</h3><p>Campos trampa invisibles, límite de intentos y conexión cifrada en todo. Si hubiera un incidente de seguridad, te avisamos en menos de 24 horas.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · mantenimiento mensual -->
+  <section class="seccion" id="mantenimiento">
+    <span class="palabra" aria-hidden="true">cada mes · cada mes</span>
+    <div class="env">
+      <div class="cabeza">
+        <div><span class="antetitulo" style="color:var(--rest)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg>Mantenimiento mensual</span><h2>Después de entregarlo, seguimos ahí cada mes.</h2></div>
+        <p class="entradilla">Una cuota fija al mes que se acuerda en tu propuesta. Tú te ocupas de tu negocio; nosotros, de que el asistente, la tienda y el panel sigan funcionando.</p>
+      </div>
+      <div class="mant">
+        <ul class="incluye">
+          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vigilancia cada hora</b>Comprobamos que el bot, la web y WhatsApp responden, y nos llega un aviso si algo falla.</span></li>
+          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Soporte directo</b>Por correo o WhatsApp en horario laboral. Primera respuesta en 24 h laborables, antes si fallan la tienda o los pagos.</span></li>
+          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span><b>Arreglos y actualizaciones</b>Corrección de errores y actualizaciones de seguridad, sin que tengas que pedirlo.</span></li>
+          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Tus cambios pequeños</b>Un horario nuevo, un texto, lo que el bot no supo contestar. Los productos, precios y stock los cambias tú desde el panel.</span></li>
+          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Alojamiento y copias</b>Servidor, certificado HTTPS y copias de seguridad, todo incluido en la cuota.</span></li>
+        </ul>
+        <div class="monitor luz" id="monitor">
+          <div class="mon-cab"><span class="latido" aria-hidden="true"></span><b>Vigilancia de tu negocio</b><em id="monProx">próxima comprobación en 59:59</em></div>
+          <ul class="mon-lista" id="monLista">
+            <li><span>Asistente de WhatsApp</span><i>responde</i></li>
+            <li><span>Conexión con Meta</span><i>correcta</i></li>
+            <li><span>Tienda online</span><i>en línea</i></li>
+            <li><span>Panel del equipo</span><i>en línea</i></li>
+            <li><span>Copia de seguridad</span><i>hecha hoy</i></li>
+          </ul>
+          <div class="mon-pie">
+            <div><b>15 días</b><span>de garantía de montaje</span></div>
+            <div><b>Mes a mes</b><span>se deja avisando con 30 días</span></div>
+            <div><b>Sin sorpresas</b><span>servidor y mensajes de Meta, claros desde el principio</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · quiénes somos -->
   <section class="seccion" id="nosotros">
     <span class="palabra" aria-hidden="true">impactwere · impactwere</span>
     <div class="env nosotros">
       <div class="nos-texto">
         <span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(iconos/h01-15.png)"></i>Quiénes somos</span>
         <h2>Somos ImpactWere. Hacemos más fácil tu negocio.</h2>
-        <p class="entradilla">Un equipo pequeño de Guadalajara que construye herramientas digitales para negocios de barrio: gimnasios, autoescuelas, restaurantes, peluquerías, centros de estética, clínicas, academias, ópticas, talleres y escuelas infantiles. Nada de programas genéricos: cada cosa se hace con tus horarios, tus precios y tu forma de hablar, y se prueba antes de que la vea un cliente.</p>
+        <p class="entradilla">Un equipo pequeño de Guadalajara que construye asistentes de WhatsApp, tiendas online, webs y apps para negocios de barrio: gimnasios, autoescuelas, restaurantes, peluquerías, clínicas, academias, talleres, tiendas… Nada de programas genéricos: cada cosa se hace con tus horarios, tus precios y tu forma de hablar, y se prueba antes de que la vea un cliente.</p>
         <ul class="ventajas">
           <li><span class="cuadro" style="--k:var(--led)"><i class="ic" style="--i:url(iconos/h02-14.png)"></i></span><span><b>Trato directo</b>Hablas siempre con quien lo construye, sin centralitas.</span></li>
           <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(iconos/h02-08.png)"></i></span><span><b>Probado a fondo</b>Cientos de conversaciones simuladas antes de encenderlo.</span></li>
-          <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Tus datos, tuyos</b>Panel con contraseña, copias de seguridad y nada de vender datos.</span></li>
+          <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(iconos/h01-13.png)"></i></span><span><b>Tus datos, tuyos</b>Nunca los vendemos ni los usamos para otra cosa que darte el servicio.</span></li>
         </ul>
       </div>
       <div class="nos-lado">
         <img class="logo-iw" src="marca/logo-horizontal.jpg" alt="ImpactWere · Haz más fácil tu negocio · Chatbots, Apps y Páginas web" width="1672" height="941" loading="lazy">
-        <div class="lineas-iw">
-          <div class="linea-iw luz"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="11" r="1.3" fill="currentColor"/><circle cx="16" cy="11" r="1.3" fill="currentColor"/></svg></span><div><h3>Chatbots</h3><p>Asistentes de WhatsApp que reservan, cobran por código y resuelven las dudas de siempre.</p></div></div>
-          <div class="linea-iw luz"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><h3>Apps</h3><p>Paneles para tu equipo y apps sencillas para tus clientes, en el móvil o el ordenador.</p></div></div>
-          <div class="linea-iw luz"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 19.5h21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 10h6M12 7c1.2 1.6 1.2 4.4 0 6" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></span><div><h3>Páginas web</h3><p>Webs rápidas y claras que se ven bien en el móvil, con tus datos para Google.</p></div></div>
+        <div class="cifras-iw">
+          <div class="cifra luz"><b>13</b><span>plantillas de WhatsApp, una por oficio</span></div>
+          <div class="cifra luz"><b>4</b><span>tiendas de ejemplo abiertas para probar</span></div>
+          <div class="cifra luz"><b>24 h</b><span>como máximo para la primera respuesta</span></div>
         </div>
         <a class="correo-iw luz" href="mailto:impactwere@gmail.com?subject=Quiero%20saber%20m%C3%A1s%20de%20ImpactWere"><span class="cuadro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><small>Escríbenos</small><b>impactwere@gmail.com</b></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
     </div>
   </section>
 
-  <!-- 6 · solicitar el servicio -->
+  <!-- 10 · solicitar el servicio -->
   <section class="seccion" id="contacto">
     <span class="palabra" aria-hidden="true">tu negocio · tu negocio</span>
     <div class="env solicitar">
@@ -798,7 +1104,8 @@ form.demo .boton{justify-content:center;margin-top:4px}
   <div class="env">
     <img class="logo-pie" src="marca/logo-circular.jpg" alt="" width="44" height="44" loading="lazy"><span><b>ImpactWere</b> · Chatbots, apps y páginas web · <a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a></span>
     <span class="iconos-pie" aria-hidden="true"><i class="ic" style="--i:url(iconos/h04-01.png)"></i><i class="ic" style="--i:url(iconos/h05-01.png)"></i><i class="ic" style="--i:url(iconos/h06-01.png)"></i><i class="ic" style="--i:url(iconos/h07-01.png)"></i></span>
-    <span>Las conversaciones y los vídeos son de las plantillas, con datos de demostración.</span>
+    <nav class="enlaces-pie" aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#trabajos">Trabajos</a><a href="#seguridad">Seguridad</a><a href="#mantenimiento">Mantenimiento</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a></nav>
+    <span>Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>
 </footer>
 
@@ -1270,12 +1577,39 @@ function alScroll() {
 }
 addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: true }); alScroll();
 
+// ---------- seguridad: la lista de antes de entregar se va marcando; mantenimiento: el monitor comprueba ----------
+(() => {
+  const filas = [...document.querySelectorAll('#segLista li')];
+  if (reducido) filas.forEach((li) => li.classList.add('ok'));
+  else new IntersectionObserver((es, obs) => {
+    if (!es[0].isIntersecting) return; obs.disconnect();
+    filas.forEach((li, i) => setTimeout(() => li.classList.add('ok'), 350 + i * 420));
+  }, { threshold: .45 }).observe($('segLista'));
+
+  const lineas = [...document.querySelectorAll('#monLista li')];
+  const textos = lineas.map((li) => li.querySelector('i').textContent);
+  let quedan = 3599, visible = false, giro = 0;
+  const reloj = () => { const m = Math.floor(quedan / 60), s = quedan % 60; $('monProx').textContent = `próxima comprobación en ${m}:${String(s).padStart(2, '0')}`; };
+  reloj();
+  if (reducido) return;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: .2 }).observe($('monitor'));
+  setInterval(() => { if (!visible) return; quedan = quedan > 0 ? quedan - 1 : 3599; reloj(); }, 1000);
+  // cada 3 s se repasa una línea: «comprobando…» y vuelve a verde
+  setInterval(() => {
+    if (!visible) return;
+    const n = giro++ % lineas.length, li = lineas[n];
+    li.classList.add('mirando'); li.querySelector('i').textContent = 'comprobando…';
+    setTimeout(() => { li.classList.remove('mirando'); li.querySelector('i').textContent = textos[n]; }, 900);
+  }, 3000);
+})();
+
 // ---------- menú: la píldora sigue a la sección en pantalla ----------
 const enlaces = [...document.querySelectorAll('.menu-cab a')];
-const SECCIONES = ['inicio', 'plantillas', 'panel', 'trato', 'nosotros', 'contacto'];
+const SECCIONES = ['inicio', 'servicios', 'plantillas', 'panel', 'trabajos', 'trato', 'seguridad', 'mantenimiento', 'nosotros', 'contacto'];
 let seccionActual = '';
 function pildora(a) { const p = $('pildora'); if (!a) { p.style.opacity = 0; return; } p.style.opacity = 1; p.style.left = a.offsetLeft + 'px'; p.style.width = a.offsetWidth + 'px'; }
 function marcar(id) {
+  id = { plantillas: 'servicios', panel: 'servicios', trato: 'trabajos' }[id] || id;
   if (id === seccionActual) return; seccionActual = id;
   let activo = null;
   enlaces.forEach((a) => { const si = a.hash === '#' + id; a.setAttribute('aria-current', String(si)); if (si && getComputedStyle(a).display !== 'none') activo = a; });
