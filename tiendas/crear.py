@@ -4,6 +4,11 @@
 #   tiendas/index.html   galería con todos los ejemplos
 import json, os, re, html
 from legal import paginas_legales
+import hashlib
+def V(nombre):
+    """?v=<huella del archivo>: el navegador pide el archivo nuevo en cuanto cambia (GitHub Pages guarda 10 min en caché)."""
+    try: return "?v=" + hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor", nombre), "rb").read()).hexdigest()[:8]
+    except OSError: return ""
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 e = html.escape
@@ -757,8 +762,8 @@ def pagina_tienda(c, prof):
 <link rel="icon" href="{prof}marca/icono-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{e(c["fuentes"])}">
-<link rel="stylesheet" href="{prof}tiendas/motor/tienda.css">
-{f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css">' if c.get("marca") else ""}
+<link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
+{f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css{V("marca.css")}">' if c.get("marca") else ""}
 <script type="application/ld+json">{jsonld(c)}</script>
 </head>
 <body>
@@ -804,9 +809,9 @@ def pagina_tienda(c, prof):
 </section>
 <div id="toast" role="status"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
-<script src="{prof}tiendas/motor/comun.js"></script>
-<script src="{prof}tiendas/motor/tienda.js"></script>
-<script src="{prof}tiendas/motor/cookies.js" data-id="{e(c["id"])}" defer></script>
+<script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
+<script src="{prof}tiendas/motor/tienda.js{V("tienda.js")}"></script>
+<script src="{prof}tiendas/motor/cookies.js{V("cookies.js")}" data-id="{e(c["id"])}" defer></script>
 </body>
 </html>
 """
@@ -823,7 +828,7 @@ def pagina_panel(c, prof):
 <title>Panel · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="{prof}marca/icono-32.png">
-<link rel="stylesheet" href="{prof}tiendas/motor/panel.css">
+<link rel="stylesheet" href="{prof}tiendas/motor/panel.css{V("panel.css")}">
 </head>
 <body class="app">
 {aviso(c, True)}
@@ -832,10 +837,10 @@ def pagina_panel(c, prof):
 <main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
-<script src="{prof}tiendas/motor/comun.js"></script>
-<script src="{prof}tiendas/motor/acceso.js"></script>
-<script src="{prof}tiendas/motor/admin.js"></script>
-<script src="{prof}tiendas/motor/panel.js"></script>
+<script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
+<script src="{prof}tiendas/motor/acceso.js{V("acceso.js")}"></script>
+<script src="{prof}tiendas/motor/admin.js{V("admin.js")}"></script>
+<script src="{prof}tiendas/motor/panel.js{V("panel.js")}"></script>
 </body>
 </html>
 """
@@ -862,7 +867,7 @@ def pagina_demo(c, prof):
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="{"Portal de gestión" if c.get("contactoWhatsapp") else "Demostración del asistente de WhatsApp"} de {e(c["nombre"])}: pedidos, stock y atención.">
 <link rel="icon" href="{prof}marca/icono-32.png">
-<link rel="stylesheet" href="{prof}tiendas/motor/panel.css">
+<link rel="stylesheet" href="{prof}tiendas/motor/panel.css{V("panel.css")}">
 </head>
 <body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>
 {aviso(c, True)}
@@ -879,11 +884,11 @@ def pagina_demo(c, prof):
 </main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
-<script src="{prof}tiendas/motor/comun.js"></script>
-{f'<script src="{prof}tiendas/motor/acceso.js"></script>' if c.get("_portal") else ''}
-<script src="{prof}tiendas/motor/admin.js"></script>
-<script src="{prof}tiendas/motor/panel.js"></script>
-<script src="{prof}tiendas/motor/demo.js"></script>
+<script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
+{f'<script src="{prof}tiendas/motor/acceso.js{V("acceso.js")}"></script>' if c.get("_portal") else ''}
+<script src="{prof}tiendas/motor/admin.js{V("admin.js")}"></script>
+<script src="{prof}tiendas/motor/panel.js{V("panel.js")}"></script>
+<script src="{prof}tiendas/motor/demo.js{V("demo.js")}"></script>
 </body>
 </html>
 """
@@ -908,7 +913,7 @@ _dsab = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "sabore
 if os.path.isdir(_dsab): AJ7["iconosSabor"] = {os.path.splitext(f)[0]: f"arte/sabores/{f}" for f in sorted(os.listdir(_dsab)) if f.lower().endswith((".png", ".webp", ".jpg"))}  # WhatsApp de asesorías de Chechu (el mismo de su Instagram)
 _dico = os.path.join(os.path.dirname(_dsab), "i"); AJ7["iconosPerfil"] = sorted(os.path.splitext(f)[0] for f in os.listdir(_dico) if f.startswith("perfil-") and f.endswith(".png")) if os.path.isdir(_dico) else []  # iconos del menú de «Mi cuenta» (encargo 03, sección C)
 _n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
-_d3d = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "3d"); AJ7["botes3d"] = {os.path.splitext(f)[0]: {"src": f"/propuestas/aj7/arte/3d/{f}", "n": 24, "cols": 6, "px": 448} for f in sorted(os.listdir(_d3d)) if f.endswith(".webp")} if os.path.isdir(_d3d) else {}  # botes modelados en Blender (hoja de 24 fotogramas: el bote se abre)
+_d3d = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "3d"); AJ7["botes3d"] = {os.path.splitext(f)[0]: {"src": f"/propuestas/aj7/arte/3d/{f}?v={int(os.path.getmtime(os.path.join(_d3d, f)))}", "n": 24, "cols": 6, "px": 448} for f in sorted(os.listdir(_d3d)) if f.endswith(".webp")} if os.path.isdir(_d3d) else {}  # botes modelados en Blender (hoja de 24 fotogramas: el bote se abre)
 _dfot = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "fotos"); AJ7["etiquetas"] = {d: f"fotos/{d}/etiqueta.jpg" for d in sorted(os.listdir(_dfot)) if os.path.isfile(os.path.join(_dfot, d, "etiqueta.jpg"))} if os.path.isdir(_dfot) else {}  # tabla nutricional de la etiqueta (de la web de AJ7 o de la marca)
 _dnut = os.path.join(AQUI, "datos", "aj7-nutricion.json"); AJ7["nutricion"] = {"p" + k: v for k, v in json.load(open(_dnut, encoding="utf-8")).items()} if os.path.exists(_dnut) else {}  # tabla nutricional normalizada (datos/nutricion/datos.py)
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
