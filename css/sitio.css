@@ -1177,4 +1177,32 @@ form.sol{flex:1}
 }
 @media (min-width:2200px){:root{--ancho:1640px}}
 
+
+/* portada: «Todo lo que hacemos» */
+.grandes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.gran{--k:var(--led);position:relative;display:flex;flex-direction:column;padding:clamp(18px,1.8vw,26px);padding-top:clamp(84px,7.4vw,112px);margin-top:clamp(40px,3.6vw,56px);border-radius:22px;text-decoration:none;color:var(--tinta);border:1px solid color-mix(in srgb,var(--k) 26%,var(--linea));background:linear-gradient(170deg,color-mix(in srgb,var(--k) 12%,var(--capa)),var(--fondo2) 62%);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.gran:hover{transform:translateY(-6px);border-color:var(--k);box-shadow:0 34px 60px -34px var(--k)}
+.gran-ico{position:absolute;left:clamp(12px,1.4vw,20px);top:clamp(-56px,-3.6vw,-40px);width:clamp(110px,10.5vw,160px);height:auto;filter:drop-shadow(0 22px 22px #000b);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.gran:hover .gran-ico{transform:translateY(-10px) rotate(-6deg) scale(1.08)}
+.gran h3{font-size:clamp(20px,1.7vw,26px);font-weight:800;margin-bottom:8px}
+.gran p{margin:0 0 12px;color:var(--suave);font-size:clamp(14.5px,1.1vw,16.5px);line-height:1.45}
+.gran ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;font-size:clamp(13.5px,1vw,15px)}
+.gran li{position:relative;padding-left:18px}
+.gran li::before{content:"";position:absolute;left:2px;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+.gran .ver{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--k);font-size:15px}
+.gran .ver svg{width:16px;height:16px;transition:transform .25s}
+.gran:hover .ver svg{transform:translateX(4px)}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.mini{--k:var(--led);display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:16px;text-decoration:none;color:var(--tinta);border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s}
+.mini:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--k) 60%,var(--linea2))}
+.mini img{width:54px;height:54px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 10px #0009);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.mini:hover img{transform:rotate(-8deg) scale(1.12)}
+.mini b{display:block;font:800 16px/1.2 var(--d)}
+.mini small{color:var(--suave);font-size:13.5px}
+.mini-ir{margin-left:auto;width:18px;height:18px;color:var(--tenue);display:grid}
+.mini-ir svg{width:18px;height:18px}
+#ofrecemos .cabeza-c h2{max-width:26ch}
+@media (max-width:1100px){.grandes{grid-template-columns:repeat(2,minmax(0,1fr))}.gran-ico{width:120px;top:-46px}.gran{padding-top:88px;margin-top:46px}}
+@media (max-width:620px){.grandes{grid-template-columns:1fr}.minis{grid-template-columns:1fr}.gran{padding-top:74px}.gran-ico{width:104px;top:-40px}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}

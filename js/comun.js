@@ -164,7 +164,7 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
 // ---------- aparición al hacer scroll: las tarjetas entran una tras otra al verse ----------
 (() => {
   if (reducido || !('IntersectionObserver' in window)) return;
-  const SEL = '.srv, .capa-c, .caso, .tienda-m, .paso-f, .cifra, .incluye li, .monitor, .etapas li, .cierre-caja, .cabeza, .cabeza-c, .ventana, .puntos li';
+  const SEL = '.gran, .mini, .srv, .capa-c, .caso, .tienda-m, .paso-f, .cifra, .incluye li, .monitor, .etapas li, .cierre-caja, .cabeza, .cabeza-c, .ventana, .puntos li';
   const els = [...document.querySelectorAll(SEL)].filter((el) => !el.closest('.hero-p, .portada'));
   if (!els.length) return;
   const obs = new IntersectionObserver((es) => {
