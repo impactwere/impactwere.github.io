@@ -14,7 +14,7 @@
    - data-angulo, data-alto, data-zoom  encuadre.
    Se gira arrastrando y vuelve solo a su sitio. Se carga al acercarse a la pantalla y solo se dibuja mientras se ve.
    Al tocarlo lanza el evento «obj3d:clic» (y «obj3d:listo» cuando termina de cargar).
-   Desde otro script: caja.obj3d = { resalta(nombre|null), pantalla(indice), impulso(), luz(color), ritmo(v) }.
+   Desde otro script: caja.obj3d = { resalta(nombre|null), pantalla(indice), impulso(), saluda(), luz(color), ritmo(v) }.
    Si no hay WebGL o falla la carga, se queda lo que haya dentro del div (una imagen de respaldo, si se pone). */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -248,6 +248,7 @@ async function monta(caja) {
     resalta(nombre) { parteFuera = partes.find((p) => p.nombre === nombre) || null; despierta(); },
     pantalla(i) { ponPantalla(i, true); },
     impulso,
+    saluda() { acciones.forEach((x) => x.reset().play()); impulso(); },
     luz(color) { try { colorLuz.set(color); } catch { /* color no válido: se queda el que había */ } despierta(); },
     ritmo(v) { ritmo = v; },
   };

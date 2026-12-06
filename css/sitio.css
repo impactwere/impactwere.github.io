@@ -1241,7 +1241,7 @@ form.sol{flex:1}
 .telon b{position:absolute;inset:0;display:block;background:center/cover no-repeat}
 .t-lejos{inset:-8% -5%;opacity:.5;transform:translate3d(calc(var(--px) * -8px),calc(var(--py) * -6px - var(--s) * 5vh),0)}
 .t-lejos b{background-image:url(../render/capa-lejos.webp);filter:hue-rotate(var(--giro,0deg))}
-.t-media{inset:-22% -7%;opacity:.62;transform:translate3d(calc(var(--px) * -22px),calc(var(--py) * -16px + 12vh - var(--s) * 26vh),0)}
+.t-media{inset:-22% -7%;opacity:.52;transform:translate3d(calc(var(--px) * -22px),calc(var(--py) * -16px + 12vh - var(--s) * 26vh),0)}
 .t-media b{background-image:url(../render/capa-media.webp);animation:telon-media 38s ease-in-out infinite alternate}
 .t-cerca{inset:-40% -12%;opacity:.42;transform:translate3d(calc(var(--px) * -48px),calc(var(--py) * -34px + 26vh - var(--s) * 56vh),0)}
 .t-cerca b{background-image:url(../render/capa-cerca.webp);animation:telon-cerca 52s ease-in-out infinite alternate}
@@ -1307,5 +1307,13 @@ form.sol{flex:1}
 .pagina-seguridad .t-cerca b,.pagina-mantenimiento .t-cerca b{filter:hue-rotate(-118deg)}
 .pagina-trabajos .t-cerca b{filter:hue-rotate(-42deg)}
 .pagina-contacto .telon::after{background:radial-gradient(60% 80% at 30% 50%,#07050fcc,transparent 70%),radial-gradient(40% 70% at 78% 52%,#07050fa6,transparent 72%),linear-gradient(180deg,#07050f99,transparent 18%,transparent 82%,#07050fb3)}
+
+/* contacto: el robot 3D asoma por encima de la conversación */
+.charla-col{position:relative;min-width:0}
+.charla-col .charla{position:relative;z-index:1}
+.obj3d.charla-robot{position:absolute;right:10px;bottom:calc(100% - 112px);width:230px;height:230px;z-index:0;animation:asoma-entra 1s .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes asoma-entra{from{transform:translateY(70%);opacity:0}}
+.pagina-contacto .t-media{opacity:.34}
+@media (max-width:980px){.charla-col{margin-top:70px}.obj3d.charla-robot{width:180px;height:180px;bottom:calc(100% - 88px);order:0;margin:0}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
