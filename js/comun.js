@@ -142,7 +142,8 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   const pild = $('pildora');
   const visible = (a) => a && getComputedStyle(a).display !== 'none';
   const pon = (a, sinTransicion) => {
-    if (!visible(a)) { pild.style.opacity = 0; return; }
+    // «Contacto» va fijo a la derecha en el móvil y ya se distingue por su color: ahí la píldora no pinta nada
+    if (!visible(a) || getComputedStyle(a).position === 'sticky') { pild.style.opacity = 0; return; }
     if (sinTransicion) pild.style.transition = 'none';
     pild.style.opacity = 1; pild.style.left = a.offsetLeft + 'px'; pild.style.width = a.offsetWidth + 'px';
     if (sinTransicion) requestAnimationFrame(() => { pild.style.transition = ''; });

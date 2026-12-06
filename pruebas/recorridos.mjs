@@ -16,7 +16,7 @@ const ok = (cond, texto, detalle = '') => { actual.pasos.push({ bien: !!cond, te
 const abre = async (p, pag, extra = '') => { await p.goto(`${base}/${pag}${pag.includes('.') || pag === '' ? '' : '.html'}${extra}`, { waitUntil: 'load', timeout: 30000 }); await espera(1200); };
 const texto = (p, sel) => p.$eval(sel, (e) => e.innerText.trim()).catch(() => '');
 const seVe = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }, sel);
-const toca = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.evaluate((x) => x.scrollIntoView({ block: 'center' })); await espera(250); const tactil = (await p.viewport()).hasTouch; try { if (tactil) await e.tap(); else await e.click(); } catch { await e.evaluate((x) => x.click()); } await espera(350); return true; };
+const toca = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.evaluate((x) => x.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(300); const tactil = (await p.viewport()).hasTouch; try { if (tactil) await e.tap(); else await e.click(); } catch { await e.evaluate((x) => x.click()); } await espera(350); return true; };
 const foto = async (p, nombre) => { if (fotos) await p.screenshot({ path: path.join(fotos, `${actual.id}-${nombre}.jpg`), type: 'jpeg', quality: 72 }); };
 const sinErrores = (p, cuando) => ok(!p.errores.length, `sin errores ${cuando}`, p.errores.join(' | '));
 
@@ -60,6 +60,8 @@ const PERSONAS = {
     await toca(p, '#fEnviar'); await espera(1500);
     const fin = await texto(p, '#hiloC');
     ok(/Recibido, Marta/.test(fin), 'tras enviar le dicen que está recibido y cuándo contestan', fin.slice(-160));
+    const caja = await p.evaluate(() => { const e = document.querySelector('#hiloC .recibido'); if (!e) return null; const r = e.getBoundingClientRect(), barra = document.querySelector('#menu').getBoundingClientRect(); return { ancho: r.width, arriba: r.top, abajo: r.bottom, alto: innerHeight, barra: barra.top }; });
+    ok(caja && caja.ancho > 120 && caja.arriba >= 0 && caja.abajo <= Math.min(caja.alto, caja.barra) + 2, 'y ese «recibido» se ve en pantalla sin buscarlo (no queda fuera ni tapado por la barra)', JSON.stringify(caja));
     ok(p.fuera.filter((u) => /formsubmit/.test(u)).length === 1 && /Marta Ruiz/.test(p.fuera.join(' ')) && /600 11 22 33/.test(p.fuera.join(' ')), 'la solicitud sale una sola vez, con su nombre y su teléfono', p.fuera.join(' '));
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda a lo ancho');
     await foto(p, '3-enviado'); sinErrores(p, 'en todo el recorrido'); await p.close();
@@ -170,7 +172,7 @@ const PERSONAS = {
     // el servicio de formularios caído: tiene que quedar una salida
     const q = await pestana(b, { ancho: 390, alto: 844, corta: /formsubmit\.co/ });
     await abre(q, 'contacto'); await rellena(q, { nombre: 'Andrés', negocio: 'Bar' }); await toca(q, '#fEnviar'); await espera(1500);
-    ok(await q.$eval('#resultado', (e) => !e.hidden), 'si el envío falla, sale el plan B (WhatsApp, correo o copiar)');
+    ok(await q.$eval('#resultado', (e) => !e.hidden), 'si el envío falla, sale el plan B (WhatsApp, correo o copiar)', await q.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nota «${document.querySelector('#formNota')?.textContent}», ${location.href}`));
     ok(await q.$eval('#abrirWa', (e) => /wa\.me\/34659367217\?text=Hola/.test(e.href)), 'el botón de WhatsApp lleva el mensaje ya escrito');
     ok(await q.$eval('#abrirCorreo', (e) => /^mailto:impactwere@gmail\.com\?subject=/.test(e.href)), 'y el del correo también');
     ok(/Andrés/.test(await texto(q, '#mensaje')), 'el mensaje se ve para poder copiarlo');

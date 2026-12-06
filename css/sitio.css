@@ -263,7 +263,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .tarea .cuadro .ic{font-size:19px}
 .tarea.nueva{animation:llega .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes llega{from{opacity:0;transform:translateY(-16px) scale(.97);max-height:0;padding-top:0;padding-bottom:0}}
-.tarea small{grid-column:2;font-weight:700;font-size:12px;color:color-mix(in srgb,var(--k) 70%,#000)}
+.tarea small{grid-column:2;font-weight:700;font-size:12px;color:color-mix(in srgb,var(--k) 58%,#000)}
 .tarea p{grid-column:2;margin:0;font-size:14px;line-height:1.35}
 .tarea button{grid-column:3;grid-row:1/3;border:0;border-radius:9px;background:#172033;color:#fff;font:700 12.5px/1 var(--t);padding:10px 12px;white-space:nowrap;cursor:pointer;transition:transform .12s,background .2s}
 .tarea button:hover{background:#2A3A5E}
@@ -813,9 +813,9 @@ main{min-height:calc(100svh - 160px)}
 .linea-t .riel{position:relative;width:100%;height:5px;border-radius:99px;background:#ffffff1f;overflow:hidden;transition:height .2s}
 .linea-t:hover .riel,.linea-t:focus-visible .riel{height:8px}
 .linea-t:focus-visible{box-shadow:0 0 0 3px var(--led);border-radius:8px}
-.cargado,.hecho{position:absolute;inset:0;transform-origin:left;transform:scaleX(0)}
+.riel .cargado,.riel .hecho{position:absolute;inset:0;transform-origin:left;transform:scaleX(0)}
 .cargado{background:#ffffff26}
-.hecho{background:linear-gradient(90deg,var(--k),color-mix(in srgb,var(--k) 60%,#fff))}
+.riel .hecho{background:linear-gradient(90deg,var(--k),color-mix(in srgb,var(--k) 60%,#fff))}
 .previa{position:absolute;bottom:44px;left:0;width:192px;transform:translateX(-50%) translateY(6px);opacity:0;pointer-events:none;border-radius:10px;overflow:hidden;border:1px solid var(--linea2);background:#000;box-shadow:0 18px 40px -12px #000;transition:opacity .15s,transform .15s}
 .previa.visible{opacity:1;transform:translateX(-50%)}
 .previa .img{display:block;width:192px;height:108px;background-repeat:no-repeat}
@@ -907,8 +907,10 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
 .msg.yo small{font-size:11.5px;opacity:.65;text-decoration:underline}
 .msg.yo:hover{filter:brightness(1.15)}
 .msg.yo[disabled]{cursor:default}
-.msg.hecho{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 14%,var(--capa2))}
-.msg.hecho a{color:var(--wa);font-weight:700}
+.msg.recibido{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 14%,var(--capa2))}
+.msg.recibido a{color:var(--wa);font-weight:700}
+.msg.recibido:focus{outline:none}
+.msg.recibido{scroll-margin:96px 0 124px}
 .msg.escribe{display:flex;gap:4px;padding:14px}
 .msg.escribe i{width:7px;height:7px;border-radius:50%;background:var(--suave);animation:salta 1s infinite}
 .msg.escribe i:nth-child(2){animation-delay:.15s}.msg.escribe i:nth-child(3){animation-delay:.3s}
@@ -981,7 +983,7 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
 .capa-c:hover::after,.capa-c.activa::after{opacity:1;scale:1.4}
 .capa-c .seg-ic{width:50px;height:50px;border-radius:14px;color:var(--k);background:color-mix(in srgb,var(--k) 16%,var(--capa2));margin-bottom:14px}
 .capa-c .seg-ic svg{width:26px;height:26px}
-.capa-n{display:block;font-size:12.5px;font-weight:700;color:var(--k);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.capa-n{display:block;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--k) 62%,#fff);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .capa-c h3{font-size:clamp(19px,1.5vw,22px);font-weight:800;margin-bottom:8px;line-height:1.15}
 .capa-c p{margin:0;font-size:15.5px;color:var(--suave);line-height:1.5}
 
@@ -1338,7 +1340,7 @@ form.sol{flex:1}
 .paso-c img{width:72px;height:72px;flex:none;transition:transform .3s}
 .paso-c:hover img{transform:rotate(-7deg) scale(1.08)}
 .paso-c b{display:block;color:var(--tinta);font:800 19px/1.2 var(--d);margin-bottom:2px}
-.paso-c::after{content:counter(pc,decimal-leading-zero);position:absolute;right:16px;top:50%;translate:0 -50%;font:800 22px/1 var(--d);color:color-mix(in srgb,var(--k) 70%,transparent)}
+.paso-c::before{content:counter(pc,decimal-leading-zero);position:absolute;right:16px;top:50%;translate:0 -50%;font:800 22px/1 var(--d);color:color-mix(in srgb,var(--k) 70%,transparent)}
 .pagina-contratar .hero-p h1{max-width:15ch}
 .pagina-contratar .mon-cab em{margin-left:auto}
 .pagina-contratar .etapas a,.hero-p .entradilla a{color:var(--led2)}
@@ -1450,7 +1452,7 @@ form.sol{flex:1}
 .contrata-col .paso-c{padding:9px 40px 9px 10px;gap:10px;font-size:13px;margin-left:0!important}
 .contrata-col .paso-c img{width:46px;height:46px}
 .contrata-col .paso-c b{font-size:16px}
-.contrata-col .paso-c::after{right:12px;font-size:17px}
+.contrata-col .paso-c::before{right:12px;font-size:17px}
 .paso-c.senalada,.paso-c:target{border-color:color-mix(in srgb,var(--k) 75%,var(--linea2));box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 22%,transparent)}
 @media (max-width:980px){.contrata-col .obj3d{height:auto;max-height:none;order:0;margin:0}}
 @media (max-width:620px){.contrata-col .contrata-lado{grid-template-columns:minmax(0,1fr)}}
@@ -1493,8 +1495,12 @@ form.sol{flex:1}
 @media (max-width:620px){.duda summary{padding:14px;gap:11px}.duda-r{padding:0 14px 16px 14px}}
 
 /* ===== Con el dedo: nada que se pulse mide menos de 40 px ===== */
-@media (min-width:721px) and (max-width:1100px){.menu-cab a{min-height:40px;display:inline-flex;align-items:center}}
+@media (min-width:721px) and (max-width:1100px){.menu-cab a{min-height:42px;display:inline-flex;align-items:center}.menu-cab a.solo-icono{min-width:40px;justify-content:center}.cab .boton{min-height:42px}}
 @media (max-width:720px),(pointer:coarse){
+  .selector button{width:40px;height:40px}
+  .pie .enlaces-pie a{padding-block:11px}
+  .pista-giro{min-height:40px;padding-inline:14px}
+  .pie-marca a{display:inline-block;padding-block:11px}
   .capa{min-height:40px}
   .m-btn{width:40px;height:40px}
   .mon-ya{min-height:40px;padding-inline:14px}

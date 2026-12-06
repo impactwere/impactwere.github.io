@@ -97,9 +97,11 @@
       if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
       hilo.innerHTML = historia(pasos.length).replace(/<small>Cambiar<\/small>/g, '').replace(/data-vuelve="\d+"/g, 'disabled');
       pasos.forEach((p) => p.classList.remove('activo'));
-      hilo.insertAdjacentHTML('beforeend', `<div class="msg ella hecho">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34659367217">${CONFIG.telefono}</a>.</div>`);
+      hilo.insertAdjacentHTML('beforeend', `<div class="msg ella recibido" role="status" tabindex="-1">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34659367217">${CONFIG.telefono}</a>.</div>`);
       $('formNota').textContent = ''; $('pasoN').textContent = 'Enviada'; robot('saluda'); $('charla').classList.add('enviada'); $('charla').style.setProperty('--avance', 1);
       hilo.scrollTop = hilo.scrollHeight; campo.destello();
+      // que el «recibido» quede a la vista (en el móvil caía debajo de la barra) y lo lea un lector de pantalla
+      const fin = hilo.querySelector('.recibido'); fin.scrollIntoView({ block: 'nearest', behavior: reducido ? 'auto' : 'smooth' }); fin.focus({ preventScroll: true });
     } catch {
       // plan B: que lo mande por WhatsApp o correo, o lo copie
       $('resultado').hidden = false;

@@ -167,7 +167,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const dudosos = hallazgos.filter((x) => /^(no carga|imagen rota): /.test(x));
       for (const x of dudosos) { const r = await fetch(base + x.replace(/^[^:]+: /, '')).catch(() => null); if (r && r.ok) hallazgos = hallazgos.filter((y) => y !== x); }
       if (process.env.AXE && (ancho === anchos[0] || ancho === anchos[anchos.length - 1])) hallazgos.push(...await axe(p, process.env.AXE).catch((e) => [`axe no ha podido: ${e.message}`]));
-      if (fotos) await p.screenshot({ path: path.join(fotos, `${pag}-${ancho}.jpg`), type: 'jpeg', quality: 70, fullPage: false });
+      // --fotos: la primera pantalla; con --enteras, la página entera (la cabecera fija se suelta para que no tape)
+      if (fotos && a.includes('--enteras')) { await p.addStyleTag({ content: '.cab{position:absolute!important}.menu-cab{position:static!important}' }); await espera(200); }
+      if (fotos) await p.screenshot({ path: path.join(fotos, `${pag}-${ancho}.jpg`), type: 'jpeg', quality: 70, fullPage: a.includes('--enteras') });
       for (const x of new Set(hallazgos)) { total++; const k = `${pag}: ${x}`; resumen.set(k, [...(resumen.get(k) || []), ancho]); }
       await p.close();
       process.stderr.write(`${pag} ${ancho}: ${hallazgos.length} (${((Date.now() - t0) / 1000).toFixed(1)} s)
