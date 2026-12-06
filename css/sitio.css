@@ -1439,4 +1439,8 @@ form.sol{flex:1}
   .pie-nota{font-size:12px}
 }
 
+/* los modelos 3D entran con un fundido al terminar de cargar, en vez de aparecer de golpe */
+.obj3d:not(.cierre-robot) canvas{animation:obj-entra .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes obj-entra{from{opacity:0;scale:.94}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
