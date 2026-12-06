@@ -501,3 +501,6 @@
   .cats.compacto button{flex:none;white-space:nowrap;scroll-snap-align:start;padding:8px 12px;font-size:13px;border-radius:99px}
   .cats.compacto .env>:last-child{margin-right:14px}
 }
+
+/* tableta: si las categorías no caben, la fila se desliza en vez de ensanchar la página */
+@media (min-width:641px) and (max-width:1180px){.cats.compacto .env{overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:2px}.cats.compacto .env::-webkit-scrollbar{display:none}.cats.compacto button{flex:none}.cats.compacto .env>:first-child{margin-left:auto}.cats.compacto .env>:last-child{margin-right:auto}}
