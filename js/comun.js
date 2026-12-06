@@ -170,6 +170,7 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       const fuerza = Math.min(9, 2200 / Math.max(r.width, 1));   // las tarjetas anchas se inclinan menos
+      el.style.setProperty('--f', Math.round((x + .5) * 12));   // fotograma de los iconos que giran
       el.style.setProperty('--ry', (x * fuerza).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * fuerza).toFixed(2) + 'deg'); el.classList.add('dentro');
     });
     el.addEventListener('pointerleave', () => el.classList.remove('dentro'));

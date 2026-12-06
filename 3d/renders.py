@@ -177,8 +177,17 @@ def iconos():
         nueva_escena(1); return vacio('Icono')
 
     def foto(nombre, orto=6.2, pos=(4.2, -14, 3.6), objetivo=(0, 0, 0)):
-        quita(); estudio(); camara(pos, objetivo, orto=orto); dispara(os.path.join(RENDER, f'ico-{nombre}.png'), 512, 512)
+        quita(); estudio(); camara(pos, objetivo, orto=orto)
+        if GIROS:   # la pieza girando de lado a lado, fotograma a fotograma (luego se unen en una tira con ffmpeg)
+            if nombre in GIROS:
+                raiz = next(o for o in bpy.context.scene.objects if o.name.startswith('Icono'))
+                for k in range(N_GIRO):
+                    raiz.rotation_euler = (0, 0, math.radians(-52 + 104 * k / (N_GIRO - 1)))
+                    dispara(os.path.join(RENDER, f'giro-{nombre}-{k:02d}.png'), 240, 240)
+            return
+        dispara(os.path.join(RENDER, f'ico-{nombre}.png'), 512, 512)
 
+    GIROS = [x for x in os.environ.get('GIROS', '').split(',') if x]; N_GIRO = 13
     BL = lambda: material('Blanco', '#F5F3FF', rugo=0.35, emite=('#FFFFFF', 0.15))
     OS = lambda: material('Oscuro', '#150E28', rugo=0.7)
 
@@ -228,13 +237,14 @@ def iconos():
     foto('panel')
 
     # mantenimiento y seguridad: los modelos que ya hay, con cámara de icono
+    if GIROS: return
     O.engranajes(); foto('mantenimiento', orto=14.5, pos=(4, -30, 4), objetivo=(0.4, 0, 0.3))
     O.escudo()
     for o in bpy.context.scene.objects:
         if o.name.startswith('Dato'): o.hide_render = True
     foto('seguridad', orto=12.5, pos=(4.5, -30, 3), objetivo=(0, 0, -0.3))
 
-    mascota()
+    if not GIROS: mascota()
 
 
 def iconos2():

@@ -1316,4 +1316,11 @@ form.sol{flex:1}
 .pagina-contacto .t-media{opacity:.34}
 @media (max-width:980px){.charla-col{margin-top:70px}.obj3d.charla-robot{width:180px;height:180px;bottom:calc(100% - 88px);order:0;margin:0}}
 
+/* iconos que giran: una tira de 13 fotos de Blender (render/giro-*.webp); js/comun.js pone --f (0 a 12) según el cursor */
+.gran-ico.giro{display:block;aspect-ratio:1;background-repeat:no-repeat;background-size:1300% 100%;background-position:0 0;animation:giro-solo 4.6s steps(12) infinite alternate}
+@keyframes giro-solo{from{background-position:0 0}to{background-position:100% 0}}
+.gran.dentro .gran-ico.giro{animation:none;background-position:calc(var(--f,6) * 100% / 12) 0}
+.gran:hover .gran-ico.giro{transform:translateY(-10px) scale(1.1)}
+@media (prefers-reduced-motion:reduce){.gran-ico.giro{animation:none;background-position:66.666% 0}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
