@@ -137,8 +137,7 @@ for (const carpeta of ['js', 'pruebas', '3d']) {
   if (!fs.existsSync(path.join(RAIZ, carpeta))) continue;
   for (const f of fs.readdirSync(path.join(RAIZ, carpeta)).filter((x) => /\.(m?js|cjs)$/.test(x))) {
     const r = spawnSync(process.execPath, ['--check', path.join(RAIZ, carpeta, f)], { encoding: 'utf8' });
-    if (r.status !== 0) mal(`${carpeta}/${f}`, `JavaScript mal escrito: ${(r.stderr || '').split('
-').filter((l) => /Error/.test(l))[0] || 'no pasa node --check'}`);
+    if (r.status !== 0) mal(`${carpeta}/${f}`, `JavaScript mal escrito: ${(r.stderr || '').split(/\r?\n/).filter((l) => /Error/.test(l))[0] || 'no pasa node --check'}`);
   }
 }
 
