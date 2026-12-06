@@ -162,6 +162,20 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   menu.addEventListener('scroll', bordes, { passive: true }); addEventListener('resize', bordes); bordes();
 })();
 
+// ---------- móvil: la cabecera se aparta al bajar y vuelve al subir (deja más pantalla para leer) ----------
+(() => {
+  const cab = $('cab'); if (!cab) return;
+  let antes = scrollY, pend = false;
+  addEventListener('scroll', () => {
+    if (pend) return; pend = true;
+    requestAnimationFrame(() => {
+      pend = false; const y = scrollY, d = y - antes;
+      if (Math.abs(d) < 6) return;
+      cab.classList.toggle('aparte', d > 0 && y > 140 && innerWidth <= 720); antes = y;
+    });
+  }, { passive: true });
+})();
+
 // ---------- enlaces antiguos (cuando todo estaba en una sola página) ----------
 (() => {
   if (!document.body.classList.contains('pagina-inicio')) return;

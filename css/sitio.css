@@ -1388,4 +1388,37 @@ form.sol{flex:1}
   .menu-cab.hay-izq::before{opacity:1}
 }
 
+/* ===== Móvil (5.ª ronda): el titular primero, el dibujo después, y más pantalla para leer ===== */
+.acciones-cab .rapido{display:none}
+@media (max-width:720px){
+  /* accesos rápidos en la barra de arriba, que se aparta al bajar */
+  .acciones-cab .rapido{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--linea2);background:#ffffff0a;color:var(--tinta)}
+  .acciones-cab .rapido svg{width:19px;height:19px}
+  .acciones-cab .rapido.wa{color:var(--wa);border-color:color-mix(in srgb,var(--wa) 40%,var(--linea2));background:color-mix(in srgb,var(--wa) 10%,transparent)}
+  .acciones-cab .rapido:active{transform:scale(.94)}
+  .acciones-cab{gap:8px}
+  .barra{padding:7px 8px 7px 10px}
+  .cab{transition:transform .32s cubic-bezier(.3,.8,.3,1)}
+  .cab.aparte{transform:translateY(-120%)}
+  /* portadas interiores: antetítulo, titular y entradilla; después el dibujo; después lo demás */
+  .hero-p{padding-top:84px}
+  .hero-p-env{gap:0}
+  .hero-p-txt{display:contents}
+  .hero-p-txt>*{order:3;min-width:0}
+  .hero-p-txt>.antetitulo,.hero-p-txt>h1,.hero-p-txt>.entradilla,.hero-p-txt>.cabeza-con-ico{order:1}
+  .hero-p-txt>.antetitulo{justify-self:start}
+  .hero-p-env>:not(.hero-p-txt){order:2;margin-block:14px 6px}
+  .hero-p-env>.obj3d{height:250px;margin-bottom:0}
+  .hero-p .obj-col .obj3d{height:240px}
+  .hero-p .boveda{height:430px}
+  .hero-p .obj-robot{height:250px}
+  .hero-p .entradilla{margin-top:12px}
+  .hero-p .claves,.hero-p .ventajas{margin-top:8px}
+  /* portada: las cuatro piezas, compactas */
+  .ofertas{gap:8px}
+  .oferta{padding:9px 10px;gap:9px}
+  .oferta small{display:none}
+  .oferta b{font-size:14px}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
