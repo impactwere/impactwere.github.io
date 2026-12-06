@@ -213,5 +213,17 @@ caso('h27c', 'si me hackean la cuenta, que pasa con mi tarjeta?', /no vemos ni g
 caso('h27d', 'que haceis con mis datos?', /No los vendemos/);
 caso('h27e', 'pedi una whey, unos guantes y una camiseta, solo llego la whey', /número de pedido/, /Tengo estos/);
 di('h27f', 'me he lesionado la rodilla, que me recomendais?'); caso('h27f', 'y la creatina cual teneis y cuanto cuesta?', /Creatinas/, /prefiero no recomendarte/); caso('h27f', 'y si me la tomo cuantos gramos al dia?', /médico/, /HydroBeef/);
+// cuenta de cliente: lo que encontró el cliente simulado (Haiku) el 6-12-2026
+caso('h28a', 'como cambio mi direccion? y como borro mi cuenta?', /Mis datos/, /Bulevar/);
+caso('h28a', 'y como borro mi cuenta? quiero darme de baja', /Borrar mi cuenta/);
+caso('h28b', 'hay favoritos? quiero guardar una proteina para luego', /estrella/, /Isolate/);
+caso('h28b', 'como guardo un producto en favoritos? y me avisais si vuelve uno agotado', /Av[ií]same|estrella/, /No he entendido/);
+caso('h28c', 'donde veo mis pedidos? y como cambio la contraseña', /Mis pedidos/, /No veo ningún pedido/);
+caso('h28d', 'tengo una cuenta? para q sirve', /regalo/, /No he entendido/);
+caso('h28d', 'que gano con la cuenta', /puntos/, /No he entendido/);
+caso('h28e', 'como me registro', /Entrar/);
+caso('h28e', 'como me afilio', /Entrar/, /No he entendido/);
+caso('h28f', 'y tb quiero saber si me devolveis el dinero si no llega', /no lo pierdes/);
+caso('h28f', 'cuando me devolveis el dinero', /mismo medio de pago/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
