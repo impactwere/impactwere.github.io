@@ -253,5 +253,14 @@ caso('h31d', 'tenéis tarjeta regalo?', /no hay tarjeta regalo/, /Bizum/);
 caso('h31d', 'me rebajas el whey a 30 euros?', /mismos para todos/, /Pack Definición/);
 caso('h31e', 'quiero hablar con una persona xfa', /949 028 282/, /Te atiendo yo/);
 caso('h31e', 'puedo pagar con tarjeta?', /Bizum/);
+// cuarta ronda con Haiku (6-12-2026): compra tras ver una ficha, menor sin perder el hilo, retención de líquidos, tonificar, plazo de envío
+caso('h32a', 'cuantos geles necesito pa una media maraton', /media maratón/);
+caso('h32b', 'soy chica y quiero tonificar q tomo', /definir|dieta/i, /No he entendido/);
+caso('h32b', 'y para la retencion de liquidos', /médico o farmacéutico/, /creatina/i);
+caso('h32c', 'la creatina retiene liquidos?', /creatina no engorda/);
+di('h32d', 'que proteinas teneis'); di('h32d', 'la segunda'); caso('h32d', 'vale añademela', /Lo compras en la web/, /Te ayudo con algo más/);
+di('h32e', 'busco proteina para mi hijo de 15 años q hace futbol'); caso('h32e', 'y si le doy la mas barata', /prefiero no recomendarte/, /No he entendido/); caso('h32e', 'vale pues dame esa', /prefiero no recomendarte/, /No he entendido/);
+caso('h32f', 'cuando me llega', /24-48 h/, /No he entendido/);
+caso('h32f', 'vale gracias', /A ti/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
