@@ -5,6 +5,7 @@ Sale un .glb con su animación por objeto, en 3d/:
   portatil.glb    (trabajos)       portátil que se abre; su pantalla («Pantalla») la rellena la web con una captura
   engranajes.glb  (mantenimiento)  tres engranajes que engranan de verdad, en bucle sin saltos
   servicios.glb   (servicios)      WhatsApp, tienda, web y app girando alrededor de un núcleo
+  contratar.glb   (contratar)      demo, presupuesto, alta y cuota en escalera, con un punto de luz que recorre el camino
 Todo mira a -Y (al frente) con Z arriba; el exportador lo pasa a Y arriba. Las animaciones van a 30 fps."""
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
@@ -332,6 +333,73 @@ def servicios():
     exporta('servicios'); previa('servicios', (0, -26, 7), (0, 0, 0), cuadro=20)
 
 
+# ---------------------------------------------------------------- 5. contratar: cuatro pasos en escalera
+def contratar():
+    """Demo, presupuesto, alta y cuota: cuatro piezas sobre peanas que suben, unidas por un camino de luz que recorre un punto."""
+    e = nueva_escena(300, 'LINEAR')
+    M_LILA = material('Lila', '#8B5CF6', metal=0.25, rugo=0.3, coat=0.7)
+    M_AZUL = material('Azul', '#60A5FA', metal=0.2, rugo=0.3, coat=0.5)
+    M_NAR = material('Naranja', '#FB923C', metal=0.25, rugo=0.32, coat=0.6)
+    M_VERDE = material('Verde', '#25D366', metal=0.2, rugo=0.3, coat=0.6)
+    M_BLANCO = material('Blanco', '#F5F3FF', rugo=0.42)
+    M_GRIS = material('Gris', '#B9B4D6', rugo=0.5)
+    M_OSC = material('Oscuro', '#140D26', rugo=0.3, coat=0.4)
+    M_PEANA = material('Peana', '#241640', metal=0.4, rugo=0.35, coat=0.5)
+    M_LUZ = material('Luz', '#C4B5FD', emite=('#9D4DFF', 2.2))
+    raiz = vacio('Contratar')
+    sitios = [(-4.8, 0, -1.5), (-1.6, 0, -0.5), (1.6, 0, 0.5), (4.8, 0, 1.5)]
+
+    def demo(p):
+        b = caja('Demo', 2.5, 1.8, 0.32, 0.32, 0.08, M_LILA, padre=p)
+        caja('DemoPantalla', 2.15, 1.45, 0.05, 0.2, 0, M_OSC, padre=b, pos=(0, -0.17, 0))
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=3, radius1=0.42, radius2=0.42, depth=0.1)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'X'))
+        pl = objeto('Play', bm, M_BLANCO, suave=False, padre=b, pos=(0.06, -0.24, 0)); pl.rotation_euler = (0, math.pi / 2, 0)
+
+    def presupuesto(p):
+        b = caja('Presupuesto', 1.8, 2.3, 0.2, 0.22, 0.05, M_BLANCO, padre=p)
+        caja('Cabecera', 1.3, 0.24, 0.04, 0.08, 0, M_AZUL, padre=b, pos=(-0.05, -0.12, 0.72))
+        for k in range(3): caja(f'Renglon{k}', 1.3 - k * 0.22, 0.12, 0.04, 0.05, 0, M_GRIS, padre=b, pos=(-0.05 - k * 0.11, -0.12, 0.3 - k * 0.32))
+        v = cilindro('Visto', 0.42, 0.1, M_VERDE, padre=b, pos=(0.62, -0.16, -0.78))
+        for dx, dz, la, an in [(-0.13, -0.03, 0.22, 0.8), (0.06, 0.03, 0.42, -0.8)]:
+            t = caja('Trazo', la, 0.09, 0.04, 0.04, 0, M_BLANCO, padre=v, pos=(dx, -0.07, dz)); t.rotation_euler = (0, an, 0)
+
+    def alta(p):
+        b = caja('Alta', 2.6, 1.65, 0.16, 0.26, 0.05, M_NAR, padre=p)
+        caja('Banda', 2.6, 0.3, 0.03, 0.02, 0, M_OSC, padre=b, pos=(0, -0.085, 0.36))
+        caja('Chip', 0.5, 0.38, 0.05, 0.08, 0, M_BLANCO, padre=b, pos=(-0.8, -0.1, -0.2))
+        for k in range(3): caja(f'Cifra{k}', 0.42, 0.1, 0.03, 0.04, 0, M_BLANCO, padre=b, pos=(-0.1 + k * 0.52, -0.09, -0.5))
+
+    def cuota(p):
+        b = caja('Cuota', 2.2, 2.1, 0.3, 0.3, 0.08, M_BLANCO, padre=p)
+        caja('Mes', 2.2, 0.55, 0.32, 0.26, 0.06, M_VERDE, padre=b, pos=(0, 0, 0.78))
+        for x in (-0.6, 0.6): cilindro(f'Anilla{x}', 0.09, 0.5, M_OSC, eje='Z', padre=b, pos=(x, -0.02, 1.05), segs=16)
+        for fila in range(2):
+            for col in range(3):
+                hoy = fila == 1 and col == 1
+                caja(f'Dia{fila}{col}', 0.42, 0.36, 0.04, 0.09, 0, M_VERDE if hoy else M_GRIS, padre=b, pos=(-0.58 + col * 0.58, -0.16, 0.12 - fila * 0.52))
+
+    for i, hace in enumerate([demo, presupuesto, alta, cuota]):
+        x, y, z = sitios[i]
+        cilindro(f'Peana{i}', 1.5, 0.22, M_PEANA, eje='Z', padre=raiz, pos=(x, y, z - 1.75), segs=48)
+        cilindro(f'Aro{i}', 1.58, 0.06, M_LUZ, eje='Z', padre=raiz, pos=(x, y, z - 1.84), segs=48)
+        flota = vacio(f'Flota{i}', raiz, (x, y, z))
+        hace(flota)
+        for f in range(0, 301, 15):
+            clave(flota, f, loc=(x, y, z + 0.22 * math.sin(TAU * 2 * f / 300 + i * 1.4)), rot=(0, 0, 0.16 * math.sin(TAU * f / 300 + i * 1.1)))
+    # camino de puntos de luz entre las peanas y un punto que lo recorre
+    for i in range(3):
+        (x0, _, z0), (x1, _, z1) = sitios[i], sitios[i + 1]
+        for k in range(1, 5):
+            t = k / 5; esfera(f'Camino{i}{k}', 0.07, M_LUZ, padre=raiz, pos=(x0 + (x1 - x0) * t, 0, z0 + (z1 - z0) * t - 1.66 + math.sin(t * math.pi) * 0.35), segs=10)
+    punto = esfera('Viajero', 0.2, M_LUZ, padre=raiz, segs=16)
+    for f in range(0, 301, 5):
+        u = (f / 300) * 3; i = min(2, int(u)); t = u - i
+        (x0, _, z0), (x1, _, z1) = sitios[i], sitios[i + 1]
+        clave(punto, f, loc=(x0 + (x1 - x0) * t, -0.2, z0 + (z1 - z0) * t - 1.5 + math.sin(t * math.pi) * 0.55))
+    exporta('contratar'); previa('contratar', (0, -27, 5), (0, 0, 0), cuadro=20)
+
+
 if __name__ == '__main__':   # 3d/renders.py importa este archivo para usar sus utilidades
-    QUE = os.environ.get('OBJETOS', 'escudo,portatil,engranajes,servicios').split(',')
+    QUE = os.environ.get('OBJETOS', 'escudo,portatil,engranajes,servicios,contratar').split(',')
     for nombre in QUE: globals()[nombre]()
