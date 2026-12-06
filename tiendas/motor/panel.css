@@ -757,3 +757,27 @@ dialog.pide button{transition:transform .12s ease-out,border-color .15s ease-out
   .bloque:has(>.graf){direction:rtl}.bloque:has(>.graf)>*{direction:ltr}
   .barra h1{font-size:15px}
 }
+
+/* ---- hoja de preparación de un pedido (solo al imprimir) y descarga de pedidos ---- */
+#imprime{display:none}
+.enl-csv{border:0;background:none;padding:0;color:var(--marca);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ped .acc .imp-b{margin-right:auto!important}
+.ped .acc{width:100%}
+@media print{
+  body.imprimiendo>*:not(#imprime){display:none!important}
+  body.imprimiendo{background:#fff!important;color:#000!important;margin:0}
+  body.imprimiendo #imprime{display:block;font:12pt/1.45 "Segoe UI",Arial,sans-serif;color:#000;padding:6mm 4mm}
+  #imprime header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:4mm;margin-bottom:5mm}
+  #imprime header b{display:block;font-size:17pt}#imprime header small{display:block;font-size:9.5pt;color:#333}
+  #imprime .imp-n{text-align:right}#imprime .imp-n b{font-size:22pt;letter-spacing:.02em}
+  #imprime .imp-dos{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-bottom:5mm}
+  #imprime h4{margin:0 0 1.5mm;font-size:9pt;text-transform:uppercase;letter-spacing:.08em;color:#444}#imprime p{margin:0}
+  #imprime table{width:100%;border-collapse:collapse;margin-bottom:4mm}
+  #imprime th,#imprime td{border:1px solid #999;padding:2.2mm 2.5mm;text-align:left;font-size:11.5pt;vertical-align:top}
+  #imprime th{background:#eee;font-size:9pt;text-transform:uppercase;letter-spacing:.06em}
+  #imprime th:first-child,#imprime td.imp-c{width:9mm}#imprime td:nth-child(2){width:14mm;text-align:center;font-size:13pt}
+  #imprime .imp-tot{font-size:12pt;margin-bottom:3mm}
+  #imprime .imp-cobro{border:2px solid #000;padding:3mm;font-weight:800;font-size:15pt;text-align:center;margin:3mm 0}
+  #imprime footer{margin-top:10mm;font-size:10.5pt;color:#333}
+  @page{size:A5;margin:8mm}
+}

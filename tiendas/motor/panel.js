@@ -163,7 +163,7 @@
       ${p.estado === 'anulado' ? '<p class="ped-anul">Pedido anulado · las unidades han vuelto al stock</p>' : `<ol class="ped-pasos" aria-label="Seguimiento">${p.estado === 'pendiente' ? '<li class="act"><span>Esperando el pago</span></li>' : ''}${pasos.map(([k, t], i) => `<li class="${i < iAct ? 'hecho' : i === iAct ? 'act' : ''}"><span>${t}</span></li>`).join('')}</ol>`}
       ${resumenCompra(p)}
       <footer><div class="ped-notas">${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>${IC('contra-reembolso')} Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${IC('seguimiento')} ${esc(p.seguimiento)}</small>` : ''}${p.cupon ? `<small class="cup-p">${IC('cupon')} Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</div>
-        <div class="acc">${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}</div></footer></article>`;
+        <div class="acc">${p.estado !== 'anulado' && !p.servicio ? `<button class="imp-b" data-a="imprime" data-id="${p.id}" title="Hoja de preparación para meter en la caja">Imprimir</button>` : ''}${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}</div></footer></article>`;
   }
   function filaPedido(p, corto = false) {
     const sig = p.estado === 'preparado' ? (p.envio === 'tienda' ? ['listo', 'Listo para recoger'] : ['enviado', `Entregado a ${C.envio.empresa}`]) : SIG[p.estado] || [null, ''];
@@ -233,7 +233,7 @@
         <div class="filtros ped-f"><input class="buscar" id="qPed" placeholder="Buscar pedido, cliente o producto…" value="${esc(qPed)}" aria-label="Buscar pedido">
           ${[['abiertos', `En marcha (${ab.length})`], ['todos', `Todos (${peds.length})`], ['entregado', 'Entregados'], ['anulado', 'Anulados']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}
           ${SINWA ? '' : `<span class="sep" aria-hidden="true"></span>${[['', 'Todo origen'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fOri === k ? 'sel' : ''}" data-fori="${k}">${t}</button>`).join('')}`}</div>
-        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo' : ' por WhatsApp'}; anular devuelve las unidades al stock.</p>
+        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo' : ' por WhatsApp'}; anular devuelve las unidades al stock. <button class="enl-csv" data-a="csv-pedidos">Descargar todos los pedidos (CSV)</button></p>
         ${l.length ? `<div class="peds">${l.slice(0, 60).map((p) => tarjetaPedido(p, urg(p))).join('')}</div>` : `<div class="vacio">${q ? `Ningún pedido coincide con «${esc(qPed)}».` : 'No hay pedidos con ese filtro.'}</div>`}`;
     }
     if (pest === 'stock') {
@@ -307,6 +307,26 @@
     if (d.fped) { fPed = d.fped; pintar(); return; }
     if (d.fplan) { fPlan = d.fplan; pintar(); return; }
     if (d.plan && d.planE) { window.TO.estadoPlan(d.plan, d.planE); toast(d.planE === 'contacto' ? 'Apuntado: ya estáis hablando con el cliente.' : d.planE === 'entregado' ? 'Plan entregado ✔' : 'Plan reabierto.'); return; }
+    if (d.a === 'imprime') { // hoja de preparación de un pedido: lo que va dentro de la caja
+      const p = E().pedidos.find((x) => x.id === d.id); if (!p) return; const c = p.cliente || {}; const inv = window.ACCESO?.invitado();
+      document.getElementById('imprime')?.remove(); const h = document.createElement('div'); h.id = 'imprime';
+      h.innerHTML = `<header><div><b>${esc(C.nombre)}</b><small>${esc(C.direccion || '')}${C.telefono ? ` · ${esc(C.telefono)}` : ''}</small></div><div class="imp-n"><small>Pedido</small><b>${esc(p.id)}</b><small>${fechaCorta(p.ts)} · ${hora(p.ts)}</small></div></header>
+        <section class="imp-dos"><div><h4>Cliente</h4><p><b>${esc(inv ? '•••' : nomCli(c))}</b>${!inv && c.tel ? `<br>${esc(c.tel)}` : ''}${!inv && c.email ? `<br>${esc(c.email)}` : ''}</p></div>
+          <div><h4>${p.envio === 'tienda' ? 'Recoge en tienda' : `Envío con ${esc(C.envio.empresa)}`}</h4><p>${p.envio === 'tienda' ? 'Lo recoge el cliente.' : (!inv && (c.direccion || c.dir) ? `${esc(c.direccion || c.dir)}${c.cp || c.ciudad ? `<br>${esc([c.cp, c.ciudad].filter(Boolean).join(' '))}` : ''}` : 'Sin dirección apuntada en el pedido')}</p></div></section>
+        <table><thead><tr><th>✓</th><th>Uds.</th><th>Producto</th><th>Sabor / talla</th></tr></thead><tbody>${p.lineas.map((x) => `<tr><td class="imp-c"></td><td><b>${x.cant}</b></td><td>${esc(prodCfg(x.id)?.nombre || x.id)}${x.regalo ? ' <em>(regalo)</em>' : ''}${x.canje ? ' <em>(premio)</em>' : ''}</td><td>${esc(x.var || '')}</td></tr>`).join('')}</tbody></table>
+        <p class="imp-tot">${((u) => `${u} ${u === 1 ? 'unidad' : 'unidades'}`)(p.lineas.reduce((t, x) => t + x.cant, 0))} · Total del pedido: <b>${euro(p.total)}</b> · ${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</p>
+        ${p.pago === 'reembolso' && p.estado !== 'entregado' ? `<p class="imp-cobro">COBRAR AL ENTREGAR: ${euro(p.total)}</p>` : ''}
+        <footer>Preparado por: ____________________ &nbsp; Fecha: ___________</footer>`;
+      document.body.append(h); document.body.classList.add('imprimiendo'); const fin = () => { document.body.classList.remove('imprimiendo'); h.remove(); removeEventListener('afterprint', fin); };
+      addEventListener('afterprint', fin); setTimeout(() => { try { window.print(); } catch { fin(); } }, 60); return;
+    }
+    if (d.a === 'csv-pedidos') { // todos los pedidos, para la gestoría o para una hoja de cálculo
+      if (window.ACCESO?.invitado()) { toast('Como invitado no se pueden descargar los pedidos.'); return; }
+      const q = (v) => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`; const num = (v) => String(Math.round((v || 0) * 100) / 100).replace('.', ',');
+      const filas = E().pedidos.slice().sort((a, b) => a.ts - b.ts).map((p) => { const c = p.cliente || {}; return [p.id, new Date(p.ts).toISOString().slice(0, 16).replace('T', ' '), nomCli(c), c.email || '', c.tel || '', ESTADOS[p.estado] || p.estado, PAGOS[p.pago].replace(' (TPV Redsys)', ''), p.servicio ? 'Plan' : p.envio === 'tienda' ? 'Recogida en tienda' : C.envio.empresa, p.lineas.map((x) => `${x.cant} x ${prodCfg(x.id)?.nombre || x.id}${x.var ? ` (${x.var})` : ''}`).join(' | '), p.cupon?.codigo || '', num(p.cupon?.descuento), num(p.gastos), num(p.total), num(p.total - p.total / 1.21)].map(q).join(';'); });
+      const csv = '\ufeff' + ['numero', 'fecha', 'cliente', 'correo', 'telefono', 'estado', 'pago', 'entrega', 'productos', 'cupon', 'descuento', 'envio', 'total', 'iva incluido (21 %)'].join(';') + '\n' + filas.join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `pedidos-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`Descargados ${filas.length} pedidos.`); return;
+    }
     if (d.a === 'csv-ofertas') { const l = (E().clientes || []).filter((c) => c.marketing); const csv = 'nombre;correo;alta;acepta ofertas desde;texto aceptado\n' + l.map((c) => `${(c.nombre || '').replace(/;/g, ',')};${c.email};${c.alta ? new Date(c.alta).toISOString().slice(0, 10) : ''};${c.consentimiento?.ofertas ? new Date(c.consentimiento.ofertas).toISOString().slice(0, 16).replace('T', ' ') : ''};${(c.consentimiento?.texto || '').replace(/;/g, ',')}`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = `clientes-ofertas-${C.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return; }
     if (d.flog) { fLog = d.flog; pintar(); return; }
     if (d.rlog) { rLog = d.rlog; pintar(); return; }
