@@ -723,3 +723,24 @@ dialog.pide button{transition:transform .12s ease-out,border-color .15s ease-out
 .cont .tarea>button.b2{border-color:color-mix(in srgb,#22c55e 50%,transparent);color:#4ade80;background:color-mix(in srgb,#22c55e 8%,transparent)}
 @media (hover:hover){.cont .tarea>button.b2:hover{background:color-mix(in srgb,#22c55e 18%,transparent);border-color:#22c55e}}
 .kpis+.intro{margin-top:14px}
+
+/* ---- tableta (701-999 px): las ocho pestañas en una fila de rejilla, sin cortes ---- */
+@media (min-width:701px) and (max-width:999px){
+  .pest{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;padding:10px!important;overflow:visible}
+  .pest button{flex-direction:column;gap:4px;padding:9px 2px 8px;font-size:12px;line-height:1.15;white-space:normal;text-align:center;border-radius:11px;justify-content:center;position:relative;min-height:56px}
+  .pest button.sel{background:color-mix(in srgb,var(--marca) 16%,var(--capa))}
+  .pest button.sel::after{left:22%;right:22%}
+  .pest .n{position:absolute;top:4px;right:6px;min-width:17px;height:17px;font-size:10px;padding:0 4px}
+}
+/* ---- cupones en el móvil: el formulario cabe y cada cupón es una tarjeta ---- */
+.cup-form label,.cup-form input{min-width:0}.cup-form input:not([type=checkbox]){width:100%}
+@media (max-width:700px){
+  .cup-form{grid-template-columns:repeat(2,minmax(0,1fr))}.cup-form .cup-nota,.cup-form .cup-chk{grid-column:1 / -1}.cup-form button{grid-column:1 / -1;padding:12px}
+  .cup-t,.cup-t tbody{display:block}.cup-t thead{display:none}
+  .cup-t tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px;margin-bottom:8px;border:1px solid var(--linea);border-radius:12px;align-items:center}
+  .cup-t td{display:block;padding:0;border:0;min-width:0;text-align:left!important}
+  .cup-t td:nth-child(3),.cup-t td:nth-child(6){grid-column:1 / -1}
+  .cup-t td:nth-child(4)::before{content:"Usado: ";color:var(--suave)}
+  .cup-t td.acc{justify-content:flex-start}
+  .adm-reb{display:grid;gap:10px}.adm-reb select,.adm-reb input{min-width:0;max-width:100%}
+}
