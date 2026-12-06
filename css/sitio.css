@@ -1323,4 +1323,10 @@ form.sol{flex:1}
 .gran:hover .gran-ico.giro{transform:translateY(-10px) scale(1.1)}
 @media (prefers-reduced-motion:reduce){.gran-ico.giro{animation:none;background-position:66.666% 0}}
 
+.mon-ya{font:800 12.5px/1 var(--d);padding:8px 12px;border-radius:999px;border:1px solid #1E4A33;background:#0f2a1e;color:#7ee2a8;cursor:pointer;transition:background .2s,transform .2s,border-color .2s}
+.mon-ya:hover{background:#15402c;border-color:#2f7a52;transform:translateY(-1px)}
+.mon-ya:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}
+.monitor.repasando .mon-ya{opacity:.5;pointer-events:none}
+.monitor.repasando .latido{animation-duration:.4s}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}

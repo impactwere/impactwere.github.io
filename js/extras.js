@@ -18,9 +18,25 @@
   if (reducido) return;
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: .2 }).observe($('monitor'));
   setInterval(() => { if (!visible) return; quedan = quedan > 0 ? quedan - 1 : 3599; reloj(); }, 1000);
+  // «Comprobar ahora» (o tocar los engranajes de arriba): se repasan todas seguidas y los engranajes corren
+  let repasando = false;
+  function repasa() {
+    if (repasando) return; repasando = true; $('monitor').classList.add('repasando');
+    const eng = document.querySelector('[data-ritmo-scroll]'); if (eng && eng.obj3d) { eng.obj3d.ritmo(7); eng.obj3d.impulso(); }
+    lineas.forEach((li, n) => {
+      setTimeout(() => { li.classList.add('mirando'); li.querySelector('i').textContent = 'comprobando…'; }, n * 380);
+      setTimeout(() => { li.classList.remove('mirando'); li.querySelector('i').textContent = textos[n]; }, n * 380 + 700);
+    });
+    setTimeout(() => { repasando = false; quedan = 3599; reloj(); $('monitor').classList.remove('repasando'); if (eng && eng.obj3d) eng.obj3d.ritmo(1); }, lineas.length * 380 + 800);
+  }
+  $('monYa')?.addEventListener('click', repasa);
+  document.addEventListener('obj3d:clic', (e) => {
+    if (!e.target.matches('[data-ritmo-scroll]')) return;
+    $('monitor').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(repasa, 700);
+  });
   // cada 3 s se repasa una línea: «comprobando…» y vuelve a verde
   setInterval(() => {
-    if (!visible) return;
+    if (!visible || repasando) return;
     const n = giro++ % lineas.length, li = lineas[n];
     li.classList.add('mirando'); li.querySelector('i').textContent = 'comprobando…';
     setTimeout(() => { li.classList.remove('mirando'); li.querySelector('i').textContent = textos[n]; }, 900);
