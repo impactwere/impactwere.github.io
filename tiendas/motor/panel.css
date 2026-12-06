@@ -744,3 +744,16 @@ dialog.pide button{transition:transform .12s ease-out,border-color .15s ease-out
   .cup-t td.acc{justify-content:flex-start}
   .adm-reb{display:grid;gap:10px}.adm-reb select,.adm-reb input{min-width:0;max-width:100%}
 }
+
+/* ---- segunda revisión: nombres completos, filtros del móvil, chips para el dedo, gráfica que empieza en hoy ---- */
+.tarea b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+.adm-t td.con-img b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+.ped .acc button:not(.p){margin-right:10px;color:var(--suave)}
+@media (hover:hover){.ped .acc button[data-e="anulado"]:hover{color:#f87171;border-color:color-mix(in srgb,#dc2626 50%,var(--linea))}}
+@media (max-width:700px){
+  .adm-barra .sel-c{flex:1 1 calc(50% - 4px)!important}.adm-barra .sel-c:last-of-type{flex-basis:100%!important}
+  dialog.editor .rapidos button{min-height:40px;padding-inline:14px}
+  .filtros{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);padding-right:30px}
+  .bloque:has(>.graf){direction:rtl}.bloque:has(>.graf)>*{direction:ltr}
+  .barra h1{font-size:15px}
+}

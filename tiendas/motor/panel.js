@@ -64,7 +64,7 @@
         <div class="kpi"><b>${euro(sem.reduce((t, x) => t + x.euros, 0))}</b><span>Últimos 7 días · ${sem.reduce((t, x) => t + x.n, 0)} pedidos · ${euro(sem.reduce((t, x) => t + x.euros, 0) / 1.21)} sin IVA</span></div>
         <div class="kpi"><b>${hoy.uds}</b><span>Unidades vendidas hoy</span></div>
         <div class="kpi"><b>${todos.filter((m) => m.tipo === 'stock').length}</b><span>Movimientos de stock (${rLog === 'hoy' ? 'hoy' : rLog === '7' ? '7 días' : 'total'})</span></div></div>
-      <div class="filtros"><input class="buscar" id="qLog" placeholder="Buscar en el registro: pedido, producto, cupón…" value="${esc(qLog)}" aria-label="Buscar en el registro">
+      <div class="filtros"><input class="buscar" id="qLog" placeholder="Buscar en la actividad…" value="${esc(qLog)}" aria-label="Buscar en el registro">
         ${[['hoy', 'Hoy'], ['7', '7 días'], ['todo', 'Todo']].map(([k, t]) => `<button class="chip ${rLog === k ? 'sel' : ''}" data-rlog="${k}">${t}</button>`).join('')}</div>
       <div class="filtros lg-f">${[['todo', `Todo (${todos.length})`], ['pedido', `Pedidos (${n('pedido')})`], ['estado', `Estados (${n('estado')})`], ['stock', `Stock (${n('stock')})`], ['cupon', `Cupones (${n('cupon')})`], ['producto', `Catálogo y precios (${n('producto')})`], ['chat', `Chats (${n('chat')})`], ['cuenta', `Cuentas (${n('cuenta')})`]].map(([k, t]) => `<button class="chip ${fLog === k ? 'sel' : ''}" data-flog="${k}" style="--c:${(TLOG[k] || ['', 'var(--marca)'])[1]}">${t}</button>`).join('')}</div>
       ${dias.length ? dias.map((g) => { const r = resumenDia(g.d); return `<section class="lg-dia"><header><b>${nomDia(g.d)}</b><span>${r.n} ${r.n === 1 ? 'pedido' : 'pedidos'} · <b>${euro(r.euros)}</b> (${euro(r.euros / 1.21)} sin IVA) · ${r.uds} uds vendidas${r.cup ? ` · ${r.cup} con cupón` : ''}</span></header><ol>${g.l.map(filaLog).join('')}</ol></section>`; }).join('') : '<div class="vacio">No hay registros con ese filtro.</div>'}`;
@@ -204,8 +204,8 @@
     const ab = abiertos(); const deHoy = peds.filter((p) => p.ts >= hoy0() && ventas(p));
     const avisos = S.avisos.filter((a) => !a.hecho);
     if (pest === 'hoy') {
-      const porHacer = [...ab.filter((p) => p.estado === 'pagado').map((p) => ({ t: 'Preparar', txt: `${p.id} · ${nomCli(p.cliente)} · ${p.lineas.length} ${p.lineas.length === 1 ? 'producto' : 'productos'}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="preparado">Preparado</button>` })),
-        ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de recogida' : `Dar a ${C.envio.empresa}`, txt: `${p.id} · ${nomCli(p.cliente)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">Hecho</button>` })),
+      const porHacer = [...ab.filter((p) => p.estado === 'pagado').map((p) => ({ t: 'Preparar', txt: `${p.id} · ${nomCli(p.cliente)} · ${p.lineas.length} ${p.lineas.length === 1 ? 'producto' : 'productos'}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="preparado">Marcar preparado</button>` })),
+        ...ab.filter((p) => p.estado === 'preparado').map((p) => ({ t: p.envio === 'tienda' ? 'Avisar de que ya puede recogerlo' : `Entregar el paquete a ${C.envio.empresa}`, txt: `${p.id} · ${nomCli(p.cliente)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="${p.envio === 'tienda' ? 'listo' : 'enviado'}">${p.envio === 'tienda' ? 'Avisado' : `Entregado a ${esc(C.envio.empresa)}`}</button>` })),
         ...ab.filter((p) => p.estado === 'pendiente').map((p) => ({ t: 'Comprobar transferencia', txt: `${p.id} · ${nomCli(p.cliente)} · ${euro(p.total)}`, btn: `<button class="p" data-a="estado" data-id="${p.id}" data-e="pagado">Pago recibido</button>` }))];
       const KI = { euro: '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h8"/>', caja: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>', alerta: '<path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.01"/>', campana: '<path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4"/>' };
       const kpi = (ic, cls, n, t, ir) => `<button class="kpi k-${cls}" data-p="${ir}" title="Ir a ${ir === 'pedidos' ? 'Pedidos' : 'Productos y stock'}"><i class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KI[ic]}</svg></i><b>${n}</b><span>${t}</span></button>`;
@@ -315,7 +315,7 @@
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
     if (d.a === 'reintentar') { pintar(); return; }
-    if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado${SINWA ? ' por correo' : ' por WhatsApp'}.`); }
+    if (d.a === 'estado') { if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: 'Las unidades vuelven al stock y el cliente recibe un aviso. No se puede deshacer.', ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado${SINWA ? ' por correo' : ' por WhatsApp'}.`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = await pide({ titulo: '¿Cuántas unidades han llegado?', texto: p.nombre, campo: true, valor: 12, rapidos: [6, 12, 24, 48], ok: 'Sumar al stock' }); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados${SINWA ? '' : ' por WhatsApp'}: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
     if (d.a === 'menos') ajuste(d.id, -1);

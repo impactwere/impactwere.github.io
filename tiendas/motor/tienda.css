@@ -1062,3 +1062,5 @@ details.aviso-salud p{margin:8px 0 0}
 
 /* tableta: la ficha en una columna hasta 900 px (a 768 quedaba en dos columnas muy apretadas) */
 @media (max-width:900px){.ficha.f2{grid-template-columns:1fr}.ficha.f2 .f-media{position:static}.ficha.f2 .ficha-img{max-height:min(420px,52vh)}.ficha.f2 .ficha-img img{max-height:calc(min(420px,52vh) - 16px)}}
+/* cantidad en la ficha: − y + con ancho para el dedo */
+.cant button[data-q]{min-width:40px}
