@@ -94,6 +94,9 @@ const PERSONAS = {
     ok(tabs.length >= 13, 'salen las trece plantillas para elegir', `${tabs.length}`);
     await toca(p, '#plTabs [data-k="gym"], #plTabs button'); await espera(1200);
     await toca(p, '#plPlay'); await espera(3500);
+    // el vídeo cabe en su hueco: no se monta sobre la tira de miniaturas ni sobre la ficha, y es 16:9
+    const cajaV = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const v = r('#plPanel'), t = r('#plTabs'), f = r('#plFicha'); return { sobreTira: Math.round(v.bottom - t.top), sobreFicha: Math.round(v.right - f.left), forma: v.width / v.height }; });
+    ok(cajaV.sobreTira <= 0 && cajaV.sobreFicha <= 0 && Math.abs(cajaV.forma - 16 / 9) < 0.03, 'el vídeo se ve entero: no pisa las miniaturas ni la ficha y mantiene su forma', JSON.stringify(cajaV));
     const v = await p.$eval('#plVideo', (e) => ({ src: e.currentSrc || e.src, estado: e.readyState, t: e.currentTime, error: e.error?.code || 0 })).catch(() => null);
     ok(v && v.src && !v.error && v.estado >= 2, 'el vídeo de la plantilla carga', JSON.stringify(v));
     ok(v && v.t > 0.2, 'y se reproduce al darle a reproducir', JSON.stringify(v));

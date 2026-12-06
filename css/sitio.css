@@ -1541,3 +1541,15 @@ form.sol{flex:1}
 .escena>.selector,.escena>.prueba{position:relative;z-index:3}
 /* lo que aún no ha aparecido al bajar se enseña en cuanto recibe el foco del teclado */
 .rev:focus-visible,.rev:focus-within{opacity:1;transform:none}
+
+/* visor de vídeos en escritorio: la pantalla es siempre 16:9 y cabe en su hueco (antes la fila crecía más que su caja y el vídeo
+   se montaba sobre la tira de miniaturas en portátiles); la ficha ocupa el resto del ancho */
+@media (min-width:981px){
+  .seccion-cine{--teatro:clamp(380px,calc(var(--alto) - 300px),560px)}
+  .seccion-cine .teatro{height:auto;grid-template-columns:min(62%,calc(var(--teatro) * 16 / 9)) minmax(0,1fr);align-items:stretch}
+  .seccion-cine .escenario-v .pantalla-v{height:auto;width:100%;aspect-ratio:16/9}
+  .seccion-cine .ficha{min-height:0}
+}
+/* mientras suena, el rótulo del oficio se quita de encima del vídeo */
+.pantalla-v .sello{transition:opacity .4s}
+.pantalla-v.en-marcha .sello{opacity:0}
