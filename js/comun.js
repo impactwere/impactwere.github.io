@@ -206,7 +206,7 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
 // ---------- tarjetas que se inclinan hacia el cursor ----------
 (() => {
   if (reducido || !fino || innerWidth <= 720) return;
-  const SEL = '.gran, .srv, .capa-c, .caso, .tienda-m, .etapas li, .oferta, .cifra, .dir';
+  const SEL = '.gran, .srv, .capa-c, .caso, .tienda-m, .etapas li, .oferta, .cifra, .dir, .paso-c';
   document.querySelectorAll(SEL).forEach((el) => {
     el.classList.add('inclina');
     el.addEventListener('pointermove', (e) => {

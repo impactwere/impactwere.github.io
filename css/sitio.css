@@ -1192,7 +1192,8 @@ form.sol{flex:1}
 .gran .ver{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--k);font-size:15px}
 .gran .ver svg{width:16px;height:16px;transition:transform .25s}
 .gran:hover .ver svg{transform:translateX(4px)}
-.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (min-width:721px) and (max-width:1180px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mini{--k:var(--led);display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:16px;text-decoration:none;color:var(--tinta);border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s}
 .mini:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--k) 60%,var(--linea2))}
 .mini img{width:54px;height:54px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 10px #0009);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
