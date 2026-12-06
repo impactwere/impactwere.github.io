@@ -1226,4 +1226,10 @@ form.sol{flex:1}
   .etapas p{font-size:clamp(15.5px,1.15vw,17px);line-height:1.5}
 }
 
+.capa-c .seg-ic.r3d{width:66px;height:66px;margin:-12px 0 2px -8px;border-radius:0}
+.capa-c:hover .r3d img,.capa-c.activa .r3d img{transform:translateY(-4px) rotate(-7deg) scale(1.1)}
+.cabeza-con-ico{display:flex;align-items:center;gap:14px;min-width:0}
+.cabeza-ico{width:clamp(64px,6vw,92px);height:auto;flex:none;filter:drop-shadow(0 12px 16px #000a);animation:flota 6s ease-in-out infinite}
+@media (max-width:620px){.cabeza-ico{width:56px}.capa-c .seg-ic.r3d{width:66px;height:66px}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}

@@ -6,7 +6,7 @@ Modelos animados (.glb, en 3d/):
 Imágenes renderizadas (en render/, PNG con transparencia; luego se pasan a WebP con ffmpeg, ver README):
   ico-whatsapp, ico-tienda, ico-web, ico-app, ico-panel, ico-mantenimiento, ico-seguridad   iconos 3D de los servicios
   fondo.png    fondo abstracto para las portadas
-Elegir qué hacer: variable de entorno PIEZAS=robot,mensaje,iconos,fondo (por defecto, todo)."""
+Elegir qué hacer: variable de entorno PIEZAS=robot,mensaje,iconos,iconos2,mascota,fondo (por defecto, todo)."""
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -237,6 +237,77 @@ def iconos():
     mascota()
 
 
+def iconos2():
+    """Segunda tanda de iconos: vídeo, tarjeta, candado, documento, copias y calendario."""
+    def base():
+        nueva_escena(1); return vacio('Icono')
+
+    def foto(nombre, orto=6.2, pos=(4.2, -14, 3.6), objetivo=(0, 0, 0)):
+        quita(); estudio(); camara(pos, objetivo, orto=orto); dispara(os.path.join(RENDER, f'ico-{nombre}.png'), 512, 512)
+
+    BL = lambda: material('Blanco', '#F5F3FF', rugo=0.35, emite=('#FFFFFF', 0.15))
+    OS = lambda: material('Oscuro', '#150E28', rugo=0.7)
+
+    # vídeo: una pantalla con el botón de reproducir
+    r = base(); m = material('Video', '#8B5CF6', metal=0.15, rugo=0.28, coat=0.7)
+    b = caja('Marco', 5.2, 3.7, 0.55, 0.55, 0.14, m, padre=r)
+    caja('Pantalla', 4.7, 3.2, 0.07, 0.35, 0, OS(), padre=b, pos=(0, -0.27, 0))
+    cilindro('Disco', 0.95, 0.16, BL(), padre=b, pos=(0, -0.36, 0.2), segs=40)
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=3, radius1=0.5, radius2=0.5, depth=0.14)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'X'))
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Y'))
+    objeto('Play', bm, m, suave=False, padre=b, pos=(0.1, -0.5, 0.2))
+    caja('Barra', 4.0, 0.16, 0.06, 0.07, 0, material('Gris', '#4B3F78', rugo=0.5), padre=b, pos=(0, -0.32, -1.2))
+    caja('Avance', 1.7, 0.16, 0.08, 0.07, 0, material('Verde', '#25D366', rugo=0.3, emite=('#25D366', 1.0)), padre=b, pos=(-1.15, -0.33, -1.2))
+    foto('video')
+
+    # tarjeta bancaria
+    r = base(); m = material('Tarjeta', '#FB923C', metal=0.2, rugo=0.28, coat=0.7)
+    b = caja('Tarjeta', 5.2, 3.3, 0.22, 0.45, 0.06, m, padre=r); b.rotation_euler = (math.radians(-8), math.radians(-10), 0)
+    caja('Banda', 5.2, 0.6, 0.24, 0.02, 0, OS(), padre=b, pos=(0, 0, 0.75))
+    caja('Chip', 0.95, 0.7, 0.08, 0.16, 0, material('Chip', '#FDE68A', metal=0.9, rugo=0.25), padre=b, pos=(-1.55, -0.13, -0.25))
+    for k in range(4): caja(f'N{k}', 0.8, 0.2, 0.06, 0.08, 0, BL(), padre=b, pos=(-1.6 + k * 1.05, -0.13, -1.05))
+    foto('tarjeta')
+
+    # candado
+    r = base(); m = material('Candado', '#22C55E', metal=0.5, rugo=0.28, coat=0.6)
+    b = caja('Cuerpo', 3.6, 3.0, 1.3, 0.6, 0.2, m, padre=r, pos=(0, 0, -0.9))
+    arco('Arco', 1.15, 0.3, material('Acero', '#E7E3F5', metal=1.0, rugo=0.18), padre=r, pos=(0, 0, 0.55))
+    for x in (-1.15, 1.15): cilindro('Pata', 0.3, 0.6, material('Acero2', '#E7E3F5', metal=1.0, rugo=0.18), eje='Z', padre=r, pos=(x, 0, 0.4), segs=14)
+    cilindro('Ojo', 0.36, 0.1, OS(), padre=b, pos=(0, -0.68, 0.2), segs=24)
+    caja('Ranura', 0.24, 0.8, 0.1, 0.1, 0, OS(), padre=b, pos=(0, -0.68, -0.3))
+    foto('candado', objetivo=(0, 0, 0.1), orto=6.6)
+
+    # documento con visto bueno (RGPD)
+    r = base(); m = material('Azul', '#60A5FA', metal=0.1, rugo=0.3, coat=0.6)
+    b = caja('Hoja', 3.6, 4.8, 0.3, 0.4, 0.08, BL(), padre=r); b.rotation_euler = (0, math.radians(-6), 0)
+    caja('Cabecera', 2.6, 0.42, 0.06, 0.12, 0, m, padre=b, pos=(-0.2, -0.17, 1.6))
+    for k, an in enumerate((2.8, 2.8, 2.0, 2.4)): caja(f'L{k}', an, 0.2, 0.05, 0.08, 0, material('Texto', '#A79BC9', rugo=0.5), padre=b, pos=(-0.4 + (an - 2.8) / 2 + 0.3, -0.17, 0.85 - k * 0.55))
+    cilindro('Sello', 0.95, 0.3, material('Sello', '#22C55E', metal=0.3, rugo=0.3, coat=0.6), padre=b, pos=(1.1, -0.3, -1.55), segs=40)
+    t1 = caja('V1', 0.5, 0.17, 0.08, 0.06, 0, BL(), padre=b, pos=(0.86, -0.48, -1.62)); t1.rotation_euler = (0, math.radians(45), 0)
+    t2 = caja('V2', 0.9, 0.17, 0.08, 0.06, 0, BL(), padre=b, pos=(1.26, -0.48, -1.5)); t2.rotation_euler = (0, math.radians(-50), 0)
+    foto('documento')
+
+    # copias: tres discos apilados
+    r = base()
+    for k, col in enumerate(('#14B8A6', '#2DD4BF', '#5EEAD4')):
+        d = cilindro(f'Disco{k}', 2.1, 1.0, material(f'D{k}', col, metal=0.35, rugo=0.28, coat=0.6), eje='Z', padre=r, pos=(0, 0, -1.4 + k * 1.3), segs=48)
+        esfera(f'Luz{k}', 0.16, material(f'Luz{k}', '#F5F3FF', emite=('#FFFFFF', 2.0)), padre=d, pos=(-1.2, -1.75, 0), segs=12)
+        caja(f'Ranura{k}', 1.2, 0.14, 0.1, 0.06, 0, OS(), padre=d, pos=(0.5, -2.05, 0))
+    foto('copias', pos=(4.2, -14, 5.2), orto=6.6)
+
+    # calendario
+    r = base(); m = material('Rojo', '#A78BFA', metal=0.15, rugo=0.28, coat=0.7)
+    b = caja('Hoja', 4.6, 4.4, 0.5, 0.55, 0.12, BL(), padre=r, pos=(0, 0, -0.2))
+    caja('Cabeza', 4.6, 1.25, 0.56, 0.3, 0.1, m, padre=b, pos=(0, 0, 1.6))
+    for x in (-1.2, 1.2): cilindro('Anilla', 0.16, 1.0, OS(), eje='Z', padre=b, pos=(x, -0.2, 2.2), segs=14)
+    for f in range(3):
+        for c in range(4):
+            hoy = (f, c) == (1, 2)
+            caja(f'D{f}{c}', 0.62, 0.62, 0.1 if hoy else 0.06, 0.16, 0, material('Hoy', '#25D366', rugo=0.3, emite=('#25D366', 0.8)) if hoy else material('Dia', '#CFC6EA', rugo=0.5), padre=b, pos=(-1.35 + c * 0.9, -0.28, 0.45 - f * 0.9))
+    foto('calendario')
+
+
 def mascota():
     """El robot en foto: saludando (banda de cierre) y de frente, quieto (para asomarse sobre las tarjetas)."""
     robot(exportar=False); quita(); estudio(); camara((6, -30, 5), (0.9, 0, 2.2), orto=12.5)
@@ -276,4 +347,4 @@ def fondo():
 
 
 if __name__ == '__main__':
-    for pieza in os.environ.get('PIEZAS', 'robot,mensaje,iconos,fondo').split(','): globals()[pieza]()
+    for pieza in os.environ.get('PIEZAS', 'robot,mensaje,iconos,iconos2,fondo').split(','): globals()[pieza]()
