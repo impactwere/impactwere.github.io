@@ -191,7 +191,7 @@
     const el = $('inicio'); if (!el) return;
     const tiles = C.categorias.map((c) => { const ps = C.productos.filter((p) => p.cat === c.id); const p = ps.find((x) => x.destacado) || ps.find((x) => stock(x.id) > 0) || ps[0]; return p ? `<button class="tile ${c.icono && C.icoBase ? 'con-ico' : ''}" data-cat="${esc(c.id)}">${c.icono && C.icoBase ? `<span class="tile-ico"><i class="ico" style="--ico:url(${C.icoBase}${c.icono}.png)"></i></span>` : `<span class="tile-img">${imagen(p)}</span>`}<b>${esc(c.nombre)}</b><small>${ps.length} ${ps.length === 1 ? 'producto' : 'productos'}</small></button>` : ''; }).join('');
     const carril = (titulo, l, extra = '') => (l.length >= 3 ? `<div class="carril rev"><div class="carril-cab"><h2>${titulo}</h2>${extra}</div><div class="carril-m"><button class="carril-fl ant" data-carril="-1" aria-label="Ver los anteriores" hidden>${ICO.flecha || '‹'}</button><div class="carril-f">${l.slice(0, 10).map(tarjeta).join('')}</div><button class="carril-fl sig" data-carril="1" aria-label="Ver más">${ICO.flecha || '›'}</button></div></div>` : '');
-    const ofertas = C.productos.filter((p) => p.antes && stock(p.id) > 0);
+    const ofertas = C.productos.filter((p) => p.antes && stock(p.id) > 0).sort((x, y) => !!x.servicio - !!y.servicio); /* primero los productos; las rutinas en oferta, al final */
     const nuevos = C.productos.filter((p) => p.nuevo && stock(p.id) > 0);
     el.innerHTML = `<div class="env">${C.pestanas ? '' : `<h2 class="${C.marca ? 'sec-t' : 'sr'}">Categorías</h2><div class="tiles">${tiles}</div>`}${carril('Ofertas de la semana', ofertas, '<button class="enlace" data-ofertas>Ver todas las ofertas</button>')}${carril('Recién llegado', nuevos)}</div>`;
     observa(el);
@@ -445,7 +445,7 @@
       <p class="cu-cambia">${crear ? '¿Ya tienes cuenta? <button class="enlace" data-cu-modo="entrar">Entra</button>' : '¿Todavía no tienes cuenta? <button class="enlace" data-cu-modo="crear">Créala en un momento</button>'}</p>
       <div class="cu-o"><span>o</span></div>
       <button class="btn-google" data-cu-google>${G_ICO}<span>Continuar con Google</span></button>
-      <p class="nota cu-demo">Demostración: la cuenta se guarda en este navegador. En la tienda real se guarda en el servidor y la contraseña, cifrada.</p></div>`, 'mTit');
+      ${window.TIENDA_API ? '<p class="nota cu-demo">Tu contraseña se guarda cifrada: ni nosotros podemos leerla.</p>' : '<p class="nota cu-demo">Demostración: la cuenta se guarda en este navegador. En la tienda real se guarda en el servidor y la contraseña, cifrada.</p>'}</div>`, 'mTit');
     $('fCuenta')?.querySelector('input')?.focus();
   }
   /* «Continuar con Google»: con servidor y su ID de Google Cloud, botón oficial de Google; el servidor comprueba el token y abre la sesión.
@@ -605,7 +605,7 @@
       : `<div class="carro-vacio">${C.icoBase ? `<img src="${esc(C.icoBase.replace('/i/', '/guia/'))}pedidos.webp" alt="" width="220" loading="lazy" onerror="this.src=this.src.replace('pedidos','proteinas');this.onerror=null">` : ''}<b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
     if (carro.length) $('carroCuerpo').insertAdjacentHTML('beforeend', bloqueRegalo() + bloquePuntos());
     const dto = descuento();
-    $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${canjeActual() ? `<div class="tot dto"><span>${IC('premio')} ${esc(canjeActual().nombre)}</span><b>${dtoCanje() ? `−${euro(dtoCanje())}` : 'Gratis'}</b></div>` : ''}<p class="nota">Los gastos de envío se calculan en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
+    $('carroPie').innerHTML = carro.length ? `${bloqueCupon()}<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${canjeActual() ? `<div class="tot dto"><span>${IC('premio')} ${esc(canjeActual().nombre)}</span><b>${dtoCanje() ? `−${euro(dtoCanje())}` : 'Gratis'}</b></div>` : ''}<div class="tot env-l"><span>Envío a domicilio (${esc(C.envio.empresa)}, ${esc(C.envio.plazo)})</span><b>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</b></div><p class="nota">${sub >= C.envio.gratisDesde ? '' : `Gratis desde ${euro(C.envio.gratisDesde)}. `}${C.tiendaFisica ? 'Recogida en tienda, gratis. ' : ''}Lo eliges en el siguiente paso.</p><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
   }
   const abreCarro = (si = true) => { $('carro').classList.toggle('abierto', si); $('velo').classList.toggle('ver', si); if (si) $('carro').querySelector('button')?.focus(); };
 
@@ -628,7 +628,7 @@
       <div class="dos"><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" value="${esc(D.cp)}"></label><label>Población<input name="ciudad" autocomplete="address-level2" required value="${esc(D.ciudad)}"></label></div>`}
       <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="error" id="eDatos" role="alert" hidden></p>
-      <div class="acciones"><button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button><button class="btn grande">Continuar</button></div></form>`;
+      <div class="acciones">${window.TIENDA_API ? '' : '<button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button>'}<button class="btn grande">Continuar</button></div></form>`;
     if (n === 2) cuerpo = `<form id="fEnvio" class="form"><h2 id="mTit">¿Cómo lo quieres recibir?</h2>
       <label class="opcion"><input type="radio" name="envio" value="mrw" ${D.envio === 'mrw' ? 'checked' : ''}>${icoOp('mrw')}<span><b>${esc(C.envio.empresa)} a domicilio · ${esc(C.envio.plazo)}</b><small>${esc(C.envio.nota)}</small></span><em>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</em></label>
       ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. Te avisamos por WhatsApp cuando esté listo.</small></span><em>Gratis</em></label>` : ''}

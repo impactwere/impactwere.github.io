@@ -504,3 +504,10 @@
 
 /* tableta: si las categorías no caben, la fila se desliza en vez de ensanchar la página */
 @media (min-width:641px) and (max-width:1180px){.cats.compacto .env{overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:2px}.cats.compacto .env::-webkit-scrollbar{display:none}.cats.compacto button{flex:none}.cats.compacto .env>:first-child{margin-left:auto}.cats.compacto .env>:last-child{margin-right:auto}}
+
+/* móvil: la diapositiva «Asesoramiento» en una columna (el texto y el precio se cortaban) y las letras de fondo no pisan los titulares */
+@media (max-width:640px){
+  .cs-dos{grid-template-columns:1fr;justify-items:start;padding:6px 2px}.cs-dos .cs-sil{display:none}
+  .cs-lista{font-size:14.5px;gap:6px}.cs-precio{font-size:38px!important}
+  .eco::before{display:none}
+}

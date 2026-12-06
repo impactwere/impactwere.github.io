@@ -1064,3 +1064,25 @@ details.aviso-salud p{margin:8px 0 0}
 @media (max-width:900px){.ficha.f2{grid-template-columns:1fr}.ficha.f2 .f-media{position:static}.ficha.f2 .ficha-img{max-height:min(420px,52vh)}.ficha.f2 .ficha-img img{max-height:calc(min(420px,52vh) - 16px)}}
 /* cantidad en la ficha: − y + con ancho para el dedo */
 .cant button[data-q]{min-width:40px}
+
+/* ---- revisión con una clienta simulada (6-12-2026) ---- */
+/* ficha en una columna: foto, luego precio/sabor/botón, y la tabla nutricional al final (antes iba delante del botón de compra) */
+@media (max-width:900px){.ficha.f2{display:flex;flex-direction:column;gap:16px}.ficha.f2 .f-media{display:contents}.ficha.f2 .f-media>*{order:1}.ficha.f2 .ficha-txt{order:2}.ficha.f2 .f-media>.f-nutri{order:3}}
+/* los botones flotantes no tapan la compra, el carrito ni las ventanas */
+body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:none}
+#flot{transition:opacity .2s ease-out}
+/* en el móvil quedan WhatsApp y el asistente; la tienda y el Instagram ya están en la portada y en el pie */
+@media (max-width:640px){#flot #ubiBtn,#flot .ig-btn{display:none}}
+.carro .tot.env-l span{color:var(--suave);font-weight:500}.carro .tot.env-l b{font-weight:700}
+/* botón de compra de la ficha: el texto no se parte; en pantallas estrechas el sabor baja de línea, centrado */
+.ficha [data-desde-ficha]{white-space:nowrap}
+@media (max-width:480px){.ficha [data-desde-ficha]{flex-direction:column;gap:2px;line-height:1.15;padding-block:10px}.ficha [data-desde-ficha] .f-btn-var{font-size:11.5px;opacity:.85}}
+@media (max-width:900px){.ficha.f2>*,.ficha.f2 .f-media>*{min-width:0;max-width:100%}.ficha.f2 .ficha-txt{width:100%}}
+/* flechas de las filas de productos: arriba a la derecha, junto al título (antes tapaban la última tarjeta) */
+@media (hover:hover) and (min-width:900px){
+  .carril-m{position:static}.carril{position:relative}
+  .carril-fl{top:2px;translate:none;width:38px;height:38px;font-size:22px;box-shadow:none}
+  .carril-fl.sig{right:0}.carril-fl.ant{left:auto;right:46px}
+  .carril-fl[hidden]{display:grid!important;opacity:.35;pointer-events:none}
+  .carril-cab{padding-right:100px}
+}
