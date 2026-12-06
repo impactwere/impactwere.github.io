@@ -33,11 +33,12 @@
   const capas = [...document.querySelectorAll('.capa')]; if (!capas.length) return;
   const tarjetas = [...document.querySelectorAll('.capa-c')], info = $('capaInfo'), boveda = $('boveda');
   let actual = -1, quieta = false, visible = false;
-  function enciende(n) {
+  function enciende(n, porMano) {
     actual = n;
     for (const el of [...capas, ...tarjetas]) el.classList.toggle('activa', Number(el.dataset.capa) === n);
     const t = tarjetas[n]; if (!t) return;
     boveda.style.setProperty('--k', getComputedStyle(t).getPropertyValue('--k'));
+    const esc = boveda.querySelector('.obj3d'); if (esc && esc.obj3d) { esc.obj3d.luz(getComputedStyle(t).getPropertyValue('--k').trim()); if (porMano) esc.obj3d.impulso(); }
     info.innerHTML = `<b>${t.querySelector('h3').textContent}</b><span>${t.querySelector('p').textContent}</span>`;
     info.classList.remove('entra'); void info.offsetWidth; info.classList.add('entra');
   }
@@ -45,7 +46,7 @@
     const n = Number(el.dataset.capa);
     el.addEventListener('pointerenter', () => { quieta = true; enciende(n); });
     el.addEventListener('focus', () => { quieta = true; enciende(n); });
-    el.addEventListener('click', () => { quieta = true; enciende(n); });
+    el.addEventListener('click', () => { quieta = true; enciende(n, true); });
     el.addEventListener('pointerleave', () => { quieta = false; });
   }
   enciende(0);

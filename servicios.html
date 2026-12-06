@@ -75,10 +75,11 @@
         <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>Qué hacemos</span>
         <h1>Seis servicios, conectados entre sí.</h1>
         <p class="entradilla">Se piden sueltos o juntos. Si los juntas, la tienda, el WhatsApp y el panel comparten pedidos, clientes y stock: lo que entra por un lado aparece en todos.</p>
-        <ul class="claves"><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>WhatsApp que reserva, cobra y contesta</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Webs y tiendas online que venden</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Apps y paneles para tu equipo</li></ul>
+        <ul class="claves"><li data-parte="Burbuja"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>WhatsApp que reserva, cobra y contesta</li><li data-parte="Ventana"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Webs y tiendas online que venden</li><li data-parte="Movil"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Apps y paneles para tu equipo</li></ul>
+        <p class="pista-3d">Pasa por las piezas del modelo y toca una para ver qué incluye.</p>
         <div class="botones"><a class="boton p" href="contacto.html">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="boton s" href="#servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver los seis servicios</a></div>
       </div>
-      <div class="obj3d" data-3d="3d/servicios.glb" data-alto="0.35" data-zoom="1.3" aria-hidden="true"><span class="obj-suelo"></span></div>
+      <div class="obj3d" data-3d="3d/servicios.glb" data-alto="0.35" data-zoom="1.3" data-partes="Burbuja=Asistente de WhatsApp|#srv-whatsapp;Bolsa=Tienda online|#srv-tienda;Ventana=Página web|#srv-web;Movil=Apps|#srv-app;Nucleo=Panel de gestión|#srv-panel" aria-hidden="true"><span class="obj-suelo"></span></div>
     </div>
   </section>
 
@@ -87,42 +88,42 @@
     <div class="env">
       <div class="cabeza-c"><h2>Qué incluye cada uno.</h2></div>
       <div class="srv-rejilla">
-        <a class="srv luz" href="plantillas.html" style="--k:var(--wa)">
+        <a id="srv-whatsapp" data-parte="Burbuja" class="srv luz" href="plantillas.html" style="--k:var(--wa)">
           <span class="srv-ic r3d"><img src="render/ico-whatsapp.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Asistente de WhatsApp</h3>
           <p>En el WhatsApp oficial de tu negocio: reserva, cobra por Bizum con código y contesta las dudas de siempre.</p>
           <ul><li>Citas, clases y plazas</li><li>Aviso a tu equipo si hace falta una persona</li><li>13 plantillas por oficio</li></ul>
           <span class="srv-ir">Ver las plantillas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="srv luz" href="tiendas/" target="_blank" rel="noopener" style="--k:var(--taller)">
+        <a id="srv-tienda" data-parte="Bolsa" class="srv luz" href="tiendas/" target="_blank" rel="noopener" style="--k:var(--taller)">
           <span class="srv-ic r3d"><img src="render/ico-tienda.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Tienda online</h3>
           <p>Catálogo, carrito y pago con tarjeta o Bizum en la pasarela de tu banco. El stock se descuenta solo.</p>
           <ul><li>Pedidos de la web y de WhatsApp juntos</li><li>Cupones, rebajas y lotes</li><li>Textos legales y cookies incluidos</li></ul>
           <span class="srv-ir">Abrir las tiendas de ejemplo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="srv luz" href="trabajos.html" style="--k:var(--auto)">
+        <a id="srv-web" data-parte="Ventana" class="srv luz" href="trabajos.html" style="--k:var(--auto)">
           <span class="srv-ic r3d"><img src="render/ico-web.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Página web</h3>
           <p>Rápida, clara en el móvil y con tus datos bien puestos para Google: horario, dirección, servicios y precios.</p>
           <ul><li>Botón directo a tu WhatsApp</li><li>Formulario de contacto sin spam</li><li>Conexión cifrada (HTTPS)</li></ul>
           <span class="srv-ir">Ver trabajos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="srv luz" href="plantillas.html#panel" style="--k:var(--led)">
+        <a id="srv-panel" data-parte="Nucleo" class="srv luz" href="plantillas.html#panel" style="--k:var(--led)">
           <span class="srv-ic r3d"><img src="render/ico-panel.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Panel de gestión</h3>
           <p>Para tu equipo, en el ordenador o el móvil: lo de hoy, la agenda, los pedidos y cada conversación.</p>
           <ul><li>Contestas por el mismo chat</li><li>Estadísticas y quién hizo qué</li><li>Usuario de solo lectura para invitados</li></ul>
           <span class="srv-ir">Probar el panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="srv luz" href="trabajos.html" style="--k:var(--pelu)">
+        <a id="srv-app" data-parte="Movil" class="srv luz" href="trabajos.html" style="--k:var(--pelu)">
           <span class="srv-ic r3d"><img src="render/ico-app.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Apps</h3>
           <p>Apps sencillas para tus clientes o tu equipo, en el móvil y en el navegador, con los mismos datos que el panel.</p>
           <ul><li>Pedidos y avisos en el móvil</li><li>Android y navegador</li><li>Hechas para tu forma de trabajar</li></ul>
           <span class="srv-ir">Ver trabajos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="srv srv-mant luz" href="mantenimiento.html" style="--k:var(--rest)">
+        <a id="srv-mant" class="srv srv-mant luz" href="mantenimiento.html" style="--k:var(--rest)">
           <span class="srv-ic r3d"><img src="render/ico-mantenimiento.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Mantenimiento mensual</h3>
           <p>Lo dejamos funcionando y nos seguimos ocupando: vigilancia cada hora, copias, arreglos y tus cambios.</p>
@@ -137,7 +138,7 @@
 <!-- comun:pie -->
 <section class="cierre-pag" aria-labelledby="cierreT">
   <div class="env"><div class="cierre-caja luz">
-    <img class="cierre-robot" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async">
+    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
     <div class="cierre-txt">
       <h2 id="cierreT">¿Lo vemos con tu negocio?</h2>
       <p>Cuéntanos qué necesitas y te lo enseñamos funcionando con tus datos, sin compromiso.</p>
