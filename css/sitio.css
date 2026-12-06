@@ -1241,7 +1241,7 @@ form.sol{flex:1}
 .telon b{position:absolute;inset:0;display:block;background:center/cover no-repeat}
 .t-lejos{inset:-8% -5%;opacity:.5;transform:translate3d(calc(var(--px) * -8px),calc(var(--py) * -6px - var(--s) * 5vh),0)}
 .t-lejos b{background-image:url(../render/capa-lejos.webp);filter:hue-rotate(var(--giro,0deg))}
-.t-media{inset:-22% -7%;opacity:.52;transform:translate3d(calc(var(--px) * -22px),calc(var(--py) * -16px + 12vh - var(--s) * 26vh),0)}
+.t-media{inset:-22% -7%;opacity:.4;transform:translate3d(calc(var(--px) * -22px),calc(var(--py) * -16px + 12vh - var(--s) * 26vh),0)}
 .t-media b{background-image:url(../render/capa-media.webp);animation:telon-media 38s ease-in-out infinite alternate}
 .t-cerca{inset:-40% -12%;opacity:.42;transform:translate3d(calc(var(--px) * -48px),calc(var(--py) * -34px + 26vh - var(--s) * 56vh),0)}
 .t-cerca b{background-image:url(../render/capa-cerca.webp);animation:telon-cerca 52s ease-in-out infinite alternate}
@@ -1249,7 +1249,7 @@ form.sol{flex:1}
 @keyframes telon-cerca{from{transform:translate3d(1.5%,1%,0) scale(1)}to{transform:translate3d(-2%,-1.5%,0) scale(1.06)}}
 /* velo: oscurece el centro-izquierda (donde va el texto) y los bordes de arriba y abajo */
 .telon::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 28% 46%,#07050fcc,transparent 70%),radial-gradient(34% 46% at 74% 46%,#07050f8c,transparent 72%),linear-gradient(180deg,#07050f99,transparent 18%,transparent 82%,#07050fb3)}
-#fondo{opacity:.55}
+#fondo{opacity:.8}
 @media (max-width:720px){.t-cerca{display:none}.t-media{opacity:.5}.telon::after{background:linear-gradient(180deg,#07050f99,#07050f40 40%,#07050f80)}}
 @media (prefers-reduced-motion:reduce){.telon b{animation:none}}
 

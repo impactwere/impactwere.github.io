@@ -404,6 +404,17 @@ def capas():
             if all(math.hypot(x - a, z - b) > ancho * 0.24 for a, b in pts): pts.append((x, z))
         return pts
 
+    # SUELTAS=1: en vez de las capas, las piezas de una en una (render/pieza-N.png) para la tira render/piezas.webp,
+    # que js/comun.js dibuja flotando en el lienzo del fondo (suben, giran y esquivan el cursor)
+    if os.environ.get('SUELTAS'):
+        for k, (f, c) in enumerate([('bocadillo', 'verde'), ('bocadillo', 'lila'), ('toro', 'violeta'), ('esfera', 'violeta'), ('caja', 'azul'), ('moneda', 'naranja'), ('toro', 'verde'), ('esfera', 'rosa')]):
+            nueva_escena(1); raiz = vacio('Suelta')
+            o = pieza(k, f, 1.0, mat(c), (0, 0, 0), raiz)
+            if f == 'bocadillo': o.rotation_euler = (0, 0, 0.25)
+            quita(); estudio(); camara((3, -14, 2.4), (0, 0, -0.1 if f == 'bocadillo' else 0), orto=3.3)
+            dispara(os.path.join(RENDER, f'pieza-{k}.png'), 200, 200)
+        return
+
     # lejos: aros grandes y esferas oscuras
     nueva_escena(1); raiz = vacio('Lejos'); d = 96
     toro('A1', 13, 0.8, mat('violeta', 0.3), (20, d - 34, 4), (1.15, 0.3, 0.4), raiz)
