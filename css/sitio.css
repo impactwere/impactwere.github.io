@@ -1218,4 +1218,12 @@ form.sol{flex:1}
 @media (max-width:620px){.asoma-recorte{right:14px;width:92px;height:80px}.asoma{width:92px;height:92px}}
 @media (prefers-reduced-motion:reduce){.asoma{transform:none}}
 
+@media (min-width:1101px){
+  .etapas{gap:16px}
+  .etapas li{padding:clamp(26px,2.4vw,36px) clamp(22px,2vw,30px);min-height:clamp(260px,34vh,340px);display:flex;flex-direction:column}
+  .etapas .num{font-size:clamp(56px,5vw,76px);margin-bottom:auto;padding-bottom:22px}
+  .etapas h3{font-size:clamp(21px,1.7vw,25px)}
+  .etapas p{font-size:clamp(15.5px,1.15vw,17px);line-height:1.5}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
