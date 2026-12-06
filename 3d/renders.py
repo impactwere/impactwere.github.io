@@ -6,7 +6,7 @@ Modelos animados (.glb, en 3d/):
 Imágenes renderizadas (en render/, PNG con transparencia; luego se pasan a WebP con ffmpeg, ver README):
   ico-whatsapp, ico-tienda, ico-web, ico-app, ico-panel, ico-mantenimiento, ico-seguridad   iconos 3D de los servicios
   fondo.png    fondo abstracto para las portadas
-Elegir qué hacer: variable de entorno PIEZAS=robot,mensaje,iconos,iconos2,mascota,fondo (por defecto, todo)."""
+Elegir qué hacer: variable de entorno PIEZAS=robot,mensaje,iconos,iconos2,mascota,fondo,capas (por defecto, todo menos mascota y capas)."""
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -344,6 +344,78 @@ def fondo():
     cam = camara((0, -34, 0), (0, 10, 0), lente=42)
     cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 50; cam.data.dof.aperture_fstop = 0.9
     dispara(os.path.join(RENDER, 'fondo.png'), 1920, 1080)
+
+
+# ---------------------------------------------------------------- telón de fondo en tres capas (lejos, media, cerca)
+def capas():
+    """Tres fotos transparentes con piezas flotando a distinta distancia. La web las mueve a distinta velocidad
+    (ratón y scroll) y da sensación de fondo con profundidad. El desenfoque se da después con ffmpeg (ver README)."""
+    random.seed(11)
+    COL = {'violeta': '#7C4DFF', 'lila': '#A78BFA', 'verde': '#25D366', 'azul': '#60A5FA', 'naranja': '#FB923C', 'rosa': '#F472B6', 'noche': '#2A1766'}
+
+    def mat(c, brillo=0.0):
+        return material('M' + c + str(brillo), COL[c], metal=0.25, rugo=0.24, coat=0.8, emite=(COL[c], brillo) if brillo else None)
+
+    def toro(nombre, R, r, m, pos, rot, padre):
+        bm = bmesh.new(); n, k = 64, 18
+        f = [[bm.verts.new((math.cos(TAU * i / n) * (R + math.cos(TAU * j / k) * r), math.sin(TAU * i / n) * (R + math.cos(TAU * j / k) * r), math.sin(TAU * j / k) * r)) for j in range(k)] for i in range(n)]
+        for i in range(n):
+            for j in range(k): bm.faces.new((f[i][j], f[i][(j + 1) % k], f[(i + 1) % n][(j + 1) % k], f[(i + 1) % n][j]))
+        o = objeto(nombre, bm, m, padre=padre, pos=pos); o.rotation_euler = rot; return o
+
+    def bocadillo(nombre, t, m, pos, rot, padre):
+        b = caja(nombre, 2.3 * t, 1.7 * t, 0.7 * t, 0.7 * t, 0.18 * t, m, padre=padre, pos=pos, segs=12)
+        bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.38 * t, radius2=0.0, depth=0.8 * t)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(150), 3, 'Y'))
+        objeto(nombre + 'Cola', bm, m, padre=b, pos=(-0.7 * t, 0, -0.95 * t))
+        for x in (-0.55, 0, 0.55): esfera(nombre + 'P', 0.15 * t, material('BlancoCapa', '#F5F3FF', rugo=0.4, emite=('#FFFFFF', 0.3)), padre=b, pos=(x * t, -0.38 * t, 0), segs=12)
+        b.rotation_euler = rot; return b
+
+    def pieza(k, forma, t, m, pos, padre):
+        rot = tuple(random.uniform(-0.7, 0.7) for _ in range(3))
+        if forma == 'esfera': return esfera(f'E{k}', t * 0.7, m, padre=padre, pos=pos, segs=36)
+        if forma == 'toro': return toro(f'T{k}', t * 0.8, t * 0.27, m, pos, (rot[0] + 1.2, rot[1], rot[2]), padre)
+        if forma == 'bocadillo': return bocadillo(f'B{k}', t * 0.75, m, pos, (rot[0] * 0.4, rot[1] * 0.5, rot[2] * 0.5), padre)
+        if forma == 'moneda':
+            o = cilindro(f'M{k}', t * 0.75, t * 0.24, m, padre=padre, pos=pos, segs=40); o.rotation_euler = rot; return o
+        o = caja(f'C{k}', t * 1.3, t * 1.3, t * 0.55, t * 0.36, t * 0.1, m, padre=padre, pos=pos); o.rotation_euler = rot; return o
+
+    def foto(nombre, ancho, alto):
+        quita(); estudio(fuerza=1.0); camara((0, -34, 0), (0, 10, 0), lente=42)
+        dispara(os.path.join(RENDER, f'capa-{nombre}.png'), ancho, alto)
+
+    def reparte(n, dist, margen_centro):
+        """Posiciones (x, z) dentro del cuadro a esa distancia, sin amontonarse y dejando más libre el centro."""
+        ancho = dist * 36 / 42 * 0.5; alto = ancho * 9 / 16; pts = []
+        for _ in range(4000):
+            if len(pts) == n: break
+            x, z = random.uniform(-ancho, ancho) * 0.98, random.uniform(-alto, alto) * 0.96
+            if abs(x) < ancho * margen_centro and abs(z) < alto * margen_centro * 1.1: continue
+            if all(math.hypot(x - a, z - b) > ancho * 0.24 for a, b in pts): pts.append((x, z))
+        return pts
+
+    # lejos: aros grandes y esferas oscuras
+    nueva_escena(1); raiz = vacio('Lejos'); d = 96
+    toro('A1', 13, 0.8, mat('violeta', 0.3), (20, d - 34, 4), (1.15, 0.3, 0.4), raiz)
+    toro('A2', 8, 0.5, mat('noche'), (-27, d - 34, -8), (0.6, 0.9, 0), raiz)
+    toro('A3', 19, 0.22, mat('lila', 2.5), (15, d - 30, 2), (1.3, 0.2, 0.5), raiz)
+    toro('A4', 5, 0.2, mat('verde', 2.5), (-21, d - 34, 10), (0.9, -0.5, 0.3), raiz)
+    for k, (x, z) in enumerate(reparte(9, d, 0.0)): esfera(f'L{k}', random.uniform(1.2, 3.6), mat(random.choice(['noche', 'violeta', 'noche'])), padre=raiz, pos=(x, d - 34 + random.uniform(-6, 6), z), segs=40)
+    foto('lejos', 1600, 900)
+
+    # media: piezas de la marca, nítidas casi del todo
+    nueva_escena(1); raiz = vacio('Media'); d = 52
+    formas = ['bocadillo', 'esfera', 'toro', 'caja', 'moneda', 'bocadillo', 'esfera', 'toro', 'caja', 'esfera', 'bocadillo', 'toro', 'moneda', 'esfera']
+    colores = ['verde', 'violeta', 'lila', 'azul', 'naranja', 'lila', 'rosa', 'verde', 'violeta', 'azul', 'violeta', 'naranja', 'rosa', 'lila']
+    for k, (x, z) in enumerate(reparte(len(formas), d, 0.42)):
+        pieza(k, formas[k], random.uniform(0.75, 1.35), mat(colores[k]), (x, d - 34 + random.uniform(-4, 4), z), raiz)
+    foto('media', 1920, 1080)
+
+    # cerca: pocas piezas grandes en los bordes (se desenfocan mucho)
+    nueva_escena(1); raiz = vacio('Cerca'); d = 20
+    for k, (x, z, f, c, t) in enumerate([(-7.6, 3.6, 'esfera', 'violeta', 2.0), (7.9, -3.9, 'toro', 'verde', 1.9), (-7.2, -4.3, 'bocadillo', 'lila', 2.0), (7.4, 4.2, 'caja', 'azul', 1.6)]):
+        pieza(k, f, t, mat(c), (x, d - 34, z), raiz)
+    foto('cerca', 1280, 720)
 
 
 if __name__ == '__main__':

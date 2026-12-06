@@ -161,6 +161,24 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   if (destino) location.replace(destino);
 })();
 
+// ---------- telón de fondo: tres capas renderizadas que se mueven a distinta velocidad con el ratón y el scroll ----------
+(() => {
+  const t = document.createElement('div'); t.className = 'telon'; t.setAttribute('aria-hidden', 'true');
+  t.innerHTML = '<i class="t-lejos"><b></b></i><i class="t-media"><b></b></i><i class="t-cerca"><b></b></i>';
+  document.body.prepend(t);
+  if (reducido) return;
+  let px = 0, py = 0, ox = 0, oy = 0, s = 0, os = 0, vivo = false;
+  const mide = () => { const max = document.documentElement.scrollHeight - innerHeight; os = max > 0 ? Math.min(1, scrollY / max) : 0; arranca(); };
+  function paso() {
+    px += (ox - px) * 0.06; py += (oy - py) * 0.06; s += (os - s) * 0.12;
+    t.style.setProperty('--px', px.toFixed(4)); t.style.setProperty('--py', py.toFixed(4)); t.style.setProperty('--s', s.toFixed(4));
+    if (Math.abs(ox - px) + Math.abs(oy - py) + Math.abs(os - s) > 0.0015 && !document.hidden) requestAnimationFrame(paso); else vivo = false;
+  }
+  function arranca() { if (!vivo) { vivo = true; requestAnimationFrame(paso); } }
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; ox = e.clientX / innerWidth * 2 - 1; oy = e.clientY / innerHeight * 2 - 1; arranca(); }, { passive: true });
+  addEventListener('scroll', mide, { passive: true }); addEventListener('resize', mide); mide();
+})();
+
 // ---------- aparición al hacer scroll: las tarjetas entran una tras otra al verse ----------
 (() => {
   if (reducido || !('IntersectionObserver' in window)) return;
