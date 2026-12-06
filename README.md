@@ -35,6 +35,21 @@ Los enlaces antiguos de la web de una sola página (`/#taller`, `/#contacto`…)
   `ffmpeg -i video/X.mp4 -vf "fps=1/3,scale=192:108,tile=10xN" -frames:v 1 -q:v 5 video/miniaturas/X.jpg` (N = filas: fotogramas / 10, redondeando hacia arriba).
 - **Solicitud (contacto):** conversación paso a paso; el tipo de negocio se escribe libre (con sugerencias). Llega a impactwere@gmail.com por FormSubmit; si falla, ofrece enviarlo por WhatsApp, por correo o copiarlo. Arriba están los botones de llamar y de WhatsApp directos.
 
+## Pruebas (pasarlas antes de publicar)
+No hay que instalar nada: usan el Chrome de agent-browser (`CHROME=C:/Users/lanza/.agent-browser/browsers/chrome-…/chrome.exe`) y el puppeteer de hyperframes.
+1. `python pruebas/servidor.py . 8793` — servidor local que se porta como GitHub Pages (sirve `404.html`).
+2. `node pruebas/revisar.mjs .` — revisión estática: enlaces y anclas, ids repetidos, imágenes, títulos, campos sin etiqueta, frases que no deben salir (WAF, doble factor, PayPal…), JSON-LD, sintaxis de los scripts, sitemap.
+3. `node pruebas/barrido.mjs http://127.0.0.1:8793` — todas las páginas a 360, 390, 768, 1366 y 1920: desbordes, imágenes rotas, letra pequeña, contraste y botones pequeños para el dedo (`--fotos carpeta --enteras` guarda capturas).
+4. `node pruebas/recorridos.mjs http://127.0.0.1:8793` — diez visitantes simulados (móvil, portátil, solo teclado, quien se equivoca, sin JavaScript, sin 3D, movimiento reducido, pantallas difíciles, enlaces viejos, quien toca todo). `--solo marta,jorge` pasa algunos; `--json archivo` guarda la tanda.
+Las pruebas cortan todo lo que sale a internet y contestan ellas a FormSubmit: **no envían nada de verdad**. No enviar el formulario desde otro navegador automatizado.
+Lo que se aprende se apunta en `Memoria general/webs/` (ver su `LEEME.md`) para la siguiente web.
+
+## Lo que hace `construir.py` además de estampar las partes
+Escribe `sitemap.xml` (con la fecha del último cambio de cada página) y `robots.txt`.
+- **Sin JavaScript** el formulario de contacto se envía igual (va directo a FormSubmit y vuelve a `contacto.html#enviado`), y cada modelo 3D tiene dentro su imagen de reserva (`render/modelo-*.webp`), que también se ve si three.js no carga. Se rehacen con `node 3d/reservas.mjs http://127.0.0.1:8793`.
+- **Dudas frecuentes** en `contratar.html#dudas`: las respuestas salen solo de lo que la web ya dice; si se cambia una, cambiar también su copia en el JSON-LD de esa página.
+- **Clases del formulario:** la confirmación es `.recibido` (no reutilizar nombres cortos como `.hecho`, que ya usa el reproductor de vídeo).
+
 ## Contenido
 - **Lo que esta web no dice, a propósito:** no hay precios, ni clientes con nombre, ni testimonios, ni cifras inventadas. El pie aclara que las conversaciones usan datos de demostración. Antes de añadir un cliente o una opinión, que sea real y con su permiso.
 - *Trabajos*: los clientes van **sin nombre** (gimnasio de Cabanillas, tienda de suplementación de Guadalajara) hasta que den permiso por escrito. Las capturas de `trabajos/` son de las tiendas de ejemplo (captura de 1440×900 recortada a 1440×756).
