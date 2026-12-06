@@ -712,3 +712,14 @@ dialog.pide button{transition:transform .12s ease-out,border-color .15s ease-out
 @media (prefers-reduced-motion:no-preference){dialog.pide[open]{animation:pide-entra .22s cubic-bezier(.2,0,0,1)}dialog.pide[open]::backdrop{animation:pide-velo .2s ease-out}}
 @keyframes pide-entra{from{opacity:0;transform:translateY(8px) scale(.97)}}@keyframes pide-velo{from{opacity:0}}
 @media (max-width:560px){.pide-b{flex-direction:column-reverse}.pide-b button{padding:13px}}
+
+/* ---- estados vacíos con ilustración; avisos (toast) con marca ---- */
+.vac-ilu{display:block;width:min(170px,55%);height:auto;margin:2px auto 10px;opacity:.95}
+.vac-t{display:block;color:var(--tinta);font-size:15.5px;margin-bottom:2px}
+@media (prefers-reduced-motion:no-preference){.vac-ilu{animation:vac-flota 5s ease-in-out infinite}}
+@keyframes vac-flota{50%{transform:translateY(-6px)}}
+#toast{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb,#22c55e 40%,transparent);background:#0c1a14;color:#eafff3;font-weight:600;transition:opacity .2s ease-out,transform .25s cubic-bezier(.2,0,0,1);pointer-events:none}
+#toast::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:#22c55e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+.cont .tarea>button.b2{border-color:color-mix(in srgb,#22c55e 50%,transparent);color:#4ade80;background:color-mix(in srgb,#22c55e 8%,transparent)}
+@media (hover:hover){.cont .tarea>button.b2:hover{background:color-mix(in srgb,#22c55e 18%,transparent);border-color:#22c55e}}
+.kpis+.intro{margin-top:14px}
