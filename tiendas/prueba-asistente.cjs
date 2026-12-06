@@ -285,5 +285,7 @@ caso('h34a', 'es buena', /lo que pone en su ficha/, /No he entendido/);
 caso('h34a', 'cuanto es con el envio', /envío te sale \*gratis\*/, /MRW en 24-48/);
 di('h34b', 'que creatinas teneis'); caso('h34b', 'la de 500', /con esa cantidad/, /No he entendido/);
 di('h34c', 'que teneis para articulaciones'); caso('h34c', 'cual esta agotado', /agotad/, /No he entendido/);
+di('h34d', 'GN NUTRITION HydroBeef 900 gramos'); caso('h34d', 'hay una mas grande?', /1,8 kg/, /catálogo ahora mismo/);
+caso('h34d', 'y mas pequeña', /solo tenemos/, /No he entendido/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
