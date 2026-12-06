@@ -1329,4 +1329,18 @@ form.sol{flex:1}
 .monitor.repasando .mon-ya{opacity:.5;pointer-events:none}
 .monitor.repasando .latido{animation-duration:.4s}
 
+/* Contratar: los cuatro pasos de la portada */
+.contrata-lado{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:pc}
+.paso-c{counter-increment:pc;position:relative;display:flex;align-items:center;gap:16px;padding:12px 54px 12px 14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--k) 24%,var(--linea));background:color-mix(in srgb,var(--k) 7%,var(--fondo2));font-size:14.5px;color:var(--suave);transition:transform .25s,border-color .25s}
+.paso-c:hover{transform:translateX(6px);border-color:color-mix(in srgb,var(--k) 55%,var(--linea2))}
+.paso-c:nth-child(even){margin-left:clamp(0px,3vw,44px)}
+.paso-c img{width:72px;height:72px;flex:none;transition:transform .3s}
+.paso-c:hover img{transform:rotate(-7deg) scale(1.08)}
+.paso-c b{display:block;color:var(--tinta);font:800 19px/1.2 var(--d);margin-bottom:2px}
+.paso-c::after{content:counter(pc,decimal-leading-zero);position:absolute;right:16px;top:50%;translate:0 -50%;font:800 22px/1 var(--d);color:color-mix(in srgb,var(--k) 70%,transparent)}
+.pagina-contratar .hero-p h1{max-width:15ch}
+.pagina-contratar .mon-cab em{margin-left:auto}
+.pagina-contratar .etapas a,.hero-p .entradilla a{color:var(--led2)}
+@media (max-width:900px){.paso-c:nth-child(even){margin-left:0}.paso-c img{width:56px;height:56px}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
