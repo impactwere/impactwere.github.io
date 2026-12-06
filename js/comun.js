@@ -186,9 +186,25 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   if (destino) location.replace(destino);
 })();
 
+// ---------- móvil: sin cursor, los iconos grandes de la portada giran con el scroll ----------
+(() => {
+  if (reducido || (fino && innerWidth > 720)) return;
+  const grandes = [...document.querySelectorAll('.gran')].filter((g) => g.querySelector('.giro')); if (!grandes.length) return;
+  let pend = false;
+  const gira = () => {
+    pend = false;
+    grandes.forEach((g) => {
+      const r = g.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      const k = Math.min(1, Math.max(0, (r.top + r.height * .3) / innerHeight));
+      g.style.setProperty('--f', Math.round((1 - k) * 12)); g.classList.add('dentro');
+    });
+  };
+  addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(gira); } }, { passive: true }); gira();
+})();
+
 // ---------- tarjetas que se inclinan hacia el cursor ----------
 (() => {
-  if (reducido || !fino) return;
+  if (reducido || !fino || innerWidth <= 720) return;
   const SEL = '.gran, .srv, .capa-c, .caso, .tienda-m, .etapas li, .oferta, .cifra, .dir';
   document.querySelectorAll(SEL).forEach((el) => {
     el.classList.add('inclina');
