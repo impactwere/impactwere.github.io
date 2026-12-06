@@ -73,6 +73,9 @@ const PERSONAS = {
     await abre(p, 'index');
     ok(await p.$$eval('#menu a', (x) => x.filter((e) => e.getBoundingClientRect().width > 0).length) >= 8, 'las ocho páginas están a la vista en el menú');
     ok(await p.evaluate(() => { const r = document.querySelector('.acciones-cab .boton').getBoundingClientRect(); return r.right <= innerWidth && r.width > 60; }), 'el botón de solicitar se ve entero en la cabecera');
+    // los botones de oficio y las preguntas rápidas quedaban debajo del lienzo 3D: el ratón no llegaba a ellos
+    const tapados = await p.evaluate(() => [...document.querySelectorAll('#selector button, #prueba button')].filter((e) => { const c = e.getBoundingClientRect(); if (!c.width) return false; const t = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !(t === e || e.contains(t)); }).map((e) => (e.getAttribute('aria-label') || e.innerText).trim()));
+    ok(!tapados.length, 'nada tapa los botones de oficio ni las preguntas rápidas (el ratón llega a todos)', tapados.join(', '));
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#menu a[data-p="servicios"]')]); await espera(2500);
     ok(/servicios\.html/.test(p.url()) && await seVe(p, 'h1'), 'Servicios abre y se ve el titular');
     ok(await p.$eval('#menu a[aria-current="page"]', (e) => e.dataset.p === 'servicios').catch(() => false), 'el menú marca Servicios');

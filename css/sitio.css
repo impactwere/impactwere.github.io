@@ -1536,3 +1536,8 @@ form.sol{flex:1}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
+
+/* los botones de oficio y las preguntas rápidas van por encima del lienzo 3D del móvil (el lienzo los tapaba y se llevaba el clic) */
+.escena>.selector,.escena>.prueba{position:relative;z-index:3}
+/* lo que aún no ha aparecido al bajar se enseña en cuanto recibe el foco del teclado */
+.rev:focus-visible,.rev:focus-within{opacity:1;transform:none}
