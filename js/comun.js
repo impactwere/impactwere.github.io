@@ -135,7 +135,7 @@ function alScroll() {
 }
 addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: true }); alScroll();
 
-// ---------- menú: la píldora marca la página actual y se desliza a la que pulsas; «Más» en el móvil ----------
+// ---------- menú: la píldora marca la página actual y se desliza a la que pulsas; en el móvil la barra se desliza ----------
 (() => {
   const menu = $('menu'); if (!menu) return;
   const pild = $('pildora');
@@ -146,18 +146,20 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
     pild.style.opacity = 1; pild.style.left = a.offsetLeft + 'px'; pild.style.width = a.offsetWidth + 'px';
     if (sinTransicion) requestAnimationFrame(() => { pild.style.transition = ''; });
   };
-  const actual = () => menu.querySelector('a[aria-current="page"]') || ($('masHoja')?.querySelector('a[aria-current="page"]') ? $('masBtn') : null);
-  pon(actual(), true);
-  addEventListener('resize', () => pon(actual(), true));
-  document.fonts?.ready.then(() => pon(actual(), true));
-  menu.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !e.metaKey && !e.ctrlKey) pon(a); });
+  const actual = () => menu.querySelector('a[aria-current="page"]');
+  // en el móvil la barra se desliza: la página actual queda centrada y a la vista
+  const centra = (a, suave) => { if (!a || menu.scrollWidth <= menu.clientWidth + 2) return; const x = a.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2; menu.scrollTo({ left: Math.max(0, x), behavior: suave ? 'smooth' : 'auto' }); };
+  const coloca = () => { pon(actual(), true); centra(actual()); };
+  coloca();
+  addEventListener('resize', coloca);
+  document.fonts?.ready.then(coloca);
+  menu.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !e.metaKey && !e.ctrlKey) { pon(a); centra(a, true); } });
   document.querySelector('.acciones-cab .boton')?.classList.toggle('marcado', !!document.querySelector('.acciones-cab a[aria-current="page"]'));
-
-  const btn = $('masBtn'), hoja = $('masHoja'); if (!btn || !hoja) return;
-  const abre = (si) => { hoja.hidden = !si; btn.setAttribute('aria-expanded', String(si)); if (si) hoja.querySelector('a')?.focus(); };
-  btn.addEventListener('click', () => abre(hoja.hidden));
-  document.addEventListener('click', (e) => { if (!hoja.hidden && !hoja.contains(e.target) && !btn.contains(e.target)) abre(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !hoja.hidden) { abre(false); btn.focus(); } });
+  // sombra en el borde hacia donde quedan más páginas
+  const bordes = () => { menu.classList.toggle('hay-izq', menu.scrollLeft > 6); menu.classList.toggle('hay-der', menu.scrollLeft < menu.scrollWidth - menu.clientWidth - 6); };
+  // la primera vez en el móvil la barra se asoma un poco para que se vea que sigue
+  try { if (!reducido && menu.scrollWidth > menu.clientWidth + 2 && menu.scrollLeft < 4 && !sessionStorage.getItem('iw-menu')) { sessionStorage.setItem('iw-menu', '1'); setTimeout(() => { menu.scrollTo({ left: 70, behavior: 'smooth' }); setTimeout(() => menu.scrollTo({ left: 0, behavior: 'smooth' }), 650); }, 1400); } } catch {}
+  menu.addEventListener('scroll', bordes, { passive: true }); addEventListener('resize', bordes); bordes();
 })();
 
 // ---------- enlaces antiguos (cuando todo estaba en una sola página) ----------

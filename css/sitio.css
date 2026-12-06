@@ -1343,4 +1343,49 @@ form.sol{flex:1}
 .pagina-contratar .etapas a,.hero-p .entradilla a{color:var(--led2)}
 @media (max-width:900px){.paso-c:nth-child(even){margin-left:0}.paso-c img{width:56px;height:56px}}
 
+/* ===== Menú con todas las páginas a la vista (sin «Más») ===== */
+.b-corto{display:none}
+@media (min-width:721px){
+  .menu-cab{gap:1px}
+  .menu-cab a{font-size:14.5px;padding:9px 12px 9px 10px;gap:7px;white-space:nowrap}
+  .menu-cab a b{display:block}
+  .menu-cab a.solo-icono b{display:none}
+  .menu-cab a.solo-icono{padding-inline:11px}
+  .menu-cab a .ic-svg{width:16px;height:16px}
+}
+@media (min-width:721px) and (max-width:1599px){
+  .menu-cab a:not(.solo-icono) .ic-svg{display:none}
+  .menu-cab a{padding:9px 11px;font-size:14px}
+}
+@media (min-width:721px) and (max-width:1179px){
+  .marca>span:last-child{display:none}
+  .menu-cab a{padding:9px 9px;font-size:13.5px}
+  .cab .boton{padding:10px 12px 10px 14px;font-size:14px}
+}
+@media (min-width:721px) and (max-width:1023px){
+  .menu-cab a{padding:8px 6px;font-size:12.5px}
+  .menu-cab a.solo-icono{padding-inline:8px}
+  .cab .boton .flecha,.cab .boton .b-largo{display:none}
+  .cab .boton .b-corto{display:inline}
+  .cab .boton{padding:9px 12px;font-size:13px}
+  .barra{padding-inline:8px;gap:6px}
+}
+@media (min-width:721px) and (max-width:800px){
+  .menu-cab a{padding:8px 4px;font-size:12px;letter-spacing:-.01em}
+  .menu-cab a.solo-icono{padding-inline:6px}
+  .cab .boton{padding:9px 10px;font-size:12.5px}
+  .barra{grid-template-columns:auto 1fr auto}
+}
+@media (max-width:720px){
+  .menu-cab{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:2px;scroll-padding-inline:8px}
+  .menu-cab::-webkit-scrollbar{display:none}
+  .menu-cab a{flex:0 0 calc((100% - 76px) / 4.5);min-width:0;padding:7px 2px;white-space:nowrap}
+  .menu-cab a.demo-m{flex:0 0 68px}
+  .menu-cab a b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+  .menu-cab a.solo-icono{padding:7px 9px}
+  .menu-cab a.demo-m{position:sticky;right:0;z-index:2;margin-left:6px;box-shadow:-16px 0 14px -6px #0D1426,-1px 0 0 #0D1426,7px 0 0 #0D1426}
+  .menu-cab::before{content:"";position:sticky;left:0;z-index:2;flex:0 0 0;align-self:stretch;box-shadow:0 0 14px 12px #0D1426;opacity:0;transition:opacity .2s;pointer-events:none}
+  .menu-cab.hay-izq::before{opacity:1}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
