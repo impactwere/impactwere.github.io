@@ -31,5 +31,6 @@ Las del servidor de AJ7 están en `Proyectos/AJ7 Fitness/Servidor/pruebas/` y ar
   (`window.PIDE`), que se puede pulsar desde la prueba (`#pideDlg [type=submit]`).
 - **Windows.** Al parchear con Python desde un heredoc, `\b` se convierte en un carácter de retroceso invisible: comprobar
   siempre `chr(8) not in s` antes de escribir.
+- **Barras invertidas en heredocs.** En este equipo, un heredoc de Bash convierte la doble barra invertida en una sola. Dentro de una plantilla de JavaScript (`new RegExp` con comillas invertidas), la «barra b» resultante es un carácter de retroceso y la expresión deja de casar sin dar ningún error. Usar expresiones literales (entre barras) o revisar el archivo con `cat -A`.
 - **Aserciones demasiado estrictas.** «Que no salga ninguna @» falla cuando el asistente da el correo de la propia tienda.
   La prueba debe buscar el dato que no puede salir, no un carácter.

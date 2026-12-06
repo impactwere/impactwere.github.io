@@ -279,5 +279,11 @@ caso('h33d', 'teneis reseñas', /no publicamos reseñas/, /catálogo/);
 caso('h33d', 'hay black friday', /Ofertas/, /Black Blood/);
 caso('h33e', 'se puede tomar con leche', /con leche o con agua/, /No he entendido/);
 caso('h33e', 'se puede cambiar si no me vale', /14 días/, /No he entendido/);
+// sexta ronda con Haiku (6-12-2026): mantener el hilo con un producto de la lista
+di('h34a', 'que creatinas teneis'); caso('h34a', 'la creapure de 500', /Premium Creatina Creapure monohidrato 500G\*\n34,90/, /De esos/);
+caso('h34a', 'es buena', /lo que pone en su ficha/, /No he entendido/);
+caso('h34a', 'cuanto es con el envio', /envío te sale \*gratis\*/, /MRW en 24-48/);
+di('h34b', 'que creatinas teneis'); caso('h34b', 'la de 500', /con esa cantidad/, /No he entendido/);
+di('h34c', 'que teneis para articulaciones'); caso('h34c', 'cual esta agotado', /agotad/, /No he entendido/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

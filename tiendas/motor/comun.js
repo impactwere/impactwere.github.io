@@ -882,6 +882,11 @@
       return null; // ninguno de la lista: búsqueda normal por ese sabor
     }
     const palabras = t.split(' ').filter((w) => w.length >= 4 && !PALABRAS_VACIAS.has(w)); // «cápsulas», «polvo»… sí sirven para elegir dentro de la lista
+    { // varias palabras (o un tamaño: «la de 500») que juntas señalan a uno solo de la lista
+      const nums = t.split(' ').filter((w) => /^\d{2,4}(g|gr|kg|ml)?$/.test(w)).map((w) => w.replace(/[a-z]+$/, '')); const casa1 = (x, w) => norm(`${x.nombre} ${(x.claves || []).join(' ')}`).split(' ').some((y) => sing(y) === sing(w) || y.startsWith(w));
+      const util = palabras.filter((w) => l.some((x) => casa1(x, w)));
+      if (util.length + nums.length >= 1 && (util.length >= 2 || nums.length)) { const todas = l.filter((x) => util.every((w) => casa1(x, w)) && nums.every((n) => new RegExp(`\\b${n} ?(g|gr|kg|ml|caps|capsulas)?\\b`).test(norm(x.nombre)))); if (todas.length === 1) return uno(todas[0]); if (nums.length && todas.length > 1 && todas.length < l.length) return lista(todas, 'De esos, con esa cantidad:'); }
+    }
     let mejor = null;
     for (const w of palabras) { const sub = l.filter((x) => norm(`${x.nombre} ${(x.claves || []).join(' ')}`).split(' ').some((y) => sing(y) === sing(w) || y.startsWith(w))); if (sub.length && sub.length < l.length && (!mejor || sub.length < mejor.length)) mejor = sub; }
     if (mejor) return mejor.length === 1 ? uno(mejor[0]) : lista(mejor, 'De esos:');
@@ -1004,6 +1009,12 @@
       const ord = (base.match(/\b(la |el )?(primer[oa]?|segund[oa]|tercer[oa]?|ultim[oa]|1|2|3)\b/) || [])[2];
       const nOrd = ord ? ({ primero: 0, primera: 0, primer: 0, '1': 0, segundo: 1, segunda: 1, '2': 1, tercero: 2, tercera: 2, tercer: 2, '3': 2, ultimo: -1, ultima: -1 })[ord] : undefined;
       if (corta && nOrd !== undefined && lista.length >= 2 && /\b(la|el|esa|ese|quiero|dame|cuanto|ficha|info|mas)\b/.test(base) && !buscarProducto(base)) base += ` ${norm(lista.at(nOrd).nombre)}`;
+      // «la creapure de 500», «la de 500», «quiero la isolate»: parte del nombre de UNO de la lista que se acaba de enseñar
+      if (corta && nOrd === undefined && lista.length >= 2 && /\b(la|el|quiero|dame|esa|ese)\b/.test(base) && !buscarProducto(base)) {
+        const tk = base.split(' ').filter((w) => /^\d{2,4}(g|gr|kg|ml)?$/.test(w) || (w.length >= 4 && !/^(quiero|dame|esa|ese|para|cuanto|cuesta|vale|tiene|mejor|otra|otro|esta|como|pues|vale|antes)$/.test(w)));
+        const enc = tk.length ? lista.filter((y) => { const nn = norm(y.nombre); return tk.every((w) => (/^\d/.test(w) ? new RegExp(`\\b${w.replace(/[a-z]+$/, '')} ?(g|gr|kg|ml|caps|capsulas)?\\b`).test(nn) : nn.includes(w))); }) : [];
+        if (enc.length === 1) base += ` ${norm(enc[0].nombre)}`;
+      }
       { const tmz = base.match(/\b(\d+(?:[.,]\d+)?) ?(kg|kilos?|g|gr|gramos)\b/); // «y la de 2 kg?» y en la lista no hay ese tamaño: decirlo
         if (tmz && lista.length >= 2 && /\b(la|el|las|los) de\b/.test(base) && !productosNombrados(base).length) { const g = /^k/.test(tmz[2]) ? parseFloat(tmz[1].replace(',', '.')) * 1000 : parseFloat(tmz[1].replace(',', '.'));
           if (!lista.some((y) => medida(y)?.g === g)) { const fm = [...new Set(lista.map((y) => medida(y)?.g).filter(Boolean))].sort((a2, b2) => a2 - b2).map((v) => (v >= 1000 ? `${String(v / 1000).replace('.', ',')} kg` : `${v} g`)); return B(`En lo que te he enseñado no hay de *${tmz[1]} ${tmz[2]}*${fm.length ? `; los formatos son ${fm.join(', ')}` : ''}. Dime cuál te interesa o qué cantidad buscas y te lo miro.`); } } }
@@ -1151,6 +1162,13 @@
     { const pp = p || prodCfg(s.prod); const o = pp && (pp.variantes?.opciones || []).filter((x) => new RegExp(`\\b${norm(x)}\\b`).test(t)).sort((a, b) => b.length - a.length)[0]; if (o) { s.sabor = { id: pp.id, var: o }; guardar(); } }
     const aparta = !/\b(datos|informacion|contrasena|privacidad|politica|cancel\w*|anul\w*|quit\w*)\b/.test(t) && /\b(apart\w*|aprt\w*|apatr\w*|apa?e?r?t[ae]m\w*|apar\w*ame\w*|reserv\w*|guardame\w*|guardais (el|la|uno|una|lo)\b|paso a por|me lo quedo|me la quedo|lo quiero en tienda|la quiero en tienda|lo recojo|la recojo|lo recogo|paso a recogerlo|paso a recogerla)\b/.test(t);
     const previo = prodCfg(s.prod);
+    { // con un producto ya elegido: «¿es buena?», «¿cuánto es con el envío?»; y con una lista: «¿cuál está agotado?»
+      const enProd = previo && s.ultimo === 'prod' && !s.delicado && !buscarProducto(t);
+      if (enProd && /^(y )?(es|esta|son) (muy )?(buen[ao]s?|recomendable)$|^(y )?que tal (es|esta|va|sale)$|^(y )?merece la pena$|^(me )?l[ao] recomiendas$|^(y )?es de calidad$/.test(t)) return { accion: { mira: previo.id }, ...B(`De *${previo.nombre}* te cuento lo que pone en su ficha, sin adornos: ${previo.detalle ? String(previo.detalle).slice(0, 320) : 'no tengo más descripción que la de la web.'}\n\nSi me dices para qué lo quieres (ganar músculo, definir, rendir más…), te digo si te encaja o si hay otra opción mejor para ti.`, [[`ver_${previo.id}`, 'Ver la ficha']]) };
+      if (enProd && /\bcuanto\b/.test(t) && /\b(con (el |los )?(envio|gastos|portes)|precio final|todo junto|en total con)\b/.test(t)) { const g = previo.precio >= C.envio.gratisDesde ? 0 : C.envio.coste; return B(`*${previo.nombre}*: ${euro(previo.precio)}${g ? ` + ${euro(g)} de envío = *${euro(previo.precio + g)}*. El envío es gratis desde ${euro(C.envio.gratisDesde)}` : ` y el envío te sale *gratis* (pasa de ${euro(C.envio.gratisDesde)}): *${euro(previo.precio)}* en total`}${C.tiendaFisica ? '. Si lo recoges en la tienda, no hay gastos' : ''}.`); }
+      const ls = (s.lista || []).map(prodCfg).filter(Boolean);
+      if (ls.length >= 2 && /\b(cual(es)?|alguno|alguna|algun[oa]s?|hay algun[oa]?) (de (estos|esos|ellos|ellas) )?(esta|estan|hay|queda|quedan)?( )?(agotad\w*|sin stock|sin existencias)\b|\bcual(es)? no (hay|teneis|queda)\b/.test(t)) { const ag = ls.filter((x) => !x.servicio && stock(x.id) <= 0); return B(ag.length ? `De los que te he enseñado, ahora ${ag.length === 1 ? 'está agotado' : 'están agotados'}: ${ag.map((x) => `*${x.nombre}*`).join(', ')}. Si quieres, te aviso cuando ${ag.length === 1 ? 'vuelva' : 'vuelvan'}.` : 'De los que te he enseñado, ahora mismo *no hay ninguno agotado*: todos tienen stock.', ag.length === 1 ? [[`esp_${ag[0].id}`, 'Avísame cuando llegue']] : []); }
+    }
     { // «¿cuánto cuestan 2 botes de X?» y después «¿y 3?»: la cuenta hecha, con el envío
       const NUM = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }; const mq = t.match(/\b(\d{1,2}|dos|tres|cuatro|cinco|seis) (?:botes?|unidades|uds|cajas?|paquetes?|packs?|tarros?)\b/);
       const sq = s.cantTs && Date.now() - s.cantTs < 6e5 && t.match(/^(?:y )?(?:si son |si fueran |con |por )?(\d{1,2}|dos|tres|cuatro|cinco|seis)$/);
