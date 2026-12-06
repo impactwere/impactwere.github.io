@@ -1,9 +1,10 @@
-/* Motor común de las tiendas de ejemplo de ImpactWere: estado compartido entre la tienda y el panel (localStorage),
+/* Motor común de la tienda: estado compartido entre la tienda y el panel (localStorage),
    el asistente de la web y las utilidades. Sin servidor: es una demostración que funciona entera en el navegador.
    La configuración de cada tienda llega en window.TIENDA. */
 (() => {
   const C = window.TIENDA;
-  const CLAVE = `impactwere-tienda-${C.id}-v4`;
+  const CLAVE = `tienda-${C.id}-v4`;
+  try { const viejo = `impactwere-${CLAVE}`; for (const k of Object.keys(localStorage)) if (k.startsWith(viejo)) { const n = k.slice(11); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } catch { /* sin almacenamiento (consola) */ } // nombre antiguo de la clave: se pasa al nuevo sin perder el carrito ni la sesión
   const BASE = C.productos.map((p) => ({ ...p })); // catálogo de partida (los cambios del panel van encima)
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ%+ ]/g, ' ').replace(/\s+/g, ' ').trim();

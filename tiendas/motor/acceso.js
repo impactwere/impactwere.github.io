@@ -178,17 +178,17 @@
   });
 
   // ---------------------------------------------------------------- copias de seguridad cifradas (AES-256-GCM con clave derivada de una contraseña, PBKDF2)
-  const DATOS = `impactwere-tienda-${C.id}-v4`; const ULT = `ultima-copia-${C.id}`;
+  const DATOS = `tienda-${C.id}-v4`; const ULT = `ultima-copia-${C.id}`;
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
   const deB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
   async function llave(clave, sal) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
   async function cifra(clave) {
     const sal = crypto.getRandomValues(new Uint8Array(16)); const iv = crypto.getRandomValues(new Uint8Array(12));
     const datos = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await llave(clave, sal), new TextEncoder().encode(localStorage.getItem(DATOS) || '{}')));
-    return { formato: 'impactwere-copia', v: 1, tienda: C.id, fecha: new Date().toISOString(), sal: b64(sal), iv: b64(iv), datos: b64(datos) };
+    return { formato: 'tienda-copia', v: 1, tienda: C.id, fecha: new Date().toISOString(), sal: b64(sal), iv: b64(iv), datos: b64(datos) };
   }
   async function descifra(copia, clave) {
-    if (copia?.formato !== 'impactwere-copia') throw new Error('Ese archivo no es una copia de seguridad de la tienda.');
+    if (!['tienda-copia', 'impactwere-copia'].includes(copia?.formato)) throw new Error('Ese archivo no es una copia de seguridad de la tienda.');
     if (copia.tienda !== C.id) throw new Error('Esa copia es de otra tienda.');
     let txt; try { txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(copia.iv) }, await llave(clave, deB64(copia.sal)), deB64(copia.datos))); } catch { throw new Error('No se puede abrir: la contraseña no es la de esa copia o el archivo está dañado.'); }
     const d = JSON.parse(txt); if (d.v !== 4 || !Array.isArray(d.pedidos)) throw new Error('La copia se abre pero no tiene el formato de la tienda.');

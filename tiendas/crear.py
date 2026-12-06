@@ -13,6 +13,7 @@ def V(nombre):
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 e = html.escape
 
+ICONO = lambda c, prof: c["logo"] if c.get("propuesta") and c.get("logo") else f"{prof}marca/icono-32.png"  # una tienda de cliente lleva su propio icono
 def faq(claves, texto, **mas): return {"claves": claves, "texto": texto, **mas}
 
 # ------------------------------------------------------------------ AJ7 Fitness (catálogo real)
@@ -761,7 +762,7 @@ def pagina_tienda(c, prof):
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"])
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
-    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div><div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div></div></footer>'
+    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div>') + '</div></footer>'
     from urllib.parse import quote as _q
     bloques_abajo = list(c["bloques"]); cinta_arriba = ""
     if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
@@ -811,10 +812,10 @@ def pagina_tienda(c, prof):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(c["titulo"])}">
 <meta property="og:description" content="{e(c["desc"])}">
-<meta property="og:image" content="https://impactwere.github.io/marca/logo-horizontal.jpg">
+<meta property="og:image" content="{e(c["logo"]) if c.get("propuesta") and c.get("logo") else "https://impactwere.github.io/marca/logo-horizontal.jpg"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#fff")}">
-<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="icon" href="{ICONO(c, prof)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{e(c["fuentes"])}">
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
@@ -882,7 +883,7 @@ def pagina_panel(c, prof):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="icon" href="{ICONO(c, prof)}">
 <link rel="stylesheet" href="{prof}tiendas/motor/panel.css{V("panel.css")}">
 </head>
 <body class="app">
@@ -921,7 +922,7 @@ def pagina_demo(c, prof):
 <title>{"Portal de gestión" if c.get("_portal") else "Asistente de WhatsApp y panel"} · {e(c["nombre"])}</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="{"Portal de gestión" if c.get("contactoWhatsapp") else "Demostración del asistente de WhatsApp"} de {e(c["nombre"])}: pedidos, stock y atención.">
-<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="icon" href="{ICONO(c, prof)}">
 <link rel="stylesheet" href="{prof}tiendas/motor/panel.css{V("panel.css")}">
 </head>
 <body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>

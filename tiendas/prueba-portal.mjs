@@ -27,7 +27,7 @@ ok(d.huella, 'cada pedido lleva su huella para detectar cambios hechos por fuera
 await p.click('[data-p="pedidos"]'); await e(400);
 ok(/todo en orden/.test(await p.$eval('.control', (x) => x.textContent)), 'el control de pedidos dice que la numeración está completa');
 // un pedido que «se salta»: se borra uno a mano del almacenamiento y el panel lo detecta
-await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('impactwere-tienda-aj7')); const s = JSON.parse(localStorage.getItem(k)); s.pedidos.splice(5, 1); localStorage.setItem(k, JSON.stringify(s)); });
+await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x === 'tienda-aj7-v4'); const s = JSON.parse(localStorage.getItem(k)); s.pedidos.splice(5, 1); localStorage.setItem(k, JSON.stringify(s)); });
 await e(5000); await p.click('[data-p="pedidos"]'); await e(400);
 const ctl = await p.$eval('.control', (x) => ({ cl: x.className, t: x.textContent }));
 ok(ctl.cl.includes('mal') && /falta el AJ-\d+/.test(ctl.t), 'si falta un número de pedido (1935 → 1937), el panel lo avisa en rojo');

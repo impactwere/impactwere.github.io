@@ -25,7 +25,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)} · {e(c["nombre"])}</title>
 {'<meta name="robots" content="noindex,nofollow">' if c.get("noindex") else ''}
-<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="icon" href="{c["logo"] if c.get("propuesta") and c.get("logo") else prof + "marca/icono-32.png"}">
 <link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
 </head>
 <body>
@@ -87,7 +87,7 @@ def paginas_legales(c, prof):
 <p>Los pagos con tarjeta y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys) y los de PayPal, en PayPal. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho.</p>
 <h2>Quién más trata tus datos (encargados del tratamiento)</h2>
 <p>Solo los proveedores necesarios para que la tienda funcione, con contrato que les obliga a proteger tus datos y a usarlos únicamente para lo que les encargamos:</p>
-<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> ImpactWere. {'Servidores en la Unión Europea.' if L.get('servidoresUE') else _falta('Dónde están los servidores (país o «Unión Europea»)')}</li>
+<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> {"un proveedor de servicios informáticos, con contrato de encargado del tratamiento" if c.get("propuesta") else "ImpactWere"}. {'Servidores en la Unión Europea.' if L.get('servidoresUE') else _falta('Dónde están los servidores (país o «Unión Europea»)')}</li>
 {'<li><b>Protección frente a ataques y red de distribución:</b> proveedor de cortafuegos y CDN, adherido al Marco de Privacidad de Datos UE-EE. UU.</li>' if L.get('cortafuegos') else ''}
 <li><b>Pagos:</b> nuestro banco a través de Redsys, y PayPal (Europe) S.à r.l. et Cie, S.C.A.</li>
 <li><b>Envíos:</b> MRW, que recibe tu nombre, dirección y teléfono para entregarte el pedido.</li>
