@@ -20,7 +20,7 @@ async function arranca() {
   // ---------- capas: WebGL (el móvil) y CSS3D (la pantalla en HTML) ----------
   const lienzo = document.createElement('div'); lienzo.className = 'lienzo3d';
   const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.outputColorSpace = THREE.SRGBColorSpace;
+  gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth <= 720 ? 1.5 : 2));   // en el móvil, menos píxeles: va más suelto y no se nota gl.outputColorSpace = THREE.SRGBColorSpace;
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   const css = new CSS3DRenderer(); css.domElement.className = 'capa-css3d';
   lienzo.append(gl.domElement, css.domElement);

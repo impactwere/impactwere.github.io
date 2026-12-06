@@ -69,7 +69,7 @@ if ($('cinta')) $('cinta').innerHTML = [...CINTA, ...CINTA].map(([f, t, c]) => `
 const campo = (() => {
   const cv = $('fondo'); const cx = cv.getContext('2d');
   let W = 0, H = 0; const burbujas = []; let destello = 0; let corriendo = false; let mx = -999, my = -999;
-  function medir() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
+  function medir() { const dpr = Math.min(devicePixelRatio || 1, innerWidth <= 720 ? 1.5 : 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
   // las piezas que flotan: una tira de ocho fotos de Blender (si no carga, se dibujan los bocadillos de línea de siempre)
   let piezas = null; { const im = new Image(); im.onload = () => { piezas = im; if (reducido) dibujar(); }; im.src = '/render/piezas.webp'; }
   function nueva(yo, abajo, chat) {

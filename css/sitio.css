@@ -1250,7 +1250,7 @@ form.sol{flex:1}
 /* velo: oscurece el centro-izquierda (donde va el texto) y los bordes de arriba y abajo */
 .telon::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 28% 46%,#07050fcc,transparent 70%),radial-gradient(34% 46% at 74% 46%,#07050f8c,transparent 72%),linear-gradient(180deg,#07050f99,transparent 18%,transparent 82%,#07050fb3)}
 #fondo{opacity:.8}
-@media (max-width:720px){.t-cerca{display:none}.t-media{opacity:.5}.telon::after{background:linear-gradient(180deg,#07050f99,#07050f40 40%,#07050f80)}}
+@media (max-width:720px){.t-cerca{display:none}.t-media{opacity:.34}.telon b{animation:none!important;filter:none!important}.t-lejos{opacity:.42}.telon::after{background:linear-gradient(180deg,#07050f99,#07050f40 40%,#07050f80)}}
 @media (prefers-reduced-motion:reduce){.telon b{animation:none}}
 
 
@@ -1398,16 +1398,10 @@ form.sol{flex:1}
   .acciones-cab .rapido:active{transform:scale(.94)}
   .acciones-cab{gap:8px}
   .barra{padding:7px 8px 7px 10px}
-  .cab{transition:transform .32s cubic-bezier(.3,.8,.3,1)}
-  .cab.aparte{transform:translateY(-120%)}
-  /* portadas interiores: antetítulo, titular y entradilla; después el dibujo; después lo demás */
+  /* con «top» y no con transform: un transform aquí arrastraría la barra de abajo, que es hija de la cabecera */
+  .cab{transition:top .32s cubic-bezier(.3,.8,.3,1)}
+  .cab.aparte{top:-96px}
   .hero-p{padding-top:84px}
-  .hero-p-env{gap:0}
-  .hero-p-txt{display:contents}
-  .hero-p-txt>*{order:3;min-width:0}
-  .hero-p-txt>.antetitulo,.hero-p-txt>h1,.hero-p-txt>.entradilla,.hero-p-txt>.cabeza-con-ico{order:1}
-  .hero-p-txt>.antetitulo{justify-self:start}
-  .hero-p-env>:not(.hero-p-txt){order:2;margin-block:14px 6px}
   .hero-p-env>.obj3d{height:250px;margin-bottom:0}
   .hero-p .obj-col .obj3d{height:240px}
   .hero-p .boveda{height:430px}
@@ -1419,6 +1413,16 @@ form.sol{flex:1}
   .oferta{padding:9px 10px;gap:9px}
   .oferta small{display:none}
   .oferta b{font-size:14px}
+}
+
+/* portadas interiores en móvil y tableta: antetítulo, titular y entradilla; después el dibujo; después lo demás */
+@media (max-width:980px){
+  .hero-p-env{gap:0}
+  .hero-p-txt{display:contents}
+  .hero-p-txt>*{order:3;min-width:0}
+  .hero-p-txt>.antetitulo,.hero-p-txt>h1,.hero-p-txt>.entradilla,.hero-p-txt>.cabeza-con-ico{order:1}
+  .hero-p-txt>.antetitulo{justify-self:start}
+  .hero-p-env>:not(.hero-p-txt){order:2;margin-block:14px 6px}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
