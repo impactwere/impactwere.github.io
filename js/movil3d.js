@@ -35,6 +35,8 @@ async function arranca() {
 
   const raiz = new THREE.Group(); escena.add(raiz);
   const modelo = gltf.scene; raiz.add(modelo);
+  // la espalda es vidrio mate: sin esto el reflejo del entorno la deja gris
+  modelo.traverse((o) => { if (o.isMesh && /trasera|modulo/i.test(o.material?.name || '')) o.material.envMapIntensity = 0.4; });
   modelo.updateMatrixWorld(true);
   const caja = new THREE.Box3().setFromObject(modelo); const centro = caja.getCenter(new THREE.Vector3());
   modelo.position.sub(centro); modelo.updateMatrixWorld(true);
@@ -112,7 +114,15 @@ async function arranca() {
     pinta();
     requestAnimationFrame(paso);
   }
-  function pinta() { gl.render(escena, camara); css.render(escena, camara); }
+  // la pantalla es HTML y no tiene profundidad: al dar la vuelta se vería del revés a través del móvil, así que se apaga de espaldas
+  const normal = new THREE.Vector3(), haciaCam = new THREE.Vector3(), posP = new THREE.Vector3(); let caraAntes = -1;
+  function pinta() {
+    raiz.updateMatrixWorld(true);
+    normal.set(0, 0, 1).transformDirection(raiz.matrixWorld); obj.getWorldPosition(posP); haciaCam.copy(camara.position).sub(posP).normalize();
+    const cara = THREE.MathUtils.smoothstep(normal.dot(haciaCam), 0.03, 0.2);
+    if (Math.abs(cara - caraAntes) > 0.004) { caraAntes = cara; pantalla.style.opacity = cara.toFixed(3); pantalla.style.visibility = cara < 0.01 ? 'hidden' : ''; pantalla.style.pointerEvents = cara < 0.9 ? 'none' : ''; }
+    gl.render(escena, camara); css.render(escena, camara);
+  }
   function despierta() { if (!corriendo && visible && !document.hidden) { corriendo = true; requestAnimationFrame(paso); } }
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) despierta(); }).observe(lienzo);
   document.addEventListener('visibilitychange', despierta);

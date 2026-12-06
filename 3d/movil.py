@@ -31,7 +31,8 @@ def srgb(h):
 
 
 M_MARCO = material('Marco', srgb('#3A2A66'), metal=0.9, rugo=0.28)
-M_TRASERA = material('Trasera', srgb('#170F2B'), metal=0.0, rugo=0.32, coat=0.6)
+M_TRASERA = material('Trasera', srgb('#1F1145'), metal=0.0, rugo=0.5, coat=0.25)   # vidrio mate violeta
+M_ARO = material('AroLogo', srgb('#B9A8E8'), metal=1.0, rugo=0.25)
 M_PANTALLA = material('Pantalla', srgb('#05060A'), metal=0.0, rugo=0.08, coat=1.0)
 M_LENTE = material('Lente', srgb('#06070C'), metal=0.2, rugo=0.05, coat=1.0)
 M_ANILLO = material('Anillo', srgb('#B9A8E8'), metal=1.0, rugo=0.22)
@@ -93,8 +94,11 @@ if os.path.exists(logo_png):
     tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
     nt.links.new(tex.outputs['Color'], p.inputs['Base Color'])
     p.inputs['Roughness'].default_value = 0.3
-    bpy.ops.mesh.primitive_plane_add(size=2.2, location=(0, -0.6, -FONDO / 2 - 0.013))
-    lg = bpy.context.object; lg.name = 'Logo'; lg.rotation_euler = (math.pi, 0, 0); lg.data.materials.append(m)
+    # disco con el logo (girado sobre Y para que se lea del derecho desde atrás) y un aro metálico alrededor
+    bpy.ops.mesh.primitive_circle_add(vertices=64, radius=1.25, fill_type='NGON', calc_uvs=True, location=(0, -0.4, -FONDO / 2 - 0.014))
+    lg = bpy.context.object; lg.name = 'Logo'; lg.rotation_euler = (0, math.pi, 0); lg.data.materials.append(m)
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.27, minor_radius=0.035, major_segments=64, minor_segments=8, location=(0, -0.4, -FONDO / 2 - 0.02))
+    aro = bpy.context.object; aro.name = 'AroLogo'; aro.data.materials.append(M_ARO); bpy.ops.object.shade_smooth()
 
 # todo bajo un vacío «Movil», centrado en el origen
 raiz = bpy.data.objects.new('Movil', None); esc.collection.objects.link(raiz)
