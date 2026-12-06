@@ -41,6 +41,7 @@ No hay que instalar nada: usan el Chrome de agent-browser (`CHROME=C:/Users/lanz
 2. `node pruebas/revisar.mjs .` — revisión estática: enlaces y anclas, ids repetidos, imágenes, títulos, campos sin etiqueta, frases que no deben salir (WAF, doble factor, PayPal…), JSON-LD, sintaxis de los scripts, sitemap.
 3. `node pruebas/barrido.mjs http://127.0.0.1:8793` — todas las páginas a 360, 390, 768, 1366 y 1920: desbordes, imágenes rotas, letra pequeña, contraste y botones pequeños para el dedo (`--fotos carpeta --enteras` guarda capturas).
 4. `node pruebas/recorridos.mjs http://127.0.0.1:8793` — diez visitantes simulados (móvil, portátil, solo teclado, quien se equivoca, sin JavaScript, sin 3D, movimiento reducido, pantallas difíciles, enlaces viejos, quien toca todo). `--solo marta,jorge` pasa algunos; `--json archivo` guarda la tanda.
+5. `node pruebas/foco.mjs http://127.0.0.1:8793` — recorre cada página con Tab: foco visible, nada tapado ni invisible y todo con nombre.
 Las pruebas cortan todo lo que sale a internet y contestan ellas a FormSubmit: **no envían nada de verdad**. No enviar el formulario desde otro navegador automatizado.
 Lo que se aprende se apunta en `Memoria general/webs/` (ver su `LEEME.md`) para la siguiente web.
 
