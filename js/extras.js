@@ -50,6 +50,9 @@
     el.addEventListener('pointerleave', () => { quieta = false; });
   }
   enciende(0);
+  // tocar el escudo pasa a la capa siguiente
+  let pausa = 0;
+  boveda.addEventListener('obj3d:clic', () => { quieta = true; clearTimeout(pausa); pausa = setTimeout(() => { quieta = false; }, 6000); enciende((actual + 1) % capas.length); });
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: .3 }).observe(boveda);
   if (!reducido) setInterval(() => { if (visible && !quieta) enciende((actual + 1) % capas.length); }, 3200);
 })();

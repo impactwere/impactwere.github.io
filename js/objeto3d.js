@@ -13,6 +13,7 @@
    - data-ritmo-scroll     la animación se acelera al hacer scroll (los engranajes).
    - data-angulo, data-alto, data-zoom  encuadre.
    Se gira arrastrando y vuelve solo a su sitio. Se carga al acercarse a la pantalla y solo se dibuja mientras se ve.
+   Al tocarlo lanza el evento «obj3d:clic» (y «obj3d:listo» cuando termina de cargar).
    Desde otro script: caja.obj3d = { resalta(nombre|null), pantalla(indice), impulso(), luz(color), ritmo(v) }.
    Si no hay WebGL o falla la carga, se queda lo que haya dentro del div (una imagen de respaldo, si se pone). */
 import * as THREE from 'three';
@@ -167,6 +168,7 @@ async function monta(caja) {
   });
   function impulso() { salto = performance.now(); despierta(); }
   function clic(e) {
+    caja.dispatchEvent(new CustomEvent('obj3d:clic', { bubbles: true }));
     if (partes.length) { busca(e); if (parteCursor) { irA(parteCursor); impulso(); return; } }
     if (pantallas.length > 1) { ponPantalla(pantallaActual + 1, true); return; }
     impulso();

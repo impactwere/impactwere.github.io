@@ -1250,7 +1250,7 @@ form.sol{flex:1}
 /* velo: oscurece el centro-izquierda (donde va el texto) y los bordes de arriba y abajo */
 .telon::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 28% 46%,#07050fcc,transparent 70%),radial-gradient(34% 46% at 74% 46%,#07050f8c,transparent 72%),linear-gradient(180deg,#07050f99,transparent 18%,transparent 82%,#07050fb3)}
 #fondo{opacity:.55}
-@media (max-width:720px){.t-cerca{display:none}.t-media{opacity:.5}.telon::after{background:linear-gradient(180deg,#07050fb3,#07050f66 40%,#07050f99)}}
+@media (max-width:720px){.t-cerca{display:none}.t-media{opacity:.5}.telon::after{background:linear-gradient(180deg,#07050f99,#07050f40 40%,#07050f80)}}
 @media (prefers-reduced-motion:reduce){.telon b{animation:none}}
 
 
@@ -1300,5 +1300,12 @@ form.sol{flex:1}
   .inclina .gran-ico,.inclina .r3d img,.inclina .tm-foto img,.inclina .caso-foto img{transition:translate .2s linear,transform .5s cubic-bezier(.3,1.5,.5,1)}
   .inclina.dentro .gran-ico,.inclina.dentro .r3d img{translate:calc(var(--ry,0deg) / 1deg * 1.6px) calc(var(--rx,0deg) / 1deg * -1.6px)}
 }
+
+/* el telón no es igual en todas las páginas: se voltea y cambia de tono */
+.pagina-trabajos .telon b,.pagina-mantenimiento .telon b,.pagina-contacto .telon b{scale:-1 1}
+.pagina-nosotros .t-media b,.pagina-plantillas .t-media b{scale:1 -1}
+.pagina-seguridad .t-cerca b,.pagina-mantenimiento .t-cerca b{filter:hue-rotate(-118deg)}
+.pagina-trabajos .t-cerca b{filter:hue-rotate(-42deg)}
+.pagina-contacto .telon::after{background:radial-gradient(60% 80% at 30% 50%,#07050fcc,transparent 70%),radial-gradient(40% 70% at 78% 52%,#07050fa6,transparent 72%),linear-gradient(180deg,#07050f99,transparent 18%,transparent 82%,#07050fb3)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
