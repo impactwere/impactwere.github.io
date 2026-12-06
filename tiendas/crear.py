@@ -622,9 +622,9 @@ SIL = {'muslo': '<ellipse cx="58" cy="36" rx="31" ry="24" transform="rotate(-35 
 def bodegon(c, arte, eco, cat=""):
     """Panel ilustrado de la guía. Si existe la ilustración del encargo 05 (propuestas/aj7/arte/guia/<cat>.png) se usa esa;
     si no, un bodegón de siluetas de alimentos (SVG) con el icono del suplemento."""
-    ilus = os.path.join(RAIZ, "propuestas", "aj7", "arte", "guia", f"{cat}.png")
+    ilus = os.path.join(RAIZ, "propuestas", "aj7", "arte", "guia", f"{cat}.webp")
     if cat and c.get("icoBase") and os.path.isfile(ilus):
-        src = c["icoBase"].replace("/i/", "/guia/") + f"{cat}.png?v={int(os.path.getmtime(ilus))}"
+        src = c["icoBase"].replace("/i/", "/guia/") + f"{cat}.webp?v={int(os.path.getmtime(ilus))}"
         return f'<div class="gs-arte con-ilus" aria-hidden="true" data-eco="{e(eco)}" style="--n:{len(eco)}"><img class="gs-ilus" src="{src}" alt="" loading="lazy" decoding="async"></div>'
     out = []
     for i, (forma, x, y, t, tono) in enumerate(arte):
@@ -938,7 +938,7 @@ _dico = os.path.join(os.path.dirname(_dsab), "i"); AJ7["iconosPerfil"] = sorted(
 _n_fotos = fotos_mejoradas(AJ7["productos"], "propuestas/aj7")
 _d3d = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "arte", "3d"); AJ7["botes3d"] = {os.path.splitext(f)[0]: {"src": f"/propuestas/aj7/arte/3d/{f}?v={int(os.path.getmtime(os.path.join(_d3d, f)))}", "n": 24, "cols": 6, "px": 448} for f in sorted(os.listdir(_d3d)) if f.endswith(".webp")} if os.path.isdir(_d3d) else {}  # botes modelados en Blender (hoja de 24 fotogramas: el bote se abre)
 _dfot = os.path.join(os.path.dirname(AQUI), "propuestas", "aj7", "fotos"); AJ7["etiquetas"] = {d: f"fotos/{d}/etiqueta.jpg" for d in sorted(os.listdir(_dfot)) if os.path.isfile(os.path.join(_dfot, d, "etiqueta.jpg"))} if os.path.isdir(_dfot) else {}  # tabla nutricional de la etiqueta (de la web de AJ7 o de la marca)
-_dilu = os.path.join(RAIZ, "propuestas", "aj7", "arte", "guia"); AJ7["ilus"] = sorted(os.path.splitext(f)[0] for f in os.listdir(_dilu) if f.endswith(".png")) if os.path.isdir(_dilu) else []  # ilustraciones 3D
+_dilu = os.path.join(RAIZ, "propuestas", "aj7", "arte", "guia"); AJ7["ilus"] = sorted(os.path.splitext(f)[0] for f in os.listdir(_dilu) if f.endswith(".webp")) if os.path.isdir(_dilu) else []  # ilustraciones 3D
 _dnut = os.path.join(AQUI, "datos", "aj7-nutricion.json"); AJ7["nutricion"] = {"p" + k: v for k, v in json.load(open(_dnut, encoding="utf-8")).items()} if os.path.exists(_dnut) else {}
 if AJ7["nutricion"]: AJ7["nutricion"]["pack-def"] = {"tipo": "pack", "partes": ["p174", "p387"]}  # el pack enseña la tabla de cada producto que lleva  # tabla nutricional normalizada (datos/nutricion/datos.py)
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
