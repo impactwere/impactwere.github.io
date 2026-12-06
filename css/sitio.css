@@ -1449,10 +1449,11 @@ form.sol{flex:1}
 .contrata-col{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .contrata-col .obj3d{height:auto;aspect-ratio:1.85;max-height:calc(var(--alto,100svh) - 500px);min-height:200px}
 .contrata-col .contrata-lado{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.contrata-col .paso-c{padding:9px 40px 9px 10px;gap:10px;font-size:13px;margin-left:0!important}
+.contrata-col .paso-c{padding:9px 12px 9px 10px;gap:10px;font-size:13px;margin-left:0!important}
 .contrata-col .paso-c img{width:46px;height:46px}
 .contrata-col .paso-c b{font-size:16px}
-.contrata-col .paso-c::before{right:12px;font-size:17px}
+/* en la portada de Contratar son las cuatro piezas del trato, no pasos: sin número (los pasos 01-04 van más abajo) */
+.contrata-col .paso-c::before{content:none}
 .paso-c.senalada,.paso-c:target{border-color:color-mix(in srgb,var(--k) 75%,var(--linea2));box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 22%,transparent)}
 @media (max-width:980px){.contrata-col .obj3d{height:auto;max-height:none;order:0;margin:0}}
 @media (max-width:620px){.contrata-col .contrata-lado{grid-template-columns:minmax(0,1fr)}}
@@ -1516,5 +1517,21 @@ form.sol{flex:1}
 /* imagen de reserva de cada modelo 3D: se ve al instante y se queda si el aparato no puede con el 3D */
 .obj3d>img.obj-reserva{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .45s}
 .obj3d.en3d>img.obj-reserva{opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+
+/* móvil: la pista de «gíralo» es un botón redondo al lado del móvil (antes tapaba la caja de escribir) */
+@media (max-width:720px){
+  .pista-giro{left:auto;right:max(2px,calc(50% - 186px));bottom:14%;transform:none;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0}
+  .pista-giro svg{width:20px;height:20px}
+  .pista-giro:not(.usada){animation:pista-late 2.4s 1.2s ease-in-out 3}
+}
+@keyframes pista-late{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}50%{box-shadow:0 0 0 9px transparent}}
+
+/* móviles estrechos o bajos: la portada se aprieta para que el móvil de muestra asome en la primera pantalla */
+@media (max-width:380px){.etiqueta{font-size:11.5px;gap:7px;padding-inline:9px 11px;white-space:nowrap}}
+@media (max-width:720px) and (max-height:740px){
+  .portada .botones .boton.s{display:none}
+  .portada .sub{font-size:15.5px;line-height:1.4}
+  .portada .etiqueta{margin-bottom:12px}
+}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}

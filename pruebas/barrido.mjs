@@ -78,7 +78,7 @@ export const mide = (p, tactil) => p.evaluate((tactil) => {
     const t = n.nodeValue.trim(); if (t.length < 3) continue;
     const e = n.parentElement; if (!e || !seVe(e) || e.closest('[aria-hidden="true"],script,style,noscript')) continue;
     const s = getComputedStyle(e);
-    if (parseFloat(s.fontSize) < 11 && !e.closest('.pantalla')) peques.add(`${parseFloat(s.fontSize)} px: ${nombre(e)}`);
+    if (parseFloat(s.fontSize) < 11 && parseFloat(s.fontSize) > 0.5 && !e.closest('.pantalla')) peques.add(`${parseFloat(s.fontSize)} px: ${nombre(e)}`);
     if (e.scrollWidth > e.clientWidth + 2 && /hidden|clip/.test(s.overflowX) && s.textOverflow !== 'ellipsis' && s.whiteSpace === 'nowrap' && e.clientWidth > 4 && e.clientHeight > 4) cortados.add(nombre(e));
   }
   [...peques].slice(0, 5).forEach((x) => out.push(`letra muy pequeña, ${x}`));
