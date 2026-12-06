@@ -234,9 +234,15 @@ def iconos():
         if o.name.startswith('Dato'): o.hide_render = True
     foto('seguridad', orto=12.5, pos=(4.5, -30, 3), objetivo=(0, 0, -0.3))
 
-    # el robot, de cuerpo entero (para nosotros, contacto y el «no hay nada aquí»)
+    mascota()
+
+
+def mascota():
+    """El robot en foto: saludando (banda de cierre) y de frente, quieto (para asomarse sobre las tarjetas)."""
     robot(exportar=False); quita(); estudio(); camara((6, -30, 5), (0.9, 0, 2.2), orto=12.5)
     dispara(os.path.join(RENDER, 'robot.png'), 900, 900, cuadro=44)
+    quita(('CAMERA',)); camara((0, -30, 4.5), (0, 0, 3.2), orto=7.6)
+    dispara(os.path.join(RENDER, 'robot-asoma.png'), 600, 600, cuadro=0)
 
 
 # ---------------------------------------------------------------- fondo abstracto de las portadas
