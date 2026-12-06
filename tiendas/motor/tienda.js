@@ -783,7 +783,9 @@
       hoja.onload = () => { hv.classList.add('con-3d'); pinta(); new ResizeObserver(pinta).observe(hv);
         if (matchMedia('(hover:hover)').matches) { hv.addEventListener('pointerenter', () => va(b.n - 1)); hv.addEventListener('pointerleave', () => va(0)); }
         hv.addEventListener('focus', () => va(b.n - 1)); hv.addEventListener('blur', () => va(0)); };
-      hoja.src = soloQuieta ? b.quieta : b.src;
+      const carga = () => { if (!hoja.src) hoja.src = soloQuieta ? b.quieta : b.src; };
+      // las de la pestaña visible del carrusel se piden ya; las demás, de una en una cuando la página ha terminado de cargar (no compiten con lo que se ve)
+      if (!hv.closest('[inert]')) carga(); else { hv.addEventListener('pointerenter', carga, { once: true }); (monta3d.cola ||= []).push({ hoja, carga }); }
     });
   }
   // 3D también en las tarjetas del catálogo: la hoja de fotogramas se descarga la primera vez que el cursor pasa por la tarjeta (así el catálogo no pesa más)
@@ -855,6 +857,7 @@
       <div class="car-cta" id="carCta"></div>
       <div class="car-nav"><div class="car-tabs" role="tablist" aria-label="Destacados">${S.map((s, i) => `<button role="tab" aria-selected="${!i}" data-car="${i}">${esc(s.c)}</button>`).join('')}</div></div>`;
     monta3d(el);
+    { const sigue = () => { const x = (monta3d.cola || []).shift(); if (!x) return; if (x.hoja.src) return sigue(); x.hoja.addEventListener('load', () => setTimeout(sigue, 250), { once: true }); x.hoja.addEventListener('error', sigue, { once: true }); x.carga(); }; const arranca = () => setTimeout(sigue, 1200); if (document.readyState === 'complete') arranca(); else addEventListener('load', arranca, { once: true }); }
     if (!pintaGuia.hecho) { pintaGuia.hecho = true; pintaGuia(); }
     let act = 0; let reloj = null; let dentro = false;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
