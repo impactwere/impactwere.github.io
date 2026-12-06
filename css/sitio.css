@@ -1279,4 +1279,26 @@ form.sol{flex:1}
 @media (max-width:980px){.obj-col{order:-1}.obj-col .obj3d{order:0;height:min(380px,66vw);margin-bottom:0}.obj3d.cierre-robot{width:130px;height:130px;left:0;top:8px;bottom:auto}}
 @media (max-width:620px){.obj-col .obj3d{height:280px}.obj-pant span{display:none}.obj-pant{padding:4px}.obj3d.cierre-robot{width:140px;height:140px;left:6px;top:-28px}}
 
+
+/* ================= fondo de las secciones: suelo en perspectiva y luz del color de la sección ================= */
+.seccion:not(.hero-p):not(.portada)::after{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:60%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60% 90% at 50% 100%,color-mix(in srgb,var(--k,var(--led)) 26%,transparent),transparent 70%),
+    repeating-linear-gradient(90deg,color-mix(in srgb,var(--k,var(--led)) 60%,transparent) 0 1.5px,transparent 1.5px 64px),
+    repeating-linear-gradient(0deg,color-mix(in srgb,var(--k,var(--led)) 60%,transparent) 0 1.5px,transparent 1.5px 64px);
+  transform:perspective(620px) rotateX(58deg);transform-origin:50% 100%;opacity:.55;
+  -webkit-mask:linear-gradient(180deg,transparent 4%,#000 70%);mask:linear-gradient(180deg,transparent 4%,#000 70%)}
+.seccion:not(.hero-p):not(.portada)>.env::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:50%;width:min(1100px,120%);aspect-ratio:2/1;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--k,var(--led)) 13%,transparent),transparent);filter:blur(10px)}
+#ofrecemos{--k:var(--led)}#capas{--k:var(--wa)}#comprobamos{--k:var(--wa)}#trato{--k:var(--led2)}
+@media (max-width:720px){.seccion:not(.hero-p):not(.portada)::after{height:30%;opacity:.22}}
+
+/* ================= tarjetas que se inclinan hacia el cursor (js/comun.js pone .inclina y --rx/--ry) ================= */
+@media (hover:hover) and (pointer:fine){
+  .inclina{transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+  .inclina.dentro{transition:transform .12s linear,border-color .3s,box-shadow .3s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px)!important}
+  .inclina .gran-ico,.inclina .r3d img,.inclina .tm-foto img,.inclina .caso-foto img{transition:translate .2s linear,transform .5s cubic-bezier(.3,1.5,.5,1)}
+  .inclina.dentro .gran-ico,.inclina.dentro .r3d img{translate:calc(var(--ry,0deg) / 1deg * 1.6px) calc(var(--rx,0deg) / 1deg * -1.6px)}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}

@@ -161,6 +161,21 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   if (destino) location.replace(destino);
 })();
 
+// ---------- tarjetas que se inclinan hacia el cursor ----------
+(() => {
+  if (reducido || !fino) return;
+  const SEL = '.gran, .srv, .capa-c, .caso, .tienda-m, .etapas li, .oferta, .cifra, .dir';
+  document.querySelectorAll(SEL).forEach((el) => {
+    el.classList.add('inclina');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      const fuerza = Math.min(9, 2200 / Math.max(r.width, 1));   // las tarjetas anchas se inclinan menos
+      el.style.setProperty('--ry', (x * fuerza).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * fuerza).toFixed(2) + 'deg'); el.classList.add('dentro');
+    });
+    el.addEventListener('pointerleave', () => el.classList.remove('dentro'));
+  });
+})();
+
 // ---------- telón de fondo: tres capas renderizadas que se mueven a distinta velocidad con el ratón y el scroll ----------
 (() => {
   const t = document.createElement('div'); t.className = 'telon'; t.setAttribute('aria-hidden', 'true');
