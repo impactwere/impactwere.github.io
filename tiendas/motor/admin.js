@@ -236,10 +236,10 @@
     const av = TO.ponerStock(p.id, n) || []; toast(`«${p.nombre}»: ${Math.round(n)} unidades.${av.length ? ` Avisados${window.TIENDA.contactoWhatsapp ? ' por correo' : ' por WhatsApp'}: ${av.join(', ')}.` : ''}`);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-uds]')) { e.preventDefault(); e.target.blur(); } });
-  document.addEventListener('submit', (e) => {
+  document.addEventListener('submit', async (e) => {
     if (e.target.id !== 'fRebaja') return; e.preventDefault(); const f = e.target; const n = Math.round(Number(f.pct.value));
     if (!(n >= 1 && n <= 90)) { $('rebCuenta').textContent = 'Pon un descuento entre 1 y 90 %.'; return; }
-    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !confirm(`Vas a rebajar un ${n} % en ${cuantos} productos de golpe. ¿Seguro?`)) return; } const k = TO.rebaja(filtroAmbito(amb), n); toast(`Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».`);
+    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n); toast(`Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».`);
     const g = $('fRebaja'); if (g) { g.ambito.value = amb; g.pct.value = n; cuentaRebaja(); }
   });
   document.addEventListener('input', (e) => {

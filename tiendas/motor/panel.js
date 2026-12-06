@@ -9,6 +9,19 @@
   const ICO = {"planes":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11\"/></svg>","usuarios":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2\"/></svg>","hoy":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>","pedidos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8l9-5 9 5v8l-9 5-9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/></svg>","productos":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.500\" cy=\"8.500\" r=\"1.500\"/></svg>","stock":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l9 5-9 5-9-5z\"/><path d=\"M3 13l9 5 9-5M3 17.500l9 5 9-5\" opacity=\".65\"/></svg>","atencion":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12.500h5\"/></svg>","cifras":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/></svg>","mov":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01\"/></svg>","seguridad":"<svg class=\"t-ico\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z\"/><path d=\"M9 12l2.500 2.500L15.500 10\"/></svg>"};
   const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', usuarios: 'Usuarios', planes: 'Planes personalizados', cifras: 'Estadísticas', mov: 'Actividad', seguridad: 'Seguridad' };
   const IC = (n) => (C.icoBase ? `<i class="ico ic-${n}" style="--ico:url(${C.icoBase}${n}.png)" aria-hidden="true"></i>` : ''); // iconos de silueta (encargo 04)
+  // diálogo propio (en vez de las ventanas del navegador): pregunta de sí/no o petición de un número, con atajos
+  function pide({ titulo, texto = '', campo = false, valor = '', rapidos = [], ok = 'Aceptar', peligro = false }) {
+    return new Promise((res) => {
+      document.getElementById('pideDlg')?.remove(); const d = document.createElement('dialog'); d.id = 'pideDlg'; d.className = 'pide';
+      d.innerHTML = `<form method="dialog"><h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}${campo ? `<div class="pide-c"><button type="button" data-pm="-1" aria-label="Una menos">−</button><input type="number" min="1" step="1" inputmode="numeric" value="${esc(String(valor))}" aria-label="${esc(titulo)}"><button type="button" data-pm="1" aria-label="Una más">+</button></div>${rapidos.length ? `<div class="pide-r">${rapidos.map((n) => `<button type="button" data-pv="${n}">${n}</button>`).join('')}</div>` : ''}` : ''}<div class="pide-b"><button type="button" data-px>Cancelar</button><button type="submit" class="${peligro ? 'peligro' : 'p'}">${esc(ok)}</button></div></form>`;
+      document.body.append(d); const inp = d.querySelector('input'); let hecho = false; const fin = (v) => { if (hecho) return; hecho = true; d.close(); d.remove(); res(v); };
+      d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (e.target === d || b?.hasAttribute('data-px')) return fin(null); if (b?.dataset.pv) { inp.value = b.dataset.pv; inp.focus(); } if (b?.dataset.pm) { inp.value = Math.max(1, (Number(inp.value) || 0) + Number(b.dataset.pm)); } });
+      d.addEventListener('cancel', (e) => { e.preventDefault(); fin(null); });
+      d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); fin(campo ? Number(inp.value) : true); });
+      d.showModal(); (inp || d.querySelector('[type=submit]')).focus(); inp?.select();
+    });
+  }
+  window.PIDE = pide;
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
   const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
@@ -286,7 +299,7 @@
     if (pest === 'productos') window.ADMIN?.despues();
     const cp = $('cont').querySelector('.chat-p'); if (cp) cp.scrollTop = 1e9;
   }
-  document.addEventListener('click', (ev) => {
+  document.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
     if (window.ADMIN?.click(b, d)) return;
     if (d.p) { pest = d.p; history.replaceState(null, '', `#p=${pest}`); $('cont').classList.remove('entra'); void $('cont').offsetWidth; $('cont').classList.add('entra'); pintar(); return; }
@@ -302,7 +315,7 @@
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
     if (d.a === 'reintentar') { pintar(); return; }
     if (d.a === 'estado') { estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado${SINWA ? ' por correo' : ' por WhatsApp'}.`); }
-    if (d.a === 'llega') { const p = prodCfg(d.id); const n = Number(prompt(`¿Cuántas unidades de «${p.nombre}» han llegado?`, '12')); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados${SINWA ? '' : ' por WhatsApp'}: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
+    if (d.a === 'llega') { const p = prodCfg(d.id); const n = await pide({ titulo: '¿Cuántas unidades han llegado?', texto: p.nombre, campo: true, valor: 12, rapidos: [6, 12, 24, 48], ok: 'Sumar al stock' }); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados${SINWA ? '' : ' por WhatsApp'}: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
     if (d.a === 'menos') ajuste(d.id, -1);
     if (d.a === 'fid-guarda' || d.a === 'fid-mas' || String(d.a || '').startsWith('fid-quita')) {
@@ -325,7 +338,7 @@
       if (d.a === 'bol-copia-texto') window.TO.cuentaLog?.('Boletín de ofertas preparado'); return;
     }
     if (d.a === 'hecho') { const a = E().avisos.find((x) => x.id === d.id); if (a) { a.hecho = true; window.TO.cambio(); } }
-    if (d.a === 'reiniciar' && confirm('¿Volver a los datos de ejemplo? Se borran los pedidos y el chat de esta demo.')) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
+    if (d.a === 'reiniciar' && await pide({ titulo: '¿Volver a los datos de ejemplo?', texto: 'Se borran los pedidos y los cambios hechos en esta demostración.', ok: 'Sí, reiniciar', peligro: true })) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
   });
   document.addEventListener('change', (e) => { if (e.target.dataset?.notaPlan) { window.TO.notaPlan(e.target.dataset.notaPlan, e.target.value); toast('Apuntes guardados.'); } });
   document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } if (e.target.id === 'qPed') { qPed = e.target.value; pintar(true); } if (e.target.id === 'qUsu') { qUsu = e.target.value; pintar(true); } if (e.target.id === 'qLog') { qLog = e.target.value; pintar(true); } });

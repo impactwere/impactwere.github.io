@@ -87,7 +87,9 @@ ok(!(await panel.$('[data-p="stock"]')) && !!(await panel.$('#cont .adm-t [data-
 
 // ---- promo: todo al 10 % de golpe
 await clic(panel, '[data-adm="rebajas"]'); await espera(300);
-await ev(panel, () => { const f = document.getElementById('fRebaja'); f.ambito.value = 'todo'; f.pct.value = '10'; f.requestSubmit(); }); await espera(400);
+await ev(panel, () => { const f = document.getElementById('fRebaja'); f.ambito.value = 'todo'; f.pct.value = '10'; f.requestSubmit(); }); await espera(300);
+ok(!!(await panel.$('#pideDlg[open]')), 'rebajar todo el catálogo pide confirmación antes');
+await ev(panel, () => document.querySelector('#pideDlg [type=submit]').click()); await espera(400);
 const todo = await ev(t, () => TO.C.productos.filter((p) => !p.servicio));
 const rebajados = todo.filter((p) => p.previo); const pack = await ev(t, () => TO.prodCfg('pack-def'));
 ok(rebajados.length > 100 && rebajados.every((p) => Math.abs(p.precio - Math.round(p.antes * 90) / 100) < 0.011), `promo de todo el catálogo al 10 %: ${rebajados.length} precios cambiados de golpe`);
