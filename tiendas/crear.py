@@ -712,7 +712,9 @@ def _bloque(b, c):
     if b["tipo"] == "boletin":
         return f'<section class="bloque oscuro"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><form class="boletin" id="fBoletin"><input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="sr" for="boletinCorreo">Tu correo</label><input id="boletinCorreo" type="email" required placeholder="tu@correo.com" autocomplete="email"><button class="btn grande" style="background:var(--fondo);color:var(--tinta)">Apuntarme</button><label class="consiente"><input type="checkbox" name="consiente" required><span>Quiero recibir ofertas por correo. Puedo darme de baja cuando quiera. <a href="privacidad.html">Privacidad</a></span></label></form></div></section>'
     if b["tipo"] == "faq":
-        return f'<section class="{cl}" id="faq"><div class="env">{titulo(b)}<div class="faq">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in b["items"]) + "</div></div></section>"
+        ayuda = ('<aside class="faq-ayuda"><h3>¿No está tu duda?</h3><p>Pregúntale al asistente de la tienda: contesta al momento sobre productos, envíos, pagos y tu pedido.</p><button class="btn" data-abre-chat>Preguntar al asistente</button>'
+                 + (f'<p class="faq-tel">O llámanos: <a href="tel:+34{re.sub(r"[^0-9]", "", c["telefono"])}">{e(c["telefono"])}</a>' + (f' · {e(c["horarioCorto"])}' if c.get("horarioCorto") else "") + "</p>" if c.get("telefono") else "") + "</aside>") if c.get("marca") else ""
+        return f'<section class="{cl}" id="faq"><div class="env">{titulo(b)}<div class="faq-dos"><div class="faq">' + "".join(f"<details{' open' if i == 0 and c.get('marca') else ''}><summary>{e(q)}</summary><p>{e(a)}</p></details>" for i, (q, a) in enumerate(b["items"])) + f"</div>{ayuda}</div></div></section>"
     return ""
 
 def aviso(c, panel=False):

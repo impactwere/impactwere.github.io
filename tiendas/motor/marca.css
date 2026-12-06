@@ -511,3 +511,12 @@
   .cs-lista{font-size:14.5px;gap:6px}.cs-precio{font-size:38px!important}
   .eco::before{display:none}
 }
+
+/* ---- preguntas frecuentes: la primera abierta y, al lado, cómo preguntar lo que falte ---- */
+.faq-dos{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:clamp(20px,4vw,56px);align-items:start}
+.faq-dos .faq{max-width:none}
+.faq-ayuda{margin-top:22px;padding:22px;border-radius:16px;border:1px solid color-mix(in srgb,var(--marca) 35%,transparent);background:color-mix(in srgb,var(--marca) 9%,transparent);display:grid;gap:12px;justify-items:start;position:sticky;top:130px}
+.faq-ayuda h3{margin:0;font:var(--t-peso) 24px/1.1 var(--f-titulo);text-transform:uppercase;letter-spacing:.01em}
+.faq-ayuda p{margin:0;font-size:14.5px;line-height:1.5;opacity:.85}
+.faq-ayuda .faq-tel{font-size:13.5px;opacity:.75}.faq-ayuda .faq-tel a{color:inherit;font-weight:700}
+@media (max-width:860px){.faq-dos{grid-template-columns:1fr}.faq-ayuda{position:static;margin-top:6px}}

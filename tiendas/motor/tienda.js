@@ -937,6 +937,7 @@
     else if (d.paso) pasoCompra(Number(d.paso));
     else if ('ejemplo' in d) { Object.assign(D, { nombre: 'Laura Gómez Ruiz', email: 'laura@ejemplo.com', tel: '600 111 222', dir: 'Calle Mayor 14, 2.º B', cp: '19001', ciudad: 'Guadalajara' }); pasoCompra(1); }
     else if ('cierraModal' in d) cierraModal();
+    else if ('abreChat' in d) { cierraPop(false); abreChat(true); $('chat').querySelector('input,textarea')?.focus(); }
     else if (t.id === 'chatBtn') { cierraPop(false); abreChat(!$('chat').classList.contains('abierto')); }
     else if (t.id === 'chatCierra') abreChat(false);
     else if (d.bot) dice({ id: d.bot }, t.textContent);
