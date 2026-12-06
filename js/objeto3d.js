@@ -233,7 +233,15 @@ async function monta(caja) {
     raiz.rotation.x = giroX + miraY * sigue * 0.5;
     raiz.position.y = (quieto ? 0 : Math.sin(t * 0.9) * radio * 0.02) + sube;
     raiz.scale.set(1 / aprieta, aprieta, 1 / aprieta);
-    pinta(); requestAnimationFrame(paso);
+    pinta(); vigila(ahora); requestAnimationFrame(paso);
+  }
+  // si el dispositivo va justo (más de ~26 ms por fotograma de media), se dibuja con menos píxeles en vez de dar tirones
+  let cuadros = 0, suma = 0, ultimoCuadro = 0, bajado = false;
+  function vigila(ahora) {
+    if (bajado) return; const d = ahora - ultimoCuadro; ultimoCuadro = ahora; if (d <= 0 || d > 200) return;
+    suma += d; if (++cuadros < 45) return;
+    if (suma / cuadros > 26 && gl.getPixelRatio() > 1) { gl.setPixelRatio(1); bajado = true; mide(); }
+    cuadros = 0; suma = 0;
   }
   function pinta() { gl.render(escena, camara); }
   function despierta() { if (!corriendo && visible && !document.hidden) { corriendo = true; antes = performance.now(); requestAnimationFrame(paso); } }

@@ -115,7 +115,8 @@ const campo = (() => {
     for (let i = burbujas.length - 1; i >= 0; i--) if (burbujas[i].y < -60) burbujas.splice(i, 1);
     if (!reducido && burbujas.length < (W < 720 ? 8 : 12) && Math.random() < .012) nueva(Math.random() < .5, true);
   }
-  function bucle() { if (document.hidden || reducido) { corriendo = false; return; } dibujar(); requestAnimationFrame(bucle); }
+  let par = false;   // en el móvil el fondo se dibuja uno de cada dos fotogramas: no se nota y deja sitio a los modelos 3D
+  function bucle() { if (document.hidden || reducido) { corriendo = false; return; } par = !par; if (par || innerWidth > 720) dibujar(); requestAnimationFrame(bucle); }
   function arranca() { if (!corriendo && !reducido) { corriendo = true; requestAnimationFrame(bucle); } }
   medir(); for (let i = 0; i < (innerWidth < 720 ? 7 : 12); i++) nueva(i % 2 === 0, false);
   addEventListener('resize', medir); document.addEventListener('visibilitychange', arranca);

@@ -111,8 +111,16 @@ async function arranca() {
     raiz.position.y = quieto ? 0 : Math.sin(t * 0.8) * 0.18;
     // la luz de borde toma el color de la plantilla que se está viendo
     if (typeof colorFondo === 'string' && colorFondo) { try { colorBorde.set(colorFondo); borde.color.lerp(colorBorde, 0.06); } catch {} }
-    pinta();
+    pinta(); vigila(ahora);
     requestAnimationFrame(paso);
+  }
+  // si el dispositivo va justo (más de ~26 ms por fotograma de media), se dibuja con menos píxeles en vez de dar tirones
+  let cuadros = 0, suma = 0, ultimoCuadro = 0, bajado = false;
+  function vigila(ahora) {
+    if (bajado) return; const d = ahora - ultimoCuadro; ultimoCuadro = ahora; if (d <= 0 || d > 200) return;
+    suma += d; if (++cuadros < 45) return;
+    if (suma / cuadros > 26 && gl.getPixelRatio() > 1) { gl.setPixelRatio(1); bajado = true; mide(); }
+    cuadros = 0; suma = 0;
   }
   // la pantalla es HTML y no tiene profundidad: al dar la vuelta se vería del revés a través del móvil, así que se apaga de espaldas
   const normal = new THREE.Vector3(), haciaCam = new THREE.Vector3(), posP = new THREE.Vector3(); let caraAntes = -1;
