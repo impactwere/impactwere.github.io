@@ -66,18 +66,38 @@
     if (!valida(pasos[i])) return;
     form.dataset.empezado = '1';
     if (i < pasos.length - 1) { i++; pinta(true); robot('impulso'); }
+    guarda();
   }
+
+  // lo ya contestado se guarda en esta pestaña (no sale del navegador): si se recarga o se vuelve atrás no se pierde; se borra al enviar
+  const CLAVE = 'iw-solicitud';
+  const guarda = () => {
+    try { const d = { paso: i }; new FormData(form).forEach((v, k) => { if (k[0] !== '_') (d[k] = d[k] || []).push(String(v).slice(0, 600)); }); sessionStorage.setItem(CLAVE, JSON.stringify(d)); } catch { /* sin almacenamiento: no pasa nada */ }
+  };
+  try {
+    const d = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
+    if (d) {
+      for (const c of form.elements) {
+        if (!c.name || c.name[0] === '_' || !Array.isArray(d[c.name])) continue;
+        if (c.type === 'checkbox' || c.type === 'radio') c.checked = d[c.name].includes(c.value);
+        else if (!c.value) c.value = d[c.name][0];
+      }
+      const bueno = (p) => (p.dataset.p === 'nombre' ? !!val('nombre') : p.dataset.p === 'negocio' ? !!val('negocio') : p.dataset.p === 'contacto' ? contactoBueno(val('contacto')) : true);
+      const hasta = Math.min(Number(d.paso) || 0, pasos.length - 1);
+      while (i < hasta && bueno(pasos[i])) i++;
+    }
+  } catch { /* guardado ilegible: se empieza de cero */ }
 
   form.classList.add('chat');
   pinta(false);
   form.addEventListener('click', (e) => {
     if (e.target.closest('.sig, .sig-l')) { e.preventDefault(); avanza(); return; }
-    const v = e.target.closest('[data-vuelve]'); if (v) { i = Number(v.dataset.vuelve); form.dataset.empezado = '1'; pinta(false); }
+    const v = e.target.closest('[data-vuelve]'); if (v) { i = Number(v.dataset.vuelve); form.dataset.empezado = '1'; pinta(false); guarda(); }
   });
   form.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox]):not([type=radio])') && !pasos[i].contains(form.querySelector('[type=submit]'))) { e.preventDefault(); avanza(); }
   });
-  form.addEventListener('input', (e) => { const p = e.target.closest('.paso'); if (p) { const err = p.querySelector('.error'); if (err && !err.hidden) valida(p); } });
+  form.addEventListener('input', (e) => { const p = e.target.closest('.paso'); if (p) { const err = p.querySelector('.error'); if (err && !err.hidden) valida(p); } guarda(); });
 
   // ---------- enviar ----------
   form.addEventListener('submit', async (e) => {
@@ -100,6 +120,7 @@
       hilo.insertAdjacentHTML('beforeend', `<div class="msg ella recibido" role="status" tabindex="-1">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34659367217">${CONFIG.telefono}</a>.</div>`);
       $('formNota').textContent = ''; $('pasoN').textContent = 'Enviada'; robot('saluda'); $('charla').classList.add('enviada'); $('charla').style.setProperty('--avance', 1);
       hilo.scrollTop = hilo.scrollHeight; campo.destello();
+      try { sessionStorage.removeItem(CLAVE); } catch { /* da igual */ }
       // que el «recibido» quede a la vista (en el móvil caía debajo de la barra) y lo lea un lector de pantalla
       const fin = hilo.querySelector('.recibido'); fin.scrollIntoView({ block: 'nearest', behavior: reducido ? 'auto' : 'smooth' }); fin.focus({ preventScroll: true });
     } catch {

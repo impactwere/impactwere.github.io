@@ -163,9 +163,14 @@ const PERSONAS = {
     await p.$eval('#fNombre', (e) => { e.value = ''; }); await p.type('#fNombre', 'Andrés');
     for (let n = 0; n < 5; n++) { await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(650); }
     ok(await p.$eval('#fNegocio', (e) => e.value === 'Bar 🍺 El Rincón') && await p.$eval('#fContacto', (e) => /611/.test(e.value)), 'al corregir no pierde lo que ya había escrito');
+    // recarga sin querer a punto de enviar: lo contestado sigue ahí y vuelve al mismo paso
+    await p.reload({ waitUntil: 'load' }); await espera(1200);
+    ok(await p.$eval('#fNombre', (e) => e.value === 'Andrés') && await p.$eval('#fNegocio', (e) => e.value === 'Bar 🍺 El Rincón') && await p.$eval('.paso.activo', (e) => e.dataset.p === 'mensaje'),
+      'si recarga la página sin querer, no pierde lo contestado y sigue donde estaba', await p.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nombre «${document.querySelector('#fNombre').value}»`));
     await p.$eval('#fEnviar', (e) => { e.click(); e.click(); }); await espera(1600);
     ok(p.fuera.filter((u) => /formsubmit/.test(u)).length === 1, 'pulsar «Enviar» dos veces seguidas manda una sola solicitud', `${p.fuera.filter((u) => /formsubmit/.test(u)).length} envíos`);
     ok(/Recibido, Andrés/.test(await texto(p, '#hiloC')), 'y acaba con el recibido');
+    ok(await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'una vez enviada, lo guardado se borra (no reaparece en la siguiente visita)');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda con textos raros');
     sinErrores(p, 'equivocándose'); await p.close();
 
