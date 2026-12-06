@@ -1426,6 +1426,8 @@ form.sol{flex:1}
   .hero-p-env>:not(.hero-p-txt){order:2;margin-block:14px 6px}
 }
 
+/* móvil tumbado: poca altura, así que la cabecera también se aparta al bajar */
+@media (max-height:520px){.cab{transition:top .32s cubic-bezier(.3,.8,.3,1)}.cab.aparte{top:-96px}}
 /* móvil: en la portada el móvil 3D sube a la primera pantalla (las cuatro piezas ya están en la sección siguiente) y el pie queda ordenado */
 @media (max-width:720px){
   .portada .ofertas{display:none}

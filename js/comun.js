@@ -172,7 +172,7 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
     requestAnimationFrame(() => {
       pend = false; const y = scrollY, d = y - antes;
       if (Math.abs(d) < 6) return;
-      cab.classList.toggle('aparte', d > 0 && y > 140 && innerWidth <= 720); antes = y;
+      cab.classList.toggle('aparte', d > 0 && y > 140 && (innerWidth <= 720 || innerHeight <= 520)); antes = y;
     });
   }, { passive: true });
 })();
