@@ -85,7 +85,7 @@ async function monta(caja) {
   if (pantallas.length > 1 && matPantalla && caja.parentElement.classList.contains('obj-col')) {
     const sel = document.createElement('div'); sel.className = 'obj-pantallas'; sel.setAttribute('role', 'group'); sel.setAttribute('aria-label', 'Qué proyecto se ve en la pantalla');
     pantallas.forEach((p, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'obj-pant'; b.title = p.nombre;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'obj-pant'; b.title = p.nombre; b.setAttribute('aria-label', `Ver ${p.nombre} en la pantalla`);
       b.innerHTML = `<img src="${p.url}" alt="" loading="lazy" decoding="async"><span>${p.nombre}</span>`;
       b.addEventListener('click', () => ponPantalla(i, true)); b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') ponPantalla(i, true); });
       sel.append(b); botones.push(b);
@@ -137,7 +137,8 @@ async function monta(caja) {
   modelo.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(modelo), centro = bb.getCenter(new THREE.Vector3()), tam = bb.getSize(new THREE.Vector3());
   modelo.position.sub(centro);
-  if (unaVez) { mezcla.setTime(0); acciones.forEach((a) => a.reset().play()); mezcla.update(0); }
+  // con «reducir movimiento» no hay animación de entrada: se queda ya en su postura final (el portátil, abierto)
+  if (unaVez && !quieto) { mezcla.setTime(0); acciones.forEach((a) => a.reset().play()); mezcla.update(0); }
   const radio = Math.max(tam.x, tam.y, tam.z) * 0.62;
   const camara = new THREE.PerspectiveCamera(28, 1, 0.1, 500);
   const alto = Number(caja.dataset.alto || 0.12);
@@ -247,7 +248,7 @@ async function monta(caja) {
   function despierta() { if (!corriendo && visible && !document.hidden) { corriendo = true; antes = performance.now(); requestAnimationFrame(paso); } }
   new IntersectionObserver((es) => {
     visible = es[0].isIntersecting;
-    if (visible && !empezado) { empezado = true; ultimoCambio = performance.now(); acciones.forEach((a) => a.reset().play()); }
+    if (visible && !empezado) { empezado = true; ultimoCambio = performance.now(); if (!quieto) acciones.forEach((a) => a.reset().play()); }
     if (visible) despierta();
   }, { threshold: 0.25 }).observe(caja);
   document.addEventListener('visibilitychange', despierta);

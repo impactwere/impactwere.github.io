@@ -21,6 +21,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"ImpactWere","url":"https://impactwere.github.io/","logo":"https://impactwere.github.io/marca/icono-512.png","image":"https://impactwere.github.io/marca/logo-horizontal.jpg","description":"Asistentes de WhatsApp, páginas web, tiendas online y apps para negocios de Guadalajara.","telephone":"+34659367217","email":"impactwere@gmail.com","areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34659367217","contactType":"sales","availableLanguage":"es"}}</script>
+<script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
+addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
+addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
 <script src="js/comun.js" defer></script>
@@ -68,7 +73,7 @@
     <span class="palabra" aria-hidden="true">hablamos · hablamos</span>
     <div class="env contacto">
       <div class="con-texto">
-        <div class="obj3d obj-mensaje" data-3d="3d/mensaje.glb" data-alto="0.12" data-zoom="1.25" style="--k:var(--wa)" aria-hidden="true"></div>
+        <div class="obj3d obj-mensaje" data-3d="3d/mensaje.glb" data-alto="0.12" data-zoom="1.25" style="--k:var(--wa)" aria-hidden="true"><img class="obj-reserva" src="render/modelo-mensaje.webp" alt="" width="600" height="540" decoding="async"></div>
         <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.3 21 3.5l-6.6 17.8-3.3-7.6z" fill="currentColor"/></svg>Contacto</span>
         <h1>Cuéntanos qué necesita tu negocio.</h1>
         <p class="entradilla">Hablas con quien lo construye, sin centralitas. Antes de decidir nada, te enseñamos el servicio funcionando con tus horarios, tus precios o tus productos.</p>
@@ -96,14 +101,18 @@
       </div>
 
       <div class="charla-col">
-      <div class="obj3d charla-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.1" aria-hidden="true"></div>
+      <div class="obj3d charla-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.1" aria-hidden="true"><img class="obj-reserva" src="render/modelo-robot-charla.webp" alt="" width="460" height="460" decoding="async"></div>
       <div class="charla luz" id="charla">
         <div class="charla-cab">
           <span class="charla-foto"><img src="render/robot-cara.webp" alt="" width="160" height="160"></span>
           <span><b>ImpactWere</b><small><i class="en-linea"></i>Te contestamos en menos de 24 h laborables</small></span>
           <span class="paso-n-c" id="pasoN" aria-live="polite"></span>
         </div>
-        <form class="sol" id="formSol" novalidate>
+        <form class="sol" id="formSol" novalidate action="https://formsubmit.co/impactwere@gmail.com" method="post">
+          <input type="hidden" name="_subject" value="Solicitud web (formulario sin JavaScript)">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://impactwere.github.io/contacto.html#enviado">
+          <p class="msg ella hecho aviso-enviado" id="enviado">¡Recibido! Te contestamos en menos de 24 h laborables. Si te corre prisa, llámanos al <a href="tel:+34659367217">659 36 72 17</a>.</p>
           <div class="msg ella intro">Soy el asistente de ImpactWere. Te hago <b>seis preguntas rápidas</b> (menos de un minuto) y el equipo te contesta en persona.</div>
           <div class="hilo-c" id="hiloC" aria-live="polite"></div>
 

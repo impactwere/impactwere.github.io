@@ -177,6 +177,17 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
   }, { passive: true });
 })();
 
+// ---------- anclas con <base> (404.html): «#algo» tiene que quedarse en esta página, no irse a la portada ----------
+if (document.querySelector('base')) addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href^="#"]'); if (!a) return;
+  const destino = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); if (!destino) return;
+  e.preventDefault(); destino.scrollIntoView(); if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1'); destino.focus({ preventScroll: true });
+});
+
+// ---------- transiciones entre páginas: una transición cancelada no es un error ----------
+// (la de llegada, pagereveal, se atiende en la cabeza de la página: ocurre antes de que cargue este archivo)
+for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.viewTransition; if (t) { t.ready?.catch(() => {}); t.finished?.catch(() => {}); t.updateCallbackDone?.catch(() => {}); } });
+
 // ---------- enlaces antiguos (cuando todo estaba en una sola página) ----------
 (() => {
   if (!document.body.classList.contains('pagina-inicio')) return;

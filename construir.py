@@ -8,7 +8,7 @@ Cada página lleva unas marcas; lo que hay entre ellas se sustituye:
 Para cambiar el menú o el pie se edita partes/*.html y se vuelve a ejecutar. Lo demás de cada página se edita en la propia página.
 El enlace de la página actual queda marcado con aria-current="page" (atributo data-p = nombre de la página).
 """
-import pathlib, re
+import datetime, pathlib, re, subprocess
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas', 'trabajos.html': 'trabajos',
@@ -34,3 +34,27 @@ for archivo, id_pagina in PAGINAS.items():
         html = patron.sub(lambda _: f'<!-- comun:{marca} -->\n{texto}\n<!-- /comun:{marca} -->', html)
     ruta.write_text(html, encoding='utf-8', newline='\n')
     print('ok', archivo)
+
+
+# ---- mapa del sitio (para Google) y robots.txt: salen de la lista de páginas
+DOMINIO = 'https://impactwere.github.io'
+
+
+def fecha(archivo):
+    """Fecha del último cambio guardado en git; si no hay, la del archivo."""
+    try:
+        f = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', archivo], cwd=AQUI, capture_output=True, text=True).stdout.strip()
+        if f: return f
+    except OSError:
+        pass
+    return datetime.date.fromtimestamp((AQUI / archivo).stat().st_mtime).isoformat()
+
+
+urls = [(('' if a == 'index.html' else a), fecha(a)) for a in PAGINAS if a != '404.html' and (AQUI / a).exists()]
+NL = chr(10)
+lineas = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+lineas += [f'  <url><loc>{DOMINIO}/{u}</loc><lastmod>{f}</lastmod></url>' for u, f in urls]
+lineas += ['</urlset>', '']
+(AQUI / 'sitemap.xml').write_text(NL.join(lineas), encoding='utf-8', newline=NL)
+(AQUI / 'robots.txt').write_text(NL.join(['User-agent: *', 'Allow: /', '', f'Sitemap: {DOMINIO}/sitemap.xml', '']), encoding='utf-8', newline=NL)
+print('ok sitemap.xml y robots.txt')
