@@ -262,5 +262,22 @@ di('h32d', 'que proteinas teneis'); di('h32d', 'la segunda'); caso('h32d', 'vale
 di('h32e', 'busco proteina para mi hijo de 15 años q hace futbol'); caso('h32e', 'y si le doy la mas barata', /prefiero no recomendarte/, /No he entendido/); caso('h32e', 'vale pues dame esa', /prefiero no recomendarte/, /No he entendido/);
 caso('h32f', 'cuando me llega', /24-48 h/, /No he entendido/);
 caso('h32f', 'vale gracias', /A ti/);
+// quinta ronda con Haiku (6-12-2026): cantidades, faltas fuertes, cliente enfadado, confianza
+caso('h33a', 'cuanto cuestan 2 botes de la creatina creapure', /2 × .* = \*50,00 €\*/);
+caso('h33a', 'y 3', /3 × .* = \*75,00 €\*/, /No he entendido/);
+caso('h33a', 'y si recojo en tienda', /recogida es \*gratis\*/, /Ese detalle concreto/);
+caso('h33b', 'ola kiero protes baratas', /prote[ií]nas/i, /No he entendido/);
+caso('h33b', 'kuanto bale el embio', /MRW/, /No he entendido/);
+caso('h33b', 'aceptais visum', /Bizum/, /No he entendido/);
+caso('h33b', 'grasias', /A ti/, /No he entendido/);
+caso('h33c', 'me cago en vuestra tienda, pagad ya', /Siento mucho/, /No he entendido/);
+caso('h33c', 'quiero el libro de reclamaciones', /hojas de reclamaciones/, /No he entendido/);
+caso('h33d', 'sois de fiar', /tienda física/, /No he entendido/);
+caso('h33d', 'puedo ir a la tienda', /Bulevar del Alto Tajo/, /No he entendido/);
+caso('h33d', 'los productos son originales', /precintados/, /Categor/);
+caso('h33d', 'teneis reseñas', /no publicamos reseñas/, /catálogo/);
+caso('h33d', 'hay black friday', /Ofertas/, /Black Blood/);
+caso('h33e', 'se puede tomar con leche', /con leche o con agua/, /No he entendido/);
+caso('h33e', 'se puede cambiar si no me vale', /14 días/, /No he entendido/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

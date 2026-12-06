@@ -989,6 +989,8 @@
     const crudo2 = String(ent.texto || '');
     { const nt = norm(crudo2); if (/\b(solo una|solo uno|una sola|uno solo|nada mas que una|1 unidad|una unidad)\b/.test(nt)) s.cant = 1; else if (!/\b(apart\w*|aprt\w*|reserv\w*|guard\w*|botes?|unidades|uds|\d+)\b/.test(nt)) delete s.cant; }
     const jerga = (x) => [ // abreviaturas de móvil y jerga de gimnasio
+      [/\b(ola|olaa|wenas)\b/g, 'hola'], [/\bprotes?\b/g, 'proteinas'], [/\b(xocolate|xoco)\b/g, 'chocolate'], [/\bai\b/g, 'hay'], [/\bkuant([oa]s?)\b/g, 'cuant$1'], [/\bkual(es)?\b/g, 'cual$1'], [/\bkomo\b/g, 'como'], [/\bbale(n)?\b/g, 'vale$1'],
+      [/\b(embio|embios|enbio|envios?)\b/g, 'envio'], [/\b(visum|bisum|bizun|bisun|vizum|bizzum)\b/g, 'bizum'], [/\b(grasias|grax|grcs|gracia|thx)\b/g, 'gracias'], [/\bkreatina\b/g, 'creatina'], [/\b(aser|acer)\b/g, 'hacer'], [/\bkiero\b/g, 'quiero'],
       [/\b(xq|pq|porq|xk)\b/g, 'porque'], [/\b(tb|tmb|tbn)\b/g, 'tambien'], [/\b(xfa|porfa|xfavor)\b/g, 'por favor'], [/\b(k|q|ke)\b/g, 'que'], [/\bkiero\b/g, 'quiero'], [/\baber\b/g, 'a ver'], [/\btng\b/g, 'tengo'], [/\bd\b(?= [a-z])/g, 'de'], [/\bx\b(?= [a-z])/g, 'por'],
       [/\b(la |el |de )?crea\b/g, '$1creatina'], [/\b(proteina )?de suero\b/g, 'whey'], [/\b(el|un|algun|del) pre\b/g, '$1 preentreno'], [/\bpre ?workout\b/g, 'preentreno'],
       [/\b(estar|ponerme|quiero estar|quedarme) (mazado|mazada|tocho|tocha|fuerte)\b/g, 'ganar musculo'], [/\bmazarme\b/g, 'ganar musculo'], [/\b(bulk|bulking|hacer volumen|etapa de volumen|en volumen|volumen)\b/g, 'ganar masa'],
@@ -1149,6 +1151,21 @@
     { const pp = p || prodCfg(s.prod); const o = pp && (pp.variantes?.opciones || []).filter((x) => new RegExp(`\\b${norm(x)}\\b`).test(t)).sort((a, b) => b.length - a.length)[0]; if (o) { s.sabor = { id: pp.id, var: o }; guardar(); } }
     const aparta = !/\b(datos|informacion|contrasena|privacidad|politica|cancel\w*|anul\w*|quit\w*)\b/.test(t) && /\b(apart\w*|aprt\w*|apatr\w*|apa?e?r?t[ae]m\w*|apar\w*ame\w*|reserv\w*|guardame\w*|guardais (el|la|uno|una|lo)\b|paso a por|me lo quedo|me la quedo|lo quiero en tienda|la quiero en tienda|lo recojo|la recojo|lo recogo|paso a recogerlo|paso a recogerla)\b/.test(t);
     const previo = prodCfg(s.prod);
+    { // «¿cuánto cuestan 2 botes de X?» y después «¿y 3?»: la cuenta hecha, con el envío
+      const NUM = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }; const mq = t.match(/\b(\d{1,2}|dos|tres|cuatro|cinco|seis) (?:botes?|unidades|uds|cajas?|paquetes?|packs?|tarros?)\b/);
+      const sq = s.cantTs && Date.now() - s.cantTs < 6e5 && t.match(/^(?:y )?(?:si son |si fueran |con |por )?(\d{1,2}|dos|tres|cuatro|cinco|seis)$/);
+      if ((mq && /\b(cuanto|cuestan?|valen?|precio|sale|salen|total|serian?|son|es)\b/.test(t)) || sq) {
+        const n = Number(NUM[(mq || sq)[1]] || (mq || sq)[1]); const uno = sq ? null : buscarProducto(t); const l0 = sq || uno ? null : (porPalabra(t) || porClave(t));
+        const varios = (l0 || []).filter((x) => !x.servicio && stock(x.id) > 0 && (/\bpack\b/.test(t) || !/^pack/i.test(x.nombre)));
+        if (!uno && !sq && varios.length > 1 && n >= 2 && n <= 50) { recuerdaLista(s, varios.slice(0, 4)); s.cantTs = Date.now(); guardar(); return B(`Tengo varios que encajan. Con ${n} unidades saldría así:\n${varios.slice(0, 4).map((x) => `• ${n} × *${x.nombre}* = *${euro(x.precio * n)}*`).join('\n')}\n\nDime cuál y te lo preparo. El envío es gratis desde ${euro(C.envio.gratisDesde)}.`); }
+        const px = sq ? prodCfg(s.prod) : (uno || varios[0] || prodCfg(s.prod));
+        if (px && !px.servicio && n >= 2 && n <= 50) {
+          const hay = stock(px.id); const tot = Math.round(px.precio * n * 100) / 100; s.prod = px.id; s.ultimo = 'prod'; s.cantTs = Date.now(); guardar();
+          if (hay < n) return B(`De *${px.nombre}* ${hay > 0 ? `ahora quedan ${hay} ${hay === 1 ? 'unidad' : 'unidades'}` : 'no queda stock ahora mismo'} 😕 ${hay > 0 ? `Con ${hay} serían ${euro(px.precio * hay)}.` : ''}`, hay > 0 ? [] : [[`esp_${px.id}`, 'Avísame cuando llegue']]);
+          return { accion: { mira: px.id }, ...B(`${n} × *${px.nombre}* = *${euro(tot)}* (${euro(px.precio)} cada uno). ${tot >= C.envio.gratisDesde ? 'El envío te sale *gratis*' : `Envío a domicilio: ${euro(C.envio.coste)} (total ${euro(tot + C.envio.coste)}); gratis desde ${euro(C.envio.gratisDesde)}`}${C.tiendaFisica ? ', y recoger en tienda es gratis' : ''}.`) };
+        }
+      }
+    }
     if (aparta && C.tiendaFisica && !s.delicado) { // varios productos a la vez, cada uno con su cantidad
       const NUM = { una: 1, un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 };
       const trozos = norm(String(ent.texto || '').replace(/[,;+]/g, ' y ')).split(/\s+y\s+|\s+tambien\s+|\s+ademas\s+/).map((x) => x.trim()).filter(Boolean);
