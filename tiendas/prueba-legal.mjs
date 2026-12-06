@@ -74,8 +74,7 @@ const g = await b.newPage(); await g.evaluateOnNewDocument(() => sessionStorage.
 await g.goto(`${base}/panel.html?acceso=1#p=pedidos`, { waitUntil: 'networkidle2' }); await espera(300);
 const filas = await txt(g, '#cont');
 ok(/•••/.test(filas) && !/Laura Gómez/.test(filas), 'el invitado ve los nombres de clientes ocultos');
-await clic(g, '[data-p="atencion"]'); await espera(200);
-ok(/solo las ve el equipo/.test(await txt(g, '#cont')), 'y no ve las conversaciones');
+ok(!(await g.$('[data-p="atencion"]')), 'el portal ya no tiene pestaña de conversaciones (el asistente funciona solo)');
 const a = await b.newPage(); a.on('pageerror', (e) => errores.push('panel: ' + e.message)); await a.evaluateOnNewDocument(() => sessionStorage.setItem('acceso-panel-aj7', JSON.stringify({ nombre: 'Chechu', correo: 'chechu@aj7fitness.com', rol: 'admin' })));
 await a.goto(`${base}/panel.html?acceso=1#p=seguridad`, { waitUntil: 'networkidle2' }); await espera(300);
 await a.evaluateOnNewDocument(() => {});
