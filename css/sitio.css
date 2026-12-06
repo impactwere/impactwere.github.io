@@ -1455,4 +1455,14 @@ form.sol{flex:1}
 @media (max-width:980px){.contrata-col .obj3d{height:auto;max-height:none;order:0;margin:0}}
 @media (max-width:620px){.contrata-col .contrata-lado{grid-template-columns:minmax(0,1fr)}}
 
+/* móvil: dedos antes que ratón */
+@media (max-width:720px){
+  .menu-cab a.ancho{flex:0 0 auto;padding-inline:7px}
+  .selector{max-width:calc(100vw - 32px);width:auto}
+  .selector button{width:40px;height:40px}
+  .selector button .ic{font-size:19px}
+  .pie-marca a{display:inline-block;padding-block:8px}
+}
+@media (hover:none){.paso-c:hover,.oferta:hover,.mini:hover,.etapas li:hover{transform:none}}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.movil{transform:none}}
