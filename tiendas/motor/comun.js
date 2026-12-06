@@ -259,6 +259,7 @@
     }
     return { saldo: ganados - gastados, ganados, gastados, mov: mov.reverse() };
   }
+  const rellenaFid = (tx) => String(tx).replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }); // {premios} y {porEuro} con lo que haya puesto en el portal
   const premios = () => (FID()?.catalogo || []).filter((x) => x && x.id && x.puntos > 0 && (x.tipo === 'descuento' ? x.valor > 0 : prodCfg(x.producto)));
   function crearPedido({ origen, cliente, lineas, envio, pago, cupon, clave, canje }) {
     if (clave) { const ya = E.pedidos.find((x) => x.clave === clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
@@ -1078,7 +1079,7 @@
     const faq = ordenApartar ? null : mejorFaq(t);
     const responderFaq = (f0) => {
       if (/\{(premios|porEuro)\}/.test(f0.texto) && !FID()) return B('Ahora mismo no hay un programa de puntos activo 🙏 Las ofertas del momento las tienes en la sección de ofertas.', [['m_cat', 'Ver productos']]);
-      f0 = { ...f0, texto: f0.texto.replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }) }; // los premios que haya puestos en el portal
+      f0 = { ...f0, texto: rellenaFid(f0.texto) };
       const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) };
       { const nombrados = productosNombrados(norm(f.texto.replace(/\S+@\S+|https?:\S+|@\w[\w.]*/g, ' ').replace(/\*/g, ' '))).filter((x) => x && !x.servicio); if (nombrados.length) { recuerdaLista(s, nombrados); if (nombrados.length === 1) s.prod = nombrados[0].id; guardar(); } } // «apúntame ese» después de una respuesta que nombra productos
       if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto , f.botones || []); };
@@ -1296,7 +1297,7 @@
       const extra = [];
       for (const fr of String(ent.texto).split(/[?¿.!\n;,:]+| tambien | también | ademas | además | y si | y cuanto | y cuánto /i).map((x) => x.trim()).filter((x) => x.split(/\s+/).length >= 3)) {
         const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const f = mejorFaq(tf);
-        if (f && !f.avisa && !f.consejo && !r.texto.includes(f.texto.slice(0, 40)) && !extra.some((x) => x.startsWith(f.texto.slice(0, 30)))) { extra.push(f.texto); continue; }
+        if (f && !f.avisa && !f.consejo && !r.texto.includes(f.texto.slice(0, 40)) && !extra.some((x) => x.startsWith(f.texto.slice(0, 30)))) { if (!/\{(premios|porEuro)\}/.test(f.texto) || FID()) extra.push(rellenaFid(f.texto)); continue; }
         const c = categoriaEnTexto(tf); if (c && !r.texto.includes(c.nombre)) { const l = C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2); if (l.length) extra.push(`*${c.nombre}*\n${l.map(linea).join('\n')}`); }
       }
       if (extra.length) r = { ...r, texto: `${r.texto}\n\nY sobre lo demás que me preguntas:\n${extra.slice(0, 2).join('\n\n')}` };

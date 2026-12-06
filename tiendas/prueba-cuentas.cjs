@@ -13,5 +13,5 @@ caso('k6', 'y dadme de baja de los correos', /desmarca «Quiero recibir ofertas/
 caso('k7', 'los 14 días cuentan desde que pido o desde que llega?', /desde que recibes el pedido/, 'desde cuándo cuentan los 14 días');
 caso('k8', 'el pedido me llegó con un bote menos, qué hago', /Haz una foto del paquete/, 'falta un bote');
 caso('k9', 'si no me gusta el plan me devolvéis el dinero?', /Los planes los prepara el equipo/, 'devolución de un plan');
-caso('k10', 'quiero crear una cuenta, cómo lo hago?', /Si te creas una cuenta/, 'crear una cuenta');
+caso('k10', 'quiero crear una cuenta, cómo lo hago?', /Créala en un momento/, 'crear una cuenta');
 console.log(`${n} comprobaciones · ${mal} mal`);
