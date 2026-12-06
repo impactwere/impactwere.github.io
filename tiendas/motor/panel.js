@@ -263,7 +263,7 @@
           <div class="kpi"><b>${euro(total)}</b><span>Vendido en 3 semanas</span></div>
           <div class="kpi"><b>${d30.length}</b><span>Pedidos</span></div>
           <div class="kpi"><b>${euro(d30.length ? total / d30.length : 0)}</b><span>Tique medio</span></div>
-          ${SINWA ? '' : `<div class="kpi"><b>${d30.length ? Math.round((wa / d30.length) * 100) : 0} %</b><span>Pedidos que entran por WhatsApp</span></div>`}</div>
+          ${SINWA ? (() => { const s7 = dias.slice(7).reduce((t, d) => t + d.total, 0), a7 = dias.slice(0, 7).reduce((t, d) => t + d.total, 0); const v = a7 ? Math.round(100 * (s7 - a7) / a7) : 0; return `<div class="kpi k-sem ${v >= 0 ? 'sube' : 'baja'}"><b>${euro(s7)}</b><span>Últimos 7 días${a7 ? ` · <em>${v >= 0 ? '▲' : '▼'} ${Math.abs(v)} %</em> frente a los 7 anteriores` : ''}</span></div>`; })() : `<div class="kpi"><b>${d30.length ? Math.round((wa / d30.length) * 100) : 0} %</b><span>Pedidos que entran por WhatsApp</span></div>`}</div>
         <div class="bloque"><h3>Ventas por día <span class="sec">últimos 14 días · hoy, más claro</span></h3>${barrasDias(dias)}</div>
         <div class="tres-col"><div class="bloque"><h3>Lo que más se vende <span class="sec">unidades</span></h3>${barraH(top, top[0]?.[1] || 1)}</div>
           <div class="bloque"><h3>Ventas por categoría</h3>${barraH(cats, cats[0]?.[1] || 1, euro)}</div>
