@@ -867,8 +867,8 @@ def pagina_panel(c, prof):
 </head>
 <body class="app">
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{"Pedidos, productos, stock y atención en un sitio" if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
-  {'<a class="p" href="./">Ver el WhatsApp</a>' if c.get("_portal") else ''}<a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{("Pedidos, productos y stock en un sitio" if c.get("contactoWhatsapp") else "Pedidos, productos, stock y atención en un sitio") if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
+  {'<a class="p" href="./">Ver el WhatsApp</a>' if c.get("_portal") and not c.get("contactoWhatsapp") else ''}<a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
 <main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
