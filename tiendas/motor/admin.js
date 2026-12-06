@@ -157,12 +157,12 @@
     $('dlMarcas').innerHTML = marcas().map((m) => `<option value="${esc(m)}">`).join('');
     $('edTit').textContent = id ? 'Editar producto' : copiaDe ? 'Duplicar producto' : 'Nuevo producto';
     $('edSub').textContent = id ? `${nombreCat(p.cat)} · ref. ${p.id}` : 'Rellena lo básico: nombre, precio y foto. Lo demás puedes completarlo después.';
-    f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = p.precio ?? ''; f.antes.value = p.antes || '';
+    f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = p.precio != null ? Number(p.precio).toFixed(2) : ''; f.antes.value = p.antes || '';
     f.stock.value = s?.stock ?? 0; f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || '';
     f.varNombre.value = p.variantes?.nombre || ''; f.varOps.value = (p.variantes?.opciones || []).join(', ');
     f.querySelectorAll('[name=obj]').forEach((x) => { x.checked = (p.objetivos || []).includes(x.value); });
     f.visible.checked = !p.oculto; f.destacado.checked = !!p.destacado; f.nuevo.checked = id ? !!p.nuevo : true;
-    foto = sinFoto(p) ? '' : (p.grande || p.img || ''); f.url.value = foto.startsWith('data:') ? '' : foto;
+    foto = sinFoto(p) ? '' : (p.grande || p.img || ''); f.url.value = /^https?:/.test(foto) ? foto : ''; /* la ruta interna de la foto no se enseña */
     f.querySelector('[data-adm=borrar]').hidden = !id; f.querySelector('[data-adm=duplicar]').hidden = !id;
     f.querySelector('[data-adm=borrar]').textContent = 'Eliminar'; delete f.querySelector('[data-adm=borrar]').dataset.seguro;
     previa(); dlg.showModal(); (id ? f.precio : f.nombre).focus();
@@ -239,7 +239,7 @@
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'fRebaja') return; e.preventDefault(); const f = e.target; const n = Math.round(Number(f.pct.value));
     if (!(n >= 1 && n <= 90)) { $('rebCuenta').textContent = 'Pon un descuento entre 1 y 90 %.'; return; }
-    const amb = f.ambito.value; const k = TO.rebaja(filtroAmbito(amb), n); toast(`Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».`);
+    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !confirm(`Vas a rebajar un ${n} % en ${cuantos} productos de golpe. ¿Seguro?`)) return; } const k = TO.rebaja(filtroAmbito(amb), n); toast(`Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».`);
     const g = $('fRebaja'); if (g) { g.ambito.value = amb; g.pct.value = n; cuentaRebaja(); }
   });
   document.addEventListener('input', (e) => {

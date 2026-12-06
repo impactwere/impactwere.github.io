@@ -379,7 +379,7 @@
       if (p.estado === 'anulado') return '<p class="cu-anul">Pedido anulado · si pagaste, el dinero vuelve a tu cuenta en unos días</p>';
       if (p.servicio) { const pl = (S.planes || []).find((x) => x.pedido === p.id); const ord = ['pago', 'nuevo', 'contacto', 'entregado']; const k = Math.max(0, ord.indexOf(pl?.estado || 'nuevo')); return `<ol class="cu-prog" aria-label="Estado del plan">${['Pagado', 'Te escribimos', 'Preparando tu plan', 'Plan entregado'].map((t, i) => `<li class="${i <= k && k > 0 ? 'si' : ''}${i === k ? ' act' : ''}"><i></i><span>${t}</span></li>`).join('')}</ol>`; }
       const ps = p.envio === 'tienda' ? ['pagado', 'preparado', 'listo', 'entregado'] : ['pagado', 'preparado', 'enviado', 'entregado'];
-      const NOM = { pagado: 'Pagado', preparado: 'Preparado', enviado: 'En camino', listo: 'Listo para recoger', entregado: 'Entregado' };
+      const NOM = { pagado: p.pago === 'reembolso' ? 'Confirmado' : 'Pagado', preparado: 'Preparado', enviado: 'En camino', listo: 'Listo para recoger', entregado: 'Entregado' }; /* contra reembolso aún no está pagado */
       const k = p.estado === 'pendiente' ? -1 : ps.indexOf(p.estado);
       return `<ol class="cu-prog" aria-label="Estado del pedido">${ps.map((x, i) => `<li class="${i <= k ? 'si' : ''}${i === k ? ' act' : ''}"><i></i><span>${NOM[x]}</span></li>`).join('')}</ol>`;
     };

@@ -13,7 +13,7 @@ let mal = 0, n = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c 
 const errores = [];
 const t = await b.newPage(); t.on('pageerror', (e) => errores.push('tienda: ' + e.message)); await t.setViewport({ width: 1366, height: 860 });
 await t.goto(`${base}/`, { waitUntil: 'networkidle2' }); await t.evaluate(() => localStorage.clear()); await t.reload({ waitUntil: 'networkidle2' }); await espera(300);
-const panel = await b.newPage(); panel.on('pageerror', (e) => errores.push('panel: ' + e.message)); await panel.setViewport({ width: 1440, height: 900 });
+const panel = await b.newPage(); panel.on('dialog', (d) => d.accept()); /* la rebaja a más de 40 productos pide confirmación */ panel.on('pageerror', (e) => errores.push('panel: ' + e.message)); await panel.setViewport({ width: 1440, height: 900 });
 await panel.evaluateOnNewDocument(() => sessionStorage.setItem('acceso-panel-aj7', JSON.stringify({ nombre: 'Chechu', rol: 'admin' })));
 await panel.goto(`${base}/panel.html#p=productos`, { waitUntil: 'networkidle2' }); await espera(300);
 const ev = (pg, f, ...a) => pg.evaluate(f, ...a);

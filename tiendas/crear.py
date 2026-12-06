@@ -868,7 +868,7 @@ def pagina_panel(c, prof):
 <body class="app">
 {aviso(c, True)}
 <header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{("Pedidos, productos y stock en un sitio" if c.get("contactoWhatsapp") else "Pedidos, productos, stock y atención en un sitio") if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
-  {'<a class="p" href="./">Ver el WhatsApp</a>' if c.get("_portal") and not c.get("contactoWhatsapp") else ''}<a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button data-a="reiniciar">Reiniciar demo</button></header>
+  {'<a class="p" href="./">Ver el WhatsApp</a>' if c.get("_portal") and not c.get("contactoWhatsapp") else ''}<a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a>{'' if c.get("propuesta") else '<button data-a="reiniciar">Reiniciar demo</button>'}</header>
 <main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
 <div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
@@ -907,7 +907,7 @@ def pagina_demo(c, prof):
 <body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>
 {aviso(c, True)}
 <header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
-  <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button><button data-a="reiniciar">Reiniciar demo</button></header>
+  <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button>{'' if c.get("propuesta") else '<button data-a="reiniciar">Reiniciar demo</button>'}</header>
 <main class="area-demo">
   <section class="col" aria-label="Chats"><h2>Chats</h2><p class="nota">Conversaciones de WhatsApp. El asistente contesta solo; si escribes tú, se pausa en ese chat.</p><div class="contactos" id="contactos"></div></section>
   <section class="col tel" aria-label="WhatsApp de la tienda">

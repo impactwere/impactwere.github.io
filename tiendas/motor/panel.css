@@ -653,3 +653,39 @@ button.kpi:active{transform:scale(.98)}
 @keyframes bh-crece{from{transform:scaleX(0)}}
 .bh{transition:background-color .15s ease-out;border-radius:8px;padding-inline:6px;margin-inline:-6px}
 @media (hover:hover){.bh:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}}
+
+/* ---- móvil: cifras que caben y pie del editor en dos filas ---- */
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{min-width:0}.kpi b{font-size:clamp(19px,5.6vw,26px);overflow-wrap:anywhere}}
+@media (max-width:560px){
+  .ed-pie{flex-wrap:wrap;padding:10px 14px;gap:8px}.ed-pie .hueco{display:none}
+  .ed-pie button{flex:1 1 calc(50% - 4px);padding:11px 8px}.ed-pie button.p{order:-1;flex:1 1 100%;padding:13px}
+}
+.ed-pie button{transition:background-color .15s ease-out,border-color .15s ease-out,transform .12s ease-out}.ed-pie button:active{transform:scale(.97)}
+@media (hover:hover){.ed-pie button:not(.p):not(.peligro):hover{border-color:var(--tinta)}}
+
+/* ---- móvil: las pestañas en una rejilla, todas a la vista (antes se cortaban por la derecha) ---- */
+@media (max-width:700px){
+  .pest{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px!important;overflow:visible;-webkit-mask-image:none;mask-image:none;border-bottom:1px solid var(--linea)}
+  .pest button{flex-direction:column;gap:4px;padding:9px 2px 8px!important;font-size:11px!important;line-height:1.15;white-space:normal;text-align:center;border-radius:11px;border:1px solid var(--linea);background:color-mix(in srgb,var(--tinta) 2.5%,transparent);min-height:58px;justify-content:center;position:relative}
+  .pest button .t-ico{width:19px;height:19px}
+  .pest button.sel{background:color-mix(in srgb,var(--marca) 18%,var(--capa));border-color:color-mix(in srgb,var(--marca) 60%,transparent)}
+  .pest button.sel::after{display:none}
+  .pest .n{position:absolute;top:4px;right:5px;min-width:17px;height:17px;font-size:10px;padding:0 4px}
+}
+/* ---- más detalles de la revisión ---- */
+.demo-b{margin-top:16px;border-style:dashed}.demo-b .nota{margin:4px 0 10px;color:var(--suave)}
+.fid-eu{display:none;font-size:12.5px;color:var(--suave);white-space:nowrap}
+.fid-fila:has([data-k="tipo"] option[value="descuento"]:checked) td:nth-child(4){display:flex;align-items:center;gap:8px}
+.fid-fila:has([data-k="tipo"] option[value="descuento"]:checked) .fid-eu{display:inline}
+.fid-fila:has([data-k="tipo"] option[value="descuento"]:checked) [data-k="valor"]{max-width:96px!important}
+.k-sem em{white-space:nowrap}
+@media (max-width:700px){.bloque:has(>.graf){overflow-x:auto}.graf{min-width:560px}}
+
+/* ---- botones secundarios con estilo en cualquier bloque (algunos salían con el aspecto del navegador) ---- */
+.cont .bloque button:not([class]),.cont button.b2,.copias-f button{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:9px;border:1px solid var(--linea);background:color-mix(in srgb,var(--tinta) 4%,transparent);color:var(--tinta);white-space:nowrap;cursor:pointer;transition:border-color .15s ease-out,background-color .15s ease-out,transform .12s ease-out}
+@media (hover:hover){.cont .bloque button:not([class]):hover,.cont button.b2:hover,.copias-f button:hover{border-color:var(--tinta)}}
+.cont .bloque button:not([class]):active,.cont button.b2:active,.copias-f button:active{transform:scale(.97)}
+.copias-f button.peligro{color:#f87171;border-color:color-mix(in srgb,#dc2626 45%,var(--linea))}
+.copias-f{align-items:end}
+.cont input[type=file]{font:inherit;font-size:13px;color:var(--suave);max-width:100%}
+.cont input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:13px;margin-right:10px;padding:8px 12px;border-radius:9px;border:1px solid var(--linea);background:color-mix(in srgb,var(--tinta) 6%,transparent);color:var(--tinta);cursor:pointer}

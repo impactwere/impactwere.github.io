@@ -99,7 +99,7 @@ ok((await saldo(A)) === 172 - 14, 'al anular el pedido 2 se van sus 14 puntos (s
 const barra = (id) => p.evaluate((id) => { const li = [...document.querySelectorAll('.cu-peds2 > li')].find((x) => x.textContent.includes(id)); if (!li) return null; return { si: li.querySelectorAll('.cu-prog li.si').length, act: li.querySelector('.cu-prog li.act span')?.textContent || '', anul: !!li.querySelector('.cu-anul'), pasos: [...li.querySelectorAll('.cu-prog li span')].map((s) => s.textContent) }; }, id);
 await pestana('pedidos');
 ok((await p.$$eval('.cu-peds2 > li', (l) => l.length)) === 6, '«Mis pedidos» enseña los 6 pedidos');
-let br = await barra(p1.id); ok(br?.si === 1 && br.act === 'Pagado', 'pedido recién hecho: paso 1 de 4, «Pagado»');
+let br = await barra(p1.id); ok(br?.si === 1 && br.act === 'Confirmado', 'pedido contra reembolso recién hecho: paso 1 de 4, «Confirmado» (aún no está pagado)');
 ok((await barra(p2.id))?.anul, 'el pedido anulado lo dice y no enseña pasos');
 for (const [est, n, nom] of [['preparado', 2, 'Preparado'], ['enviado', 3, 'En camino'], ['entregado', 4, 'Entregado']]) {
   await p.evaluate((id, es) => window.TO.estadoPedido(id, es), p1.id, est); await cierra(); await pestana('pedidos'); br = await barra(p1.id);
