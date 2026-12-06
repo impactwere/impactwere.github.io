@@ -725,7 +725,7 @@
     const m = t.toUpperCase().match(new RegExp(`${C.prefijo}[- ]?(\\d{3,6})`));
     const ped = m ? E.pedidos.find((p) => p.id === `${C.prefijo}-${m[1]}`) : E.pedidos.find((p) => p.cliente.canal === canalAct);
     const ses = (E.sesion[canalAct] ||= {});
-    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número: viene en el correo de confirmación y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*.`, [['m_humano', 'Hablar con nosotros']]); }
+    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número: viene en el correo de confirmación y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*. Si lo has revisado y sigue sin salir, pulsa «Hablar con nosotros» o llama al *${C.telefono || ''}* y lo buscamos.`, [['m_humano', 'Hablar con nosotros']]); }
     if (m && ped.cliente.canal !== canalAct) { // el número solo no basta: los detalles se dan desde el contacto que hizo el pedido
       aviso('humano', `Preguntan por el pedido ${ped.id} desde otro número. Comprobar quién es antes de dar datos.`); ses.pedidoConsultado = ped.id;
       return B(`Por seguridad, los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos* (con la cuenta de la compra) o en el correo de confirmación. Si necesitas cambiar algo, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número *${ped.id}*.`, [['m_cat', 'Ver productos']]);
@@ -1084,6 +1084,21 @@
       { const nombrados = productosNombrados(norm(f.texto.replace(/\S+@\S+|https?:\S+|@\w[\w.]*/g, ' ').replace(/\*/g, ' '))).filter((x) => x && !x.servicio); if (nombrados.length) { recuerdaLista(s, nombrados); if (nombrados.length === 1) s.prod = nombrados[0].id; guardar(); } } // «apúntame ese» después de una respuesta que nombra productos
       if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto , f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
+    // puntos con cifras: «¿cuántos puntos me dan por 45 €?» y «¿qué canjeo con 120 puntos?» se contestan con la cuenta hecha
+    if (FID() && /\bpuntos?\b/.test(t) && !numPed) {
+      const pe = FID().porEuro || 1; const lp = premios().slice().sort((a, b) => a.puntos - b.puntos);
+      const eu = t.match(/(\d+(?:[.,]\d+)?) ?(?:€|euros?|eur|pavos)\b/) || t.match(/(?:compra|pedido|gasto|compro|gastar|gastando) (?:de |por |unos |son )*(\d+(?:[.,]\d+)?)\b(?! ?puntos)/);
+      const pt = t.match(/(\d+) ?(?:puntos|pts)\b/);
+      const lista = (n) => lp.filter((x) => x.puntos <= n).map((x) => `*${x.nombre}* (${x.puntos})`).join(', ');
+      if (eu && !pt && /\b(cuantos?|dan|dais|suma\w*|gano|ganare|ganaria|llevo|darian|acumul\w*|son)\b/.test(t)) {
+        const e = Number(eu[1].replace(',', '.')); const n = Math.floor(e * pe); const sig = lp.find((x) => x.puntos > n);
+        if (e > 0 && e < 100000) return B(`⭐ Una compra de *${euro(e)}* en productos te da *${n} ${n === 1 ? 'punto' : 'puntos'}* (${pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`}; el envío no cuenta).${lista(n) ? ` Con eso ya podrías canjear: ${lista(n)}.` : sig ? ` El primer premio, *${sig.nombre}*, son ${sig.puntos} puntos: te faltarían ${sig.puntos - n}.` : ''}`);
+      }
+      if (pt && /\b(con|tengo|llevo|canje\w*|puedo|alcanza|llega|llevar\w*|compensa|premio\w*|da para)\b/.test(t) && !/\b(caduc\w*|cuantos puntos (dais|dan|da)|por euro)\b/.test(t)) {
+        const n = Number(pt[1]); const ok = lp.filter((x) => x.puntos <= n); const sig = lp.find((x) => x.puntos > n);
+        if (n > 0 && lp.length) return B(ok.length ? `⭐ Con *${n} puntos* puedes canjear uno de estos (un premio por pedido): ${lista(n)}.${sig ? ` Para *${sig.nombre}* te faltan ${sig.puntos - n}.` : ''} Lo eliges en el carrito, con tu cuenta abierta.` : `⭐ Con *${n} puntos* todavía no llega para ningún premio: el primero es *${lp[0].nombre}*, con ${lp[0].puntos} puntos. Te faltan ${lp[0].puntos - n}.`);
+      }
+    }
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
     { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
       if (misAp.length && !numPed && /\b(cancela\w*|anula\w*|ya no lo quiero|ya no la quiero|quita el apartado|borra el apartado)\b/.test(t)) { if (misAp.length === 1) return responder({ id: `can_${misAp[0].id}` }); return B(`Tienes ${misAp.length} apartados. ¿Cuál cancelo?\n${misAp.map((x) => `• *${x.id}*: ${x.lineas.map((l) => prodCfg(l.id)?.nombre).join(', ')}`).join('\n')}`, misAp.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])); }
@@ -1183,7 +1198,7 @@
         const l = s.lista.map(prodCfg).filter((x) => x && !x.servicio).slice(0, 3);
         if (l.length) { const lista = s.lista; if (td === 'comp' && l.length >= 2) { s.listaCmp = l.slice(1).map((x) => x.id); const x = dudaProducto('comp', l[0], '__lista'); s.lista = lista; s.ultimo = 'lista'; guardar(); if (x) return x; } else { const x = dudaProducto(td, l[0], t); if (x) return { ...x, texto: `Te lo digo del primero de la lista:\n${x.texto}` }; } } } }
     if (faq && (faq.gana || !p || !quierePrecio)) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
-    if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return B(`Te atiendo yo, el asistente de la tienda, y te respondo al momento 🙂 Cuéntame qué necesitas. Si prefieres hablar con la tienda, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`, ejemplosChat(t));
+    if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return B(`Claro. Para hablar con una persona de la tienda, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`, ejemplosChat(t));
     if (s.delicado && s.delicadoTs && Date.now() - s.delicadoTs > 30 * 60e3) { delete s.delicado; delete s.delicadoTs; delete s.avisoDelicado; }
     const deRopa = /\b(ropa|camiset\w*|sudader\w*|tallas?|algodon|tejido|shaker\w*|botell\w*|toallas?|pantalon\w*|mallas?|leggings?|guantes|cinturon\w*|mochila\w*|gorras?)\b/.test(t) || p?.cat === 'ropa';
     if (s.delicado && p && !deRopa && !objetivoEnTexto(t) && !/\b(recomienda\w*|que tomo|que me tomo|me sirve|me va bien|es bueno|puedo tomar)\b/.test(t)) { s.prod = p.id; guardar(); const f = ficha(p); return { ...f, texto: `${f.texto}\n\nℹ️ Por lo que me contaste antes, consúltalo con tu médico antes de tomarlo.` }; }
@@ -1227,15 +1242,16 @@
       if (l && l.length) { recuerdaLista(s, l); if (l.length === 1) { s.prod = l[0].id; s.cat = l[0].cat; guardar(); return ficha(l[0]); } guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`Tengo estos:\n${l.map(linea).join('\n')}\n\nDime cuál te interesa y te doy el detalle.`, l.map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]).slice(0, 3)) }; } }
     const cat = categoriaEnTexto(t) || (/\b(mas barat\w*|la barata|el barato|mas economic\w*)\b/.test(t) ? C.categorias.find((c) => c.id === s.cat) : null);
     if (cat && /\b(mas barat\w*|barat\w*|economic\w*|poco dinero|poco presupuesto)\b/.test(t)) { s.cat = cat.id; guardar(); const l = afinaConcreto(C.productos.filter((x) => x.cat === cat.id && stock(x.id) > 0), t, new Set(norm(cat.nombre).split(' ').map(sing))).sort((a, b) => a.precio - b.precio).slice(0, 3); recuerdaLista(s, l); guardar(); return B(`Lo más económico en *${cat.nombre.toLowerCase()}* ahora mismo:\n${l.map(linea).join('\n')}\n\nOjo: el precio por bote no lo es todo; mira también el tamaño y las tomas en la ficha.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]); }
-    { const tope = Number((t.match(/(\d{2,3}) ?(?:euros|eur|pavos|pavitos|napos)/) || [])[1]) || Number((String(ent.texto || '').match(/(\d{2,3}) ?€/) || [])[1]) || 0;
-      if (tope && /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*|con|al mes|me llevo|me compro|para|que hay|que puedo|que me (compro|recomiendas|llevo))\b/.test(t)) {
-        const ob = objetivoEnTexto(t); s.tope = tope; const veg = s.dieta === 'vegano' || /\bvegan\w*\b/.test(t);
+    { const seg = s.topeTxt && t.match(/^(?:y )?(?:con|por|si tengo|tengo|si son|si fueran|y si son) (\d{2,3})(?: (?:euros|eur|pavos))?$/); const tx = seg ? s.topeTxt.replace(/\d{2,3}/, seg[1]) : t; // «¿y con 25?» repite la consulta anterior con otro tope
+      const tope = Number((tx.match(/(\d{2,3}) ?(?:euros|eur|pavos|pavitos|napos)/) || [])[1]) || (seg ? Number(seg[1]) : 0) || Number((String(ent.texto || '').match(/(\d{2,3}) ?€/) || [])[1]) || 0;
+      if (tope && (seg || /\b(regal\w*|presupuesto|menos de|hasta|maximo|por unos|tengo|gastar\w*|barat\w*|con|al mes|me llevo|me compro|para|que hay|que puedo|que me (compro|recomiendas|llevo))\b/.test(tx))) {
+        const ob = objetivoEnTexto(tx); s.tope = tope; s.topeTxt = tx; guardar(); const veg = s.dieta === 'vegano' || /\bvegan\w*\b/.test(tx);
         const base = C.productos.filter((x) => !x.servicio && x.precio <= tope && stock(x.id) > 0 && (!cat || x.cat === cat.id) && (!ob || (x.objetivos || []).includes(ob.id)) && (!veg || !(tipoDe(x).leche || tipoDe(x).beef)));
-        const empieza = !cat && /\b(empezar|empiezo|empezando|principiante\w*|novat\w*|primera vez|para empezar|no se nada|no tengo ni idea)\b/.test(t);
+        const empieza = !cat && /\b(empezar|empiezo|empezando|principiante\w*|novat\w*|primera vez|para empezar|no se nada|no tengo ni idea)\b/.test(tx);
         const basico = empieza ? [...base.filter((x) => x.cat === 'creatinas' && /creapure|monohidrat/i.test(x.nombre)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 1), ...base.filter((x) => x.cat === 'proteinas' && !/^pack/i.test(x.nombre)).sort((a, b) => (porKg(a) ?? 999) - (porKg(b) ?? 999)).slice(0, 2)] : [];
         const l = basico.length ? basico : [...base.filter((x) => x.destacado), ...base.filter((x) => !x.destacado).sort((a, b) => b.precio - a.precio)].slice(0, 4);
         if (empieza && l.length) { s.lista = l.map((x) => x.id); s.ultimo = 'lista'; s.listaTs = Date.now(); s.tope = tope; guardar(); return B(`Para empezar con ${tope} €, lo básico que más se nota es la *creatina* (3-5 g al día) y, si te cuesta llegar a la proteína con la comida, una *proteína*:\n${l.map(linea).join('\n')}\n\nCon ${tope} € te da para una de las dos: empieza por la creatina, que es lo más barato y lo que más se nota. Si me dices tu objetivo, afino.`, [['m_humano', 'Hablar con nosotros']]); }
-        if (l.length) return B(`Con ${tope} € de tope${cat ? ` en ${cat.nombre.toLowerCase()}` : ''}, esto encaja:\n${l.map(linea).join('\n')}\n\n${/regal/.test(t) ? 'Si es para regalar y no acierta, se puede cambiar sin abrir en 14 días. ' : ''}Si me dices para qué es o qué toma ya, afino.`, [['m_humano', 'Hablar con nosotros']]);
+        if (l.length) return B(`Con ${tope} € de tope${cat ? ` en ${cat.nombre.toLowerCase()}` : ''}, esto encaja:\n${l.map(linea).join('\n')}\n\n${/regal/.test(tx) ? 'Si es para regalar y no acierta, se puede cambiar sin abrir en 14 días. ' : ''}Si me dices para qué es o qué toma ya, afino.`, [['m_humano', 'Hablar con nosotros']]);
       } }
     { let varias = C.categorias.filter((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t)));
       if (/\b(ropa|camiset\w*|sudader\w*|leggings?|mallas)\b/.test(t)) varias = varias.filter((c) => c.id === 'ropa'); // «ropa de mujer»: ropa, no suplementos «Especial mujer»

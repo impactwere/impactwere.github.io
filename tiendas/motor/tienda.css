@@ -1059,3 +1059,6 @@ details.aviso-salud p{margin:8px 0 0}
 .carril-fl svg{width:20px;height:20px}
 @media (hover:hover) and (min-width:900px){.carril-fl:not([hidden]){display:grid}.carril-fl:hover{background:var(--marca);color:#fff;transform:scale(1.08)}.carril-fl:active{transform:scale(.96)}
   .carril-f{scrollbar-width:none}.carril-f::-webkit-scrollbar{display:none}}
+
+/* tableta: la ficha en una columna hasta 900 px (a 768 quedaba en dos columnas muy apretadas) */
+@media (max-width:900px){.ficha.f2{grid-template-columns:1fr}.ficha.f2 .f-media{position:static}.ficha.f2 .ficha-img{max-height:min(420px,52vh)}.ficha.f2 .ficha-img img{max-height:calc(min(420px,52vh) - 16px)}}

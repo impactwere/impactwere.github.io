@@ -233,5 +233,25 @@ caso('h29c', 'y si lo tengo sin cuenta tb me lo dan?', /sin cuenta no/, /No he e
 caso('h29c', 'q pasa si se agota el regalo cuando pido', /eliges otro/);
 caso('h29d', 'puedo repetir un pedido anterior de una vez? xq compro siempre lo mismo', /Favoritos/, /No he entendido/);
 caso('h29e', 'si devuelvo un pedido pierdo los puntos? y donde los veo', /anula/, /[{}]/);
+// puntos con cifras y pedido que no existe (6-12-2026, tercera ronda)
+caso('h30a', 'cuantos puntos me dan si compro por 45 euros', /45 puntos/);
+caso('h30a', 'si hago un pedido de 60 € cuantos puntos son', /60 puntos/);
+caso('h30b', 'con 120 puntos q me puedo llevar', /Barrita proteica/, /10 € de descuento\* \(/);
+caso('h30b', 'tengo 60 puntos me llega para algo', /Te faltan 40/);
+caso('h30c', 'cuantos puntos dais por euro', /1 punto por euro/);
+caso('h30d', 'mi pedido es el AJ-9999 y no llega', /Hablar con nosotros/);
+// devoluciones sin perder el hilo, presupuesto con seguimiento y preguntas sueltas (6-12-2026, tercera ronda con Haiku)
+caso('h31a', 'abri el bote de proteina y no me gusta el sabor, puedo devolverlo?', /ya abierto no se puede devolver/, /barritas proteicas/);
+caso('h31a', 'cuantos dias tengo para devolverlo', /14 días/, /primero de la lista/);
+caso('h31a', 'quiero el dinero, no el cambio', /dinero/, /No he entendido/);
+caso('h31b', 'la camiseta me vino una talla pequeña, la cambio?', /la talla se cambia/, /sin portes/);
+caso('h31b', 'y si ya la lave una vez?', /lavada o usada/, /Agarradera/);
+caso('h31c', 'tengo 40 euros q me compro para ganar musculo', /Con 40 € de tope/);
+caso('h31c', 'y con 25?', /Con 25 € de tope/, /No he entendido/);
+caso('h31d', 'hay aparcamiento cerca?', /no me lo voy a inventar/, /catálogo/);
+caso('h31d', 'tenéis tarjeta regalo?', /no hay tarjeta regalo/, /Bizum/);
+caso('h31d', 'me rebajas el whey a 30 euros?', /mismos para todos/, /Pack Definición/);
+caso('h31e', 'quiero hablar con una persona xfa', /949 028 282/, /Te atiendo yo/);
+caso('h31e', 'puedo pagar con tarjeta?', /Bizum/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

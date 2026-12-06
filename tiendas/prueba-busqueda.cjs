@@ -185,7 +185,7 @@ conversacion('t3', [['quiero el carbomix', /agotado/], ['y si lo quiero en 1 kg'
 una('t3', 'busco algo para recuperarme despues de entrenar', /Rego|Recovery|RecoPro/);
 una('t3', 'que tengo pendiente?', /No veo ningún pedido/);
 una('t3', 'te mando un audio explicandote lo que quiero', /texto/);
-conversacion('t3', [['quiero hablar con una persona', /Te atiendo yo/], ['quiero hablar con una persona', /Te atiendo yo/]]); // repetir la pregunta no es un error: misma respuesta
+conversacion('t3', [['quiero hablar con una persona', /Para hablar con una persona/], ['quiero hablar con una persona', /Para hablar con una persona/]]); // repetir la pregunta no es un error: misma respuesta
 una('t3', 'la BCAA y la vitamina D', /Bcaa[\s\S]*Vitamina D/i);
 // 10f) simulación con agentes · tanda 4 (cliente difícil)
 una('t4', 'apártame 50 botes de la creatina Creapure 500g', /solo quedan/);

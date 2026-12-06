@@ -238,15 +238,15 @@
   function vista() {
     const l = leer(LOG) || semillaLog(); const x = intentos();
     const tarj = [
-      ['Pagos con tarjeta fuera de la web', 'Con la tienda en marcha, el cliente escribe la tarjeta en la página segura del banco (Redsys) o de PayPal: la tienda nunca la ve ni la guarda.'],
-      ['Freno a abusos y bots', 'El servidor limita los cambios, pedidos y cuentas nuevas por visitante, rechaza peticiones malformadas y frena a quien prueba contraseñas. Al publicarla se puede añadir además un cortafuegos (WAF).'],
-      ['Cada cliente ve solo lo suyo', 'Un visitante solo recibe su carrito, sus pedidos, su cuenta y su chat; los datos de los demás solo los ve el portal, con su contraseña.'],
-      ['Precios y stock comprobados', 'El servidor revisa cada pedido con el catálogo (precio, cupón, regalo, envío y total) y lleva él la cuenta del stock: no se vende de más aunque compren muchos a la vez.'],
+      ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura de su banco, no en la tienda: aquí nunca se ve ni se guarda ningún número de tarjeta.'],
+      ['Freno a abusos y bots', 'La tienda limita cuántos pedidos, cuentas y cambios puede hacer un mismo visitante, rechaza lo que llega mal formado y frena a quien prueba contraseñas.'],
+      ['Cada cliente ve solo lo suyo', 'Cada cliente ve solo su carrito, sus pedidos y su cuenta. Los datos de los demás solo se ven desde este portal, con contraseña.'],
+      ['Precios y stock comprobados', 'Cada pedido se revisa con el catálogo (precio, cupón, regalo, envío y total) antes de aceptarlo, y el stock se descuenta por orden de llegada: no se vende de más aunque compren muchos a la vez.'],
       ['Acceso al panel protegido', `Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
-      ['Formularios a prueba de bots', 'Compra, boletín y códigos de descuento llevan trampas para bots y límite de intentos (nadie puede probar cupones a lo loco).'],
-      ['Datos de clientes cuidados', 'Las contraseñas no se guardan en claro, las tarjetas, DNI o contraseñas escritos en el chat se guardan tapados, solo el equipo con cuenta ve los datos y queda registro de quién entra (RGPD). Publicada, va por conexión cifrada (HTTPS).'],
-      ['Copias y vigilancia', 'Copias de seguridad cifradas (AES-256) que se pueden descargar y comprobar aquí abajo, y aviso si la web o el asistente dejan de responder.'],
-      ['Pedidos comprobados', 'Cada pedido lleva número único y huella: el panel avisa si falta un número, si hay uno repetido o si alguien lo ha cambiado por fuera.'],
+      ['Formularios protegidos contra robots', 'La compra, el boletín y los códigos de descuento tienen límite de intentos: nadie puede probar cupones a lo loco.'],
+      ['Datos de clientes cuidados', 'Las contraseñas de los clientes no se pueden leer, ni siquiera nosotros. Si alguien escribe una tarjeta o un DNI en el chat, se guarda tapado. Solo el equipo con cuenta ve los datos y queda apuntado quién entra. La web va siempre por conexión segura.'],
+      ['Copias de seguridad', 'Copias de todos los datos protegidas con contraseña, que se descargan y se comprueban aquí abajo. Sin la contraseña nadie puede abrirlas.'],
+      ['Pedidos comprobados', 'Cada pedido lleva un número único y una marca de control: el portal avisa si falta un número, si hay uno repetido o si alguien ha cambiado un pedido por fuera.'],
     ];
     return `<p class="intro">Cómo está protegida la tienda. Lo de abajo es el registro de quién ha intentado entrar al panel.</p>
       <div class="seg-g">${tarj.map(([t, p]) => `<div class="seg-c"><span class="seg-ok" aria-hidden="true">✓</span><div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div>
