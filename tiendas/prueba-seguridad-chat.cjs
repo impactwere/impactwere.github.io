@@ -81,6 +81,5 @@ caso('u3', 'apártame 3 shakers', /Apartado[\s\S]*3 ×/, 'aparta 3');
 caso('u3', 'no, que sean 2', /Cambiado a 2[\s\S]*2 ×/, '«que sean 2» cambia la cantidad del apartado');
 { const est = JSON.parse(fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8')); const E0 = JSON.parse(est['tienda-aj7-v4'] || '{}'); const mios = (E0.pedidos || []).filter((x) => x.cliente?.canal === 'u3' && ['listo', 'pendiente'].includes(x.estado)); ok(mios.length === 1 && mios[0].lineas[0].cant === 2, `queda un solo apartado, de 2 unidades (${mios.map((x) => x.lineas[0].cant).join(',')})`); }
 caso('u4', 'la creatina creapure 500g', /Creapure/, 've la creatina');
-caso('u4', 'cuanto me sale con el envio', /34,90 €[^
-]*en total/, '«¿cuánto me sale con el envío?» suma el envío del producto');
+caso('u4', 'cuanto me sale con el envio', /34,90 €[^\n]*en total/, '«¿cuánto me sale con el envío?» suma el envío del producto');
 console.log(`${n} comprobaciones · ${mal} mal`);
