@@ -856,7 +856,8 @@
   const sing = (w) => w.replace(/(es|s)$/, '');
   const PALABRAS_VACIAS = new Set('y de en el la lo los las un una unos unas sabor sabores pues vale ok entonces quiero me mejor porfa esa ese esas esos esta este cual cuanto cuesta cuestan vale sale precio la de el de que tal hay teneis tienes tenes algo alguno alguna otro otra mas muy no si pero tambien'.split(' '));
   function recuerdaLista(s, l) { s.lista = l.slice(0, 40).map((x) => x.id); s.ultimo = 'lista'; s.listaTs = Date.now(); }
-  function eligeDe(l, t) { // «el primero», «la 2», «el último»
+  function eligeDe(l, t) { // «el primero», «la 2», «el último», «la de 22 euros»
+    { const mp = t.match(/\b(?:el|la) de (\d{1,3})(?:[.,]\d{1,2})? ?(?:euros?|eur|pavos|€)/); if (mp) { const n = Number(mp[1]); const c = l.filter((x) => Math.floor(x.precio) === n || Math.round(x.precio) === n); if (c.length === 1) return c[0]; } }
     const m = t.match(/\b(?:el|la|los|las|numero|num|n)?\s*(1|2|3|4|5|6|primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|ultim[oa])\b/);
     if (!m || !/\b(el|la|numero|num|primer|segund|tercer|cuart|quint|ultim)/.test(t)) return null;
     const k = { primero: 0, primera: 0, primer: 0, segundo: 1, segunda: 1, tercero: 2, tercera: 2, tercer: 2, cuarto: 3, cuarta: 3, quinto: 4, quinta: 4, ultimo: l.length - 1, ultima: l.length - 1 }[m[1]];
@@ -870,6 +871,7 @@
     const uno = (x, intro = '') => { s.prod = x.id; s.cat = x.cat; s.ultimo = 'prod'; guardar(); const f = ficha(x); return { ...f, texto: intro + f.texto }; };
     const lista = (sub, titulo) => { recuerdaLista(s, sub); guardar(); return { accion: sub.every((x) => x.cat === sub[0].cat) ? { miraCat: sub[0].cat } : null, ...B(`${titulo}\n${sub.slice(0, 6).map(linea).join('\n')}\n\nDime cuál te interesa.`, sub.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])) }; };
     const barato = /\b(mas barat\w*|la barata|el barato|mas economic\w*|la mas economica)\b/.test(t);
+    if (barato && cat) return null; // «la más barata de proteínas»: pregunta por toda la categoría, no por la lista de antes
     const elegido = eligeDe(l, t) || (barato ? [...l].sort((a, b) => a.precio - b.precio)[0] : null);
     if ((aparta || /\b(pillo|me lo llevo|me la llevo|lo compro|la compro|me lo quedo|me la quedo)\b/.test(t)) && !elegido) {
       if (l.length === 1) { s.cant = cant; s.prod = l[0].id; guardar(); return C.tiendaFisica && aparta ? responder({ id: `ap_${l[0].id}` }) : uno(l[0]); }
@@ -1234,13 +1236,17 @@
       if (otroN) { s.listaCmp = [otroN.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
       if (td === 'comp' && ctx && p && p.id !== ctx.id && (fuerte(p) || /\bcon (el|la|los|las)\b/.test(t))) { s.listaCmp = [p.id]; guardar(); const x = dudaProducto('comp', ctx, '__lista'); if (x) return x; }
       const pd = p && !busca && (!ctx || p.id === ctx.id || fuerte(p)) ? p : (ctx && !busca && (!p || !fuerte(p)) && (!catNombrada(t) || catNombrada(t).id === ctx.cat) && (td !== 'obj' || /\b(sirve|sirven|vale|valen|va bien|bueno|buena|ayuda|recomendable|engorda\w*|esto|este|esta|eso|lo|la)\b/.test(t)) ? ctx : null);
+      if (p && !td && saborEnTexto(t) && p.variantes?.opciones?.length > 1 && /\b(teneis|tienes|tienen|hay|queda|quedan|stock|viene|lo hay|la hay)\b/.test(t) && !norm(p.nombre).includes(norm(saborEnTexto(t).txt))) { // «¿la X de vainilla la tenéis?»: se mira el sabor, no solo el producto
+        const sb = saborEnTexto(t).txt; const okL = p.variantes.opciones.filter((o) => palabra(norm(o)).test(t)); const ok = okL.length ? okL.join(' y ') : p.variantes.opciones.find((o) => norm(o).includes(norm(sb)) || norm(sb).includes(norm(o)));
+        s.prod = p.id; s.cat = p.cat; s.ultimo = 'prod'; guardar(); const st = stock(p.id);
+        return { accion: { mira: p.id }, ...B(ok ? `Sí 👍 *${p.nombre}* (${euro(p.precio)}) viene en sabor *${ok}*${st > 0 ? ' y ahora mismo hay stock' : ', pero ahora mismo está agotado'}. El sabor se elige en la ficha, antes de añadirlo a la bolsa.` : `*${p.nombre}* no viene en ${sb}. Sus sabores son: ${p.variantes.opciones.join(', ')}.`, botonesDuda(p, 'sab')) }; }
       if (ctx && !td && !busca && (!p || !fuerte(p)) && /\b(sabe|sabor|saben|viene|tiene|esta|lo hay|la hay)\b/.test(t) && saborEnTexto(t) && ctx.variantes?.opciones?.length) { // «¿sabe a fresa?» con un producto abierto
         const sb = saborEnTexto(t).txt; const okL = ctx.variantes.opciones.filter((o) => palabra(norm(o)).test(t)); const ok = okL.length ? okL.join(' y ') : ctx.variantes.opciones.find((o) => norm(o).includes(norm(sb)) || norm(sb).includes(norm(o)));
         return { accion: { mira: ctx.id }, ...B(ok ? `Sí 👍 *${ctx.nombre}* lo tienes en sabor *${ok}*.` : `*${ctx.nombre}* no viene en ${sb}. Sus sabores son: ${ctx.variantes.opciones.join(', ')}.`, botonesDuda(ctx, 'sab')) }; }
       if (td && pd && (!s.delicado || td !== 'obj') && !(td === 'alerg' && faq?.gana && !p && !/\b(este|esta|esto|el|la|lo)\b/.test(t))) { const x = dudaProducto(td, pd, t); if (x) return x; }
       if (td && td !== 'obj' && !busca && !pd && !p && !s.delicado && s.ultimo === 'lista' && s.lista?.length && Date.now() - (s.listaTs || 0) < 30 * 60e3 && !categoriaEnTexto(t)) { // «¿y cómo se toma?», «compáralos» justo después de una lista
         const l = s.lista.map(prodCfg).filter((x) => x && !x.servicio).slice(0, 3);
-        if (l.length) { const lista = s.lista; if (td === 'comp' && l.length >= 2) { s.listaCmp = l.slice(1).map((x) => x.id); const x = dudaProducto('comp', l[0], '__lista'); s.lista = lista; s.ultimo = 'lista'; guardar(); if (x) return x; } else { const x = dudaProducto(td, l[0], t); if (x) return { ...x, texto: `Te lo digo del primero de la lista:\n${x.texto}` }; } } } }
+        if (l.length) { const lista = s.lista; if (td === 'comp' && l.length >= 2) { s.listaCmp = l.slice(1).map((x) => x.id); const x = dudaProducto('comp', l[0], '__lista'); s.lista = lista; s.ultimo = 'lista'; guardar(); if (x) return x; } else { const el = eligeDe(s.lista.map(prodCfg).filter((y) => y && !y.servicio), t); const x = dudaProducto(td, el || l[0], t); if (x) return el ? x : { ...x, texto: `Te lo digo del primero de la lista:\n${x.texto}` }; } } } }
     if (faq && (faq.gana || !p || !quierePrecio)) return s.delicado && faq.consejo ? noRecomiendo() : responderFaq(faq);
     if (/\b(hablar con|una persona|alguien|dependiente|humano|asesor)\b/.test(t)) return B(`Claro. Para hablar con una persona de la tienda, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`, ejemplosChat(t));
     if (s.delicado && s.delicadoTs && Date.now() - s.delicadoTs > 30 * 60e3) { delete s.delicado; delete s.delicadoTs; delete s.avisoDelicado; }

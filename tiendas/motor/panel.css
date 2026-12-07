@@ -793,3 +793,4 @@ body.revision [data-adm="nuevo"],body.revision .adm-t [data-adm="editar"],body.r
 body.revision .u-av{background:#f59e0b;color:#111}
 #acceso .acc-demo{margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--marca) 55%,transparent);background:color-mix(in srgb,var(--marca) 10%,transparent);font-size:13.5px}
 #acceso .acc-demo b{font:800 16px/1 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--tinta)}
+body.revision #cont :is(input,select,textarea):disabled{opacity:.6;cursor:not-allowed}

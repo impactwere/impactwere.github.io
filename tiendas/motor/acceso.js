@@ -50,7 +50,7 @@
       <p class="acc-seg">🔒 Conexión cifrada · acceso protegido contra intentos automáticos</p>
     </div>`;
     document.body.append(d); document.body.classList.add('con-acceso');
-    if (SRV) window.TO.modoPrueba().then((si) => { if (si) d.querySelector('.acc-inv').hidden = false; }); // el botón de invitado solo existe en el servidor de pruebas
+    if (SRV) Promise.all([window.TO.modoPrueba(), window.TO.dosPasos()]).then(([si, dos]) => { if (si && !dos) d.querySelector('.acc-inv').hidden = false; }); // con dos pasos no hay invitado // el botón de invitado solo existe en el servidor de pruebas
     const f = d.querySelector('#fAcceso'); setTimeout(() => f.correo.focus(), 50);
     const msg = (t, tipo = 'error') => { const m = d.querySelector('#accMsg'); if (!m) return; m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; };
     const capt = d.querySelector('#accCaptcha'); let verificado = false;
@@ -142,7 +142,7 @@
     const inv = ses.rol === 'invitado'; const rev = ses.rol === 'revisor';
     u.innerHTML = `<span class="u-av ${inv ? 'inv' : ''}" aria-hidden="true">${esc(ses.nombre.charAt(0))}</span><span class="u-txt"><b>${esc(ses.nombre)}</b><small>${inv || rev ? 'Solo lectura' : SIN ? 'Acceso completo' : 'Administrador'}</small></span>
       ${SIN ? '' : `<button data-acc-salir>${inv ? 'Iniciar sesión' : 'Salir'}</button>`}`;
-    document.body.classList.toggle('invitado', inv || rev); document.body.classList.toggle('revision', rev);
+    document.body.classList.toggle('invitado', inv || rev); document.body.classList.toggle('revision', rev); if (rev) apagaCampos(); else document.querySelectorAll('[data-rev]').forEach((c) => { c.disabled = false; c.removeAttribute('title'); delete c.dataset.rev; });
     { let c = document.getElementById('cintaRev'); if (rev && !c) { c = document.createElement('div'); c.id = 'cintaRev'; c.setAttribute('role', 'status'); c.innerHTML = '<b>Modo revisión</b> · solo lectura · los datos personales de los clientes no se muestran'; document.querySelector('.barra')?.after(c); } else if (!rev && c) c.remove(); }
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-acc-salir]')) sale(); });
@@ -160,6 +160,10 @@
   document.addEventListener('click', (e) => { if (e.target.closest(CAMBIA)) bloquea(e); }, true);
   document.addEventListener('submit', (e) => { if (['fResp', 'fRebaja', 'fProd', 'fCuponAdm'].includes(e.target.id) || e.target.closest?.('.fid-b, .bol-b')) bloquea(e); }, true);
   document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-uds], .fid-b input, .fid-b select, [data-k]'); if (i && bloquea(e) && 'defaultValue' in i && i.type !== 'checkbox') i.value = i.defaultValue; }, true);
+  // cuenta de revisión: los campos que cambian algo salen desactivados (los buscadores y filtros siguen funcionando)
+  const LIBRES = '[type="search"], .sel-c, [placeholder^="Buscar"], [data-flog], [id^="q"]'; let tApaga = 0;
+  function apagaCampos() { tApaga = 0; if (ses?.rol !== 'revisor') return; document.querySelectorAll('#cont input, #cont select, #cont textarea, dialog input, dialog select, dialog textarea').forEach((c) => { if (c.disabled || c.matches(LIBRES) || c.closest('#acceso')) return; c.disabled = true; c.dataset.rev = '1'; c.title = 'Solo lectura'; }); }
+  new MutationObserver(() => { if (ses?.rol === 'revisor' && !tApaga) tApaga = requestAnimationFrame(apagaCampos); }).observe(document.body, { childList: true, subtree: true });
   function aviso(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); setTimeout(() => el.classList.remove('ver'), 3500); }
 
   // ---------------------------------------------------------------- derechos de los clientes (RGPD)

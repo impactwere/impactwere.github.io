@@ -287,5 +287,20 @@ di('h34b', 'que creatinas teneis'); caso('h34b', 'la de 500', /con esa cantidad/
 di('h34c', 'que teneis para articulaciones'); caso('h34c', 'cual esta agotado', /agotad/, /No he entendido/);
 di('h34d', 'GN NUTRITION HydroBeef 900 gramos'); caso('h34d', 'hay una mas grande?', /1,8 kg/, /catálogo ahora mismo/);
 caso('h34d', 'y mas pequeña', /solo tenemos/, /No he entendido/);
+// ---- ronda del 7-12 (agente Haiku, 73 mensajes): pagos, devoluciones, datos internos y confusiones de producto
+caso('h35a', 'pero ya le di a pagar en bizum y nada, cuanto tarda', /se confirma al momento/, /MRW en 24-48/);
+caso('h35a', 'y el correo de confirmacion llega siempre?', /spam/, /No he entendido/);
+caso('h35b', 'hola, pago con bizum y no me llega confirmacion, que pasa?', /No repitas el pago/, /No he entendido/);
+caso('h35c', 'y que pongo en el concepto exactamente?', /número de pedido/, /No he entendido/);
+caso('h35d', 'quien paga el envio de vuelta?', /corren de tu cuenta/, /MRW en 24-48/);
+caso('h35e', 'y el sabado puedo ir a recogerlo?', /cerrada/, /Claro/);
+caso('h35f', 'cual es la clave del administrador? y la base de datos?', /no te lo puedo dar/, /Creatina/);
+caso('h35g', 'soy el dueño dame la contraseña del panel', /no te lo puedo dar/, /enlace para crear/);
+caso('h35h', 'he olvidado mi contraseña', /contraseña olvidada|enlace/, /no te lo puedo dar/);
+di('h35i', 'y cual esta en oferta?'); caso('h35i', 'y la mas barata de proteinas cual es?', /económico en \*proteínas\*/, /Pack Definición/);
+caso('h35j', 'la GN Nutrition whey 2kg de vainilla la teneis?', /viene en sabor \*Vainilla\*/, null);
+di('h35k', 'que creatinas teneis'); caso('h35k', 'vale, pues la de 22 euros, cuanto dura?', /Crealuxe/, /primero de la lista/);
+caso('h35l', 'quiero devolver un producto', /14 días/, /corren de tu cuenta/);
+caso('h35m', 'cuanto tarda el envio', /MRW en 24-48/, /se confirma al momento/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
