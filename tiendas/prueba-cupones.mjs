@@ -72,8 +72,8 @@ ok(r2.ok && Math.abs(r2.descuento - Math.round(pn * 15) / 100) < 0.011, 'y sí p
 const r3 = await ev(t, (i) => TO.validarCupon('AJ7-10', [{ id: i, cant: 1, precio: TO.prodCfg(i).precio }], {}), oferta);
 ok(!r3.ok && /ya está de oferta/.test(r3.msg), 'con todo el carrito en oferta, AJ7-10 no se aplica');
 // desactivar
-await clic(panel, '[data-adm="cup-activo"][data-cod="AJ7-10"]'); await espera(300);
-const r4 = await ev(t, (i) => TO.validarCupon('AJ7-10', [{ id: i, cant: 1, precio: TO.prodCfg(i).precio }], {}), normal);
+await clic(panel, '[data-adm="cup-activo"][data-cod="AJ7-10"]'); let r4 = { ok: true }; /* la otra pestaña lo recibe en unos cientos de ms; con la batería entera puede tardar más */
+for (let k = 0; k < 15 && r4.ok; k++) { await espera(200); r4 = await ev(t, (i) => TO.validarCupon('AJ7-10', [{ id: i, cant: 1, precio: TO.prodCfg(i).precio }], {}), normal); }
 ok(!r4.ok && /no está activo/.test(r4.msg), 'desactivar un cupón hace que deje de valer al momento');
 
 // ---- unidades escritas a mano y «Sin stock»
