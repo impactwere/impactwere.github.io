@@ -10,6 +10,8 @@ const freno = Number(arg('freno', 4));
 const movil = process.argv.includes('--movil');
 
 const b = await navegador();
+// calentamiento: la primera página que abre el navegador paga su arranque (y el de la gráfica) y saldría varios segundos peor
+{ const p = await pestana(b, { ancho: 1366, alto: 768, tactil: false }); await p.goto(`${base}/nosotros.html`, { waitUntil: 'load' }); await espera(3000); await p.close(); }
 const filas = [];
 for (const pag of PAG) {
   const p = await pestana(b, movil ? { ancho: 390, alto: 844 } : { ancho: 1366, alto: 768, tactil: false });
@@ -39,6 +41,7 @@ for (const pag of PAG) {
   const baja = await fps(4000, true);
   const r = await p.evaluate(() => ({ largas: window.__largas, pinta: window.__pinta, cls: window.__cls, dom: document.querySelectorAll('*').length, lienzos: document.querySelectorAll('canvas').length }));
   const heap = (await p.metrics()).JSHeapUsedSize;
+  if (p.errores.length) console.log(`✗ ${pag}: ${[...new Set(p.errores)].join(' · ')}`);
   filas.push({ pag, carga, kb: Math.round(bytes / 1024), pet, fcp: r.pinta['first-contentful-paint'], lcp: r.pinta.lcp, cls: +r.cls.toFixed(3), bloqueo: r.largas.slice(0, m0).reduce((s, x) => s + Math.max(0, x - 50), 0), largasAlBajar: r.largas.slice(m0).length, quieta, baja, dom: r.dom, lienzos: r.lienzos, mb: Math.round(heap / 1048576) });
   await p.close();
 }

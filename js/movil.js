@@ -112,23 +112,33 @@ const DEMOS = {
 // color activo de la página (velo, móvil, órbita, aviso, iconos del fondo)
 // ---------- órbita de iconos alrededor del móvil ----------
 const orbita = (() => {
-  const caja = $('orbita'); let els = []; let a = 0; let vivo = false;
+  const caja = $('orbita'); let els = []; let vivo = false;
   function pon(k) {
     const lista = PLANTILLAS[k].orbita;
-    if (!els.length) { caja.innerHTML = lista.map((f) => ic(f)).join(''); els = [...caja.children]; return; }
+    if (!els.length) { caja.innerHTML = lista.map((f) => ic(f)).join(''); els = [...caja.children]; monta(); return; }
     els.forEach((el, i) => { el.classList.add('sale'); setTimeout(() => { el.style.setProperty('--i', `url(/iconos/${lista[i % lista.length]}.png)`); el.classList.remove('sale'); }, 260 + i * 45); });
   }
-  function paso() {
-    if (!vivo) return; a += reducido ? 0 : .0035;
-    const ancho = innerWidth < 620 ? 175 : 235; const alto = innerWidth < 620 ? 70 : 95;
+  // La órbita la mueve el navegador solo (animación de transform y opacidad, fuera del hilo principal): antes se escribía el
+  // estilo de cada icono 60 veces por segundo y eso obligaba a recalcular estilos en cada fotograma.
+  const VUELTA = 30000; let anims = []; let anchoHecho = 0;
+  const pose = (t, ancho, alto) => { const z = (Math.sin(t) + 1) / 2; return { transform: `translate(${(Math.cos(t) * ancho).toFixed(1)}px,${(Math.sin(t) * alto - 10).toFixed(1)}px) scale(${(.62 + z * .55).toFixed(3)}) rotate(${(Math.cos(t) * 12).toFixed(1)}deg)`, opacity: (.35 + z * .65).toFixed(2) }; };
+  function monta() {
+    if (!els.length) return;
+    const estrecho = innerWidth < 620; const ancho = estrecho ? 175 : 235, alto = estrecho ? 70 : 95; anchoHecho = ancho;
+    anims.forEach((x) => x.cancel()); anims = [];
     els.forEach((el, i) => {
-      const t = a + (i / els.length) * Math.PI * 2; const x = Math.cos(t) * ancho; const y = Math.sin(t) * alto - 10; const delante = Math.sin(t) > 0;
-      const z = (Math.sin(t) + 1) / 2; el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(.62 + z * .55).toFixed(3)}) rotate(${(Math.cos(t) * 12).toFixed(1)}deg)`;
-      el.style.zIndex = delante ? 3 : 0; if (!el.classList.contains('sale')) el.style.opacity = (.35 + z * .65).toFixed(2);
+      const f0 = i / els.length;
+      if (reducido || !el.animate) { const q = pose(f0 * Math.PI * 2, ancho, alto); el.style.transform = q.transform; el.style.opacity = q.opacity; el.style.zIndex = f0 % 1 < .5 ? 3 : 0; return; }
+      const cuadros = []; for (let n = 0; n <= 60; n++) cuadros.push(pose((f0 + n / 60) * Math.PI * 2, ancho, alto));
+      const an = el.animate(cuadros, { duration: VUELTA, iterations: Infinity }); if (!vivo) an.pause(); anims.push(an);
     });
-    requestAnimationFrame(paso);
+    capas();
   }
-  new IntersectionObserver((es) => { const v = es[0].isIntersecting; if (v && !vivo) { vivo = true; requestAnimationFrame(paso); } else if (!v) vivo = false; }).observe($('escena'));
+  // delante o detrás del móvil: cambia dos veces por vuelta, así que basta con mirarlo de vez en cuando
+  function capas() { anims.forEach((an, i) => { const f = (i / els.length + (Number(an.currentTime) || 0) / VUELTA) % 1; const z = f < .5 ? '3' : '0'; if (els[i].style.zIndex !== z) els[i].style.zIndex = z; }); }
+  setInterval(() => { if (vivo && !document.hidden) capas(); }, 400);
+  addEventListener('resize', () => { if ((innerWidth < 620 ? 175 : 235) !== anchoHecho) monta(); });
+  new IntersectionObserver((es) => { vivo = es[0].isIntersecting; anims.forEach((an) => (vivo ? an.play() : an.pause())); }).observe($('escena'));
   return { pon };
 })();
 
@@ -163,7 +173,7 @@ async function escribeBot(mia, texto, botones) {
 }
 function prepara(k) {
   const d = DEMOS[k]; const p = PLANTILLAS[k]; colorActivo(k); palabraTitular(k); chipsPrueba(k); orbita.pon(k);
-  document.querySelectorAll('#selector button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.k === k)); b.querySelector('.progreso').style.cssText = 'width:0;transition:none'; });
+  document.querySelectorAll('#selector button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.k === k)); b.querySelector('.progreso').style.cssText = 'transform:scaleX(0);transition:none'; });
   $('foto').innerHTML = ic(p.icono); $('negocio').textContent = d.titulo; $('chat').innerHTML = ''; $('avisoPanel').classList.remove('visible');
 }
 async function reproducir(k) {
@@ -171,7 +181,7 @@ async function reproducir(k) {
   if (reducido) { for (const [q, t, bs] of d.pasos) burbuja(q, t, bs); mostrarPanel(d); return; }
   const barra = document.querySelector(`#selector [data-k="${k}"] .progreso`);
   const total = d.pasos.length * 2300 + 2600;
-  requestAnimationFrame(() => { barra.style.cssText = `width:100%;transition:width ${total}ms linear`; });
+  requestAnimationFrame(() => { barra.style.cssText = `transform:scaleX(1);transition:transform ${total}ms linear`; });
   for (const [quien, texto, botones, pulsado] of d.pasos) {
     if (mia !== vuelta) return;
     if (quien === 'bot') { if (!(await escribeBot(mia, texto, botones))) return; }
@@ -190,7 +200,7 @@ async function reproducir(k) {
 $('prueba').addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
   const mia = ++vuelta; clearTimeout(mano); const [, q, r] = DEMOS[plantillaActiva].prueba[Number(b.dataset.i)];
-  document.querySelectorAll('#selector .progreso').forEach((p) => { p.style.cssText = 'width:0;transition:none'; });
+  document.querySelectorAll('#selector .progreso').forEach((p) => { p.style.cssText = 'transform:scaleX(0);transition:none'; });
   $('avisoPanel').classList.remove('visible');
   if (!(await teclea(mia, q))) return; burbuja('yo', q); await espera(reducido ? 0 : 350); if (mia !== vuelta) return;
   if (!(await escribeBot(mia, r))) return;

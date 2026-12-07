@@ -125,7 +125,7 @@ main,.cab,.pie{position:relative;z-index:1}
 .selector button .ic{font-size:15px}
 .selector button:hover{color:var(--tinta)}
 .selector button[aria-selected="true"]{background:var(--c);color:#05080F}
-.selector .progreso{position:absolute;left:0;bottom:0;height:3px;background:#05080F55;width:0}
+.selector .progreso{position:absolute;left:0;bottom:0;height:3px;background:#05080F55;width:100%;transform:scaleX(0);transform-origin:left}
 .movil{width:300px;height:560px;border-radius:46px;background:linear-gradient(145deg,#1B2438,#05070C 40%);padding:10px;position:relative;z-index:1;box-shadow:0 0 0 1.5px #2A3756,inset 0 0 0 1px #ffffff10,0 50px 90px -40px #000,0 0 140px -40px color-mix(in srgb,var(--c) 55%,transparent);transition:box-shadow .6s,transform .6s cubic-bezier(.2,.8,.2,1);transform:perspective(1200px) rotateY(calc(var(--rx,0) * 8deg)) rotateX(calc(var(--ry,0) * -5deg)) rotate(-1.5deg)}
 .movil::before{content:"";position:absolute;top:18px;left:50%;width:84px;height:24px;margin-left:-42px;background:#000;border-radius:14px;z-index:3;box-shadow:inset -10px 0 0 -6px #1d2a44}
 .movil::after{content:"";position:absolute;right:-3px;top:120px;width:3px;height:60px;border-radius:0 3px 3px 0;background:#2A3756}
@@ -1553,3 +1553,18 @@ form.sol{flex:1}
 /* mientras suena, el rótulo del oficio se quita de encima del vídeo */
 .pantalla-v .sello{transition:opacity .4s}
 .pantalla-v.en-marcha .sello{opacity:0}
+
+/* lo que no está a la vista no se anima (js/comun.js pone .no-se-ve): cada animación en marcha cuesta en cada fotograma */
+.no-se-ve,.no-se-ve *,.no-se-ve::before,.no-se-ve::after,.no-se-ve *::before,.no-se-ve *::after{animation-play-state:paused!important}
+
+/* modo ahorro (js/comun.js lo pone en <html> si el aparato va justo): fuera desenfoques y adornos que cuestan en cada fotograma */
+.ahorro *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.ahorro .barra,.ahorro .menu-cab{background:#0D1426f7}
+.ahorro .selector,.ahorro .capa,.ahorro .pista-giro{background:var(--fondo2)}
+.ahorro .flota-app,.ahorro .aviso-panel,.ahorro .capa-info{background:var(--capa)}
+.ahorro .telon b{animation:none!important}
+.ahorro .t-cerca{display:none}
+.ahorro .ambiente,.ahorro .reflejo,.ahorro .haz{display:none}
+.ahorro .orbita .ic{filter:none}
+.ahorro-2 .telon b{filter:none!important}
+.ahorro-2 .t-media{display:none}

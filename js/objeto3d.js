@@ -188,6 +188,9 @@ async function monta(caja) {
   const reloj = performance.now();
   function paso(ahora) {
     if (!visible || document.hidden) { corriendo = false; return; }
+    // en modo ahorro (aparato justo) se dibuja a 30 fotogramas por segundo
+    if (window.ritmo && window.ritmo.nivel &&  ahora - ultimaPinta < 30) { requestAnimationFrame(paso); return; }
+    ultimaPinta = ahora;
     const dt = Math.min(0.05, Math.max(0, (ahora - antes) / 1000)); antes = ahora; const t = (ahora - reloj) / 1000;
 
     // ritmo de la animación (los engranajes corren más al hacer scroll)
@@ -239,6 +242,8 @@ async function monta(caja) {
   }
   // si el dispositivo va justo (más de ~26 ms por fotograma de media), se dibuja con menos píxeles en vez de dar tirones
   let cuadros = 0, suma = 0, ultimoCuadro = 0, bajado = false;
+  let ultimaPinta = 0;
+  if (window.ritmo) window.ritmo.alCambiar(() => { if (gl.getPixelRatio() > 1) { gl.setPixelRatio(1); bajado = true; mide(); } });
   function vigila(ahora) {
     if (bajado) return; const d = ahora - ultimoCuadro; ultimoCuadro = ahora; if (d <= 0 || d > 200) return;
     suma += d; if (++cuadros < 45) return;

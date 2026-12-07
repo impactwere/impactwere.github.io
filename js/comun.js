@@ -65,11 +65,31 @@ function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').style.fo
 const CINTA = [['h02-01', 'Reservas', '--gym'], ['h03-01', 'Pagos por Bizum', '--led'], ['h01-11', 'Listas de espera', '--auto'], ['h01-07', 'Recordatorios', '--rest'], ['h02-10', 'Avisos al equipo', '--pelu'], ['h05-01', 'Prácticas', '--auto'], ['h06-14', 'Menú del día', '--rest'], ['h07-01', 'Citas por profesional', '--pelu'], ['h04-05', 'Clases con plazas', '--gym'], ['h02-15', 'Bajas apuntadas', '--led'], ['h01-16', 'Lo que no sabe, lo pregunta', '--auto'], ['h01-13', 'También en inglés', '--rest']];
 if ($('cinta')) $('cinta').innerHTML = [...CINTA, ...CINTA].map(([f, t, c]) => `<span style="--k:var(${c})">${ic(f)}${t}</span>`).join('');
 
+// ---------- modo ahorro: si el aparato no llega a mover la página con soltura, se quitan adornos ----------
+// Mide los fotogramas; con dos tandas seguidas por encima de ~24 ms sube un nivel: 1 = sin desenfoques ni telón animado, fondo
+// más lento y modelos 3D a 30 fps con menos píxeles; 2 = además el fondo se queda quieto. Se recuerda durante la visita.
+const ritmo = (() => {
+  let nivel = 0; const oyentes = [];
+  const pon = (n) => { n = Math.min(2, n); if (n <= nivel) return; nivel = n; raiz.classList.add('ahorro'); if (n > 1) raiz.classList.add('ahorro-2'); oyentes.forEach((f) => { try { f(n); } catch { /* un oyente roto no para a los demás */ } }); try { sessionStorage.setItem('iw-ahorro', n); } catch { /* sin almacenamiento */ } };
+  try { const g = Number(sessionStorage.getItem('iw-ahorro')); if (g) pon(g); } catch { /* sin almacenamiento */ }
+  if (!reducido) {
+    let n = 0, suma = 0, antes = 0, malas = 0;
+    const mide = (t) => {
+      if (document.hidden) antes = 0;
+      else { if (antes) { const d = t - antes; if (d < 250) { suma += d; n++; } } antes = t; if (n >= 90) { malas = suma / n > 24 ? malas + 1 : 0; if (malas >= 2) { pon(nivel + 1); malas = 0; } n = 0; suma = 0; } }
+      if (nivel < 2) requestAnimationFrame(mide);
+    };
+    setTimeout(() => requestAnimationFrame(mide), 3000);   // el arranque de la página no cuenta
+  }
+  return { get nivel() { return nivel; }, alCambiar(f) { oyentes.push(f); } };
+})();
+window.ritmo = ritmo;
+
 // ---------- fondo: rejilla de puntos y burbujas de chat que suben y se enlazan ----------
 const campo = (() => {
   const cv = $('fondo'); const cx = cv.getContext('2d');
   let W = 0, H = 0; const burbujas = []; let destello = 0; let corriendo = false; let mx = -999, my = -999;
-  function medir() { const dpr = Math.min(devicePixelRatio || 1, innerWidth <= 720 ? 1.5 : 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
+  function medir() { const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
   // las piezas que flotan: una tira de ocho fotos de Blender (si no carga, se dibujan los bocadillos de línea de siempre)
   let piezas = null; { const im = new Image(); im.onload = () => { piezas = im; if (reducido) dibujar(); }; im.src = '/render/piezas.webp'; }
   function nueva(yo, abajo, chat) {
@@ -82,19 +102,19 @@ const campo = (() => {
     cx.lineTo(x + r, y + h); if (cola < 0) { cx.lineTo(x + 14, y + h); cx.lineTo(x - 5, y + h + 6); cx.lineTo(x + 6, y + h); }
     cx.quadraticCurveTo(x, y + h, x, y + h - r); cx.lineTo(x, y + r); cx.quadraticCurveTo(x, y, x + r, y); cx.closePath();
   }
-  function dibujar() {
+  let puntos = null;
+  function dibujar(cuantos = 1) {   // k: cuántos fotogramas de 60 Hz han pasado (el fondo se pinta a 30)
     cx.clearRect(0, 0, W, H);
-    const paso = 28; const off = (scrollY * .15) % paso;
-    cx.fillStyle = '#1A2742'; cx.globalAlpha = .6;
-    for (let y = -off, f = 0; y < H; y += paso, f++) for (let x = (f % 2) * 14; x < W; x += paso) cx.fillRect(x, y, 1.4, 1.4);
+    if (!puntos) { const t = document.createElement('canvas'); t.width = 28; t.height = 56; const c = t.getContext('2d'); c.fillStyle = '#1A2742'; c.fillRect(0, 0, 1.4, 1.4); c.fillRect(14, 28, 1.4, 1.4); puntos = cx.createPattern(t, 'repeat'); }
+    cx.save(); cx.translate(0, -((scrollY * .15) % 56)); cx.fillStyle = puntos; cx.globalAlpha = .6; cx.fillRect(0, 0, W, H + 56); cx.restore();
     for (const b of burbujas) {
-      if (!reducido) b.y -= b.v; b.a = Math.min(1, b.a + .02);
+      if (!reducido) b.y -= b.v * cuantos; b.a = Math.min(1, b.a + .02 * cuantos);
       const dx = b.x + b.w / 2 - mx, dy = b.y - my; const d = Math.hypot(dx, dy); const fuerza = d < 190 ? (1 - d / 190) * (piezas ? 54 : 24) : 0;
-      b.ox += ((d ? dx / d : 0) * fuerza - b.ox) * .1; b.oy += ((d ? dy / d : 0) * fuerza - b.oy) * .1;
+      const sua = Math.min(1, .1 * cuantos); b.ox += ((d ? dx / d : 0) * fuerza - b.ox) * sua; b.oy += ((d ? dy / d : 0) * fuerza - b.oy) * sua;
       const vis = Math.min(1, Math.max(0, b.y / (H * .3))) * b.a; if (vis <= 0) continue;
       const col = b.yo ? '#25D366' : colorFondo; const x = b.x + b.ox, y = b.y + b.oy;
       if (piezas) {   // pieza renderizada en Blender: gira despacio y, si el cursor la empuja, un poco más
-        if (!reducido) b.r += b.vr * (b.s < 2 ? .3 : 1) + fuerza * .0012 * Math.sign(b.vr || 1);
+        if (!reducido) b.r += (b.vr * (b.s < 2 ? .3 : 1) + fuerza * .0012 * Math.sign(b.vr || 1)) * cuantos;
         const t = b.w * .92, k = (b.w - 46) / 70;   // las grandes están «más cerca»: más opacas
         cx.save(); cx.translate(x + b.w / 2, y + b.h / 2); cx.rotate(b.s < 2 ? Math.sin(b.r * 3) * .22 : b.r);
         cx.globalAlpha = (.2 + k * .45) * (x < W * .5 && W > 720 ? .7 : 1) * vis;   // más tenues en la mitad del texto
@@ -111,14 +131,19 @@ const campo = (() => {
       const p = burbujas[i], q = burbujas[j]; const d = Math.hypot(p.x - q.x, p.y - q.y);
       if (d < 190) { cx.globalAlpha = (1 - d / 190) * (piezas ? .07 : .11) * Math.min(p.a, q.a); cx.beginPath(); cx.moveTo(p.x + p.ox + p.w / 2, p.y + p.oy + p.h / 2); cx.lineTo(q.x + q.ox + q.w / 2, q.y + q.oy + q.h / 2); cx.stroke(); }
     }
-    if (destello > 0) { cx.globalAlpha = destello * .12; const g = cx.createRadialGradient(W * .78, H * .45, 0, W * .78, H * .45, W * .5); g.addColorStop(0, '#9D4DFF'); g.addColorStop(1, 'rgba(255,90,71,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); destello = Math.max(0, destello - .02); }
+    if (destello > 0) { cx.globalAlpha = destello * .12; const g = cx.createRadialGradient(W * .78, H * .45, 0, W * .78, H * .45, W * .5); g.addColorStop(0, '#9D4DFF'); g.addColorStop(1, 'rgba(255,90,71,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); destello = Math.max(0, destello - .02 * cuantos); }
     cx.globalAlpha = 1;
     for (let i = burbujas.length - 1; i >= 0; i--) if (burbujas[i].y < -60) burbujas.splice(i, 1);
-    if (!reducido && burbujas.length < (W < 720 ? 8 : 12) && Math.random() < .012) nueva(Math.random() < .5, true);
+    if (!reducido && burbujas.length < (W < 720 ? 8 : 12) && Math.random() < .012 * cuantos) nueva(Math.random() < .5, true);
   }
-  let par = false;   // en el móvil el fondo se dibuja uno de cada dos fotogramas: no se nota y deja sitio a los modelos 3D
-  function bucle() { if (document.hidden || reducido) { corriendo = false; return; } par = !par; if (par || innerWidth > 720) dibujar(); requestAnimationFrame(bucle); }
-  function arranca() { if (!corriendo && !reducido) { corriendo = true; requestAnimationFrame(bucle); } }
+  // el fondo se dibuja a 30 fotogramas por segundo (se mueve despacio: no se nota y deja sitio a los modelos 3D y al scroll)
+  let ultimo = 0;
+  function bucle(t) {
+    if (document.hidden || reducido || ritmo.nivel > 1) { corriendo = false; return; }   // nivel 2 de ahorro: el fondo se queda quieto
+    const dt = t - ultimo; if (dt >= (ritmo.nivel ? 62 : 30)) { dibujar(ultimo ? Math.min(4, dt / 16.7) : 1); ultimo = t; }
+    requestAnimationFrame(bucle);
+  }
+  function arranca() { if (!corriendo && !reducido) { corriendo = true; ultimo = 0; requestAnimationFrame(bucle); } }
   medir(); for (let i = 0; i < (innerWidth < 720 ? 7 : 12); i++) nueva(i % 2 === 0, false);
   addEventListener('resize', medir); document.addEventListener('visibilitychange', arranca);
   addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
@@ -265,4 +290,12 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
   els.forEach((el) => { el.classList.add('rev'); obs.observe(el); });
+})();
+
+// ---------- lo que no está a la vista no se anima ----------
+// Una animación en marcha obliga al navegador a trabajar en cada fotograma aunque quede fuera de la pantalla.
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('no-se-ve', !e.isIntersecting)), { rootMargin: '60px' });
+  document.querySelectorAll('main > section, .cierre-pag, .gran-ico.giro, #cinta, .monitor, .ventana, .boveda').forEach((e) => io.observe(e));
 })();
