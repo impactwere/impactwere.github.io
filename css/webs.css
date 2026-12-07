@@ -146,3 +146,12 @@
 .mc-pie .wa{background:#12773B}
 .mod-cta .web-ir,.mod[style*="--led)"] .mod-n{color:var(--led2)}
 @media (max-width:1024px){.navegador button{min-height:40px}.mf-mando button{width:40px}}
+
+/* pegatina que invita a tocar la maqueta */
+.web-p{position:relative}
+.pegatina{position:absolute;left:14px;top:-13px;z-index:3;padding:6px 12px 6px 10px;border-radius:99px;font:700 13px/1 var(--t);color:#07050F;background:var(--k);box-shadow:0 8px 20px -10px var(--k);transform:rotate(-4deg);pointer-events:none;display:inline-flex;align-items:center;gap:6px}
+.pegatina::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11V5a2 2 0 0 1 4 0v5l5 1a2 2 0 0 1 1.600 2.300L18.500 20H10l-4.500-6a1.700 1.700 0 0 1 2.700-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11V5a2 2 0 0 1 4 0v5l5 1a2 2 0 0 1 1.600 2.300L18.500 20H10l-4.500-6a1.700 1.700 0 0 1 2.700-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.webs:not(.con-js) .pegatina{display:none}
+.webs.con-js .web-p.activa .pegatina{animation:pega .5s .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pega{from{opacity:0;transform:rotate(-14deg) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.webs.con-js .web-p.activa .pegatina{animation:none}}

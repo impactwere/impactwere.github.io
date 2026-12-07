@@ -74,7 +74,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
     <div class="env hero-p-env">
       <div class="hero-p-txt">
         <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>Qué hacemos</span>
-        <h1>Seis servicios, conectados entre sí.</h1>
+        <h1>Seis servicios, <span class="trazo">conectados entre sí</span>.</h1>
         <p class="entradilla">Se piden sueltos o juntos. Si los juntas, la tienda, el WhatsApp y el panel comparten pedidos, clientes y stock: lo que entra por un lado aparece en todos.</p>
         <ul class="claves"><li data-parte="Burbuja"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>WhatsApp que reserva, cobra y contesta</li><li data-parte="Ventana"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Webs y tiendas online que venden</li><li data-parte="Movil"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Apps y paneles para tu equipo</li></ul>
         <p class="pista-3d">Pasa por las piezas del modelo y toca una para ver qué incluye.</p>
@@ -87,7 +87,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
   <section class="seccion" id="servicios">
     <span class="palabra" aria-hidden="true">servicios · servicios</span>
     <div class="env">
-      <div class="cabeza-c"><h2>Qué incluye cada uno.</h2></div>
+      <div class="cabeza-c"><h2>Qué incluye <span class="trazo">cada uno</span>.</h2></div>
       <div class="srv-rejilla">
         <a id="srv-whatsapp" data-parte="Burbuja" class="srv luz" href="plantillas.html" style="--k:var(--wa)">
           <span class="srv-ic r3d"><img src="render/ico-whatsapp.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
@@ -138,7 +138,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
   <section class="seccion seccion-webs" id="webs" style="--k:var(--auto)">
     <span class="palabra" aria-hidden="true">tu web · tu web · tu web</span>
     <div class="env">
-      <div class="cabeza-c"><span class="antetitulo" style="color:var(--auto)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 9h19" stroke="currentColor" stroke-width="2"/></svg>Páginas web a medida</span><h2>Qué web te hacemos.</h2><p class="entradilla">No es la misma web para un bar que para una clínica o una tienda. Elige la tuya y pruébala: las de abajo funcionan.</p></div>
+      <div class="cabeza-c"><span class="antetitulo" style="color:var(--auto)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 9h19" stroke="currentColor" stroke-width="2"/></svg>Páginas web a medida</span><h2>Qué web <span class="trazo">te hacemos</span>.</h2><p class="entradilla">No es la misma web para un bar que para una clínica o una tienda. Elige la tuya y pruébala: las de abajo funcionan.</p></div>
 
       <div class="webs" id="websCaja">
         <div class="webs-tabs" role="tablist" aria-label="Tipos de web">
@@ -151,6 +151,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 
         <!-- 1 · carta -->
         <div class="web-p activa" id="wp-carta" role="tabpanel" aria-labelledby="wt-carta" style="--k:var(--taller)">
+          <span class="pegatina" aria-hidden="true">Cambia de parte</span>
           <div class="navegador nv-carta" aria-label="Maqueta: web de un restaurante con su carta">
             <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-restaurante.es</span></div>
             <div class="nv-cuerpo">
@@ -174,6 +175,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 
         <!-- 2 · citas -->
         <div class="web-p" id="wp-citas" role="tabpanel" aria-labelledby="wt-citas" style="--k:var(--fisio)">
+          <span class="pegatina" aria-hidden="true">Elige una hora</span>
           <div class="navegador nv-citas" aria-label="Maqueta: web de una clínica para pedir cita">
             <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-clinica.es/cita</span></div>
             <div class="nv-cuerpo">
@@ -194,6 +196,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 
         <!-- 3 · tienda -->
         <div class="web-p" id="wp-tienda" role="tabpanel" aria-labelledby="wt-tienda" style="--k:var(--rest)">
+          <span class="pegatina" aria-hidden="true">Añade algo al carrito</span>
           <div class="navegador nv-tienda" aria-label="Maqueta: tienda online con carrito">
             <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-tienda.es</span></div>
             <div class="nv-cuerpo">
@@ -217,6 +220,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 
         <!-- 4 · zona de clientes -->
         <div class="web-p" id="wp-cuenta" role="tabpanel" aria-labelledby="wt-cuenta" style="--k:var(--pelu)">
+          <span class="pegatina" aria-hidden="true">Pulsa «Entrar»</span>
           <div class="navegador nv-cuenta" aria-label="Maqueta: inicio de sesión y cuenta de cliente">
             <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-tienda.es/mi-cuenta</span></div>
             <div class="nv-cuerpo" id="muCuerpo">
@@ -244,6 +248,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 
         <!-- 5 · tarifas -->
         <div class="web-p" id="wp-tarifas" role="tabpanel" aria-labelledby="wt-tarifas" style="--k:var(--auto)">
+          <span class="pegatina" aria-hidden="true">Suma o quita clases</span>
           <div class="navegador nv-tarifas" aria-label="Maqueta: web de una autoescuela con calculadora de presupuesto">
             <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-autoescuela.es/tarifas</span></div>
             <div class="nv-cuerpo">
@@ -269,7 +274,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
   <section class="seccion seccion-modulos" id="modulos" style="--k:var(--led)">
     <span class="palabra" aria-hidden="true">módulos · módulos</span>
     <div class="env">
-      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><path d="M17 13.500v7M13.500 17h7" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>Piezas que se añaden</span><h2>Todo lo que le puedes pedir a tu web.</h2><p class="entradilla">Se montan por piezas. Empiezas con las que necesitas hoy y añades el resto cuando te haga falta, sin rehacer la web.</p></div>
+      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><path d="M17 13.500v7M13.500 17h7" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>Piezas que se añaden</span><h2>Todo lo que le puedes pedir a <span class="trazo">tu web</span>.</h2><p class="entradilla">Se montan por piezas. Empiezas con las que necesitas hoy y añades el resto cuando te haga falta, sin rehacer la web.</p></div>
       <div class="modulos">
         <article class="mod luz" style="--k:var(--auto)"><h3><span class="mod-n">01</span>Para que te encuentren</h3><ul><li>Tus datos listos para Google</li><li>Horario, mapa y cómo llegar</li><li>Carta o servicios con precios</li><li>Fotos de tu negocio</li><li>Botones de llamar y WhatsApp</li></ul></article>
         <article class="mod luz" style="--k:var(--fisio)"><h3><span class="mod-n">02</span>Para reservar</h3><ul><li>Citas con huecos reales</li><li>Clases con plazas</li><li>Lista de espera</li><li>Cambiar o anular la cita</li><li>Recordatorios</li></ul></article>

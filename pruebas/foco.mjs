@@ -8,7 +8,9 @@ for (const pag of PAG) {
   await p.goto(`${base}/${pag}.html`, { waitUntil: 'load' }); await espera(1500);
   const malas = new Set(); let n = 0, visto = new Set(), vueltas = 0;
   for (let k = 0; k < 140; k++) {
-    await p.keyboard.press('Tab'); await espera(650);
+    await p.keyboard.press('Tab'); await espera(350);
+    // el desplazamiento es suave: se mide cuando la página deja de moverse, no a mitad de camino
+    for (let i = 0, antes = -1, quieta = 0; i < 16 && quieta < 3; i++) { const y = await p.evaluate(() => Math.round(scrollY)); quieta = y === antes ? quieta + 1 : 0; antes = y; await espera(130); }
     const r = await p.evaluate(() => {
       const e = document.activeElement; if (!e || e === document.body) return null;
       const s = getComputedStyle(e), c = e.getBoundingClientRect();

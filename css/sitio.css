@@ -1583,3 +1583,17 @@ form.sol{flex:1}
 main p,main li{text-wrap:pretty}
 main h1,main h2,main h3{text-wrap:balance}
 @media (max-width:720px){.entradilla{font-size:17px}.srv p,.srv li{font-size:15.5px}}
+
+/* ===================== Personalidad: rotulador en los titulares, barra de avance, selección y barra de desplazamiento propias ===================== */
+.trazo{color:color-mix(in srgb,var(--k,var(--led)) 30%,#fff);background:linear-gradient(transparent 64%,color-mix(in srgb,var(--k,var(--led)) 52%,transparent) 64% 93%,transparent 93%) 0 0/100% 100% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .08em;margin:0 -.08em;border-radius:.12em}
+::selection{background:color-mix(in srgb,var(--led) 62%,transparent);color:#fff}
+html{scrollbar-color:var(--linea2) var(--fondo)}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    main::before{content:"";position:fixed;inset:0 0 auto 0;height:3px;z-index:60;pointer-events:none;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--led),var(--led2) 60%,var(--wa));animation:avance linear both;animation-timeline:scroll(root)}
+    .trazo{animation:rotula linear both;animation-timeline:view();animation-range:entry 30% cover 38%}
+  }
+}
+@keyframes avance{to{transform:scaleX(1)}}
+@keyframes rotula{from{background-size:0 100%}to{background-size:100% 100%}}
+.ahorro .trazo{animation:none}
