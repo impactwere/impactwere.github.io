@@ -623,7 +623,7 @@
     queueMicrotask(refrescaTarjetas);
     carro = carro.filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0);
     const n = unidades(); const sub = subtotal(); const falta = Math.max(0, C.envio.gratisDesde - (sub - descuento())); // como en el pago: tras el cupón
-    $('nCarro').textContent = n; $('nCarro').hidden = !n;
+    $('nCarro').textContent = n; $('nCarro').hidden = !n; { const nb = document.getElementById('nCarroB'); if (nb) { nb.textContent = n; nb.hidden = !n; } }
     $('carroCuerpo').innerHTML = carro.length ? `
       <div class="envio-barra"><p>${falta > 0 ? `Te faltan <b>${euro(falta)}</b> para el envío gratis` : '<b>Tienes el envío gratis</b>'}</p><div class="barra"><i style="width:${Math.min(100, (sub / C.envio.gratisDesde) * 100)}%"></i></div></div>
       ${(() => { if (falta <= 0) return ''; const s = C.productos.filter((p) => !p.servicio && stock(p.id) > 0 && p.precio >= falta && !carro.some((l) => l.id === p.id)).sort((a, b) => a.precio - b.precio)[0]; return s ? `<div class="sugiere"><span class="mini">${imagen(s)}</span><span>Añade <b>${esc(s.nombre)}</b> (${euro(s.precio)}) y el envío te sale gratis</span><button class="btn" data-add="${esc(s.id)}">Añadir</button></div>` : ''; })()}
@@ -999,9 +999,21 @@
   if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
+  // móvil: barra de abajo con lo que más se usa (inicio, categorías, buscar, carrito y cuenta), siempre al alcance del pulgar
+  { const sv = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const bm = document.createElement('nav'); bm.id = 'barraM'; bm.setAttribute('aria-label', 'Accesos rápidos');
+    bm.innerHTML = [['inicio', 'Inicio', sv('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>')], ['cats', 'Categorías', sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')], ['buscar', 'Buscar', ICO.lupa.replace(/width="18" height="18"/, 'width="22" height="22"')], ['carro', 'Carrito', ICO.carro.replace(/width="20" height="20"/, 'width="22" height="22"') + '<b id="nCarroB" hidden>0</b>'], ['cuenta', 'Cuenta', sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')]].map(([k, t, ic]) => `<button type="button" data-barra="${k}">${ic}<span>${t}</span></button>`).join('');
+    document.body.append(bm);
+    bm.addEventListener('click', (ev) => { const b = ev.target.closest('[data-barra]'); if (!b) return; const k = b.dataset.barra; document.body.classList.remove('cab-min');
+      if (k === 'inicio') { document.querySelector('.cab [data-inicio]')?.click(); scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (k === 'cats') { const nv = document.querySelector('.cab nav.cats'); nv?.classList.add('resalta'); setTimeout(() => nv?.classList.remove('resalta'), 1600); nv?.querySelector('button')?.focus({ preventScroll: true }); }
+      else if (k === 'buscar') { const i = $('busca'); i?.focus(); }
+      else if (k === 'carro') $('carroBtn')?.click();
+      else if (k === 'cuenta') $('cuentaBtn')?.click(); }); }
   // móvil: la cabecera se esconde al bajar y vuelve al subir un poco (así la pantalla es para los productos)
   { let ya = scrollY, pend = false; const mv = matchMedia('(max-width:700px)'); addEventListener('scroll', () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; const y = scrollY; if (!mv.matches || y < 140 || document.querySelector('#modal.ver, body.sin-scroll')) document.body.classList.remove('cab-min'); else if (y > ya + 6) document.body.classList.add('cab-min'); else if (y < ya - 6) document.body.classList.remove('cab-min'); ya = y; }); }, { passive: true }); }
   // móvil: cada suplemento de la guía enseña lo esencial; «para quién es» y «los que más se llevan», al tocar
+  { const gl = document.querySelector('.gs-lista'); const n = gl?.querySelectorAll('.gs').length || 0; if (gl && n > 4) { const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'btn sec gs-todos'; vb.textContent = `Ver los ${n} suplementos`; vb.addEventListener('click', () => { gl.classList.add('todos'); vb.remove(); gl.querySelectorAll('.gs')[4]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); gl.after(vb); } } /* móvil: la guía enseña 4 y el resto al tocar */
   document.querySelectorAll('.gs').forEach((g) => { const p = g.querySelector('.gs-p'); if (!p || g.querySelector('.gs-mas')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'gs-mas'; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Para quién es y los más vendidos'; b.addEventListener('click', () => { const ab = g.classList.toggle('abierto'); b.setAttribute('aria-expanded', String(ab)); }); p.after(b); });
   preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (h.get('restablecer')) abreRestablecer(h.get('restablecer')); else if (PEST) aplicaHash(); else if (h.get('p')) abreProducto(h.get('p'));
   // entradas al hacer scroll (solo con marca.css y si no se ha pedido menos movimiento)

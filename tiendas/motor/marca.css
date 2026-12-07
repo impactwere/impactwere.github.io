@@ -522,3 +522,19 @@
 @media (max-width:860px){.faq-dos{grid-template-columns:1fr}.faq-ayuda{position:static;margin-top:6px}}
 /* móvil (7-12): la guía ocupa menos y se lee mejor */
 @media (max-width:700px){.gs-arte,.gs:nth-child(even) .gs-arte{height:170px}.gs-r b{font-size:13px}}
+/* móvil (7-12): primera pantalla más compacta para que los productos aparezcan antes */
+@media (max-width:700px){
+  .hero.portada-m .botones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .hero.portada-m .botones .btn{padding:13px 10px;font-size:15px;line-height:1.2;text-align:center;min-height:48px;white-space:normal}
+  .hero.portada-m .barras{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .hero.portada-m .barras li{font-size:13.5px;padding:6px 9px 5px}
+  .hero.portada-m p{margin-block:10px 0}
+}
+/* móvil: la guía enseña 4 suplementos y «Ver los 9»; letra pequeña que quedaba */
+.gs-todos{display:none}
+@media (max-width:700px){
+  .gs-lista:not(.todos) .gs:nth-child(n+5){display:none}
+  .gs-todos{display:flex;margin:18px auto 0;min-height:48px}
+  .objetivos .obj-t em,.objetivos.grande .obj-t em{font-size:12.5px}
+  .meta em{font-size:12.5px}
+}
