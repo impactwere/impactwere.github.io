@@ -53,9 +53,12 @@
       </div></article>`;
   }
   // botón de la tarjeta: «Añadir» o, si ya está en el carrito, − unidades +
+  const waServ = (p) => `https://wa.me/34${String(C.serviciosWhatsapp).replace(/\D/g, '').replace(/^34(?=\d{9}$)/, '')}?text=${encodeURIComponent(`Hola, Chechu 👋 Me interesa «${p.nombre}» (${euro(p.precio)}). ¿Me cuentas cómo funciona?`)}`;
+  const btnServ = (p, cls = 'btn ancho') => `<a class="${cls} btn-wa" href="${waServ(p)}" target="_blank" rel="noopener" data-serv-wa="${esc(p.id)}">${ICO.wa.replace(/width="24" height="24"/, 'width="20" height="20"')}<span>Preguntar por WhatsApp</span></a>`;
   const enCarro = (id) => carro.filter((l) => l.id === id).reduce((t, l) => t + l.cant, 0);
   function accion(p) {
     if (estadoStock(p.id)[0] === 'agotado') return C.cuentas ? botonAviso(p.id) : `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>`;
+    if (p.servicio && C.serviciosWhatsapp) return btnServ(p);
     const n = enCarro(p.id); if (!n || p.servicio) return `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button>`;
     const max = stock(p.id);
     return `<div class="paso" role="group" aria-label="${esc(p.nombre)} en el carrito"><button data-paso-menos="${esc(p.id)}" aria-label="${n === 1 ? 'Quitar del carrito' : 'Una menos'}">${n === 1 ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' : '−'}</button><output aria-live="polite"><b>${n}</b><small>en el carrito</small></output><button data-paso-mas="${esc(p.id)}" aria-label="Una más" ${n >= max ? 'disabled' : ''}>+</button></div>`;
@@ -68,10 +71,10 @@
       <div class="serv-cab"><span class="serv-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${dto ? `<span class="sello oferta">−${dto} %</span>` : ''}</div>
       <span class="kicker">Plan personalizado</span><h3>${esc(p.nombre)}</h3><p>${esc(p.detalle || '')}</p>
       <ul>${(C.serviciosIncluye || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <div class="serv-pie"><span class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><button class="btn grande" data-add="${esc(p.id)}">Contratar</button></div></article>`;
+      <div class="serv-pie"><span class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span>${C.serviciosWhatsapp ? btnServ(p, 'btn grande') : `<button class="btn grande" data-add="${esc(p.id)}">Contratar</button>`}</div></article>`;
   }
   const servMedida = () => `<article class="serv medida"><div class="serv-cab"><span class="serv-n" aria-hidden="true">+</span></div><span class="kicker">A tu medida</span><h3>¿Algo más concreto?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p><div class="serv-pie">${C.asesoriaWa ? `<a class="btn sec grande" href="${C.asesoriaWa}" target="_blank" rel="noopener">Hablar con el equipo por WhatsApp</a>` : '<button class="btn sec grande" data-abre-chat>Hablar con el equipo</button>'}</div></article>`;
-  const servPasos = () => `<ol class="rut-pasos">${[['Eliges tu plan', 'Rutina de hombre, de mujer o algo a tu medida.'], ['Nos cuentas tu caso', 'Tu nivel, tu objetivo y los días que puedes entrenar.'], ['Recibes tu rutina', 'Preparada para ti por el equipo de la tienda.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ol>`;
+  const servPasos = () => `<ol class="rut-pasos">${[['Eliges tu plan', 'Rutina de hombre, de mujer o algo a tu medida.'], [C.serviciosWhatsapp ? 'Hablas con Chechu' : 'Nos cuentas tu caso', `${C.serviciosWhatsapp ? 'Por WhatsApp: tu' : 'Tu'} nivel, tu objetivo y los días que puedes entrenar.`], ['Recibes tu rutina', 'Preparada para ti por el equipo de la tienda.']].map(([t, d], i) => `<li><span>${i + 1}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ol>`;
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     if (PEST) { const g = (C.menu || []).find((x) => x.id === F.cat); const libre = F.q || F.marca; const ic = libre ? '' : obj ? obj.icono : g?.icono || cat?.icono || (F.cat ? '' : 'disco'); const ci = $('catIco'); if (ci) { ci.hidden = !ic || !C.icoBase; ci.style.setProperty('--ico', `url(${C.icoBase}${ic}.png)`); } const cd = $('catDesc'); if (cd) cd.textContent = libre ? '' : obj ? obj.resumen || '' : g?.descripcion || cat?.descripcion || ''; }
@@ -279,7 +282,7 @@
     const pct = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
     const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0)}</b></legend>${ops.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${/sabor/i.test(p.variantes.nombre) ? muestra(o, 'tono') : ''}${esc(o)}</span></label>`).join('')}</fieldset>` : '';
     const salud = C.complementos && !['ropa', 'planes'].includes(p.cat) ? '<p class="aviso-salud">Complemento alimenticio. No sustituye una dieta variada y equilibrada ni un estilo de vida saludable. No superes la dosis diaria recomendada y mantenlo fuera del alcance de los niños. Si estás embarazada, das el pecho, tomas medicación o tienes una enfermedad, consulta antes con tu médico.</p>' : '';
-    const ventajas = p.servicio ? '<li><b>Empezamos en 24 h</b><span>Te escribimos para arrancar</span></li>' : `<li><b>Envío ${esc(C.envio.plazo)}</b><span>${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</span></li>${C.tiendaFisica ? `<li><b>Recogida gratis</b><span>${esc(C.direccion)}</span></li>` : ''}`;
+    const ventajas = p.servicio ? (C.serviciosWhatsapp ? '<li><b>Sin compromiso</b><span>Pregunta y Chechu te cuenta cómo funciona</span></li>' : '<li><b>Empezamos en 24 h</b><span>Te escribimos para arrancar</span></li>') : `<li><b>Envío ${esc(C.envio.plazo)}</b><span>${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</span></li>${C.tiendaFisica ? `<li><b>Recogida gratis</b><span>${esc(C.direccion)}</span></li>` : ''}`;
     const rel = C.productos.filter((x) => x.cat === p.cat && x.id !== id && stock(x.id) > 0).slice(0, 4);
     modal(`<div class="ficha f2" data-prod="${esc(p.id)}">
       <div class="f-media">
@@ -294,7 +297,7 @@
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
         <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
-        ${c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
+        ${p.servicio && C.serviciosWhatsapp ? `<div class="compra serv-wa">${btnServ(p)}</div><p class="serv-nota">Los planes no se compran en la web: se hablan con Chechu por WhatsApp.</p>` : c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
         <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span data-pagos-txt>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
         <button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
         ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
@@ -303,7 +306,8 @@
 
   // ---------------------------------------------------------------- carrito
   function anade(id, cant = 1, variante = '') {
-    const p = prodCfg(id); const max = p.servicio ? 9 : stock(id);
+    const p = prodCfg(id); if (p?.servicio && C.serviciosWhatsapp) { window.open(waServ(p), '_blank', 'noopener'); return false; } /* un plan no va al carrito: se habla por WhatsApp */
+    const max = p.servicio ? 9 : stock(id);
     const l = carro.find((x) => x.id === id && x.var === variante);
     const ya = carro.filter((x) => x.id === id).reduce((t, x) => t + x.cant, 0);
     if (ya + cant > max) { toast(max ? `Solo quedan ${max} de ${p.nombre}` : `${p.nombre} está agotado`); return false; }

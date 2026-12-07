@@ -1162,3 +1162,9 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 /* móvil: los botones flotantes se apartan al bajar (no tapan lo que lees) y vuelven al subir; con el chat abierto, nunca */
 @media (max-width:700px){#flot{transition:transform .25s ease,opacity .25s ease}body.cab-min:not(:has(#chat.abierto)) #flot{transform:translateX(84px);opacity:0;pointer-events:none}}
 @media (max-width:700px) and (prefers-reduced-motion:reduce){#flot{transition:none}}
+/* planes y asesorías: se preguntan por WhatsApp, no se compran */
+.btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#08331a;border-color:#25d366;text-decoration:none;font-weight:800}
+.btn-wa:hover{background:#1fbd5a;border-color:#1fbd5a}
+.btn-wa svg{flex:none}
+.serv-nota{margin:8px 0 0;font-size:14px;color:var(--suave)}
+.btn-wa.ancho{display:flex;width:100%}

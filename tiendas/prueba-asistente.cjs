@@ -51,7 +51,7 @@ caso('t1', 'y festivos? el 6 de diciembre', /festivos/, NOSE);
 caso('t1', 'donde estais exactamente', /Alto Tajo/, /versión final/);
 caso('t1', 'y un telefono para llamar', /949 028 282/, NOSE);
 // personas, contacto
-caso('h1', 'quiero hablar con chechu', /equipo/);
+caso('h1', 'quiero hablar con chechu', /WhatsApp|624 025 626|equipo/);
 caso('h1', 'y que incluye, o sea me hacen la dieta tambien?', /rutinas/);
 caso('h1', 'quiero que me llamen. soy Javier y mi numero es 612 345 678', /no hace llamadas[\s\S]*949 028 282/, /te llam|persona del equipo|se lo paso|le paso|te contestan|m_humano/);
 const av = JSON.parse(execFileSync('node', [sim, 'propuestas/aj7', 'h1', '--estado'], { encoding: 'utf8' })).avisos;
@@ -307,7 +307,7 @@ caso('h36a', 'quiero que le llegue a otra direccion, no a la mia', /escribes la 
 caso('h36a', 'no tengo pedido todavia, estoy mirando. se puede enviar a otra direccion?', /aunque no sea la tuya/, /Cuanto antes mejor/);
 caso('h36b', 'quiero cambiar la direccion de mi pedido', /Mis datos|cuanto antes/i, /aunque no sea la tuya/);
 caso('h36c', 'y proteina myprotein teneis?', /no la trabajamos/, /Crema de arroz/);
-di('h36d', 'teneis planes de entrenamiento?'); caso('h36d', 'como lo contrato?', /menos de 24 h/, /No he entendido/);
+di('h36d', 'teneis planes de entrenamiento?'); caso('h36d', 'como lo contrato?', /Preguntar por WhatsApp/, /No he entendido/);
 caso('h36e', 'cuanto kilo puedo perder en 2 semanas con eso?', /No te puedo prometer/, /No he entendido/);
 caso('h36f', 'is it possible to send to france?', /mainland Spain/, /No he entendido/);
 caso('h36g', 'y cuando sale? ayer lo pedi', /número de pedido/, /No he entendido/);

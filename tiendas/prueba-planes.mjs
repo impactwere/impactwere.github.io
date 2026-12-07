@@ -1,10 +1,18 @@
-// Planes personalizados: se compran sin envío y llegan a «Planes» del portal para escribir al cliente y prepararlo.
+// Planes personalizados: en AJ7 se preguntan por WhatsApp (no van al carrito). Con la compra por la web (otras tiendas, o si AJ7 la
+// vuelve a activar) se compran sin envío y llegan a «Planes» del portal: eso se prueba quitando `serviciosWhatsapp` en esta página.
 //   CHROME=<ruta> node tiendas/prueba-planes.mjs <carpeta para capturas>
 import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import path from 'node:path';
 const require = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json')); const puppeteer = require('puppeteer-core');
 const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true }); const e = (ms) => new Promise((r) => setTimeout(r, ms)); const O = process.argv[2];
 let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
+{ // AJ7 tal cual: el plan abre WhatsApp con el mensaje y no toca el carrito
+  const q = await b.newPage(); await q.setViewport({ width: 1366, height: 860 }); await q.goto('http://localhost:8766/propuestas/aj7/#p=p38', { waitUntil: 'networkidle0' }); await e(1200);
+  const href = await q.evaluate(() => document.querySelector('#modal [data-serv-wa]')?.href || '');
+  ok(/^https:\/\/wa\.me\/34\d{9}\?text=/.test(href) && /Rutina Entrenamiento Hombre/.test(decodeURIComponent(href)), 'AJ7: el plan tiene «Preguntar por WhatsApp» con el plan en el mensaje');
+  await q.evaluate(() => { const x = document.createElement('button'); x.dataset.add = 'p38'; x.hidden = true; document.body.append(x); x.click(); x.remove(); }); await e(400);
+  ok(!(await q.evaluate(() => JSON.parse(localStorage.getItem('carro-aj7') || '[]').length)), 'AJ7: un plan no entra en el carrito'); await q.close(); }
 const p = await b.newPage(); await p.setViewport({ width: 1366, height: 860 }); const errs = []; p.on('pageerror', (x) => errs.push(x.message));
+await p.evaluateOnNewDocument(() => { let T; Object.defineProperty(window, 'TIENDA', { configurable: true, get: () => T, set: (v) => { if (v) delete v.serviciosWhatsapp; T = v; } }); }); /* compra por la web, como en las demás tiendas */
 await p.goto('http://localhost:8766/propuestas/aj7/', { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' }); await e(400);
 const n0 = await p.evaluate(() => window.TO.E().pedidos.length);
 await p.evaluate(() => { const x = document.createElement('button'); x.dataset.add = 'p38'; x.hidden = true; document.body.append(x); x.click(); x.remove(); }); await e(300);
