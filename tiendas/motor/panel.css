@@ -802,3 +802,4 @@ body.revision [data-rev]{opacity:.42!important;cursor:not-allowed!important;filt
 body.revision [data-adm="nuevo"],body.revision [data-adm="cup-nuevo"]{display:none!important}
 #acceso .acc-ayuda{margin:10px 0 0;font-size:13px;color:var(--suave);text-align:center}
 @media (max-width:560px){#acceso .enl-acc{min-height:44px;padding:10px 4px;font-size:14px}#acceso .ver-clave{min-height:40px;min-width:48px}#acceso .recuerda{min-height:44px;font-size:14px}#acceso .acc-caja{padding-left:18px;padding-right:18px;box-sizing:border-box;max-width:calc(100vw - 20px)}}
+@media (max-width:560px){.barra h1{white-space:normal;overflow:visible;font-size:14px;line-height:1.15}.barra>div:nth-child(2) p{display:none}.barra .logo{width:34px;height:34px}}

@@ -302,5 +302,17 @@ caso('h35j', 'la GN Nutrition whey 2kg de vainilla la teneis?', /viene en sabor 
 di('h35k', 'que creatinas teneis'); caso('h35k', 'vale, pues la de 22 euros, cuanto dura?', /Crealuxe/, /primero de la lista/);
 caso('h35l', 'quiero devolver un producto', /14 días/, /corren de tu cuenta/);
 caso('h35m', 'cuanto tarda el envio', /MRW en 24-48/, /se confirma al momento/);
+// ---- 2.ª ronda del 7-12 (agente Haiku, 79 mensajes): regalos, marcas que no hay, planes, promesas de peso, inglés y «¿cuándo sale?»
+caso('h36a', 'quiero que le llegue a otra direccion, no a la mia', /escribes la dirección donde quieres que llegue/, /si el pedido aún no ha salido/);
+caso('h36a', 'no tengo pedido todavia, estoy mirando. se puede enviar a otra direccion?', /aunque no sea la tuya/, /Cuanto antes mejor/);
+caso('h36b', 'quiero cambiar la direccion de mi pedido', /Mis datos|cuanto antes/i, /aunque no sea la tuya/);
+caso('h36c', 'y proteina myprotein teneis?', /no la trabajamos/, /Crema de arroz/);
+di('h36d', 'teneis planes de entrenamiento?'); caso('h36d', 'como lo contrato?', /menos de 24 h/, /No he entendido/);
+caso('h36e', 'cuanto kilo puedo perder en 2 semanas con eso?', /No te puedo prometer/, /No he entendido/);
+caso('h36f', 'is it possible to send to france?', /mainland Spain/, /No he entendido/);
+caso('h36g', 'y cuando sale? ayer lo pedi', /número de pedido/, /No he entendido/);
+caso('h36h', 'cuando sale la nueva proteina', null, /Los pedidos pagados antes/);
+caso('h36i', 'que no salga el precio en el paquete', /no te lo puedo confirmar/, /No he entendido/);
+caso('h36j', 'quiero perder peso', /dieta/, /No te puedo prometer/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
