@@ -14,6 +14,8 @@ Las del servidor de AJ7 están en `Proyectos/AJ7 Fitness/Servidor/pruebas/` y ar
 | `prueba-asistente.cjs` y demás `.cjs` | Conversaciones del asistente; cada fallo encontrado deja un `caso(...)` de regresión |
 | `simular.cjs` | Hablar con el asistente desde la consola (lo usan los clientes simulados) |
 
+Las pruebas con servidor (portal en dos pasos, pagos de la web al portal, datos que no se pierden, portal en vivo) están en `Proyectos/AJ7 Fitness/Servidor/pruebas/`; la lista, en su `README.md`.
+
 ## Cómo simular clientes con agentes baratos
 1. Un agente Haiku recibe el comando de `simular.cjs`, 8 situaciones concretas y los datos correctos para contrastar.
    Se le pide que devuelva solo los fallos, con los mensajes exactos para reproducirlos.
@@ -34,3 +36,9 @@ Las del servidor de AJ7 están en `Proyectos/AJ7 Fitness/Servidor/pruebas/` y ar
 - **Barras invertidas en heredocs.** En este equipo, un heredoc de Bash convierte la doble barra invertida en una sola. Dentro de una plantilla de JavaScript (`new RegExp` con comillas invertidas), la «barra b» resultante es un carácter de retroceso y la expresión deja de casar sin dar ningún error. Usar expresiones literales (entre barras) o revisar el archivo con `cat -A`.
 - **Aserciones demasiado estrictas.** «Que no salga ninguna @» falla cuando el asistente da el correo de la propia tienda.
   La prueba debe buscar el dato que no puede salir, no un carácter.
+
+- **Capturas para agentes**: si el guion de capturas hace algo distinto de lo que dice el nombre del archivo (añade otro producto, elige otra forma de pago al final), el agente lo dará como fallo grave. Que el guion haga exactamente lo que cuentan los nombres, y decirle al agente que una captura puede no enseñar lo que promete.
+- **Lo que el agente no puede ver**: confirmaciones que salen al pulsar, y lo que queda fuera de la pantalla. Antes de dar por bueno un «falta confirmación», mirar el código. Lo que SÍ suele acertar: avisos de error que quedan tapados o fuera de la vista en móvil.
+- **Simulador**: las líneas «(En la web se abriría: {…})» y «BOTONES: […]» son del simulador; avisar al agente o las contará como texto roto.
+- **Respuestas del asistente**: una frase con «el equipo te…» la quita el filtro `SIN_EQUIPO` de `comun.js`. Escribir «te escriben», «te lo confirman».
+- **`hidden` y CSS**: un `display:flex` en la clase gana a `hidden`. Las pruebas deben mirar si el elemento SE VE (`getComputedStyle(...).display`), no la propiedad.

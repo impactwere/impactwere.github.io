@@ -314,5 +314,18 @@ caso('h36g', 'y cuando sale? ayer lo pedi', /número de pedido/, /No he entendid
 caso('h36h', 'cuando sale la nueva proteina', null, /Los pedidos pagados antes/);
 caso('h36i', 'que no salga el precio en el paquete', /no te lo puedo confirmar/, /No he entendido/);
 caso('h36j', 'quiero perder peso', /dieta/, /No te puedo prometer/);
+// ---- 3.ª ronda del 7-12 (agente Haiku, 65 mensajes): preguntas cortas que dependen de lo anterior
+di('h37a', 'cuando se toma la creatina?'); caso('h37a', 'antes o despues?', /La hora da igual/, /primero de la lista|Rego/);
+caso('h37a', 'con que la mezclo?', /agua, con zumo/, /No he entendido/);
+di('h37b', 'cuantos puntos tengo?'); caso('h37b', 'como los uso?', /bolsa/, /Barritas Cacaolat/);
+caso('h37b', 'caducan?', /no caducan/, /No he entendido/);
+caso('h37b', 'no me deja entrar en mi cuenta', /contraseña olvidada/, /eliges un regalo/);
+di('h37c', 'cuanto tarda el envio?'); caso('h37c', 'y si no estoy en casa?', /recogida en tienda/, /No he entendido/);
+caso('h37c', 'me llaman antes?', /llamada previa/, /no hace llamadas/);
+caso('h37d', 'que me llamen por favor', /no hace llamadas/, null);
+caso('h37e', 'y el CIF?', /Aviso legal/, /No he entendido/);
+di('h37f', 'info de la whey premium 2kg'); caso('h37f', 'y en otro sabor?', /Vainilla/, /si el fallo es nuestro/);
+caso('h37g', 'me ha llegado otro sabor', /no te cuesta nada/, null);
+caso('h37h', 'caducan?', null, /puntos/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

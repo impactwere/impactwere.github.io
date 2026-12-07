@@ -1080,7 +1080,7 @@
     if ((telDado || correo) && /\b(avis\w*|cuando llegue|cuando vuelva|cuando haya|lista de espera|apunta\w*)\b/.test(t)) { const pe = (s.ultimo === 'prod' && prodCfg(s.prod)) || null; if (pe && stock(pe.id) <= 0) { if (!E.espera.some((e) => e.canal === canalAct && e.producto === pe.id)) E.espera.push({ ...yo, ...(correo ? { correo } : {}), producto: pe.id, ts: Date.now() }); guardar(); return B(`Apuntado 👍 En cuanto llegue *${pe.nombre}* te aviso${telDado ? ` al ${telDado}` : ` en ${correo}`}.`); } if (!pe && !s.pedia) { s.contactoAviso = true; guardar(); return B(`Apuntado tu contacto 👍 ¿De qué producto quieres que te avise cuando llegue? Dime el nombre.`); } }
     if ((telDado || correo) && pal.length <= 8 && !/\?/.test(ent.texto) && !buscarProducto(t)) { guardar(); return B(`Apuntado: ${[s.nombre, telDado || s.tel, correo || s.correo].filter(Boolean).join(' · ')} 👍 ¿En qué te ayudo?`); }
 
-    if (/\b(que me llamen|que me llameis|llamadme|llamarme|me llamais|me podeis llamar|me llaman)\b/.test(t)) return B(`Este chat no hace llamadas: te ayudo yo por aquí al momento 🙂 Si aun así prefieres hablar con la tienda, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`);
+    if (/\b(que me llamen|que me llameis|llamadme|llamarme|me llamais|me podeis llamar|me llaman)\b/.test(t) && !/\b(antes|repartidor|mrw|mensajero|entrega\w*|al llegar|cuando llegue)\b/.test(t)) return B(`Este chat no hace llamadas: te ayudo yo por aquí al momento 🙂 Si aun así prefieres hablar con la tienda, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`);
     // 3) «avísame cuando vuelva»
     if (/\bavis\w*\b/.test(t) && /\b(vuelva|llegue|haya|repong\w*|stock|entre|tengais|este)\b/.test(t)) {
       const agot = (s.lista || []).map(prodCfg).filter((x) => x && stock(x.id) <= 0);
@@ -1093,7 +1093,14 @@
     }
     // 4) pedidos y reclamaciones
     const ordenApartar = /\b(apart\w*|reserv\w*)\b/.test(t) && !/\b(como|cuanto|cuantos|tiempo|dias|horas|hasta cuando|se puede|podeis|puedo)\b/.test(t); // «apártame ese»: es una orden, no una pregunta frecuente
-    const faq = ordenApartar ? null : mejorFaq(t);
+    let faq = ordenApartar ? null : mejorFaq(t);
+    { // tema de la conversación: «¿caducan?» después de hablar de puntos se entiende como «¿caducan los puntos?»
+      const TEMAS = ['creatina', 'proteina', 'puntos', 'cupon', 'envio', 'devolucion', 'cuenta', 'regalo', 'transferencia', 'bizum', 'reembolso'];
+      const nom = TEMAS.find((x) => palabra(x).test(t)); const firmaCtx = `${s.prod || ''}|${s.listaTs || 0}`; // si después se abrió un producto o una lista, el tema ya no manda
+      if (s.temaEspera) { s.temaFirma = firmaCtx; s.temaEspera = false; }
+      if (!faq && !nom && s.tema && s.temaFirma === firmaCtx && Date.now() - (s.temaTs || 0) < 10 * 60e3 && t.split(' ').length <= 7) { const t2 = `${s.tema} ${t}`; let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (k.includes('+') && palabra(s.tema).test(norm(k)) && casa(k, t2)) { const v = norm(k).length; if (v > pts) { m = q; pts = v; } } if (m) { faq = m; s.temaTs = Date.now(); s.temaEspera = true; } }
+      if (nom && faq) { s.tema = nom; s.temaTs = Date.now(); s.temaEspera = true; } else if (nom) s.tema = null;
+    }
     const responderFaq = (f0) => {
       if (/\{(premios|porEuro)\}/.test(f0.texto) && !FID()) return B('Ahora mismo no hay un programa de puntos activo 🙏 Las ofertas del momento las tienes en la sección de ofertas.', [['m_cat', 'Ver productos']]);
       f0 = { ...f0, texto: rellenaFid(f0.texto) };
@@ -1436,7 +1443,7 @@
     async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
     gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
     async modoPrueba() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).prueba; } catch { return false; } },
-    async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); ponFicha(''); try { await bajaYa(); } catch { /* nada */ } },
+    async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); try { await fetch(`${API}/salir`, { method: 'POST', headers: cabeceras() }); } catch { /* sin conexión: caducará sola */ } ponFicha(''); try { await bajaYa(); } catch { /* nada */ } },
     cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)
     ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },
     estadoPlan(id, estado) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl || pl.estado === estado) return; pl.estado = estado; pl[`ts_${estado}`] = Date.now(); mover(`Plan ${pl.nombre} (${pl.cliente.nombre}): ${({ nuevo: 'por escribirle', contacto: 'ya hablando con el cliente', entregado: 'plan entregado' })[estado] || estado}`, { tipo: 'estado', pedido: pl.pedido }); cambio(); },
