@@ -12,7 +12,7 @@ const cdp = await p.createCDPSession(); await cdp.send('Browser.setDownloadBehav
 const PANEL = `${base}/propuestas/aj7-gestion/panel.html?acceso=1#p=seguridad`;
 await p.goto(PANEL, { waitUntil: 'networkidle2' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle2' });
 const fuera = () => p.evaluate(() => { const a = document.querySelector('#acceso'); return !a || getComputedStyle(a).display === 'none'; });
-const entra = async (c) => { await p.evaluate(() => { document.querySelector('#fAcceso [name=correo]').value = ''; document.querySelector('#fAcceso [name=clave]').value = ''; }); await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com'); await p.type('#fAcceso [name=clave]', c); await p.keyboard.press('Enter'); await e(900); return fuera(); };
+const entra = async (c) => { await p.evaluate(() => { document.querySelector('#fAcceso [name=correo]').value = ''; document.querySelector('#fAcceso [name=clave]').value = ''; }); await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com'); await p.type('#fAcceso [name=clave]', c); await p.keyboard.press('Enter'); await e(900); if (await p.$('#fCodigo')) { await p.type('#fCodigo [name=codigo]', await p.$eval('#accDemo b', (x) => x.textContent.trim())); await e(900); } /* segundo paso: en la demostración el código sale en pantalla */ return fuera(); };
 ok(!(await entra('abcdefgh')), 'una contraseña débil (sin números) no entra');
 ok(!(await entra('abc12')), 'una contraseña corta no entra');
 ok(await entra('Clave-Segura-2026'), 'una contraseña fuerte (10+, letras y números) entra');

@@ -28,7 +28,7 @@
   const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
   const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
   // confidencialidad: el invitado no ve nombres completos; los datos borrados por RGPD no se enseñan
-  const nomCli = (c) => (c.bloqueado ? 'Datos borrados (RGPD)' : window.ACCESO?.invitado() ? String(c.nombre).split(' ').map((w) => `${w[0]}•••`).join(' ') : c.nombre);
+  const nomCli = (c) => (c.bloqueado ? 'Datos borrados (RGPD)' : window.ACCESO?.revisor?.() ? 'Cliente' : window.ACCESO?.invitado() ? String(c.nombre).split(' ').map((w) => `${w[0]}•••`).join(' ') : c.nombre);
   const ventas = (p) => p.estado !== 'anulado' && p.estado !== 'pendiente';
 
   // ---- registro (Logs): pedidos, estados, stock, cupones, catálogo y chats, agrupado por días

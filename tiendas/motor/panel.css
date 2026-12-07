@@ -781,3 +781,15 @@ dialog.pide button{transition:transform .12s ease-out,border-color .15s ease-out
   #imprime footer{margin-top:10mm;font-size:10.5pt;color:#333}
   @page{size:A5;margin:8mm}
 }
+
+/* ---- acceso en dos pasos y modo revisión (solo lectura) ---- */
+#acceso .acc-cod{font:800 30px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.42em;text-align:center;padding:14px 10px 14px 22px;font-variant-numeric:tabular-nums}
+#acceso .acc-cod::placeholder{letter-spacing:.42em;opacity:.35}
+#acceso .acc-fila2{justify-content:space-between;margin-top:12px}
+#acceso .acc-sub b{color:var(--tinta);white-space:nowrap}
+#cintaRev{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px 14px;font-size:13px;text-align:center;color:#fde68a;background:color-mix(in srgb,#f59e0b 16%,#0b0f17);border-bottom:1px solid color-mix(in srgb,#f59e0b 45%,transparent)}
+#cintaRev b{color:#fbbf24;letter-spacing:.02em}
+body.revision [data-adm="nuevo"],body.revision .adm-t [data-adm="editar"],body.revision [data-a="estado"],body.revision [data-a="llega"],body.revision .interr,body.revision .uds-c,body.revision .sin-st,body.revision [data-a^="fid-"],body.revision [data-copia],body.revision [data-rgpd],body.revision [data-a^="csv-"],body.revision [data-a^="bol-copia"]{opacity:.45;cursor:not-allowed}
+body.revision .u-av{background:#f59e0b;color:#111}
+#acceso .acc-demo{margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--marca) 55%,transparent);background:color-mix(in srgb,var(--marca) 10%,transparent);font-size:13.5px}
+#acceso .acc-demo b{font:800 16px/1 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--tinta)}

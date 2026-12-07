@@ -34,10 +34,10 @@
     d.innerHTML = `<div class="acc-caja">
       <div class="acc-logo">${logo}</div>
       <h1 id="accTit">Panel de ${esc(C.nombre)}</h1>
-      <p class="acc-sub">Entra para gestionar pedidos, productos, stock${C.contactoWhatsapp ? ' y las consultas del asistente' : ' y la atención por WhatsApp'}.${SRV ? ' Escribe tu correo (queda en el registro de actividad) y la contraseña del portal del equipo.' : ''}</p>
+      <p class="acc-sub">Entra para gestionar pedidos, productos, stock${C.contactoWhatsapp ? ' y las consultas del asistente' : ' y la atención por WhatsApp'}. Entrar tiene dos pasos: tu correo y tu contraseña, y después un código que te llega por correo.</p>
       <form id="fAcceso" novalidate>
         <label class="campo">${SRV ? 'Tu correo' : 'Correo'}<input name="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@correo.com" required></label>
-        <label class="campo">${SRV ? 'Contraseña del portal' : 'Contraseña'}<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" placeholder="${SRV ? 'La contraseña del equipo' : '10+ caracteres, letras y números'}" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
+        <label class="campo">Contraseña<span class="con-ver"><input name="clave" type="password" autocomplete="current-password" placeholder="${SRV ? 'Tu contraseña del portal' : '10+ caracteres, letras y números'}" required><button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></span></label>
         <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="acc-fila"><label class="recuerda"><input type="checkbox" name="recordar"><span>Recordarme en este equipo</span></label><button type="button" class="enl-acc" data-acc="olvido">¿Has olvidado la contraseña?</button></div>
         <div class="captcha-c" id="accCaptcha" hidden><button type="button" class="captcha" role="checkbox" aria-checked="false" data-acc="captcha"><i></i><span>Confirmo que soy una persona</span></button><small>Protección anti-bots</small></div>
@@ -52,7 +52,7 @@
     document.body.append(d); document.body.classList.add('con-acceso');
     if (SRV) window.TO.modoPrueba().then((si) => { if (si) d.querySelector('.acc-inv').hidden = false; }); // el botón de invitado solo existe en el servidor de pruebas
     const f = d.querySelector('#fAcceso'); setTimeout(() => f.correo.focus(), 50);
-    const msg = (t, tipo = 'error') => { const m = d.querySelector('#accMsg'); m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; };
+    const msg = (t, tipo = 'error') => { const m = d.querySelector('#accMsg'); if (!m) return; m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; };
     const capt = d.querySelector('#accCaptcha'); let verificado = false;
     const pideCaptcha = () => { capt.hidden = SRV || intentos().fallos < CAPTCHA_DESDE; }; // con servidor, la protección real la hace él (freno de intentos y Cloudflare si está configurado)
     function bloqueado() {
@@ -69,7 +69,7 @@
       const el = e.target.closest('[data-acc]'); const a = el?.dataset.acc; if (!a) return;
       if (a === 'invitado' && SRV) { (async () => { const r = await window.TO.gestorServidor('', true); if (!r.ok) { msg(r.msg || 'El acceso como invitado no está disponible en este servidor.'); return; } registra('—', 'invitado (prueba)'); entra({ nombre: 'Invitado (prueba)', rol: 'admin' }, false); })(); return; }
       if (a === 'invitado') { registra('—', 'invitado'); entra({ nombre: 'Invitado', rol: 'invitado' }, false); }
-      if (a === 'olvido' && SRV) { msg('La contraseña del portal es la misma para todo el equipo y la guarda quien administra el servidor. Pídesela a él; si hay que cambiarla, se cambia en el servidor.', 'ok'); return; }
+      if (a === 'olvido' && SRV) { msg('La contraseña de cada cuenta del portal la guarda quien administra la tienda. Pídesela a él; si hay que cambiarla, se cambia en el servidor.', 'ok'); return; }
       if (a === 'olvido') { const c = f.correo.value.trim(); if (!/^\S+@\S+\.\S+$/.test(c)) { msg('Escribe tu correo y te mandamos un enlace para crear una contraseña nueva.'); f.correo.focus(); } else msg('Si ese correo tiene cuenta, le llegará un enlace para cambiar la contraseña.', 'ok'); }
       if (a === 'captcha' && !verificado) { el.classList.add('comprueba'); el.querySelector('span').textContent = 'Comprobando…'; setTimeout(() => { verificado = true; el.classList.remove('comprueba'); el.classList.add('hecho'); el.setAttribute('aria-checked', 'true'); el.querySelector('span').textContent = 'Verificado'; msg(''); }, 900); }
     });
@@ -83,8 +83,9 @@
       if (!capt.hidden && !verificado) { msg('Antes de seguir, confirma que eres una persona.'); capt.querySelector('button').focus(); return; }
       const b = f.querySelector('.acc-entrar'); b.disabled = true; b.textContent = 'Entrando…';
       setTimeout(async () => {
-        if (SRV) { const r = await window.TO.gestorServidor(clave); if (!r.ok) { b.disabled = false; b.textContent = 'Entrar'; f.clave.value = ''; registra(correo, 'fallo'); msg(r.msg || 'Contraseña incorrecta.'); return; } } // con servidor decide él (y frena los intentos)
-        if (SRV || fuerte(clave)) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
+        if (SRV) { const r = await window.TO.portalServidor({ correo, clave }); if (r.ok && r.paso2) { pasoCodigo(r, correo, clave, f.recordar.checked); return; } if (!r.ok) { b.disabled = false; b.textContent = 'Entrar'; f.clave.value = ''; registra(correo, 'fallo'); msg(r.msg || 'Contraseña incorrecta.'); return; } } // con servidor decide él (y frena los intentos)
+        if (!SRV && fuerte(clave)) { guardaInt({ fallos: 0, hasta: 0 }); pasoCodigo({ demo: String(Math.floor(Math.random() * 1e6)).padStart(6, '0'), enviadoA: correo.replace(/^(.).*?(@.*)$/, '$1•••$2'), minutos: 10 }, correo, clave, f.recordar.checked); return; }
+        if (SRV) { guardaInt({ fallos: 0, hasta: 0 }); registra(correo, 'ok'); entra({ nombre: nombreDe(correo), correo, rol: 'admin' }, f.recordar.checked); return; }
         const x = intentos(); x.fallos++; b.disabled = false; b.textContent = 'Entrar';
         if (x.fallos >= MAX) { x.hasta = Date.now() + BLOQUEO; guardaInt(x); registra(correo, 'bloqueado'); bloqueado(); return; }
         guardaInt(x); registra(correo, 'fallo'); f.clave.value = ''; f.clave.focus(); verificado = false;
@@ -93,6 +94,34 @@
         msg(`Correo o contraseña incorrectos.${quedan <= 3 ? ` Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`} antes de un bloqueo temporal.` : ''}`);
       }, 650);
     });
+    // segundo paso (con servidor): el código de 6 cifras que llega por correo
+    function pasoCodigo(reto, correo, clave, recordar) {
+      const caja = d.querySelector('.acc-caja'); let r0 = reto; let fallosDemo = 0; const nuevoDemo = () => String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+      caja.innerHTML = `<div class="acc-logo">${logo}</div>
+        <h1 id="accTit">Introduce el código</h1>
+        <p class="acc-sub">Te hemos enviado un código de 6 cifras a <b>${esc(r0.enviadoA || 'tu correo')}</b>. Caduca en ${r0.minutos || 10} minutos y solo sirve una vez.</p>
+        ${r0.demo ? `<p class="acc-demo" id="accDemo">Demostración: aquí no se envían correos. Tu código es <b>${r0.demo}</b>.</p>` : ''}
+        <form id="fCodigo" novalidate>
+          <label class="campo">Código de verificación<input name="codigo" class="acc-cod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="······" aria-describedby="accMsg2" required></label>
+          <p class="acc-msg" id="accMsg2" role="alert" hidden></p>
+          <button class="p acc-entrar" type="submit">Comprobar y entrar</button>
+        </form>
+        <div class="acc-fila acc-fila2"><button type="button" class="enl-acc" data-cod="otro">Enviarme otro código</button><button type="button" class="enl-acc" data-cod="volver">Volver</button></div>
+        <p class="acc-seg">🔒 Verificación en dos pasos · sin el código nadie entra, aunque sepa la contraseña</p>`;
+      const f2 = caja.querySelector('#fCodigo'); const m2 = (t, tipo = 'error') => { const m = caja.querySelector('#accMsg2'); m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; }; setTimeout(() => f2.codigo.focus(), 50);
+      f2.codigo.addEventListener('input', () => { f2.codigo.value = f2.codigo.value.replace(/\D/g, '').slice(0, 6); m2(''); if (f2.codigo.value.length === 6) f2.requestSubmit(); });
+      caja.addEventListener('click', async (e) => { const a = e.target.closest('[data-cod]')?.dataset.cod; if (!a) return;
+        if (a === 'volver') { d.remove(); document.body.classList.remove('con-acceso'); pantalla(); return; }
+        if (r0.demo) { r0.demo = nuevoDemo(); caja.querySelector('#accDemo b').textContent = r0.demo; f2.codigo.value = ''; f2.codigo.focus(); m2('Código nuevo generado. El anterior ya no vale.', 'ok'); return; }
+        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave }); b.disabled = false;
+        if (r.paso2) { r0 = r; f2.codigo.value = ''; f2.codigo.focus(); m2(`Te hemos enviado un código nuevo a ${r.enviadoA}. El anterior ya no vale.`, 'ok'); } else m2(r.msg || 'No se ha podido enviar otro código.'); });
+      f2.addEventListener('submit', async (e) => { e.preventDefault(); const cod = f2.codigo.value.trim(); if (!/^\d{6}$/.test(cod)) { m2('Escribe las 6 cifras del código.'); f2.codigo.focus(); return; }
+        const b = f2.querySelector('.acc-entrar'); if (b.disabled) return; b.disabled = true; b.textContent = 'Comprobando…';
+        const r = r0.demo ? (cod === r0.demo ? { ok: true, rol: /impactwere/i.test(correo) ? 'revisor' : 'admin' } : { ok: false, msg: ++fallosDemo >= 5 ? '' : `Código incorrecto. Te quedan ${5 - fallosDemo} ${5 - fallosDemo === 1 ? 'intento' : 'intentos'}.` }) : await window.TO.portalServidor({ paso2: r0.paso2, codigo: cod }); b.disabled = false; b.textContent = 'Comprobar y entrar';
+        if (r0.demo && fallosDemo >= 5) { d.remove(); document.body.classList.remove('con-acceso'); pantalla(); return; }
+        if (!r.ok || !r.rol) { f2.codigo.value = ''; f2.codigo.focus(); registra(correo, 'código incorrecto'); m2(r.msg || 'Código incorrecto.'); return; }
+        guardaInt({ fallos: 0, hasta: 0 }); registra(correo, r.rol === 'revisor' ? 'ok (revisión)' : 'ok'); entra({ nombre: r.rol === 'revisor' ? 'Revisión' : nombreDe(correo), correo, rol: r.rol === 'revisor' ? 'revisor' : 'admin' }, recordar); });
+    }
     pideCaptcha(); bloqueado();
   }
   function entra(s, recordar) {
@@ -101,6 +130,7 @@
     const d = document.getElementById('acceso'); d.classList.add('sale'); setTimeout(() => { d.remove(); document.body.classList.remove('con-acceso'); }, 220);
     pintaUsuario(); window.SEGURIDAD?.repinta?.();
     if (s.rol === 'admin') aviso(`Hola, ${s.nombre}. Ya puedes gestionar la tienda.`);
+    if (s.rol === 'revisor') aviso('Has entrado en modo revisión: puedes verlo todo, sin datos personales y sin cambiar nada.');
   }
   function sale() { window.TO?.salirServidor?.(); sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); ses = null; pintaUsuario(); pantalla(); }
 
@@ -109,26 +139,27 @@
     const barra = document.querySelector('.barra'); if (!barra) return;
     let u = document.getElementById('usuario'); if (!u) { u = document.createElement('div'); u.id = 'usuario'; barra.querySelector('.hueco')?.after(u); }
     if (!ses) { u.innerHTML = ''; return; }
-    const inv = ses.rol === 'invitado';
-    u.innerHTML = `<span class="u-av ${inv ? 'inv' : ''}" aria-hidden="true">${esc(ses.nombre.charAt(0))}</span><span class="u-txt"><b>${esc(ses.nombre)}</b><small>${inv ? 'Solo lectura' : SIN ? 'Acceso completo' : 'Administrador'}</small></span>
+    const inv = ses.rol === 'invitado'; const rev = ses.rol === 'revisor';
+    u.innerHTML = `<span class="u-av ${inv ? 'inv' : ''}" aria-hidden="true">${esc(ses.nombre.charAt(0))}</span><span class="u-txt"><b>${esc(ses.nombre)}</b><small>${inv || rev ? 'Solo lectura' : SIN ? 'Acceso completo' : 'Administrador'}</small></span>
       ${SIN ? '' : `<button data-acc-salir>${inv ? 'Iniciar sesión' : 'Salir'}</button>`}`;
-    document.body.classList.toggle('invitado', inv);
+    document.body.classList.toggle('invitado', inv || rev); document.body.classList.toggle('revision', rev);
+    { let c = document.getElementById('cintaRev'); if (rev && !c) { c = document.createElement('div'); c.id = 'cintaRev'; c.setAttribute('role', 'status'); c.innerHTML = '<b>Modo revisión</b> · solo lectura · los datos personales de los clientes no se muestran'; document.querySelector('.barra')?.after(c); } else if (!rev && c) c.remove(); }
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-acc-salir]')) sale(); });
 
   // ---------------------------------------------------------------- invitado: puede mirar, no cambiar
-  const CAMBIA = '[data-adm]:not([data-adm="rebajas"]):not([data-adm="cupones"]):not([data-adm="cup-nuevo"]):not([data-adm="mas"]):not([data-adm="cerrar"]), [data-a="estado"], [data-a="llega"], [data-a="mas"], [data-a="menos"], [data-a="hecho"], [data-a="reiniciar"], [data-rapida]';
+  const CAMBIA = '[data-adm]:not([data-adm="rebajas"]):not([data-adm="cupones"]):not([data-adm="cup-nuevo"]):not([data-adm="mas"]):not([data-adm="cerrar"]):not([data-adm="limpia-busca"]), [data-a="estado"], [data-a="llega"], [data-a="mas"], [data-a="menos"], [data-a="hecho"], [data-a="reiniciar"], [data-rapida], [data-a^="fid-"], [data-a="baja-ofertas"], [data-a^="csv-"], [data-a^="bol-copia"], [data-copia], [data-rgpd], [data-plan-e], [data-nota-plan], input[type="file"]';
   function pideAcceso() {
     let p = document.getElementById('pideAcceso');
     if (!p) { p = document.createElement('div'); p.id = 'pideAcceso'; p.setAttribute('role', 'alert'); document.body.append(p); }
-    p.innerHTML = '<span>Estás como invitado: para cambiar algo, inicia sesión.</span><button data-acc-salir>Iniciar sesión</button><button class="x" aria-label="Cerrar">✕</button>';
+    p.innerHTML = ses?.rol === 'revisor' ? '<span>Esta cuenta es de solo lectura: puedes verlo todo, pero no cambiar nada.</span><button class="x" aria-label="Cerrar">✕</button>' : '<span>Estás como invitado: para cambiar algo, inicia sesión.</span><button data-acc-salir>Iniciar sesión</button><button class="x" aria-label="Cerrar">✕</button>';
     p.classList.add('ver'); clearTimeout(pideAcceso.t); pideAcceso.t = setTimeout(() => p.classList.remove('ver'), 5000);
     p.querySelector('.x').onclick = () => p.classList.remove('ver');
   }
-  const bloquea = (e) => { if (ses?.rol !== 'invitado') return false; e.preventDefault(); e.stopImmediatePropagation(); pideAcceso(); return true; };
+  const bloquea = (e) => { if (!['invitado', 'revisor'].includes(ses?.rol)) return false; e.preventDefault(); e.stopImmediatePropagation(); pideAcceso(); return true; };
   document.addEventListener('click', (e) => { if (e.target.closest(CAMBIA)) bloquea(e); }, true);
-  document.addEventListener('submit', (e) => { if (['fResp', 'fRebaja', 'fProd', 'fCuponAdm'].includes(e.target.id)) bloquea(e); }, true);
-  document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-uds]'); if (i && bloquea(e)) i.value = i.defaultValue; }, true);
+  document.addEventListener('submit', (e) => { if (['fResp', 'fRebaja', 'fProd', 'fCuponAdm'].includes(e.target.id) || e.target.closest?.('.fid-b, .bol-b')) bloquea(e); }, true);
+  document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-uds], .fid-b input, .fid-b select, [data-k]'); if (i && bloquea(e) && 'defaultValue' in i && i.type !== 'checkbox') i.value = i.defaultValue; }, true);
   function aviso(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); setTimeout(() => el.classList.remove('ver'), 3500); }
 
   // ---------------------------------------------------------------- derechos de los clientes (RGPD)
@@ -242,7 +273,7 @@
       ['Freno a abusos y bots', 'La tienda limita cuántos pedidos, cuentas y cambios puede hacer un mismo visitante, rechaza lo que llega mal formado y frena a quien prueba contraseñas.'],
       ['Cada cliente ve solo lo suyo', 'Cada cliente ve solo su carrito, sus pedidos y su cuenta. Los datos de los demás solo se ven desde este portal, con contraseña.'],
       ['Precios y stock comprobados', 'Cada pedido se revisa con el catálogo (precio, cupón, regalo, envío y total) antes de aceptarlo, y el stock se descuenta por orden de llegada: no se vende de más aunque compren muchos a la vez.'],
-      ['Acceso al panel protegido', `Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
+      ['Acceso al panel en dos pasos', `Para entrar hacen falta la contraseña y un código de un solo uso que llega por correo: sin el código nadie entra, aunque sepa la contraseña. Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
       ['Formularios protegidos contra robots', 'La compra, el boletín y los códigos de descuento tienen límite de intentos: nadie puede probar cupones a lo loco.'],
       ['Datos de clientes cuidados', 'Las contraseñas de los clientes no se pueden leer, ni siquiera nosotros. Si alguien escribe una tarjeta o un DNI en el chat, se guarda tapado. Solo el equipo con cuenta ve los datos y queda apuntado quién entra. La web va siempre por conexión segura.'],
       ['Copias de seguridad', 'Copias de todos los datos protegidas con contraseña, que se descargan y se comprueban aquí abajo. Sin la contraseña nadie puede abrirlas.'],
@@ -263,7 +294,7 @@
   { const INACT = 20 * 60e3; let ultimo = Date.now(); const toca = () => { ultimo = Date.now(); };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
     setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
-  window.ACCESO = { invitado: () => ses?.rol === 'invitado' };
+  window.ACCESO = { invitado: () => ['invitado', 'revisor'].includes(ses?.rol), revisor: () => ses?.rol === 'revisor' };
 
   const arranca = () => {
     pintaUsuario(); if (!ses && !SIN) pantalla();

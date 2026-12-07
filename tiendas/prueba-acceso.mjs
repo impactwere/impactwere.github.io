@@ -76,11 +76,17 @@ await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com'); await p.type('#
 await clic('#fAcceso .acc-entrar'); await espera(150);
 ok(/Entrando/.test(await texto('#fAcceso .acc-entrar')), 'el botón dice «Entrando…» mientras tanto');
 await espera(900);
-ok(!(await p.$('#acceso')), 'con correo y contraseña entra');
+// segundo paso: el código (en la demostración se enseña en pantalla)
+ok(!!(await p.$('#fCodigo')) && !!(await p.$('#acceso')), 'con correo y contraseña buenos no entra todavía: pide el código');
+const codDemo = await p.$eval('#accDemo b', (e) => e.textContent.trim());
+await p.type('#fCodigo [name=codigo]', codDemo === '000000' ? '000001' : '000000'); await espera(400);
+ok(!!(await p.$('#acceso')) && /incorrecto/i.test(await texto('#accMsg2')), 'con un código incorrecto no entra');
+await p.evaluate(() => { document.querySelector('#fCodigo [name=codigo]').value = ''; }); await p.type('#fCodigo [name=codigo]', codDemo); await espera(900);
+ok(!(await p.$('#acceso')), 'con correo, contraseña y código entra');
 ok(/Chechu/.test(await texto('#usuario')) && /Administrador/.test(await texto('#usuario')), 'la cabecera dice «Chechu · Administrador»');
 await clic('[data-p="seguridad"]'); await espera(300);
 const seg = await texto('#cont');
-ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Freno a abusos y bots/.test(seg) && /Cada cliente ve solo lo suyo/.test(seg) && !/Todo el tráfico pasa por un cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
+ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Acceso al panel en dos pasos/.test(seg) && /Freno a abusos y bots/.test(seg) && /Cada cliente ve solo lo suyo/.test(seg) && !/Todo el tráfico pasa por un cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
 ok(/Bloqueado/.test(seg) && /Contraseña incorrecta/.test(seg) && /Invitado/.test(seg) && /Correcto/.test(seg), 'y registra los accesos: correctos, fallidos, bloqueos e invitados');
 await foto('4-seguridad');
 await clic('[data-p="productos"]'); await espera(300); await clic('.adm-t [data-adm="editar"]'); await espera(400);

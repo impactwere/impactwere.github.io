@@ -81,7 +81,8 @@
   function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
   function programaSubida() { nCambios++; clearTimeout(tSubida); tSubida = setTimeout(sube, 120); }
   async function sube() {
-    tSubida = null; if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
+    tSubida = null; if (E && E.soloLectura) return; // cuenta de revisión: nada de lo que se toque aquí sube al servidor
+    if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
     enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
     try {
       const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
@@ -1418,6 +1419,15 @@
     entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
     googleServidor: (credential) => sesionServidor('google', { credential }), // cuenta de cliente con Google (el servidor comprueba el token con Google)
     async googleId() { if (!API) return ''; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); return d.google || ''; } catch { return ''; } },
+    // portal con cuentas y dos pasos: {correo, clave} → {paso2, enviadoA}; {paso2, codigo} → sesión con su rol
+    async portalServidor(cuerpo) { if (!API) return { ok: false, msg: 'Sin servidor.' };
+      try { let r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
+        if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
+        if (r.ok && d.paso2) return { ok: true, paso2: d.paso2, enviadoA: d.enviadoA, minutos: d.minutos };
+        if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
+        ponFicha(d.ficha); await bajaYa(); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
+      } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
+    async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
     gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
     async modoPrueba() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).prueba; } catch { return false; } },
     async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); ponFicha(''); try { await bajaYa(); } catch { /* nada */ } },
