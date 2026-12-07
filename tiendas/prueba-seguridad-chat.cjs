@@ -55,4 +55,7 @@ caso('s8', 'es apta para celiacos la REAL Vegan?', /etiqueta/, 'celiaquía: a la
 caso('s8', 'cuanto cuesta', /35,50 €/, 'después, «¿cuánto cuesta?» sabe cuál');
 caso('s9', 'compara la premium whey con la whey magnum', /cuestan lo mismo[\s\S]*por proteína sale algo mejor/, 'comparativa con empate por kilo: coherente');
 { const r = di('s9', 'cual tiene mas proteina por euro'); const r0 = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8'); ok(/Whey Magnum[^\n]*3,68 €/.test(r), 'la proteína por euro coincide con la comparativa (3,68 € la Magnum)'); }
+caso('s10', 'tienes creatina y cuanto es el envio a canarias', /península[\s\S]*de \*creatinas\* tengo/, 'pregunta doble: envío y producto');
+caso('s10', 'vale pues la primera', /Creatina/, '«la primera» de esa lista');
+caso('s11', 'teneis proteina vegana y abris el sabado?', /^(?![\s\S]*Premium Whey)/, 'pregunta doble con «vegana»: no lista proteínas de leche');
 console.log(`${n} comprobaciones · ${mal} mal`);
