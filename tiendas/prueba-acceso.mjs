@@ -86,7 +86,7 @@ ok(!(await p.$('#acceso')), 'con correo, contraseña y código entra');
 ok(/Chechu/.test(await texto('#usuario')) && /Administrador/.test(await texto('#usuario')), 'la cabecera dice «Chechu · Administrador»');
 await clic('[data-p="seguridad"]'); await espera(300);
 const seg = await texto('#cont');
-ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Acceso al panel en dos pasos/.test(seg) && /Freno a abusos y bots/.test(seg) && /Cada cliente ve solo lo suyo/.test(seg) && !/Todo el tráfico pasa por un cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
+ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Acceso al panel en dos pasos/.test(seg) && /Freno a quien abusa de la tienda/.test(seg) && /Cada cliente ve solo lo suyo/.test(seg) && !/Todo el tráfico pasa por un cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
 ok(/Bloqueado/.test(seg) && /Contraseña incorrecta/.test(seg) && /Invitado/.test(seg) && /Correcto/.test(seg), 'y registra los accesos: correctos, fallidos, bloqueos e invitados');
 await foto('4-seguridad');
 await clic('[data-p="productos"]'); await espera(300); await clic('.adm-t [data-adm="editar"]'); await espera(400);
