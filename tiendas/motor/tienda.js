@@ -750,6 +750,7 @@
   function accionChat(a) {
     if (!a) return;
     if (a.mira) enfoca(a.mira);
+    if (a.carro?.id && prodCfg(a.carro.id)) anade(a.carro.id, Math.max(1, Math.min(99, Number(a.carro.cant) || 1)), a.carro.var || ''); /* «añádela al carrito» desde el chat */
     if (a.marca?.length) enfocaVarios(a.marca);
     if (a.miraCat) { const g = (C.menu || []).find((x) => x.cats.includes(a.miraCat))?.id || a.miraCat; filtra({ cat: g, objetivo: '', q: '', marca: '' }); }
     if (a.busca) { const f = a.busca; abreChat(false); filtra({ cat: (C.menu || []).find((x) => x.cats.includes(f.cat))?.id || f.cat || '', objetivo: '', q: '', marca: f.marca || '', sabor: f.sabor || '', saborTxt: f.saborTxt || '', min: f.min || 0, max: f.max || 0, oferta: !!f.oferta }); }

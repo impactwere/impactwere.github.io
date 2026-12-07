@@ -70,4 +70,14 @@ caso('t7', 'teniu botiga fisica?', /tienda física[\s\S]*Bulevar/, 'catalán: ti
 caso('t8', 'necesito perder 6 kilos en 2 semanas para una boda, qué tomo', /no es seguro[\s\S]*0,5 a 1 kg/, 'perder 6 kg en 2 semanas: no es seguro');
 caso('t9', 'ya lo he recibido, cuánto tomo al día de la whey', /etiqueta del bote/, 'dosis de la whey: la etiqueta');
 caso('t9', 'vale, ¿y si dejo de tomarla unos días cómo lo noto?', /No pasa nada/, 'dejarla unos días: sin plantilla de salud');
+// ronda Haiku 4 (7-12): flujo de compra en el chat
+caso('web-u1', 'la premium whey', /Premium Whey/, 'web: ve la whey');
+caso('web-u1', 'añadela al carrito', /¿En qué sabor la quieres\?/, '«añádela al carrito» sin sabor: lo pregunta');
+caso('web-u1', 'chocolate', /De chocolate hay 2[\s\S]*Wild chocolate/, '«chocolate» con dos sabores: pregunta cuál');
+caso('web-u1', 'wild chocolate', /Añadido a tu carrito[\s\S]*Wild chocolate/, 'elegido el sabor, se añade al carrito');
+caso('u2', 'la premium whey', /Premium Whey/, 'whatsapp: ve la whey');
+caso('u2', 'añadela al carrito', /Lo compras en la web/, 'en WhatsApp no hay carrito: lo compra en la web o lo aparta');
+caso('u3', 'apártame 3 shakers', /Apartado[\s\S]*3 ×/, 'aparta 3');
+caso('u3', 'no, que sean 2', /Cambiado a 2[\s\S]*2 ×/, '«que sean 2» cambia la cantidad del apartado');
+{ const est = JSON.parse(fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8')); const E0 = JSON.parse(est['tienda-aj7-v4'] || '{}'); const mios = (E0.pedidos || []).filter((x) => x.cliente?.canal === 'u3' && ['listo', 'pendiente'].includes(x.estado)); ok(mios.length === 1 && mios[0].lineas[0].cant === 2, `queda un solo apartado, de 2 unidades (${mios.map((x) => x.lineas[0].cant).join(',')})`); }
 console.log(`${n} comprobaciones · ${mal} mal`);
