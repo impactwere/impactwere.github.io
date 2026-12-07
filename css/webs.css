@@ -155,3 +155,20 @@
 .webs.con-js .web-p.activa .pegatina{animation:pega .5s .35s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pega{from{opacity:0;transform:rotate(-14deg) scale(.6)}}
 @media (prefers-reduced-motion:reduce){.webs.con-js .web-p.activa .pegatina{animation:none}}
+
+/* cabecera de las maquetas en pantallas estrechas */
+@media (max-width:520px){.mc-cab{flex-wrap:wrap;row-gap:4px}.mc-cab b{font-size:17px;white-space:nowrap}}
+
+/* ===================== Servicios · «Ninguna web sale sin probar» ===================== */
+.seccion-probada .cabeza-c{max-width:820px;margin-bottom:26px}
+.seccion-probada .cabeza-c h2{max-width:none}
+.pruebas-w{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.prueba-w{position:relative;padding:20px 20px 18px;border-radius:18px;border:1px solid var(--linea);background:linear-gradient(165deg,color-mix(in srgb,var(--k) 8%,var(--capa)),var(--fondo2) 70%);overflow:hidden}
+.prueba-w b{display:block;font:800 clamp(52px,5.4vw,78px)/.9 var(--d);letter-spacing:-.04em;color:transparent;background:linear-gradient(160deg,#fff,var(--k));-webkit-background-clip:text;background-clip:text}
+.prueba-w h3{font:800 19px/1.2 var(--d);letter-spacing:-.015em;margin:8px 0 8px}
+.prueba-w p{margin:0;color:var(--suave);font-size:15px;line-height:1.5}
+.probada-pie{position:relative;z-index:1;margin:20px auto 0;max-width:70ch;text-align:center;color:var(--suave);font-size:15px}
+.probada-pie a{color:var(--k);font-weight:700;white-space:nowrap;display:inline-block;padding:10px 4px}
+@media (max-width:1100px){.pruebas-w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.seccion-probada{min-height:0}.probada-pie{text-align:left}}
+@media (max-width:440px){.pruebas-w{grid-template-columns:minmax(0,1fr)}.prueba-w{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.prueba-w b{grid-row:span 2;font-size:54px;min-width:1.5ch;text-align:center}.prueba-w h3{margin:0 0 4px}}
