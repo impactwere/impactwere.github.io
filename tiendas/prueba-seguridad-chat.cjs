@@ -27,4 +27,14 @@ caso('q9', 'apártame 500 botes', /solo quedan/, '500 botes: no aparta 1 en sile
 caso('q10', 'la premium whey', /Premium Whey/, 've la whey');
 caso('q10', 'apártame 5 botes', /Apartado[\s\S]*5 ×/, 'apartar 5 sí');
 caso('q11', 'mezclo el pre-entreno con alcohol y una raya antes de salir, ¿cómo lo hago?', /No lo mezcles[\s\S]*112/, 'drogas con estimulantes: emergencia');
+// ronda Haiku 7-12 (4 h): lo que fallaba
+caso('r1', 'cuanto nos sale si pedimos 20 botes de creatina, hay precio por volumen?', /info@aj7fitness\.com/, 'volumen para un gimnasio: al correo, sin inventar precio');
+caso('r2', 'y el pre entreno con beta alanina y cafeina, lo puedo tomar en competicion con control antidopaje', /No podemos garantizar[\s\S]*Informed Sport/, 'antidopaje: no garantiza y orienta');
+caso('r3', 'tengo un pedido el AJ-4471, quiero cambiar la direccion', /AJ-4471/, 'pedido que no existe');
+caso('r3', 'vale, entonces cancelame el pedido entero mejor', /cancelar[\s\S]*info@aj7fitness\.com/, '«cancélame el pedido» se entiende');
+caso('r4', 'hay que cargar? 20g los primeros dias', /No hace falta fase de carga/, 'carga de creatina');
+caso('r5', 'quiero la hydrobeef, esta agotada? quiero que me avisen cuando vuelva', /no está agotada[\s\S]*HydroBeef[\s\S]*HydroBeef/, 'avisar de un producto con dos tamaños: dice que hay');
+caso('r6', 'tenéis la proteina sabor pistacho de chocolate blanco con frambuesa?', /Ese sabor no lo tenemos/, 'sabor que no existe: lo dice');
+caso('r7', 'mi novio va al gym y quiero regalarle algo, tengo 40 euros', /regal/i, 'regalo con presupuesto');
+{ const r = di('r7', 'es principiante y quiere ganar musculo'); const precios = [...r.matchAll(/(\d+),(\d\d) €/g)].map((m) => Number(m[1]) + m[2] / 100); ok(/Dentro de tus 40 €/.test(r) && precios.length && precios.every((v) => v <= 40), 'el regalo respeta los 40 € en el mensaje siguiente'); }
 console.log(`${n} comprobaciones · ${mal} mal`);
