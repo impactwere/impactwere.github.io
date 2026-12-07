@@ -968,8 +968,8 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
 @keyframes ataque{
   0%{transform:rotate(var(--a)) translateX(min(380px,42vw)) scale(.6);opacity:0}
   8%{opacity:1}
-  30%{transform:rotate(var(--a)) translateX(140px) scale(1);opacity:1;background:#FF5C5C}
-  33%{transform:rotate(var(--a)) translateX(150px) scale(1.5);background:var(--wa);box-shadow:0 0 24px 8px #25D366aa}
+  30%{transform:rotate(var(--a)) translateX(140px) scale(1);opacity:1}
+  33%{transform:rotate(var(--a)) translateX(150px) scale(1.5);opacity:1}
   48%{transform:rotate(var(--a)) translateX(240px) scale(0);opacity:0}
   100%{transform:rotate(var(--a)) translateX(240px) scale(0);opacity:0}}
 @keyframes choque{0%,29%{opacity:0;scale:.3}33%{opacity:1;scale:1}45%,100%{opacity:0;scale:2.2}}
