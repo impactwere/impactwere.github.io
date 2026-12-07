@@ -22,7 +22,12 @@
   const guardaInt = (x) => localStorage.setItem(INT, JSON.stringify(x));
   const dispositivo = () => { const u = navigator.userAgent; return `${/Mobile|Android|iPhone/.test(u) ? 'Móvil' : 'Ordenador'} · ${/Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador'}`; };
   function registra(correo, resultado) {
+    if (window.TO?.servidor?.().api && !['ok', 'fallo', 'bloqueado', 'invitado'].includes(resultado)) window.TO?.cuentaLog?.(`Portal: ${(RES[resultado] || [resultado])[0].toLowerCase()}`, { correo, disp: dispositivo() }); /* con servidor, lo que hace el portal queda en el servidor; las entradas las apunta él */
     const l = leer(LOG) || semillaLog(); l.unshift({ ts: Date.now(), correo, resultado, disp: dispositivo() }); localStorage.setItem(LOG, JSON.stringify(l.slice(0, 40)));
+  }
+  // con servidor, «Accesos al panel» sale de lo que apunta el servidor (todas las personas y equipos), nunca de ejemplos
+  function accesosServidor() {
+    return (window.TO.E().mov || []).filter((m) => /^Portal:/.test(m.txt || '')).sort((a, b) => b.ts - a.ts).map((m) => ({ ts: m.ts, correo: m.correo || m.quien || '—', disp: m.disp || '', resultado: /fallido/.test(m.txt) ? 'fallo' : /bloquead/i.test(m.txt) ? 'bloqueado' : /invitado/.test(m.txt) ? 'invitado' : /^Portal: entra/.test(m.txt) ? 'ok' : m.txt.replace(/^Portal:\s*/, '').replace(/^./, (c) => c.toUpperCase()) }));
   }
   function semillaLog() { // accesos de ejemplo de los últimos días
     const h = Date.now(); const d = 864e5; const c = (C.email || 'info@tienda.com').replace(/^[^@]+/, 'chechu');
@@ -279,7 +284,7 @@
   const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'], 'rgpd-exporta': ['Descargó datos de un cliente', 'neutro'], 'copia-baja': ['Descargó una copia de seguridad', 'neutro'], 'copia-prueba': ['Comprobó una copia de seguridad', 'neutro'], 'copia-restaura': ['Restauró una copia de seguridad', 'mal'], 'Sesión cerrada por inactividad': ['Sesión cerrada por inactividad', 'neutro'], 'rgpd-borra': ['Borró datos de un cliente', 'neutro'] };
   const fecha = (ts) => new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   function vista() {
-    const l = leer(LOG) || semillaLog(); const x = intentos();
+    const l = window.TO?.servidor?.().api ? accesosServidor() : (leer(LOG) || semillaLog()); const x = intentos();
     const tarj = [
       ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura de su banco, no en la tienda: aquí nunca se ve ni se guarda ningún número de tarjeta.'],
       ['Freno a quien abusa de la tienda', 'La tienda limita cuántos pedidos, cuentas y cambios puede hacer un mismo visitante, rechaza lo que llega mal formado y frena a quien prueba contraseñas.'],

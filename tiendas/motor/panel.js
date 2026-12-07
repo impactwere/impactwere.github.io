@@ -51,7 +51,7 @@
 
   // ---- registro (Logs): pedidos, estados, stock, cupones, catálogo y chats, agrupado por días
   const TLOG = { pedido: ['Pedido', '#22c55e'], estado: ['Estado', '#3b82f6'], stock: ['Stock', '#f59e0b'], cupon: ['Cupón', '#ec4899'], producto: ['Catálogo', '#a855f7'], precio: ['Precios', '#a855f7'], chat: ['Chat', '#14b8a6'], cuenta: ['Cuentas', '#06b6d4'], otro: ['Otros', '#64748b'] };
-  const tipoMov = (m) => m.tipo || (/^Pedido \S+:/.test(m.txt) ? 'estado' : /^(Pedido web|Pedido app|WhatsApp) /.test(m.txt) ? 'pedido' : /stock|mercanc|Inventario|Venta /i.test(m.txt) ? 'stock' : /Cupón/.test(m.txt) ? 'cupon' : /Rebaja/.test(m.txt) ? 'precio' : /Producto/.test(m.txt) ? 'producto' : /Asistente|chat/i.test(m.txt) ? 'chat' : 'otro');
+  const tipoMov = (m) => m.tipo || (/^Pedido \S+:/.test(m.txt) ? 'estado' : /^(Pedido web|Pedido app|WhatsApp) /.test(m.txt) ? 'pedido' : /stock|mercanc|Inventario|Venta /i.test(m.txt) ? 'stock' : /Cupón/.test(m.txt) ? 'cupon' : /Rebaja/.test(m.txt) ? 'precio' : /Producto/.test(m.txt) ? 'producto' : /Asistente|chat/i.test(m.txt) ? 'chat' : /^Portal:|Cuenta nueva|Contraseña|Inicio de sesión|Copia de seguridad/i.test(m.txt) ? 'cuenta' : 'otro');
   function eventos() {
     const S = E(); const l = S.mov.map((m) => ({ ...m, tipo: tipoMov(m) }));
     const conLog = new Set(l.filter((m) => m.tipo === 'pedido' && m.pedido).map((m) => m.pedido));
