@@ -36,7 +36,8 @@ const lista = (txt) => (txt || '').split(';').map((s) => s.trim()).filter(Boolea
 async function monta(caja) {
   const gltf = await cargador.loadAsync(caja.dataset['3d']);
   const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth <= 720 ? 1.5 : 2));   // en el móvil, menos píxeles: va más suelto y no se nota gl.outputColorSpace = THREE.SRGBColorSpace;
+  gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth <= 720 ? 1.5 : 2));   // en el móvil, menos píxeles: va más suelto y no se nota
+  gl.outputColorSpace = THREE.SRGBColorSpace;
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1;
   const escena = new THREE.Scene();
   escena.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture;   // una por lienzo: no se puede compartir entre contextos de WebGL

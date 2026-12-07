@@ -138,6 +138,12 @@ for (const carpeta of ['js', 'pruebas', '3d']) {
   for (const f of fs.readdirSync(path.join(RAIZ, carpeta)).filter((x) => /\.(m?js|cjs)$/.test(x))) {
     const r = spawnSync(process.execPath, ['--check', path.join(RAIZ, carpeta, f)], { encoding: 'utf8' });
     if (r.status !== 0) mal(`${carpeta}/${f}`, `JavaScript mal escrito: ${(r.stderr || '').split(/\r?\n/).filter((l) => /Error/.test(l))[0] || 'no pasa node --check'}`);
+    // un comentario «//» metido en mitad de una línea se come el código que venía detrás: la sintaxis sigue siendo válida y no avisa nadie
+    fs.readFileSync(path.join(RAIZ, carpeta, f), 'utf8').split(/\r?\n/).forEach((l, n) => {
+      if (/^\s*\/\//.test(l)) return;
+      const m = l.match(/[;{})]\s+\/\/ (.*)$/);
+      if (m && /;\s*$/.test(m[1]) && /[=(]/.test(m[1])) mal(`${carpeta}/${f}`, `línea ${n + 1}: un comentario se está comiendo código («…${m[1].slice(-60)}»)`);
+    });
   }
 }
 

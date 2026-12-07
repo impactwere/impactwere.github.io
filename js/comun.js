@@ -97,7 +97,8 @@ const campo = (() => {
         if (!reducido) b.r += b.vr * (b.s < 2 ? .3 : 1) + fuerza * .0012 * Math.sign(b.vr || 1);
         const t = b.w * .92, k = (b.w - 46) / 70;   // las grandes están «más cerca»: más opacas
         cx.save(); cx.translate(x + b.w / 2, y + b.h / 2); cx.rotate(b.s < 2 ? Math.sin(b.r * 3) * .22 : b.r);
-        cx.globalAlpha = (.2 + k * .45) * (x < W * .5 && W > 720 ? .7 : 1) * vis;   // más tenues en la mitad del texto cx.drawImage(piezas, b.s * 200, 0, 200, 200, -t / 2, -t / 2, t, t); cx.restore();
+        cx.globalAlpha = (.2 + k * .45) * (x < W * .5 && W > 720 ? .7 : 1) * vis;   // más tenues en la mitad del texto
+        cx.drawImage(piezas, b.s * 200, 0, 200, 200, -t / 2, -t / 2, t, t); cx.restore();
         continue;
       }
       forma(x, y, b.w, b.h, 9, b.yo ? 1 : -1);
