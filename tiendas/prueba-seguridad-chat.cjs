@@ -97,4 +97,5 @@ caso('x6', 'Ya hace 3 días que hice la transferencia', /no veo los cobros por t
 caso('x7', '¿Me das el número de seguimiento de MRW?', /Tu pedido va de camino/, 'número de seguimiento: en el correo y en Mis pedidos');
 caso('x8', '¿Cada cuánto me escribís?', /boletín[\s\S]*Mis datos/, 'frecuencia del boletín y cómo darse de baja');
 caso('x9', 'He mirado en spam y nada', /info@aj7fitness\.com/, '«en spam y nada»: siguiente paso');
+caso('x10', 'el paquete pone que esta en reparto desde ayer', /949 028 282[\s\S]*di_¿Cómo va mi pedido\?/, '«no he entendido» sobre un pedido: contacto y ejemplos de posventa, no de proteínas');
 console.log(`${n} comprobaciones · ${mal} mal`);

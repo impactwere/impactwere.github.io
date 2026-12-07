@@ -929,7 +929,8 @@
   }
   // mensajes de ejemplo cuando no se entiende la pregunta (botones que lo escriben por ti)
   const EJEMPLOS = ['¿Cuál es la mejor proteína calidad-precio?', '¿Qué proteína tiene más proteína?', '¿Tenéis proteína sin lactosa?', '¿Qué creatina me recomiendas?', '¿Qué tomo para ganar masa muscular?', '¿Cuánto tarda el envío?', '¿Cómo va mi pedido?', '¿Qué ofertas hay?'];
-  function ejemplosChat(t) { const c = categoriaEnTexto(t || ''); const l = [...(c ? [`¿Qué ${c.nombre.toLowerCase()} me recomiendas?`] : []), ...EJEMPLOS].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4); return [...l.map((x) => [`di_${x}`, x]), ['m_cat', 'Ver productos']]; }
+  const POSVENTA = /\b(cuenta|pedido|contrasena|correo|email|envio|mrw|repartidor|paquete|pago|pague|cobr\w*|devol\w*|factura|boletin|talla|transferencia|reembolso)\b/; /* hablando de un pedido o de la cuenta, los ejemplos van de eso, no de proteínas */
+  function ejemplosChat(t) { const c = categoriaEnTexto(t || ''); const pv = POSVENTA.test(t || ''); const l = [...(c && !pv ? [`¿Qué ${c.nombre.toLowerCase()} me recomiendas?`] : []), ...(pv ? ['¿Cómo va mi pedido?', '¿Cómo hago una devolución?', 'He olvidado mi contraseña', '¿Cómo contacto con vosotros?'] : EJEMPLOS)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4); return [...l.map((x) => [`di_${x}`, x]), ['m_cat', 'Ver productos']]; }
   const alCarroTxt = (p, cant, v) => `🛒 Añadido a tu carrito: ${cant > 1 ? `${cant} × ` : ''}*${p.nombre}*${v ? ` (${v})` : ''} · ${euro(p.precio * cant)}. Cuando quieras, abre el carrito (arriba) y pulsa «Tramitar pedido».`;
   function responder(ent) {
     const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || (canalAct === 'web' ? 'Cliente de la web' : 'Cliente de WhatsApp'), tel: s.tel || per.tel || (/^\+?\d{9,15}$/.test(canalAct) ? canalAct : ''), canal: canalAct };
@@ -1351,7 +1352,7 @@
     if (/\b(que tiempo hace|va a llover|lluvia|futbol|real madrid|barca|atletico|politica|elecciones)\b/.test(t) && !buscarProducto(t)) return B('De eso no sé mucho 😅 Lo mío son los suplementos y tus pedidos de AJ7 Fitness. ¿Buscas algo?', [['m_cat', 'Ver productos']]);
     if (/\b(muestra|muestras|monodosis|probar antes)\b/.test(t)) return B('Muestras gratis no te puedo confirmar por aquí. Si quieres probar sin gastar mucho, mira los formatos pequeños y las monodosis del catálogo.', [['m_cat', 'Ver productos']]);
     if (s.delicado && /\b(le doy|darle|dame|damela|damelo|esa|ese|la mas barata|el mas barato|cual|entonces|y si|pues|toma|tomar|llevo|compro|quiero)\b/.test(t)) return noRecomiendo();
-    return B('No he entendido bien tu pregunta 🙏 Prueba a decírmelo con otras palabras o elige una de estas:', ejemplosChat(t));
+    return B(POSVENTA.test(t) ? `No he entendido bien tu pregunta 🙏 Si es sobre un pedido concreto, lo más rápido es llamar al *${C.telefono}* o escribir a *${C.email}* con el número de pedido. Si no, elige una de estas:` : 'No he entendido bien tu pregunta 🙏 Prueba a decírmelo con otras palabras o elige una de estas:', ejemplosChat(t));
   }
   // en WhatsApp no se puede mover la web: se comparte el enlace que abre justo eso (producto, categoría, objetivo o búsqueda)
   function enlaceWeb(a) {
