@@ -23,6 +23,8 @@
     });
   }
   window.PIDE = pide;
+  // «Volver a los datos de ejemplo» solo existe en la demostración (sin servidor) o en el servidor de pruebas: nunca en una tienda con datos reales
+  let srvPrueba = false; window.TO.modoPrueba?.().then((v) => { srvPrueba = !!v; }); const demoVale = () => !window.TO.servidor?.().api || srvPrueba;
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
   const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
@@ -198,7 +200,7 @@
     if (pest === 'usuarios') return vistaUsuarios();
     if (pest === 'planes') return vistaPlanes();
     if (pest === 'productos' && window.ADMIN) return window.ADMIN.vista();
-    if (pest === 'seguridad' && window.SEGURIDAD) return window.SEGURIDAD.vista() + (C.propuesta ? `<div class="bloque demo-b"><h3>Datos de ejemplo</h3><p class="nota">Este portal funciona ahora con pedidos y clientes inventados, para que podáis probarlo sin miedo. Con este botón vuelve todo al punto de partida.</p><button class="b2" data-a="reiniciar">Volver a los datos de ejemplo</button></div>` : '');
+    if (pest === 'seguridad' && window.SEGURIDAD) return window.SEGURIDAD.vista() + (C.propuesta && demoVale() ? `<div class="bloque demo-b"><h3>Datos de ejemplo</h3><p class="nota">Este portal funciona ahora con pedidos y clientes inventados, para que podáis probarlo sin miedo. Con este botón vuelve todo al punto de partida.</p><button class="b2" data-a="reiniciar">Volver a los datos de ejemplo</button></div>` : '');
     const S = E(); const peds = S.pedidos;
     const bajos = C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo);
     const ab = abiertos(); const deHoy = peds.filter((p) => p.ts >= hoy0() && ventas(p));
@@ -359,7 +361,7 @@
       if (d.a === 'bol-copia-texto') window.TO.cuentaLog?.('Boletín de ofertas preparado'); return;
     }
     if (d.a === 'hecho') { const a = E().avisos.find((x) => x.id === d.id); if (a) { a.hecho = true; window.TO.cambio(); } }
-    if (d.a === 'reiniciar' && await pide({ titulo: '¿Volver a los datos de ejemplo?', texto: 'Se borran los pedidos y los cambios hechos en esta demostración.', ok: 'Sí, reiniciar', peligro: true })) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
+    if (d.a === 'reiniciar' && demoVale() && await pide({ titulo: '¿Volver a los datos de ejemplo?', texto: 'Se borran los pedidos y los cambios hechos en esta demostración.', ok: 'Sí, reiniciar', peligro: true })) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }
   });
   document.addEventListener('change', (e) => { if (e.target.dataset?.notaPlan) { window.TO.notaPlan(e.target.dataset.notaPlan, e.target.value); toast('Apuntes guardados.'); } });
   document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } if (e.target.id === 'qPed') { qPed = e.target.value; pintar(true); } if (e.target.id === 'qUsu') { qUsu = e.target.value; pintar(true); } if (e.target.id === 'qLog') { qLog = e.target.value; pintar(true); } });
