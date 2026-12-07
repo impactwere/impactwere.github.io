@@ -158,7 +158,7 @@
     $('edTit').textContent = id ? 'Editar producto' : copiaDe ? 'Duplicar producto' : 'Nuevo producto';
     $('edSub').textContent = id ? `${nombreCat(p.cat)} · ref. ${p.id}` : 'Rellena lo básico: nombre, precio y foto. Lo demás puedes completarlo después.';
     f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = p.precio != null ? Number(p.precio).toFixed(2) : ''; f.antes.value = p.antes || '';
-    f.stock.value = s?.stock ?? 0; f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || '';
+    f.stock.value = s?.stock ?? 0; f.stock.dataset.abierto = f.stock.value; /* para saber si se tocó */ f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || '';
     f.varNombre.value = p.variantes?.nombre || ''; f.varOps.value = (p.variantes?.opciones || []).join(', ');
     f.querySelectorAll('[name=obj]').forEach((x) => { x.checked = (p.objetivos || []).includes(x.value); });
     f.visible.checked = !p.oculto; f.destacado.checked = !!p.destacado; f.nuevo.checked = id ? !!p.nuevo : true;
@@ -170,7 +170,8 @@
   function leer() {
     const f = $('fProd'); const ops = f.varOps.value.split(',').map((x) => x.trim()).filter(Boolean);
     return { nombre: f.nombre.value.trim(), marca: f.marca.value.trim(), cat: f.cat.value, precio: Number(f.precio.value), antes: f.antes.value ? Number(f.antes.value) : null,
-      stock: f.stock.value === '' ? 0 : Number(f.stock.value), minimo: f.minimo.value === '' ? 3 : Number(f.minimo.value), detalle: f.detalle.value.trim(),
+      // el stock solo se envía si se cambió en el editor: si entra una venta mientras está abierto, no se pisa con el valor de antes
+      ...(f.stock.value !== f.stock.dataset.abierto || !actual ? { stock: f.stock.value === '' ? 0 : Number(f.stock.value) } : {}), minimo: f.minimo.value === '' ? 3 : Number(f.minimo.value), detalle: f.detalle.value.trim(),
       variantes: f.varNombre.value && ops.length ? { nombre: f.varNombre.value, opciones: ops } : null, objetivos: [...f.querySelectorAll('[name=obj]:checked')].map((x) => x.value),
       oculto: !f.visible.checked, destacado: f.destacado.checked, nuevo: f.nuevo.checked, img: foto || null, grande: foto || null };
   }

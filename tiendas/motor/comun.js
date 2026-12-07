@@ -256,7 +256,7 @@
     const cl = (E.clientes || []).find((c) => c.email === e || (c.alias || []).includes(e)); const mails = new Set(cl ? [cl.email, ...(cl.alias || [])] : [e]);
     let ganados = 0, gastados = 0; const mov = [];
     for (const p of [...E.pedidos].filter((x) => mails.has(String(x.cliente?.email || '').toLowerCase()) && x.estado !== 'anulado').sort((a, b) => a.ts - b.ts)) {
-      const g = Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); ganados += g; if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
+      const g = p.estado === 'pendiente' ? 0 : Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); ganados += g; /* sin pagar todavía: aún no da puntos */ if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
       if (p.canje?.puntos) { gastados += p.canje.puntos; mov.push({ ts: p.ts, n: -p.canje.puntos, txt: `Canje: ${p.canje.nombre}` }); }
     }
     return { saldo: ganados - gastados, ganados, gastados, mov: mov.reverse() };
@@ -309,6 +309,7 @@
     const p = E.pedidos.find((x) => x.id === id); if (!p || p.estado === estado) return;
     if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) { E.productos[l.id].stock += l.cant; mover(`Anulado ${p.id}: +${l.cant} × ${prodCfg(l.id)?.nombre || l.id} vuelven al stock (${E.productos[l.id].stock})`, { tipo: 'stock', prod: l.id, delta: l.cant, stock: E.productos[l.id].stock, pedido: p.id }); } }
     for (const pl of E.planes || []) if (pl.pedido === p.id) { if (estado === 'anulado') pl.estado = 'anulado'; else if (pl.estado === 'pago' && ['pagado', 'entregado', 'preparado'].includes(estado)) pl.estado = 'nuevo'; }
+    if (estado === 'anulado' && p.estado !== 'anulado' && p.cupon?.codigo) { const cu = cupones().find((x) => x.codigo === p.cupon.codigo); if (cu && cu.usos > 0) cu.usos--; } // el uso del código vuelve a estar libre
     if (p.servicio && estado === 'pagado') estado = 'entregado';
     p.estado = estado; if (estado === 'enviado') { const sg = String(extra.seguimiento || '').trim().slice(0, 40); if (sg) p.seguimiento = sg; else delete p.seguimiento; } // el número de seguimiento solo si lo da la tienda: nunca uno inventado
     mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
