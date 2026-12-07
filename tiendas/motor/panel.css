@@ -794,3 +794,11 @@ body.revision .u-av{background:#f59e0b;color:#111}
 #acceso .acc-demo{margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--marca) 55%,transparent);background:color-mix(in srgb,var(--marca) 10%,transparent);font-size:13.5px}
 #acceso .acc-demo b{font:800 16px/1 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--tinta)}
 body.revision #cont :is(input,select,textarea):disabled{opacity:.6;cursor:not-allowed}
+.captcha-c[hidden],#acceso [hidden]{display:none!important}
+#acceso .acc-cod{box-sizing:border-box;width:100%;max-width:100%}
+#cintaRev span{opacity:.92}
+@media (max-width:560px){#acceso .acc-cod{font-size:26px;letter-spacing:.3em;padding-left:16px}#cintaRev{flex-direction:column;gap:1px;padding:7px 12px;font-size:12.5px}}
+body.revision [data-rev]{opacity:.42!important;cursor:not-allowed!important;filter:saturate(.4)}
+body.revision [data-adm="nuevo"],body.revision [data-adm="cup-nuevo"]{display:none!important}
+#acceso .acc-ayuda{margin:10px 0 0;font-size:13px;color:var(--suave);text-align:center}
+@media (max-width:560px){#acceso .enl-acc{min-height:44px;padding:10px 4px;font-size:14px}#acceso .ver-clave{min-height:40px;min-width:48px}#acceso .recuerda{min-height:44px;font-size:14px}#acceso .acc-caja{padding-left:18px;padding-right:18px;box-sizing:border-box;max-width:calc(100vw - 20px)}}

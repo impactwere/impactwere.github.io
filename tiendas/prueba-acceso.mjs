@@ -33,9 +33,9 @@ await vacia('#fAcceso [name=correo]'); await vacia('#fAcceso [name=clave]');
 await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com');
 for (let i = 1; i <= 2; i++) { await vacia('#fAcceso [name=clave]'); await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(900); }
 ok(/Correo o contraseña incorrectos/.test(await texto('#accMsg')), 'contraseña mal: dice «Correo o contraseña incorrectos» (sin desvelar si la cuenta existe)');
-ok(await p.$eval('#accCaptcha', (e) => e.hidden), 'con 2 fallos todavía no pide la comprobación anti-bots');
+ok(await p.$eval('#accCaptcha', (e) => e.hidden && getComputedStyle(e).display === 'none'), 'con 2 fallos todavía no pide la comprobación anti-bots (ni se ve)');
 await vacia('#fAcceso [name=clave]'); await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(900);
-ok(!(await p.$eval('#accCaptcha', (e) => e.hidden)), 'al 3.er fallo pide confirmar que es una persona');
+ok(await p.$eval('#accCaptcha', (e) => !e.hidden && getComputedStyle(e).display !== 'none'), 'al 3.er fallo pide confirmar que es una persona');
 ok(/quedan 2 intentos/.test(await texto('#accMsg')), 'avisa de cuántos intentos quedan');
 await p.type('#fAcceso [name=clave]', 'mal'); await clic('#fAcceso .acc-entrar'); await espera(300);
 ok(/confirma que eres una persona/.test(await texto('#accMsg')), 'sin la comprobación no deja intentarlo');

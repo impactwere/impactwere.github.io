@@ -107,7 +107,8 @@
           <button class="p acc-entrar" type="submit">Comprobar y entrar</button>
         </form>
         <div class="acc-fila acc-fila2"><button type="button" class="enl-acc" data-cod="otro">Enviarme otro código</button><button type="button" class="enl-acc" data-cod="volver">Volver</button></div>
-        <p class="acc-seg">🔒 Verificación en dos pasos · sin el código nadie entra, aunque sepa la contraseña</p>`;
+        <p class="acc-ayuda">¿No ves el correo? Mira en la carpeta de spam o pide otro código.</p>
+        <p class="acc-seg">🔒 Sin este código no entra nadie, aunque tenga tu contraseña</p>`;
       const f2 = caja.querySelector('#fCodigo'); const m2 = (t, tipo = 'error') => { const m = caja.querySelector('#accMsg2'); m.textContent = t; m.className = `acc-msg ${tipo}`; m.hidden = !t; }; setTimeout(() => f2.codigo.focus(), 50);
       f2.codigo.addEventListener('input', () => { f2.codigo.value = f2.codigo.value.replace(/\D/g, '').slice(0, 6); m2(''); if (f2.codigo.value.length === 6) f2.requestSubmit(); });
       caja.addEventListener('click', async (e) => { const a = e.target.closest('[data-cod]')?.dataset.cod; if (!a) return;
@@ -130,7 +131,7 @@
     const d = document.getElementById('acceso'); d.classList.add('sale'); setTimeout(() => { d.remove(); document.body.classList.remove('con-acceso'); }, 220);
     pintaUsuario(); window.SEGURIDAD?.repinta?.();
     if (s.rol === 'admin') aviso(`Hola, ${s.nombre}. Ya puedes gestionar la tienda.`);
-    if (s.rol === 'revisor') aviso('Has entrado en modo revisión: puedes verlo todo, sin datos personales y sin cambiar nada.');
+    if (s.rol === 'revisor') aviso('Modo revisión: solo lectura. Los datos personales de los clientes están ocultos.');
   }
   function sale() { window.TO?.salirServidor?.(); sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); ses = null; pintaUsuario(); pantalla(); }
 
@@ -143,7 +144,7 @@
     u.innerHTML = `<span class="u-av ${inv ? 'inv' : ''}" aria-hidden="true">${esc(ses.nombre.charAt(0))}</span><span class="u-txt"><b>${esc(ses.nombre)}</b><small>${inv || rev ? 'Solo lectura' : SIN ? 'Acceso completo' : 'Administrador'}</small></span>
       ${SIN ? '' : `<button data-acc-salir>${inv ? 'Iniciar sesión' : 'Salir'}</button>`}`;
     document.body.classList.toggle('invitado', inv || rev); document.body.classList.toggle('revision', rev); if (rev) apagaCampos(); else document.querySelectorAll('[data-rev]').forEach((c) => { c.disabled = false; c.removeAttribute('title'); delete c.dataset.rev; });
-    { let c = document.getElementById('cintaRev'); if (rev && !c) { c = document.createElement('div'); c.id = 'cintaRev'; c.setAttribute('role', 'status'); c.innerHTML = '<b>Modo revisión</b> · solo lectura · los datos personales de los clientes no se muestran'; document.querySelector('.barra')?.after(c); } else if (!rev && c) c.remove(); }
+    { let c = document.getElementById('cintaRev'); if (rev && !c) { c = document.createElement('div'); c.id = 'cintaRev'; c.setAttribute('role', 'status'); c.innerHTML = '<b>Modo revisión</b><span>Solo lectura · los datos personales de los clientes no se muestran</span>'; document.querySelector('.barra')?.after(c); } else if (!rev && c) c.remove(); }
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-acc-salir]')) sale(); });
 
@@ -152,7 +153,7 @@
   function pideAcceso() {
     let p = document.getElementById('pideAcceso');
     if (!p) { p = document.createElement('div'); p.id = 'pideAcceso'; p.setAttribute('role', 'alert'); document.body.append(p); }
-    p.innerHTML = ses?.rol === 'revisor' ? '<span>Esta cuenta es de solo lectura: puedes verlo todo, pero no cambiar nada.</span><button class="x" aria-label="Cerrar">✕</button>' : '<span>Estás como invitado: para cambiar algo, inicia sesión.</span><button data-acc-salir>Iniciar sesión</button><button class="x" aria-label="Cerrar">✕</button>';
+    p.innerHTML = ses?.rol === 'revisor' ? '<span>Modo revisión: esta cuenta es de solo lectura y no puede cambiar nada.</span><button class="x" aria-label="Cerrar">✕</button>' : '<span>Estás como invitado: para cambiar algo, inicia sesión.</span><button data-acc-salir>Iniciar sesión</button><button class="x" aria-label="Cerrar">✕</button>';
     p.classList.add('ver'); clearTimeout(pideAcceso.t); pideAcceso.t = setTimeout(() => p.classList.remove('ver'), 5000);
     p.querySelector('.x').onclick = () => p.classList.remove('ver');
   }
@@ -162,7 +163,8 @@
   document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-uds], .fid-b input, .fid-b select, [data-k]'); if (i && bloquea(e) && 'defaultValue' in i && i.type !== 'checkbox') i.value = i.defaultValue; }, true);
   // cuenta de revisión: los campos que cambian algo salen desactivados (los buscadores y filtros siguen funcionando)
   const LIBRES = '[type="search"], .sel-c, [placeholder^="Buscar"], [data-flog], [id^="q"]'; let tApaga = 0;
-  function apagaCampos() { tApaga = 0; if (ses?.rol !== 'revisor') return; document.querySelectorAll('#cont input, #cont select, #cont textarea, dialog input, dialog select, dialog textarea').forEach((c) => { if (c.disabled || c.matches(LIBRES) || c.closest('#acceso')) return; c.disabled = true; c.dataset.rev = '1'; c.title = 'Solo lectura'; }); }
+  function apagaCampos() { tApaga = 0; if (ses?.rol !== 'revisor') return; document.querySelectorAll('#cont input, #cont select, #cont textarea, dialog input, dialog select, dialog textarea').forEach((c) => { if (c.disabled || c.matches(LIBRES) || c.closest('#acceso')) return; c.disabled = true; c.dataset.rev = '1'; c.title = 'Solo lectura'; });
+    document.querySelectorAll(CAMBIA).forEach((c) => { if (c.dataset.rev || c.closest('#acceso') || !('disabled' in c)) return; c.disabled = true; c.dataset.rev = '1'; c.title = 'Solo lectura: esta cuenta no puede cambiar nada'; c.setAttribute('aria-disabled', 'true'); }); }
   new MutationObserver(() => { if (ses?.rol === 'revisor' && !tApaga) tApaga = requestAnimationFrame(apagaCampos); }).observe(document.body, { childList: true, subtree: true });
   function aviso(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); setTimeout(() => el.classList.remove('ver'), 3500); }
 
