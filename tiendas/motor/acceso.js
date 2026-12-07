@@ -10,6 +10,10 @@
   const MAX = 5; const CAPTCHA_DESDE = 3; const BLOQUEO = 5 * 60e3;
   const leer = (k, s = localStorage) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
   let ses = SIN ? { nombre: 'Equipo', rol: 'admin' } : (leer(CLAVE, sessionStorage) || leer(CLAVE));
+  // Sesión viva: mientras alguien usa el portal se apunta la hora en el equipo. Una pestaña nueva la continúa si hace menos de 20 minutos;
+  // si no (se cerró el navegador y se vuelve más tarde), la sesión del servidor se cierra de verdad y hay que entrar otra vez.
+  const KVIVA = `${CLAVE}-viva`; const VIVA_MAX = 20 * 60e3; const marcaViva = () => { try { if (ses && !SIN) localStorage.setItem(KVIVA, JSON.stringify({ ses, ts: Date.now() })); } catch { /* nada */ } };
+  if (!ses && !SIN) { const v = leer(KVIVA); if (v?.ses && Date.now() - v.ts < VIVA_MAX) { ses = v.ses; try { sessionStorage.setItem(CLAVE, JSON.stringify(ses)); } catch { /* nada */ } } }
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nombreDe = (correo) => { const n = correo.split('@')[0].split(/[._-]/)[0]; return n.charAt(0).toUpperCase() + n.slice(1); };
   const logo = C.logo ? `<img src="${esc(C.logo)}" alt="">` : esc(C.marcaCorta || C.nombre);
@@ -126,14 +130,14 @@
     pideCaptcha(); bloqueado();
   }
   function entra(s, recordar) {
-    clearInterval(reloj); ses = s; const txt = JSON.stringify(s);
+    clearInterval(reloj); ses = s; const txt = JSON.stringify(s); marcaViva();
     sessionStorage.setItem(CLAVE, txt); if (recordar) localStorage.setItem(CLAVE, txt); else localStorage.removeItem(CLAVE);
     const d = document.getElementById('acceso'); d.classList.add('sale'); setTimeout(() => { d.remove(); document.body.classList.remove('con-acceso'); }, 220);
     pintaUsuario(); window.SEGURIDAD?.repinta?.();
     if (s.rol === 'admin') aviso(`Hola, ${s.nombre}. Ya puedes gestionar la tienda.`);
     if (s.rol === 'revisor') aviso('Modo revisión: solo lectura. Los datos personales de los clientes están ocultos.');
   }
-  function sale() { window.TO?.salirServidor?.(); sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); ses = null; pintaUsuario(); pantalla(); }
+  function sale() { window.TO?.salirServidor?.(); sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); localStorage.removeItem(KVIVA); ses = null; pintaUsuario(); pantalla(); }
 
   // ---------------------------------------------------------------- quién está dentro (en la cabecera)
   function pintaUsuario() {
@@ -297,13 +301,13 @@
   }
   window.SEGURIDAD = { vista, repinta() {}, cifra, descifra, fuerte };
   // sesión cerrada sola tras 20 minutos sin tocar nada (si alguien deja el ordenador abierto en la tienda)
-  { const INACT = 20 * 60e3; let ultimo = Date.now(); const toca = () => { ultimo = Date.now(); };
+  { const INACT = 20 * 60e3; let ultimo = Date.now(); let tViva = 0; const toca = () => { ultimo = Date.now(); if (ultimo - tViva > 15e3) { tViva = ultimo; marcaViva(); } };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
     setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
   window.ACCESO = { invitado: () => ['invitado', 'revisor'].includes(ses?.rol), revisor: () => ses?.rol === 'revisor' };
 
   const arranca = () => {
-    pintaUsuario(); if (!ses && !SIN) pantalla();
+    pintaUsuario(); if (!ses && !SIN) { pantalla(); if (window.TO?.servidor?.().api && window.TO.servidor().sesion) window.TO.salirServidor(); } else marcaViva(); // sin sesión en esta pestaña ni reciente en el equipo: se cierra también la del servidor (no quedan datos detrás de la pantalla de entrada)
     // con servidor, el portal necesita su sesión para ver pedidos y clientes. Sin contraseña solo vale en el mismo ordenador del servidor (pruebas);
     // si el servidor pide la contraseña del equipo, se enseña el acceso aunque el portal sea «sin login».
     const T = window.TO; if (T?.servidor?.().api && !T.servidor().sesion && (SIN || ses)) T.gestorServidor('').then((r) => { if (!r.ok) { ses = null; sessionStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE); pantalla(); } });
