@@ -84,4 +84,17 @@ caso('u4', 'la creatina creapure 500g', /Creapure/, 've la creatina');
 caso('u4', 'cuanto me sale con el envio', /34,90 €[^\n]*en total/, '«¿cuánto me sale con el envío?» suma el envío del producto');
 caso('u5', 'el shaker', /Shaker/, 've el shaker');
 caso('u5', 'cuanto me sale con el envio', /2,00 € \+ 5,50 € de envío = \*7,50 €\*/, 'shaker con envío: 7,50 €');
+// ronda Haiku 5 (7-12): cuentas y posventa
+caso('x1', 'quiero borrar mi cuenta', /Borrar mi cuenta/, 'borrar la cuenta');
+caso('x1', 'Vale, bórrala ya', /no puedo borrarla[\s\S]*Borrar mi cuenta/, '«bórrala ya»: no finge que la ha borrado');
+caso('x2', 'El repartidor de MRW no me encontró en casa y dejó un aviso, ¿qué pasa ahora?', /aviso[\s\S]*info@aj7fitness\.com/, 'MRW no le encontró');
+caso('x2', '¿Me lo pueden dejar con un vecino?', /info@aj7fitness\.com/, '¿con un vecino?: sin «no he entendido»');
+caso('x3', 'Quiero pagarlo por Bizum en vez de con tarjeta', /no cambia de forma de pago/, 'cambiar la forma de pago de un pedido hecho');
+caso('x4', '¿Entonces qué hago para no quedarme con el pedido?', /rechazarlo[\s\S]*devolverlo/, 'pedido ya enviado: rechazar o devolver');
+caso('x5', 'tengo una camiseta que me queda pequeña', /talla|14 días/i, 'camiseta pequeña');
+caso('x5', '¿Me la cambiáis por una talla más?', /^(?![\s\S]*foto del producto)[\s\S]*14 días/, 'cambio de talla: no lo trata como producto roto');
+caso('x6', 'Ya hace 3 días que hice la transferencia', /no veo los cobros por transferencia[\s\S]*justificante/, 'transferencia hecha hace días');
+caso('x7', '¿Me das el número de seguimiento de MRW?', /Tu pedido va de camino/, 'número de seguimiento: en el correo y en Mis pedidos');
+caso('x8', '¿Cada cuánto me escribís?', /boletín[\s\S]*Mis datos/, 'frecuencia del boletín y cómo darse de baja');
+caso('x9', 'He mirado en spam y nada', /info@aj7fitness\.com/, '«en spam y nada»: siguiente paso');
 console.log(`${n} comprobaciones · ${mal} mal`);

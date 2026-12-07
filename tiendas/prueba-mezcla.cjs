@@ -28,7 +28,7 @@ caso('x11', '¿cuánto dura si tomo 2 al día?', /Con \*2 al día\* te duran uno
 caso('x11', 'como se toma', /Ración: .1 cápsula al día|no te doy una cifra a ciegas/, 'cápsulas: dosis de la etiqueta, sin inventar gramos');
 caso('x12', 'Compárame la Llave Ácida de 340 g con la Creapure de 500 g, ¿cuál sale mejor por gramo?', /Te comparo los dos/, 'compara dos creatinas por tamaño');
 caso('x12', 'Pues apártame los 2 botes de Creapure 500 g para recoger en tienda', /2 × Premium Creatina Creapure monohidrato 500G/, 'aparta lo que se nombra y cuántos');
-caso('x13', '¿Cómo recupero la contraseña?', /contraseña olvidada/, 'recuperar la contraseña (no RecoPro)');
+caso('x13', '¿Cómo recupero la contraseña?', /¿Olvidaste la contraseña?/, 'recuperar la contraseña (no RecoPro)');
 caso('x14', '¿La HydroBeef de 900 g es sin lactosa? Es de vacuno, ¿no?', /HydroBeef[\s\S]*no lleva lactosa/, 'lactosa de un producto concreto');
 caso('x14', 'Dime solo una proteína sin lactosa de verdad', /Te diría \*GN NUTRITION HydroBeef/, 'una sola sin lactosa');
 caso('x15', 'Con 20 € al mes, ¿qué me llevo?', /Con 20 € de tope/, 'presupuesto con «con 20 €»');
