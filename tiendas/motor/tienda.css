@@ -1108,3 +1108,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .form label+.error{margin:-4px 0 10px;grid-column:1/-1}
 .form .check.falta{outline:2px solid #ef4444;outline-offset:6px;border-radius:8px}
 @media (max-width:900px){.compra-m .form{scroll-margin-bottom:110px}.compra-m .form .error:not([hidden]){scroll-margin-bottom:120px}.compra-m .form .check{scroll-margin-bottom:140px}}
+.error.bien{color:var(--ok,#16a34a);font-weight:600}
+.cu-olv{margin:-6px 0 10px;text-align:right;font-size:14px}

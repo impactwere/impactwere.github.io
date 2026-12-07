@@ -1436,6 +1436,9 @@
       if (!API) return null; try { const r = await fetch(`${API}/foto`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ datos }) }); const d = await r.json().catch(() => ({})); return r.ok && d.url ? d.url : null; } catch { return null; }
     },
     entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
+    // «¿olvidaste la contraseña?»: el servidor manda un enlace de un solo uso (sin servidor no se puede)
+    async olvidoServidor(email) { if (!API) return { ok: false, sinServidor: true }; try { const r = await fetch(`${API}/olvido`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email }) }); const d = await r.json().catch(() => ({})); return r.ok ? { ok: true } : { ok: false, msg: d.error || 'No se ha podido enviar. Inténtalo de nuevo en un momento.' }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
+    async restablecerServidor(token, clave) { if (!API) return { ok: false, msg: 'Sin conexión con la tienda.' }; try { const r = await fetch(`${API}/restablecer`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ token, clave }) }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido cambiar.' }; ponFicha(d.ficha); await bajaYa(); return { ok: true, email: d.email }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     googleServidor: (credential) => sesionServidor('google', { credential }), // cuenta de cliente con Google (el servidor comprueba el token con Google)
     async googleId() { if (!API) return ''; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); return d.google || ''; } catch { return ''; } },
     // portal con cuentas y dos pasos: {correo, clave} → {paso2, enviadoA}; {paso2, codigo} → sesión con su rol

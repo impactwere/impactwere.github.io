@@ -385,7 +385,7 @@
     };
     const fila = (p, acc) => { const ag = stock(p.id) <= 0; return `<li class="cu-prod"><button class="mini" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}</button><div class="cu-pt"><button class="cu-pn" data-ver="${esc(p.id)}">${esc(p.nombre)}</button><span>${euro(p.precio)} · <em class="${ag ? 'ag' : 'ok'}">${ag ? 'Agotado' : 'En stock'}</em></span></div><div class="cu-pa">${acc(p, ag)}</div></li>`; };
     let cuerpo = '';
-    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e e-${esc(p.estado)}">${esc(p.servicio && p.estado !== 'anulado' ? (window.TO.ESTADOS_PLAN[(S.planes || []).find((x) => x.pedido === p.id)?.estado] || 'Plan') : window.TO.ESTADOS[p.estado] || p.estado)}</em><b class="cu-tot">${euro(p.total)}</b></div>${prog(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(`${l.cant} × ${q.nombre}`)}" aria-label="${esc(`${l.cant} × ${q.nombre}`)}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">' + IC('regalo') + '</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}`).join(' · ')}</p></div>${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}</li>`).join('')}</ul>` : vacio(IL('pedidos', IC('perfil-pedidos')), 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí verás en qué punto está, paso a paso.', '<button class="btn" data-cierra-modal>Ver productos</button>');
+    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e e-${esc(p.estado)}">${esc(p.servicio && p.estado !== 'anulado' ? (window.TO.ESTADOS_PLAN[(S.planes || []).find((x) => x.pedido === p.id)?.estado] || 'Plan') : p.estado === 'pagado' && p.pago === 'reembolso' ? 'Confirmado · pagas al recibirlo' : window.TO.ESTADOS[p.estado] || p.estado)}</em><b class="cu-tot">${euro(p.total)}</b></div>${prog(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(`${l.cant} × ${q.nombre}`)}" aria-label="${esc(`${l.cant} × ${q.nombre}`)}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">' + IC('regalo') + '</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}`).join(' · ')}</p></div>${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}</li>`).join('')}</ul>` : vacio(IL('pedidos', IC('perfil-pedidos')), 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí verás en qué punto está, paso a paso.', '<button class="btn" data-cierra-modal>Ver productos</button>');
     else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio(IL('favoritos', IC('perfil-favoritos')), 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
     else if (tab === 'puntos' && misPuntos()) { const pt = misPuntos(); const F = window.TO.FID(); const sig = window.TO.premios().filter((x) => x.puntos > pt.saldo).sort((x, y) => x.puntos - y.puntos)[0]; cuerpo = `<div class="cu-card pts-cu"><div class="pts-hero"><span class="medalla">${IC('perfil-puntos')}</span><b><span data-cuenta="${pt.saldo}">${pt.saldo}</span><small>puntos</small></b><p>Cada compra suma ${F.porEuro === 1 ? '1 punto' : `${F.porEuro} puntos`} por euro (sin contar el envío). Un premio por pedido.</p><div class="pts-sig">${sig ? `<span><b style="font-size:12px">Próximo premio: ${esc(sig.nombre)}</b><em style="font-style:normal">te faltan ${sig.puntos - pt.saldo}</em></span><div class="pts-barra"><i data-w="${Math.round(100 * pt.saldo / sig.puntos)}"></i></div>` : '<span><b style="font-size:12px">Ya puedes canjear cualquier premio</b></span><div class="pts-barra"><i data-w="100"></i></div>'}</div></div><ul class="pts-prem">${window.TO.premios().map((x) => `<li class="${pt.saldo >= x.puntos ? 'si' : ''}"><b>${esc(x.nombre)}</b><span>${x.puntos} puntos${pt.saldo >= x.puntos ? ' · ya puedes' : ` · te faltan ${x.puntos - pt.saldo}`}</span><span class="mini-b"><i style="width:${Math.min(100, Math.round(100 * pt.saldo / x.puntos))}%"></i></span></li>`).join('')}</ul>${pt.mov.length ? `<h4>Movimientos</h4><ul class="pts-mov">${pt.mov.slice(0, 12).map((m) => `<li><span>${fecha(m.ts)} · ${esc(m.txt)}</span><b class="${m.n > 0 ? 'mas' : 'menos'}">${m.n > 0 ? '+' : ''}${m.n}</b></li>`).join('')}</ul>` : '<p class="cu-nota">Aún no tienes movimientos: tu primera compra empieza a sumar.</p>'}</div>`; }
     else if (tab === 'avisos') cuerpo = `<p class="cu-nota">${IC('perfil-avisos')} Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
@@ -437,6 +437,7 @@
         ${crear ? '<label>Nombre<input name="nombre" autocomplete="name" required></label>' : ''}
         <label>Correo<input name="email" type="email" autocomplete="email" required></label>
         <label>Contraseña<input name="clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" required minlength="8"></label>
+        ${crear ? '' : '<p class="cu-olv"><button class="enlace" type="button" data-cu-olvido>¿Olvidaste la contraseña?</button></p>'}
         ${crear ? '<p class="nota">Mínimo 8 caracteres, con letras y números.</p><label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional; te puedes dar de baja cuando quieras).</span></label><label class="check"><input type="checkbox" name="legal" required><span>He leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>' : ''}
         <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="error" id="eCuenta" role="alert" hidden></p>
@@ -577,6 +578,31 @@
     if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
+  }
+  // ¿olvidaste la contraseña?: con servidor llega un enlace por correo; sin él (demo), se explica a quién escribir
+  document.addEventListener('click', async (ev) => { const b = ev.target.closest('[data-cu-olvido]'); if (!b) return; const f = $('fCuenta'); const e = $('eCuenta'); if (!f || !e) return;
+    const email = String(f.email.value || '').trim().toLowerCase(); const di = (t, bien) => { e.hidden = false; e.textContent = t; e.classList.toggle('bien', !!bien); };
+    if (!CORREO_OK.test(email)) { di('Escribe arriba tu correo y vuelve a pulsar «¿Olvidaste la contraseña?».'); f.email.focus(); return; }
+    b.disabled = true; const r = await TO.olvidoServidor(email); b.disabled = false;
+    if (r.sinServidor) return di(`Escríbenos a ${C.email || 'la tienda'} desde ese correo y te ayudamos a recuperar la cuenta.`, true);
+    if (!r.ok) return di(r.msg);
+    di(`Si hay una cuenta con ${email}, te acabamos de enviar un enlace para poner una contraseña nueva (vale 30 minutos). Mira también en spam.`, true); });
+  function abreRestablecer(token) {
+    modal(`<div class="cuenta-m"><h2 id="mTit">Pon una contraseña nueva</h2><form id="fRestablece" class="form" novalidate data-token="${esc(token)}">
+      <label>Contraseña nueva<input name="clave" type="password" autocomplete="new-password" required minlength="8"></label>
+      <label>Repítela<input name="clave2" type="password" autocomplete="new-password" required minlength="8"></label>
+      <p class="nota">Mínimo 8 caracteres, con letras y números.</p>
+      <p class="error" id="eRestablece" role="alert" hidden></p>
+      <button class="btn ancho grande">Guardar y entrar</button></form></div>`, 'Contraseña nueva');
+    $('fRestablece')?.clave.focus();
+  }
+  async function restablece(f) {
+    const v = Object.fromEntries(new FormData(f)); const err = (t) => { const e = $('eRestablece'); e.hidden = false; e.textContent = t; };
+    if (!(v.clave.length >= 8 && /[a-zñ]/i.test(v.clave) && /\d/.test(v.clave))) return err('La contraseña necesita 8 caracteres o más, con letras y números.');
+    if (v.clave !== v.clave2) return err('Las dos contraseñas no coinciden.');
+    const b = f.querySelector('.btn'); b.disabled = true; const r = await TO.restablecerServidor(f.dataset.token, v.clave); b.disabled = false; if (!r.ok) return err(r.msg);
+    const cs = clientes().find((x) => x.email === r.email); history.replaceState(null, '', location.pathname + location.search);
+    if (cs) { entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo' }); toast('Contraseña cambiada. Ya estás dentro.'); } else { cierraModal?.(); toast('Contraseña cambiada. Ya puedes entrar con ella.'); }
   }
   /* el script de Google se carga solo al pulsar «Continuar con Google» (abreGoogle) */
   function bloquePuntos() {
@@ -943,6 +969,7 @@
     if (f.id === 'fPerfilCuenta') { guardaPerfilCuenta(f); return; }
     if (f.id === 'fPerfilClave') { cambiaClave(f); return; }
     if (f.id === 'fCuenta') { enviaCuenta(f); return; }
+    if (f.id === 'fRestablece') { restablece(f); return; }
     if (f.id === 'fGoogle') { const v = Object.fromEntries(new FormData(f)); entraCon({ nombre: String(v.nombre).trim(), email: v.email, via: 'google', marketing: !!v.marketing }); return; }
     if (f.id === 'fBusca') { filtra({ q: $('busca').value.trim(), cat: '', objetivo: '' }); }
     if (f.id === 'fChat') { const t = $('chatTexto').value.trim(); if (!t) return; $('chatTexto').value = ''; dice({ texto: t }); }
@@ -970,7 +997,7 @@
   if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
-  preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (PEST) aplicaHash(); else if (h.get('p')) abreProducto(h.get('p'));
+  preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (h.get('restablecer')) abreRestablecer(h.get('restablecer')); else if (PEST) aplicaHash(); else if (h.get('p')) abreProducto(h.get('p'));
   // entradas al hacer scroll (solo con marca.css y si no se ha pedido menos movimiento)
   if (document.querySelector('.hero.portada-m') && matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('con-rev');
