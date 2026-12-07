@@ -1568,3 +1568,18 @@ form.sol{flex:1}
 .ahorro .orbita .ic{filter:none}
 .ahorro-2 .telon b{filter:none!important}
 .ahorro-2 .t-media{display:none}
+
+/* ===================== Legibilidad: nada de lectura por debajo de 14 px; lo que acompaña (etiquetas, sellos), 13 px como poco ===================== */
+.srv p,.srv li{font-size:15px;line-height:1.5}
+.gran ul{font-size:15px}
+.oferta small,.mini small,.paso-f small,.dir-t small,.charla-cab small{font-size:14px;line-height:1.35}
+.prueba button{font-size:14px}
+.paso-c>span,.contrata-lado .paso-c span{font-size:14.5px;line-height:1.45}
+.cifra span,.caso-cifras span,.mon-pie span{font-size:14px;line-height:1.35}
+.nota{font-size:15px}
+.etiquetas li,.caso-quien,.capa-n{font-size:13.5px}
+.pie-f,.pie-f .ver,.pista,.pista-3d,.pista-capas{font-size:14.5px}
+.entradilla{line-height:1.5;text-wrap:pretty}
+main p,main li{text-wrap:pretty}
+main h1,main h2,main h3{text-wrap:balance}
+@media (max-width:720px){.entradilla{font-size:17px}.srv p,.srv li{font-size:15.5px}}
