@@ -172,3 +172,10 @@
 @media (max-width:1100px){.pruebas-w{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.seccion-probada{min-height:0}.probada-pie{text-align:left}}
 @media (max-width:440px){.pruebas-w{grid-template-columns:minmax(0,1fr)}.prueba-w{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}.prueba-w b{grid-row:span 2;font-size:54px;min-width:1.5ch;text-align:center}.prueba-w h3{margin:0 0 4px}}
+
+/* atajos de la cabecera de Servicios */
+.atajos{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:14px}
+.atajos span{color:var(--tenue);font-weight:700;margin-right:2px}
+.atajos a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--linea2);background:var(--fondo2);color:var(--tinta);font-weight:700;text-decoration:none;transition:border-color .2s,transform .2s,background .2s}
+.atajos a:hover{border-color:var(--led2);transform:translateY(-2px);background:color-mix(in srgb,var(--led) 14%,var(--fondo2))}
+@media (min-width:981px) and (max-height:700px){.atajos{display:none}}
