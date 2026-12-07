@@ -37,6 +37,7 @@ const PERSONAS = {
   marta: ['Marta, peluquera, entra desde el móvil y quiere pedir la demo', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
     await abre(p, 'index');
+    for (let i = 0; i < 6 && !(await seVe(p, 'h1')); i++) await espera(500);   // la primera página paga el arranque del navegador
     ok(await seVe(p, 'h1'), 'el titular se ve en la primera pantalla');
     ok(await p.evaluate(() => { const r = document.querySelector('#movil')?.getBoundingClientRect(); return r && r.top < innerHeight - 80; }), 'el móvil de muestra asoma en la primera pantalla');
     ok(await seVe(p, '#menu a[aria-current="page"]'), 'la barra de abajo marca dónde está');
@@ -192,6 +193,50 @@ const PERSONAS = {
   }],
 
   // ---------------------------------------------------------------------------------------------
+  hostelero: ['Paco, dueño de un bar, mira desde el móvil qué web le harían y prueba las maquetas', async (b) => {
+    const p = await pestana(b, { ancho: 390, alto: 844 });
+    await abre(p, 'servicios');
+    await p.$eval('#websCaja', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(400);
+    ok(await seVe(p, '#wt-carta') && await seVe(p, '#wp-carta'), 've los tipos de web y la primera maqueta');
+    ok((await p.$$eval('.web-p', (l) => l.filter((e) => getComputedStyle(e).display !== 'none').length)) === 1, 'solo se ve una maqueta a la vez');
+    await toca(p, '.mc-cat button[data-cat="2"]'); await espera(500);
+    ok(/Tarta de queso/.test(await texto(p, '#mcLista')), 'la carta cambia de parte al tocar «Postres»', await texto(p, '#mcLista'));
+    await toca(p, '#wt-citas'); await espera(600);
+    ok(await seVe(p, '#wp-citas') && !(await seVe(p, '#wp-carta')), 'al tocar «De citas y reservas» cambia la maqueta');
+    await toca(p, '.mq-dias button:nth-child(2)'); await espera(300);
+    const libre = await p.$eval('#mqHoras', (h) => [...h.children].findIndex((x) => !x.disabled) + 1);
+    await toca(p, `#mqHoras button:nth-child(${libre})`); await espera(300);
+    ok(/Cita apuntada mañana/.test(await texto(p, '#mqOk')), 'reserva una hora libre y se lo confirma', await texto(p, '#mqOk'));
+    const antes = await texto(p, '#mqOk'); await p.evaluate(() => document.querySelector('#mqHoras button:disabled').click()); await espera(200);
+    ok(antes === await texto(p, '#mqOk'), 'una hora ocupada no se puede reservar');
+    await toca(p, '#wt-tienda'); await espera(600);
+    await toca(p, '#mtRejilla .mt-prod:nth-child(1) button'); await toca(p, '#mtRejilla .mt-prod:nth-child(3) button'); await espera(300);
+    ok(/2 artículos · 34,40 €/.test(await texto(p, '#mtTotal')) && (await texto(p, '#mtCarro em')) === '2', 'el carrito suma dos artículos', await texto(p, '#mtTotal'));
+    await toca(p, '#mtRejilla .mt-prod:nth-child(1) button'); await espera(300);
+    ok(/1 artículo · 14,50 €/.test(await texto(p, '#mtTotal')), 'y resta al quitar uno', await texto(p, '#mtTotal'));
+    await toca(p, '#wt-cuenta'); await espera(600); await toca(p, '#muEntrar'); await espera(500);
+    ok(await seVe(p, '.mu-dentro') && !(await seVe(p, '.mu-entra')), 'al entrar ve sus pedidos y sus puntos');
+    await toca(p, '#muSalir'); await espera(400);
+    ok(await seVe(p, '.mu-entra'), 'y al salir vuelve el inicio de sesión');
+    await toca(p, '#wt-tarifas'); await espera(600); await toca(p, '#mfMas'); await espera(300);
+    ok((await texto(p, '#mfTotal')) === '1030 €' && /25 clases/.test(await texto(p, '#mfN')), 'la calculadora recalcula el presupuesto', await texto(p, '#mfTotal'));
+    for (let i = 0; i < 5; i++) await p.evaluate(() => document.querySelector('#mfMas').click());
+    ok(await p.$eval('#mfMas', (e) => e.disabled) && (await texto(p, '#mfN')) === '40 clases', 'y tiene tope: no pasa de 40 clases', await texto(p, '#mfN'));
+    const sale = await p.evaluate(() => [...document.querySelectorAll('#websCaja .navegador')].filter((n) => n.offsetParent).map((n) => n.getBoundingClientRect()).some((r) => r.left < -1 || r.right > innerWidth + 1));
+    ok(!sale, 'ninguna maqueta se sale de la pantalla');
+    await p.$eval('#modulos .mod-cta', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(400);
+    ok((await p.$$eval('#modulos .mod', (l) => l.length)) === 8 && await seVe(p, '#modulos .mod-cta'), 've el catálogo de módulos y cómo pedir otra cosa');
+    await p.close();
+    const q = await pestana(b, { ancho: 1366, alto: 768, tactil: false });
+    await abre(q, 'servicios', '#web-tienda'); await espera(600);
+    ok(await seVe(q, '#wp-tienda') && (await q.$eval('#wt-tienda', (e) => e.getAttribute('aria-selected'))) === 'true', 'un enlace directo (#web-tienda) abre ese tipo de web');
+    await q.focus('#wt-tienda'); await q.keyboard.press('ArrowRight'); await espera(300);
+    ok(await q.evaluate(() => document.activeElement.id === 'wt-cuenta' && document.querySelector('#wp-cuenta').classList.contains('activa')), 'con las flechas del teclado se cambia de pestaña');
+    await q.keyboard.press('End'); await espera(300);
+    ok(await q.evaluate(() => document.activeElement.id === 'wt-tarifas'), 'y «Fin» lleva a la última');
+    sinErrores(q, 'al usar las maquetas'); foto(q, 'webs');
+    await q.close();
+  }],
   sinjs: ['Un navegador sin JavaScript (o que lo bloquea): todo lo importante se tiene que poder leer y usar', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844, sinJs: true });
     for (const pag of PAGINAS) {

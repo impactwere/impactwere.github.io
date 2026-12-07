@@ -37,6 +37,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:url" content="https://impactwere.github.io/servicios.html">
 <link rel="canonical" href="https://impactwere.github.io/servicios.html">
 <script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
+<link rel="stylesheet" href="css/webs.css">
+<script src="js/webs.js" defer></script>
 </head>
 <body class="pagina-servicios">
 <!-- comun:cabecera -->
@@ -101,12 +103,12 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
           <ul><li>Pedidos de la web y de WhatsApp juntos</li><li>Cupones, rebajas y lotes</li><li>Textos legales y cookies incluidos</li></ul>
           <span class="srv-ir">Abrir las tiendas de ejemplo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a id="srv-web" data-parte="Ventana" class="srv luz" href="trabajos.html" style="--k:var(--auto)">
+        <a id="srv-web" data-parte="Ventana" class="srv luz" href="#webs" style="--k:var(--auto)">
           <span class="srv-ic r3d"><img src="render/ico-web.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
           <h3>Página web</h3>
           <p>Rápida, clara en el móvil y con tus datos bien puestos para Google: horario, dirección, servicios y precios.</p>
-          <ul><li>Botón directo a tu WhatsApp</li><li>Formulario de contacto sin spam</li><li>Conexión cifrada (HTTPS)</li></ul>
-          <span class="srv-ir">Ver trabajos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <ul><li>Con carta, citas, tienda o zona de clientes</li><li>Botón directo a tu WhatsApp</li><li>Formulario sin spam y conexión cifrada</li></ul>
+          <span class="srv-ir">Ver qué web te hacemos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
         <a id="srv-panel" data-parte="Nucleo" class="srv luz" href="plantillas.html#panel" style="--k:var(--led)">
           <span class="srv-ic r3d"><img src="render/ico-panel.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
@@ -129,6 +131,154 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
           <ul><li>Aviso si algo deja de responder</li><li>Primera respuesta en 24 h laborables</li><li>Mes a mes, sin permanencia larga</li></ul>
           <span class="srv-ir">Qué incluye<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-webs" id="webs" style="--k:var(--auto)">
+    <span class="palabra" aria-hidden="true">tu web · tu web · tu web</span>
+    <div class="env">
+      <div class="cabeza-c"><span class="antetitulo" style="color:var(--auto)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 9h19" stroke="currentColor" stroke-width="2"/></svg>Páginas web a medida</span><h2>Qué web te hacemos.</h2><p class="entradilla">No es la misma web para un bar que para una clínica o una tienda. Elige la tuya y pruébala: las de abajo funcionan.</p></div>
+
+      <div class="webs" id="websCaja">
+        <div class="webs-tabs" role="tablist" aria-label="Tipos de web">
+          <button type="button" class="web-tab" role="tab" id="wt-carta" aria-controls="wp-carta" aria-selected="true" style="--k:var(--taller)"><span class="wt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15l-3-1.8-2.2 1.8-2.3-1.8-2.3 1.8-2.2-1.8-3 1.8V5A1.5 1.5 0 0 1 6 3.5zM8 8.5h8M8 12h8M8 15.5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Con tu carta</b><small>Bares y restaurantes</small></span></button>
+          <button type="button" class="web-tab" role="tab" id="wt-citas" aria-controls="wp-citas" aria-selected="false" tabindex="-1" style="--k:var(--fisio)"><span class="wt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.2 2.2 4.6-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>De citas y reservas</b><small>Clínicas, estética, talleres</small></span></button>
+          <button type="button" class="web-tab" role="tab" id="wt-tienda" aria-controls="wp-tienda" aria-selected="false" tabindex="-1" style="--k:var(--rest)"><span class="wt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.2 11a1.5 1.5 0 0 1-1.5 1.3H7.700a1.5 1.5 0 0 1-1.500-1.300zM9 8.500V7a3 3 0 0 1 6 0v1.500" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Tienda online</b><small>Vender con pago seguro</small></span></button>
+          <button type="button" class="web-tab" role="tab" id="wt-cuenta" aria-controls="wp-cuenta" aria-selected="false" tabindex="-1" style="--k:var(--pelu)"><span class="wt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.500 20.500c.6-4 3.700-6 7.500-6s6.900 2 7.500 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span><b>Con zona de clientes</b><small>Inicio de sesión y puntos</small></span></button>
+          <button type="button" class="web-tab" role="tab" id="wt-tarifas" aria-controls="wp-tarifas" aria-selected="false" tabindex="-1" style="--k:var(--auto)"><span class="wt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.500 7.500h7M8.500 12h1M12 12h1M15.500 12h0M8.500 16h1M12 16h1M15.500 16h0" stroke="currentColor" stroke-width="2.100" stroke-linecap="round"/></svg></span><span><b>De tarifas y presupuesto</b><small>Autoescuelas, academias</small></span></button>
+        </div>
+
+        <!-- 1 · carta -->
+        <div class="web-p activa" id="wp-carta" role="tabpanel" aria-labelledby="wt-carta" style="--k:var(--taller)">
+          <div class="navegador nv-carta" aria-label="Maqueta: web de un restaurante con su carta">
+            <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-restaurante.es</span></div>
+            <div class="nv-cuerpo">
+              <div class="mc-cab"><b>Tu restaurante</b><span class="mc-abierto">Abierto ahora · cierra a las 23:30</span></div>
+              <div class="mc-cat" role="group" aria-label="Partes de la carta"><button type="button" class="on" data-cat="0">Para picar</button><button type="button" data-cat="1">A la brasa</button><button type="button" data-cat="2">Postres</button></div>
+              <ul class="mc-lista" id="mcLista">
+                <li><span><b>Croquetas caseras</b><small>Jamón ibérico, 6 unidades</small></span><i>8,50 €</i></li>
+                <li><span><b>Bravas de la casa</b><small>Con alioli suave</small></span><i>6,00 €</i></li>
+                <li><span><b>Ensaladilla</b><small>Receta de siempre</small></span><i>7,50 €</i></li>
+              </ul>
+              <div class="mc-pie"><span>📍 Cómo llegar</span><span class="wa">WhatsApp</span><span>Llamar</span></div>
+            </div>
+          </div>
+          <div class="web-ficha">
+            <h3>Web informativa con tu carta</h3>
+            <p>Lo que busca quien te encuentra en Google: qué hay, cuánto cuesta, a qué hora abres y cómo llegar. Sin venta ni pedidos, para tenerla lista en poco tiempo.</p>
+            <ul><li>Carta por partes, con precios y fotos de tus platos</li><li>Horario, mapa y botones de llamar y WhatsApp</li><li>Tus datos puestos para que Google los enseñe bien</li><li>Asistente en la página que contesta con tu carta</li></ul>
+            <p class="web-para"><b>Encaja con</b> bares, restaurantes, cafeterías, peluquerías y cualquier negocio que quiera enseñar sus servicios y precios.</p>
+          </div>
+        </div>
+
+        <!-- 2 · citas -->
+        <div class="web-p" id="wp-citas" role="tabpanel" aria-labelledby="wt-citas" style="--k:var(--fisio)">
+          <div class="navegador nv-citas" aria-label="Maqueta: web de una clínica para pedir cita">
+            <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-clinica.es/cita</span></div>
+            <div class="nv-cuerpo">
+              <div class="mc-cab"><b>Pide tu cita</b><span>Primera visita · 30 min</span></div>
+              <div class="mq-dias" role="group" aria-label="Día"><button type="button" class="on">Hoy<small>mar 12</small></button><button type="button">Mañana<small>mié 13</small></button><button type="button">Jueves<small>14</small></button><button type="button">Viernes<small>15</small></button></div>
+              <div class="mq-horas" id="mqHoras" role="group" aria-label="Hora"><button type="button" disabled>9:30</button><button type="button">10:00</button><button type="button" disabled>10:30</button><button type="button">11:30</button><button type="button">16:00</button><button type="button" disabled>16:30</button><button type="button">17:30</button><button type="button">18:00</button></div>
+              <p class="mq-ok" id="mqOk" role="status">Toca una hora libre para reservarla.</p>
+            </div>
+          </div>
+          <div class="web-ficha">
+            <h3>Web de citas y reservas</h3>
+            <p>El cliente elige día y hora entre los huecos que de verdad tienes, sin llamar. La cita aparece en tu agenda y le llega la confirmación.</p>
+            <ul><li>Huecos reales por profesional, sala o servicio</li><li>Cambiar o anular sin llamarte, y lista de espera</li><li>Recordatorio antes de la cita</li><li>La misma agenda que el WhatsApp y el panel de tu equipo</li></ul>
+            <p class="web-para"><b>Encaja con</b> clínicas, fisioterapia, estética, peluquerías, talleres, veterinarias, ópticas y gimnasios con clases.</p>
+            <a class="web-ir" href="https://impactwere.github.io/dental-web/" target="_blank" rel="noopener">Abrir la web de ejemplo de una clínica dental<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+
+        <!-- 3 · tienda -->
+        <div class="web-p" id="wp-tienda" role="tabpanel" aria-labelledby="wt-tienda" style="--k:var(--rest)">
+          <div class="navegador nv-tienda" aria-label="Maqueta: tienda online con carrito">
+            <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-tienda.es</span></div>
+            <div class="nv-cuerpo">
+              <div class="mc-cab"><b>Tu tienda</b><span class="mt-carro" id="mtCarro" role="status" aria-label="Carrito vacío"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2 11h10.500l2-8H6.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.500" cy="19" r="1.500" fill="currentColor"/><circle cx="17" cy="19" r="1.500" fill="currentColor"/></svg><em>0</em></span></div>
+              <div class="mt-rejilla" id="mtRejilla">
+                <div class="mt-prod"><span class="mt-foto f1"></span><b>Camiseta básica</b><i>19,90 €</i><button type="button" data-precio="19.9">Añadir</button></div>
+                <div class="mt-prod"><span class="mt-foto f2"></span><b>Sudadera</b><i>39,00 €</i><button type="button" data-precio="39">Añadir</button></div>
+                <div class="mt-prod"><span class="mt-foto f3"></span><b>Gorra</b><i>14,50 €</i><button type="button" data-precio="14.5">Añadir</button></div>
+              </div>
+              <div class="mt-pie"><span id="mtTotal">Envío a casa o recogida en tienda</span><b>Pagar con tarjeta o Bizum</b></div>
+            </div>
+          </div>
+          <div class="web-ficha">
+            <h3>Tienda online</h3>
+            <p>Catálogo, carrito y pago en la pasarela de tu banco. Los pedidos de la web y los de WhatsApp caen en el mismo sitio y el stock se descuenta solo.</p>
+            <ul><li>Tarjeta, Bizum o transferencia; envío o recogida en tienda</li><li>Buscador, filtros, tallas, cupones, rebajas y lotes</li><li>El cliente sigue su pedido paso a paso</li><li>Textos legales, cookies y derecho de desistimiento incluidos</li></ul>
+            <p class="web-para"><b>Encaja con</b> tiendas de ropa, alimentación, perfumería, suplementos y cualquier negocio que ya venda por WhatsApp o Instagram.</p>
+            <a class="web-ir" href="tiendas/" target="_blank" rel="noopener">Abrir las cuatro tiendas de ejemplo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+
+        <!-- 4 · zona de clientes -->
+        <div class="web-p" id="wp-cuenta" role="tabpanel" aria-labelledby="wt-cuenta" style="--k:var(--pelu)">
+          <div class="navegador nv-cuenta" aria-label="Maqueta: inicio de sesión y cuenta de cliente">
+            <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-tienda.es/mi-cuenta</span></div>
+            <div class="nv-cuerpo" id="muCuerpo">
+              <div class="mu-entra">
+                <b>Entra en tu cuenta</b>
+                <span class="mu-campo">Correo<i>cliente@correo.es</i></span>
+                <span class="mu-campo">Contraseña<i>••••••••••</i></span>
+                <button type="button" id="muEntrar">Entrar</button>
+                <small>¿Primera vez? Crea tu cuenta en un minuto</small>
+              </div>
+              <div class="mu-dentro" aria-live="polite">
+                <div class="mc-cab"><b>Hola de nuevo</b><span class="mu-puntos">120 puntos</span></div>
+                <ul class="mu-lista"><li><span><b>Pedido 1042</b><small>2 artículos · 58,90 €</small></span><i class="rep">En reparto</i></li><li><span><b>Pedido 1017</b><small>1 artículo · 19,90 €</small></span><i>Entregado</i></li></ul>
+                <div class="mu-pie"><span>♥ 3 favoritos</span><span>Mis datos</span><button type="button" id="muSalir">Salir</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="web-ficha">
+            <h3>Web con zona de clientes</h3>
+            <p>Cada cliente entra con su correo y su contraseña y ve lo suyo: pedidos, puntos y datos. Tu equipo entra por otra puerta, con sus propios permisos.</p>
+            <ul><li>Registro e inicio de sesión, con recuperación de contraseña</li><li>Sus pedidos y en qué estado van</li><li>Puntos que suman con cada compra y se canjean, y regalos por importe</li><li>Favoritos, avisos y sus datos para la próxima compra</li></ul>
+            <p class="web-para"><b>Encaja con</b> tiendas con clientes que repiten y negocios que quieren premiar la fidelidad.</p>
+          </div>
+        </div>
+
+        <!-- 5 · tarifas -->
+        <div class="web-p" id="wp-tarifas" role="tabpanel" aria-labelledby="wt-tarifas" style="--k:var(--auto)">
+          <div class="navegador nv-tarifas" aria-label="Maqueta: web de una autoescuela con calculadora de presupuesto">
+            <div class="nv-barra"><i></i><i></i><i></i><span class="nv-url"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.500V8a5 5 0 0 1 10 0v2.500M6 10.500h12v9H6z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></svg>tu-autoescuela.es/tarifas</span></div>
+            <div class="nv-cuerpo">
+              <div class="mc-cab"><b>Calcula tu permiso B</b><span>Sin sorpresas</span></div>
+              <div class="mf-linea"><span>Matrícula y teórico</span><i>190 €</i></div>
+              <div class="mf-linea mf-clases"><span>Clases prácticas<small id="mfN">20 clases</small></span><span class="mf-mando"><button type="button" id="mfMenos" aria-label="Quitar cinco clases">−</button><button type="button" id="mfMas" aria-label="Añadir cinco clases">+</button></span><i id="mfClases">560 €</i></div>
+              <div class="mf-linea"><span>Tasas y examen</span><i>140 €</i></div>
+              <div class="mf-total"><span>Tu presupuesto</span><b id="mfTotal" role="status">890 €</b></div>
+              <div class="mc-pie"><span class="wa">Me interesa</span><span>Ver horarios</span></div>
+            </div>
+          </div>
+          <div class="web-ficha">
+            <h3>Web de tarifas con calculadora</h3>
+            <p>Todas tus tarifas claras y una calculadora para que cada uno vea lo que le costaría lo suyo antes de preguntar. Llegan menos dudas y más decididos.</p>
+            <ul><li>Tarifas por servicio, bono o curso, fáciles de cambiar</li><li>Calculadora de presupuesto a tu medida</li><li>Asistente en la página que contesta con tus precios</li><li>Botón para pedir plaza o más información</li></ul>
+            <p class="web-para"><b>Encaja con</b> autoescuelas, academias, gimnasios, escuelas infantiles y servicios con varias tarifas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-modulos" id="modulos" style="--k:var(--led)">
+    <span class="palabra" aria-hidden="true">módulos · módulos</span>
+    <div class="env">
+      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><path d="M17 13.500v7M13.500 17h7" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>Piezas que se añaden</span><h2>Todo lo que le puedes pedir a tu web.</h2><p class="entradilla">Se montan por piezas. Empiezas con las que necesitas hoy y añades el resto cuando te haga falta, sin rehacer la web.</p></div>
+      <div class="modulos">
+        <article class="mod luz" style="--k:var(--auto)"><h3><span class="mod-n">01</span>Para que te encuentren</h3><ul><li>Tus datos listos para Google</li><li>Horario, mapa y cómo llegar</li><li>Carta o servicios con precios</li><li>Fotos de tu negocio</li><li>Botones de llamar y WhatsApp</li></ul></article>
+        <article class="mod luz" style="--k:var(--fisio)"><h3><span class="mod-n">02</span>Para reservar</h3><ul><li>Citas con huecos reales</li><li>Clases con plazas</li><li>Lista de espera</li><li>Cambiar o anular la cita</li><li>Recordatorios</li></ul></article>
+        <article class="mod luz" style="--k:var(--rest)"><h3><span class="mod-n">03</span>Para vender</h3><ul><li>Catálogo con buscador y filtros</li><li>Carrito, envío o recogida</li><li>Tarjeta, Bizum y transferencia</li><li>Cupones, rebajas y lotes</li><li>Stock que se descuenta solo</li><li>Seguimiento del pedido</li></ul></article>
+        <article class="mod luz" style="--k:var(--pelu)"><h3><span class="mod-n">04</span>Cuentas de cliente</h3><ul><li>Registro e inicio de sesión</li><li>Historial de pedidos</li><li>Puntos y regalos</li><li>Favoritos y avisos</li><li>Sus datos guardados</li></ul></article>
+        <article class="mod luz" style="--k:var(--wa)"><h3><span class="mod-n">05</span>Para atender</h3><ul><li>Asistente dentro de la web</li><li>Asistente de WhatsApp</li><li>Formulario sin spam</li><li>Preguntas frecuentes</li><li>Boletín de novedades</li></ul></article>
+        <article class="mod luz" style="--k:var(--led)"><h3><span class="mod-n">06</span>Para tu equipo</h3><ul><li>Panel de gestión</li><li>Un usuario por persona, con permisos</li><li>Registro de quién hizo qué</li><li>Estadísticas</li><li>Invitado de solo lectura</li></ul></article>
+        <article class="mod luz" style="--k:var(--vet)"><h3><span class="mod-n">07</span>Legal y seguridad</h3><ul><li>Aviso legal, privacidad y cookies</li><li>Condiciones de venta y desistimiento</li><li>Conexión cifrada (HTTPS)</li><li>Copia de seguridad diaria</li><li>Vigilancia cada hora</li></ul></article>
+        <a class="mod mod-cta luz" href="contacto.html" style="--k:var(--led)"><h3>¿No ves lo tuyo?</h3><p>Cuéntanos cómo trabajas y te decimos si se puede hacer, cómo quedaría y qué piezas harían falta.</p><span class="web-ir">Contárnoslo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
       </div>
     </div>
   </section>
