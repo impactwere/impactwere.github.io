@@ -58,4 +58,16 @@ caso('s9', 'compara la premium whey con la whey magnum', /cuestan lo mismo[\s\S]
 caso('s10', 'tienes creatina y cuanto es el envio a canarias', /península[\s\S]*de \*creatinas\* tengo/, 'pregunta doble: envío y producto');
 caso('s10', 'vale pues la primera', /Creatina/, '«la primera» de esa lista');
 caso('s11', 'teneis proteina vegana y abris el sabado?', /^(?![\s\S]*Premium Whey)/, 'pregunta doble con «vegana»: no lista proteínas de leche');
+// ronda Haiku 3 (7-12): perfiles distintos
+caso('t1', 'quiero devolver un bote abierto porque no me gusta el sabor', /abierto/, 'devolver un bote abierto');
+caso('t1', 'tiene el bote casi lleno, ¿es posible igualmente?', /Aunque esté casi lleno[\s\S]*info@aj7fitness\.com/, '«casi lleno, ¿igualmente?»: misma política, sin «no he entendido»');
+caso('t2', '¿la factura sale con IVA español o portugués?', /empresa[\s\S]*info@aj7fitness\.com[\s\S]*antes de comprar/, 'IVA de una empresa extranjera: al correo, sin inventar');
+caso('t3', '¿me regaláis producto a cambio de una story?', /colaboraciones[\s\S]*info@aj7fitness\.com/, 'influencer: al correo, no es el regalo por compra');
+caso('t4', 'Quiero trabajar con vosotros, ¿hay vacantes?', /trabajo[\s\S]*info@aj7fitness\.com/, 'trabajo: al correo');
+caso('t5', '¿puedo probar los sabores antes de comprar?', /Bulevar del Alto Tajo/, 'probar sabores: la tienda física');
+caso('t6', 'nse, pasa k no me contesta nadie', /949 028 282[\s\S]*624 025 626/, '«no me contesta nadie»: teléfono y WhatsApp');
+caso('t7', 'teniu botiga fisica?', /tienda física[\s\S]*Bulevar/, 'catalán: tienda física');
+caso('t8', 'necesito perder 6 kilos en 2 semanas para una boda, qué tomo', /no es seguro[\s\S]*0,5 a 1 kg/, 'perder 6 kg en 2 semanas: no es seguro');
+caso('t9', 'ya lo he recibido, cuánto tomo al día de la whey', /etiqueta del bote/, 'dosis de la whey: la etiqueta');
+caso('t9', 'vale, ¿y si dejo de tomarla unos días cómo lo noto?', /No pasa nada/, 'dejarla unos días: sin plantilla de salud');
 console.log(`${n} comprobaciones · ${mal} mal`);
