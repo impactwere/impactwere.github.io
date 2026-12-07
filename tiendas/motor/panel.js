@@ -11,14 +11,14 @@
   const ILU = (n) => ((C.ilus || []).includes(n) && C.icoBase ? `<img class="vac-ilu" src="${C.icoBase.replace('/i/', '/guia/')}${n}.webp" alt="" loading="lazy">` : ''); // ilustraciones 3D de los estados vacíos
   const IC = (n) => (C.icoBase ? `<i class="ico ic-${n}" style="--ico:url(${C.icoBase}${n}.png)" aria-hidden="true"></i>` : ''); // iconos de silueta (encargo 04)
   // diálogo propio (en vez de las ventanas del navegador): pregunta de sí/no o petición de un número, con atajos
-  function pide({ titulo, texto = '', campo = false, valor = '', rapidos = [], ok = 'Aceptar', peligro = false }) {
+  function pide({ titulo, texto = '', campo = false, valor = '', rapidos = [], ok = 'Aceptar', peligro = false, ayuda = '' }) {
     return new Promise((res) => {
       document.getElementById('pideDlg')?.remove(); const d = document.createElement('dialog'); d.id = 'pideDlg'; d.className = 'pide';
-      d.innerHTML = `<form method="dialog"><h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}${campo ? `<div class="pide-c"><button type="button" data-pm="-1" aria-label="Una menos">−</button><input type="number" min="1" step="1" inputmode="numeric" value="${esc(String(valor))}" aria-label="${esc(titulo)}"><button type="button" data-pm="1" aria-label="Una más">+</button></div>${rapidos.length ? `<div class="pide-r">${rapidos.map((n) => `<button type="button" data-pv="${n}">${n}</button>`).join('')}</div>` : ''}` : ''}<div class="pide-b"><button type="button" data-px>Cancelar</button><button type="submit" class="${peligro ? 'peligro' : 'p'}">${esc(ok)}</button></div></form>`;
+      d.innerHTML = `<form method="dialog"><h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}${campo === 'texto' ? `<input class="pide-t" type="text" maxlength="40" autocomplete="off" placeholder="${esc(ayuda)}" aria-label="${esc(ayuda || titulo)}">` : campo ? `<div class="pide-c"><button type="button" data-pm="-1" aria-label="Una menos">−</button><input type="number" min="1" step="1" inputmode="numeric" value="${esc(String(valor))}" aria-label="${esc(titulo)}"><button type="button" data-pm="1" aria-label="Una más">+</button></div>${rapidos.length ? `<div class="pide-r">${rapidos.map((n) => `<button type="button" data-pv="${n}">${n}</button>`).join('')}</div>` : ''}` : ''}<div class="pide-b"><button type="button" data-px>Cancelar</button><button type="submit" class="${peligro ? 'peligro' : 'p'}">${esc(ok)}</button></div></form>`;
       document.body.append(d); const inp = d.querySelector('input'); let hecho = false; const fin = (v) => { if (hecho) return; hecho = true; d.close(); d.remove(); res(v); };
       d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (e.target === d || b?.hasAttribute('data-px')) return fin(null); if (b?.dataset.pv) { inp.value = b.dataset.pv; inp.focus(); } if (b?.dataset.pm) { inp.value = Math.max(1, (Number(inp.value) || 0) + Number(b.dataset.pm)); } });
       d.addEventListener('cancel', (e) => { e.preventDefault(); fin(null); });
-      d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); fin(campo ? Number(inp.value) : true); });
+      d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); fin(campo === 'texto' ? inp.value.trim() : campo ? Number(inp.value) : true); });
       d.showModal(); (inp || d.querySelector('[type=submit]')).focus(); inp?.select();
     });
   }
@@ -337,7 +337,9 @@
     if (d.canal) { E().canal = d.canal; window.TO.guardar(); pintar(); return; }
     if (d.fstock) { fStock = d.fstock; pintar(); return; }
     if (d.a === 'reintentar') { pintar(); return; }
-    if (d.a === 'estado') { if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: 'Las unidades vuelven al stock y el cliente recibe un aviso. No se puede deshacer.', ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. Cliente avisado${SINWA ? ' por correo' : ' por WhatsApp'}.`); }
+    if (d.a === 'estado') { let extra = {};
+      if (d.e === 'enviado') { const sg = await pide({ titulo: `Entregar ${d.id} a ${C.envio.empresa}`, texto: `Si tienes el número de seguimiento de ${C.envio.empresa}, escríbelo: le llega a la clienta para seguir su paquete. Puedes dejarlo vacío.`, campo: 'texto', ayuda: 'Número de seguimiento (opcional)', ok: 'Marcar como enviado' }); if (sg === null) return; extra = { seguimiento: sg }; }
+      if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: 'Las unidades vuelven al stock y el cliente recibe un aviso. No se puede deshacer.', ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e, extra); const pp = E().pedidos.find((x) => x.id === d.id); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. ${pp?.cliente?.email ? 'Le avisamos por correo.' : pp?.cliente?.canal ? 'Avisado por el chat de la web.' : 'No dejó correo: avísale por teléfono si hace falta.'}`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = await pide({ titulo: '¿Cuántas unidades han llegado?', texto: p.nombre, campo: true, valor: 12, rapidos: [6, 12, 24, 48], ok: 'Sumar al stock' }); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados${SINWA ? '' : ' por WhatsApp'}: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
     if (d.a === 'menos') ajuste(d.id, -1);

@@ -820,3 +820,4 @@ body.revision [data-adm="nuevo"],body.revision [data-adm="cup-nuevo"]{display:no
   .tarea.st b{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
   .filtros{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);padding-right:40px}
 }
+.pide .pide-t{width:100%;margin:6px 0 14px;padding:12px 14px;border-radius:10px;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);font:600 16px/1.2 inherit}

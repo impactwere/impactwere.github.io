@@ -305,14 +305,14 @@
     const sinPagoViejo = E.pedidos.filter((p) => p.estado === 'pendiente' && Date.now() - p.ts > 3 * 86400e3).map((p) => p.id);
     return { total: E.pedidos.length, desde: min ? `${C.prefijo}-${min}` : '', hasta: max ? `${C.prefijo}-${max}` : '', huecos, duplicados, alterados, sinPagoViejo, ultimo: E.pedidos.reduce((m, p) => Math.max(m, p.ts), 0), ok: !huecos.length && !duplicados.length && !alterados.length };
   }
-  function estadoPedido(id, estado) {
+  function estadoPedido(id, estado, extra = {}) {
     const p = E.pedidos.find((x) => x.id === id); if (!p || p.estado === estado) return;
     if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) { E.productos[l.id].stock += l.cant; mover(`Anulado ${p.id}: +${l.cant} × ${prodCfg(l.id)?.nombre || l.id} vuelven al stock (${E.productos[l.id].stock})`, { tipo: 'stock', prod: l.id, delta: l.cant, stock: E.productos[l.id].stock, pedido: p.id }); } }
     for (const pl of E.planes || []) if (pl.pedido === p.id) { if (estado === 'anulado') pl.estado = 'anulado'; else if (pl.estado === 'pago' && ['pagado', 'entregado', 'preparado'].includes(estado)) pl.estado = 'nuevo'; }
     if (p.servicio && estado === 'pagado') estado = 'entregado';
-    p.estado = estado; if (estado === 'enviado') p.seguimiento = `MRW ${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+    p.estado = estado; if (estado === 'enviado') { const sg = String(extra.seguimiento || '').trim().slice(0, 40); if (sg) p.seguimiento = sg; else delete p.seguimiento; } // el número de seguimiento solo si lo da la tienda: nunca uno inventado
     mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
-    const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa} (seguimiento ${p.seguimiento}). Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
+    const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa}${p.seguimiento ? ` (seguimiento ${p.seguimiento})` : ''}. Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
   }
