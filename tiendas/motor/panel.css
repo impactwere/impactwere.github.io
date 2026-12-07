@@ -821,3 +821,37 @@ body.revision [data-adm="nuevo"],body.revision [data-adm="cup-nuevo"]{display:no
   .filtros{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);padding-right:40px}
 }
 .pide .pide-t{width:100%;margin:6px 0 14px;padding:12px 14px;border-radius:10px;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);font:600 16px/1.2 inherit}
+
+/* ================= identidad por sección (7-12): color, cabecera, ayudas y cifras ================= */
+.pest button .t-ico{color:var(--sec,var(--marca));opacity:.9}
+.pest button.sel{color:var(--tinta)}
+.pest button.sel::after{background:var(--sec,var(--marca))}
+body.app .pest button.sel{background:color-mix(in srgb,var(--sec,var(--marca)) 17%,var(--capa));box-shadow:inset 3px 0 0 var(--sec,var(--marca))}
+body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
+@media (hover:hover){body.app .pest button:not(.sel):hover{background:color-mix(in srgb,var(--sec,var(--marca)) 8%,transparent)}}
+.cont-cab{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--linea)}
+.cont-cab .cab-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--sec,var(--marca));background:color-mix(in srgb,var(--sec,var(--marca)) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sec,var(--marca)) 35%,transparent)}
+.cont-cab .cab-ic svg{width:24px;height:24px;opacity:1}
+.cont-cab h2{font-size:28px;line-height:1.1}
+.cont-cab .cab-t p{margin:4px 0 0;color:var(--suave);font-size:15px;line-height:1.4;max-width:70ch}
+.cont-cab .cab-f{color:var(--suave);font-size:13.5px;align-self:start;padding-top:6px}.cont-cab .cab-f::first-letter{text-transform:uppercase}
+@media (max-width:700px){.cont-cab{grid-template-columns:auto 1fr}.cont-cab .cab-f{display:none}.cont-cab .cab-ic{width:42px;height:42px}.cont-cab h2{font-size:23px}.cont-cab .cab-t p{font-size:14px}}
+/* bloques: una franja de color de la sección y títulos con más peso */
+.cont .bloque{border-left:3px solid color-mix(in srgb,var(--sec,var(--marca)) 70%,transparent)}
+.cont .bloque h3{font-size:17px}
+/* las explicaciones, con aspecto de nota de ayuda */
+.cont .intro,.cont .bloque>.nota{position:relative;padding:10px 14px 10px 40px;border-radius:12px;background:color-mix(in srgb,var(--sec,var(--marca)) 8%,transparent);color:color-mix(in srgb,var(--tinta) 78%,var(--suave));line-height:1.5}
+.cont .intro::before,.cont .bloque>.nota::before{content:"i";position:absolute;left:12px;top:11px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 Georgia,serif;font-style:italic;color:var(--fondo);background:var(--sec,var(--marca))}
+/* cifras: cada tarjeta con su color */
+.cont .kpis>.kpi{position:relative;overflow:hidden}
+.cont .kpis>.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--k,var(--sec,var(--marca)))}
+.cont .kpis>.kpi:nth-child(2){--k:#22c55e}.cont .kpis>.kpi:nth-child(3){--k:#f59e0b}.cont .kpis>.kpi:nth-child(4){--k:#a78bfa}.cont .kpis>.kpi:nth-child(5){--k:#f472b6}
+.cont .kpis>.kpi:not(button) b{font-size:30px}
+/* barras de estadísticas con color propio por bloque */
+.graf .bar{fill:var(--sec,var(--marca))}
+.tres-col>.bloque:nth-child(1) .bh i{background:#3b9eff}.tres-col>.bloque:nth-child(2) .bh i{background:#22c55e}.tres-col>.bloque:nth-child(3) .bh i{background:#f59e0b}
+/* atajos a los bloques de una pestaña larga */
+.saltos{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 16px}
+.saltos button{border:1px solid color-mix(in srgb,var(--sec,var(--marca)) 40%,var(--linea));background:color-mix(in srgb,var(--sec,var(--marca)) 9%,transparent);color:var(--tinta);border-radius:999px;padding:8px 14px;font:600 14px/1 inherit;cursor:pointer;min-height:38px}
+@media (hover:hover){.saltos button:hover{background:color-mix(in srgb,var(--sec,var(--marca)) 18%,transparent)}}
+.cont .bloque{scroll-margin-top:80px}
