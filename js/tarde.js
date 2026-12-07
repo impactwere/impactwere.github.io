@@ -2,5 +2,8 @@
    Uso: <script type="module" src="js/tarde.js" data-modulos="movil3d,objeto3d"></script> */
 const cuales = (document.querySelector('script[data-modulos]')?.dataset.modulos || '').split(',').filter(Boolean);
 const carga = () => cuales.forEach((m) => import(`./${m}.js`).catch(() => { /* sin 3D se quedan las imágenes de reserva */ }));
-// requestAnimationFrame corre justo antes de pintar; el temporizador de dentro, justo después
-requestAnimationFrame(() => setTimeout(carga, 0));
+/* primero la imagen de reserva del modelo (es lo más grande de la primera pantalla): cuando está decodificada se deja pasar
+   un fotograma para que se pinte y entonces empieza el 3D. Con tope de 2,5 s por si la imagen no llega. */
+const reserva = document.querySelector('img.obj-reserva');
+const lista = reserva ? Promise.race([reserva.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
+lista.then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(carga, 0))));
