@@ -204,7 +204,7 @@
   }
   function bloqueRgpd() {
     const l = clientes(qRgpd);
-    return `<div class="bloque"><h3>Derechos de los clientes <span class="sec">RGPD · responder en menos de un mes</span></h3>
+    return `<div class="bloque"><h3>Derechos de los clientes <span class="sec">tienes un mes para responder</span></h3>
       <p class="intro">Si un cliente pide sus datos o que los borréis, búscalo aquí. «Descargar» genera el archivo para enviárselo; «Borrar» quita su teléfono, correo y dirección de todos sus pedidos (los importes se conservan bloqueados porque Hacienda obliga a guardar la facturación).</p>
       <input class="buscar" id="qRgpd" placeholder="Nombre, teléfono o correo del cliente" value="${esc(qRgpd)}" aria-label="Buscar cliente" autocomplete="off">
       ${qRgpd.trim().length < 3 ? '' : l.length ? `<div class="tabla" style="margin-top:10px"><table><thead><tr><th>Cliente</th><th class="n">Pedidos</th><th></th></tr></thead><tbody>${l.slice(0, 10).map((g, i) => `<tr><td><b>${esc(g.cliente.nombre)}</b><small>${esc([g.cliente.tel, g.cliente.email].filter(Boolean).join(' · '))}</small></td><td class="n">${g.pedidos.length}</td><td class="acc"><button data-rgpd="exporta" data-i="${i}">Descargar sus datos</button><button data-rgpd="borra" data-i="${i}">Borrar sus datos</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio" style="margin-top:10px">No hay ningún cliente con esos datos.</p>'}</div>`;
@@ -281,11 +281,11 @@
     const l = leer(LOG) || semillaLog(); const x = intentos();
     const tarj = [
       ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura de su banco, no en la tienda: aquí nunca se ve ni se guarda ningún número de tarjeta.'],
-      ['Freno a abusos y bots', 'La tienda limita cuántos pedidos, cuentas y cambios puede hacer un mismo visitante, rechaza lo que llega mal formado y frena a quien prueba contraseñas.'],
+      ['Freno a quien abusa de la tienda', 'La tienda limita cuántos pedidos, cuentas y cambios puede hacer un mismo visitante, rechaza lo que llega mal formado y frena a quien prueba contraseñas.'],
       ['Cada cliente ve solo lo suyo', 'Cada cliente ve solo su carrito, sus pedidos y su cuenta. Los datos de los demás solo se ven desde este portal, con contraseña.'],
       ['Precios y stock comprobados', 'Cada pedido se revisa con el catálogo (precio, cupón, regalo, envío y total) antes de aceptarlo, y el stock se descuenta por orden de llegada: no se vende de más aunque compren muchos a la vez.'],
       ['Acceso al panel en dos pasos', `Para entrar hacen falta la contraseña y un código de un solo uso que llega por correo: sin el código nadie entra, aunque sepa la contraseña. Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
-      ['Formularios protegidos contra robots', 'La compra, el boletín y los códigos de descuento tienen límite de intentos: nadie puede probar cupones a lo loco.'],
+      ['Límite de intentos en compras y códigos', 'La compra, el boletín y los códigos de descuento tienen límite de intentos: nadie puede probar cupones a lo loco.'],
       ['Datos de clientes cuidados', 'Las contraseñas de los clientes no se pueden leer, ni siquiera nosotros. Si alguien escribe una tarjeta o un DNI en el chat, se guarda tapado. Solo el equipo con cuenta ve los datos y queda apuntado quién entra. La web va siempre por conexión segura.'],
       ['Copias de seguridad', 'Copias de todos los datos protegidas con contraseña, que se descargan y se comprueban aquí abajo. Sin la contraseña nadie puede abrirlas.'],
       ['Pedidos comprobados', 'Cada pedido lleva un número único y una marca de control: el portal avisa si falta un número, si hay uno repetido o si alguien ha cambiado un pedido por fuera.'],
