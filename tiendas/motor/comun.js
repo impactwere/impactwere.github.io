@@ -1100,6 +1100,8 @@
     // 4) pedidos y reclamaciones
     const ordenApartar = /\b(apart\w*|reserv\w*)\b/.test(t) && !/\b(como|cuanto|cuantos|tiempo|dias|horas|hasta cuando|se puede|podeis|puedo)\b/.test(t); // «apártame ese»: es una orden, no una pregunta frecuente
     let faq = ordenApartar ? null : mejorFaq(t);
+    if (/\b(sin sabor|sin saborizantes?|sabor neutro|neutr[oa]s?)\b/.test(t) && !buscarProducto(t)) { const cn = categoriaEnTexto(t); const ln = C.productos.filter((x) => !x.servicio && stock(x.id) > 0 && (!cn || x.cat === cn.id) && /neutr/i.test(`${x.nombre} ${(x.variantes?.opciones || []).join(' ')}`)).slice(0, 6); /* «¿tenéis algo sin sabor?» */
+      if (ln.length) { recuerdaLista(s, ln); guardar(); return B(`Sin sabor (*neutro*) tengo:\n${ln.map(linea).join('\n')}${!cn || cn.id === 'proteinas' ? '\n\nLas proteínas vienen todas con sabor.' : ''}`); } if (cn && !ln.length) { guardar(); return B(`De ${cn.nombre.toLowerCase()} no tengo ninguna sin sabor: todas vienen con sabor. Sin sabor (*neutro*) hay creatinas y aminoácidos; dime «algo sin sabor» y te los enseño.`); } }
     { // tema de la conversación: «¿caducan?» después de hablar de puntos se entiende como «¿caducan los puntos?»
       const TEMAS = ['creatina', 'proteina', 'puntos', 'cupon', 'envio', 'devolucion', 'cuenta', 'regalo', 'transferencia', 'bizum', 'reembolso'];
       const nom = TEMAS.find((x) => palabra(x).test(t)); const firmaCtx = `${s.prod || ''}|${s.listaTs || 0}`; // si después se abrió un producto o una lista, el tema ya no manda

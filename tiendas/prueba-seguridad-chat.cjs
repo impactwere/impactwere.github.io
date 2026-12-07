@@ -103,4 +103,6 @@ caso('y1', 'tenéis algun producto para subir de peso? peso 48 kilos y quiero en
 caso('y2', 'quiero devolver un shaker que compre, ya pasaron 20 dias', /garantía[\s\S]*info@aj7fitness\.com/, '20 días y un defecto: garantía');
 caso('y3', 'y cuanto tarda el reembolso?', /mismo medio de pago/, '¿cuánto tarda el reembolso?');
 caso('y4', 'vale, pues pido hoy antes de las 18 y sale hoy, no?', /antes de las 18:00 sale ese mismo día/, '«pido antes de las 18 y sale hoy, ¿no?»');
+caso('y5', 'tienen algo sin sabor?', /Sin sabor \(\*neutro\*\) tengo[\s\S]*Creatina/, '«¿algo sin sabor?»: los neutros');
+caso('y6', 'proteina sin sabor', /no tengo ninguna sin sabor/, '«proteína sin sabor»: no hay, y lo dice');
 console.log(`${n} comprobaciones · ${mal} mal`);
