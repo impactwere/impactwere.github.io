@@ -161,7 +161,8 @@
     if (limpio.precio != null) limpio.precio = redondea(Number(limpio.precio));
     if (limpio.antes != null) limpio.antes = Number(limpio.antes) > limpio.precio ? redondea(Number(limpio.antes)) : null;
     if (limpio.img && !limpio.grande) limpio.grande = limpio.img;
-    if ('precio' in limpio || 'antes' in limpio) limpio.previo = null;
+    { const ya = d.id ? prodCfg(d.id) : null; /* solo si de verdad cambian el precio o el anterior: editar el nombre de un producto rebajado no le borra su oferta */
+      if (!ya || ('precio' in limpio && limpio.precio !== ya.precio) || ('antes' in limpio && (limpio.antes || null) !== (ya.antes || null))) { if ('precio' in limpio || 'antes' in limpio) limpio.previo = null; } }
     let id = d.id; const antes = id ? prodCfg(id) : null;
     if (!id) {
       id = `n${Date.now().toString(36)}`;
