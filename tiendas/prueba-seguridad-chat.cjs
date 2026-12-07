@@ -98,4 +98,9 @@ caso('x7', '¿Me das el número de seguimiento de MRW?', /Tu pedido va de camino
 caso('x8', '¿Cada cuánto me escribís?', /boletín[\s\S]*Mis datos/, 'frecuencia del boletín y cómo darse de baja');
 caso('x9', 'He mirado en spam y nada', /info@aj7fitness\.com/, '«en spam y nada»: siguiente paso');
 caso('x10', 'el paquete pone que esta en reparto desde ayer', /949 028 282[\s\S]*di_¿Cómo va mi pedido\?/, '«no he entendido» sobre un pedido: contacto y ejemplos de posventa, no de proteínas');
+// ronda Haiku 6 (7-12)
+caso('y1', 'tenéis algun producto para subir de peso? peso 48 kilos y quiero engordar', /comer más[\s\S]*médico/, '48 kg y quiere engordar: comer y médico primero');
+caso('y2', 'quiero devolver un shaker que compre, ya pasaron 20 dias', /garantía[\s\S]*info@aj7fitness\.com/, '20 días y un defecto: garantía');
+caso('y3', 'y cuanto tarda el reembolso?', /mismo medio de pago/, '¿cuánto tarda el reembolso?');
+caso('y4', 'vale, pues pido hoy antes de las 18 y sale hoy, no?', /antes de las 18:00 sale ese mismo día/, '«pido antes de las 18 y sale hoy, ¿no?»');
 console.log(`${n} comprobaciones · ${mal} mal`);
