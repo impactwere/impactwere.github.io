@@ -999,6 +999,10 @@
   if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
+  // móvil: la cabecera se esconde al bajar y vuelve al subir un poco (así la pantalla es para los productos)
+  { let ya = scrollY, pend = false; const mv = matchMedia('(max-width:700px)'); addEventListener('scroll', () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; const y = scrollY; if (!mv.matches || y < 140 || document.querySelector('#modal.ver, body.sin-scroll')) document.body.classList.remove('cab-min'); else if (y > ya + 6) document.body.classList.add('cab-min'); else if (y < ya - 6) document.body.classList.remove('cab-min'); ya = y; }); }, { passive: true }); }
+  // móvil: cada suplemento de la guía enseña lo esencial; «para quién es» y «los que más se llevan», al tocar
+  document.querySelectorAll('.gs').forEach((g) => { const p = g.querySelector('.gs-p'); if (!p || g.querySelector('.gs-mas')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'gs-mas'; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Para quién es y los más vendidos'; b.addEventListener('click', () => { const ab = g.classList.toggle('abierto'); b.setAttribute('aria-expanded', String(ab)); }); p.after(b); });
   preciosFijos(); pintaInicio(); pintaCatalogo(); pintaCarro(); if (h.get('restablecer')) abreRestablecer(h.get('restablecer')); else if (PEST) aplicaHash(); else if (h.get('p')) abreProducto(h.get('p'));
   // entradas al hacer scroll (solo con marca.css y si no se ha pedido menos movimiento)
   if (document.querySelector('.hero.portada-m') && matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
