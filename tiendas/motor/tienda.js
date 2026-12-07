@@ -295,7 +295,7 @@
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
         <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
         ${c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
-        <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
+        <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span data-pagos-txt>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
         <button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
         ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
   }
@@ -611,6 +611,8 @@
 
   // ---------------------------------------------------------------- compra (3 pasos y pasarela en modo prueba)
   const D = { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '', envio: 'mrw', pago: C.pagos[0] };
+  // con el cobro real activo solo se ofrecen las formas de pago conectadas de verdad (PayPal no lo está: en la demo «se aprueba solo»)
+  window.TO.pagoRealActivo?.().then((si) => { if (!si || !C.pagos.includes('paypal')) return; C.pagos = C.pagos.filter((k) => k !== 'paypal'); if (D.pago === 'paypal') D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k].replace(' (TPV Redsys)', '')).join(', '); }); });
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
   function pasoCompra(n = 1) {
