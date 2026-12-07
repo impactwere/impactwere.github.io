@@ -37,4 +37,7 @@ caso('r5', 'quiero la hydrobeef, esta agotada? quiero que me avisen cuando vuelv
 caso('r6', 'tenéis la proteina sabor pistacho de chocolate blanco con frambuesa?', /Ese sabor no lo tenemos/, 'sabor que no existe: lo dice');
 caso('r7', 'mi novio va al gym y quiero regalarle algo, tengo 40 euros', /regal/i, 'regalo con presupuesto');
 { const r = di('r7', 'es principiante y quiere ganar musculo'); const precios = [...r.matchAll(/(\d+),(\d\d) €/g)].map((m) => Number(m[1]) + m[2] / 100); ok(/Dentro de tus 40 €/.test(r) && precios.length && precios.every((v) => v <= 40), 'el regalo respeta los 40 € en el mensaje siguiente'); }
+caso('r8', 'do you have a discount code?', /código de descuento/, 'inglés: código de descuento');
+caso('r9', 'are you open on saturday?', /Sábados y domingos, cerrado/, 'inglés: horario del sábado');
+caso('r10', 'se puede pagar a 30 dias con factura?', /no hay pago a plazos/, 'pago a 30 días: no hay');
 console.log(`${n} comprobaciones · ${mal} mal`);
