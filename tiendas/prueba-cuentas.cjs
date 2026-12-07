@@ -4,7 +4,7 @@ const { execFileSync } = require('child_process'); const path = require('path');
 const di = (c, m) => execFileSync('node', [path.join(__dirname, 'simular.cjs'), 'propuestas/aj7', c, m], { encoding: 'utf8' });
 let n = 0, mal = 0; const caso = (c, m, re, t) => { const r = di(c, m); n++; const ok = re.test(r); if (!ok) { mal++; console.log(`✗ ${t}\n   «${m}» →\n${r.slice(0, 300)}`); } else console.log(`✓ ${t}`); };
 execFileSync('node', [path.join(__dirname, 'simular.cjs'), 'propuestas/aj7', '--reiniciar']);
-caso('k1', 'olvidé la contraseña, cómo la recupero?', /contraseña olvidada/, 'contraseña olvidada (no RecoPro)');
+caso('k1', 'olvidé la contraseña, cómo la recupero?', /¿Olvidaste la contraseña?/, 'contraseña olvidada (no RecoPro)');
 caso('k2', 'quiero borrar mi cuenta y todos mis datos, lo que dice la ley', /Borrar mi cuenta[\s\S]*info@aj7fitness\.com/, 'borrar cuenta y datos (RGPD)');
 caso('k3', 'quiero cambiar el correo de mi cuenta', /Mi cuenta › Mis datos/, 'cambiar el correo');
 caso('k4', 'me ha llegado roto el bote, estaba abierto', /Haz una foto del paquete/, 'llegó roto (no el horario)');
