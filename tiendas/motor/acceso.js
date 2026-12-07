@@ -270,6 +270,7 @@
         window.TO?.cambio?.(); setTimeout(() => cpMsg(m, true), 50);
       } else if (accion === 'restaura' && copiaLeida) {
         if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Sustituye los datos actuales'; return; }
+        b.disabled = true; b.textContent = 'Restaurando…'; const rs = window.TO?.restauraServidor ? await window.TO.restauraServidor(copiaLeida.txt, copiaLeida.fecha) : { ok: true }; if (!rs.ok) { b.disabled = false; delete b.dataset.seguro; b.textContent = 'Restaurar esta copia'; cpMsg(rs.msg); return; }
         localStorage.setItem(DATOS, copiaLeida.txt); registra(ses.correo || ses.nombre, 'copia-restaura'); copiaLeida = null; location.reload();
       }
     } catch (err) { cpMsg(err.message || 'No se ha podido completar.'); b.disabled = false; if (accion === 'baja') b.textContent = 'Descargar copia cifrada'; }

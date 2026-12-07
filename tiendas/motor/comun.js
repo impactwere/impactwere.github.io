@@ -1450,6 +1450,8 @@
     async subeFoto(datos) { // con servidor, las fotos del portal se guardan como archivos y el estado solo lleva su dirección
       if (!API) return null; try { const r = await fetch(`${API}/foto`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ datos }) }); const d = await r.json().catch(() => ({})); return r.ok && d.url ? d.url : null; } catch { return null; }
     },
+    // restaurar una copia: con servidor, se restaura EN el servidor (si no, al recargar volverían los datos de allí)
+    async restauraServidor(txt, fecha) { if (!API) return { ok: true, local: true }; try { const r = await fetch(`${API}/restaura`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ E: JSON.parse(txt), fecha }) }); const d = await r.json().catch(() => ({})); return r.ok ? { ok: true } : { ok: false, msg: d.error || 'El servidor no ha aceptado la copia.' }; } catch { return { ok: false, msg: 'Sin conexión con el servidor: no se ha restaurado nada.' }; } },
     entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
     // «¿olvidaste la contraseña?»: el servidor manda un enlace de un solo uso (sin servidor no se puede)
     async olvidoServidor(email) { if (!API) return { ok: false, sinServidor: true }; try { const r = await fetch(`${API}/olvido`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email }) }); const d = await r.json().catch(() => ({})); return r.ok ? { ok: true } : { ok: false, msg: d.error || 'No se ha podido enviar. Inténtalo de nuevo en un momento.' }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
