@@ -5,6 +5,21 @@ from html import escape as e
 
 def _falta(t): return f'<mark class="falta" title="Dato que tiene que facilitar la empresa">{e(t)}</mark>'
 
+# Los datos de la empresa que aún no ha dado el cliente NO se enseñan en la web (antes salían recuadros amarillos «falta…»).
+# Mientras falten, la web usa el nombre comercial; la lista de lo que falta está en «Proyectos/<Cliente>/Datos que faltan de la empresa».
+def _ident(c, con_nif=True):
+    L = c.get("legal", {}); nom = e(c["nombre"])
+    return (f"{e(L['titular'])} ({nom})" if L.get("titular") else nom) + (f", NIF {e(L['nif'])}" if con_nif and L.get("nif") else "")
+
+def _lista_datos(c, nom, dire, mail, tel):
+    L = c.get("legal", {}); li = []
+    if L.get("titular"): li.append(f"<li><b>Titular:</b> {e(L['titular'])}</li>")
+    li.append(f"<li><b>Nombre comercial:</b> {nom}</li>")
+    if L.get("nif"): li.append(f"<li><b>NIF:</b> {e(L['nif'])}</li>")
+    li += [f"<li><b>Domicilio:</b> {dire}</li>", f"<li><b>Correo:</b> {mail}</li>", f"<li><b>Teléfono:</b> {tel}</li>"]
+    if L.get("registro"): li.append(f"<li><b>Registro:</b> {e(L['registro'])}</li>")
+    return "".join(li)
+
 def _datos(c):
     L = c.get("legal", {})
     titular = e(L["titular"]) if L.get("titular") else _falta("Nombre o razón social del titular")
@@ -60,7 +75,7 @@ def paginas_legales(c, prof):
     p["aviso-legal.html"] = _pagina(c, prof, "Aviso legal", f"""
 <h2>Quién está detrás de esta web</h2>
 <p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), estos son los datos del titular de esta tienda online:</p>
-<ul class="lg-datos"><li><b>Titular:</b> {titular}</li><li><b>Nombre comercial:</b> {nom}</li><li><b>NIF:</b> {nif}</li><li><b>Domicilio:</b> {dire}</li><li><b>Correo:</b> {mail}</li><li><b>Teléfono:</b> {tel}</li><li><b>Registro:</b> {reg}</li></ul>
+<ul class="lg-datos">{_lista_datos(c, nom, dire, mail, tel)}</ul>
 <h2>Uso de la web</h2>
 <p>Al navegar por esta web aceptas usarla de forma lícita y no realizar acciones que puedan dañarla, sobrecargarla o impedir su uso normal (por ejemplo, ataques, envío masivo de peticiones automáticas o intentos de acceso no autorizados). {'Para proteger la tienda, el tráfico pasa por un cortafuegos que bloquea los accesos automatizados y maliciosos.' if L.get('cortafuegos') else 'Para proteger la tienda, el servidor limita y bloquea los accesos automatizados y abusivos.'}</p>
 <h2>Propiedad intelectual</h2>
@@ -73,7 +88,7 @@ def paginas_legales(c, prof):
     p["privacidad.html"] = _pagina(c, prof, "Política de privacidad", f"""
 <p class="lg-resumen"><b>En resumen:</b> usamos tus datos solo para atender tus pedidos y tus consultas, y para enviarte ofertas si nos lo pides. No los vendemos ni los cedemos para publicidad. Los datos de tu tarjeta nunca llegan a nosotros: los recibe directamente tu banco o PayPal. Puedes pedirnos en cualquier momento ver, corregir o borrar tus datos.</p>
 <h2>Responsable del tratamiento</h2>
-<p>{titular} ({nom}), NIF {nif}, {dire}. Contacto para todo lo relacionado con tus datos: <b>{mail}</b>.</p>
+<p>{_ident(c)}, {dire}. Contacto para todo lo relacionado con tus datos: <b>{mail}</b>.</p>
 <h2>Qué datos tratamos, para qué y por qué podemos hacerlo</h2>
 <div class="lg-tabla"><table><thead><tr><th>Para qué</th><th>Qué datos</th><th>Base legal</th><th>Cuánto tiempo</th></tr></thead><tbody>
 <tr><td>Gestionar tu pedido, el envío, la recogida, las devoluciones y la factura</td><td>Nombre, correo, teléfono, dirección y productos comprados</td><td>Ejecución del contrato de compra (art. 6.1.b RGPD) y obligaciones legales fiscales y mercantiles (art. 6.1.c)</td><td>Mientras dure la relación y después 6 años por obligación mercantil (art. 30 del Código de Comercio)</td></tr>
@@ -87,7 +102,7 @@ def paginas_legales(c, prof):
 <p>Los pagos con tarjeta y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys) y los de PayPal, en PayPal. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho.</p>
 <h2>Quién más trata tus datos (encargados del tratamiento)</h2>
 <p>Solo los proveedores necesarios para que la tienda funcione, con contrato que les obliga a proteger tus datos y a usarlos únicamente para lo que les encargamos:</p>
-<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> {"un proveedor de servicios informáticos, con contrato de encargado del tratamiento" if c.get("propuesta") else "ImpactWere"}. {'Servidores en la Unión Europea.' if L.get('servidoresUE') else _falta('Dónde están los servidores (país o «Unión Europea»)')}</li>
+<ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> {"un proveedor de servicios informáticos, con contrato de encargado del tratamiento" if c.get("propuesta") else "ImpactWere"}. {'Servidores en la Unión Europea.' if L.get('servidoresUE') else ''}</li>
 {'<li><b>Protección frente a ataques y red de distribución:</b> proveedor de cortafuegos y CDN, adherido al Marco de Privacidad de Datos UE-EE. UU.</li>' if L.get('cortafuegos') else ''}
 <li><b>Pagos:</b> nuestro banco a través de Redsys, y PayPal (Europe) S.à r.l. et Cie, S.C.A.</li>
 <li><b>Envíos:</b> MRW, que recibe tu nombre, dirección y teléfono para entregarte el pedido.</li>
@@ -121,7 +136,7 @@ def paginas_legales(c, prof):
     p["condiciones.html"] = _pagina(c, prof, "Condiciones de compra", f"""
 <p class="lg-resumen"><b>En resumen:</b> precios con IVA incluido; envío con {e(env["empresa"])} en {e(env["plazo"])}, gratis desde {gr} € (si no, {co} €) o recogida gratis en tienda; <b>14 días para desistir</b> de la compra; <b>3 años de garantía</b> legal.</p>
 <h2>Quién vende</h2>
-<p>{titular} ({nom}), NIF {nif}, {dire}, {mail}, {tel}. Estas condiciones se aplican a las compras en esta web. Al confirmar el pedido declaras ser mayor de edad y aceptarlas.</p>
+<p>{_ident(c)}, {dire}, {mail}, {tel}. Estas condiciones se aplican a las compras en esta web. Al confirmar el pedido declaras ser mayor de edad y aceptarlas.</p>
 <h2>Cómo se hace un pedido</h2>
 <p>Añades los productos al carrito, rellenas tus datos, eliges envío y forma de pago y confirmas con el botón de pago. Antes de pagar ves el resumen con el precio total, los gastos de envío y los descuentos. Te enviamos la confirmación del pedido por correo, con estas condiciones. Puedes corregir cualquier dato antes de pagar con el botón «Volver».</p>
 <h2>Precios, cupones y pagos</h2>
@@ -144,7 +159,7 @@ def paginas_legales(c, prof):
     p["desistimiento.html"] = _pagina(c, prof, "Devoluciones y formulario de desistimiento", f"""
 <p class="lg-resumen">Tienes <b>14 días</b> desde que recibes el pedido para devolverlo sin dar explicaciones. Rellena este formulario (o escríbenos a {mail}) y te decimos cómo enviarlo. Los productos precintados que se hayan abierto no se pueden devolver por motivos de salud e higiene, salvo que estén defectuosos.</p>
 <form class="lg-form" id="fDesist" novalidate>
-  <p class="lg-a">A la atención de {titular} ({nom}), {dire}, {mail}:</p>
+  <p class="lg-a">A la atención de {_ident(c, False)}, {dire}, {mail}:</p>
   <p>Por la presente le comunico que desisto de mi contrato de venta de los siguientes bienes:</p>
   <label>Productos que devuelves<textarea name="productos" rows="3" required></textarea></label>
   <div class="lg-dos"><label>Número de pedido<input name="pedido" required placeholder="{e(c["prefijo"])}-1234"></label><label>Fecha en que lo recibiste<input name="fecha" type="date" required></label></div>
