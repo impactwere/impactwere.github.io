@@ -865,3 +865,8 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 .cont-cab .guia ol{margin:6px 0 2px;padding:12px 16px 12px 34px;border-radius:12px;background:color-mix(in srgb,var(--sec,var(--marca)) 8%,transparent);max-width:78ch;display:grid;gap:7px;font-size:14.5px;line-height:1.5;color:color-mix(in srgb,var(--tinta) 85%,var(--suave))}
 .cont-cab .guia li::marker{color:var(--sec,var(--marca));font-weight:800}
 .cont-cab{align-items:start}.cont-cab .cab-ic{margin-top:2px}
+/* estados: el rojo queda solo para problemas; «por preparar» es naranja (hay que hacer algo, no es un error) */
+.f-pagado,.ped.e-pagado{--c:#f97316}.f-pendiente,.ped.e-pendiente{--c:#eab308}
+/* Reponer: el nombre entero (dos tamaños del mismo producto se distinguen por el final del nombre) */
+.tarea.st b{-webkit-line-clamp:4}
+.copias-f .campo small{font-weight:400;color:var(--suave)}

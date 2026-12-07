@@ -53,7 +53,7 @@
     const agot = BASE.filter((p) => productos[p.id].stock === 0 && !p.servicio);
     const espera = agot.slice(0, 2).map((p, i) => ({ tel: `60011122${i}`, nombre: NOMBRES[i + 3].split(' ')[0], producto: p.id, ts: Date.now() - (i + 2) * 3600e3 }));
     { const hab = (C.personas || {}).habitual; const pv = hab && pedidos.find((p) => p.estado === 'enviado' || p.estado === 'listo'); if (pv) pv.cliente = { nombre: hab.nombre, tel: hab.tel, canal: 'habitual' }; }
-    return { v: 4, productos, pedidos, seq, espera, avisos: [], chats: { web: [] }, canal: 'web', sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Inventario sincronizado con la tienda online' }] };
+    return { v: 4, productos, pedidos, seq, espera, avisos: [], chats: { web: [] }, canal: 'web', sesion: {}, mov: [{ ts: Date.now() - 3 * 3600e3, txt: 'Stock actualizado desde la tienda online' }] };
   }
   let E;
   let recienCreado = false; // la primera copia de la demo no es un cambio de nadie: no se sube encima del servidor
