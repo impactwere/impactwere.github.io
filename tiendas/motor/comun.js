@@ -28,7 +28,7 @@
     for (const p of BASE) {
       const minimo = p.minimo ?? (p.precio > 40 ? 3 : p.precio > 15 ? 5 : 8);
       const t = r();
-      productos[p.id] = { stock: p.stock ?? (p.destacado ? minimo * 3 + Math.floor(r() * 12) : t < 0.07 ? 0 : t < 0.2 ? Math.ceil(r() * minimo) : minimo + 2 + Math.floor(r() * minimo * 4)), minimo };
+      productos[p.id] = { stock: p.servicio ? 999 : p.stock ?? (p.destacado ? minimo * 3 + Math.floor(r() * 12) : t < 0.07 ? 0 : t < 0.2 ? Math.ceil(r() * minimo) : minimo + 2 + Math.floor(r() * minimo * 4)), minimo };
     }
     const vendibles = BASE.filter((p) => !p.servicio);
     const pedidos = []; let seq = 1000;
@@ -136,7 +136,7 @@
   cargar();
   firma = firmaDe(); // vigilar desde el principio: un cambio hecho por fuera en los primeros segundos también cuenta
 
-  const stock = (id) => E.productos[id]?.stock ?? 0;
+  const stock = (id) => (prodCfg(id)?.servicio ? Math.max(1, E.productos[id]?.stock ?? 1) : E.productos[id]?.stock ?? 0); /* un servicio (rutina, plan) no se agota: nunca desaparece de ofertas ni del catálogo */
   const estadoStock = (id) => { const p = E.productos[id]; if (prodCfg(id)?.servicio) return ['ok', 'Disponible']; return !p || p.stock <= 0 ? ['agotado', 'Agotado'] : p.stock <= p.minimo ? ['bajo', 'Últimas unidades'] : ['ok', 'En stock']; };
   function aviso(tipo, txt, extra = {}) { if (tipo === 'humano') return; E.avisos.unshift({ id: Math.random().toString(36).slice(2, 8), tipo, txt, ts: Date.now(), hecho: false, canal: canalAct, ...extra }); }
   function mover(txt, meta = {}) { const q = quienSoy(); E.mov.unshift({ ts: Date.now(), txt, ...meta, ...(q ? { quien: q } : {}) }); if (E.mov.length > 3000) E.mov.length = 3000; }

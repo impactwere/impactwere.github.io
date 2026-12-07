@@ -795,26 +795,7 @@
       if (!hv.closest('[inert]')) carga(); else { hv.addEventListener('pointerenter', carga, { once: true }); (monta3d.cola ||= []).push({ hoja, carga }); }
     });
   }
-  // 3D también en las tarjetas del catálogo: la hoja de fotogramas se descarga la primera vez que el cursor pasa por la tarjeta (así el catálogo no pesa más)
-  if (matchMedia('(hover:hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const HOJAS = {};   // id -> Image
-    document.addEventListener('pointerover', (ev) => {
-      const caja = ev.target.closest?.('.prod .prod-img[data-ver]'); if (!caja || caja._3d || caja.contains(ev.relatedTarget)) return;
-      const b = (C.botes3d || {})[caja.dataset.ver]; if (!b) return;
-      const cv = document.createElement('canvas'); cv.className = 'p3d'; cv.setAttribute('aria-hidden', 'true'); caja.append(cv);
-      const hoja = HOJAS[caja.dataset.ver] ||= Object.assign(new Image(), { src: b.src }); let f = 0, meta = b.n - 1, raf = 0, t0 = 0, dentro = true;
-      const pinta = () => { const w = caja.clientWidth, h = caja.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w) return;
-        if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-        const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); const i = Math.round(f), lado = Math.min(cv.width, cv.height) * 1.08;
-        x.drawImage(hoja, (i % b.cols) * b.px, Math.floor(i / b.cols) * b.px, b.px, b.px, (cv.width - lado) / 2, (cv.height - lado) / 2, lado, lado); };
-      const paso = (t) => { const dt = Math.min(64, t - t0); t0 = t; const v = (b.n - 1) / 620 * dt; f = meta > f ? Math.min(meta, f + v) : Math.max(meta, f - v); pinta();
-        if (f === meta) { raf = 0; if (!meta && !dentro) cv.classList.remove('on'); } else raf = requestAnimationFrame(paso); };
-      const va = (m) => { meta = m; if (!hoja.complete || !hoja.naturalWidth) return; cv.classList.add('on'); if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(paso); } };
-      caja._3d = { entra: () => { dentro = true; va(b.n - 1); }, sale: () => { dentro = false; va(0); } };
-      if (hoja.complete && hoja.naturalWidth) va(meta); else hoja.addEventListener('load', () => { if (dentro) va(b.n - 1); }, { once: true });
-      caja.addEventListener('pointerenter', () => caja._3d.entra()); caja.addEventListener('pointerleave', () => caja._3d.sale());
-    });
-  }
+  // Los botes en 3D solo se animan arriba, en el carrusel de la portada; en el catálogo cada producto lleva su foto.
   // ---------------------------------------------------------------- pestañas: Inicio y una vista propia por categoría
   const PEST = !!C.pestanas;
   let vistaAct = 'inicio';
