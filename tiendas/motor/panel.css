@@ -855,3 +855,5 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 .saltos button{border:1px solid color-mix(in srgb,var(--sec,var(--marca)) 40%,var(--linea));background:color-mix(in srgb,var(--sec,var(--marca)) 9%,transparent);color:var(--tinta);border-radius:999px;padding:8px 14px;font:600 14px/1 inherit;cursor:pointer;min-height:38px}
 @media (hover:hover){.saltos button:hover{background:color-mix(in srgb,var(--sec,var(--marca)) 18%,transparent)}}
 .cont .bloque{scroll-margin-top:80px}
+@media (max-width:900px){.cont .kpis>.kpi:not(button) b{font-size:clamp(19px,5.6vw,26px);white-space:nowrap}}
+@media (max-width:700px){.saltos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding:0 12px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}.saltos::-webkit-scrollbar{display:none}.saltos button{flex:none}}
