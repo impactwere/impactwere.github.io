@@ -40,4 +40,19 @@ caso('r7', 'mi novio va al gym y quiero regalarle algo, tengo 40 euros', /regal/
 caso('r8', 'do you have a discount code?', /código de descuento/, 'inglés: código de descuento');
 caso('r9', 'are you open on saturday?', /Sábados y domingos, cerrado/, 'inglés: horario del sábado');
 caso('r10', 'se puede pagar a 30 dias con factura?', /no hay pago a plazos/, 'pago a 30 días: no hay');
+// ronda Haiku 2 (7-12)
+caso('s1', 'me ha llegado el bote roto', /foto/, 'bote roto');
+caso('s1', 'quiero que me lo cambiéis ya, o el dinero', /cambian o te devuelven el dinero/, 'pide cambio o dinero: se entiende');
+caso('s2', 'os voy a denunciar', /info@aj7fitness\.com\*? con el número de pedido[\s\S]*hojas de reclamaciones/, 'reclamación: el correo sale entero');
+caso('s3', 'si pido el viernes por la noche', /sale el \*lunes\*/, 'pedido el viernes por la noche');
+caso('s3', 'y si es sabado?', /sale el \*lunes\*/, '¿y si es sábado?');
+caso('s4', 'la premium whey de chocolate', /Premium Whey/, 've la whey');
+caso('s4', 'me la guardas hasta el sabado?', /Apartado[\s\S]*dura 48 h/, '«me la guardas hasta el sábado»: aparta y avisa de las 48 h');
+caso('s5', 'da igual, dimelo tu que me conviene para empezar', /proteína[\s\S]*creatina/, '«dímelo tú qué me conviene para empezar»');
+caso('s6', 'tiene aspartamo la premium whey?', /edulcorantes[\s\S]*etiqueta/, 'aspartamo: a la etiqueta, sin inventar');
+caso('s7', 'es seguro? no me fio de mandar dinero a un desconocido', /Redsys[\s\S]*contra reembolso/, '¿es seguro pagar?');
+caso('s8', 'es apta para celiacos la REAL Vegan?', /etiqueta/, 'celiaquía: a la etiqueta');
+caso('s8', 'cuanto cuesta', /35,50 €/, 'después, «¿cuánto cuesta?» sabe cuál');
+caso('s9', 'compara la premium whey con la whey magnum', /cuestan lo mismo[\s\S]*por proteína sale algo mejor/, 'comparativa con empate por kilo: coherente');
+{ const r = di('s9', 'cual tiene mas proteina por euro'); const r0 = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8'); ok(/Whey Magnum[^\n]*3,68 €/.test(r), 'la proteína por euro coincide con la comparativa (3,68 € la Magnum)'); }
 console.log(`${n} comprobaciones · ${mal} mal`);
