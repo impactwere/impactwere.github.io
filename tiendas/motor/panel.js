@@ -366,7 +366,7 @@
     if (d.a === 'reintentar') { pintar(); return; }
     if (d.a === 'estado') { let extra = {};
       if (d.e === 'enviado') { const sg = await pide({ titulo: `Entregar ${d.id} a ${C.envio.empresa}`, texto: `Si tienes el número de seguimiento de ${C.envio.empresa}, escríbelo: le llega a la clienta para seguir su paquete. Puedes dejarlo vacío.`, campo: 'texto', ayuda: 'Número de seguimiento (opcional)', ok: 'Marcar como enviado' }); if (sg === null) return; extra = { seguimiento: sg }; }
-      if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: 'Las unidades vuelven al stock y el cliente recibe un aviso. No se puede deshacer.', ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e, extra); const pp = E().pedidos.find((x) => x.id === d.id); toast(`Pedido ${d.id}: ${d.e === 'entregado' && pp?.envio === 'tienda' ? 'recogido' : ESTADOS[d.e].toLowerCase()}. ${pp?.cliente?.email ? 'Le avisamos por correo.' : pp?.cliente?.canal ? 'Avisado por el chat de la web.' : 'No dejó correo: avísale por teléfono si hace falta.'}`); }
+      if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: `Las unidades vuelven al stock. ${E().pedidos.find((x) => x.id === d.id)?.cliente?.email ? 'El cliente recibe un aviso por correo.' : 'Este cliente no dejó correo: si hace falta, avísale por teléfono.'} No se puede deshacer.`, ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e, extra); const pp = E().pedidos.find((x) => x.id === d.id); toast(`Pedido ${d.id}: ${d.e === 'entregado' && pp?.envio === 'tienda' ? 'recogido' : ESTADOS[d.e].toLowerCase()}. ${pp?.cliente?.email ? 'Le avisamos por correo.' : pp?.cliente?.canal ? 'Avisado por el chat de la web.' : 'No dejó correo: avísale por teléfono si hace falta.'}`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = await pide({ titulo: '¿Cuántas unidades han llegado?', texto: p.nombre, campo: true, valor: 12, rapidos: [6, 12, 24, 48], ok: 'Sumar al stock' }); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados${SINWA ? '' : ' por WhatsApp'}: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
     if (d.a === 'menos') ajuste(d.id, -1);
@@ -387,7 +387,7 @@
     if (d.a === 'bol-copia-correos' || d.a === 'bol-copia-texto') {
       const txt = d.a === 'bol-copia-correos' ? (E().clientes || []).filter((c) => c.marketing && c.email).map((c) => c.email).join(', ') : `${document.querySelector('[name="bolAsunto"]').value}\n\n${document.querySelector('[name="bolCuerpo"]').value}`;
       navigator.clipboard?.writeText(txt).then(() => toast(d.a === 'bol-copia-correos' ? 'Correos copiados: pégalos en «CCO» para que nadie vea los de los demás.' : 'Texto copiado.'), () => toast('No se ha podido copiar.'));
-      if (d.a === 'bol-copia-texto') window.TO.cuentaLog?.('Boletín de ofertas preparado'); return;
+      if (d.a === 'bol-copia-texto') window.TO.cuentaLog?.('Boletín de ofertas: texto copiado para enviarlo'); return;
     }
     if (d.a === 'hecho') { const a = E().avisos.find((x) => x.id === d.id); if (a) { a.hecho = true; window.TO.cambio(); } }
     if (d.a === 'reiniciar' && demoVale() && await pide({ titulo: '¿Volver a los datos de ejemplo?', texto: 'Se borran los pedidos y los cambios hechos en esta demostración.', ok: 'Sí, reiniciar', peligro: true })) { window.TO.reiniciar(); toast('Datos de ejemplo restaurados.'); }

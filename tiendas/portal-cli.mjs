@@ -51,9 +51,11 @@ const vista = await p.evaluate(() => { const vis = (el) => { const r = el.getBou
   const dlg = document.querySelector('dialog[open]') || [...document.querySelectorAll('.pide-fondo, #pide, [role=dialog]')].find(vis);
   const sel = document.querySelector('#pest button.sel')?.innerText.trim().replace(/\s+/g, ' ');
   const txt = (dlg || document.getElementById('cont') || document.body).innerText.replace(/\n{2,}/g, '\n').trim();
-  return { toast, dlg: !!dlg, sel, txt }; });
+  const campos = [...(dlg || document.getElementById('cont') || document.body).querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea')].filter(vis).slice(0, 40).map((x) => { const et = (x.getAttribute('aria-label') || x.closest('label')?.innerText.split('\n')[0] || x.placeholder || x.name || '').trim().slice(0, 50); const v = x.type === 'checkbox' ? (x.checked ? 'sí' : 'no') : x.tagName === 'SELECT' ? x.options[x.selectedIndex]?.text : x.value; return `${et}: ${String(v).slice(0, 60)}`; });
+  return { toast, dlg: !!dlg, sel, txt, campos }; });
 if (vista.toast) console.log(`[aviso en pantalla] ${vista.toast}`);
-console.log(`\n=== ${vista.dlg ? 'VENTANA ABIERTA' : `Sección: ${vista.sel || '?'}`} ===\n${vista.txt.slice(0, 2600)}${vista.txt.length > 2600 ? '\n… (sigue)' : ''}`);
+console.log(`\n=== ${vista.dlg ? 'VENTANA ABIERTA' : `Sección: ${vista.sel || '?'}`} ===\n${vista.txt.slice(0, 4500)}${vista.txt.length > 4500 ? '\n… (sigue)' : ''}`);
+if (vista.campos?.length) console.log(`\n--- Campos (valor actual) ---\n${vista.campos.join('\n')}`);
 const bs = await visibles(); console.log(`\n--- Botones (${bs.length}) ---\n${bs.slice(0, 70).map((x, i) => `[${i + 1}] ${x.slice(0, 60)}`).join('\n')}`);
 if (errs.length) console.log(`\n!!! ERRORES DE LA PÁGINA: ${errs.join(' | ')}`);
 await b.close();

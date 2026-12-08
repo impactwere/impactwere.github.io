@@ -156,7 +156,7 @@
     actual = id || null; const s = id ? E().productos[id] : { stock: copiaDe ? 0 : 10, minimo: 3 };
     $('dlMarcas').innerHTML = marcas().map((m) => `<option value="${esc(m)}">`).join('');
     $('edTit').textContent = id ? 'Editar producto' : copiaDe ? 'Duplicar producto' : 'Nuevo producto';
-    $('edSub').textContent = id ? `${nombreCat(p.cat)} · ref. ${p.id}` : 'Rellena lo básico: nombre, precio y foto. Lo demás puedes completarlo después.';
+    $('edSub').textContent = id ? `${nombreCat(p.cat)} · ref. ${p.id}` : 'Rellena lo básico: nombre, precio y categoría (y mejor con foto). Lo demás puedes completarlo después.';
     f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = p.precio != null ? Number(p.precio).toFixed(2) : ''; f.antes.value = p.antes || '';
     f.stock.value = s?.stock ?? 0; f.stock.dataset.abierto = f.stock.value; /* para saber si se tocó */ f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || '';
     f.varNombre.value = p.variantes?.nombre || ''; f.varOps.value = (p.variantes?.opciones || []).join(', ');
@@ -221,7 +221,7 @@
     if (a === 'nuevo') abre(null);
     else if (a === 'editar') abre(d.id);
     else if (a === 'cerrar') dlg.close();
-    else if (a === 'duplicar') { const id = actual; dlg.close(); abre(null, id); }
+    else if (a === 'duplicar') { const id = actual; dlg.close(); abre(null, id); toast('Copia lista para editar: el stock no se copia, pon sus unidades antes de guardar.'); }
     else if (a === 'borrar') { if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Pulsa otra vez'; return true; } const p = TO.prodCfg(actual); TO.borrarProducto(actual); dlg.close(); toast(`«${p.nombre}» eliminado de la tienda.`); }
     else if (a === 'quitar-foto') { foto = ''; $('fProd').url.value = ''; previa(); }
     else if (a === 'visible') { const p = TO.prodCfg(d.id); TO.guardarProducto({ id: d.id, oculto: !p.oculto }); toast(p.oculto ? `«${p.nombre}» vuelve a verse en la tienda.` : `«${p.nombre}» oculto: ya no sale en la tienda ni lo ofrece el asistente.`); }

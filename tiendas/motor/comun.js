@@ -242,9 +242,10 @@
     const l = cupones(); const cod = normCod(d.codigo);
     if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.';
     if (l.some((x) => x.codigo === cod && x.codigo !== original)) return 'Ya hay un cupón con ese código.';
-    const nuevo = { usos: 0, activo: true, acumulable: false, ...(l.find((x) => x.codigo === original) || {}), ...d, codigo: cod };
+    const viejo = l.find((x) => x.codigo === original); const nuevo = { usos: 0, activo: true, acumulable: false, ...(viejo || {}), ...d, codigo: cod };
+    const soloActivo = !!viejo && !!viejo.activo !== !!nuevo.activo && JSON.stringify({ ...viejo, activo: null }) === JSON.stringify({ ...nuevo, activo: null }); /* activar o desactivar se dice tal cual */
     const i = l.findIndex((x) => x.codigo === original); if (i >= 0) l[i] = nuevo; else l.unshift(nuevo);
-    mover(`${i >= 0 ? 'Cupón editado' : 'Cupón nuevo'}: ${cod} (−${d.pct} %)`, { tipo: 'cupon' }); cambio(); return '';
+    mover(`${i < 0 ? 'Cupón nuevo' : soloActivo ? (nuevo.activo ? 'Cupón activado' : 'Cupón desactivado') : 'Cupón editado'}: ${cod} (−${d.pct} %)`, { tipo: 'cupon' }); cambio(); return '';
   }
   function borrarCupon(codigo) { E.cupones = cupones().filter((x) => x.codigo !== codigo); mover(`Cupón eliminado: ${codigo}`, { tipo: 'cupon' }); cambio(); }
 
@@ -322,12 +323,12 @@
   }
   function ponerStock(id, n) {
     const s = E.productos[id]; if (!s) return; const v = Math.max(0, Math.round(Number(n) || 0)); if (v === s.stock) return [];
-    if (v > s.stock) return entrada(id, v - s.stock);
+    if (v > s.stock) return entrada(id, v - s.stock, 'recuento');
     mover(`Stock corregido: ${prodCfg(id).nombre} ${s.stock} → ${v}`, { tipo: 'stock', prod: id, delta: v - s.stock, stock: v }); s.stock = v; cambio(); return [];
   }
-  function entrada(id, n) {
-    const p = E.productos[id]; const cfg = prodCfg(id); p.stock += n;
-    mover(`Entrada de mercancía: +${n} × ${cfg.nombre} (stock ${p.stock})`, { tipo: 'stock', prod: id, delta: n, stock: p.stock });
+  function entrada(id, n, motivo = '') { /* motivo «recuento»: subir el número a mano no es mercancía nueva (los avisos de «ya ha vuelto» salen igual) */
+    const p = E.productos[id]; const cfg = prodCfg(id); const antes = p.stock; p.stock += n;
+    mover(motivo === 'recuento' ? `Stock corregido: ${cfg.nombre} ${antes} → ${p.stock}` : `Entrada de mercancía: +${n} × ${cfg.nombre} (stock ${p.stock})`, { tipo: 'stock', prod: id, delta: n, stock: p.stock });
     const esp = E.espera.filter((e) => e.producto === id);
     for (const e of esp) if (e.canal) chatDe(e.canal).push({ dir: 'out', ts: Date.now(), txt: `🎉 ¡Ya ha llegado *${cfg.nombre}*! Vuelve a haber stock (${euro(cfg.precio)}). ¿Te lo aparto o lo pides en la web?`, botones: [[`ap_${id}`, 'Apártamelo en tienda']] });
     for (const e of esp) if (e.correo) {
