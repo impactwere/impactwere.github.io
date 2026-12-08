@@ -102,6 +102,12 @@ caso('ot6', 'que creatinas teneis?', /Creatin/, 'lista creatinas');
 caso('ot6', 'la mas pequeña', /más pequeño de la lista[\s\S]*300gr/, 'C1097: «la más pequeña» de la lista');
 caso('ot7', '¿Qué camisetas tenéis?', /Camiseta/, 'camisetas');
 caso('ot7', 'Me quedo con el grande', /¿Cuál de estas\?[\s\S]*talla/, 'C1097: con ropa, «el grande» pregunta cuál y la talla');
+// ronda 20 (cierre del día)
+caso('web-cr1', '¿Hacéis precio para gimnasios?', /info@aj7fitness\.com/, 'precio para gimnasios: al correo o teléfono');
+caso('web-cr2', 'Premium Creatina Creapure monohidrato 500G', /Creapure/, 'ficha');
+caso('web-cr2', 'Pues añádemelo al carrito, por favor.', /Añadido a tu carrito[\s\S]*Creapure/, '«añádemelo» tras ver un producto: lo añade');
+caso('cr3', '¿Y si ya no tengo la caja original?', /no piden la caja original[\s\S]*precintado/, 'sin la caja: lo que piden las condiciones (precintado, 14 días)');
+caso('cr4', '¿Y a qué número llamo para reclamar?', /949 028 282/, 'teléfono para reclamar');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
