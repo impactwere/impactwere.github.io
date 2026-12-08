@@ -1062,7 +1062,8 @@
     const edad = Number((t.match(/(?:^| )(\d{1,2}) anos(?: |$)/) || [])[1]) || 0;
     const tSalud = t.replace(/\b(\d+) ?(dias|dia|semanas|meses|horas|minutos|euros|eur|kg|kilos|gramos|gr|unidades|botes|cajas|puntos|pedidos|tomas|cacitos|pastillas)\b/g, ' cantidad '); // «tengo 14 días» no es una edad
     const hipotetica = /\b(me puede dar|me puede provocar|puede dar|puede provocar|provoca|es seguro|es segura|cuanto es seguro|si tomo|da taquicardia|dan taquicardia)\b/.test(tSalud) && !/\b(ahora mismo|me esta dando|estoy con|me ha dado|me dio|me pasa|noto|siento)\b/.test(tSalud); /* «¿me puede dar taquicardia?» es una duda, no una urgencia */
-    const cuidado = (C.bot.cuidado || []).find((f) => !(f.motivo === 'urgente' && hipotetica) && !(f.menor && edad >= 18) && f.claves.some((k) => casa(k, tSalud))) || (edad >= 8 && edad <= 17 && !/hace \d+ anos/.test(t) ? (C.bot.cuidado || []).find((f) => f.menor) : null);
+    const yaCurado = /\b(me (dieron|han dado|dio) el alta|ya tengo el alta|con el alta|alta medica|ya (estoy|esta) (curad|recuperad)\w*|ya me (recupere|he recuperado|cure)|ya curad\w*|ya recuperad\w*)\b/.test(tSalud); /* «me operé hace un año, ya tengo el alta»: no es un problema de salud abierto */
+    const cuidado = (C.bot.cuidado || []).find((f) => !(f.motivo === 'urgente' && hipotetica) && !(f.menor && edad >= 18) && !(yaCurado && !f.motivo) && f.claves.some((k) => casa(k, tSalud))) || (edad >= 8 && edad <= 17 && !/hace \d+ anos/.test(t) ? (C.bot.cuidado || []).find((f) => f.menor) : null);
     if (cuidado) { s.delicado = cuidado.motivo || 'salud'; s.delicadoTs = Date.now(); { const pn = buscarProducto(t); if (pn) s.prod = pn.id; /* «¿cuánto cuesta?» después sabe de cuál habla */ } guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
     const noRecomiendo = () => {
       if (s.delicado === 'menor de edad') {
