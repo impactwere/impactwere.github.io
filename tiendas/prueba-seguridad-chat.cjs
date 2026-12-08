@@ -50,6 +50,14 @@ caso('f6', '¿Cuánto cuesta y es más barata que la Vitamina D 3?', /8,95 €[\
 // ronda 16 (cierre)
 caso('f7', 'teneis omega 3?', /Omega/, 'lista de omega 3');
 caso('f7', 'y el de 60 capsulas cuanto es', /^(?![\s\S]*(Crealuxe|60 × ))[\s\S]*Omega/, '«el de 60 cápsulas»: es un tamaño, no 60 unidades, y no salta a otro producto');
+// revisión 8-12: frases trampa contra las reglas nuevas
+caso('rv1', 'si tomo pre entreno me dan palpitaciones', /112/, 'síntoma real con «si tomo»: sigue el aviso de urgencia');
+caso('rv2', 'teneis omega 3?', /Omega/, 'lista omega');
+caso('rv2', 'tomo 2 capsulas al dia, cual me dura mas?', /^(?![\s\S]*Ninguna de estas fichas dice)/, '«tomo 2 cápsulas al día» no es «el de 2 cápsulas»');
+caso('rv3', 'la premium whey', /Whey/, 'ficha whey');
+caso('rv3', 'que pre entreno tiene cafeina?', /^(?![\s\S]*La ficha de \*GN Nutrition Premium Whey)/, 'pregunta por otra categoría: no contesta con la ficha de la whey');
+caso('rv4', 'creapure 500', /./, 'ficha creatina');
+caso('rv4', 'cuanto son 3 meses de creatina?', /^(?![\s\S]*3 × )/, '«3 meses» no son 3 unidades');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
