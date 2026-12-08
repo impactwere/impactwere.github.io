@@ -83,6 +83,8 @@ caso('vp2', 'quiero la whey de chocolate, se puede pagar con bizum y recogerla m
 caso('vp3', 'what time you open? I am in Guadalajara', /10:00 a 14:00/, 'inglés: horario');
 caso('vp4', 'can I pick it up in the store?', /recogida en tienda/, 'inglés: recoger en tienda');
 caso('vp5', 'cuando tomo la creatina?', /La hora da igual/, 'la hora de la creatina sigue funcionando');
+caso('vp6', 'teneis bcaa?', /Con \*BCAA\*[\s\S]*Bcaas/, '«¿tenéis BCAA?»: los productos con BCAA (el nombre pone «Bcaas»), no la categoría entera');
+caso('vp7', 'Hola, I want buy BCAA. ¿Cuánto cuesta? Pay by bizum possible?', /^(?![\s\S]*Y sobre lo demás que me preguntas:\n\*Aminoácidos\*)[\s\S]*BCAA[\s\S]*Bizum/, 'BCAA + pago: sin repetir la categoría');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
