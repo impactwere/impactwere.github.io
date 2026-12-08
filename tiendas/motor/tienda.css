@@ -1168,3 +1168,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .btn-wa svg{flex:none}
 .serv-nota{margin:8px 0 0;font-size:14px;color:var(--suave)}
 .btn-wa.ancho{display:flex;width:100%}
+/* móvil: el hueco para la barra de abajo va dentro del pie (antes se veía una franja blanca bajo el pie oscuro) */
+@media (max-width:700px){body{padding-bottom:0}footer.pie{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body:not(:has(footer.pie)){padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
