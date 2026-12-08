@@ -89,6 +89,19 @@ caso('vp7', 'Hola, I want buy BCAA. ¿Cuánto cuesta? Pay by bizum possible?', /
 caso('vp8', '¿Tenéis carnitina? ¿Cuánto cuesta? ¿Y la web tiene seguimiento?', /Y sobre lo demás[\s\S]*Carnitina/, 'producto concreto dentro de varias preguntas (carnitina)');
 caso('vp9', 'Quiero comprar omega 3 y vitamina D, ¿cuánto cuestan y envían a Cuenca?', /Omega 3/, 'omega 3 dentro de varias preguntas');
 caso('vp10', '¿la caseína tiene stock? ¿Aceptáis devoluciones si no me gusta?', /14 días[\s\S]*caseina BIG|caseina BIG[\s\S]*14 días/i, 'caseína + devoluciones: las dos');
+// ronda 19 (lo de hoy con otras palabras)
+caso('ot1', 'Quiero 2 de la Premium Creatina Creapure 500G, ¿cuánto me sale?', /2 × [\s\S]*69,80 €/, 'total con «cuánto me sale» y el 500G en medio');
+caso('ot1', '¿y 3?', /104,70 €/, '«¿y 3?» tras ese total');
+caso('ot2', 'cuanto pagaria por dos creatinas Creapure 500G?', /69,80 €/, '«dos» en letra');
+caso('ot2', 'y si fueran 3?', /104,70 €/, '«y si fueran 3?»');
+caso('ot3', '2 unidades de creatina, ¿cuánto sale?', /2 × /, 'total por opciones');
+caso('ot3', '¿y 3?', /3 unidades, según cuál elijas/, '«¿y 3?» tras el total por opciones');
+caso('ot4', 'quiero pagar sin IVA, sin que quede registrado', /no hacemos ventas sin factura/, 'sin IVA ni registro: factura siempre');
+caso('ot5', '¿Qué productos no tenéis ahora mismo?', /Agotados ahora mismo|no hay nada agotado/, '«¿qué no tenéis?»: los agotados');
+caso('ot6', 'que creatinas teneis?', /Creatin/, 'lista creatinas');
+caso('ot6', 'la mas pequeña', /más pequeño de la lista[\s\S]*300gr/, 'C1097: «la más pequeña» de la lista');
+caso('ot7', '¿Qué camisetas tenéis?', /Camiseta/, 'camisetas');
+caso('ot7', 'Me quedo con el grande', /¿Cuál de estas\?[\s\S]*talla/, 'C1097: con ropa, «el grande» pregunta cuál y la talla');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
