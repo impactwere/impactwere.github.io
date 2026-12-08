@@ -158,7 +158,7 @@
     $('edTit').textContent = id ? 'Editar producto' : copiaDe ? 'Duplicar producto' : 'Nuevo producto';
     $('edSub').textContent = id ? `${nombreCat(p.cat)} · ref. ${p.id}` : 'Rellena lo básico: nombre, precio y categoría (y mejor con foto). Lo demás puedes completarlo después.';
     f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = p.precio != null ? Number(p.precio).toFixed(2) : ''; f.antes.value = p.antes || '';
-    f.stock.value = s?.stock ?? 0; f.stock.dataset.abierto = f.stock.value; /* para saber si se tocó */ f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || '';
+    f.stock.value = s?.stock ?? 0; f.stock.dataset.abierto = f.stock.value; /* para saber si se tocó */ f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || ''; { const gs = f.stock.closest('fieldset'); if (gs) gs.hidden = !!p.servicio; } /* un plan no tiene unidades: el stock no se enseña */
     f.varNombre.value = p.variantes?.nombre || ''; f.varOps.value = (p.variantes?.opciones || []).join(', ');
     f.querySelectorAll('[name=obj]').forEach((x) => { x.checked = (p.objetivos || []).includes(x.value); });
     f.visible.checked = !p.oculto; f.destacado.checked = !!p.destacado; f.nuevo.checked = id ? !!p.nuevo : true;

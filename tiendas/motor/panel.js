@@ -174,7 +174,7 @@
     return `<article class="ped e-${p.estado} ${urgente ? 'urg' : ''}">
       <header><div class="ped-id"><b>${p.id}</b><span>${fechaCorta(p.ts)} · ${hora(p.ts)}</span></div>
         <span class="ori ${p.origen}">${p.origen === 'web' ? 'Tienda online' : p.origen === 'app' ? 'App' : 'WhatsApp'}</span><span class="env">${p.servicio ? 'Plan · sin envío' : tienda ? 'Recoge en tienda' : C.envio.empresa}</span>
-        <span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${urgente ? '<span class="pill urg">Lleva más de 24 h</span>' : ''}
+        <span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : p.estado === 'entregado' && p.envio === 'tienda' ? 'Recogido' : ESTADOS[p.estado]}</span>${urgente ? '<span class="pill urg">Lleva más de 24 h</span>' : ''}
         <div class="ped-tot"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small></div></header>
       <div class="ped-cuerpo"><div class="ped-cli"><span class="av" aria-hidden="true">${esc(nomCli(p.cliente).charAt(0))}</span><div><b>${esc(nomCli(p.cliente))}</b><small>${uds} ${uds === 1 ? 'unidad' : 'unidades'}</small></div></div>
         <ul class="ped-l">${p.lineas.map((x) => { const pr = prodCfg(x.id); return `<li><span class="mini">${pr ? imagen(pr) : ''}${x.cant > 1 ? `<i>${x.cant}</i>` : ''}</span><span><b>${esc(pr?.nombre || x.id)}</b>${x.var ? `<small>${esc(x.var)}</small>` : ''}</span><em>${x.regalo ? IC('regalo') + ' Regalo' : `${x.cant} × ${euro(x.precio)}`}</em></li>`; }).join('')}</ul></div>
@@ -189,7 +189,7 @@
       <td>${esc(nomCli(p.cliente))}<small>${p.origen === 'web' ? 'Tienda online' : p.origen === 'app' ? 'App' : 'WhatsApp'} · ${p.servicio ? 'plan, sin envío' : p.envio === 'tienda' ? 'recoge en tienda' : C.envio.empresa}</small></td>
       ${corto ? '' : `<td>${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</td>`}
       <td class="n"><b>${euro(p.total)}</b><small>${PAGOS[p.pago].replace(' (TPV Redsys)', '')}</small>${p.cupon ? `<small class="cup-p">Cupón ${esc(p.cupon.codigo)} −${euro(p.cupon.descuento)}</small>` : ''}</td>
-      <td><span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : ESTADOS[p.estado]}</span>${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
+      <td><span class="pill e-${p.estado}">${p.pago === 'reembolso' && p.estado === 'pagado' ? 'Confirmado' : p.estado === 'entregado' && p.envio === 'tienda' ? 'Recogido' : ESTADOS[p.estado]}</span>${p.pago === 'reembolso' && ['pagado', 'preparado', 'enviado'].includes(p.estado) ? `<small>Se cobra al entregar: ${euro(p.total)}</small>` : ''}${p.seguimiento ? `<small>${p.seguimiento}</small>` : ''}</td>
       <td class="acc">${sig[0] ? `<button class="p" data-a="estado" data-id="${p.id}" data-e="${sig[0]}">${sig[1]}</button>` : ''}${!['entregado', 'anulado'].includes(p.estado) ? `<button data-a="estado" data-id="${p.id}" data-e="anulado" title="Devuelve las unidades al stock">Anular</button>` : ''}</td></tr>`;
   }
   // ---- gráficas (SVG a mano, con etiqueta al pasar)
@@ -243,7 +243,7 @@
       const FASES = [['pendiente', 'Por cobrar', 'Transferencias sin recibir'], ['pagado', 'Por preparar', 'Pagados, a montar la caja'], ['preparado', 'Preparados', `Listos para ${C.envio.empresa} o la tienda`], ['enviado', 'En camino', `Con ${C.envio.empresa}`], ['listo', 'Para recoger', 'Esperan en la tienda']];
       const cuenta = (e) => peds.filter((p) => p.estado === e).length;
       const q = window.TO.norm(qPed);
-      let l = fPed === 'abiertos' ? ab : fPed === 'todos' ? peds : peds.filter((p) => p.estado === fPed);
+      let l = q ? peds : fPed === 'abiertos' ? ab : fPed === 'todos' ? peds : peds.filter((p) => p.estado === fPed); /* al buscar, en todos los pedidos */
       if (fOri) l = l.filter((p) => p.origen === fOri);
       if (q) l = l.filter((p) => window.TO.norm(`${p.id} ${nomCli(p.cliente)} ${p.lineas.map((x) => prodCfg(x.id)?.nombre || '').join(' ')}`).includes(q));
       const urg = (p) => p.estado === 'pagado' && Date.now() - p.ts > 24 * 36e5;
@@ -252,7 +252,7 @@
         <div class="filtros ped-f"><input class="buscar" id="qPed" placeholder="Buscar pedido, cliente o producto…" value="${esc(qPed)}" aria-label="Buscar pedido">
           ${[['abiertos', `En marcha (${ab.length})`], ['todos', `Todos (${peds.length})`], ['entregado', 'Entregados'], ['anulado', 'Anulados']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}
           ${SINWA ? '' : `<span class="sep" aria-hidden="true"></span>${[['', 'Todo origen'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fOri === k ? 'sel' : ''}" data-fori="${k}">${t}</button>`).join('')}`}</div>
-        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo (si lo dejó)' : ' por WhatsApp'}; anular devuelve las unidades al stock. <button class="enl-csv" data-a="csv-pedidos">Descargar todos los pedidos (CSV)</button></p>
+        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}${q ? ' (buscando en todos)' : ''}${l.length > 60 ? ' · se ven los 60 más recientes: usa el buscador para los demás' : ''}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo (si lo dejó)' : ' por WhatsApp'}; anular devuelve las unidades al stock. <button class="enl-csv" data-a="csv-pedidos">Descargar todos los pedidos (CSV)</button></p>
         ${l.length ? `<div class="peds">${l.slice(0, 60).map((p) => tarjetaPedido(p, urg(p))).join('')}</div>` : `<div class="vacio">${q ? `Ningún pedido coincide con «${esc(qPed)}».` : 'No hay pedidos con ese filtro.'}</div>`}`;
     }
     if (pest === 'stock') {
@@ -290,7 +290,7 @@
       const total = d30.reduce((t, p) => t + p.total, 0);
       const porProd = {}; const porCat = {}; const porPago = {};
       for (const p of d30) { porPago[PAGOS[p.pago].replace(' (TPV Redsys)', '')] = (porPago[PAGOS[p.pago].replace(' (TPV Redsys)', '')] || 0) + 1; for (const l of p.lineas) { const c = prodCfg(l.id); if (!c) continue; porProd[c.nombre] = (porProd[c.nombre] || 0) + l.cant; const cn = C.categorias.find((x) => x.id === c.cat)?.nombre || 'Otros'; porCat[cn] = (porCat[cn] || 0) + l.precio * l.cant; } }
-      const top = Object.entries(porProd).sort((a, b) => b[1] - a[1]).slice(0, 7); const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 7); const pagos = Object.entries(porPago).sort((a, b) => b[1] - a[1]);
+      const top = Object.entries(porProd).sort((a, b) => b[1] - a[1]).slice(0, 7); const cats = ((l) => l.length > 7 ? [...l.slice(0, 6), ['Otras', l.slice(6).reduce((a, x) => a + x[1], 0)]] : l)(Object.entries(porCat).sort((a, b) => b[1] - a[1])); const pagos = Object.entries(porPago).sort((a, b) => b[1] - a[1]);
       const wa = d30.filter((p) => p.origen === 'whatsapp').length;
       return `<div class="kpis">
           <div class="kpi"><b>${euro(total)}</b><span>Vendido en las últimas 3 semanas (IVA incluido)</span></div>
@@ -299,7 +299,7 @@
           ${SINWA ? (() => { const s7 = dias.slice(7).reduce((t, d) => t + d.total, 0), a7 = dias.slice(0, 7).reduce((t, d) => t + d.total, 0); const v = a7 ? Math.round(100 * (s7 - a7) / a7) : 0; return `<div class="kpi k-sem ${v >= 0 ? 'sube' : 'baja'}"><b>${euro(s7)}</b><span>Últimos 7 días${a7 ? ` · <em>${v >= 0 ? '▲' : '▼'} ${Math.abs(v)} %</em> frente a los 7 anteriores` : ''}</span></div>`; })() : `<div class="kpi"><b>${d30.length ? Math.round((wa / d30.length) * 100) : 0} %</b><span>Pedidos que entran por WhatsApp</span></div>`}</div>
         <div class="bloque"><h3>Ventas por día <span class="sec">últimos 14 días · hoy, más claro</span></h3>${barrasDias(dias)}</div>
         <div class="tres-col"><div class="bloque"><h3>Lo que más se vende <span class="sec">unidades</span></h3>${barraH(top, top[0]?.[1] || 1)}</div>
-          <div class="bloque"><h3>Ventas por categoría</h3>${barraH(cats, cats[0]?.[1] || 1, euro)}</div>
+          <div class="bloque"><h3>Ventas por categoría <span class="sec">productos, sin gastos de envío</span></h3>${barraH(cats, cats[0]?.[1] || 1, euro)}</div>
           <div class="bloque"><h3>Cómo pagan <span class="sec">pedidos</span></h3>${barraH(pagos, pagos[0]?.[1] || 1)}</div></div>`;
     }
     return `` + vistaLogs();

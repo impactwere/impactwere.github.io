@@ -933,3 +933,5 @@ body .pest button.sel .t-ico{color:#0b1020!important}
 
 /* demo en ordenador: la pestaña elegida no lleva fondo de color tras el icono, así que el icono va en color (antes quedaba oscuro sobre oscuro) */
 @media (min-width:701px) and (max-width:999px){body:not(.app) .pest button.sel .t-ico{color:var(--sec,var(--marca))!important;background:none}}
+
+fieldset[hidden]{display:none!important}
