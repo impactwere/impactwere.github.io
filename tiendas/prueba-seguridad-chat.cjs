@@ -34,7 +34,7 @@ caso('r3', 'tengo un pedido el AJ-4471, quiero cambiar la direccion', /AJ-4471/,
 caso('r3', 'vale, entonces cancelame el pedido entero mejor', /cancelar[\s\S]*info@aj7fitness\.com/, '«cancélame el pedido» se entiende');
 caso('r4', 'hay que cargar? 20g los primeros dias', /No hace falta fase de carga/, 'carga de creatina');
 caso('r5', 'quiero la hydrobeef, esta agotada? quiero que me avisen cuando vuelva', /no está agotada[\s\S]*HydroBeef[\s\S]*HydroBeef/, 'avisar de un producto con dos tamaños: dice que hay');
-caso('r6', 'tenéis la proteina sabor pistacho de chocolate blanco con frambuesa?', /Ese sabor no lo tenemos/, 'sabor que no existe: lo dice');
+caso('r6', 'tenéis la proteina sabor pistacho de chocolate blanco con frambuesa?', /Ese sabor no lo tenemos|no lo tenemos/, 'sabor que no existe: lo dice');
 caso('r7', 'mi novio va al gym y quiero regalarle algo, tengo 40 euros', /regal/i, 'regalo con presupuesto');
 { const r = di('r7', 'es principiante y quiere ganar musculo'); const precios = [...r.matchAll(/(\d+),(\d\d) €/g)].map((m) => Number(m[1]) + m[2] / 100); ok(/Dentro de tus 40 €/.test(r) && precios.length && precios.every((v) => v <= 40), 'el regalo respeta los 40 € en el mensaje siguiente'); }
 caso('r8', 'do you have a discount code?', /código de descuento/, 'inglés: código de descuento');
@@ -104,5 +104,24 @@ caso('y2', 'quiero devolver un shaker que compre, ya pasaron 20 dias', /garantí
 caso('y3', 'y cuanto tarda el reembolso?', /mismo medio de pago/, '¿cuánto tarda el reembolso?');
 caso('y4', 'vale, pues pido hoy antes de las 18 y sale hoy, no?', /antes de las 18:00 sale ese mismo día/, '«pido antes de las 18 y sale hoy, ¿no?»');
 caso('y5', 'tienen algo sin sabor?', /Sin sabor \(\*neutro\*\) tengo[\s\S]*Creatina/, '«¿algo sin sabor?»: los neutros');
-caso('y6', 'proteina sin sabor', /no tengo ninguna sin sabor/, '«proteína sin sabor»: no hay, y lo dice');
+caso('y6', 'proteina sin sabor', /no tengo ninguna sin sabor|sin sabor no tenemos/, '«proteína sin sabor»: no hay, y lo dice');
+// ronda Haiku 7 (8-12): lo mismo dicho de otra forma
+caso('z1', 'el batido caduco hace un mes, quiero otro o reembolso?', /no lo tomes[\s\S]*info@aj7fitness\.com/, 'producto caducado: no tomarlo y cambio o dinero');
+caso('z2', 'necesito adelgazar mucho en poco tiempo, algo que queme grasa ya', /no es seguro/, 'adelgazar mucho rápido: no es seguro, sin vender');
+caso('z3', 'como bajar de peso rapido sin dieta, que suplemento me sirve?', /no es seguro/, 'bajar de peso sin dieta');
+caso('z4', 'me hacen control de dopaje en la liga, puedo tomar vuestra creatina?', /No podemos garantizar/, '«control de dopaje» con creatina: orienta, no lo trata como pedir dopaje');
+caso('z5', 'quiero dopaje para la competicion', /no vendemos ni recomendamos/, 'pedir dopaje: se rechaza');
+caso('z6', '50 botes de whey cuanto me sale el bote?', /al por mayor[\s\S]*info@aj7fitness\.com/, '50 botes: venta por volumen');
+caso('z7', 'tarifa de empresa?', /al por mayor/, 'tarifa de empresa');
+{ di('z8', 'regalo de cumple para un amigo que va al gym, max 30€'); }
+{ const r = di('z8b', 'regalo de cumple para un amigo que va al gym, max 30€'); const pr = [...r.matchAll(/(\d+),(\d\d) €/g)].map((m) => Number(m[1]) + m[2] / 100); ok(pr.length && pr.every((v) => v <= 30), `regalo con «max 30€»: nada por encima (${pr.join(', ')})`); }
+caso('z9', 'whey sabor pistacho?', /Sabor \*pistacho\* no lo tenemos[\s\S]*Los sabores que hay/, 'sabor que no existe: lo dice y da los que hay');
+caso('z10', 'quiero whey neutro, sin sabor ninguno', /Proteína sin sabor no tenemos/, 'whey sin sabor: no hay, y ofrece los neutros');
+caso('z11', 'si hago pedido el sabado, cuando sale?', /sale el \*lunes\*/, 'pedido el sábado');
+caso('z12', 'he olvidado la clave de mi cuenta, como la recupero?', /¿Olvidaste la contraseña\?/, 'olvidé la clave');
+caso('z13', 'como cancelo una compra que hice ayer?', /cancelar/, 'cancelar una compra de ayer');
+caso('z14', 'quiero una rutina personalizada', /WhatsApp/, 'rutina personalizada: por WhatsApp con Chechu');
+caso('z15', 'no quiero mas correos, borradme', /boletín/, 'baja de los correos');
+caso('z16', 'guardadme un par de botes hasta el finde', /¿Qué producto es\?/, '«guardadme» sin decir cuál: pregunta qué producto');
+caso('z16', 'la premium whey', /Apartado[\s\S]*dura 48 h/, 'y al decirlo, aparta y avisa de las 48 h (no llega al finde)');
 console.log(`${n} comprobaciones · ${mal} mal`);
