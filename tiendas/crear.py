@@ -139,7 +139,7 @@ AJ7 = {
              "--cab-fondo": "#04060c", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
     "panelTema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--fondo": "#060a12", "--capa": "#0e1624", "--linea": "#1e2a3f", "--tinta": "#eef3fb", "--suave": "#93a2ba", "--barra": "#03060c", "--sobre-tinta": "#070b14"},
     "hero": {"kicker": "Suplementación deportiva · Guadalajara", "eco": "AJ7", "h1": "Tus objetivos, <em>nuestra meta</em>",
-             "p": "Suplementación deportiva con tienda en Guadalajara y envío a toda España en 24-48 h. Pásate, pregunta y prueba.",
+             "p": "Suplementación deportiva con tienda en Guadalajara y envío a toda España en 24‑48 h. Pásate, pregunta y prueba.",
              "fondo": "/propuestas/aj7/arte/fondo-portada.jpg", "cta": ["Ver el catálogo", "#catalogo"], "cta2": "¿Qué tomar según tu meta?", "datos": [], "barras": ["Envío en 24-48 h", "Gratis desde 29,90 €", "Tienda en Guadalajara"]},
     "textos": {"todo": "Todo el catálogo"},
     "direccion": "Bulevar del Alto Tajo, 2 · 19005 Guadalajara", "telefono": "949 028 282", "whatsapp": "624 025 626", "serviciosWhatsapp": "624 025 626", "email": "info@aj7fitness.com", "icoBase": "/propuestas/aj7/arte/i/", "sinFoto": "arte/producto-sin-foto.jpg", "iconosPago": {"tarjeta": "tarjeta", "bizum": "bizum", "paypal": "paypal", "reembolso": "reembolso", "transferencia": "transferencia", "mrw": "envio", "tienda": "tienda"},

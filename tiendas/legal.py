@@ -90,7 +90,7 @@ def paginas_legales(c, prof):
 <h2>Responsable del tratamiento</h2>
 <p>{_ident(c)}, {dire}. Contacto para todo lo relacionado con tus datos: <b>{mail}</b>.</p>
 <h2>Qué datos tratamos, para qué y por qué podemos hacerlo</h2>
-<div class="lg-tabla"><table><thead><tr><th>Para qué</th><th>Qué datos</th><th>Base legal</th><th>Cuánto tiempo</th></tr></thead><tbody>
+<div class="lg-tabla t-datos"><table><thead><tr><th>Para qué</th><th>Qué datos</th><th>Base legal</th><th>Cuánto tiempo</th></tr></thead><tbody>
 <tr><td>Gestionar tu pedido, el envío, la recogida, las devoluciones y la factura</td><td>Nombre, correo, teléfono, dirección y productos comprados</td><td>Ejecución del contrato de compra (art. 6.1.b RGPD) y obligaciones legales fiscales y mercantiles (art. 6.1.c)</td><td>Mientras dure la relación y después 6 años por obligación mercantil (art. 30 del Código de Comercio)</td></tr>
 <tr><td>Atenderte por WhatsApp, por el chat de la web, por teléfono o por correo</td><td>Nombre, teléfono y lo que nos escribas</td><td>Tu solicitud (art. 6.1.b) y nuestro interés legítimo en atenderte (art. 6.1.f)</td><td>Hasta resolver tu consulta y como máximo 1 año</td></tr>
 {('<tr><td>Tu cuenta de cliente (si te la creas): entrar, ver tus pedidos, guardar tus datos de envío y darte el regalo de los pedidos grandes</td><td>Nombre, correo, contraseña (guardada protegida, nunca en claro) (o el identificador de tu cuenta de Google, si entras con Google), datos de envío y pedidos</td><td>Tu solicitud al crear la cuenta (art. 6.1.b RGPD)</td><td>Hasta que borres la cuenta (lo puedes hacer tú mismo desde «Mi cuenta»); los pedidos se guardan lo que exige la ley</td></tr>' if c.get("cuentas") else '')}<tr><td>Avisarte cuando vuelva un producto agotado</td><td>Teléfono o correo y el producto</td><td>Tu consentimiento (art. 6.1.a)</td><td>Hasta que te avisemos o lo canceles</td></tr>
@@ -121,7 +121,7 @@ def paginas_legales(c, prof):
 <h2>Qué son</h2>
 <p>Las cookies y tecnologías parecidas (como el almacenamiento local del navegador) son pequeños archivos que la web guarda en tu dispositivo para recordar cosas, como lo que llevas en el carrito.</p>
 <h2>Cuáles usamos</h2>
-<div class="lg-tabla"><table><thead><tr><th>Nombre</th><th>Para qué</th><th>Tipo</th><th>Duración</th></tr></thead><tbody>
+<div class="lg-tabla t-cookies"><table><thead><tr><th>Nombre</th><th>Para qué</th><th>Tipo</th><th>Duración</th></tr></thead><tbody>
 <tr><td>carro-…, cupon-…</td><td>Recordar lo que llevas en el carrito y el código de descuento</td><td>Técnica, propia (no necesita consentimiento)</td><td>Hasta que la borres</td></tr>
 {('<tr><td>cuenta-…, regalo-…</td><td>Mantener abierta tu sesión de cliente y recordar el regalo elegido</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que cierres sesión</td></tr>' if c.get("cuentas") else '')}<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
 <tr><td>cookies-…</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>

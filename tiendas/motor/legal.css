@@ -54,3 +54,17 @@ a{color:#0e6fb0}
 .aviso-salud{margin-top:14px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#1b9ae3 8%,transparent);font-size:12.5px;line-height:1.45;color:#566176}
 .chat-priv{font-size:11.5px;color:#566176;text-align:center;margin:6px 10px 0}.chat-priv a{color:inherit}
 .check a{color:inherit;text-decoration:underline}
+
+/* móvil: las tablas se leen como fichas (cada fila, una tarjeta con sus etiquetas), sin salirse de la pantalla */
+@media (max-width:640px){
+  .lg-tabla{overflow:visible;border:0;background:none}
+  .lg-tabla table{min-width:0;font-size:15px}
+  .lg-tabla thead{display:none}
+  .lg-tabla tr{display:block;margin:0 0 12px;padding:12px 14px;border:1px solid #e2e5ea;border-radius:12px;background:#fff}
+  .lg-tabla td{display:block;padding:4px 0;border:0}
+  .lg-tabla td::before{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b6472;margin-bottom:2px}
+  .t-datos td:nth-child(1)::before{content:"Para qué"}.t-datos td:nth-child(2)::before{content:"Qué datos"}
+  .t-datos td:nth-child(3)::before{content:"Base legal"}.t-datos td:nth-child(4)::before{content:"Cuánto tiempo"}
+  .t-cookies td:nth-child(1)::before{content:"Nombre"}.t-cookies td:nth-child(2)::before{content:"Para qué"}
+  .t-cookies td:nth-child(3)::before{content:"Tipo"}.t-cookies td:nth-child(4)::before{content:"Duración"}
+}
