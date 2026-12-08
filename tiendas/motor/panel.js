@@ -194,12 +194,13 @@
   }
   // ---- gráficas (SVG a mano, con etiqueta al pasar)
   function barrasDias(dias) {
-    const W = 720, H = 200, iz = 44, ab = 24, ar = 14, n = dias.length, paso = (W - iz - 8) / n; const max = Math.max(1, ...dias.map((d) => d.total));
+    const movil = typeof matchMedia === 'function' && matchMedia('(max-width:700px)').matches; /* en el móvil el texto va más grande: más margen */
+    const W = 720, H = movil ? 260 : 200, iz = movil ? 100 : 44, ab = movil ? 40 : 24, ar = movil ? 20 : 14, n = dias.length, paso = (W - iz - 8) / n; const max = Math.max(1, ...dias.map((d) => d.total));
     const tope = Math.ceil(max / 100) * 100; let g = '';
-    for (const v of [0, tope / 2, tope]) { const y = ar + (1 - v / tope) * (H - ab - ar); g += `<line class="rej" x1="${iz}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${iz - 6}" y="${y + 4}" text-anchor="end">${v} €</text>`; }
+    for (const v of [0, tope / 2, tope]) { const y = ar + (1 - v / tope) * (H - ab - ar); g += `<line class="rej" x1="${iz}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${iz - 8}" y="${y + (movil ? 8 : 4)}" text-anchor="end">${v} €</text>`; }
     dias.forEach((d, i) => { const h = (d.total / tope) * (H - ab - ar); const x = iz + i * paso + paso * 0.18; const w = paso * 0.64;
       g += `<rect x="${x}" y="${H - ab - h}" width="${w}" height="${Math.max(h, 1)}" rx="3" class="bar${i === n - 1 ? ' hoy' : ''}" data-tip="${esc(`${d.etq}\n${euro(d.total)} · ${d.n} ${d.n === 1 ? 'pedido' : 'pedidos'}`)}" tabindex="0"/>`;
-      if (i % 2 === 0 || i === n - 1) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${d.corta}</text>`; });
+      if ((i % 2 === 0 && !(movil && i === n - 2)) || i === n - 1) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${d.corta}</text>`; });
     return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas por día">${g}</svg>`;
   }
   const barraH = (l, max, fm = (v) => v) => l.map(([k, v]) => `<div class="bh"><span>${esc(k)}</span><b>${fm(v)}</b><div><i style="width:${(v / max) * 100}%"></i></div></div>`).join('');
@@ -228,7 +229,7 @@
       const KI = { euro: '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h8"/>', caja: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>', alerta: '<path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.01"/>', campana: '<path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4"/>' };
       const kpi = (ic, cls, n, t, ir) => `<button class="kpi k-${cls}" data-p="${ir}" title="Ir a ${ir === 'pedidos' ? 'Pedidos' : 'Productos y stock'}"><i class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KI[ic]}</svg></i><b>${n}</b><span>${t}</span></button>`;
       const hh = new Date().getHours(); const quien = String(document.querySelector('#usuario b')?.textContent || '').trim();
-      return `<p class="hoy-hola">${hh < 6 ? 'Buenas noches' : hh < 14 ? 'Buenos días' : hh < 21 ? 'Buenas tardes' : 'Buenas noches'}${quien && !/^equipo$/i.test(quien) ? `, ${esc(quien)}` : ''}. <span>${porHacer.length ? `Tienes ${porHacer.length} ${porHacer.length === 1 ? 'cosa' : 'cosas'} por hacer.` : bajos.length ? `Ningún pedido pendiente; ${bajos.length === 1 ? 'hay 1 producto' : `hay ${bajos.length} productos`} por reponer.` : 'No hay nada pendiente.'}</span></p>${controlHTML()}<div class="kpis">
+      return `<p class="hoy-hola">${hh < 6 ? 'Buenas noches' : hh < 14 ? 'Buenos días' : hh < 21 ? 'Buenas tardes' : 'Buenas noches'}${quien && !/^equipo$/i.test(quien) ? `, ${esc(quien)}` : ''}. <span>${porHacer.length ? `Tienes ${porHacer.length} ${porHacer.length === 1 ? 'cosa' : 'cosas'} por hacer.` : bajos.length ? `Ningún pedido por preparar ahora${ab.length ? ` (${ab.length} en marcha)` : ''}; ${bajos.length === 1 ? 'hay 1 producto' : `hay ${bajos.length} productos`} por reponer.` : ab.length ? `Ningún pedido por preparar ahora (${ab.length} en marcha).` : 'No hay nada pendiente.'}</span></p>${controlHTML()}<div class="kpis">
           ${kpi('euro', 'ventas', euro(deHoy.reduce((t, p) => t + p.total, 0)), `Vendido hoy · ${deHoy.length} ${deHoy.length === 1 ? 'pedido' : 'pedidos'}`, 'pedidos')}
           ${kpi('caja', 'marcha', ab.length, 'Pedidos en marcha', 'pedidos')}
           ${kpi('alerta', bajos.length ? 'mal' : 'bien', bajos.length, 'Productos bajo mínimo', 'productos')}
