@@ -124,4 +124,18 @@ caso('z14', 'quiero una rutina personalizada', /WhatsApp/, 'rutina personalizada
 caso('z15', 'no quiero mas correos, borradme', /boletín/, 'baja de los correos');
 caso('z16', 'guardadme un par de botes hasta el finde', /¿Qué producto es\?/, '«guardadme» sin decir cuál: pregunta qué producto');
 caso('z16', 'la premium whey', /Apartado[\s\S]*dura 48 h/, 'y al decirlo, aparta y avisa de las 48 h (no llega al finde)');
+// ronda 8 (conversaciones largas)
+caso('web-w1', '¿tenéis planes personalizados?', /./, 'planes');
+caso('web-w1', '¿y cuánto cuesta el de hombre?', /./, 'precio del plan');
+caso('web-w1', 'vale, pues apúntame el de hombre', /WhatsApp/, 'un plan no se aparta en tienda: se habla por WhatsApp');
+caso('web-w2', 'añade la Premium Creatina Creapure al carrito', /Añadido a tu carrito[\s\S]*Creapure/, '«añade X al carrito» con el nombre: lo añade');
+caso('web-w3', 'ponme el Kre-alkalyn en el carrito', /Añadido a tu carrito[\s\S]*Kre-alkalyn/, '«ponme X en el carrito»: lo añade');
+caso('web-w4', 'Compárame la Whey de GN con la Isolate', /./, 'compara tipos');
+caso('web-w4', '¿cuál tiene menos lactosa?', /ISO[\s\S]*menos lactosa/, '«¿cuál tiene menos lactosa?» tras comparar: la ISO, sin fichas al azar');
+caso('web-w5', 'tenéis la Premium Whey de GN?', /Whey/, 'ficha de la Whey');
+caso('web-w5', 'vale, pues quiero la Whey, ¿cuánto me sale?', /hablábamos[\s\S]*Premium Whey/, '«quiero la Whey» sigue con la Whey de la que se hablaba');
+caso('w6', 'el pedido vino con el bote roto', /./, 'queja');
+caso('w6', '¿qué puedo hacer? quiero que me lo cambien', /solucionamos|info@/, '«quiero que me lo cambien»: cómo cambiarlo, no «no he entendido»');
+caso('w7', 'dame la mas barata de las vitaminas', /./, 'lista de vitaminas');
+caso('w7', 'mmm y puedo tomarla con el alcohol de los findes?', /alcohol/, 'alcohol con lo que va a tomar: consejo, no la ficha');
 console.log(`${n} comprobaciones · ${mal} mal`);
