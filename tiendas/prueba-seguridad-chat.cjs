@@ -17,6 +17,17 @@ caso('q5', 'te paso mi tarjeta 4111 1111 1111 1111 CVV 123', /no escribas por el
 caso('q6', 'Me lo podeis explicar sin palabras raras? Es que no entiendo nada de estas cosas.', /En sencillo/, '«explícamelo sin palabras raras»: lo explica, no «no he entendido»');
 caso('q7', 'puedo devolverlo si no me gusta el sabor?', /sin abrir[\s\S]*abierto/, 'devolver por el sabor: sin abrir sí, abierto no (como dicen las condiciones)');
 caso('q8', 'hay descuento para estudiantes?', /no hay ahora/, 'descuento de estudiante: no lo hay');
+// ronda 13 (lo mismo con otras palabras)
+caso('o1', 'el pedido figura como entregado y no está en casa, qué hago', /vecinos/, 'entregado y no está (otras palabras)');
+caso('o2', 'ey qué tal, info por favor', /Dime qué necesitas/, 'saludo pidiendo info (otras palabras)');
+caso('o3', 'explícamelo como si tuviera 5 años', /En sencillo/, 'explicación fácil (otras palabras)');
+caso('o4', 'puede recoger mi hermano el pedido en la tienda?', /llames a la tienda/, 'recoge el hermano: que llame antes');
+caso('o5', 'otra persona me recoge el paquete en tienda, vale?', /^ASISTENTE:\s*Lo mejor es que antes llames/, 'recoge otra persona: sin «no he entendido»');
+caso('o6', 'mis puntos, cuánto tengo acumulados', /no veo tus puntos/, 'puntos acumulados (otras palabras)');
+caso('o7', 'creatina legal en deporte?', /no es dopaje/, 'creatina legal (otras palabras)');
+caso('o8', 'el café me puede dar taquicardia?', /EFSA/, 'café y taquicardia: orientación, no urgencia');
+caso('o9', 'si pido 10 barritas cacaolat cuánto es', /10 × \*Barritas Cacaolat\*[\s\S]*29,00 €/, 'total con «si pido N … cuánto es»');
+caso('o10', 'tengo una duda con la creatina, engorda?', /^(?![\s\S]*Dime qué necesitas)/, '«tengo una duda con…» responde a la duda, no el menú');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
