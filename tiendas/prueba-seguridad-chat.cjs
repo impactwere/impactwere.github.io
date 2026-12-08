@@ -77,6 +77,12 @@ caso('mc10', '¿Tenéis camisetas?', /Camiseta/, 'camisetas');
 caso('mc10', '¿y para mujer hay?', /En ropa|De mujer en ropa/, 'C0914: «¿y para mujer?» sigue en ropa');
 caso('mc11', 'Quiero regalar una tarjeta de 50 euros', /no hay tarjeta regalo/, 'C1088: tarjeta regalo de 50 €');
 caso('mc12', '¿Tenéis chicles con cafeína para el gimnasio?', /^(?![\s\S]*(mayorista|precio especial para gimnasios))/i, '«… para el gimnasio» no es venta a gimnasios');
+// ronda 17 (varias preguntas a la vez, clientes extranjeros)
+caso('vp1', 'buenos días, precio de la whey y de la creatina, envío a Granada, y ¿a qué hora cerráis hoy?', /^(?![\s\S]*La hora da igual)[\s\S]*Y sobre lo demás[\s\S]*(10:00|17:00)/, 'varias preguntas: responde también al horario, y «a qué hora» no es la hora de la creatina');
+caso('vp2', 'quiero la whey de chocolate, se puede pagar con bizum y recogerla mañana?', /Bizum[\s\S]*Y sobre lo demás[\s\S]*Whey/, 'varias preguntas: pago y además el producto');
+caso('vp3', 'what time you open? I am in Guadalajara', /10:00 a 14:00/, 'inglés: horario');
+caso('vp4', 'can I pick it up in the store?', /recogida en tienda/, 'inglés: recoger en tienda');
+caso('vp5', 'cuando tomo la creatina?', /La hora da igual/, 'la hora de la creatina sigue funcionando');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
