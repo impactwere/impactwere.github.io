@@ -922,3 +922,4 @@ body .pest button.sel .t-ico{color:#0b1020!important}
 }
 @media (max-width:700px){.fid-t tr.fid-fila td{text-align:left}.fid-t tr.fid-fila td:not(:last-child)>:is(input,select){width:100%!important;max-width:none!important}}
 @media (max-width:700px){.fid-t tr.fid-fila td:not(:last-child) :is(input,select){width:100%!important;max-width:none!important;box-sizing:border-box}.fid-t tr.fid-fila td:last-child{width:100%}.fid-t tr.fid-fila td:last-child button{display:block;margin-left:auto}}
+@media (max-width:420px){.barra a.p{font-size:0;padding:9px 12px}.barra a.p::after{content:"Tienda";font-size:13.5px}.barra h1{max-width:46vw}}
