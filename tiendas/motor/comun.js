@@ -185,7 +185,8 @@
       if (limpio.nombre && limpio.nombre !== antes.nombre) cambios.push('nombre');
       if ('img' in limpio && limpio.img !== antes.img) cambios.push('foto');
       if ('detalle' in limpio && limpio.detalle !== antes.detalle) cambios.push('descripción');
-      mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`, { tipo: 'producto' });
+      const otros = Object.keys(limpio).some((k) => !['precio', 'oculto', 'nombre', 'img', 'detalle'].includes(k) && JSON.stringify(limpio[k] ?? null) !== JSON.stringify(antes[k] ?? null));
+      if (cambios.length || otros) mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`, { tipo: 'producto' }); /* «Guardar» sin tocar nada no ensucia la Actividad */
     }
     aplicaCatalogo(); cambio(); return id;
   }
@@ -202,13 +203,14 @@
         const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const base = prev.antes || prev.precio;
         const nuevo = redondea(base * (1 - pct / 100));
         if (nuevo >= prev.precio) { if (p.previo) guardarSilencio(p.id, { precio: prev.precio, antes: prev.antes, previo: null }); continue; } // su oferta ya es mejor
+        if (p.previo && p.precio === nuevo && p.antes === base) continue; /* ya tenía esta misma rebaja */
         guardarSilencio(p.id, { precio: nuevo, antes: base, previo: prev });
       } else if (p.previo) guardarSilencio(p.id, { precio: p.previo.precio, antes: p.previo.antes, previo: null });
       else if (p.antes && !hayPromo) guardarSilencio(p.id, { precio: p.antes, antes: null });
       else continue;
       n++;
     }
-    mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos` : `Rebajas quitadas de ${n} productos`, { tipo: 'precio' });
+    if (n) mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos` : `Rebajas quitadas de ${n} productos`, { tipo: 'precio' });
     aplicaCatalogo(); cambio(); return n;
   }
   function guardarSilencio(id, campos) { const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
@@ -249,7 +251,7 @@
   /** Crea un pedido (de la web o del asistente), descuenta el stock y avisa si algo queda bajo mínimo. */
   // huella de un pedido: si alguien cambia líneas, total o cliente sin pasar por el sistema, deja de cuadrar
   function huellaDe(p) { const t = JSON.stringify([p.id, p.lineas.map((l) => [l.id, l.cant, l.precio, l.var || '']), p.total, p.cliente?.nombre || '', p.ts]); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
-  const quienSoy = () => { try { return JSON.parse(sessionStorage.getItem(`acceso-panel-${C.id}`) || localStorage.getItem(`acceso-panel-${C.id}`) || 'null')?.nombre || ''; } catch { return ''; } };
+  const quienSoy = () => { let n = ''; try { n = JSON.parse(sessionStorage.getItem(`acceso-panel-${C.id}`) || localStorage.getItem(`acceso-panel-${C.id}`) || 'null')?.nombre || ''; } catch { /* nada */ } return n || (typeof document !== 'undefined' && document.getElementById('pest') ? 'Equipo' : ''); };
   // ---- programa de puntos: los puntos salen de los pedidos de cada cliente (no hay un saldo guardado que se pueda tocar)
   const FID = () => { const f = E.fidelidad || C.fidelidad; return f && f.activo ? f : null; };
   function puntosDe(email) {
@@ -313,7 +315,7 @@
     if (estado === 'anulado' && p.estado !== 'anulado' && p.cupon?.codigo) { const cu = cupones().find((x) => x.codigo === p.cupon.codigo); if (cu && cu.usos > 0) cu.usos--; } // el uso del código vuelve a estar libre
     if (p.servicio && estado === 'pagado') estado = 'entregado';
     p.estado = estado; if (estado === 'enviado') { const sg = String(extra.seguimiento || '').trim().slice(0, 40); if (sg) p.seguimiento = sg; else delete p.seguimiento; } // el número de seguimiento solo si lo da la tienda: nunca uno inventado
-    mover(`Pedido ${p.id}: ${ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
+    mover(`Pedido ${p.id}: ${estado === 'entregado' && p.envio === 'tienda' ? 'recogido' : ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
     const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa}${p.seguimiento ? ` (seguimiento ${p.seguimiento})` : ''}. Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();

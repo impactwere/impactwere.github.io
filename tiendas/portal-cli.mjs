@@ -4,6 +4,9 @@
 //   node tiendas/portal-cli.mjs pulsa "<texto o nº>" [pestaña] → pulsa el botón o enlace que contiene ese texto (o el número de «ver»)
 //   node tiendas/portal-cli.mjs escribe "<campo>" "<valor>" [pestaña] → escribe en el campo cuya etiqueta o texto de ayuda contiene <campo>
 //   node tiendas/portal-cli.mjs elige "<campo>" "<opción>" [pestaña] → elige una opción de un desplegable
+//   node tiendas/portal-cli.mjs hacer <pestaña> "pulsa:Ha llegado" "escribe:Unidades=12" "pulsa:Sumar" → varios pasos seguidos
+//                                                             (las ventanas siguen abiertas entre paso y paso)
+//   «pulsa» busca por texto; «#12» pulsa el botón número 12 de la lista de «ver».
 //   node tiendas/portal-cli.mjs reiniciar                     → vuelve a los datos de ejemplo
 // Pestañas: hoy, pedidos, planes, productos, usuarios, cifras (estadísticas), mov (actividad), seguridad.
 // Variables: PORTAL_URL (por defecto http://localhost:8766/propuestas/aj7-gestion/), CHROME (ruta de Chrome).
@@ -12,17 +15,18 @@ const require = createRequire(path.join(execSync('npm root -g').toString().trim(
 const AQUI = path.dirname(fileURLToPath(import.meta.url)); const PERFIL = path.join(AQUI, '.portal-cli'); fs.mkdirSync(PERFIL, { recursive: true });
 const URL = process.env.PORTAL_URL || 'http://localhost:8766/propuestas/aj7-gestion/';
 const [orden = 'ver', a1, a2, a3] = process.argv.slice(2); const e = (ms) => new Promise((r) => setTimeout(r, ms));
-const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true, userDataDir: PERFIL });
+const CHROME = process.env.CHROME || (await import(new globalThis.URL('../../../Hecsport/scripts/navegador.js', import.meta.url)).then((m) => m.buscarChrome()).catch(() => ''));
+const b = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: PERFIL });
 const p = await b.newPage(); await p.setViewport({ width: 1366, height: 900 }); const errs = []; p.on('pageerror', (x) => errs.push(x.message)); p.on('dialog', (d) => { console.log(`[ventana del navegador] ${d.message()}`); d.accept(); });
 await p.goto(URL, { waitUntil: 'networkidle0' }); await e(1200);
 if (orden === 'reiniciar') { await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle0' }); await e(1000); console.log('Datos de ejemplo de nuevo.'); await b.close(); process.exit(0); }
-const pest = { pulsa: a2, escribe: a3, elige: a3, ver: a1 }[orden];
+const pest = { pulsa: a2, escribe: a3, elige: a3, ver: a1, hacer: a1 }[orden];
 if (pest) { const okp = await p.evaluate((k) => { const x = document.querySelector(`#pest [data-p="${k}"]`); if (x) x.click(); return !!x; }, pest); if (!okp) console.log(`(No hay pestaña «${pest}»)`); await e(800); }
 const visibles = () => p.evaluate(() => { const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const raiz = document.querySelector('dialog[open]') || document.querySelector('.pide-fondo, #pide') && [...document.querySelectorAll('.pide-fondo, #pide, [role=dialog]')].find(vis) || document.body;
   return [...raiz.querySelectorAll('button, a[href], summary, [role=tab]')].filter(vis).map((x) => (x.innerText || x.getAttribute('aria-label') || x.title || '').trim().replace(/\s+/g, ' ')).filter(Boolean); });
 async function pulsa(q) {
-  const n = /^\d+$/.test(q) ? Number(q) : null; const lista = await visibles(); const txt = n != null ? lista[n - 1] : lista.find((x) => x.toLowerCase().includes(String(q).toLowerCase()));
+  const n = /^#\d+$/.test(q) ? Number(q.slice(1)) : null; const lista = await visibles(); const txt = n != null ? lista[n - 1] : lista.find((x) => x.toLowerCase().includes(String(q).toLowerCase()));
   if (!txt) { console.log(`No encuentro ningún botón con «${q}». Botones: ${lista.slice(0, 60).map((x, i) => `[${i + 1}] ${x}`).join(' · ')}`); return false; }
   await p.evaluate((txt) => { const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }; const raiz = document.querySelector('dialog[open]') || [...document.querySelectorAll('.pide-fondo, #pide, [role=dialog]')].find(vis) || document.body; const el = [...raiz.querySelectorAll('button, a[href], summary, [role=tab]')].filter(vis).find((x) => (x.innerText || x.getAttribute('aria-label') || x.title || '').trim().replace(/\s+/g, ' ') === txt); el?.scrollIntoView({ block: 'center' }); el?.click(); }, txt);
   console.log(`Pulsado: «${txt}»`); await e(900); return true;
@@ -38,6 +42,7 @@ async function campo(q, valor, desplegable) {
   console.log(r.ok ? `Escrito en «${r.et}»: ${valor}` : `No encuentro «${q}». Hay: ${r.opciones.join(' · ')}`); await e(600);
 }
 if (orden === 'pulsa') await pulsa(a1);
+else if (orden === 'hacer') for (const paso of process.argv.slice(4)) { const [k, ...r] = paso.split(':'); const v = r.join(':'); if (k === 'pulsa') await pulsa(v); else if (k === 'escribe' || k === 'elige') { const [c, ...val] = v.split('='); await campo(c, val.join('='), k === 'elige'); } else console.log(`Paso no entendido: ${paso} (usa pulsa:…, escribe:campo=valor o elige:campo=opción)`); }
 else if (orden === 'escribe') await campo(a1, a2, false);
 else if (orden === 'elige') await campo(a1, a2, true);
 // lo que se ve ahora: avisos, ventana abierta o la sección, y los botones

@@ -176,7 +176,7 @@
       oculto: !f.visible.checked, destacado: f.destacado.checked, nuevo: f.nuevo.checked, img: foto || null, grande: foto || null };
   }
   function previa() {
-    const d = leer(); const img = d.img || C.sinFoto;
+    const d = leer(); if (d.stock == null) d.stock = Number($('fProd').stock.value) || 0; /* leer() no manda el stock si no se tocó: la vista previa lo necesita igual */ const img = d.img || C.sinFoto;
     $('edFoto').innerHTML = img ? `<img src="${esc(img)}" alt="">` : '<span class="sec">Sin foto</span>';
     $('edFoto').classList.toggle('vacia', !d.img);
     const p = d.antes && d.antes > d.precio ? Math.round((1 - d.precio / d.antes) * 100) : 0;
@@ -240,7 +240,7 @@
   document.addEventListener('submit', async (e) => {
     if (e.target.id !== 'fRebaja') return; e.preventDefault(); const f = e.target; const n = Math.round(Number(f.pct.value));
     if (!(n >= 1 && n <= 90)) { $('rebCuenta').textContent = 'Pon un descuento entre 1 y 90 %.'; return; }
-    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n); toast(`Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».`);
+    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n); toast(k ? `Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».` : `Ese grupo ya tenía una rebaja del ${n} %: no ha cambiado nada.`);
     const g = $('fRebaja'); if (g) { g.ambito.value = amb; g.pct.value = n; cuentaRebaja(); }
   });
   document.addEventListener('input', (e) => {

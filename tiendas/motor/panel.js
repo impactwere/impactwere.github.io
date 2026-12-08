@@ -228,7 +228,7 @@
       const KI = { euro: '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h8"/>', caja: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>', alerta: '<path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.01"/>', campana: '<path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4"/>' };
       const kpi = (ic, cls, n, t, ir) => `<button class="kpi k-${cls}" data-p="${ir}" title="Ir a ${ir === 'pedidos' ? 'Pedidos' : 'Productos y stock'}"><i class="k-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KI[ic]}</svg></i><b>${n}</b><span>${t}</span></button>`;
       const hh = new Date().getHours(); const quien = String(document.querySelector('#usuario b')?.textContent || '').trim();
-      return `<p class="hoy-hola">${hh < 6 ? 'Buenas noches' : hh < 14 ? 'Buenos días' : hh < 21 ? 'Buenas tardes' : 'Buenas noches'}${quien && !/^equipo$/i.test(quien) ? `, ${esc(quien)}` : ''}. <span>${porHacer.length ? `Tienes ${porHacer.length} ${porHacer.length === 1 ? 'cosa' : 'cosas'} por hacer.` : 'No hay nada pendiente.'}</span></p>${controlHTML()}<div class="kpis">
+      return `<p class="hoy-hola">${hh < 6 ? 'Buenas noches' : hh < 14 ? 'Buenos días' : hh < 21 ? 'Buenas tardes' : 'Buenas noches'}${quien && !/^equipo$/i.test(quien) ? `, ${esc(quien)}` : ''}. <span>${porHacer.length ? `Tienes ${porHacer.length} ${porHacer.length === 1 ? 'cosa' : 'cosas'} por hacer.` : bajos.length ? `Ningún pedido pendiente; ${bajos.length === 1 ? 'hay 1 producto' : `hay ${bajos.length} productos`} por reponer.` : 'No hay nada pendiente.'}</span></p>${controlHTML()}<div class="kpis">
           ${kpi('euro', 'ventas', euro(deHoy.reduce((t, p) => t + p.total, 0)), `Vendido hoy · ${deHoy.length} ${deHoy.length === 1 ? 'pedido' : 'pedidos'}`, 'pedidos')}
           ${kpi('caja', 'marcha', ab.length, 'Pedidos en marcha', 'pedidos')}
           ${kpi('alerta', bajos.length ? 'mal' : 'bien', bajos.length, 'Productos bajo mínimo', 'productos')}
@@ -251,7 +251,7 @@
         <div class="filtros ped-f"><input class="buscar" id="qPed" placeholder="Buscar pedido, cliente o producto…" value="${esc(qPed)}" aria-label="Buscar pedido">
           ${[['abiertos', `En marcha (${ab.length})`], ['todos', `Todos (${peds.length})`], ['entregado', 'Entregados'], ['anulado', 'Anulados']].map(([k, t]) => `<button class="chip ${fPed === k ? 'sel' : ''}" data-fped="${k}">${t}</button>`).join('')}
           ${SINWA ? '' : `<span class="sep" aria-hidden="true"></span>${[['', 'Todo origen'], ['web', 'Tienda online'], ['whatsapp', 'WhatsApp']].map(([k, t]) => `<button class="chip ${fOri === k ? 'sel' : ''}" data-fori="${k}">${t}</button>`).join('')}`}</div>
-        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo' : ' por WhatsApp'}; anular devuelve las unidades al stock. <button class="enl-csv" data-a="csv-pedidos">Descargar todos los pedidos (CSV)</button></p>
+        <p class="intro">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}. Cada cambio de estado avisa al cliente${SINWA ? ' por correo (si lo dejó)' : ' por WhatsApp'}; anular devuelve las unidades al stock. <button class="enl-csv" data-a="csv-pedidos">Descargar todos los pedidos (CSV)</button></p>
         ${l.length ? `<div class="peds">${l.slice(0, 60).map((p) => tarjetaPedido(p, urg(p))).join('')}</div>` : `<div class="vacio">${q ? `Ningún pedido coincide con «${esc(qPed)}».` : 'No hay pedidos con ese filtro.'}</div>`}`;
     }
     if (pest === 'stock') {
@@ -366,7 +366,7 @@
     if (d.a === 'reintentar') { pintar(); return; }
     if (d.a === 'estado') { let extra = {};
       if (d.e === 'enviado') { const sg = await pide({ titulo: `Entregar ${d.id} a ${C.envio.empresa}`, texto: `Si tienes el número de seguimiento de ${C.envio.empresa}, escríbelo: le llega a la clienta para seguir su paquete. Puedes dejarlo vacío.`, campo: 'texto', ayuda: 'Número de seguimiento (opcional)', ok: 'Marcar como enviado' }); if (sg === null) return; extra = { seguimiento: sg }; }
-      if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: 'Las unidades vuelven al stock y el cliente recibe un aviso. No se puede deshacer.', ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e, extra); const pp = E().pedidos.find((x) => x.id === d.id); toast(`Pedido ${d.id}: ${ESTADOS[d.e].toLowerCase()}. ${pp?.cliente?.email ? 'Le avisamos por correo.' : pp?.cliente?.canal ? 'Avisado por el chat de la web.' : 'No dejó correo: avísale por teléfono si hace falta.'}`); }
+      if (d.e === 'anulado' && !(await pide({ titulo: `¿Anular el pedido ${d.id}?`, texto: 'Las unidades vuelven al stock y el cliente recibe un aviso. No se puede deshacer.', ok: 'Sí, anular', peligro: true }))) return; estadoPedido(d.id, d.e, extra); const pp = E().pedidos.find((x) => x.id === d.id); toast(`Pedido ${d.id}: ${d.e === 'entregado' && pp?.envio === 'tienda' ? 'recogido' : ESTADOS[d.e].toLowerCase()}. ${pp?.cliente?.email ? 'Le avisamos por correo.' : pp?.cliente?.canal ? 'Avisado por el chat de la web.' : 'No dejó correo: avísale por teléfono si hace falta.'}`); }
     if (d.a === 'llega') { const p = prodCfg(d.id); const n = await pide({ titulo: '¿Cuántas unidades han llegado?', texto: p.nombre, campo: true, valor: 12, rapidos: [6, 12, 24, 48], ok: 'Sumar al stock' }); if (n > 0) { const av = entrada(d.id, Math.round(n)); toast(av.length ? `+${n} en stock. Avisados${SINWA ? '' : ' por WhatsApp'}: ${av.join(', ')}.` : `+${n} ${p.nombre} en stock.`); } }
     if (d.a === 'mas') ajuste(d.id, 1);
     if (d.a === 'menos') ajuste(d.id, -1);
@@ -376,8 +376,8 @@
       let cat = filas.filter((x) => x.nombre).map((x) => (x.tipo === 'descuento' ? { id: x.id, nombre: x.nombre, puntos: x.puntos, tipo: 'descuento', valor: x.valor } : { id: x.id, nombre: x.nombre, puntos: x.puntos, tipo: 'producto', producto: x.producto }));
       if (d.a === 'fid-mas') cat = [...cat, { id: `p${Date.now().toString(36)}`, nombre: 'Premio nuevo', puntos: 200, tipo: 'descuento', valor: 4 }];
       if (d.a.startsWith('fid-quita')) cat = cat.filter((x) => x.id !== d.a.slice(10));
-      E().fidelidad = { activo: f('fidActivo').checked, porEuro: Math.max(0.1, Number(String(f('fidPorEuro').value).replace(',', '.')) || 1), catalogo: cat };
-      window.TO.cuentaLog?.(`Programa de puntos ${E().fidelidad.activo ? 'activo' : 'apagado'} · ${cat.length} premios`); window.TO.cambio(); toast(d.a === 'fid-guarda' ? 'Programa de puntos guardado.' : 'Hecho.'); pintar(true); return;
+      const fAntes = { ...(E().fidelidad || {}) }; E().fidelidad = { activo: f('fidActivo').checked, porEuro: Math.max(0.1, Number(String(f('fidPorEuro').value).replace(',', '.')) || 1), catalogo: cat };
+      { const F2 = E().fidelidad; const pe = (v) => `${String(v).replace('.', ',')} ${v === 1 ? 'punto' : 'puntos'} por euro`; window.TO.cuentaLog?.(`Programa de puntos ${F2.activo ? 'activo' : 'apagado'} · ${pe(F2.porEuro)}${fAntes.porEuro != null && fAntes.porEuro !== F2.porEuro ? ` (antes ${pe(fAntes.porEuro)})` : ''} · ${cat.length} premios`, { tipo: 'precio' }); } window.TO.cambio(); toast(d.a === 'fid-guarda' ? 'Programa de puntos guardado.' : 'Hecho.'); pintar(true); return;
     }
     if (d.a === 'baja-ofertas') { // alguien pide no recibir más ofertas (por correo o en la tienda): se le quita al momento
       if (window.ACCESO?.invitado()) { toast('Como invitado no se puede cambiar.'); return; }
