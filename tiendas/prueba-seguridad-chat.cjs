@@ -45,6 +45,8 @@ caso('f4', 'que sabores tiene el russian roulette?', /./, 'ficha russian');
 caso('f4', '¿Y cuánta cafeína lleva?', /Russian Roulette[\s\S]*200 mg de cafeína/, '«¿y cuánta cafeína lleva?»: el dato de la ficha del producto del que se habla');
 caso('f5', 'la premium whey', /./, 'ficha whey');
 caso('f5', 'cuanta cafeina lleva?', /no dice ese dato/, 'si la ficha no lo dice, lo dice (no inventa)');
+caso('f6', 'Vitamina D3 + K2 Professional', /./, 'ficha vitamina D3+K2');
+caso('f6', '¿Cuánto cuesta y es más barata que la Vitamina D 3?', /8,95 €[\s\S]*9,60 €[\s\S]*más barata/, '«¿es más barata que X?»: compara los dos precios');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
