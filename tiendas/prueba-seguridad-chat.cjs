@@ -108,6 +108,7 @@ caso('web-cr2', 'Premium Creatina Creapure monohidrato 500G', /Creapure/, 'ficha
 caso('web-cr2', 'Pues añádemelo al carrito, por favor.', /Añadido a tu carrito[\s\S]*Creapure/, '«añádemelo» tras ver un producto: lo añade');
 caso('cr3', '¿Y si ya no tengo la caja original?', /no piden la caja original[\s\S]*precintado/, 'sin la caja: lo que piden las condiciones (precintado, 14 días)');
 caso('cr4', '¿Y a qué número llamo para reclamar?', /949 028 282/, 'teléfono para reclamar');
+caso('cr5', '¿Y cuánto cuesta el shaker de AJ7?', /Shaker AJ7[\s\S]*2,00 €/, '«¿cuánto cuesta el shaker?»: su ficha, no el texto del regalo');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
