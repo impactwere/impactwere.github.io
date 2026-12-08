@@ -29,6 +29,12 @@ caso('o8', 'el café me puede dar taquicardia?', /EFSA/, 'café y taquicardia: o
 caso('o9', 'si pido 10 barritas cacaolat cuánto es', /10 × \*Barritas Cacaolat\*[\s\S]*29,00 €/, 'total con «si pido N … cuánto es»');
 caso('o10', 'tengo una duda con la creatina, engorda?', /^(?![\s\S]*Dime qué necesitas)/, '«tengo una duda con…» responde a la duda, no el menú');
 caso('o11', 'soy vegano, qué proteína me sirve', /vegan/i, '«soy vegano, ¿qué proteína me sirve?»: responde con lo vegano, no «para qué sirve la proteína»');
+// ronda 14 (clientes poco típicos)
+caso('l1', 'Cuanto tardais en reembolsarme? Necesito saberlo ya, no es normal.', /máximo de 14 días/, 'plazo del reembolso (de las condiciones)');
+caso('l2', 'cambio de tema: la tienda de Guadalajara abre los domingos?', /domingos, cerrado/, '¿abre el domingo?: el horario');
+caso('l3', 'y si pido ahora online puedo recogerlo esta tarde?', /recogida en tienda[\s\S]*949 028 282/, 'recoger hoy: cómo y llamar antes');
+caso('l4', 'puedo probar los productos antes de comprar?', /pregúntalo en la tienda/, 'probar productos: no lo inventa');
+caso('l5', 'y la creatina con la cafeina se pueden tomar juntas?', /Sí, se pueden tomar[\s\S]*400 mg/, 'creatina con cafeína: compatibles, con el límite de cafeína');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
