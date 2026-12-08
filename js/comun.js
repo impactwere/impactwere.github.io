@@ -1,7 +1,7 @@
 /* ImpactWere · código común a todas las páginas: datos de las plantillas, fondo animado, luz del cursor y menú.
    Cada página añade el suyo (js/movil.js, js/plantillas.js, js/panel.js, js/solicitud.js, js/extras.js). */
 // ---------- configuración del grupo: cambiar aquí ----------
-const CONFIG = { telefono: '659 36 72 17', whatsapp: '34659367217' }; // teléfono que se ve en la web y número de WhatsApp con prefijo, sin espacios ni +
+const CONFIG = { telefono: '699 41 63 66', whatsapp: '34699416366' }; // teléfono que se ve en la web y número de WhatsApp con prefijo, sin espacios ni +
 
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fino = matchMedia('(pointer: fine)').matches;

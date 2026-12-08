@@ -849,14 +849,14 @@ main{min-height:calc(100svh - 160px)}
 /* ---------- contacto ---------- */
 .contacto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:center}
 .con-texto h2{max-width:16ch}
-.directo{display:grid;gap:10px;margin-top:24px}
+.directo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:24px}
 .dir{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;text-decoration:none;background:linear-gradient(120deg,color-mix(in srgb,var(--k) 14%,var(--capa)),var(--fondo2));border:1px solid color-mix(in srgb,var(--k) 35%,var(--linea));transition:transform .2s,box-shadow .25s,border-color .25s}
 .dir:hover{transform:translateY(-2px);border-color:var(--k);box-shadow:0 20px 40px -24px var(--k)}
 .dir:active{transform:translateY(0) scale(.99)}
 .dir-ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--k);box-shadow:0 10px 24px -10px var(--k)}
 .dir-ic svg{width:24px;height:24px}
-.dir-t small{display:block;color:var(--suave);font-size:13px}
-.dir-t b{display:block;font:800 clamp(18px,1.8vw,22px)/1.15 var(--d);letter-spacing:-.01em}
+.dir-t{min-width:0}.dir-t small{display:block;color:var(--suave);font-size:13px}
+.dir-t b{display:block;font:800 clamp(18px,1.8vw,22px)/1.15 var(--d);letter-spacing:-.01em;overflow-wrap:anywhere}
 .dir-ir{margin-left:auto;width:22px;height:22px;color:var(--suave);transition:transform .25s,color .25s}
 .dir:hover .dir-ir{transform:translateX(4px);color:var(--tinta)}
 .contacto .ventajas{grid-template-columns:1fr 1fr;gap:14px}
@@ -915,7 +915,7 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
 .msg.escribe i{width:7px;height:7px;border-radius:50%;background:var(--suave);animation:salta 1s infinite}
 .msg.escribe i:nth-child(2){animation-delay:.15s}.msg.escribe i:nth-child(3){animation-delay:.3s}
 @keyframes salta{30%{transform:translateY(-4px);opacity:.5}}
-@media (max-width:980px){.contacto{grid-template-columns:1fr}.charla{max-height:none}}
+@media (max-width:980px){.contacto{grid-template-columns:minmax(0,1fr)}.charla{max-height:none}}
 @media (max-width:620px){.contacto .ventajas{grid-template-columns:1fr}form.sol{padding:14px}}
 
 /* ---------- pie ---------- */

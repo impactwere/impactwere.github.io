@@ -185,7 +185,7 @@ const PERSONAS = {
     const q = await pestana(b, { ancho: 390, alto: 844, corta: /formsubmit\.co/ });
     await abre(q, 'contacto'); await rellena(q, { nombre: 'Andrés', negocio: 'Bar' }); await toca(q, '#fEnviar'); await espera(1500);
     ok(await q.$eval('#resultado', (e) => !e.hidden), 'si el envío falla, sale el plan B (WhatsApp, correo o copiar)', await q.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nota «${document.querySelector('#formNota')?.textContent}», ${location.href}`));
-    ok(await q.$eval('#abrirWa', (e) => /wa\.me\/34659367217\?text=Hola/.test(e.href)), 'el botón de WhatsApp lleva el mensaje ya escrito');
+    ok(await q.$eval('#abrirWa', (e) => /wa\.me\/34699416366\?text=Hola/.test(e.href)), 'el botón de WhatsApp lleva el mensaje ya escrito');
     ok(await q.$eval('#abrirCorreo', (e) => /^mailto:impactwere@gmail\.com\?subject=/.test(e.href)), 'y el del correo también');
     ok(/Andrés/.test(await texto(q, '#mensaje')), 'el mensaje se ve para poder copiarlo');
     ok(await q.$eval('#fEnviar', (e) => !e.disabled), 'el botón de enviar queda libre para reintentar');

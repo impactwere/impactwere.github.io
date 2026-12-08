@@ -117,7 +117,7 @@
       if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
       hilo.innerHTML = historia(pasos.length).replace(/<small>Cambiar<\/small>/g, '').replace(/data-vuelve="\d+"/g, 'disabled');
       pasos.forEach((p) => p.classList.remove('activo'));
-      hilo.insertAdjacentHTML('beforeend', `<div class="msg ella recibido" role="status" tabindex="-1">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34659367217">${CONFIG.telefono}</a>.</div>`);
+      hilo.insertAdjacentHTML('beforeend', `<div class="msg ella recibido" role="status" tabindex="-1">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34699416366">${CONFIG.telefono}</a>.</div>`);
       $('formNota').textContent = ''; $('pasoN').textContent = 'Enviada'; robot('saluda'); $('charla').classList.add('enviada'); $('charla').style.setProperty('--avance', 1);
       hilo.scrollTop = hilo.scrollHeight; campo.destello();
       try { sessionStorage.removeItem(CLAVE); } catch { /* da igual */ }
