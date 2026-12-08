@@ -354,11 +354,11 @@
   let frecCache = null, frecDe = null;
   const frecClave = () => { if (frecDe !== C.productos) { frecCache = {}; for (const p of C.productos) for (const k of new Set((p.claves || []).map(norm))) frecCache[k] = (frecCache[k] || 0) + 1; frecDe = C.productos; } return frecCache; };
   function buscarProducto(t) {
-    let mejor = null, puntos = 0;
+    let mejor = null, puntos = 0, unaPal = false, mejor2 = null, pt2 = 0; /* unaPal: ganó una clave de una sola palabra; mejor2: el que casa ≥2 palabras de su nombre */
     for (const p of C.productos) {
       { const tw = t.split(' '), nn = norm(p.nombre); if (tw.some((w, i) => w === 'con' && tw[i + 1] && nn.includes('sin ' + tw[i + 1]))) continue; }
       const claves = [p.nombre, ...(p.claves || [])];
-      for (const k of claves) { const n = norm(k); if (n.length > 2 && (k === p.nombre || (frecClave()[n] || 0) <= 1) && palabra(n).test(t) && n.length + 100 > puntos) { mejor = p; puntos = n.length + 100; } }
+      for (const k of claves) { const n = norm(k); if (n.length > 2 && (k === p.nombre || (frecClave()[n] || 0) <= 1) && palabra(n).test(t) && n.length + 100 > puntos) { mejor = p; puntos = n.length + 100; unaPal = k !== p.nombre && !/ /.test(n); } }
       if (puntos < 100) { // por palabras sueltas del nombre (marca, formato)
         const pal = [...new Set([...norm(p.nombre).split(' '), ...(p.claves || []).flatMap((k) => norm(k).split(' '))])].filter((w) => (w.length > 3 || /^[a-z]{3}$/.test(w)) && !/^(para|con|sin|los|las|del|gramos|caps|capsulas|proteina|proteinas|que|una|uno|por|mas|kgs|pre|pro|gym|top|bio|zer)$/.test(w));
         const tw = new Set(t.split(' ').map((w) => w.replace(/(es|s)$/, '')));
@@ -366,8 +366,9 @@
         const sc = n + n / (pal.length + 1) - (/^pack\b/.test(norm(p.nombre)) && !/\bpack/.test(t) ? 0.5 : 0); // a igualdad de palabras gana el nombre que mejor encaja (no un pack que lo menciona)
         if (n >= 2 && sc > puntos) { mejor = p; puntos = sc; }
       }
+      { const pal2 = norm(p.nombre).split(' ').filter((w) => w.length > 3 && !/^(para|con|sin|caps|capsulas|gramos)$/.test(w)); const tw2 = new Set(t.split(' ')); const n2 = pal2.filter((w) => tw2.has(w)).length; if (n2 >= 2 && n2 > pt2) { mejor2 = p; pt2 = n2; } }
     }
-    return mejor;
+    return unaPal && mejor2 && mejor2 !== mejor ? mejor2 : mejor; /* «cafeína vitobest … cápsula»: gana el nombre, no la clave «cápsulas» de otro */
   }
   const categoriaEnTexto = (t) => (/\b(ropa|camiset\w*|sudader\w*|leggings?|mallas)\b/.test(t) && C.categorias.find((c) => c.id === 'ropa')) || C.categorias.find((c) => [c.nombre, ...(c.claves || [])].some((k) => palabra(k).test(t))); // «ropa de mujer» es ropa, no «Especial mujer»
   const objetivoEnTexto = (t) => (C.objetivos || []).find((o) => [o.nombre, ...o.claves].some((k) => palabra(k).test(t)));
