@@ -44,7 +44,7 @@ No hay que instalar nada: usan el Chrome de agent-browser (`CHROME=C:/Users/lanz
 5. `node pruebas/foco.mjs http://127.0.0.1:8793` — recorre cada página con Tab: foco visible, nada tapado ni invisible y todo con nombre.
 6. `node pruebas/velocidad.mjs http://127.0.0.1:8793 [--freno 4] [--movil]` — velocidad con el procesador frenado: peso, peticiones, cuándo pinta, bloqueos y fotogramas parada y desplazando. Por debajo de 30 fotogramas en una página, mirar qué se anima.
 Las pruebas cortan todo lo que sale a internet y contestan ellas a FormSubmit: **no envían nada de verdad**. No enviar el formulario desde otro navegador automatizado.
-Lo que se aprende se apunta en `Memoria general/webs/` (ver su `LEEME.md`) para la siguiente web.
+Lo que se aprende se apunta en `Programas/PROGRAMA_memoria-bots/webs/` (ver su `LEEME.md`) para la siguiente web.
 
 ## Velocidad (no estropearla)
 - **Lo que se mueve solo** se anima con `transform` y `opacity` (CSS o Web Animations); nada de cambiar `left`, `width`, sombras o colores en cada fotograma.
@@ -66,7 +66,7 @@ Escribe `sitemap.xml` (con la fecha del último cambio de cada página) y `robot
 ## Contenido
 - **Lo que esta web no dice, a propósito:** no hay precios, ni clientes con nombre, ni testimonios, ni cifras inventadas. El pie aclara que las conversaciones usan datos de demostración. Antes de añadir un cliente o una opinión, que sea real y con su permiso.
 - *Trabajos*: los clientes van **sin nombre** (gimnasio de Cabanillas, tienda de suplementación de Guadalajara) hasta que den permiso por escrito. Las capturas de `trabajos/` son de las tiendas de ejemplo (captura de 1440×900 recortada a 1440×756).
-- *Seguridad* y *mantenimiento* salen de `General/Seguridad/Seguridad y protección de datos.pdf` y de la cláusula 4 del contrato modelo. No poner lo que aún no está hecho (cortafuegos WAF, verificación en dos pasos, «entrar con Google»), ni precios: la cuota se fija en cada propuesta.
+- *Seguridad* y *mantenimiento* salen de `Información_general/Seguridad/Seguridad y protección de datos.pdf` y de la cláusula 4 del contrato modelo. No poner lo que aún no está hecho (cortafuegos WAF, verificación en dos pasos, «entrar con Google»), ni precios: la cuota se fija en cada propuesta.
 - **Accesibilidad y movimiento:** con «reducir movimiento» la web se ve quieta (el móvil 3D no se balancea). Las animaciones solo corren cuando están a la vista.
 - **Tipografías:** Bricolage Grotesque (titulares) y Atkinson Hyperlegible (texto), desde Google Fonts.
 - **Marca (`marca/`):** `logo-circular.jpg` y `logo-horizontal.jpg` son los originales; `icono-32/180/512.png` están recortados del logo circular: `ffmpeg -i marca/logo-circular.jpg -vf "crop=880:530:200:160,pad=880:880:0:175:black,scale=N:N" marca/icono-N.png`.
