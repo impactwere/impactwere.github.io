@@ -1,0 +1,159 @@
+/* Previa animada de la web y del bot de cada plantilla (plantillas.html #web, js/previa.js). Todo con prefijo pv- para no
+   pisar otras piezas. La web de ejemplo se dibuja en em y escala con el ancho del navegador falso (container queries). */
+.seccion-web{min-height:auto}
+.pv-barra-of{min-width:0;margin:0 0 18px}
+.pv-oficios{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:var(--linea2) transparent;-webkit-mask:linear-gradient(90deg,#000 92%,transparent);mask:linear-gradient(90deg,#000 92%,transparent)}
+.pv-of{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 14px 7px 10px;border-radius:99px;border:1px solid var(--linea2);background:var(--capa);color:var(--suave);font:600 14px/1 var(--t);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.pv-of .ic{font-size:17px;color:var(--k)}
+.pv-of:hover{color:var(--tinta);border-color:var(--k)}
+.pv-of[aria-pressed="true"]{color:#0B0716;background:var(--k);border-color:var(--k)}
+.pv-of[aria-pressed="true"] .ic{color:#0B0716}
+.pv-of:focus-visible,.pv-pausa:focus-visible,.pv-real:focus-visible,.pv-quiero:focus-visible{outline:2px solid var(--k,var(--led));outline-offset:3px}
+
+/* ---------- escena: navegador + móvil ---------- */
+.pv-escena{--k:var(--gym);position:relative;padding-right:clamp(190px,19vw,240px);min-width:0}
+.pv-escena::before{content:"";position:absolute;inset:8% 4% -6% 10%;background:radial-gradient(closest-side,color-mix(in srgb,var(--k) 30%,transparent),transparent);filter:blur(30px);z-index:0;pointer-events:none;transition:background .6s}
+.pv-nave{position:relative;z-index:1;border-radius:16px;overflow:hidden;background:#FBFAF7;box-shadow:0 50px 90px -45px #000,0 0 0 1px #ffffff1a,0 0 90px -50px var(--k)}
+.pv-nave-barra{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0E0A1A;color:#ffffffa8;font-size:12.5px}
+.pv-nave-barra>i{width:10px;height:10px;border-radius:50%;flex:none}
+.pv-nave-barra>i:first-child{background:#FF5F57}.pv-nave-barra>i:nth-child(2){background:#FEBC2E}.pv-nave-barra>i:nth-child(3){background:#28C840}
+.pv-url{margin:0 auto;display:flex;align-items:center;gap:6px;min-width:0;max-width:70%;padding:5px 14px;border-radius:99px;background:#ffffff12;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv-url svg{width:12px;height:12px;flex:none;color:var(--wa)}
+.pv-url span{overflow:hidden;text-overflow:ellipsis}
+.pv-vista{position:relative;height:clamp(330px,38vw,500px);overflow:hidden;container-type:inline-size}
+.pv-sitio{font-size:clamp(9.5px,1.75cqi,15px);color:#171320;transition:transform 1.1s cubic-bezier(.65,0,.25,1);will-change:transform}
+
+/* ---------- la web de ejemplo ---------- */
+.pv-sitio .ic{font-size:1.25em}
+.pv-nav{display:flex;align-items:center;gap:.8em;padding:1em 2em;border-bottom:1px solid #00000010;background:#FBFAF7}
+.pv-logo{width:2.1em;height:2.1em;border-radius:.7em;display:grid;place-items:center;background:var(--k);color:#10131c;flex:none}
+.pv-nav>b{font:800 1.05em/1.1 var(--d);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pv-links{display:flex;gap:1.4em;margin-left:auto;color:#5b556b;font-size:.92em;white-space:nowrap}
+.pv-btn{display:inline-flex;align-items:center;gap:.45em;padding:.65em 1.1em;border-radius:99px;font-weight:700;font-size:.92em;white-space:nowrap;transition:transform .2s,box-shadow .2s}
+.pv-cta-nav{background:#171320;color:#fff}
+.pv-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:2em;align-items:center;padding:2.6em 2em 2.4em;background:radial-gradient(70% 90% at 90% 20%,color-mix(in srgb,var(--k) 26%,transparent),transparent 70%)}
+.pv-tag{display:inline-flex;align-items:center;gap:.4em;font-weight:700;font-size:.85em;color:color-mix(in srgb,var(--k) 45%,#171320);background:color-mix(in srgb,var(--k) 18%,#fff);padding:.35em .8em;border-radius:99px}
+.pv-hero h3{font:800 2.55em/1.02 var(--d);letter-spacing:-.025em;margin:.45em 0 .35em;color:#171320;text-wrap:balance}
+.pv-hero p{margin:0;color:#4d475c;font-size:1em;line-height:1.5;max-width:34em}
+.pv-btns{display:flex;flex-wrap:wrap;gap:.6em;margin-top:1.3em}
+.pv-wa{background:var(--k);color:#10131c;box-shadow:0 .8em 1.6em -.8em var(--k)}
+.pv-wa.pv-pulsado{transform:scale(.94);box-shadow:0 0 0 .5em color-mix(in srgb,var(--k) 35%,transparent)}
+.pv-sec{border:1.5px solid #17132022;color:#171320}
+.pv-hero-v{position:relative;aspect-ratio:1;border-radius:1.6em;background:linear-gradient(150deg,color-mix(in srgb,var(--k) 75%,#fff),color-mix(in srgb,var(--k) 55%,#171320));display:grid;place-items:center;overflow:hidden;box-shadow:0 2em 3em -2em color-mix(in srgb,var(--k) 70%,#000)}
+.pv-orbe{position:absolute;width:75%;aspect-ratio:1;border-radius:50%;border:1.5px dashed #ffffff70;animation:pv-gira 26s linear infinite}
+.pv-gran{font-size:6.5em!important;color:#fff;filter:drop-shadow(0 .08em .12em #0004);animation:pv-flota 5s ease-in-out infinite}
+.pv-flota{position:absolute;display:flex;align-items:center;gap:.4em;background:#fffffff0;color:#171320;border-radius:.9em;padding:.5em .8em;font-size:.78em;font-weight:700;box-shadow:0 .8em 1.6em -1em #0008;max-width:80%;animation:pv-flota 6s ease-in-out infinite}
+.pv-flota .ic{color:color-mix(in srgb,var(--k) 55%,#171320)}
+.pv-f1{left:6%;top:9%}.pv-f2{right:6%;bottom:9%;animation-delay:-3s}
+.pv-srv{padding:2.2em 2em;background:#fff}
+.pv-tit{display:block;font:800 1.5em/1.1 var(--d);margin-bottom:.8em}
+.pv-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em}
+.pv-card{position:relative;display:flex;flex-direction:column;gap:.3em;padding:1.1em;border-radius:1.1em;background:#F6F4F0;border:1.5px solid transparent;transition:border-color .4s,transform .4s,box-shadow .4s}
+.pv-card .ic{font-size:1.6em;color:color-mix(in srgb,var(--k) 60%,#171320);margin-bottom:.2em}
+.pv-card b{font-size:1em}
+.pv-card small{color:#5b556b;font-size:.85em;line-height:1.35}
+.pv-card em{font-style:normal;font-weight:700;font-size:.8em;margin-top:auto;padding-top:.5em;color:color-mix(in srgb,var(--k) 45%,#171320)}
+.pv-card.pv-luz{border-color:var(--k);transform:translateY(-.3em);box-shadow:0 1.2em 2em -1.4em color-mix(in srgb,var(--k) 80%,#000)}
+.pv-franja{display:grid;grid-template-columns:1fr 1fr;gap:1em;padding:1.6em 2em;background:#171320;color:#fff}
+.pv-franja span{display:grid;grid-template-columns:auto 1fr;column-gap:.6em;font-size:.9em;color:#ffffffb8}
+.pv-franja .ic{grid-row:span 2;font-size:1.5em;color:var(--k);align-self:center}
+.pv-franja b{color:#fff}
+.pv-pie{display:flex;justify-content:space-between;gap:1em;padding:1.2em 2em 1.6em;background:#0E0A1A;color:#ffffff80;font-size:.8em}
+.pv-pie b{color:#fff}
+
+/* botón flotante de WhatsApp, aviso del panel y cursor */
+.pv-fab{position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -8px #000a;z-index:2}
+.pv-fab svg{width:24px;height:24px}
+.pv-fab.pv-pulsa{animation:pv-llama 1.2s infinite}
+.pv-toast{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 90px);display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:14px;background:#171320;color:#fff;box-shadow:0 18px 40px -16px #000;z-index:2;opacity:0;transform:translateY(16px) scale(.96);transition:opacity .4s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.pv-toast.pv-ve{opacity:1;transform:none}
+.pv-toast-ic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--wa);color:#08140c;font-size:18px}
+.pv-toast small{display:block;font-size:11.5px;color:#ffffffa0}
+.pv-toast b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-toast>span:last-child{min-width:0}
+.pv-cursor{position:absolute;left:0;top:0;width:22px;height:22px;z-index:3;opacity:0;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .3s;filter:drop-shadow(0 3px 4px #0006)}
+.pv-cursor.pv-ve{opacity:1}
+.pv-cursor.pv-clic path{fill:var(--k)}
+
+/* ---------- el móvil con el WhatsApp del bot ---------- */
+.pv-movil{position:absolute;z-index:2;right:0;top:50%;width:clamp(230px,22vw,272px);height:min(560px,calc(100% + 40px));transform:translateY(-50%) rotate(2.5deg);display:flex;flex-direction:column;border-radius:34px;padding:10px;background:#05030A;box-shadow:0 0 0 2px #2a2140,0 50px 90px -30px #000,0 0 80px -40px var(--k);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pv-escena:hover .pv-movil{transform:translateY(-50%) rotate(0deg)}
+.pv-movil::before{content:"";position:absolute;top:16px;left:50%;width:30%;height:18px;transform:translateX(-50%);border-radius:99px;background:#05030A;z-index:2}
+.pv-movil-cab{display:flex;align-items:center;gap:9px;padding:32px 12px 10px;background:#1F2C34;border-radius:26px 26px 0 0;color:#E9EDEF}
+.pv-movil-cab b{display:block;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-movil-cab small{display:block;font-size:11px;color:#8696A0}
+.pv-movil-cab>span:last-child{min-width:0}
+.pv-avatar{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#10131c;font-size:17px}
+.pv-chat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:10px 8px;background:#0B141A radial-gradient(#ffffff08 1px,transparent 1px) 0 0/16px 16px;scroll-behavior:smooth}
+.pv-chat>:first-child{margin-top:auto}
+.pv-msg{max-width:86%;padding:6px 8px 4px;border-radius:9px;font-size:12.5px;line-height:1.38;color:#E9EDEF;animation:pv-entra .35s cubic-bezier(.3,1.4,.5,1) both}
+.pv-msg>small{display:block;text-align:right;font-size:9.5px;color:#ffffff80;margin-top:2px}
+.pv-msg b{font-weight:700}
+.pv-c{align-self:flex-end;background:#005C4B;border-top-right-radius:2px}
+.pv-b{align-self:flex-start;background:#202C33;border-top-left-radius:2px}
+.pv-pensando>span{letter-spacing:2px;animation:pv-puntos 1s infinite}
+.pv-pensando>small{display:none}
+.pv-ops{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.pv-op{display:block;text-align:center;padding:6px;border-radius:7px;background:#ffffff0d;color:#53BDEB;font-weight:600;font-size:12px;transition:background .3s,color .3s}
+.pv-op.pv-si{background:#53BDEB;color:#0B141A}
+.pv-entrada{display:flex;align-items:center;gap:7px;padding:8px;background:#0B141A;border-radius:0 0 26px 26px}
+.pv-escribe{flex:1;min-width:0;min-height:34px;display:flex;align-items:center;padding:6px 12px;border-radius:99px;background:#202C33;color:#8696A0;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.pv-escribe.pv-tecleando{color:#E9EDEF}
+.pv-escribe.pv-tecleando::after{content:"";width:1.5px;height:1.1em;margin-left:1px;background:#53BDEB;flex:none;animation:pv-parpadea .8s steps(2) infinite}
+.pv-enviar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:#00A884;color:#0B141A}
+.pv-enviar svg{width:16px;height:16px}
+
+/* ---------- pie: pausa, web real y contacto ---------- */
+.pv-control{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:22px;padding:0;background:none;font-size:14px}
+.pv-pausa{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--linea2);background:var(--capa);color:var(--suave);font:600 14px/1 var(--t);cursor:pointer}
+.pv-pausa:hover{color:var(--tinta)}
+.pv-pausa svg{width:16px;height:16px}
+.pv-pausa .i-play,.pv-pausa[aria-pressed="true"] .i-pausa{display:none}
+.pv-pausa[aria-pressed="true"] .i-play{display:block}
+.pv-real,.pv-quiero{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--led2);font-weight:700;text-decoration:none}
+.pv-real svg{width:16px;height:16px}
+.pv-real:hover,.pv-quiero:hover{color:var(--tinta)}
+.pv-quiero{margin-left:auto}
+.pv-real[hidden]{display:none}
+
+/* parado (pausa o movimiento reducido): nada se mueve */
+.pv-quieta .pv-orbe,.pv-quieta .pv-gran,.pv-quieta .pv-flota,.pv-quieta .pv-fab{animation:none}
+
+@keyframes pv-gira{to{transform:rotate(360deg)}}
+@keyframes pv-flota{50%{transform:translateY(-.35em)}}
+@keyframes pv-entra{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes pv-puntos{50%{opacity:.35}}
+@keyframes pv-parpadea{to{opacity:0}}
+@keyframes pv-llama{0%{box-shadow:0 0 0 0 #25D36699}70%,100%{box-shadow:0 0 0 16px #25D36600}}
+
+/* la web de ejemplo, en versión móvil cuando el navegador falso es estrecho */
+@container (max-width:560px){
+  .pv-links,.pv-cta-nav{display:none}
+  .pv-nav{padding:1em 1.4em}
+  .pv-hero{grid-template-columns:1fr;padding:2em 1.4em}
+  .pv-hero-v{aspect-ratio:16/9}
+  .pv-hero h3{font-size:2.4em}
+  .pv-cards{grid-template-columns:1fr}
+  .pv-srv,.pv-franja,.pv-pie{padding-inline:1.4em}
+  .pv-franja{grid-template-columns:1fr}
+}
+
+/* pantallas medianas y móviles: el móvil se pone debajo, montado sobre el navegador */
+@media (min-width:861px){.pv-fab{right:62px}}
+@media (max-width:860px){
+  .pv-escena{padding-right:0}
+  .pv-vista{height:clamp(300px,62vw,440px)}
+  .pv-movil{position:relative;top:auto;right:auto;margin:-64px 3% 0 auto;width:min(262px,76%);height:440px;transform:rotate(2deg)}
+  .pv-escena:hover .pv-movil{transform:none}
+  .pv-toast{max-width:calc(100% - 28px);bottom:auto;top:12px;transform:translateY(-16px) scale(.96)}
+  .pv-toast.pv-ve{transform:none}
+}
+@media (max-width:720px),(pointer:coarse){
+  .pv-of{min-height:42px}
+  .pv-quiero{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .pv-orbe,.pv-gran,.pv-flota,.pv-fab,.pv-msg{animation:none!important}
+  .pv-sitio,.pv-movil,.pv-toast,.pv-cursor{transition:none}
+}
+.ahorro .pv-escena::before{filter:none;opacity:.5}

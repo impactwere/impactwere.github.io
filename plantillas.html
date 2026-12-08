@@ -36,7 +36,9 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:description" content="Trece asistentes de WhatsApp grabados funcionando, uno por oficio, y el panel de tu equipo.">
 <meta property="og:url" content="https://impactwere.github.io/plantillas.html">
 <link rel="canonical" href="https://impactwere.github.io/plantillas.html">
+<link rel="stylesheet" href="css/previa.css">
 <script src="js/plantillas.js" defer></script>
+<script src="js/previa.js" defer></script>
 <script src="js/panel.js" defer></script>
 <script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 </head>
@@ -75,7 +77,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
     <div class="env">
       <div class="cabeza">
         <div class="cabeza-con-ico"><img class="cabeza-ico" src="render/ico-video.webp" alt="" width="288" height="288" loading="lazy" decoding="async"><div><span class="antetitulo"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Asistentes de WhatsApp · listos para adaptar</span><h1 class="como-h2">Trece plantillas, <span class="trazo">grabadas funcionando</span>.</h1></div></div>
-        <p class="entradilla">Grabaciones de pantalla sin montajes, con datos de demostración. Elige tu oficio, dale al play y toca la barra para saltar a cualquier momento.</p>
+        <p class="entradilla">Grabaciones de pantalla sin montajes, con datos de demostración. Elige tu oficio, dale al play y toca la barra para saltar a cualquier momento. Más abajo, cómo quedaría su web.</p>
       </div>
       <div class="teatro cine" id="cine" style="--k:var(--gym)">
         <div class="escenario-v" id="escenarioV">
@@ -105,6 +107,38 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
         <div class="ficha luz" id="plFicha"></div>
       </div>
       <div class="tira" role="tablist" aria-label="Plantillas" id="plTabs"></div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-web" id="web">
+    <span class="palabra" aria-hidden="true">tu web · tu web · tu web</span>
+    <div class="env">
+      <div class="cabeza">
+        <div><span class="antetitulo" style="color:var(--led2)"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Web + asistente · maqueta animada</span><h2>Y así quedaría <span class="trazo">tu web</span>, con el asistente dentro.</h2></div>
+        <p class="entradilla">Cada plantilla trae su página: tus servicios, tu horario y un botón que abre tu WhatsApp, donde el asistente reserva solo. Es una maqueta con datos de demostración.</p>
+      </div>
+      <div class="pv-barra-of"><div class="pv-oficios" id="pvOficios" aria-label="Elige el oficio de la maqueta"></div></div>
+      <div class="pv-escena" id="pvEscena" role="img" aria-label="Maqueta animada con datos de demostración">
+        <div class="pv-nave">
+          <div class="pv-nave-barra" aria-hidden="true"><i></i><i></i><i></i><span class="pv-url"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="pvDominio">web de ejemplo</span></span></div>
+          <div class="pv-vista" id="pvVista" aria-hidden="true">
+            <div class="pv-sitio" id="pvSitio"></div>
+            <span class="pv-fab" id="pvFab"><svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="currentColor"/></svg></span>
+            <div class="pv-toast" id="pvToast"><span class="pv-toast-ic"><i class="ic" style="--i:url(/iconos/h02-01.png)"></i></span><span><small>Panel · nueva reserva</small><b id="pvAvisoTxt"></b></span></div>
+            <svg class="pv-cursor" id="pvCursor" viewBox="0 0 22 22"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="pv-movil" aria-hidden="true">
+          <div class="pv-movil-cab"><span class="pv-avatar" id="pvAvatar"></span><span><b id="pvChatNombre"></b><small>cuenta de empresa · asistente</small></span></div>
+          <div class="pv-chat" id="pvChat"></div>
+          <div class="pv-entrada"><span class="pv-escribe" id="pvEscribe"></span><span class="pv-enviar"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l2.6 8.5z" fill="currentColor"/></svg></span></div>
+        </div>
+      </div>
+      <div class="pv-control">
+        <button type="button" class="pv-pausa" id="pvPausa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="i-play" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><b>Pausar la animación</b></button>
+        <a class="pv-real" id="pvReal" href="https://impactwere.github.io/dental-web/" target="_blank" rel="noopener" hidden>Abrir la web de ejemplo en otra pestaña<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="pv-quiero" id="pvQuiero" href="contacto.html">La quiero para mi negocio</a>
+      </div>
     </div>
   </section>
 

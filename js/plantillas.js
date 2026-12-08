@@ -44,6 +44,7 @@
     $('plPlayTxt').textContent = `Ver el vídeo de ${p.nombre.toLowerCase()}`;
     v.setAttribute('aria-label', `Vídeo de la plantilla de ${p.nombre.toLowerCase()}, ${p.dur}`);
     $('tPreviaImg').style.backgroundImage = `url(video/miniaturas/${p.video}.jpg)`;
+    document.dispatchEvent(new CustomEvent('plantilla', { detail: k })); // la previa de la web (js/previa.js) sigue al oficio
     if (sinVideo) return;
     panel.classList.remove('barre', 'salto'); void panel.offsetWidth; panel.classList.add('barre', 'cambia', 'salto');
     setTimeout(() => panel.classList.remove('salto'), 650);
@@ -53,6 +54,7 @@
       panel.classList.remove('cambia'); pintaPoster(); pintaTiempo();
     }, 260);
   }
+  window.eligePlantilla = (k) => { if (k !== actual) elige(k); };
   tira.addEventListener('click', (e) => { const b = e.target.closest('.tira-c'); if (b) elige(b.dataset.k); });
   tira.addEventListener('keydown', (e) => {
     if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault();
