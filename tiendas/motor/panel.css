@@ -880,17 +880,17 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 .pest .t-ico{flex:none}
 @media (min-width:1000px){
   body.app .cuerpo{grid-template-columns:minmax(0,1fr);gap:14px}
-  body.app .pest{position:sticky;top:10px;z-index:20;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));flex-direction:row;gap:8px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--capa) 92%,transparent);backdrop-filter:blur(10px);box-shadow:0 14px 30px -20px rgb(0 0 0/.6)}
-  body.app .pest button{position:relative;flex-direction:column;justify-content:center;align-items:center;gap:7px;min-height:92px;padding:12px 8px 11px;border-radius:15px;font-size:14.5px;font-weight:800;text-align:center;white-space:normal;line-height:1.15;color:var(--tinta);background:color-mix(in srgb,var(--sec,var(--marca)) 6%,transparent);border:1px solid color-mix(in srgb,var(--sec,var(--marca)) 20%,transparent);box-shadow:none;transition:background-color .15s,border-color .15s,transform .15s}
-  body.app .pest button::after{display:none}
-  body.app .pest button .t-ico{width:44px;height:44px;padding:10px;border-radius:13px;color:var(--sec,var(--marca));background:color-mix(in srgb,var(--sec,var(--marca)) 16%,transparent);opacity:1}
-  body.app .pest button.sel{background:color-mix(in srgb,var(--sec,var(--marca)) 22%,var(--capa));border-color:var(--sec,var(--marca));box-shadow:inset 0 -4px 0 var(--sec,var(--marca)),0 10px 24px -16px var(--sec,var(--marca))}
-  body.app .pest button.sel .t-ico{color:var(--fondo);background:var(--sec,var(--marca))}
-  body.app .pest .n{position:absolute;top:8px;right:10px;margin:0;min-width:24px;height:24px;font-size:12.5px}
+  .pest{position:sticky;top:10px;z-index:20;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));flex-direction:row;gap:8px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--capa) 92%,transparent);backdrop-filter:blur(10px);box-shadow:0 14px 30px -20px rgb(0 0 0/.6)}
+  .pest button{position:relative;flex-direction:column;justify-content:center;align-items:center;gap:7px;min-height:92px;padding:12px 8px 11px;border-radius:15px;font-size:14.5px;font-weight:800;text-align:center;white-space:normal;line-height:1.15;color:var(--tinta);background:color-mix(in srgb,var(--sec,var(--marca)) 6%,transparent);border:1px solid color-mix(in srgb,var(--sec,var(--marca)) 20%,transparent);box-shadow:none;transition:background-color .15s,border-color .15s,transform .15s}
+  .pest button::after{display:none}
+  .pest button .t-ico{width:44px;height:44px;padding:10px;border-radius:13px;color:var(--sec,var(--marca));background:color-mix(in srgb,var(--sec,var(--marca)) 16%,transparent);opacity:1}
+  .pest button.sel{background:color-mix(in srgb,var(--sec,var(--marca)) 22%,var(--capa));border-color:var(--sec,var(--marca));box-shadow:inset 0 -4px 0 var(--sec,var(--marca)),0 10px 24px -16px var(--sec,var(--marca))}
+  .pest button.sel .t-ico{color:var(--fondo);background:var(--sec,var(--marca))}
+  .pest .n{position:absolute;top:8px;right:10px;margin:0;min-width:24px;height:24px;font-size:12.5px}
   body.app .cont{min-height:calc(100dvh - 250px)}
 }
-@media (hover:hover) and (min-width:1000px){body.app .pest button:not(.sel):hover{transform:translateY(-2px);background:color-mix(in srgb,var(--sec,var(--marca)) 12%,transparent);border-color:color-mix(in srgb,var(--sec,var(--marca)) 45%,transparent)}}
-@media (prefers-reduced-motion:reduce){body.app .pest button{transition:none}body.app .pest button:hover{transform:none}}
+@media (hover:hover) and (min-width:1000px){.pest button:not(.sel):hover{transform:translateY(-2px);background:color-mix(in srgb,var(--sec,var(--marca)) 12%,transparent);border-color:color-mix(in srgb,var(--sec,var(--marca)) 45%,transparent)}}
+@media (prefers-reduced-motion:reduce){.pest button{transition:none}.pest button:hover{transform:none}}
 @media (max-width:999px){
   .pest button{min-height:76px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sec,var(--marca)) 18%,transparent);background:color-mix(in srgb,var(--sec,var(--marca)) 6%,transparent)}
   .pest button .t-ico{width:36px;height:36px;padding:8px;border-radius:11px;color:var(--sec,var(--marca));background:color-mix(in srgb,var(--sec,var(--marca)) 16%,transparent)}
@@ -930,3 +930,6 @@ body .pest button.sel .t-ico{color:#0b1020!important}
 
 /* móvil: «Poner sin stock» y «Ver» con forma de botón y tamaño de dedo */
 @media (max-width:700px){.sin-st{display:inline-flex;align-items:center;min-height:38px;padding:0 14px!important;border:1px solid var(--linea)!important;border-radius:10px;text-decoration:none!important}.adm-fila .enl,.prod-acc .enl,a.enl{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--linea);border-radius:10px;text-decoration:none}}
+
+/* demo en ordenador: la pestaña elegida no lleva fondo de color tras el icono, así que el icono va en color (antes quedaba oscuro sobre oscuro) */
+@media (min-width:701px) and (max-width:999px){body:not(.app) .pest button.sel .t-ico{color:var(--sec,var(--marca))!important;background:none}}
