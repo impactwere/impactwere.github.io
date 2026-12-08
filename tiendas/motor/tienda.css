@@ -1183,3 +1183,8 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 
 /* móvil pequeño: «Añadir al carrito» en una línea (las tarjetas no crecen) */
 @media (max-width:380px){.prod .btn.ancho[data-add]{white-space:nowrap;font-size:14px;padding-inline:6px;letter-spacing:-.01em}}
+
+/* compra en el móvil (revisión con Haiku): números de teléfono sin partir, correo y teléfono a todo el ancho, «Volver» con tamaño de dedo */
+.gr-ayuda b{white-space:nowrap}
+@media (max-width:420px){.form .dos-contacto{grid-template-columns:1fr}}
+.enlace[data-paso]{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
