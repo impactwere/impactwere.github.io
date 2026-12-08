@@ -35,7 +35,7 @@
       ${l.map((x) => `<tr class="${!x.activo || caducado(x) ? 'oculto' : ''}"><td><b class="cod">${esc(x.codigo)}</b>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</td><td class="n"><b>−${x.pct} %</b></td>
         <td><small>${[x.para ? `Solo ${esc(x.para)}` : 'Cualquier cliente', x.acumulable ? 'se suma a ofertas' : 'no se suma a ofertas', x.minimo ? `desde ${euro(x.minimo)}` : '', x.caduca ? `${caducado(x) ? 'caducó' : 'hasta'} el ${fechaC(x.caduca)}` : ''].filter(Boolean).join(' · ')}</small></td>
         <td class="n">${x.usos}${x.max ? ` / ${x.max}` : ''}</td>
-        <td><button class="interr" role="switch" aria-checked="${!!x.activo}" data-adm="cup-activo" data-cod="${esc(x.codigo)}" aria-label="${x.activo ? 'Desactivar' : 'Activar'} ${esc(x.codigo)}"><i></i><span>${x.activo ? 'Sí' : 'No'}</span></button></td>
+        <td><button class="interr" role="switch" aria-checked="${!!x.activo}" data-adm="cup-activo" data-cod="${esc(x.codigo)}" aria-label="${x.activo ? 'Desactivar' : 'Activar'} ${esc(x.codigo)}"><i></i><span>${x.activo ? 'Activo' : 'Apagado'}</span></button></td>
         <td class="acc"><button data-adm="cup-editar" data-cod="${esc(x.codigo)}">Editar</button><button data-adm="cup-borrar" data-cod="${esc(x.codigo)}">Borrar</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Todavía no hay cupones.</div>'}</div>`;
   }
   function guardaCupon(f) {

@@ -63,6 +63,7 @@ await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); awa
 ok(/MARTA15/.test(await panel.$eval('.cup-t', (e) => e.innerText)), 'crear el cupón MARTA15 (personal, un uso, 15 %)');
 await foto(panel, '2-panel');
 await pone(panel, '#fCuponAdm [name=codigo]', 'AJ7-10'); await pone(panel, '#fCuponAdm [name=pct]', '5'); await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(250);
+await panel.waitForFunction(() => /Ya hay un cupón/.test(document.getElementById('cupErr')?.textContent || ''), { timeout: 3000 }).catch(() => {}); /* espera al aviso (antes 250 ms fijos: fallaba a veces) */
 ok(/Ya hay un cupón/.test(await panel.$eval('#cupErr', (e) => e.textContent)), 'no deja repetir un código');
 await espera(300);
 const r1 = await ev(t, (i) => TO.validarCupon('MARTA15', [{ id: i, cant: 1, precio: TO.prodCfg(i).precio }], { email: 'otra@correo.es' }), normal);

@@ -935,3 +935,9 @@ body .pest button.sel .t-ico{color:#0b1020!important}
 @media (min-width:701px) and (max-width:999px){body:not(.app) .pest button.sel .t-ico{color:var(--sec,var(--marca))!important;background:none}}
 
 fieldset[hidden]{display:none!important}
+
+/* móvil: con «Ha llegado» + «Ver» + «Editar» la columna de acciones ensanchaba y aplastaba el nombre («W.. M.. Vi…»): las acciones van en su propia fila */
+@media (max-width:700px){.adm-t tbody tr>:nth-child(4){grid-column:1 / -1;grid-row:3}.adm-t tbody tr>:nth-child(5){grid-column:1 / -1;grid-row:4;justify-content:flex-end;flex-wrap:wrap}}
+
+/* cupones: «Borrar» se ve como acción peligrosa */
+[data-adm="cup-borrar"]{color:#fca5a5!important;border-color:color-mix(in srgb,#ef4444 50%,transparent)!important;margin-left:6px}

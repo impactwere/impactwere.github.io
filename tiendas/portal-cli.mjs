@@ -17,7 +17,7 @@ const URL = process.env.PORTAL_URL || 'http://localhost:8766/propuestas/aj7-gest
 const [orden = 'ver', a1, a2, a3] = process.argv.slice(2); const e = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME || (await import(new globalThis.URL('../../../Hecsport/scripts/navegador.js', import.meta.url)).then((m) => m.buscarChrome()).catch(() => ''));
 const b = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: PERFIL });
-const p = await b.newPage(); await p.setViewport({ width: 1366, height: 900 }); const errs = []; p.on('pageerror', (x) => errs.push(x.message)); p.on('dialog', (d) => { console.log(`[ventana del navegador] ${d.message()}`); d.accept(); });
+const p = await b.newPage(); await p.setViewport(process.env.PORTAL_MOVIL ? { width: 390, height: 844, isMobile: true, hasTouch: true } : { width: 1366, height: 900 }); /* PORTAL_MOVIL=1: como en un iPhone */ const errs = []; p.on('pageerror', (x) => errs.push(x.message)); p.on('dialog', (d) => { console.log(`[ventana del navegador] ${d.message()}`); d.accept(); });
 await p.goto(URL, { waitUntil: 'networkidle0' }); await e(1200);
 if (orden === 'reiniciar') { await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle0' }); await e(1000); console.log('Datos de ejemplo de nuevo.'); await b.close(); process.exit(0); }
 const pest = { pulsa: a2, escribe: a3, elige: a3, ver: a1, hacer: a1 }[orden];
@@ -57,5 +57,7 @@ if (vista.toast) console.log(`[aviso en pantalla] ${vista.toast}`);
 console.log(`\n=== ${vista.dlg ? 'VENTANA ABIERTA' : `Sección: ${vista.sel || '?'}`} ===\n${vista.txt.slice(0, 4500)}${vista.txt.length > 4500 ? '\n… (sigue)' : ''}`);
 if (vista.campos?.length) console.log(`\n--- Campos (valor actual) ---\n${vista.campos.join('\n')}`);
 const bs = await visibles(); console.log(`\n--- Botones (${bs.length}) ---\n${bs.slice(0, 70).map((x, i) => `[${i + 1}] ${x.slice(0, 60)}`).join('\n')}`);
+if (process.env.PORTAL_MOVIL) { const fuera = await p.evaluate(() => { const W = innerWidth; return [...document.querySelectorAll('#cont *, header *')].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.right > W + 2 && !x.closest('.filtros, .saltos, .pest, .tabla'); }).slice(0, 8).map((x) => `${x.tagName.toLowerCase()}.${String(x.className).split(' ')[0]} «${(x.innerText || '').trim().slice(0, 40)}»`); }); if (fuera.length) console.log(`
+!!! SE SALE DE LA PANTALLA DEL MÓVIL: ${fuera.join(' | ')}`); const shot = process.env.PORTAL_FOTO; if (shot) { await p.screenshot({ path: shot, type: 'jpeg', quality: 60 }); console.log(`(captura en ${shot})`); } }
 if (errs.length) console.log(`\n!!! ERRORES DE LA PÁGINA: ${errs.join(' | ')}`);
 await b.close();
