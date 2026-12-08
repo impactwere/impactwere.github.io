@@ -145,4 +145,13 @@ caso('w9', 'la premium whey', /./, 'ficha whey');
 caso('w9', 'apartame la creatina creapure', /Apartado[\s\S]*Creapure/, 'si nombra otro producto, aparta ese');
 caso('w10', 'que creatinas teneis', /./, 'lista de creatinas');
 caso('w10', 'quiero la 1', /Creapure/, '«quiero la 1» sigue siendo la primera de la lista');
+// ronda 9 (mensajes como en WhatsApp)
+caso('v1', 'xq el paquete pone entregado y no lo tengo', /vecinos[\s\S]*MRW/, 'paquete «entregado» que no llegó: qué hacer');
+caso('v2', 'hola quiero info', /Dime qué necesitas/, '«hola quiero info»: menú, no «no he entendido»');
+caso('v3', 'buenas tardes me podrias ayudar porfa', /Dime qué necesitas/, '«me podrías ayudar»: menú');
+caso('v4', 'AAAAA NO FUNCIONA NADA', /Qué es lo que no funciona/, '«no funciona nada»: pregunta qué, no la garantía');
+caso('v5', 'pagar a 3 meses sin intereses?', /no hay pago a plazos/, 'pago en meses: no hay');
+caso('v6', 'puedo recogerlo mi madre por mi', /llames a la tienda/, 'recoge otra persona: que llame antes (sin inventar política)');
+caso('v7', 'cuanto me dura un bote de 1kg', /33 tomas/, 'cuánto dura un bote: cuenta de raciones');
+caso('v8', 'pago contra reembolso tiene coste?', /no lo tengo aquí/, 'coste del contra reembolso: no lo inventa');
 console.log(`${n} comprobaciones · ${mal} mal`);
