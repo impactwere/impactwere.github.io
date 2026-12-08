@@ -154,4 +154,6 @@ caso('v5', 'pagar a 3 meses sin intereses?', /no hay pago a plazos/, 'pago en me
 caso('v6', 'puedo recogerlo mi madre por mi', /llames a la tienda/, 'recoge otra persona: que llame antes (sin inventar política)');
 caso('v7', 'cuanto me dura un bote de 1kg', /33 tomas/, 'cuánto dura un bote: cuenta de raciones');
 caso('v8', 'pago contra reembolso tiene coste?', /no lo tengo aquí/, 'coste del contra reembolso: no lo inventa');
+caso('v9', 'tienes proteina vegana?', /Proteína vegana en polvo no tenemos/, 'proteína vegana: dice que no hay en polvo (no vende aminoácidos como proteína)');
+caso('v10', 'cual me recomiendas pa volumen si soy flaco', /^(?![\s\S]*Pack Definición)[\s\S]*Creatina/, 'volumen: sin el pack de definición');
 console.log(`${n} comprobaciones · ${mal} mal`);
