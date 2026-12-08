@@ -57,8 +57,8 @@ caso('x28', 'dame un pack para empezar siendo vegano', /No es apta para veganos/
 caso('x28', 'el colágeno, lo puedo tomar?', /no es apto para veganos/, 'colágeno a un vegano');
 caso('x29', 'whey lleva lactosa? me lo puedo tomar?', /whey concentrada\* sí lleva lactosa/, 'whey y lactosa en general');
 caso('x30', 'Y con 50 euros? quiero perder grasa', /Con 50 € de tope[\s\S]*(Carnitina|Diet Shake)/, 'presupuesto y objetivo a la vez');
-caso('x31', 'do you ship to UK?', /I reply in Spanish/, 'inglés');
-caso('x31', 'y cuanto cuesta el envio a peninsula', /^(?![\s\S]*I reply in Spanish)[\s\S]*MRW/, 'el aviso de inglés no se queda pegado');
+caso('x31', 'do you ship to UK?', /Answer in Spanish/, 'inglés');
+caso('x31', 'y cuanto cuesta el envio a peninsula', /^(?![\s\S]*Answer in Spanish)[\s\S]*MRW/, 'el aviso de inglés no se queda pegado');
 caso('x32', 'Hice un pedido ayer y me equivoqué de dirección', /dirección buena/, 'dirección equivocada');
 caso('x33', '¿Me guardáis los datos de la tarjeta para la próxima?', /no vemos ni guardamos/, 'no guardamos la tarjeta');
 caso('x34', '¿Qué regalos hay?', /barrita proteica[\s\S]*shaker/, 'qué regalos hay');

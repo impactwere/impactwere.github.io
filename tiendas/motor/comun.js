@@ -196,7 +196,7 @@
     delete k.mod[id]; mover(`Producto eliminado: ${p.nombre}`, { tipo: 'producto' }); aplicaCatalogo(); cambio();
   }
   /** Rebaja un porcentaje (o la quita, con pct = 0) a los productos que cumplen el filtro. */
-  function rebaja(filtro, pct) {
+  function rebaja(filtro, pct, grupo = '') { /* grupo: «Creatinas», «Marca: GN»… para que la Actividad diga a qué se aplicó */
     const l = C.todos.filter(filtro); let n = 0; const hayPromo = l.some((p) => p.previo);
     for (const p of l) {
       if (pct > 0) {
@@ -210,7 +210,7 @@
       else continue;
       n++;
     }
-    if (n) mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos` : `Rebajas quitadas de ${n} productos`, { tipo: 'precio' });
+    if (n) mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos${grupo ? ` (${grupo})` : ''}` : `Rebajas quitadas de ${n} productos${grupo ? ` (${grupo})` : ''}`, { tipo: 'precio' });
     aplicaCatalogo(); cambio(); return n;
   }
   function guardarSilencio(id, campos) { const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
@@ -340,7 +340,7 @@
     cambio();
     return esp.map((e) => e.nombre);
   }
-  function ajuste(id, n) { const p = E.productos[id]; if (p.stock + n < 0) return; p.stock += n; mover(`Ajuste de stock (recuento): ${n > 0 ? '+' : ''}${n} ${prodCfg(id).nombre}`, { tipo: 'stock', prod: id, delta: n, stock: p.stock }); cambio(); }
+  function ajuste(id, n) { const p = E.productos[id]; if (p.stock + n < 0) return; p.stock += n; mover(`Stock ${n > 0 ? 'subido' : 'bajado'} a mano (${n > 0 ? '+' : ''}${n}): ${prodCfg(id).nombre}`, { tipo: 'stock', prod: id, delta: n, stock: p.stock }); cambio(); }
 
   // ---------------------------------------------------------------- el asistente (chat de la web y de la app)
   // el asistente funciona solo: el equipo nunca contesta por este chat, así que ninguna respuesta lleva botón para «hablar con una persona»
@@ -1460,12 +1460,13 @@
         const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const f = mejorFaq(tf);
         if (f && !f.avisa && !f.consejo && !r.texto.includes(f.texto.slice(0, 40)) && !extra.some((x) => x.startsWith(f.texto.slice(0, 30)))) { if (!/\{(premios|porEuro)\}/.test(f.texto) || FID()) extra.push(rellenaFid(f.texto)); continue; }
         const conDieta = !!(E.sesion[canal] || {}).dieta; /* con una dieta (vegano, sin lactosa) no se añaden productos que quizá no le valen */
-        if (!conDieta) { const pf = buscarProducto(tf); if (pf && !pf.servicio && !r.texto.includes(pf.nombre) && !extra.some((x) => x.includes(pf.nombre))) { extra.push(`*${pf.nombre}*: ${euro(pf.precio)} · ${stock(pf.id) > 0 ? 'en stock' : 'agotado ahora'}`); continue; } } /* un producto nombrado en otra parte del mensaje: su precio y stock */
+        if (!conDieta) { const pf = buscarProducto(tf); if (pf && !pf.servicio && !r.texto.includes(pf.nombre) && !extra.some((x) => x.includes(pf.nombre))) { extra.push(`*${pf.nombre}*: ${euro(pf.precio)} · ${stock(pf.id) > 0 ? 'en stock' : 'agotado ahora'}`); continue; }
+          if (!pf) { const palF = tf.split(' ').filter((w) => w.length >= 5 && !/^(teneis|tienes|tienen|quiero|cuanto|cuanta|precio|sabor|sabores|chocolate|vainilla|fresa|comprar|cuesta|cuestan|stock)$/.test(w)); const lp = (porPalabra(tf) || []).filter((x) => !x.servicio && !x.oculto); if (lp.length && lp.length <= 3 && lp.every((x) => palF.some((w) => norm(x.nombre).includes(w.slice(0, 6)))) && !lp.some((x) => r.texto.includes(`*${x.nombre}*`)) && !extra.some((x) => lp.some((y) => x.includes(y.nombre)))) { extra.push(lp.map(linea).join('\n')); continue; } } } /* «¿tenéis carnitina?» dentro de un mensaje largo: los productos por palabra */ /* un producto nombrado en otra parte del mensaje: su precio y stock */
         const c = !conDieta && categoriaEnTexto(tf); if (c && !r.texto.includes(c.nombre) && !C.productos.some((x) => x.cat === c.id && r.texto.includes(`*${x.nombre}*`))) { /* si la respuesta ya enseña productos de esa categoría, no se repite */ const l = C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2); if (l.length) extra.push(`*${c.nombre}*\n${l.map(linea).join('\n')}`); }
       }
       if (extra.length) r = { ...r, texto: `${r.texto}\n\nY sobre lo demás que me preguntas:\n${extra.slice(0, 3).join('\n\n')}` };
     }
-    { const ss = E.sesion[canal] || {}; if (ss.ingles && Date.now() - ss.ingles < 2000) r = { ...r, texto: `🇬🇧 I reply in Spanish, but here is the answer:\n\n${r.texto}` }; }
+    { const ss = E.sesion[canal] || {}; if (ss.ingles && Date.now() - ss.ingles < 2000) r = { ...r, texto: `🇬🇧 (Answer in Spanish)\n\n${r.texto}` }; }
     r = conEnlace(r, canal);
     chatDe(canal).push({ dir: 'out', txt: r.texto, botones: r.botones, ts: Date.now() });
     cambio();

@@ -227,7 +227,7 @@
     else if (a === 'visible') { const p = TO.prodCfg(d.id); TO.guardarProducto({ id: d.id, oculto: !p.oculto }); toast(p.oculto ? `«${p.nombre}» vuelve a verse en la tienda.` : `«${p.nombre}» oculto: ya no sale en la tienda ni lo ofrece el asistente.`); }
     else if (a === 'rebajas') { rebajasAbierto = !rebajasAbierto; window.ADMIN.repinta(); cuentaRebaja(); }
     else if (a === 'mas') { limite += 60; window.ADMIN.repinta(); }
-    else if (a === 'quitar-rebajas') { const f = $('fRebaja'); const n = TO.rebaja(filtroAmbito(f.ambito.value), 0); toast(n ? `Rebaja quitada de ${n} productos.` : 'Ese grupo no tenía rebajas.'); }
+    else if (a === 'quitar-rebajas') { const f = $('fRebaja'); const n = TO.rebaja(filtroAmbito(f.ambito.value), 0, f.ambito.selectedOptions[0]?.textContent || ''); toast(n ? `Rebaja quitada de ${n} productos.` : 'Ese grupo no tenía rebajas.'); }
     return true;
   }
   document.addEventListener('submit', (e) => { if (e.target.id === 'fCuponAdm') { e.preventDefault(); guardaCupon(e.target); } });
@@ -240,7 +240,7 @@
   document.addEventListener('submit', async (e) => {
     if (e.target.id !== 'fRebaja') return; e.preventDefault(); const f = e.target; const n = Math.round(Number(f.pct.value));
     if (!(n >= 1 && n <= 90)) { $('rebCuenta').textContent = 'Pon un descuento entre 1 y 90 %.'; return; }
-    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n); toast(k ? `Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».` : `Ese grupo ya tenía una rebaja del ${n} %: no ha cambiado nada.`);
+    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n, f.ambito.selectedOptions[0]?.textContent || ''); toast(k ? `Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».` : `Ese grupo ya tenía una rebaja del ${n} %: no ha cambiado nada.`);
     const g = $('fRebaja'); if (g) { g.ambito.value = amb; g.pct.value = n; cuentaRebaja(); }
   });
   document.addEventListener('input', (e) => {

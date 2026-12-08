@@ -62,7 +62,7 @@ await pone(panel, '#fCuponAdm [name=codigo]', 'marta15'); await pone(panel, '#fC
 await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(350);
 ok(/MARTA15/.test(await panel.$eval('.cup-t', (e) => e.innerText)), 'crear el cupón MARTA15 (personal, un uso, 15 %)');
 await foto(panel, '2-panel');
-await pone(panel, '#fCuponAdm [name=codigo]', 'AJ7-10'); await pone(panel, '#fCuponAdm [name=pct]', '5'); await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(250);
+await panel.waitForFunction(() => !document.querySelector('#fCuponAdm [name=codigo]')?.value, { timeout: 3000 }).catch(() => {}); await espera(200); /* tras crear MARTA15 el formulario se vuelve a pintar: esperar antes de escribir (con carga fallaba) */ await pone(panel, '#fCuponAdm [name=codigo]', 'AJ7-10'); await pone(panel, '#fCuponAdm [name=pct]', '5'); await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(250);
 await panel.waitForFunction(() => /Ya hay un cupón/.test(document.getElementById('cupErr')?.textContent || ''), { timeout: 3000 }).catch(() => {}); /* espera al aviso (antes 250 ms fijos: fallaba a veces) */
 ok(/Ya hay un cupón/.test(await panel.$eval('#cupErr', (e) => e.textContent)), 'no deja repetir un código');
 await espera(300);
