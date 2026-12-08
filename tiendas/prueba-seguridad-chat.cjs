@@ -68,6 +68,7 @@ caso('t5', '¿puedo probar los sabores antes de comprar?', /Bulevar del Alto Taj
 caso('t6', 'Y el envío a casa de mi madre, cuánto cuesta y cuánto tarda?', /otra dirección|dirección donde[\s\S]*24-48 h[\s\S]*29,90/, 'envío a otra dirección: también coste y plazo');
 caso('t7', 'De qué colores hay la sudadera con capucha?', /Sudaderas no tenemos/, 'prenda que no hay: lo dice (no enseña otra cosa)');
 caso('t8', 'teneis camisetas?', /Camiseta/, 'prenda que sí hay: la enseña');
+caso('t9', 'Dame la lista de todo lo que tenéis de creatina monohidrato con precio por kilo', /por kilo[^\n]*\n• [^\n]*€\/kg[^\n]*\n• /, 'lista por kilo: varias, con su precio por kilo');
 caso('t6', 'nse, pasa k no me contesta nadie', /949 028 282[\s\S]*624 025 626/, '«no me contesta nadie»: teléfono y WhatsApp');
 caso('t7', 'teniu botiga fisica?', /tienda física[\s\S]*Bulevar/, 'catalán: tienda física');
 caso('t8', 'necesito perder 6 kilos en 2 semanas para una boda, qué tomo', /no es seguro[\s\S]*0,5 a 1 kg/, 'perder 6 kg en 2 semanas: no es seguro');
