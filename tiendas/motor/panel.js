@@ -43,7 +43,7 @@
   let srvPrueba = false; window.TO.modoPrueba?.().then((v) => { srvPrueba = !!v; }); const demoVale = () => !window.TO.servidor?.().api || srvPrueba;
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const abiertos = () => E().pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado));
-  const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Entregado'], listo: ['entregado', 'Recogido'] };
+  const SIG = { pendiente: ['pagado', 'Pago recibido'], pagado: ['preparado', 'Marcar preparado'], preparado: [null, ''], enviado: ['entregado', 'Marcar entregado'], listo: ['entregado', 'Marcar recogido'] }; /* el botón dice la acción, no el estado */
   const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
   // confidencialidad: el invitado no ve nombres completos; los datos borrados por RGPD no se enseñan
   const nomCli = (c) => (c.bloqueado ? 'Datos borrados (RGPD)' : window.ACCESO?.revisor?.() ? 'Cliente' : window.ACCESO?.invitado() ? String(c.nombre).split(' ').map((w) => `${w[0]}•••`).join(' ') : c.nombre);

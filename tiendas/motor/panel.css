@@ -941,3 +941,6 @@ fieldset[hidden]{display:none!important}
 
 /* cupones: «Borrar» se ve como acción peligrosa */
 [data-adm="cup-borrar"]{color:#fca5a5!important;border-color:color-mix(in srgb,#ef4444 50%,transparent)!important;margin-left:6px}
+
+/* copias: pasos numerados */
+.cop-pasos{margin:4px 0 14px;padding-left:22px;display:grid;gap:6px;line-height:1.45}.cop-pasos li::marker{font-weight:800;color:var(--sec,var(--marca))}
