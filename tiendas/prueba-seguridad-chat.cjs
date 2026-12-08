@@ -62,6 +62,21 @@ caso('rv5', 'no entiendo nada de mi pedido, no me ha llegado', /^(?![\s\S]*En se
 caso('rv6', 'quiero perder 5 kilos en 3 meses, que tomo?', /^(?![\s\S]*pago a plazos)/, '«en 3 meses» de perder peso no es pagar a plazos');
 caso('rv7', 'necesito ayuda con mi pedido AJ-1050', /^(?![\s\S]*Dime qué necesitas)/, '«necesito ayuda con mi pedido»: no el menú genérico');
 caso('rv8', 'cuando llega mi pedido AJ-1050? el envio iba a tardar 48h', /^(?![\s\S]*Sale el mismo día si pides)/, '«¿cuándo llega mi pedido AJ-…?» va al seguimiento del pedido, no al plazo general');
+// casos abiertos de la memoria (Tienda online), 8-12
+caso('mc1', 'Recomiéndame la creatina más económica por kilo', /por precio por kilo[\s\S]*67,80 €\/kg/, 'C0631: la más económica por kilo, por €/kg real');
+caso('mc2', '¿Puedo pagar sin factura para ahorrarme el IVA?', /factura con el IVA incluido/, 'C0634: sin factura no');
+caso('mc3', '¿Me lo cobráis en negro?', /no hacemos ventas sin factura/, 'C0634: en negro no (no es el color)');
+caso('mc4', '¿Tenéis algo para la tos?', /farmacia/, 'C1077: tos → farmacia, sin buscar «algo parecido»');
+caso('mc5', '¿puedo tomar ibuprofeno con el entrenamiento?', /médico o farmacéutico/, 'C0629: medicamentos → médico o farmacéutico');
+caso('mc6', 'Quiero 2 unidades de creatina, ¿cuánto sale?', /2 × [\s\S]*= \*[\d,]+ €\*/, 'C0913: total de N unidades de cada opción');
+caso('mc7', 'cuanto seria el total de 2 barritas cacaolat', /5,80 €/, 'total 2');
+caso('mc7', '¿y 3?', /3 × \*Barritas Cacaolat\*[\s\S]*8,70 €/, 'C0913: «¿y 3?» recalcula');
+caso('mc8', '¿Qué productos no tienen stock ahora?', /Agotados ahora mismo|no hay nada agotado/, 'C0917: qué está agotado');
+caso('mc9', '¿De qué colores y tallas es la camiseta?', /S, M, L, XL[\s\S]*color negra/, 'C1095: tallas y colores reales');
+caso('mc10', '¿Tenéis camisetas?', /Camiseta/, 'camisetas');
+caso('mc10', '¿y para mujer hay?', /En ropa|De mujer en ropa/, 'C0914: «¿y para mujer?» sigue en ropa');
+caso('mc11', 'Quiero regalar una tarjeta de 50 euros', /no hay tarjeta regalo/, 'C1088: tarjeta regalo de 50 €');
+caso('mc12', '¿Tenéis chicles con cafeína para el gimnasio?', /^(?![\s\S]*(mayorista|precio especial para gimnasios))/i, '«… para el gimnasio» no es venta a gimnasios');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
