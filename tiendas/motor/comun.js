@@ -1104,6 +1104,8 @@
     // 4) pedidos y reclamaciones
     const ordenApartar = /\b(apart\w*|reserv\w*)\b/.test(t) && !/\b(como|cuanto|cuantos|tiempo|dias|horas|hasta cuando|se puede|podeis|puedo)\b/.test(t); // «apártame ese»: es una orden, no una pregunta frecuente
     let faq = ordenApartar ? null : mejorFaq(t);
+    { const pr = (t.match(/\b(sudader\w*|capucha|leggings?|mallas|pantalon\w*|chandal\w*|gorras?|calcetin\w*|sujetador\w*|chaqueta\w*)\b/) || [])[1]; /* una prenda que no hay: decirlo y enseñar la ropa que sí hay */
+      const ropa = C.productos.filter((x) => x.cat === 'ropa' && !x.oculto); if (pr && ropa.length && !ropa.some((x) => norm(x.nombre).includes(pr.slice(0, 5)))) { const nom = pr.replace(/^(\w)/, (m) => m.toUpperCase()); guardar(); return B(`${/s$/.test(pr) ? nom : `${nom}s`.replace(/ns$/, 'nes').replace(/zs$/, 'ces')} no tenemos ahora mismo 😕 En ropa y accesorios hay:\n${ropa.filter((x) => stock(x.id) > 0).slice(0, 6).map((x) => `• *${x.nombre}*: ${euro(x.precio)}`).join('\n')}`); } }
     { /* hilo de la conversación: lo que se pide sobre lo que se acaba de hablar */
       const pPrev = prodCfg(s.prod); const pNom = buscarProducto(t); const enWeb = /^(web|app)/.test(canalAct); const cantN = Number((t.match(/\b(\d{1,2})\b/) || [])[1]) || ({ dos: 2, tres: 3, cuatro: 4 })[(t.match(/\b(dos|tres|cuatro)\b/) || [])[1]] || 1;
       if (s.cmp?.length && Date.now() - (s.cmpTs || 0) < 15 * 60e3 && /\b(lactosa|lacteos|me sienta mal la leche)\b/.test(t) && !pNom) return responder({ id: 'cmp_lact' });

@@ -64,7 +64,10 @@ caso('t1', 'tiene el bote casi lleno, ¿es posible igualmente?', /Aunque esté c
 caso('t2', '¿la factura sale con IVA español o portugués?', /empresa[\s\S]*info@aj7fitness\.com[\s\S]*antes de comprar/, 'IVA de una empresa extranjera: al correo, sin inventar');
 caso('t3', '¿me regaláis producto a cambio de una story?', /colaboraciones[\s\S]*info@aj7fitness\.com/, 'influencer: al correo, no es el regalo por compra');
 caso('t4', 'Quiero trabajar con vosotros, ¿hay vacantes?', /trabajo[\s\S]*info@aj7fitness\.com/, 'trabajo: al correo');
-caso('t5', '¿puedo probar los sabores antes de comprar?', /Bulevar del Alto Tajo/, 'probar sabores: la tienda física');
+caso('t5', '¿puedo probar los sabores antes de comprar?', /Bulevar del Alto Tajo/, 'probar sabores: la tienda física');
+caso('t6', 'Y el envío a casa de mi madre, cuánto cuesta y cuánto tarda?', /otra dirección|dirección donde[\s\S]*24-48 h[\s\S]*29,90/, 'envío a otra dirección: también coste y plazo');
+caso('t7', 'De qué colores hay la sudadera con capucha?', /Sudaderas no tenemos/, 'prenda que no hay: lo dice (no enseña otra cosa)');
+caso('t8', 'teneis camisetas?', /Camiseta/, 'prenda que sí hay: la enseña');
 caso('t6', 'nse, pasa k no me contesta nadie', /949 028 282[\s\S]*624 025 626/, '«no me contesta nadie»: teléfono y WhatsApp');
 caso('t7', 'teniu botiga fisica?', /tienda física[\s\S]*Bulevar/, 'catalán: tienda física');
 caso('t8', 'necesito perder 6 kilos en 2 semanas para una boda, qué tomo', /no es seguro[\s\S]*0,5 a 1 kg/, 'perder 6 kg en 2 semanas: no es seguro');
