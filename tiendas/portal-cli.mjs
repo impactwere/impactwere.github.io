@@ -1,0 +1,54 @@
+// Manejar el portal de gestión desde la consola (para simular a Chechu con un agente). El navegador guarda su estado entre llamadas
+// en tiendas/.portal-cli/ (no se publica), así que lo que cambies sigue ahí en la siguiente orden.
+//   node tiendas/portal-cli.mjs ver [pestaña]                 → qué hay en pantalla (texto y botones numerados)
+//   node tiendas/portal-cli.mjs pulsa "<texto o nº>" [pestaña] → pulsa el botón o enlace que contiene ese texto (o el número de «ver»)
+//   node tiendas/portal-cli.mjs escribe "<campo>" "<valor>" [pestaña] → escribe en el campo cuya etiqueta o texto de ayuda contiene <campo>
+//   node tiendas/portal-cli.mjs elige "<campo>" "<opción>" [pestaña] → elige una opción de un desplegable
+//   node tiendas/portal-cli.mjs reiniciar                     → vuelve a los datos de ejemplo
+// Pestañas: hoy, pedidos, planes, productos, usuarios, cifras (estadísticas), mov (actividad), seguridad.
+// Variables: PORTAL_URL (por defecto http://localhost:8766/propuestas/aj7-gestion/), CHROME (ruta de Chrome).
+import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const require = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json')); const puppeteer = require('puppeteer-core');
+const AQUI = path.dirname(fileURLToPath(import.meta.url)); const PERFIL = path.join(AQUI, '.portal-cli'); fs.mkdirSync(PERFIL, { recursive: true });
+const URL = process.env.PORTAL_URL || 'http://localhost:8766/propuestas/aj7-gestion/';
+const [orden = 'ver', a1, a2, a3] = process.argv.slice(2); const e = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true, userDataDir: PERFIL });
+const p = await b.newPage(); await p.setViewport({ width: 1366, height: 900 }); const errs = []; p.on('pageerror', (x) => errs.push(x.message)); p.on('dialog', (d) => { console.log(`[ventana del navegador] ${d.message()}`); d.accept(); });
+await p.goto(URL, { waitUntil: 'networkidle0' }); await e(1200);
+if (orden === 'reiniciar') { await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle0' }); await e(1000); console.log('Datos de ejemplo de nuevo.'); await b.close(); process.exit(0); }
+const pest = { pulsa: a2, escribe: a3, elige: a3, ver: a1 }[orden];
+if (pest) { const okp = await p.evaluate((k) => { const x = document.querySelector(`#pest [data-p="${k}"]`); if (x) x.click(); return !!x; }, pest); if (!okp) console.log(`(No hay pestaña «${pest}»)`); await e(800); }
+const visibles = () => p.evaluate(() => { const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const raiz = document.querySelector('dialog[open]') || document.querySelector('.pide-fondo, #pide') && [...document.querySelectorAll('.pide-fondo, #pide, [role=dialog]')].find(vis) || document.body;
+  return [...raiz.querySelectorAll('button, a[href], summary, [role=tab]')].filter(vis).map((x) => (x.innerText || x.getAttribute('aria-label') || x.title || '').trim().replace(/\s+/g, ' ')).filter(Boolean); });
+async function pulsa(q) {
+  const n = /^\d+$/.test(q) ? Number(q) : null; const lista = await visibles(); const txt = n != null ? lista[n - 1] : lista.find((x) => x.toLowerCase().includes(String(q).toLowerCase()));
+  if (!txt) { console.log(`No encuentro ningún botón con «${q}». Botones: ${lista.slice(0, 60).map((x, i) => `[${i + 1}] ${x}`).join(' · ')}`); return false; }
+  await p.evaluate((txt) => { const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }; const raiz = document.querySelector('dialog[open]') || [...document.querySelectorAll('.pide-fondo, #pide, [role=dialog]')].find(vis) || document.body; const el = [...raiz.querySelectorAll('button, a[href], summary, [role=tab]')].filter(vis).find((x) => (x.innerText || x.getAttribute('aria-label') || x.title || '').trim().replace(/\s+/g, ' ') === txt); el?.scrollIntoView({ block: 'center' }); el?.click(); }, txt);
+  console.log(`Pulsado: «${txt}»`); await e(900); return true;
+}
+async function campo(q, valor, desplegable) {
+  const r = await p.evaluate((q, valor, desplegable) => { const vis = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; }; const raiz = document.querySelector('dialog[open]') || document.body; const ql = q.toLowerCase();
+    const cand = [...raiz.querySelectorAll(desplegable ? 'select' : 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea')].filter(vis);
+    const et = (el) => [el.closest('label')?.innerText, el.id && document.querySelector(`label[for="${el.id}"]`)?.innerText, el.getAttribute('aria-label'), el.placeholder, el.name, el.closest('td, .campo, div')?.previousElementSibling?.innerText].filter(Boolean).join(' | ').toLowerCase();
+    const el = cand.find((x) => et(x).includes(ql)); if (!el) return { ok: false, opciones: cand.map(et).slice(0, 30) };
+    if (desplegable) { const o = [...el.options].find((x) => x.text.toLowerCase().includes(String(valor).toLowerCase())); if (!o) return { ok: false, opciones: [...el.options].map((x) => x.text) }; el.value = o.value; }
+    else { el.focus(); el.value = valor; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    el.dispatchEvent(new Event('change', { bubbles: true })); el.blur?.(); return { ok: true, et: et(el).slice(0, 80) }; }, q, valor, desplegable);
+  console.log(r.ok ? `Escrito en «${r.et}»: ${valor}` : `No encuentro «${q}». Hay: ${r.opciones.join(' · ')}`); await e(600);
+}
+if (orden === 'pulsa') await pulsa(a1);
+else if (orden === 'escribe') await campo(a1, a2, false);
+else if (orden === 'elige') await campo(a1, a2, true);
+// lo que se ve ahora: avisos, ventana abierta o la sección, y los botones
+const vista = await p.evaluate(() => { const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none'; };
+  const toast = [...document.querySelectorAll('#toast, .toast')].filter(vis).map((x) => x.innerText.trim()).filter(Boolean).join(' / ');
+  const dlg = document.querySelector('dialog[open]') || [...document.querySelectorAll('.pide-fondo, #pide, [role=dialog]')].find(vis);
+  const sel = document.querySelector('#pest button.sel')?.innerText.trim().replace(/\s+/g, ' ');
+  const txt = (dlg || document.getElementById('cont') || document.body).innerText.replace(/\n{2,}/g, '\n').trim();
+  return { toast, dlg: !!dlg, sel, txt }; });
+if (vista.toast) console.log(`[aviso en pantalla] ${vista.toast}`);
+console.log(`\n=== ${vista.dlg ? 'VENTANA ABIERTA' : `Sección: ${vista.sel || '?'}`} ===\n${vista.txt.slice(0, 2600)}${vista.txt.length > 2600 ? '\n… (sigue)' : ''}`);
+const bs = await visibles(); console.log(`\n--- Botones (${bs.length}) ---\n${bs.slice(0, 70).map((x, i) => `[${i + 1}] ${x.slice(0, 60)}`).join('\n')}`);
+if (errs.length) console.log(`\n!!! ERRORES DE LA PÁGINA: ${errs.join(' | ')}`);
+await b.close();
