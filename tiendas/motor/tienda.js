@@ -47,7 +47,7 @@
     const [c, tx] = estadoStock(p.id); const dto = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
     return `<article class="prod ${c}" data-p="${esc(p.id)}">${C.cuentas ? botonFav(p.id) : ''}
       <button class="prod-img" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}${dto ? `<span class="sello oferta">−${dto} %</span>` : p.nuevo ? '<span class="sello">Nuevo</span>' : ''}</button>
-      <div class="prod-txt">${p.marca ? `<span class="marca">${esc(p.marca)}</span>` : ''}<h3><button data-ver="${esc(p.id)}">${esc(p.nombre)}</button></h3>
+      <div class="prod-txt">${p.marca ? `<span class="marca">${esc(p.marca)}</span>` : ''}<h3><button data-ver="${esc(p.id)}">${esc(p.nombre).replace(/ · /g, ' · ')}</button></h3>
         <div class="prod-pie"><span class="precio">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><span class="st ${c}">${tx}</span></div>
         <div class="prod-acc">${accion(p)}</div>
       </div></article>`;

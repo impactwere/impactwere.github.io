@@ -1180,3 +1180,6 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
   .ficha .compra .btn .f-btn-var{display:block;font-size:12.5px}
 }
 @media (max-width:380px){.prod h3 button{-webkit-line-clamp:5}}
+
+/* móvil pequeño: «Añadir al carrito» en una línea (las tarjetas no crecen) */
+@media (max-width:380px){.prod .btn.ancho[data-add]{white-space:nowrap;font-size:14px;padding-inline:6px;letter-spacing:-.01em}}
