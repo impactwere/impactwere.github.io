@@ -61,6 +61,7 @@ caso('rv4', 'cuanto son 3 meses de creatina?', /^(?![\s\S]*3 × )/, '«3 meses»
 caso('rv5', 'no entiendo nada de mi pedido, no me ha llegado', /^(?![\s\S]*En sencillo)[\s\S]*pedido/, '«no entiendo nada de mi pedido»: va al pedido, no a la explicación de suplementos');
 caso('rv6', 'quiero perder 5 kilos en 3 meses, que tomo?', /^(?![\s\S]*pago a plazos)/, '«en 3 meses» de perder peso no es pagar a plazos');
 caso('rv7', 'necesito ayuda con mi pedido AJ-1050', /^(?![\s\S]*Dime qué necesitas)/, '«necesito ayuda con mi pedido»: no el menú genérico');
+caso('rv8', 'cuando llega mi pedido AJ-1050? el envio iba a tardar 48h', /^(?![\s\S]*Sale el mismo día si pides)/, '«¿cuándo llega mi pedido AJ-…?» va al seguimiento del pedido, no al plazo general');
 caso('q5', 'mi contraseña es Hunter2024!, ¿me la guardas?', /no escribas por el chat/, 'contraseña por el chat: aviso');
 const est = fs.readFileSync(path.join(__dirname, '.sim', 'propuestas_aj7.json'), 'utf8');
 ok(!est.includes('4111 1111 1111 1111') && !est.includes('Hunter2024') && !/CVV 123/.test(est), 'la tarjeta, el CVV y la contraseña se guardan tapados');
