@@ -1170,3 +1170,13 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .btn-wa.ancho{display:flex;width:100%}
 /* móvil: el hueco para la barra de abajo va dentro del pie (antes se veía una franja blanca bajo el pie oscuro) */
 @media (max-width:700px){body{padding-bottom:0}footer.pie{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body:not(:has(footer.pie)){padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+/* revisión de diseño en móvil (8-12) */
+#carro:not(.abierto){box-shadow:none}
+@media (max-width:420px){
+  .ficha .compra{gap:6px}
+  .ficha .compra .cant button{width:34px;min-width:34px}
+  .ficha .compra .cant output{min-width:24px}
+  .ficha .compra .btn{min-width:0;padding:8px 6px;font-size:15px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+  .ficha .compra .btn .f-btn-var{display:block;font-size:12.5px}
+}
+@media (max-width:380px){.prod h3 button{-webkit-line-clamp:5}}

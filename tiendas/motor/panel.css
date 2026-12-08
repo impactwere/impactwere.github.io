@@ -900,3 +900,25 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 body .pest button.sel .t-ico{color:#0b1020!important}
 @media (max-width:999px){.barra h1{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}.barra p{display:none}}
 @media (max-width:999px){.barra h1{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15.5px;line-height:1.12;max-width:40vw;text-overflow:clip}}
+/* móvil: premios de puntos como fichas con su etiqueta encima de cada campo (antes, «100» y «1» sin saber qué eran) */
+@media (max-width:700px){
+  .fid-t thead{display:none}
+  .fid-t tr{grid-template-columns:1fr 1fr;padding:12px 2px;gap:10px 12px}
+  .fid-t td:nth-child(1),.fid-t td:nth-child(4){grid-column:1/-1}
+  .fid-t td::before{display:block;margin-bottom:4px;font-size:12.5px;font-weight:700;color:var(--suave)}
+  .fid-t td:nth-child(1)::before{content:"Premio"}.fid-t td:nth-child(2)::before{content:"Puntos que cuesta"}.fid-t td:nth-child(3)::before{content:"Tipo"}.fid-t td:nth-child(4)::before{content:"Qué se lleva"}
+  .fid-t td:last-child{grid-column:1/-1;justify-self:end}
+}
+/* pedidos: «Anular» se distingue (rojo, aparte) del botón principal */
+.ped .acc button[data-e="anulado"]{color:var(--mal);border-color:color-mix(in srgb,var(--mal) 45%,transparent);background:transparent}
+@media (max-width:700px){.ped .acc button[data-e="anulado"]{margin-right:auto}}
+.ed-pie .peligro{margin-right:10px}
+@media (max-width:700px){
+  .fid-t tr.fid-fila{grid-template-columns:1fr 1fr!important;grid-template-areas:"p p" "pt ti" "q q" "x x"}
+  .fid-t tr.fid-fila td{justify-self:stretch!important;order:0!important}
+  .fid-t tr.fid-fila td:nth-child(1){grid-area:p}.fid-t tr.fid-fila td:nth-child(2){grid-area:pt}.fid-t tr.fid-fila td:nth-child(3){grid-area:ti}.fid-t tr.fid-fila td:nth-child(4){grid-area:q}
+  .fid-t tr.fid-fila td:nth-child(5){grid-area:x;justify-self:end!important}
+  .fid-t tr.fid-fila input[data-k=puntos]{width:100%}
+}
+@media (max-width:700px){.fid-t tr.fid-fila td{text-align:left}.fid-t tr.fid-fila td:not(:last-child)>:is(input,select){width:100%!important;max-width:none!important}}
+@media (max-width:700px){.fid-t tr.fid-fila td:not(:last-child) :is(input,select){width:100%!important;max-width:none!important;box-sizing:border-box}.fid-t tr.fid-fila td:last-child{width:100%}.fid-t tr.fid-fila td:last-child button{display:block;margin-left:auto}}
