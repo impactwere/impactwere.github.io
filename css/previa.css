@@ -25,6 +25,13 @@
 
 /* ---------- la web de ejemplo ---------- */
 .pv-sitio .ic{font-size:1.25em}
+/* la web de ejemplo de verdad (captura larga) en vez de la maqueta dibujada */
+.pv-sitio.pv-real-web{position:relative;font-size:0;line-height:0}
+.pv-sitio.pv-paseo{transition-duration:1.9s;transition-timing-function:cubic-bezier(.45,0,.3,1)}
+.pv-captura{display:block;width:100%;height:auto;background:#f3efe9}
+.pv-cta-real{position:absolute;border-radius:999px;pointer-events:none;transition:box-shadow .25s}
+.pv-cta-real.pv-pulsado{box-shadow:0 0 0 3px var(--k),0 0 0 10px color-mix(in srgb,var(--k) 30%,transparent)}
+.pv-ancla{position:absolute;left:0;width:1px;height:1px}
 .pv-nav{display:flex;align-items:center;gap:.8em;padding:1em 2em;border-bottom:1px solid #00000010;background:#FBFAF7}
 .pv-logo{width:2.1em;height:2.1em;border-radius:.7em;display:grid;place-items:center;background:var(--k);color:#10131c;flex:none}
 .pv-nav>b{font:800 1.05em/1.1 var(--d);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

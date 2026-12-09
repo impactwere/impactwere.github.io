@@ -26,15 +26,15 @@
     pelu: { marca: 'Peluquería Malva', dominio: 'peluqueriamalva', lema: 'Tu corte, cuando a ti te venga bien.', sub: 'Pide cita por WhatsApp con quien tú quieras. Te damos huecos reales según lo que dura cada servicio.', cta: 'Pide cita', horario: 'Hoy de 9:30 a 14:00 y de 16:30 a 20:00',
       s: [['h07-01', 'Corte de mujer', 'Lavar, cortar y peinar', '45 min'], ['h07-02', 'Corte de hombre', 'Corte y peinado', '30 min'], ['h07-03', 'Corte y barba', 'Corte con arreglo de barba', '45 min']],
       c: [['c', 'Hola, ¿tienes hueco mañana para corte y barba?'], ['b', 'Mañana para *corte y barba* (45 min) tengo:', ['10:15', '12:30', '17:45']], ['c', '17:45'], ['b', '¡Listo! ✅ Mañana a las 17:45, *corte y barba*. Si te surge algo, me escribes y lo cambiamos.']],
-      e: 2, aviso: 'Corte y barba · mañana 17:45', srv: 2 },
+      e: 2, aviso: 'Corte y barba · mañana 17:45', srv: 2, real: 'https://impactwere.github.io/oficios-web/peluqueria/' },
     este: { marca: 'Centro de Estética Lirio', dominio: 'esteticalirio', lema: 'Date un respiro. Reserva tu tratamiento.', sub: 'Cada tratamiento con su duración real y con la profesional que elijas. Por WhatsApp, cuando quieras.', cta: 'Reserva tu cita', horario: 'Hoy de 10:00 a 14:00 y de 16:00 a 20:30',
       s: [['h09-01', 'Limpieza facial', 'Limpieza profunda e hidratación', '60 min'], ['h09-02', 'Manicura semipermanente', 'Limado, cutículas y color', '45 min'], ['h01-10', 'Depilación con cera', 'Por zonas', 'Desde 15 min']],
       c: [['c', 'Quiero una limpieza facial el viernes'], ['b', 'El *viernes* para limpieza facial (60 min) tengo:', ['11:00', '16:00', '18:30']], ['c', '16:00'], ['b', 'Reservado ✅ Limpieza facial el viernes a las 16:00. Te lo recuerdo el día antes.']],
-      e: 1, aviso: 'Limpieza facial · vie. 16:00', srv: 0 },
+      e: 1, aviso: 'Limpieza facial · vie. 16:00', srv: 0, real: 'https://impactwere.github.io/oficios-web/estetica/' },
     fisio: { marca: 'Fisioterapia Henares', dominio: 'fisiohenares', lema: 'Vuelve a moverte sin dolor.', sub: 'Valoración, sesiones y osteopatía con el fisio que elijas. Pide cita por WhatsApp sin esperar al teléfono.', cta: 'Pide tu valoración', horario: 'Hoy de 8:30 a 14:00 y de 16:00 a 21:00',
       s: [['h09-03', 'Primera valoración', 'Exploración y primer tratamiento', '60 min'], ['h09-04', 'Sesión de fisioterapia', 'Tratamiento manual', '45 min'], ['h02-01', 'Punción seca', 'Para puntos gatillo', '30 min']],
       c: [['c', 'Me duele la espalda, ¿tenéis cita esta semana?'], ['b', 'Para una *primera valoración* (60 min) tengo:', ['Mié 9:30', 'Jue 17:00', 'Vie 12:00']], ['c', 'Jue 17:00'], ['b', 'Hecho ✅ Valoración el jueves a las 17:00. Si el dolor va a más antes, llámanos y te vemos antes.']],
-      e: 1, aviso: 'Primera valoración · jue. 17:00', srv: 0 },
+      e: 1, aviso: 'Primera valoración · jue. 17:00', srv: 0, real: 'https://impactwere.github.io/oficios-web/fisioterapia/' },
     dental: { marca: 'Clínica Dental Sonrisa Alcarria', dominio: 'sonrisaalcarria', lema: 'Tu sonrisa, en buenas manos.', sub: 'Revisiones, limpiezas y ortodoncia. Pide cita con tu doctor por WhatsApp y te la recordamos.', cta: 'Pide cita', horario: 'Hoy de 9:30 a 14:00 y de 16:00 a 20:30',
       s: [['h09-05', 'Revisión y diagnóstico', 'Con radiografía si hace falta', '30 min'], ['h09-06', 'Limpieza dental', 'Higiene y pulido', '45 min'], ['h02-01', 'Primera visita de ortodoncia', 'Estudio y presupuesto', '45 min']],
       c: [['c', 'Hola, quería pedir una limpieza'], ['b', 'Para *limpieza dental* (45 min) tengo:', ['Lun 10:00', 'Mar 16:30', 'Mié 19:00']], ['c', 'Mar 16:30'], ['b', 'Cita confirmada ✅ Limpieza el martes a las 16:30. Te mando un recordatorio la víspera.']],
@@ -42,28 +42,37 @@
     vet: { marca: 'Clínica Veterinaria Huellas', dominio: 'vethuellas', lema: 'Cuidamos de quien más quieres.', sub: 'Consultas, vacunas y peluquería canina. Pide cita por WhatsApp; las urgencias van directas al teléfono de guardia.', cta: 'Pide cita', horario: 'Hoy de 10:00 a 14:00 y de 17:00 a 20:30',
       s: [['h09-07', 'Consulta general', 'Perros, gatos y exóticos', '30 min'], ['h09-08', 'Vacunación', 'Con su cartilla al día', '15 min'], ['h02-14', 'Peluquería canina', 'Baño, corte y uñas', '60 min']],
       c: [['c', 'A mi perra le toca la vacuna, ¿cuándo podéis?'], ['b', 'Para *vacunación* (15 min) tengo:', ['Hoy 18:15', 'Mañana 11:00', 'Mañana 19:30']], ['c', 'Mañana 11:00'], ['b', 'Apuntado ✅ Vacuna mañana a las 11:00. Trae la cartilla y te avisamos cuando toque la siguiente.']],
-      e: 1, aviso: 'Vacunación · mañana 11:00', srv: 1 },
+      e: 1, aviso: 'Vacunación · mañana 11:00', srv: 1, real: 'https://impactwere.github.io/oficios-web/veterinaria/' },
     clin: { marca: 'Centro de Salud Integral Alcarria', dominio: 'saludalcarria', lema: 'Especialistas cerca de ti.', sub: 'Podología, psicología, nutrición y logopedia, cada uno con su agenda. Sin datos clínicos por el chat.', cta: 'Pide cita', horario: 'Hoy de 9:00 a 14:00 y de 16:00 a 20:00',
       s: [['h09-09', 'Podología', 'Quiropodia y estudio de la pisada', '30 min'], ['h02-13', 'Psicología', 'Sesión presencial u online', '50 min'], ['h09-10', 'Nutrición', 'Primera consulta y revisiones', '45 min']],
       c: [['c', 'Quería una primera consulta de nutrición'], ['b', 'Para *nutrición* (45 min) tengo:', ['Lun 9:30', 'Mar 17:00', 'Jue 12:00']], ['c', 'Mar 17:00'], ['b', 'Cita confirmada ✅ Nutrición el martes a las 17:00. Lo demás lo hablas en consulta, no por aquí.']],
-      e: 1, aviso: 'Nutrición · mar. 17:00', srv: 2 },
+      e: 1, aviso: 'Nutrición · mar. 17:00', srv: 2, real: 'https://impactwere.github.io/oficios-web/clinica/' },
     acad: { marca: 'Academia Alcázar Idiomas', dominio: 'alcazaridiomas', lema: 'Aprende idiomas en grupos de verdad.', sub: 'Prueba de nivel gratis, grupos por horario y preparación de exámenes oficiales. Pregunta por WhatsApp.', cta: 'Haz la prueba de nivel', horario: 'Hoy de 10:00 a 13:00 y de 16:00 a 21:30',
       s: [['h09-11', 'Prueba de nivel', 'Escrita y oral, para saber tu grupo', '30 min'], ['h09-12', 'Clase de prueba', 'Entra en un grupo un día', '60 min'], ['h03-13', 'Exámenes oficiales', 'Preparación por niveles', 'Curso']],
       c: [['c', 'Hola, quiero apuntar a mi hijo a inglés'], ['b', 'Primero, una *prueba de nivel* (30 min, gratis). Tengo:', ['Lun 17:00', 'Mié 18:00', 'Vie 16:30']], ['c', 'Mié 18:00'], ['b', 'Apuntado ✅ Prueba de nivel el miércoles a las 18:00. Después te digo qué grupo le encaja.']],
-      e: 1, aviso: 'Prueba de nivel · mié. 18:00', srv: 0 },
+      e: 1, aviso: 'Prueba de nivel · mié. 18:00', srv: 0, real: 'https://impactwere.github.io/oficios-web/academia/' },
     opt: { marca: 'Óptica Mirada Clara', dominio: 'miradaclara', lema: 'Mira bien, vive mejor.', sub: 'Graduación con optometrista, lentillas y audición. Pide cita por WhatsApp y pregunta por tus gafas.', cta: 'Pide cita', horario: 'Hoy de 10:00 a 14:00 y de 17:00 a 20:30',
       s: [['h09-14', 'Revisión de la vista', 'Graduación completa', '30 min'], ['h09-13', 'Adaptación de lentillas', 'Prueba y seguimiento', '45 min'], ['h01-10', 'Revisión auditiva', 'Prueba de audición', '30 min']],
       c: [['c', 'Veo borroso de lejos, ¿me podéis graduar?'], ['b', 'Para *revisión de la vista* (30 min) tengo:', ['Hoy 18:00', 'Mañana 10:30', 'Mañana 19:00']], ['c', 'Mañana 10:30'], ['b', 'Hecho ✅ Revisión mañana a las 10:30 con el optometrista. Si usas gafas, tráelas.']],
-      e: 1, aviso: 'Revisión de la vista · mañana 10:30', srv: 0 },
+      e: 1, aviso: 'Revisión de la vista · mañana 10:30', srv: 0, real: 'https://impactwere.github.io/oficios-web/optica/' },
     taller: { marca: 'Talleres Motor Henares', dominio: 'motorhenares', lema: 'Tu coche a punto, sin llamar.', sub: 'Revisiones, pre-ITV, neumáticos y frenos. Pide cita y pregunta por tu coche por WhatsApp.', cta: 'Pide cita', horario: 'Hoy de 8:00 a 14:00 y de 15:30 a 19:00',
       s: [['h09-15', 'Revisión y mantenimiento', 'Según el libro del fabricante', '2 h'], ['h09-16', 'Pre-ITV', 'Para ir a la ITV tranquilo', '45 min'], ['h02-08', 'Frenos y neumáticos', 'Revisión y cambio', '1 h']],
       c: [['c', 'Hola, tengo que pasar la ITV, ¿me hacéis la pre-ITV?'], ['b', 'Para *pre-ITV* (45 min) puedes traerlo:', ['Lun 8:30', 'Mar 11:00', 'Mié 16:00']], ['c', 'Mar 11:00'], ['b', 'Cita confirmada ✅ Pre-ITV el martes a las 11:00. Te escribimos cuando el coche esté listo.']],
-      e: 1, aviso: 'Pre-ITV · mar. 11:00', srv: 1 },
+      e: 1, aviso: 'Pre-ITV · mar. 11:00', srv: 1, real: 'https://impactwere.github.io/oficios-web/taller/' },
     escuela: { marca: 'Escuela Infantil Pequeñines', dominio: 'pequenines', lema: 'Donde crecen felices.', sub: 'Ven a conocer la escuela. Reserva tu visita por WhatsApp y pregunta por plazas, cuotas y ayudas.', cta: 'Reserva tu visita', horario: 'Visitas hoy de 10:00 a 12:30 y de 15:30 a 17:00',
       s: [['h09-17', 'Visita a la escuela', 'Con la directora, por las aulas', '45 min'], ['h03-01', 'Matrícula', 'Plazas, cuotas y ayudas', '30 min'], ['h02-14', 'Aulas de 0 a 3 años', 'Plazas por edad', 'Curso']],
       c: [['c', 'Hola, nos gustaría ver la escuela para el año que viene'], ['b', 'Para una *visita* (45 min) tengo:', ['Mar 10:30', 'Mié 16:00', 'Jue 11:15']], ['c', 'Mié 16:00'], ['b', '¡Os esperamos! ✅ Visita el miércoles a las 16:00 con la directora.']],
-      e: 1, aviso: 'Visita · mié. 16:00', srv: 0 },
+      e: 1, aviso: 'Visita · mié. 16:00', srv: 0, real: 'https://impactwere.github.io/oficios-web/escuela-infantil/' },
   };
+
+  // ---------- las capturas de las webs de ejemplo (js/previa-webs.js, generado por previa-capturas.mjs) ----------
+  const WEBS = window.PV_WEBS || {};
+  const estrecho = matchMedia('(max-width: 720px)');
+  function captura(k) {
+    const nombre = PLANTILLAS[k].video, w = WEBS[nombre]; if (!w) return null;
+    const v = estrecho.matches && w.m ? 'm' : 'e'; if (!w[v]) return null;
+    return { ...w[v], src: `previa/${nombre}-${v}.webp` };
+  }
 
   // ---------- pintar ----------
   const ESPERA = 'Esperando a que alguien escriba…';
@@ -77,7 +86,15 @@
     escena.style.setProperty('--k', `var(${pl.color})`);
     escena.setAttribute('aria-label', `Maqueta animada con datos de demostración: la web de ${p.marca} y una cita reservada por WhatsApp con su asistente`);
     $('pvDominio').textContent = `${p.dominio}.es · web de ejemplo`;
-    sitio.innerHTML = `
+    const cap = captura(k);
+    sitio.classList.toggle('pv-real-web', Boolean(cap));
+    if (cap) {
+      // la web de ejemplo de verdad: una captura larga que se desplaza, con el botón de pedir cita y los servicios localizados
+      const c = cap.cta || [8, 18, 22, 2.4];
+      sitio.innerHTML = `<img class="pv-captura" src="${cap.src}" width="${cap.w}" height="${cap.h}" alt="" decoding="async">
+        <span class="pv-cta-real" id="pvCta" style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}%;height:${c[3]}%"></span>
+        <span class="pv-ancla" id="pvSrv" style="top:${cap.srv}%"></span>`;
+    } else sitio.innerHTML = `
       <div class="pv-nav"><span class="pv-logo">${ic(pl.icono)}</span><b>${esc(p.marca)}</b><span class="pv-links"><span>Servicios</span><span>Horario</span><span>Dónde estamos</span></span><span class="pv-btn pv-cta-nav">${esc(p.cta)}</span></div>
       <div class="pv-hero">
         <div class="pv-hero-t"><span class="pv-tag">${ic('h01-04')}Guadalajara · cita por WhatsApp</span><h3>${esc(p.lema)}</h3><p>${esc(p.sub)}</p>
@@ -132,7 +149,7 @@
     const e = async (ms) => { await espera(ms); if (!sigue()) throw 0; };
     try {
       chat.innerHTML = ''; toast.classList.remove('pv-ve'); escribe.textContent = ESPERA; escribe.classList.remove('pv-tecleando');
-      sitio.querySelectorAll('.pv-luz').forEach((x) => x.classList.remove('pv-luz'));
+      sitio.querySelectorAll('.pv-luz').forEach((x) => x.classList.remove('pv-luz')); sitio.classList.remove('pv-paseo');
       desplaza(0); cursor.classList.add('pv-ve'); cursor.style.transform = `translate(${vista.clientWidth * 0.62}px,${vista.clientHeight * 0.9}px)`;
       await e(900);
       const cta = $('pvCta'); mueveCursor(cta); await e(900);
@@ -156,7 +173,14 @@
       const p2 = burbuja('b', '…'); p2.classList.add('pv-pensando'); await e(1100);
       p2.remove(); burbuja('b', p.c[3][1]); await e(600);
       toast.classList.add('pv-ve'); fab.classList.remove('pv-pulsa');
-      await e(4200);
+      if (sitio.classList.contains('pv-real-web')) {
+        // con la web de verdad, un paseo despacio por el resto de la página
+        await e(1700);
+        const fin = sitio.scrollHeight - vista.clientHeight, paso = vista.clientHeight * 0.85;
+        sitio.classList.add('pv-paseo');
+        for (let y = hasta($('pvSrv')) + paso; y < fin + paso; y += paso) { desplaza(Math.min(y, fin)); await e(2300); if (y >= fin) break; }
+        sitio.classList.remove('pv-paseo');
+      } else await e(4200);
       desplaza(0); await e(900);
       vuelta();
     } catch { /* vuelta abandonada */ }
@@ -193,5 +217,6 @@
   new IntersectionObserver(([x]) => { escena.dataset.visible = x.isIntersecting ? '1' : '0'; mira(); }, { threshold: 0.25 }).observe(escena);
   document.addEventListener('visibilitychange', mira);
 
+  estrecho.addEventListener('change', () => { turno++; pinta(actual); requestAnimationFrame(arranca); });
   pinta(actual); final();
 })();

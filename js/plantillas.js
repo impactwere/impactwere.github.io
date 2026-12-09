@@ -5,7 +5,7 @@
   const v = $('plVideo'); if (!v) return;
   const panel = $('plPanel'), cine = $('cine'), ficha = $('plFicha'), tira = $('plTabs');
   const PASO = 3, COLS = 10;
-  const FOTOS = { academia: 33, autoescuela: 52, clinica: 31, dental: 31, 'escuela-infantil': 29, estetica: 32, fisioterapia: 30, gimnasio: 65, optica: 31, peluqueria: 39, restaurante: 32, taller: 31, veterinaria: 32 };
+  const FOTOS = { academia: 21, autoescuela: 24, clinica: 21, dental: 21, 'escuela-infantil': 21, estetica: 21, fisioterapia: 21, gimnasio: 19, optica: 21, peluqueria: 21, restaurante: 24, taller: 21, veterinaria: 21 };
   /* coloca el fotograma i del mosaico de un vídeo como fondo de un elemento (escala libre) */
   function fotograma(el, video, i) {
     const n = FOTOS[video] || 30, filas = Math.ceil(n / COLS); i = Math.max(0, Math.min(n - 1, i));
@@ -28,7 +28,8 @@
     ficha.style.setProperty('--k', `var(${p.color})`);
     ficha.innerHTML = `${ic(p.icono, 'marca-f')}<div class="cambia"><span class="quien">${esc(p.quien)}</span><h3>${p.nombre}</h3></div>
       <ul>${p.puntos.map(([i, x]) => `<li class="cambia">${ic(i)}${esc(x)}</li>`).join('')}</ul>
-      <div class="pie-f cambia"><span>En el vídeo: ${esc(p.que)} · ${p.dur}</span><a class="ver" href="contacto.html?negocio=${encodeURIComponent(p.nombre)}">${ic('h01-05')}Quiero esta</a></div>`;
+      <div class="pie-f cambia"><span>En el vídeo: ${esc(p.que)} · ${p.dur}</span></div>
+      <div class="acciones-f cambia">${p.web ? `<a class="probar" href="${p.web}" target="_blank" rel="noopener">Probarla en vivo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}<a class="ver" href="contacto.html?negocio=${encodeURIComponent(p.nombre)}">${ic('h01-05')}Quiero esta</a></div>`;
   }
 
   function elige(k, sinVideo) {

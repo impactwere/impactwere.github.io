@@ -358,7 +358,9 @@ const PERSONAS = {
     await abre(p, 'plantillas');
     await toca(p, '.pv-of[data-k="fisio"]'); await espera(900);
     ok(await p.$eval('#pl-fisio', (e) => e.getAttribute('aria-selected') === 'true'), 'al tocar «Fisioterapia» en la maqueta, arriba también se elige su vídeo');
-    ok(/Fisioterapia Henares/.test(await texto(p, '#pvSitio')), 'la web de ejemplo pasa a ser la de una clínica de fisio');
+    // la web de ejemplo es una captura de la web publicada del oficio (previa/<oficio>-m.webp en el móvil)
+    ok(await p.$eval('#pvSitio img.pv-captura', (i) => /previa\/fisioterapia-m\.webp/.test(i.src) && i.complete && i.naturalWidth > 0).catch(() => false), 'la web de ejemplo pasa a ser la de una clínica de fisio (su captura carga)');
+    ok(/oficios-web\/fisioterapia\//.test(await p.$eval('#pvReal', (a) => (a.hidden ? '' : a.href))), 'y el enlace abre la web de ejemplo de fisioterapia');
     await p.$eval('.pv-escena', (e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }));
     let n = 0; for (let i = 0; i < 40 && n < 4; i++) { await espera(500); n = await p.$$eval('#pvChat .pv-msg:not(.pv-pensando)', (x) => x.length); }
     ok(n >= 4, 'en el móvil de la maqueta el asistente reserva la cita de principio a fin', n);
