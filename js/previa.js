@@ -85,7 +85,8 @@
     const p = P[k], pl = PLANTILLAS[k];
     escena.style.setProperty('--k', `var(${pl.color})`);
     escena.setAttribute('aria-label', `Maqueta animada con datos de demostración: la web de ${p.marca} y una cita reservada por WhatsApp con su asistente`);
-    $('pvDominio').textContent = `${p.dominio}.es · web de ejemplo`;
+    // la dirección de verdad de la web de ejemplo (no un dominio inventado, que podría ser de otro negocio)
+    $('pvDominio').textContent = p.real ? p.real.split('//')[1].split('/').filter(Boolean).join('/') : `${p.dominio} · maqueta de ejemplo`;
     const cap = captura(k);
     sitio.classList.toggle('pv-real-web', Boolean(cap));
     if (cap) {

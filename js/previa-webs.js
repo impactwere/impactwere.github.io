@@ -21,7 +21,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 68.76
+   "srv": 73.93
   }
  },
  "estetica": {
@@ -45,7 +45,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 63.21
+   "srv": 71.66
   }
  },
  "fisioterapia": {
@@ -69,7 +69,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 66.4
+   "srv": 71.39
   }
  },
  "veterinaria": {
@@ -93,7 +93,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 64.36
+   "srv": 72.7
   }
  },
  "clinica": {
@@ -117,7 +117,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 68.49
+   "srv": 75.43
   }
  },
  "academia": {
@@ -141,7 +141,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 70.58
+   "srv": 77.52
   }
  },
  "optica": {
@@ -165,7 +165,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 68.49
+   "srv": 74.4
   }
  },
  "taller": {
@@ -189,7 +189,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 68.49
+   "srv": 76.64
   }
  },
  "escuela-infantil": {
@@ -213,7 +213,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 66.45
+   "srv": 74.9
   }
  },
  "dental": {
@@ -237,7 +237,7 @@ window.PV_WEBS = {
     89.74,
     2.84
    ],
-   "srv": 70.86
+   "srv": 77.05
   }
  },
  "autoescuela": {
