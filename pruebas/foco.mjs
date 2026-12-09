@@ -1,7 +1,7 @@
 // foco.mjs <base>: recorre cada página con Tab y apunta paradas sin foco visible, invisibles o fuera de pantalla
 import { navegador, pestana, espera } from './barrido.mjs';
 const base = process.argv[2];
-const PAG = (process.argv[3] || 'index,servicios,plantillas,trabajos,seguridad,mantenimiento,contratar,nosotros,contacto').split(',');
+const PAG = (process.argv[3] || 'index,servicios,plantillas,seguridad,mantenimiento,contratar,nosotros,contacto').split(',');
 const b = await navegador();
 for (const pag of PAG) {
   const p = await pestana(b, { ancho: 1366, alto: 768, tactil: false });

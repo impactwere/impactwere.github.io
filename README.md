@@ -3,7 +3,7 @@
 Web estática en varias páginas (sin compilación) para presentar lo que hace ImpactWere: asistentes de WhatsApp, páginas web, tiendas online, apps y paneles, y el mantenimiento mensual. Se publica en GitHub Pages con `git push`.
 
 ## Páginas
-`index.html` (portada con el móvil 3D) · `servicios.html` · `plantillas.html` (visor de vídeos y panel) · `trabajos.html` · `seguridad.html` · `mantenimiento.html` · `contratar.html` (cómo se contrata y se paga, sin precios) · `nosotros.html` (quiénes somos y cómo trabajamos) · `contacto.html` · `404.html` (página no encontrada, con el robot).
+`index.html` (portada con el móvil 3D) · `servicios.html` · `plantillas.html` (visor de vídeos y panel) · `seguridad.html` · `mantenimiento.html` · `contratar.html` (cómo se contrata y se paga, sin precios) · `nosotros.html` (quiénes somos y cómo trabajamos) · `contacto.html` · `404.html` (página no encontrada, con el robot).
 Los enlaces antiguos de la web de una sola página (`/#taller`, `/#contacto`…) llevan solos a la página nueva.
 
 ## Cómo se edita
@@ -42,7 +42,7 @@ No hay que instalar nada: usan el Chrome de agent-browser (`CHROME=C:/Users/lanz
 1. `python pruebas/servidor.py . 8793` — servidor local que se porta como GitHub Pages (sirve `404.html`).
 2. `node pruebas/revisar.mjs .` — revisión estática: enlaces y anclas, ids repetidos, imágenes, títulos, campos sin etiqueta, frases que no deben salir (WAF, doble factor, PayPal…), JSON-LD, sintaxis de los scripts, sitemap.
 3. `node pruebas/barrido.mjs http://127.0.0.1:8793` — todas las páginas a 360, 390, 768, 1366 y 1920: desbordes, imágenes rotas, letra pequeña, contraste y botones pequeños para el dedo (`--fotos carpeta --enteras` guarda capturas).
-4. `node pruebas/recorridos.mjs http://127.0.0.1:8793` — once visitantes simulados (móvil, portátil, un hostelero que usa las maquetas de Servicios, solo teclado, quien se equivoca, sin JavaScript, sin 3D, movimiento reducido, pantallas difíciles, enlaces viejos, quien toca todo). `--solo marta,jorge` pasa algunos; `--json archivo` guarda la tanda.
+4. `node pruebas/recorridos.mjs http://127.0.0.1:8793` — once visitantes simulados (móvil, portátil, un hostelero que mira los servicios, abre los ejemplos y pregunta al asistente, solo teclado, quien se equivoca, sin JavaScript, sin 3D, movimiento reducido, pantallas difíciles, enlaces viejos, quien toca todo). `--solo marta,jorge` pasa algunos; `--json archivo` guarda la tanda.
 5. `node pruebas/foco.mjs http://127.0.0.1:8793` — recorre cada página con Tab: foco visible, nada tapado ni invisible y todo con nombre.
 6. `node pruebas/velocidad.mjs http://127.0.0.1:8793 [--freno 4] [--movil]` — velocidad con el procesador frenado: peso, peticiones, cuándo pinta, bloqueos y fotogramas parada y desplazando. Por debajo de 30 fotogramas en una página, mirar qué se anima.
 Las pruebas cortan todo lo que sale a internet y contestan ellas a FormSubmit: **no envían nada de verdad**. No enviar el formulario desde otro navegador automatizado.
@@ -56,7 +56,9 @@ Lo que se aprende se apunta en `Programas/PROGRAMA_memoria-bots/webs/` (ver su `
 - **Comentarios en JavaScript:** en su propia línea. Un `//` a mitad de línea se come el código de detrás (el revisor lo detecta).
 
 ## Servicios: tipos de web y módulos
-`servicios.html#webs` enseña cinco tipos de web con una maqueta que funciona (carta, citas, tienda, zona de clientes, tarifas) y `#modulos` el catálogo de piezas. Estilos en `css/webs.css` y código en `js/webs.js` (solo los carga esa página). Enlace directo a un tipo: `servicios.html#web-tienda` (`carta`, `citas`, `tienda`, `cuenta`, `tarifas`). Los datos de las maquetas son inventados; solo se anuncia lo que de verdad hacemos.
+`servicios.html#webs` enseña el portátil 3D con las seis webs y tiendas de ejemplo (al pasar por una ficha se ve en su pantalla) y `#modulos` el catálogo de piezas. Estilos de módulos y «cómo la probamos» en `css/webs.css`. No hay página de trabajos: `index.html#trabajos` lleva a `servicios.html#webs`.
+
+**Muelle de contacto (todas las páginas, abajo a la derecha):** teléfono, WhatsApp (abre un diálogo con el mensaje y de ahí va al número de la empresa) y el asistente de la web. Marcado en `partes/pie.html`, estilos en `css/muelle.css` y código en `js/asistente.js`. El asistente es de reglas (sin servidor ni IA externa) y solo dice lo que ya pone la web: si preguntan el precio, que es negociable y que hay demo gratuita sin compromiso; lo que no sabe lo pasa a WhatsApp con la pregunta escrita. Para añadir una respuesta, una línea nueva en `SABE`.
 En los titulares, `<span class="trazo">` subraya a rotulador con el color de la sección (`--k`).
 
 ## Lo que hace `construir.py` además de estampar las partes
@@ -67,7 +69,7 @@ Escribe `sitemap.xml` (con la fecha del último cambio de cada página) y `robot
 
 ## Contenido
 - **Lo que esta web no dice, a propósito:** no hay precios, ni clientes con nombre, ni testimonios, ni cifras inventadas. El pie aclara que las conversaciones usan datos de demostración. Antes de añadir un cliente o una opinión, que sea real y con su permiso.
-- *Trabajos*: los clientes van **sin nombre** (gimnasio de Cabanillas, tienda de suplementación de Guadalajara) hasta que den permiso por escrito. Las capturas de `trabajos/` son de las tiendas de ejemplo (captura de 1440×900 recortada a 1440×756).
+- *Ejemplos* (`servicios.html#webs`): no se nombran clientes ni se dice dónde hemos trabajado. Solo se enseñan las tiendas y webs de ejemplo, con datos inventados. Las capturas de `ejemplos/` son de 960×504 (las que se ven en la pantalla del portátil 3D).
 - *Seguridad* y *mantenimiento* salen de `Información_general/Seguridad/Seguridad y protección de datos.pdf` y de la cláusula 4 del contrato modelo. No poner lo que aún no está hecho (cortafuegos WAF, verificación en dos pasos, «entrar con Google»), ni precios: la cuota se fija en cada propuesta.
 - **Accesibilidad y movimiento:** con «reducir movimiento» la web se ve quieta (el móvil 3D no se balancea). Las animaciones solo corren cuando están a la vista.
 - **Tipografías:** Bricolage Grotesque (titulares) y Atkinson Hyperlegible (texto), desde Google Fonts.

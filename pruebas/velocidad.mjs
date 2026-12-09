@@ -5,7 +5,7 @@ import { navegador, pestana, espera } from './barrido.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 const base = process.argv[2];
-const PAG = arg('paginas', 'index,servicios,plantillas,trabajos,seguridad,mantenimiento,contratar,nosotros,contacto').split(',');
+const PAG = arg('paginas', 'index,servicios,plantillas,seguridad,mantenimiento,contratar,nosotros,contacto').split(',');
 const freno = Number(arg('freno', 4));
 const movil = process.argv.includes('--movil');
 

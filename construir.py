@@ -11,7 +11,7 @@ El enlace de la página actual queda marcado con aria-current="page" (atributo d
 import datetime, pathlib, re, subprocess
 
 AQUI = pathlib.Path(__file__).parent
-PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas', 'trabajos.html': 'trabajos',
+PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas',
            'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', 'contacto.html': 'contacto', '404.html': '404'}
 
 

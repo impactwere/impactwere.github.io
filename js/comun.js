@@ -219,7 +219,7 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
 (() => {
   if (!document.body.classList.contains('pagina-inicio')) return;
   const h = decodeURIComponent(location.hash.slice(1)); if (!h || h === 'inicio' || h === 'principal') return;
-  const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#panel', trabajos: 'trabajos.html', trato: 'nosotros.html#trato', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'contacto.html' };
+  const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#panel', trabajos: 'servicios.html#webs', trato: 'nosotros.html#trato', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'contacto.html' };
   const plantilla = ORDEN.find((k) => k === h || PLANTILLAS[k].video === h);
   const destino = PAGINA[h] || (plantilla ? `plantillas.html#${h}` : null);
   if (destino) location.replace(destino);

@@ -585,21 +585,6 @@ form.demo .boton{justify-content:center;margin-top:4px}
 .srv-ir svg{width:16px;height:16px;transition:transform .25s}
 .srv:hover .srv-ir svg{transform:translateX(4px)}
 
-.casos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.caso{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-radius:18px;overflow:hidden;border:1px solid var(--linea);background:var(--fondo2);transition:transform .25s,border-color .25s}
-.caso:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--k) 40%,var(--linea2))}
-.caso-foto{overflow:hidden;background:#000;min-height:100%}
-.caso-foto img{width:100%;height:100%;object-fit:cover;object-position:12% 50%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.caso:hover .caso-foto img{transform:scale(1.03)}
-.caso-cifras{display:grid;align-content:center;padding:14px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--k) 22%,var(--capa)),var(--capa))}
-.caso-cifras div{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14}
-.caso-cifras div:last-child{border-bottom:0}
-.caso-cifras b{font:800 clamp(28px,3vw,40px)/1 var(--d);color:var(--k);letter-spacing:-.03em}
-.caso-cifras span{font-size:13px;color:var(--tinta);opacity:.85;line-height:1.35}
-.caso-txt{padding:20px 22px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.caso-quien{font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--k) 75%,#fff);text-transform:uppercase;letter-spacing:.06em}
-.caso h3{font-size:21px;font-weight:800;line-height:1.12}
-.caso p{margin:0;color:var(--suave);font-size:14.5px}
 .etiquetas{list-style:none;margin:auto 0 0;padding:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .etiquetas li{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--k) 12%,var(--capa2));border:1px solid color-mix(in srgb,var(--k) 28%,transparent)}
 .tiendas-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -964,7 +949,7 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
 .capa:hover,.capa.activa{color:var(--tinta);border-color:var(--k);background:color-mix(in srgb,var(--k) 16%,var(--fondo2));box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 14%,transparent),0 14px 30px -12px var(--k);scale:1.08}
 .capa:focus-visible{outline:3px solid var(--led);outline-offset:3px}
 .capa-info{position:absolute;z-index:4;left:50%;bottom:0;translate:-50% 0;width:min(440px,92%);padding:14px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--k) 40%,var(--linea2));background:color-mix(in srgb,var(--capa) 92%,transparent);backdrop-filter:blur(10px);box-shadow:0 24px 50px -24px #000}
-.capa-info b{display:block;font:800 17px/1.2 var(--d);color:var(--k);margin-bottom:4px}
+.capa-info b{display:block;font:800 17px/1.2 var(--d);color:color-mix(in srgb,var(--k) 72%,#fff);margin-bottom:4px}
 .capa-info span{font-size:14.5px;color:var(--suave);line-height:1.45}
 .capa-info.entra{animation:aparece .35s both}
 /* ataques que rebotan contra el escudo */
@@ -1093,7 +1078,6 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
   animation:deriva 46s ease-in-out infinite alternate}
 @keyframes deriva{from{transform:scale(1.02) translate(-1%,-1%)}to{transform:scale(1.12) translate(2%,1.5%)}}
 .pagina-seguridad,.pagina-mantenimiento{--giro:-118deg}
-.pagina-trabajos{--giro:-42deg}
 .pagina-contacto #contacto::before{opacity:.22}
 #fondo{opacity:.7}
 
@@ -1603,3 +1587,40 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 @keyframes avance{to{transform:scaleX(1)}}
 @keyframes rotula{from{background-size:0 100%}to{background-size:100% 100%}}
 .ahorro .trazo{animation:none}
+
+/* ---------- servicios: tarjetas ampliadas y ejemplos con el portátil (dic. 2026) ---------- */
+.srv-rejilla.amplia{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.srv-rejilla.amplia .srv{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:20px;row-gap:8px;align-items:start;padding:22px 24px}
+.srv-rejilla.amplia .srv-ic.r3d{grid-row:1/-1;width:92px;height:92px;margin:-4px 0 0 -8px}
+.srv-rejilla.amplia .srv h3{font-size:clamp(21px,1.7vw,25px);align-self:center}
+.srv-rejilla.amplia .srv>p,.srv-rejilla.amplia .srv>ul,.srv-rejilla.amplia .srv>.srv-ir{grid-column:2}
+.srv-rejilla.amplia .srv p{display:block;font-size:15.5px}
+.srv-rejilla.amplia .srv ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px;margin-top:8px;padding-top:12px;border-top:1px solid #ffffff12;font-size:14.5px;align-content:start}
+.srv-rejilla.amplia .srv li{line-height:1.35}
+.srv-rejilla.amplia .srv>.srv-ir{align-self:end;padding-top:10px}
+.seccion-ej .ej-arriba{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,4vw,60px);align-items:center}
+.ej-portatil{min-width:0}
+.ej-portatil .obj3d{height:clamp(230px,calc(100svh - 500px),420px)}
+.ej-txt h2{max-width:none}
+.ej-txt .entradilla{margin-top:12px}
+.ej-txt .claves{margin-top:16px;gap:8px}
+.ej-txt .botones{margin-top:20px}
+.tiendas-mini.seis{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:clamp(14px,2.4vh,26px)}
+.tiendas-mini.seis .tm-txt{flex-direction:column;align-items:flex-start;gap:1px;padding:9px 11px}
+.tiendas-mini.seis .tm-txt b{font-size:14px;line-height:1.2}
+.tiendas-mini.seis .tienda-m.viendo{border-color:color-mix(in srgb,var(--k) 60%,var(--linea2));box-shadow:0 22px 40px -24px var(--k)}
+@media (max-width:1120px){.tiendas-mini.seis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:980px){
+  .srv-rejilla.amplia{grid-template-columns:1fr}
+  .seccion-ej .ej-arriba{grid-template-columns:1fr}
+  .ej-portatil .obj3d{height:min(340px,62vw)}
+}
+@media (max-width:620px){
+  .srv-rejilla.amplia .srv{padding:18px;column-gap:12px}
+  .srv-rejilla.amplia .srv-ic.r3d{grid-row:1;width:60px;height:60px;margin:-4px 0 -4px -6px}
+  .srv-rejilla.amplia .srv>p,.srv-rejilla.amplia .srv>ul,.srv-rejilla.amplia .srv>.srv-ir{grid-column:1/-1}
+  .srv-rejilla.amplia .srv ul{grid-template-columns:1fr}
+  .tiendas-mini.seis{grid-template-columns:1fr 1fr}
+  .ej-portatil .obj3d{height:250px}
+}
+.tiendas-mini.seis .tm-txt b::after{content:none}

@@ -9,7 +9,7 @@ import { navegador, pestana, espera, recorre, mide } from './barrido.mjs';
 const a = process.argv.slice(2), opcion = (n) => { const i = a.indexOf(`--${n}`); return i < 0 ? null : a[i + 1]; };
 const base = (a.find((x) => /^https?:/.test(x)) || 'http://127.0.0.1:8792').replace(/\/$/, '');
 const solo = opcion('solo')?.split(','), fotos = opcion('fotos'); if (fotos) fs.mkdirSync(fotos, { recursive: true });
-const PAGINAS = ['index', 'servicios', 'plantillas', 'trabajos', 'seguridad', 'mantenimiento', 'contratar', 'nosotros', 'contacto'];
+const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'mantenimiento', 'contratar', 'nosotros', 'contacto'];
 const resultados = [];
 let actual = null;
 const ok = (cond, texto, detalle = '') => { actual.pasos.push({ bien: !!cond, texto, detalle: cond ? '' : String(detalle).slice(0, 300) }); console.log(`  ${cond ? '✓' : '✗'} ${texto}${cond || !detalle ? '' : ` → ${String(detalle).slice(0, 200)}`}`); return !!cond; };
@@ -72,7 +72,7 @@ const PERSONAS = {
   jorge: ['Jorge, gerente de un gimnasio, mira desde el portátil qué se ofrece, las plantillas y cómo se contrata', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768 });
     await abre(p, 'index');
-    ok(await p.$$eval('#menu a', (x) => x.filter((e) => e.getBoundingClientRect().width > 0).length) >= 8, 'las ocho páginas están a la vista en el menú');
+    ok(await p.$$eval('#menu a', (x) => x.filter((e) => e.getBoundingClientRect().width > 0).length) >= 7, 'las siete páginas están a la vista en el menú');
     ok(await p.evaluate(() => { const r = document.querySelector('.acciones-cab .boton').getBoundingClientRect(); return r.right <= innerWidth && r.width > 60; }), 'el botón de solicitar se ve entero en la cabecera');
     // los botones de oficio y las preguntas rápidas quedaban debajo del lienzo 3D: el ratón no llegaba a ellos
     const tapados = await p.evaluate(() => [...document.querySelectorAll('#selector button, #prueba button')].filter((e) => { const c = e.getBoundingClientRect(); if (!c.width) return false; const t = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !(t === e || e.contains(t)); }).map((e) => (e.getAttribute('aria-label') || e.innerText).trim()));
@@ -193,48 +193,49 @@ const PERSONAS = {
   }],
 
   // ---------------------------------------------------------------------------------------------
-  hostelero: ['Paco, dueño de un bar, mira desde el móvil qué web le harían y prueba las maquetas', async (b) => {
+  hostelero: ['Paco, dueño de un bar, mira desde el móvil qué incluye cada servicio, abre los ejemplos y pregunta al asistente', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
     await abre(p, 'servicios');
-    await p.$eval('#websCaja', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(400);
-    ok(await seVe(p, '#wt-carta') && await seVe(p, '#wp-carta'), 've los tipos de web y la primera maqueta');
-    ok((await p.$$eval('.web-p', (l) => l.filter((e) => getComputedStyle(e).display !== 'none').length)) === 1, 'solo se ve una maqueta a la vez');
-    await toca(p, '.mc-cat button[data-cat="2"]'); await espera(500);
-    ok(/Tarta de queso/.test(await texto(p, '#mcLista')), 'la carta cambia de parte al tocar «Postres»', await texto(p, '#mcLista'));
-    await toca(p, '#wt-citas'); await espera(600);
-    ok(await seVe(p, '#wp-citas') && !(await seVe(p, '#wp-carta')), 'al tocar «De citas y reservas» cambia la maqueta');
-    await toca(p, '.mq-dias button:nth-child(2)'); await espera(300);
-    const libre = await p.$eval('#mqHoras', (h) => [...h.children].findIndex((x) => !x.disabled) + 1);
-    await toca(p, `#mqHoras button:nth-child(${libre})`); await espera(300);
-    ok(/Cita apuntada mañana/.test(await texto(p, '#mqOk')), 'reserva una hora libre y se lo confirma', await texto(p, '#mqOk'));
-    const antes = await texto(p, '#mqOk'); await p.evaluate(() => document.querySelector('#mqHoras button:disabled').click()); await espera(200);
-    ok(antes === await texto(p, '#mqOk'), 'una hora ocupada no se puede reservar');
-    await toca(p, '#wt-tienda'); await espera(600);
-    await toca(p, '#mtRejilla .mt-prod:nth-child(1) button'); await toca(p, '#mtRejilla .mt-prod:nth-child(3) button'); await espera(300);
-    ok(/2 artículos · 34,40 €/.test(await texto(p, '#mtTotal')) && (await texto(p, '#mtCarro em')) === '2', 'el carrito suma dos artículos', await texto(p, '#mtTotal'));
-    await toca(p, '#mtRejilla .mt-prod:nth-child(1) button'); await espera(300);
-    ok(/1 artículo · 14,50 €/.test(await texto(p, '#mtTotal')), 'y resta al quitar uno', await texto(p, '#mtTotal'));
-    await toca(p, '#wt-cuenta'); await espera(600); await toca(p, '#muEntrar'); await espera(500);
-    ok(await seVe(p, '.mu-dentro') && !(await seVe(p, '.mu-entra')), 'al entrar ve sus pedidos y sus puntos');
-    await toca(p, '#muSalir'); await espera(400);
-    ok(await seVe(p, '.mu-entra'), 'y al salir vuelve el inicio de sesión');
-    await toca(p, '#wt-tarifas'); await espera(600); await toca(p, '#mfMas'); await espera(300);
-    ok((await texto(p, '#mfTotal')) === '1030 €' && /25 clases/.test(await texto(p, '#mfN')), 'la calculadora recalcula el presupuesto', await texto(p, '#mfTotal'));
-    for (let i = 0; i < 5; i++) await p.evaluate(() => document.querySelector('#mfMas').click());
-    ok(await p.$eval('#mfMas', (e) => e.disabled) && (await texto(p, '#mfN')) === '40 clases', 'y tiene tope: no pasa de 40 clases', await texto(p, '#mfN'));
-    const sale = await p.evaluate(() => [...document.querySelectorAll('#websCaja .navegador')].filter((n) => n.offsetParent).map((n) => n.getBoundingClientRect()).some((r) => r.left < -1 || r.right > innerWidth + 1));
-    ok(!sale, 'ninguna maqueta se sale de la pantalla');
+    await p.$eval('#servicios', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(400);
+    const tarjetas = await p.$$eval('#servicios .srv', (l) => l.map((e) => ({ n: e.querySelectorAll('li').length, lista: getComputedStyle(e.querySelector('ul')).display !== 'none' })));
+    ok(tarjetas.length === 6 && tarjetas.every((t) => t.n >= 4 && t.lista), 'cada uno de los seis servicios enseña su lista de lo que incluye', JSON.stringify(tarjetas));
+    await p.$eval('#webs', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
+    const fichas = await p.$$eval('#webs .tienda-m', (l) => l.map((e) => ({ href: e.getAttribute('href'), img: e.querySelector('img').getAttribute('src'), r: e.getBoundingClientRect() })).map((f) => ({ href: f.href, img: f.img, fuera: f.r.left < -1 || f.r.right > innerWidth + 1 })));
+    ok(fichas.length === 6 && fichas.every((f) => f.href && !f.fuera), 've los seis ejemplos abiertos y ninguno se sale de la pantalla', JSON.stringify(fichas));
+    for (const f of fichas) { const r = await p.evaluate((u) => fetch(u).then((x) => x.ok).catch(() => false), f.img); ok(r, `la captura ${f.img} existe`); }
+    for (const f of fichas.filter((x) => !/^https:/.test(x.href))) { const r = await p.evaluate((u) => fetch(u).then((x) => x.ok).catch(() => false), f.href); ok(r, `el ejemplo ${f.href} abre`); }
+    ok(!(await p.$('a[href*="trabajos.html"]')), 'ya no queda ningún enlace a la página de trabajos');
     await p.$eval('#modulos .mod-cta', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(400);
     ok((await p.$$eval('#modulos .mod', (l) => l.length)) === 8 && await seVe(p, '#modulos .mod-cta'), 've el catálogo de módulos y cómo pedir otra cosa');
+    // el asistente de la web (abajo a la derecha): contesta, no inventa y deja el WhatsApp preparado; nunca se abre WhatsApp de verdad
+    ok(await seVe(p, '#muAs') && await seVe(p, '#muWa'), 've el asistente y el WhatsApp abajo a la derecha');
+    await toca(p, '#muAs'); await espera(400);
+    ok(await seVe(p, '#muPanel') && /asistente/i.test(await texto(p, '#muMsgs')), 'al tocarlo se abre el asistente y saluda');
+    const pregunta = async (q) => { await p.$eval('#muTxt', (e, v) => { e.value = v; }, q); await p.$eval('#muForm', (f) => f.requestSubmit()); await espera(1500); return p.$eval('#muMsgs', (m) => { const b = [...m.querySelectorAll('.mu-m.bot')].pop(); const a = b.nextElementSibling; return { t: b.innerText, enlaces: a && a.classList.contains('mu-acc') ? [...a.children].map((x) => x.href) : [] }; }); };
+    let r = await pregunta('¿Cuánto cuesta una web para mi bar?');
+    ok(/negociable/.test(r.t) && /demo gratuita y sin compromiso/.test(r.t) && !/\d+ ?€/.test(r.t), 'si pregunta el precio: es negociable, demo gratuita sin compromiso y ninguna cifra inventada', r.t);
+    ok(r.enlaces.some((h) => /contacto\.html/.test(h)), 'y le deja el enlace para pedir la demo');
+    r = await pregunta('¿me hacéis la declaración de la renta?');
+    ok(/persona del equipo/.test(r.t) && r.enlaces.some((h) => /wa\.me\/34699416366\?text=.*renta/.test(h)), 'lo que no sabe no se lo inventa: lo pasa a una persona con la pregunta ya escrita', r.t);
+    r = await pregunta('<img src=x onerror=alert(1)>');
+    ok(!(await p.$('#muMsgs img')), 'lo que escribe el visitante nunca se pinta como HTML');
+    await toca(p, '#muX'); await espera(300);
+    ok(!(await seVe(p, '#muPanel')), 'se cierra con su botón');
+    await toca(p, '#muWa'); await espera(400);
+    ok(await seVe(p, '#muIr') && /wa\.me\/34699416366/.test(await p.$eval('#muIr', (e) => e.href)), 'el botón de WhatsApp abre un diálogo que lleva al número de la empresa');
+    await p.$eval('#muTxt', (e) => { e.value = 'Hola, quiero una demo para mi bar'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    ok(/demo%20para%20mi%20bar/.test(await p.$eval('#muIr', (e) => e.href)), 'y el mensaje que escribe viaja en el enlace');
+    sinErrores(p, 'al usar el asistente'); foto(p, 'asistente');
     await p.close();
     const q = await pestana(b, { ancho: 1366, alto: 768, tactil: false });
-    await abre(q, 'servicios', '#web-tienda'); await espera(600);
-    ok(await seVe(q, '#wp-tienda') && (await q.$eval('#wt-tienda', (e) => e.getAttribute('aria-selected'))) === 'true', 'un enlace directo (#web-tienda) abre ese tipo de web');
-    await q.focus('#wt-tienda'); await q.keyboard.press('ArrowRight'); await espera(300);
-    ok(await q.evaluate(() => document.activeElement.id === 'wt-cuenta' && document.querySelector('#wp-cuenta').classList.contains('activa')), 'con las flechas del teclado se cambia de pestaña');
-    await q.keyboard.press('End'); await espera(300);
-    ok(await q.evaluate(() => document.activeElement.id === 'wt-tarifas'), 'y «Fin» lleva a la última');
-    sinErrores(q, 'al usar las maquetas'); foto(q, 'webs');
+    await abre(q, 'servicios', '#webs'); await espera(600);
+    ok(await seVe(q, '#ejPortatil') && await seVe(q, '#webs .tienda-m'), 'en el ordenador ve el portátil y los ejemplos');
+    await q.hover('#webs .tienda-m:nth-child(3)'); await espera(300);
+    ok(await q.$eval('#webs .tienda-m:nth-child(3)', (e) => e.classList.contains('viendo')), 'al pasar por un ejemplo se marca (y se enseña en el portátil)');
+    ok(await seVe(q, '.mu-tel') && /699 41 63 66/.test(await q.$eval('.mu-tel', (e) => e.textContent)), 'abajo a la derecha tiene también el teléfono');
+    await q.click('#muAs'); await espera(400); await q.keyboard.press('Escape'); await espera(300);
+    ok(!(await seVe(q, '#muPanel')), 'el asistente se cierra con Escape');
+    sinErrores(q, 'al mirar los ejemplos'); foto(q, 'webs');
     await q.close();
   }],
   sinjs: ['Un navegador sin JavaScript (o que lo bloquea): todo lo importante se tiene que poder leer y usar', async (b) => {
@@ -276,7 +277,7 @@ const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   quieto: ['Alguien con «reducir movimiento» activado: nada se mueve solo y no falta contenido', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768, movimientoReducido: true });
-    for (const pag of ['index', 'servicios', 'trabajos', 'contratar']) {
+    for (const pag of ['index', 'servicios', 'plantillas', 'contratar']) {
       await abre(p, pag); await recorre(p, 120); await espera(600);
       const r = await p.evaluate(() => {
         const corriendo = document.getAnimations().filter((x) => x.playState === 'running' && (x.effect?.getComputedTiming().iterations === Infinity || x.effect?.getComputedTiming().duration > 1500)).map((x) => (x.effect?.target?.className || x.effect?.target?.tagName || '?').toString().slice(0, 30));
@@ -310,7 +311,7 @@ const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   enlaces: ['Alguien llega con un enlace viejo, escribe mal una dirección o gira el móvil a mitad', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
-    for (const [viejo, nuevo] of [['#plantillas', /plantillas\.html/], ['#trabajos', /trabajos\.html/], ['#seguridad', /seguridad\.html/], ['#trato', /nosotros\.html#trato/]]) {
+    for (const [viejo, nuevo] of [['#plantillas', /plantillas\.html/], ['#trabajos', /servicios\.html#webs/], ['#seguridad', /seguridad\.html/], ['#trato', /nosotros\.html#trato/]]) {
       await abre(p, 'index', viejo); await espera(500);
       ok(nuevo.test(p.url()), `el enlace antiguo index.html${viejo} lleva a su página nueva`, p.url());
     }
