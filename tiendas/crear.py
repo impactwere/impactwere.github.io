@@ -802,7 +802,7 @@ def _bloque(b, c):
 
 def aviso(c, panel=False):
     if c.get("propuesta"): return ""  # la propuesta va sin franja: ya se sabe que es una demostración
-    return '<div class="aviso-demo">Plantilla de <a href="https://impactwere.github.io/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada. <a href="../">Ver más ejemplos</a></div>'
+    return '<div class="aviso-demo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada. <a href="../">Ver más ejemplos</a></div>'
 
 def jsonld(c):
     d = {"@context": "https://schema.org", "@type": "Store", "name": c["nombre"], "description": c["desc"], "telephone": c.get("telefono", ""),
@@ -813,7 +813,7 @@ def jsonld(c):
 
 def cfg_js(c):
     quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
-    d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.github.io/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
+    d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.com/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
 def pagina_tienda(c, prof):
@@ -835,7 +835,7 @@ def pagina_tienda(c, prof):
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"])
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
-    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.github.io/#contacto">Quiero una así</a></p></div>') + '</div></footer>'
+    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html">Devoluciones (14 días)</a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/#contacto">Quiero una así</a></p></div>') + '</div></footer>'
     from urllib.parse import quote as _q
     bloques_abajo = list(c["bloques"]); cinta_arriba = ""
     if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
@@ -885,7 +885,7 @@ def pagina_tienda(c, prof):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(c["titulo"])}">
 <meta property="og:description" content="{e(c["desc"])}">
-<meta property="og:image" content="{e(c["logo"]) if c.get("propuesta") and c.get("logo") else "https://impactwere.github.io/marca/logo-horizontal.jpg"}">
+<meta property="og:image" content="{e(c["logo"]) if c.get("propuesta") and c.get("logo") else "https://impactwere.com/marca/logo-horizontal.jpg"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#fff")}">
 <link rel="icon" href="{ICONO(c, prof)}">

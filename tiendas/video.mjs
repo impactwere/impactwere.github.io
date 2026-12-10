@@ -69,6 +69,6 @@ await rotulo('Rebajas por categoría o marca, de golpe', 'GESTIÓN DE PRODUCTOS'
 await rotulo('Stock con mínimos y aviso de reposición', 'PANEL DE LA TIENDA'); await clic('[data-p="stock"]', 2600);
 await rotulo('Pedidos de la web y de WhatsApp, juntos', 'PANEL DE LA TIENDA'); await clic('[data-p="pedidos"]', 2400);
 await rotulo('Ventas, lo más vendido y cómo pagan', 'PANEL DE LA TIENDA'); await clic('[data-p="cifras"]', 3200);
-await rotulo('Tienda, asistente y stock, todo conectado', 'IMPACTWERE · impactwere.github.io'); await espera(3000);
+await rotulo('Tienda, asistente y stock, todo conectado', 'IMPACTWERE · impactwere.com'); await espera(3000);
 await rec.stop(); await b.close();
 console.log('grabado', salida);

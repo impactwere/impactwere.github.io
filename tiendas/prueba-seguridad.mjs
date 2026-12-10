@@ -41,9 +41,9 @@ ok(!errores.length, `sin errores en la página${errores.length ? `: ${errores[0]
 await b.close(); fs.rmSync(D, { recursive: true, force: true });
 // la web publicada va siempre cifrada (HTTPS)
 try {
-  const r = await fetch('https://impactwere.github.io/propuestas/aj7/', { method: 'HEAD' });
+  const r = await fetch('https://impactwere.com/propuestas/aj7/', { method: 'HEAD' });
   ok(r.ok && /max-age/.test(r.headers.get('strict-transport-security') || ''), 'la web publicada usa HTTPS y obliga a usarlo (HSTS)');
-  const h = await fetch('http://impactwere.github.io/propuestas/aj7/', { method: 'HEAD', redirect: 'manual' });
+  const h = await fetch('https://impactwere.com/propuestas/aj7/', { method: 'HEAD', redirect: 'manual' });
   ok([301, 308].includes(h.status) && /^https:/.test(h.headers.get('location') || ''), 'si se entra por http, redirige a https');
 } catch { console.log('· sin conexión: no se comprueba HTTPS'); }
 console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

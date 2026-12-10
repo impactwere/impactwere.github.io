@@ -11,8 +11,8 @@ ESQ = """<!doctype html>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{nombre} · asistente de WhatsApp con control de stock">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://impactwere.github.io/marca/logo-horizontal.jpg">
-<meta property="og:url" content="https://impactwere.github.io/{carpeta}/">
+<meta property="og:image" content="https://impactwere.com/marca/logo-horizontal.jpg">
+<meta property="og:url" content="https://impactwere.com/{carpeta}/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../marca/icono-32.png">
 <link rel="stylesheet" href="../demo-tienda/estilo.css">

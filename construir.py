@@ -37,7 +37,7 @@ for archivo, id_pagina in PAGINAS.items():
 
 
 # ---- mapa del sitio (para Google) y robots.txt: salen de la lista de páginas
-DOMINIO = 'https://impactwere.github.io'
+DOMINIO = 'https://impactwere.com'
 
 
 def fecha(archivo):

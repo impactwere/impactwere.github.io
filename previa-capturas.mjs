@@ -14,11 +14,11 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const requiere = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json'));
 const puppeteer = requiere('puppeteer-core');
 
-const OF = 'https://impactwere.github.io/oficios-web/';
+const OF = 'https://impactwere.com/oficios-web/';
 const WEBS = {
   peluqueria: OF + 'peluqueria/', estetica: OF + 'estetica/', fisioterapia: OF + 'fisioterapia/', veterinaria: OF + 'veterinaria/',
   clinica: OF + 'clinica/', academia: OF + 'academia/', optica: OF + 'optica/', taller: OF + 'taller/', 'escuela-infantil': OF + 'escuela-infantil/',
-  dental: 'https://impactwere.github.io/dental-web/', autoescuela: 'https://impactwere.github.io/autoescuela-web/',
+  dental: 'https://impactwere.com/dental-web/', autoescuela: 'https://impactwere.com/autoescuela-web/',
 };
 const VISTAS = { e: { width: 1280, height: 800, dsf: 1, alto: 2700, calidad: 62 }, m: { width: 390, height: 780, dsf: 2, alto: 1900, calidad: 50 } };
 const PESO_MAX = 250e3;
