@@ -944,3 +944,19 @@ fieldset[hidden]{display:none!important}
 
 /* copias: pasos numerados */
 .cop-pasos{margin:4px 0 14px;padding-left:22px;display:grid;gap:6px;line-height:1.45}.cop-pasos li::marker{font-weight:800;color:var(--sec,var(--marca))}
+
+/* Notas del equipo */
+.nota-nueva textarea,.nota-i textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:14.5px;line-height:1.45;color:var(--tinta);background:var(--capa);border:1px solid var(--linea);border-radius:10px;padding:10px 12px}
+.nota-nueva textarea:focus,.nota-i textarea:focus{outline:2px solid var(--sec,var(--marca));outline-offset:1px}
+.nota-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-top:10px}
+.nota-acc>small{margin-right:auto}
+.notas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.nota-i{border:1px solid var(--linea);border-left:4px solid var(--sec,var(--marca));border-radius:12px;padding:12px 14px;background:var(--capa)}
+.nota-i.fija{background:color-mix(in srgb,var(--sec,var(--marca)) 9%,var(--capa))}
+.nota-i.hecha{border-left-color:var(--linea);opacity:.72}
+.nota-i.hecha .nota-t{text-decoration:line-through;text-decoration-thickness:1px}
+.nota-t{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.nota-i small{color:var(--suave)}
+.nota-i .nota-acc{justify-content:flex-start}
+.nota-i button.peligro{color:#fca5a5;border-color:color-mix(in srgb,#ef4444 50%,transparent);background:transparent}
+@media (max-width:600px){.nota-i .nota-acc button{flex:1 1 auto}.nota-acc>small{display:none}.nota-nueva .nota-acc button{flex:1}}

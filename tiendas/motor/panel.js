@@ -22,8 +22,12 @@
     mov: ['Cada cambio queda apuntado con su hora y quién lo hizo.', 'Filtra por tipo (pedidos, stock, cupones…) o busca un pedido, un producto o un cliente.'],
     seguridad: ['Descarga de vez en cuando una copia cifrada y guárdala fuera del ordenador de la tienda (por ejemplo, en el Drive de la empresa).', 'Si un cliente pide sus datos o que los borres, búscalo en «Derechos de los clientes».', 'Abajo ves quién ha entrado al panel y desde dónde.'],
   };
+  // Notas: un bloc compartido por el equipo en el portal (lo pidió AJ7); se guardan en el estado de la tienda y el servidor no se las da a los clientes
+  ICO.notas = '<svg class="t-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 11h7M8.5 15h7M8.5 19h4"/></svg>';
+  SEC.notas = '#eab308'; DESC.notas = 'Apuntes del equipo: recados, llamadas pendientes, encargos. Solo los ve quien entra al portal.';
+  GUIA.notas = ['Escribe la nota y pulsa «Guardar nota» (o Ctrl + Enter). La ve todo el equipo al momento.', 'Cuando esté resuelta, pulsa «Hecha»: pasa a «Hechas» y deja de contar como pendiente.', '«Fijar arriba» deja una nota importante siempre la primera.', 'Los clientes nunca ven estas notas.'];
   const guiaAb = {}; document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('guia')) guiaAb[pest] = e.target.open; }, true); // la guía sigue abierta aunque el panel se repinte
-  const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', usuarios: 'Usuarios', planes: 'Planes personalizados', cifras: 'Estadísticas', mov: 'Actividad', seguridad: 'Seguridad' };
+  const TIT = { hoy: 'Hoy', pedidos: 'Pedidos', productos: 'Productos y stock', stock: 'Stock', atencion: 'Atención al cliente', usuarios: 'Usuarios', planes: 'Planes personalizados', cifras: 'Estadísticas', mov: 'Actividad', seguridad: 'Seguridad', notas: 'Notas' };
   const ILU = (n) => ((C.ilus || []).includes(n) && C.icoBase ? `<img class="vac-ilu" src="${C.icoBase.replace('/i/', '/guia/')}${n}.webp" alt="" loading="lazy">` : ''); // ilustraciones 3D de los estados vacíos
   const IC = (n) => (C.icoBase ? `<i class="ico ic-${n}" style="--ico:url(${C.icoBase}${n}.png)" aria-hidden="true"></i>` : ''); // iconos de silueta (encargo 04)
   // diálogo propio (en vez de las ventanas del navegador): pregunta de sí/no o petición de un número, con atajos
@@ -146,6 +150,31 @@
       <div class="fid-acc"><button class="b2" data-a="bol-copia-texto">Copiar texto</button><button class="p" data-a="bol-copia-correos" ${si.length ? '' : 'disabled'}>Copiar correos (${si.length})</button></div>
       <p class="nota">Pega los correos en «CCO» (copia oculta), nunca en «Para», para que nadie vea los de los demás. Solo aparecen quienes marcaron la casilla de ofertas. El asunto empieza por «Publicidad» y el texto explica cómo darse de baja, como pide la LSSI: no lo quitéis. Si alguien pide la baja, pulsad «Dar de baja» en su fila de la tabla de arriba.</p></div>`;
   }
+  let fNota = 'pend'; let borradorNota = ''; let editNota = null; let borradorEd = '';
+  const notasDe = () => (Array.isArray(E().notas) ? E().notas : []);
+  function vistaNotas() {
+    if (E().soloLectura) return '<div class="vacio"><b>Las notas son internas del equipo.</b> La cuenta de revisión no las ve.</div>';
+    const l = notasDe(); const pend = l.filter((x) => !x.hecha); const hechas = l.filter((x) => x.hecha);
+    const vis = (fNota === 'hechas' ? hechas : fNota === 'todas' ? l : pend).slice().sort((a, b) => (!!b.fija - !!a.fija) || (b.ts || 0) - (a.ts || 0));
+    const cuando = (ts) => `${fechaCorta(ts)}, ${hora(ts)}`;
+    const tarjeta = (x) => (editNota === x.id
+      ? `<li class="nota-i ed"><textarea id="notaEd" rows="4" maxlength="2000" aria-label="Editar la nota">${esc(borradorEd)}</textarea><div class="nota-acc"><button class="b2" data-a="nota-cancela">Cancelar</button><button class="p" data-a="nota-guarda" data-id="${esc(x.id)}">Guardar cambios</button></div></li>`
+      : `<li class="nota-i${x.hecha ? ' hecha' : ''}${x.fija ? ' fija' : ''}"><p class="nota-t">${esc(x.txt)}</p><small>${x.fija ? '<b>Fijada</b> · ' : ''}${esc(x.quien || 'Equipo')} · ${cuando(x.ts)}${x.ed ? ` · editada ${cuando(x.ed)}` : ''}${x.hecha && x.hechaTs ? ` · hecha ${cuando(x.hechaTs)}${x.hechaPor ? ` por ${esc(x.hechaPor)}` : ''}` : ''}</small>
+        <div class="nota-acc"><button class="${x.hecha ? 'b2' : 'p'}" data-a="nota-hecha" data-id="${esc(x.id)}">${x.hecha ? 'Volver a pendiente' : 'Hecha'}</button><button class="b2" data-a="nota-fija" data-id="${esc(x.id)}" aria-pressed="${!!x.fija}">${x.fija ? 'Soltar' : 'Fijar arriba'}</button><button class="b2" data-a="nota-edita" data-id="${esc(x.id)}">Editar</button><button class="b2 peligro" data-a="nota-borra" data-id="${esc(x.id)}">Borrar</button></div></li>`);
+    return `<div class="bloque nota-nueva"><h3>Nota nueva <span class="sec">la ve todo el equipo del portal, nunca los clientes</span></h3>
+        <textarea id="notaTxt" rows="3" maxlength="2000" placeholder="Por ejemplo: el lunes llamar al proveedor por la whey de fresa" aria-label="Texto de la nota nueva">${esc(borradorNota)}</textarea>
+        <div class="nota-acc"><small class="sec">Ctrl + Enter también la guarda</small><button class="p" data-a="nota-nueva">Guardar nota</button></div></div>
+      <div class="filtros" role="group" aria-label="Qué notas ver">${[['pend', `Pendientes (${pend.length})`], ['hechas', `Hechas (${hechas.length})`], ['todas', `Todas (${l.length})`]].map(([k, t]) => `<button class="chip ${fNota === k ? 'sel' : ''}" data-fnota="${k}" aria-pressed="${fNota === k}">${t}</button>`).join('')}</div>
+      ${vis.length ? `<ul class="notas">${vis.map(tarjeta).join('')}</ul>` : `<div class="vacio">${fNota === 'hechas' ? 'Todavía no hay notas marcadas como hechas.' : fNota === 'todas' || !l.length ? 'Todavía no hay notas. Escribe la primera arriba.' : 'No queda ninguna nota pendiente.'}</div>`}`;
+  }
+  function guardaNotas(txtToast) { window.TO.cambio(); if (txtToast) toast(txtToast); pintar(true); }
+  function notaNueva() {
+    if (window.ACCESO?.invitado?.() || E().soloLectura) { toast('Con esta cuenta no se pueden escribir notas.'); return; }
+    const t = String(document.getElementById('notaTxt')?.value || borradorNota).trim().slice(0, 2000); if (!t) { toast('Escribe algo en la nota.'); document.getElementById('notaTxt')?.focus(); return; }
+    const S = E(); if (!Array.isArray(S.notas)) S.notas = [];
+    S.notas.unshift({ id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, txt: t, ts: Date.now(), quien: String(document.querySelector('#usuario b')?.textContent || '').trim().slice(0, 60) || 'Equipo' });
+    if (S.notas.length > 500) S.notas.length = 500; borradorNota = ''; if (fNota === 'hechas') fNota = 'pend'; guardaNotas('Nota guardada.');
+  }
   function vistaUsuarios() {
     const S = E(); const l = (S.clientes || []).slice().sort((a, b) => (b.alta || 0) - (a.alta || 0));
     const inv = window.ACCESO?.invitado?.(); const correo = (m) => esc(inv ? String(m).replace(/^(.).*(@.*)$/, '$1•••$2') : m);
@@ -216,6 +245,7 @@
   function vista() {
     if (pest === 'usuarios') return vistaUsuarios();
     if (pest === 'planes') return vistaPlanes();
+    if (pest === 'notas') return vistaNotas();
     if (pest === 'productos' && window.ADMIN) return window.ADMIN.vista();
     if (pest === 'seguridad' && window.SEGURIDAD) return window.SEGURIDAD.vista() + (C.propuesta && demoVale() ? `<div class="bloque demo-b"><h3>Datos de ejemplo</h3><p class="nota">Este portal funciona ahora con pedidos y clientes inventados, para que podáis probarlo sin miedo. Con este botón vuelve todo al punto de partida.</p><button class="b2" data-a="reiniciar">Volver a los datos de ejemplo</button></div>` : '');
     const S = E(); const peds = S.pedidos;
@@ -320,8 +350,8 @@
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-salta]'); if (!b) return; document.getElementById(b.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   function pintar0(conservaFoco = false) {
-    const S = E(); const n = { planes: (S.planes || []).filter((x) => x.estado === 'nuevo').length, hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(C.productos.some((p) => p.servicio) ? [['planes', 'Planes']] : []), ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ...(C.cuentas ? [['usuarios', 'Usuarios']] : []), ['cifras', 'Estadísticas'], ['mov', 'Actividad'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}" style="--sec:${SEC[k] || 'var(--marca)'}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
+    const S = E(); const n = { planes: (S.planes || []).filter((x) => x.estado === 'nuevo').length, hoy: abiertos().filter((p) => ['pagado', 'preparado', 'pendiente'].includes(p.estado)).length, stock: C.productos.filter((p) => !p.servicio && S.productos[p.id].stock <= S.productos[p.id].minimo).length, atencion: S.avisos.filter((a) => !a.hecho && a.tipo !== 'stock').length, notas: S.soloLectura ? 0 : (Array.isArray(S.notas) ? S.notas : []).filter((x) => !x.hecha).length };
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['pedidos', 'Pedidos'], ...(C.productos.some((p) => p.servicio) ? [['planes', 'Planes']] : []), ...(window.ADMIN ? [['productos', 'Productos y stock']] : [['stock', 'Stock']]), ...(C.cuentas ? [['usuarios', 'Usuarios']] : []), ['notas', 'Notas'], ['cifras', 'Estadísticas'], ['mov', 'Actividad'], ...(window.SEGURIDAD ? [['seguridad', 'Seguridad']] : [])].map(([k, t]) => `<button role="tab" aria-selected="${k === pest}" class="${k === pest ? 'sel' : ''}" data-p="${k}" style="--sec:${SEC[k] || 'var(--marca)'}">${ICO[k] || ''}<span>${t}</span>${(n[k] ?? (k === 'productos' ? n.stock : 0)) ? `<span class="n ${['stock', 'productos'].includes(k) ? 'mal' : ''}">${n[k] ?? n.stock}</span>` : ''}</button>`).join('');
     const foco = conservaFoco && ['qStock', 'qProd', 'qPed', 'qLog', 'qUsu'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     $('cont').style.setProperty('--sec', SEC[pest] || 'var(--marca)');
     $('cont').innerHTML = `<header class="cont-cab"><span class="cab-ic" aria-hidden="true">${ICO[pest] || ''}</span><div class="cab-t"><h2>${TIT[pest] || ''}</h2>${DESC[pest] ? `<p>${DESC[pest]}</p>` : ''}${GUIA[pest] ? `<details class="guia"${guiaAb[pest] ? ' open' : ''}><summary>¿Cómo se usa?</summary><ol>${GUIA[pest].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}</div><span class="cab-f">${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>` + vista();
@@ -358,6 +388,18 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `pedidos-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`Descargados ${filas.length} pedidos.`); return;
     }
     if (d.a === 'csv-ofertas') { const l = (E().clientes || []).filter((c) => c.marketing); const csv = 'nombre;correo;alta;acepta ofertas desde;texto aceptado\n' + l.map((c) => `${(c.nombre || '').replace(/;/g, ',')};${c.email};${c.alta ? new Date(c.alta).toISOString().slice(0, 10) : ''};${c.consentimiento?.ofertas ? new Date(c.consentimiento.ofertas).toISOString().slice(0, 16).replace('T', ' ') : ''};${(c.consentimiento?.texto || '').replace(/;/g, ',')}`).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = `clientes-ofertas-${C.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return; }
+    if (d.fnota) { fNota = d.fnota; editNota = null; pintar(); return; }
+    if (d.a === 'nota-nueva') { notaNueva(); return; }
+    if (String(d.a || '').startsWith('nota-')) {
+      if (d.a === 'nota-cancela') { editNota = null; pintar(true); return; }
+      if (window.ACCESO?.invitado?.() || E().soloLectura) { toast('Con esta cuenta no se pueden cambiar las notas.'); return; }
+      const S = E(); const x = (Array.isArray(S.notas) ? S.notas : []).find((n) => n.id === d.id); if (!x) { pintar(true); return; }
+      if (d.a === 'nota-hecha') { x.hecha = !x.hecha; if (x.hecha) { x.hechaTs = Date.now(); x.hechaPor = String(document.querySelector('#usuario b')?.textContent || '').trim().slice(0, 60) || 'Equipo'; } else { delete x.hechaTs; delete x.hechaPor; } guardaNotas(x.hecha ? 'Nota marcada como hecha.' : 'La nota vuelve a pendientes.'); return; }
+      if (d.a === 'nota-fija') { x.fija = !x.fija; guardaNotas(x.fija ? 'Nota fijada arriba.' : 'Nota soltada.'); return; }
+      if (d.a === 'nota-edita') { editNota = x.id; borradorEd = x.txt; pintar(true); setTimeout(() => { const t = document.getElementById('notaEd'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 0); return; }
+      if (d.a === 'nota-guarda') { const t = String(document.getElementById('notaEd')?.value ?? borradorEd).trim().slice(0, 2000); if (!t) { toast('La nota no puede quedar vacía: usa «Borrar».'); return; } if (t !== x.txt) { x.txt = t; x.ed = Date.now(); } editNota = null; guardaNotas('Nota guardada.'); return; }
+      if (d.a === 'nota-borra') { if (!(await pide({ titulo: '¿Borrar esta nota?', texto: x.txt.length > 120 ? `${x.txt.slice(0, 120)}…` : x.txt, ok: 'Sí, borrar', peligro: true }))) return; S.notas = S.notas.filter((n) => n.id !== x.id); if (editNota === x.id) editNota = null; guardaNotas('Nota borrada.'); return; }
+    }
     if (d.flog) { fLog = d.flog; pintar(); return; }
     if (d.rlog) { rLog = d.rlog; pintar(); return; }
     if (d.verped) { pest = 'pedidos'; fPed = 'todos'; fOri = ''; qPed = d.verped; history.replaceState(null, '', `#p=pedidos`); pintar(); setTimeout(() => { const det = document.querySelector('#cont .ped details.ped-res'); if (det) det.open = true; }, 30); return; }
@@ -395,6 +437,8 @@
   });
   document.addEventListener('change', (e) => { if (e.target.dataset?.notaPlan) { window.TO.notaPlan(e.target.dataset.notaPlan, e.target.value); toast('Apuntes guardados.'); } });
   document.addEventListener('input', (e) => { if (e.target.id === 'qStock') { qStock = e.target.value; pintar(true); } if (e.target.id === 'qPed') { qPed = e.target.value; pintar(true); } if (e.target.id === 'qUsu') { qUsu = e.target.value; pintar(true); } if (e.target.id === 'qLog') { qLog = e.target.value; pintar(true); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'notaTxt') borradorNota = e.target.value; if (e.target.id === 'notaEd') borradorEd = e.target.value; });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return; if (e.target.id === 'notaTxt') { e.preventDefault(); notaNueva(); } if (e.target.id === 'notaEd' && editNota) { e.preventDefault(); document.querySelector('[data-a="nota-guarda"]')?.click(); } });
   document.addEventListener('submit', (e) => { if (e.target.id !== 'fResp') return; e.preventDefault(); const t = $('resp').value.trim(); if (!t) return; responderDesdePanel(t); toast('Enviado al chat del cliente.'); });
   // etiqueta flotante de las gráficas
   const tip = $('tip'); let act = null;
