@@ -1642,3 +1642,15 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 .pr-tienda{--k:var(--led2);grid-template-areas:"t t" "l l"}
 @media (max-width:600px){.pr-rejilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr-c{grid-template-columns:32px minmax(0,1fr);padding:11px;gap:8px}.pr-ic{width:32px;height:32px;font-size:17px;border-radius:10px}.pr-t b{font-size:14.5px}.pr-t small{font-size:12.5px}.pr-l a{padding:0 6px;font-size:13px}.pr-l a svg{display:none}}
 @media (max-width:340px){.pr-rejilla{grid-template-columns:minmax(0,1fr)}}
+/* Plantillas · la tira de vídeos avisa de que sigue: degradado en el borde y flechas (solo con ratón) */
+.tira-caja{position:relative}
+.tira-caja.con-sig .tira{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 70px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 70px),transparent)}
+.tira-caja.con-ant .tira{-webkit-mask:linear-gradient(90deg,transparent,#000 70px);mask:linear-gradient(90deg,transparent,#000 70px)}
+.tira-caja.con-ant.con-sig .tira{-webkit-mask:linear-gradient(90deg,transparent,#000 70px calc(100% - 70px),transparent);mask:linear-gradient(90deg,transparent,#000 70px calc(100% - 70px),transparent)}
+.tira-fl{position:absolute;top:calc(50% - 22px);z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--linea2);background:color-mix(in srgb,var(--fondo2) 88%,transparent);color:var(--tinta);cursor:pointer;box-shadow:0 10px 24px -10px #000;transition:background .2s,border-color .2s,transform .2s}
+.tira-fl[hidden]{display:none}
+.tira-fl svg{width:20px;height:20px}
+.tira-fl:hover{border-color:var(--led2);transform:scale(1.06)}
+.tira-fl:focus-visible{outline:2px solid var(--led2);outline-offset:2px}
+.tira-ant{left:-6px}.tira-sig{right:-6px}
+@media (pointer:coarse){.tira-fl{display:none!important}}

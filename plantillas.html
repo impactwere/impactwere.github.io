@@ -107,7 +107,11 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
         </div>
         <div class="ficha luz" id="plFicha"></div>
       </div>
-      <div class="tira" role="tablist" aria-label="Plantillas" id="plTabs"></div>
+      <div class="tira-caja" id="plCaja">
+        <div class="tira" role="tablist" aria-label="Plantillas" id="plTabs"></div>
+        <button type="button" class="tira-fl tira-ant" id="plAnt" aria-label="Ver las plantillas anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tira-fl tira-sig" id="plSig" aria-label="Ver más plantillas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
     </div>
   </section>
 

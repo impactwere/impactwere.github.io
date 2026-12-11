@@ -56,6 +56,17 @@
     }, 260);
   }
   window.eligePlantilla = (k) => { if (k !== actual) elige(k); };
+  // flechas y degradado: avisan de que la tira sigue (en escritorio se ven 7 de 13)
+  const caja = document.getElementById('plCaja'), ant = document.getElementById('plAnt'), sig = document.getElementById('plSig');
+  const bordes = () => {
+    const max = tira.scrollWidth - tira.clientWidth - 2;
+    const hayAnt = tira.scrollLeft > 2, haySig = tira.scrollLeft < max;
+    ant.hidden = !hayAnt; sig.hidden = !haySig;
+    caja.classList.toggle('con-ant', hayAnt); caja.classList.toggle('con-sig', haySig);
+  };
+  const paso = (d) => tira.scrollBy({ left: d * tira.clientWidth * 0.8, behavior: reducido ? 'auto' : 'smooth' });
+  ant.addEventListener('click', () => paso(-1)); sig.addEventListener('click', () => paso(1));
+  tira.addEventListener('scroll', bordes, { passive: true }); addEventListener('resize', bordes); bordes();
   tira.addEventListener('click', (e) => { const b = e.target.closest('.tira-c'); if (b) elige(b.dataset.k); });
   tira.addEventListener('keydown', (e) => {
     if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault();
