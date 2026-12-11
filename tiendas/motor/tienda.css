@@ -1204,3 +1204,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 /* en el móvil la franja de ejemplo va en una línea (antes dos), como en las demás webs de ejemplo */
 .aviso-demo .aviso-corto{display:none}
 @media (max-width:600px){.aviso-demo .aviso-largo{display:none}.aviso-demo .aviso-corto{display:inline}.aviso-demo{padding:0 8px;font-size:12.5px}}
+/* la etiqueta del carrusel (TOP VENTAS…) sobre fondos claros de color: se oscurece hacia la tinta del hero para llegar a 4,5:1 */
+.hero:not(.portada-m) .car-cab .kicker{color:color-mix(in srgb,var(--hero-acento,var(--marca)) 72%,var(--hero-tinta))}

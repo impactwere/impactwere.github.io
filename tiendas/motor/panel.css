@@ -112,6 +112,7 @@ tr.anulado td,tr.entregado td{color:var(--suave)}
 .contacto{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:9px;border-radius:11px;position:relative;transition:background-color .15s}
 .contacto:hover{background:var(--fondo)}
 .contacto.sel{background:color-mix(in srgb,var(--marca) 16%,var(--capa))}
+.contacto.sel small{color:color-mix(in srgb,var(--suave) 70%,var(--tinta))}
 .contacto .avatar{width:38px;height:38px;border-radius:50%;background:var(--marca);color:var(--sobre-marca);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
 .contacto .txt{min-width:0}.contacto b{display:block;font-size:14px}
 .contacto small{display:block;color:var(--suave);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
