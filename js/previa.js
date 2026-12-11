@@ -11,10 +11,10 @@
   // ---------- los datos de cada web de ejemplo ----------
   // s: servicios [icono, nombre, detalle, dato]; c: conversación [quién, texto, opciones]; e = índice de la opción que elige
   const P = {
-    gym: { marca: 'Tu Gimnasio', dominio: 'tugimnasio', lema: 'Entrena a tu ritmo. Reserva tu clase en un mensaje.', sub: 'Sala, clases colectivas y entrenador. Te apuntas, pagas y reservas por WhatsApp, a cualquier hora.', cta: 'Apúntate por WhatsApp', horario: 'Hoy de 7:00 a 22:30',
+    gym: { marca: 'Atalaya Fitness', dominio: 'atalayafitness', lema: 'Entrena a tu ritmo. Reserva tu clase en un mensaje.', sub: 'Sala, clases colectivas y entrenador. Te apuntas, pagas y reservas por WhatsApp, a cualquier hora.', cta: 'Apúntate por WhatsApp', horario: 'Hoy de 7:00 a 22:30',
       s: [['h04-02', 'Sala de musculación', 'Acceso libre en todo el horario', 'Cuota mensual'], ['h04-05', 'Clases colectivas', 'Spinning, pilates y funcional', '45 min'], ['h04-09', 'Entrenamiento personal', 'Un plan hecho para ti', '60 min']],
-      c: [['c', '¿Quedan plazas en spinning mañana por la tarde?'], ['b', 'Mañana hay *Spinning* a estas horas:', ['18:00 · 2 plazas', '19:00 · 5 plazas', '20:00 · lleno']], ['c', '19:00 · 5 plazas'], ['b', 'Hecho ✅ Tienes plaza en *Spinning*, mañana a las 19:00. Si no puedes venir, avísame y se la paso a la lista de espera.']],
-      e: 1, aviso: 'Spinning 19:00 · quedan 4 plazas', srv: 1 },
+      c: [['c', '¿Quedan plazas en pilates el martes?'], ['b', 'El *martes* hay *Pilates* a estas horas:', ['11:00 · 9 plazas', '20:00 · 2 plazas']], ['c', '20:00 · 2 plazas'], ['b', 'Hecho ✅ Tienes plaza en *Pilates*, el martes a las 20:00. Si no puedes venir, avísame y se la paso a la lista de espera.']],
+      e: 1, aviso: 'Pilates mar. 20:00 · queda 1 plaza', srv: 1, real: 'https://impactwere.com/oficios-web/gimnasio/' },
     auto: { marca: 'Autoescuela Rotonda', dominio: 'autoescuelarotonda', lema: 'Tu carné, sin esperas ni llamadas.', sub: 'Prácticas con tu profesor, teórico y exámenes. Lo reservas y lo consultas por WhatsApp.', cta: 'Reserva tu práctica', horario: 'Oficina hoy de 10:00 a 13:30 y de 16:30 a 20:30',
       s: [['h05-01', 'Clases prácticas', 'Con tu profesor y en tu zona', '45 min'], ['h05-16', 'Teórico y test', 'Clases y test para el examen', 'Online'], ['h03-06', 'Bonos de prácticas', 'Saldo al día en el chat', 'Bono']],
       c: [['c', 'Hola, quiero una práctica el jueves con Marta'], ['b', 'Marta tiene libre el *jueves*:', ['9:15', '12:00', '17:30']], ['c', '17:30'], ['b', 'Reservada ✅ Práctica con *Marta*, jueves a las 17:30. Te quedan 7 prácticas en tu bono.']],
@@ -22,7 +22,7 @@
     rest: { marca: 'Casa Encina', dominio: 'casaencina', lema: 'Cocina de siempre. Tu mesa, en un mensaje.', sub: 'Reserva para comer o cenar por WhatsApp. Dinos si hay alergias y cocina lo tiene apuntado.', cta: 'Reserva tu mesa', horario: 'Hoy comidas de 13:30 a 15:00',
       s: [['h06-13', 'Comidas', 'Menú del día y carta', '13:30 a 15:00'], ['h06-14', 'Cenas', 'Carta y platos para compartir', 'Vie. y sáb.'], ['h06-12', 'Alergias', 'Anotadas para cocina', 'Siempre']],
       c: [['c', 'Mesa para 4 el sábado a comer, uno es celíaco'], ['b', 'El *sábado* a comer tengo mesa para 4 a estas horas:', ['13:30', '14:00', '15:00']], ['c', '14:00'], ['b', 'Mesa reservada ✅ Sábado a las 14:00, 4 personas. Cocina tiene apuntado que uno es *celíaco*.']],
-      e: 1, aviso: 'Mesa 4 pax · sáb. 14:00 · celíaco', srv: 0 },
+      e: 1, aviso: 'Mesa 4 pax · sáb. 14:00 · celíaco', srv: 0, real: 'https://impactwere.com/oficios-web/restaurante/' },
     pelu: { marca: 'Peluquería Malva', dominio: 'peluqueriamalva', lema: 'Tu corte, cuando a ti te venga bien.', sub: 'Pide cita por WhatsApp con quien tú quieras. Te damos huecos reales según lo que dura cada servicio.', cta: 'Pide cita', horario: 'Hoy de 9:30 a 14:00 y de 16:30 a 20:00',
       s: [['h07-01', 'Corte de mujer', 'Lavar, cortar y peinar', '45 min'], ['h07-02', 'Corte de hombre', 'Corte y peinado', '30 min'], ['h07-03', 'Corte y barba', 'Corte con arreglo de barba', '45 min']],
       c: [['c', 'Hola, ¿tienes hueco mañana para corte y barba?'], ['b', 'Mañana para *corte y barba* (45 min) tengo:', ['10:15', '12:30', '17:45']], ['c', '17:45'], ['b', '¡Listo! ✅ Mañana a las 17:45, *corte y barba*. Si te surge algo, me escribes y lo cambiamos.']],

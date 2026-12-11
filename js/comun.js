@@ -15,13 +15,13 @@ const ic = (f, extra = '') => `<i class="ic ${extra}" style="--i:url(/iconos/${f
 
 // ---------- las plantillas (una por sector) ----------
 const PLANTILLAS = {
-  gym: { nombre: 'Gimnasio', palabra: 'gimnasio', color: '--gym', icono: 'h04-01', quien: 'Para socios y para quien aún no lo es', video: 'gimnasio', dur: '57 s', que: 'alta, pago, reservas y el panel',
+  gym: { nombre: 'Gimnasio', palabra: 'gimnasio', color: '--gym', icono: 'h04-01', quien: 'Para socios y para quien aún no lo es', video: 'gimnasio', web: 'https://impactwere.com/oficios-web/gimnasio/', dur: '57 s', que: 'alta, pago, reservas y el panel',
     orbita: ['h04-01', 'h04-02', 'h04-03', 'h04-05', 'h04-09', 'h04-10', 'h04-14', 'h04-15'],
     puntos: [['h02-01', 'Reservas de clases con plazas y lista de espera'], ['h03-01', 'Altas con pago por Bizum que confirma recepción'], ['h01-07', 'Clases que no se dan: avisa a los apuntados'], ['h02-15', 'Quién pregunta por la baja, apuntado para recepción']] },
   auto: { nombre: 'Autoescuela', palabra: 'autoescuela', color: '--auto', icono: 'h05-01', quien: 'Para alumnos y familias que preguntan', video: 'autoescuela', web: 'https://impactwere.com/autoescuela-web/', dur: '1 min 13 s', que: 'su web, una matrícula, una práctica y el panel',
     orbita: ['h05-01', 'h05-02', 'h05-05', 'h05-06', 'h05-08', 'h05-09', 'h05-12', 'h05-16'],
     puntos: [['h05-01', 'Prácticas reservadas con su profesor'], ['h05-16', 'Teórico, exámenes y documentación'], ['h03-06', 'Bonos, saldo y matrícula al día'], ['h02-01', 'La oficina ve la agenda de cada profesor']] },
-  rest: { nombre: 'Restaurante', palabra: 'restaurante', color: '--rest', icono: 'h06-01', quien: 'Para llenar mesas sin coger el teléfono', video: 'restaurante', dur: '1 min 11 s', que: 'el bot y el panel por dentro',
+  rest: { nombre: 'Restaurante', palabra: 'restaurante', color: '--rest', icono: 'h06-01', quien: 'Para llenar mesas sin coger el teléfono', video: 'restaurante', web: 'https://impactwere.com/oficios-web/restaurante/', dur: '1 min 11 s', que: 'el bot y el panel por dentro',
     orbita: ['h06-01', 'h06-03', 'h06-04', 'h06-05', 'h06-07', 'h06-08', 'h06-11', 'h06-16'],
     puntos: [['h06-13', 'Mesa para cuántos, qué día y a qué hora'], ['h06-12', 'Alergias anotadas para cocina'], ['h01-11', 'Lista de espera cuando un día está lleno'], ['h06-14', 'Menú del día y novedades que cambias tú']] },
   pelu: { nombre: 'Peluquería', palabra: 'peluquería', color: '--pelu', icono: 'h07-01', quien: 'Citas por servicio y por profesional', video: 'peluqueria', web: 'https://impactwere.com/oficios-web/peluqueria/', dur: '1 min 2 s', que: 'su web, una cita por el chat y el panel',
