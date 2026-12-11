@@ -237,7 +237,7 @@
 /* ---- etiquetas de producto más vistosas ---- */
 .sello{font:var(--t-peso) 15px/1 var(--f-titulo)!important;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px 6px!important;border-radius:6px!important;background:linear-gradient(135deg,var(--marca2,var(--marca)),var(--marca))!important;color:var(--sobre-marca)!important;box-shadow:0 6px 16px -6px var(--marca);transform:rotate(-3deg)}
 .sello::before{content:"✦ "}
-.sello.oferta{background:linear-gradient(135deg,#ff5a36,#e11d48)!important;color:#fff!important;font-size:17px!important;box-shadow:0 6px 18px -6px #e11d48;transform:rotate(-4deg)}
+.sello.oferta{background:linear-gradient(135deg,#c8361a,#be123c)!important;color:#fff!important;font-size:17px!important;box-shadow:0 6px 18px -6px #e11d48;transform:rotate(-4deg)}
 .sello.oferta::before{content:""}
 @media (prefers-reduced-motion:no-preference){.prod .sello{transition:transform .25s cubic-bezier(.2,0,0,1)}}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.prod:hover .sello{transform:rotate(0) scale(1.08)}}
