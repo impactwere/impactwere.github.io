@@ -150,7 +150,7 @@
 @media (max-width:860px){
   .pv-escena{padding-right:0}
   .pv-vista{height:clamp(300px,62vw,440px)}
-  .pv-movil{position:relative;top:auto;right:auto;margin:-64px 3% 0 auto;width:min(262px,76%);height:440px;transform:rotate(2deg)}
+  .pv-movil{position:relative;top:auto;right:auto;margin:-28px 3% 0 auto;width:min(262px,76%);height:420px;transform:rotate(2deg)}
   .pv-escena:hover .pv-movil{transform:none}
   .pv-toast{max-width:calc(100% - 28px);bottom:auto;top:12px;transform:translateY(-16px) scale(.96)}
   .pv-toast.pv-ve{transform:none}
