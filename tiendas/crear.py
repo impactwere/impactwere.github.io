@@ -802,7 +802,7 @@ def _bloque(b, c):
 
 def aviso(c, panel=False):
     if c.get("propuesta"): return ""  # la propuesta va sin franja: ya se sabe que es una demostración
-    return '<div class="aviso-demo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada. <a href="../">Ver más ejemplos</a></div>'
+    return '<div class="aviso-demo"><span class="aviso-largo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada.</span><span class="aviso-corto">Tienda de ejemplo · pagos de prueba</span> <a href="../">Ver más ejemplos</a></div>'
 
 def jsonld(c):
     d = {"@context": "https://schema.org", "@type": "Store", "name": c["nombre"], "description": c["desc"], "telephone": c.get("telefono", ""),

@@ -1201,3 +1201,6 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 #chatBtn,.pop .btn.wa-ver{background:#12773b}
 #ubiBtn{background:#c5221f}
 @media (max-width:700px){#barraM button[aria-current="true"]{color:color-mix(in srgb,var(--marca) 55%,var(--cab-tinta))}}
+/* en el móvil la franja de ejemplo va en una línea (antes dos), como en las demás webs de ejemplo */
+.aviso-demo .aviso-corto{display:none}
+@media (max-width:600px){.aviso-demo .aviso-largo{display:none}.aviso-demo .aviso-corto{display:inline}.aviso-demo{padding:0 8px;font-size:12.5px}}
