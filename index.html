@@ -116,6 +116,17 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 
   <div class="cinta" aria-hidden="true"><div class="pista-c" id="cinta"></div></div>
 
+  <section class="presenta" id="video" aria-labelledby="videoT">
+    <div class="env">
+      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led2)">En un minuto</span><h2 id="videoT">Todo lo que hacemos, <span class="trazo">de un vistazo</span>.</h2></div>
+      <div class="presenta-v" id="presentaV">
+        <video id="presentaVideo" playsinline webkit-playsinline preload="none" poster="video/presentacion.jpg" src="video/presentacion.mp4" width="1280" height="720" aria-label="Vídeo de presentación de ImpactWere"></video>
+        <button class="presenta-play" type="button" id="presentaPlay"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b>Ver el vídeo · 1 min</b></span></button>
+      </div>
+      <p class="presenta-nota">WhatsApp, webs, tiendas, paneles, imágenes y vídeos, cómo trabajamos y cómo pedir tu demo gratis. Los negocios que salen son de demostración.</p>
+    </div>
+  </section>
+
   <section class="seccion" id="ofrecemos">
     <span class="palabra" aria-hidden="true">a medida · a medida</span>
     <div class="env">
@@ -185,6 +196,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
   <button class="mu-b mu-as" id="muAs" type="button" aria-expanded="false" aria-label="Abrir el asistente de ImpactWere" hidden><svg class="ic-abre" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h16A2.5 2.5 0 0 1 22.500 6v10a2.5 2.5 0 0 1-2.5 2.5h-9l-5 4v-4H4A2.5 2.5 0 0 1 1.500 16V6A2.5 2.5 0 0 1 4 3.5z" fill="currentColor"/><circle cx="8" cy="11" r="1.4" fill="#6B2BD9"/><circle cx="12" cy="11" r="1.4" fill="#6B2BD9"/><circle cx="16" cy="11" r="1.4" fill="#6B2BD9"/></svg><svg class="ic-cierra" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><span>Pregunta al asistente</span></button>
 </div>
 <script src="js/asistente.js" defer></script>
+<script src="js/presenta.js" defer></script>
 <!-- /comun:pie -->
 </body>
 </html>

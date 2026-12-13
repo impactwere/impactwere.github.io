@@ -1654,3 +1654,18 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 .tira-fl:focus-visible{outline:2px solid var(--led2);outline-offset:2px}
 .tira-ant{left:-6px}.tira-sig{right:-6px}
 @media (pointer:coarse){.tira-fl{display:none!important}}
+
+/* Vídeo de presentación de la portada (index.html #video) */
+.presenta{position:relative;padding-block:clamp(48px,8vh,96px)}
+.presenta-v{position:relative;max-width:min(1040px,calc((100svh - 260px) * 16 / 9));min-width:min(100%,320px);margin:0 auto;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#020409;border:1px solid var(--linea2);box-shadow:0 40px 90px -50px #000,0 0 90px -40px var(--led)}
+.presenta-v video{display:block;width:100%;height:100%;object-fit:cover;background:#020409}
+.presenta-play{position:absolute;inset:0;display:grid;place-items:end center;border:0;padding:0 0 clamp(10px,3.2%,28px);cursor:pointer;color:var(--tinta);background:linear-gradient(180deg,transparent 60%,#05080Fcc);transition:opacity .3s}
+.presenta-play>span{display:flex;align-items:center;gap:12px;background:#05080Fd9;border:1px solid var(--linea2);border-radius:99px;padding:10px 20px 10px 10px;font-weight:700;font-size:17px;transition:transform .2s}
+.presenta-play i{width:48px;height:48px;border-radius:50%;background:var(--led2);display:grid;place-items:center}
+.presenta-play i svg{width:22px;height:22px;margin-left:3px}
+.presenta-play:hover>span,.presenta-play:focus-visible>span{transform:scale(1.05)}
+.presenta-play:focus-visible{outline:3px solid var(--led2);outline-offset:-3px}
+.presenta-v.suena .presenta-play{opacity:0;pointer-events:none}
+.presenta-nota{max-width:640px;margin:18px auto 0;text-align:center;color:var(--suave);font-size:15px}
+@media (max-width:720px){.presenta-play>span{font-size:15px;padding:6px 16px 6px 6px}.presenta-play i{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.presenta-play,.presenta-play>span{transition:none}}
