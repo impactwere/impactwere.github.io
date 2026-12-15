@@ -14,9 +14,9 @@
 
   // ---------- lo que sabe el asistente (todo sale de las páginas de esta web) ----------
   const A = {
-    demo: ['Pedir la demo gratuita', 'contacto.html'], contratar: ['Cómo se contrata', 'contratar.html'], plantillas: ['Ver las plantillas', 'plantillas.html'],
-    servicios: ['Ver los servicios', 'servicios.html'], ejemplos: ['Abrir los ejemplos', 'servicios.html#webs'], seguridad: ['Ver la seguridad', 'seguridad.html'],
-    mant: ['Qué incluye el mantenimiento', 'mantenimiento.html'], nosotros: ['Cómo trabajamos', 'nosotros.html'], panel: ['Probar el panel', 'plantillas.html#panel'],
+    demo: ['Pedir la demo gratuita', 'nosotros.html#contacto'], contratar: ['Cómo se contrata', 'contratar.html'], plantillas: ['Ver las plantillas', 'plantillas.html'],
+    servicios: ['Ver los servicios', 'servicios.html'], ejemplos: ['Abrir los ejemplos', 'plantillas.html'], seguridad: ['Ver la seguridad', 'seguridad.html'],
+    mant: ['Qué incluye el mantenimiento', 'mantenimiento.html'], nosotros: ['Quiénes somos', 'nosotros.html'], panel: ['Probar el panel', 'plantillas.html#panel'],
     tel: [`Llamar al ${TEL_VISTO}`, `tel:+${TEL}`],
   };
   const OFICIOS = [
@@ -29,7 +29,7 @@
     [/\b(eres|hablo con) (un |una )?(robot|bot|persona|humano|maquina|ia)\b|inteligencia artificial/,
       'Soy un asistente automático: contesto con lo que hay en esta web. Si prefieres hablar con una persona del equipo, escríbenos por WhatsApp o llámanos.', ['wa', 'tel']],
     [/persona|humano|alguien del equipo|hablar con (vosotros|alguien|un)|llamar|llamada|telefono|numero|contact|correo|email|whatsapp vuestro/,
-      `Claro. Hablas siempre con quien lo construye:\n• WhatsApp o teléfono: ${TEL_VISTO}\n• Correo: impactwere@gmail.com\nPrimera respuesta en 24 h laborables como máximo.`, ['wa', 'tel', ['Ir al formulario', 'contacto.html']]],
+      `Claro. Hablas siempre con quien lo construye:\n• WhatsApp o teléfono: ${TEL_VISTO}\n• Correo: impactwere@gmail.com\nPrimera respuesta en 24 h laborables como máximo.`, ['wa', 'tel', ['Ir al formulario', 'nosotros.html#contacto']]],
     [/precio|cuanto (cuesta|vale|cobra|sale|es|seria|costaria)|tarifa|presupuesto|coste|cuesta|caro|barato|economic|cuota|dinero|euros|€/,
       'El precio es negociable: depende de lo que necesite tu negocio y lo ajustamos contigo.\n\nPrimero te montamos una <b>demo gratuita y sin compromiso</b> con tus datos. Con ella delante te pasamos el presupuesto por escrito: un pago de alta por el montaje y una cuota fija al mes.', ['demo', 'contratar', 'wa']],
     [/demo|prueba|probar|ensen|ver como queda|gratis|gratuita|compromiso/,
@@ -177,15 +177,4 @@
   document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !panel.contains(e.target) && !muelle.contains(e.target)) cierra(); });
   let visto = false; try { visto = !!sessionStorage.getItem('iw-muelle-visto'); } catch { /* da igual */ }
   if (!visto && !quieto) btnAs.classList.add('nuevo');
-})();
-
-// ---------- servicios: al pasar por un ejemplo, se ve en la pantalla del portátil ----------
-(() => {
-  const portatil = document.getElementById('ejPortatil'); if (!portatil) return;
-  const fichas = [...document.querySelectorAll('.tiendas-mini [data-pantalla]')];
-  for (const f of fichas) {
-    const pon = () => { portatil.obj3d?.pantalla(Number(f.dataset.pantalla)); fichas.forEach((x) => x.classList.toggle('viendo', x === f)); };
-    f.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pon(); });
-    f.addEventListener('focus', pon);
-  }
 })();

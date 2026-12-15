@@ -182,7 +182,8 @@ main,.cab,.pie{position:relative;z-index:1}
 @keyframes cinta{to{transform:translateX(-50%)}}
 
 /* ---------- secciones ---------- */
-.seccion{position:relative;padding-block:56px;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;overflow:hidden}
+.seccion{position:relative;padding-block:clamp(52px,9vh,104px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;overflow:hidden}
+.seccion.hero-p{min-height:min(calc(100svh - 76px),860px)}
 .seccion::before{content:"";position:absolute;top:0;left:50%;width:min(900px,80%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--linea2),transparent)}
 .seccion>.env{width:100%;position:relative;z-index:1}
 .cabeza{display:flex;justify-content:space-between;align-items:end;gap:14px 40px;flex-wrap:wrap;margin-bottom:24px}
@@ -418,7 +419,8 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .prueba button{padding:7px 12px 7px 9px}
   .aviso-panel{bottom:28%}
   /* secciones */
-  .seccion{min-height:var(--alto);padding-block:clamp(14px,2.6vh,34px)}
+  .seccion{padding-block:clamp(48px,8vh,96px)}
+  .seccion.hero-p{min-height:min(var(--alto),860px);padding-block:clamp(14px,2.6vh,34px)}
   .cabeza{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;gap:10px 40px;margin-bottom:clamp(10px,2vh,22px)}
   .antetitulo{margin-bottom:min(10px,1.2vh)}
   h2,h1.como-h2{font-size:clamp(26px,min(3.2vw,5.2vh),44px)}
@@ -1143,7 +1145,14 @@ form.sol{flex:1}
 .cierre-btn{grid-column:3;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;max-width:420px}
 .cierre-btn .boton.s svg{width:17px;height:17px}
 .cierre-btn .boton.wa{color:var(--wa);border-color:#25D36655}
-.pagina-contacto .cierre-pag{display:none}
+.pagina-contacto .cierre-pag,.pagina-nosotros .cierre-pag{display:none}
+/* Nosotros: franja corta de «qué hacemos» entre la presentación y el contacto */
+.nos-que{padding-block:clamp(24px,4vh,44px)}
+.seccion.nos-que:not(.hero-p):not(.portada)::after{display:none}
+.nos-que-cab{display:grid;gap:6px}
+.nos-que-cab h2{font-size:clamp(22px,2.4vw,30px);margin:0;max-width:none}
+.nos-que-cab .antetitulo{margin:0}
+.nos-que .minis{margin-top:18px}
 @media (max-width:980px){.cierre-caja{grid-template-columns:1fr;padding:22px 22px 22px 130px}.cierre-txt,.cierre-btn{grid-column:1}.cierre-btn{justify-content:flex-start;max-width:none}.cierre-robot{width:120px;left:2px;bottom:auto;top:14px}}
 @media (max-width:620px){.cierre-caja{padding:120px 18px 20px;text-align:left}.cierre-robot{width:130px;left:10px;top:-22px}.cierre-btn .boton{flex:1 1 100%;justify-content:center}}
 
@@ -1234,6 +1243,8 @@ form.sol{flex:1}
 /* js/comun.js lo crea y le pasa --px/--py (ratón, de -1 a 1) y --s (avance del scroll, de 0 a 1) */
 .hero-p::before,.portada::before,.pagina-contacto #contacto::before{display:none!important}
 .telon{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;--px:0;--py:0;--s:0;contain:strict}
+/* con un vídeo en marcha, nada se anima por detrás (lo pone js/comun.js) */
+.iw-video #cinta,.iw-video .palabra{animation-play-state:paused!important}
 .telon i{position:absolute;display:block;will-change:transform}
 .telon b{position:absolute;inset:0;display:block;background:center/cover no-repeat}
 .t-lejos{inset:-8% -5%;opacity:.5;transform:translate3d(calc(var(--px) * -8px),calc(var(--py) * -6px - var(--s) * 5vh),0)}
@@ -1278,13 +1289,13 @@ form.sol{flex:1}
 
 
 /* ================= fondo de las secciones: suelo en perspectiva y luz del color de la sección ================= */
-.seccion:not(.hero-p):not(.portada)::after{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:60%;z-index:0;pointer-events:none;
+.seccion:not(.hero-p):not(.portada)::after{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:min(60%,420px);z-index:0;pointer-events:none;
   background:
     radial-gradient(60% 90% at 50% 100%,color-mix(in srgb,var(--k,var(--led)) 26%,transparent),transparent 70%),
     repeating-linear-gradient(90deg,color-mix(in srgb,var(--k,var(--led)) 60%,transparent) 0 1.5px,transparent 1.5px 64px),
     repeating-linear-gradient(0deg,color-mix(in srgb,var(--k,var(--led)) 60%,transparent) 0 1.5px,transparent 1.5px 64px);
-  transform:perspective(620px) rotateX(58deg);transform-origin:50% 100%;opacity:.55;
-  -webkit-mask:linear-gradient(180deg,transparent 4%,#000 70%);mask:linear-gradient(180deg,transparent 4%,#000 70%)}
+  transform:perspective(620px) rotateX(58deg);transform-origin:50% 100%;opacity:.42;
+  -webkit-mask:linear-gradient(180deg,transparent 4%,#000 55%,transparent 98%);mask:linear-gradient(180deg,transparent 4%,#000 55%,transparent 98%)}
 .seccion:not(.hero-p):not(.portada)>.env::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:50%;width:min(1100px,120%);aspect-ratio:2/1;transform:translate(-50%,-50%);
   background:radial-gradient(closest-side,color-mix(in srgb,var(--k,var(--led)) 13%,transparent),transparent);filter:blur(10px)}
 #ofrecemos{--k:var(--led)}#capas{--k:var(--wa)}#comprobamos{--k:var(--wa)}#trato{--k:var(--led2)}
@@ -1667,6 +1678,9 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 .presenta-play:hover>span,.presenta-play:focus-visible>span{transform:scale(1.05)}
 .presenta-play:focus-visible{outline:3px solid var(--led2);outline-offset:-3px}
 .presenta-v.suena .presenta-play{opacity:0;pointer-events:none}
+.presenta-v::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #ffffff33;border-top-color:var(--led2);opacity:0;pointer-events:none;transition:opacity .2s}
+.presenta-v.cargando::after{opacity:1;animation:presentaGira .8s linear infinite}
+@keyframes presentaGira{to{transform:rotate(1turn)}}
 .presenta-nota{max-width:640px;margin:18px auto 0;text-align:center;color:var(--suave);font-size:15px}
 @media (max-width:720px){.presenta-play>span{font-size:15px;padding:6px 16px 6px 6px}.presenta-play i{width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.presenta-play,.presenta-play>span{transition:none}}

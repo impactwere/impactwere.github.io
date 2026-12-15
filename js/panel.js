@@ -1,7 +1,7 @@
 /* El panel de ejemplo: llegan avisos y se resuelven (solo en plantillas.html). */
 if ($('ventana')) {
 // ---------- el panel: llegan avisos; el cursor los resuelve, o el visitante con sus clics ----------
-const TAREAS = [
+let TAREAS = [
   ['--gym', 'h03-01', 'Pago por confirmar', 'Lucía · cuota de diciembre · dice que hizo el Bizum', 'Confirmar pago', 'Lucía recibe: «Pago confirmado ✅ ¡Gracias!»'],
   ['--rest', 'h01-02', 'Quiere hablar con una persona', 'Nuria · reserva del viernes, pregunta por alergias', 'Contestar', 'Le contestas desde aquí y le llega por el mismo chat'],
   ['--pelu', 'h01-11', 'Se ha liberado un hueco', 'Jueves 16:30 con Sara · hay 2 en lista de espera', 'Avisar al siguiente', 'Aviso enviado a la primera de la lista'],
@@ -48,6 +48,12 @@ async function cicloPanel() {
   }
 }
 for (let i = 0; i < 3; i++) nuevaTarea(false);
+// plantillas.js cambia los avisos al elegir otro negocio: los de un taller no son los de un gimnasio
+window.iwPanel = ({ tareas, nombre }) => {
+  if (tareas?.length) { TAREAS = tareas; iTarea = 0; $('pLista').replaceChildren(); for (let i = 0; i < 3; i++) nuevaTarea(false); }
+  if (nombre && $('vNombre')) $('vNombre').textContent = nombre;
+};
+if (window.iwPanelPendiente) window.iwPanel(window.iwPanelPendiente);
 
 if (!reducido) new IntersectionObserver((es) => { if (es[0].isIntersecting) cicloPanel(); else panelVivo = false; }, { threshold: .35 }).observe($('ventana'));
 }

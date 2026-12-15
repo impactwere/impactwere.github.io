@@ -9,7 +9,7 @@ import { navegador, pestana, espera, recorre, mide } from './barrido.mjs';
 const a = process.argv.slice(2), opcion = (n) => { const i = a.indexOf(`--${n}`); return i < 0 ? null : a[i + 1]; };
 const base = (a.find((x) => /^https?:/.test(x)) || 'http://127.0.0.1:8792').replace(/\/$/, '');
 const solo = opcion('solo')?.split(','), fotos = opcion('fotos'); if (fotos) fs.mkdirSync(fotos, { recursive: true });
-const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'mantenimiento', 'contratar', 'nosotros', 'contacto'];
+const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'mantenimiento', 'contratar', 'nosotros'];
 const resultados = [];
 let actual = null;
 const ok = (cond, texto, detalle = '') => { actual.pasos.push({ bien: !!cond, texto, detalle: cond ? '' : String(detalle).slice(0, 300) }); console.log(`  ${cond ? '✓' : '✗'} ${texto}${cond || !detalle ? '' : ` → ${String(detalle).slice(0, 200)}`}`); return !!cond; };
@@ -53,8 +53,8 @@ const PERSONAS = {
     await p.evaluate(() => scrollTo(0, 1300)); await espera(700); await p.evaluate(() => scrollTo(0, 1100)); await espera(700);
     ok(await p.evaluate(() => document.querySelector('.barra').getBoundingClientRect().top >= 0), 'al subir un poco, la barra de arriba vuelve');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#menu a.demo-m')]); await espera(1200);
-    ok(/contacto\.html/.test(p.url()), '«Contacto» de la barra lleva al formulario', p.url());
-    ok(await seVe(p, 'h1'), 'en Contacto el titular se ve al llegar');
+    ok(/nosotros\.html#contacto/.test(p.url()), '«Hablemos» de la barra lleva al formulario de Nosotros', p.url());
+    ok(await seVe(p, '#contacto h2'), 'al llegar se ve el titular del formulario');
     await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(400);
     await rellena(p, { mensaje: 'Somos tres y cogemos las citas por teléfono.' });
     await foto(p, '2-formulario');
@@ -91,16 +91,25 @@ const PERSONAS = {
     await foto(p, '1-servicios');
     await abre(p, 'plantillas'); await espera(1500);
     ok(await seVe(p, 'h1'), 'Plantillas tiene su titular');
-    const tabs = await p.$$('#plTabs [data-k], #plTabs button');
-    ok(tabs.length >= 13, 'salen las trece plantillas para elegir', `${tabs.length}`);
-    await toca(p, '#plTabs [data-k="gym"], #plTabs button'); await espera(1200);
+    const tabs = await p.$$('#plBarra .pl-of');
+    ok(tabs.length === 17, 'salen los trece oficios y las cuatro tiendas en una sola barra', `${tabs.length}`);
+    await toca(p, '#pl-taller'); await espera(1400);
+    ok(await p.$eval('#pl-taller', (e) => e.getAttribute('aria-selected') === 'true'), 'al tocar «Taller» queda elegido');
+    ok(await p.$eval('#plMovil', (i) => /previa\/taller-m\.webp/.test(i.src) && i.complete && i.naturalWidth > 0), 'el móvil de la escena enseña la web del taller');
+    ok(/oficios-web\/taller\/$/.test(await p.$eval('#plInfo a.boton.p', (a) => a.href)) && /oficios-web\/taller\/panel\/$/.test(await p.$eval('#plInfo a.boton.s', (a) => a.href)), 'la ficha lleva a su web y a su panel de ejemplo');
+    ok(/video\/taller\.mp4$/.test(await p.$eval('#plVideo', (e) => e.getAttribute('src'))) && /taller/.test(await texto(p, '#plVideoT')), 'el vídeo de abajo pasa a ser el del taller');
+    ok(await p.evaluate(() => getComputedStyle(document.getElementById('principal')).getPropertyValue('--kc').trim() !== ''), 'el fondo de la escena toma el color del taller');
     await toca(p, '#plPlay'); await espera(3500);
-    // el vídeo cabe en su hueco: no se monta sobre la tira de miniaturas ni sobre la ficha, y es 16:9
-    const cajaV = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const v = r('#plPanel'), t = r('#plTabs'), f = r('#plFicha'); return { sobreTira: Math.round(v.bottom - t.top), sobreFicha: Math.round(v.right - f.left), forma: v.width / v.height }; });
-    ok(cajaV.sobreTira <= 0 && cajaV.sobreFicha <= 0 && Math.abs(cajaV.forma - 16 / 9) < 0.03, 'el vídeo se ve entero: no pisa las miniaturas ni la ficha y mantiene su forma', JSON.stringify(cajaV));
+    const cajaV = await p.evaluate(() => { const v = document.querySelector('#plPanel').getBoundingClientRect(); return { forma: v.width / v.height, dentro: v.left >= 0 && v.right <= innerWidth }; });
+    ok(cajaV.dentro && Math.abs(cajaV.forma - 16 / 9) < 0.03, 'el vídeo se ve entero y mantiene su forma', JSON.stringify(cajaV));
     const v = await p.$eval('#plVideo', (e) => ({ src: e.currentSrc || e.src, estado: e.readyState, t: e.currentTime, error: e.error?.code || 0 })).catch(() => null);
     ok(v && v.src && !v.error && v.estado >= 2, 'el vídeo de la plantilla carga', JSON.stringify(v));
     ok(v && v.t > 0.2, 'y se reproduce al darle a reproducir', JSON.stringify(v));
+    ok(await p.evaluate(() => document.documentElement.classList.contains('iw-video')), 'mientras suena, el fondo animado se para');
+    await p.$eval('#guia', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
+    ok(await p.evaluate(() => { const r = document.querySelector('#plBarra').getBoundingClientRect(); return r.top >= 0 && r.top < 160; }), 'al bajar a la guía, la barra de negocios sigue arriba a mano');
+    await toca(p, '#pl-moda'); await espera(900);
+    ok(await p.$eval('#tiendas', (e) => !e.hidden) && await p.$eval('#plVisor', (e) => e.hidden) && await p.$eval('#plVideo', (e) => e.paused), 'al elegir una tienda, el vídeo se para y salen las cuatro tiendas');
     await foto(p, '2-plantillas');
     await abre(p, 'contratar');
     ok(!/\d\s?€/.test(await texto(p, 'main')), 'en Contratar no aparece ningún precio');
@@ -110,7 +119,7 @@ const PERSONAS = {
     await p.hover('#paso-alta').catch(() => {}); await espera(500);
     await foto(p, '3-contratar');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.hero-p a.boton.p')]); await espera(900);
-    ok(/contacto\.html/.test(p.url()), '«Pide tu demo gratuita» lleva al formulario', p.url());
+    ok(/nosotros\.html/.test(p.url()), '«Pide tu demo gratuita» lleva al formulario', p.url());
     await p.goBack({ waitUntil: 'load' }); await espera(1500);
     ok(/contratar\.html/.test(p.url()) && await seVe(p, 'h1') && await p.$$eval('.obj3d.en3d', (x) => x.length) >= 1, 'al volver atrás la página sigue entera, con su modelo');
     sinErrores(p, 'en todo el recorrido'); await p.close();
@@ -127,7 +136,7 @@ const PERSONAS = {
     ok(await p.evaluate(() => !!document.activeElement.closest('main') || location.hash === '#principal'), 'y al pulsarlo salta al contenido');
     // el foco se tiene que ver en todo lo que se puede pulsar
     const sinFoco = [];
-    for (const pag of ['index', 'contratar', 'contacto']) {
+    for (const pag of ['index', 'contratar', 'nosotros']) {
       await abre(p, pag);
       for (let n = 0; n < 34; n++) {
         await p.keyboard.press('Tab'); await espera(40);
@@ -137,7 +146,7 @@ const PERSONAS = {
       }
     }
     ok(!sinFoco.length, 'el foco se ve en todos los enlaces, botones y campos', [...new Set(sinFoco)].slice(0, 6).join(' | '));
-    await abre(p, 'contacto');
+    await abre(p, 'nosotros', '#contacto');
     await rellena(p, { nombre: 'Lucía Sanz', negocio: 'Academia', contacto: 'lucia@ejemplo.es' }, true);
     await p.keyboard.down('Control'); await p.keyboard.press('Enter'); await p.keyboard.up('Control'); await espera(300);
     if (!/Recibido/.test(await texto(p, '#hiloC'))) { await p.focus('#fEnviar'); await p.keyboard.press('Enter'); }
@@ -149,7 +158,7 @@ const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   despistado: ['Andrés se equivoca al rellenar: deja huecos, escribe mal el contacto, corrige y pulsa enviar dos veces', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
-    await abre(p, 'contacto');
+    await abre(p, 'nosotros', '#contacto');
     await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(300);
     await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(400);
     ok(await p.evaluate(() => { const e = document.querySelector('.paso.activo .error'); return e && !e.hidden && e.getBoundingClientRect().height > 0; }), 'si no pone el nombre, se lo dicen al lado del campo');
@@ -183,7 +192,7 @@ const PERSONAS = {
 
     // el servicio de formularios caído: tiene que quedar una salida
     const q = await pestana(b, { ancho: 390, alto: 844, corta: /formsubmit\.co/ });
-    await abre(q, 'contacto'); await rellena(q, { nombre: 'Andrés', negocio: 'Bar' }); await toca(q, '#fEnviar'); await espera(1500);
+    await abre(q, 'nosotros', '#contacto'); await rellena(q, { nombre: 'Andrés', negocio: 'Bar' }); await toca(q, '#fEnviar'); await espera(1500);
     ok(await q.$eval('#resultado', (e) => !e.hidden), 'si el envío falla, sale el plan B (WhatsApp, correo o copiar)', await q.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nota «${document.querySelector('#formNota')?.textContent}», ${location.href}`));
     ok(await q.$eval('#abrirWa', (e) => /wa\.me\/34699416366\?text=Hola/.test(e.href)), 'el botón de WhatsApp lleva el mensaje ya escrito');
     ok(await q.$eval('#abrirCorreo', (e) => /^mailto:impactwere@gmail\.com\?subject=/.test(e.href)), 'y el del correo también');
@@ -199,11 +208,7 @@ const PERSONAS = {
     await p.$eval('#servicios', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(400);
     const tarjetas = await p.$$eval('#servicios .srv', (l) => l.map((e) => ({ n: e.querySelectorAll('li').length, lista: getComputedStyle(e.querySelector('ul')).display !== 'none' })));
     ok(tarjetas.length === 6 && tarjetas.every((t) => t.n >= 4 && t.lista), 'cada uno de los seis servicios enseña su lista de lo que incluye', JSON.stringify(tarjetas));
-    await p.$eval('#webs', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
-    const fichas = await p.$$eval('#webs .tienda-m', (l) => l.map((e) => ({ href: e.getAttribute('href'), img: e.querySelector('img').getAttribute('src'), r: e.getBoundingClientRect() })).map((f) => ({ href: f.href, img: f.img, fuera: f.r.left < -1 || f.r.right > innerWidth + 1 })));
-    ok(fichas.length === 6 && fichas.every((f) => f.href && !f.fuera), 've los seis ejemplos abiertos y ninguno se sale de la pantalla', JSON.stringify(fichas));
-    for (const f of fichas) { const r = await p.evaluate((u) => fetch(u).then((x) => x.ok).catch(() => false), f.img); ok(r, `la captura ${f.img} existe`); }
-    for (const f of fichas.filter((x) => !/^https:/.test(x.href))) { const r = await p.evaluate((u) => fetch(u).then((x) => x.ok).catch(() => false), f.href); ok(r, `el ejemplo ${f.href} abre`); }
+    ok(!(await p.$('#webs')) && !(await p.$('#probada')), 'en Servicios ya no están los ejemplos (ahora en Plantillas) ni el bloque de pruebas');
     ok(!(await p.$('a[href*="trabajos.html"]')), 'ya no queda ningún enlace a la página de trabajos');
     await p.$eval('#modulos .mod-cta', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(400);
     ok((await p.$$eval('#modulos .mod', (l) => l.length)) === 8 && await seVe(p, '#modulos .mod-cta'), 've el catálogo de módulos y cómo pedir otra cosa');
@@ -214,7 +219,7 @@ const PERSONAS = {
     const pregunta = async (q) => { await p.$eval('#muTxt', (e, v) => { e.value = v; }, q); await p.$eval('#muForm', (f) => f.requestSubmit()); await espera(1500); return p.$eval('#muMsgs', (m) => { const b = [...m.querySelectorAll('.mu-m.bot')].pop(); const a = b.nextElementSibling; return { t: b.innerText, enlaces: a && a.classList.contains('mu-acc') ? [...a.children].map((x) => x.href) : [] }; }); };
     let r = await pregunta('¿Cuánto cuesta una web para mi bar?');
     ok(/negociable/.test(r.t) && /demo gratuita y sin compromiso/.test(r.t) && !/\d+ ?€/.test(r.t), 'si pregunta el precio: es negociable, demo gratuita sin compromiso y ninguna cifra inventada', r.t);
-    ok(r.enlaces.some((h) => /contacto\.html/.test(h)), 'y le deja el enlace para pedir la demo');
+    ok(r.enlaces.some((h) => /nosotros\.html#contacto/.test(h)), 'y le deja el enlace para pedir la demo');
     r = await pregunta('¿me hacéis la declaración de la renta?');
     ok(/persona del equipo/.test(r.t) && r.enlaces.some((h) => /wa\.me\/34699416366\?text=.*renta/.test(h)), 'lo que no sabe no se lo inventa: lo pasa a una persona con la pregunta ya escrita', r.t);
     r = await pregunta('<img src=x onerror=alert(1)>');
@@ -228,14 +233,19 @@ const PERSONAS = {
     sinErrores(p, 'al usar el asistente'); foto(p, 'asistente');
     await p.close();
     const q = await pestana(b, { ancho: 1366, alto: 768, tactil: false });
-    await abre(q, 'servicios', '#webs'); await espera(600);
-    ok(await seVe(q, '#ejPortatil') && await seVe(q, '#webs .tienda-m'), 'en el ordenador ve el portátil y los ejemplos');
-    await q.hover('#webs .tienda-m:nth-child(3)'); await espera(300);
-    ok(await q.$eval('#webs .tienda-m:nth-child(3)', (e) => e.classList.contains('viendo')), 'al pasar por un ejemplo se marca (y se enseña en el portátil)');
+    await abre(q, 'plantillas', '#tiendas'); await espera(1500);
+    ok(await q.$eval('#pl-suple', (e) => e.getAttribute('aria-selected') === 'true') && await seVe(q, '#tiendas'), 'con plantillas.html#tiendas llega a las cuatro tiendas, ya elegidas en la barra');
+    await q.evaluate(() => scrollTo(0, 0)); await espera(800);
+    ok(await seVe(q, '#plPortatil') && await q.$eval('#plMovil', (i) => /tienda-suplementos-m\.webp/.test(i.src)), 'arriba, el portátil y el móvil enseñan la tienda elegida');
+    const tiendas = await q.$$eval('#tiendas .pl-tienda', (l) => l.map((e) => [...e.querySelectorAll('a')].map((a) => a.getAttribute('href'))).flat());
+    ok(tiendas.length === 8, 'cada una de las cuatro tiendas tiene su enlace a la tienda y a su panel', JSON.stringify(tiendas));
+    for (const u of tiendas) { const r = await q.evaluate((x) => fetch(x).then((y) => y.ok).catch(() => false), u); ok(r, `el ejemplo ${u} abre`); }
+    const muelle = await q.evaluate(() => { const r = [...document.querySelectorAll('#muelle .mu-b')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getBoundingClientRect()); return r.length >= 2 && r.every((x) => Math.abs(x.top + x.height / 2 - (r[0].top + r[0].height / 2)) < 3); });
+    ok(muelle, 'los botones de llamar, WhatsApp y asistente van en fila, no en columna');
     ok(await seVe(q, '.mu-tel') && /699 41 63 66/.test(await q.$eval('.mu-tel', (e) => e.textContent)), 'abajo a la derecha tiene también el teléfono');
     await q.click('#muAs'); await espera(400); await q.keyboard.press('Escape'); await espera(300);
     ok(!(await seVe(q, '#muPanel')), 'el asistente se cierra con Escape');
-    sinErrores(q, 'al mirar los ejemplos'); foto(q, 'webs');
+    sinErrores(q, 'al mirar las tiendas'); foto(q, 'tiendas');
     await q.close();
   }],
   sinjs: ['Un navegador sin JavaScript (o que lo bloquea): todo lo importante se tiene que poder leer y usar', async (b) => {
@@ -249,7 +259,7 @@ const PERSONAS = {
       });
       ok(r.h1 && r.menu >= 8 && !r.n && r.ancho <= 391, `${pag}: se lee entera sin JavaScript`, `titular ${r.h1}, menú ${r.menu}, ${r.n} textos ocultos (${r.ocultos.join(' / ')}), ancho ${r.ancho}`);
     }
-    await abre(p, 'contacto');
+    await abre(p, 'nosotros', '#contacto');
     const f = await p.evaluate(() => { const f = document.querySelector('#formSol'); const campos = [...f.querySelectorAll('input:not([type=hidden]):not(.miel),textarea')].filter((e) => e.getBoundingClientRect().height > 0 && e.tabIndex >= 0).length; return { accion: f.getAttribute('action') || '', metodo: f.method, campos, enviar: !!f.querySelector('[type=submit]') && f.querySelector('[type=submit]').getBoundingClientRect().height > 0 }; });
     ok(/^https:\/\/formsubmit\.co\//.test(f.accion) && f.metodo === 'post' && f.campos >= 5 && f.enviar, 'el formulario funciona como formulario normal (todos los campos a la vista y con destino)', JSON.stringify(f));
     ok(await p.evaluate(() => [...document.querySelectorAll('a[href^="tel:"], a[href^="https://wa.me"]')].some((e) => e.getBoundingClientRect().height > 0)), 'y siempre hay un teléfono o WhatsApp que pulsar');
@@ -259,7 +269,7 @@ const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   sin3d: ['Un aparato sin 3D (three.js no llega o no hay WebGL): la web se ve con sus imágenes de reserva', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768, corta: /cdn\.jsdelivr\.net/ });
-    for (const pag of ['index', 'servicios', 'seguridad', 'contratar', 'contacto']) {
+    for (const pag of ['index', 'servicios', 'seguridad', 'contratar', 'nosotros']) {
       await abre(p, pag); await recorre(p, 200); await espera(600);
       const r = await p.evaluate(() => {
         const cajas = [...document.querySelectorAll('.obj3d')].filter((e) => e.getBoundingClientRect().height > 40);
@@ -311,7 +321,7 @@ const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   enlaces: ['Alguien llega con un enlace viejo, escribe mal una dirección o gira el móvil a mitad', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
-    for (const [viejo, nuevo] of [['#plantillas', /plantillas\.html/], ['#trabajos', /servicios\.html#webs/], ['#seguridad', /seguridad\.html/], ['#trato', /nosotros\.html#trato/]]) {
+    for (const [viejo, nuevo] of [['#plantillas', /plantillas\.html/], ['#trabajos', /plantillas\.html/], ['#seguridad', /seguridad\.html/], ['#trato', /plantillas\.html#guia/], ['#contacto', /nosotros\.html#contacto/]]) {
       await abre(p, 'index', viejo); await espera(500);
       ok(nuevo.test(p.url()), `el enlace antiguo index.html${viejo} lleva a su página nueva`, p.url());
     }
@@ -354,22 +364,18 @@ const PERSONAS = {
     await p.close();
   }],
   // ---------------------------------------------------------------------------------------------
-  lucia: ['Lucía, dueña de una clínica de fisio, mira en el móvil cómo quedaría su web con el asistente', async (b) => {
+  lucia: ['Lucía, dueña de una clínica de fisio, mira en el móvil cómo quedaría su web y pide la suya', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
-    await abre(p, 'plantillas');
-    await toca(p, '.pv-of[data-k="fisio"]'); await espera(900);
-    ok(await p.$eval('#pl-fisio', (e) => e.getAttribute('aria-selected') === 'true'), 'al tocar «Fisioterapia» en la maqueta, arriba también se elige su vídeo');
-    // la web de ejemplo es una captura de la web publicada del oficio (previa/<oficio>-m.webp en el móvil)
-    ok(await p.$eval('#pvSitio img.pv-captura', (i) => /previa\/fisioterapia-m\.webp/.test(i.src) && i.complete && i.naturalWidth > 0).catch(() => false), 'la web de ejemplo pasa a ser la de una clínica de fisio (su captura carga)');
-    ok(/oficios-web\/fisioterapia\//.test(await p.$eval('#pvReal', (a) => (a.hidden ? '' : a.href))), 'y el enlace abre la web de ejemplo de fisioterapia');
-    await p.$eval('.pv-escena', (e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }));
-    let n = 0; for (let i = 0; i < 40 && n < 4; i++) { await espera(500); n = await p.$$eval('#pvChat .pv-msg:not(.pv-pensando)', (x) => x.length); }
-    ok(n >= 4, 'en el móvil de la maqueta el asistente reserva la cita de principio a fin', n);
-    ok(await p.evaluate(() => document.documentElement.scrollWidth <= screen.width), 'la maqueta cabe a lo ancho');
-    await foto(p, 'maqueta-web');
-    await toca(p, '#pvPausa'); await espera(300);
-    ok(await p.$eval('#pvPausa', (x) => x.getAttribute('aria-pressed') === 'true'), 'la animación se puede pausar');
-    ok(/negocio=Fisioterapia/.test(await p.$eval('#pvQuiero', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio al formulario');
+    await abre(p, 'plantillas', '#fisioterapia'); await espera(900);
+    ok(await p.$eval('#pl-fisio', (e) => e.getAttribute('aria-selected') === 'true'), 'con el enlace plantillas.html#fisioterapia llega ya elegida la fisio');
+    ok(await p.evaluate(() => { const r = document.querySelector('#pl-fisio').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'y la barra la deja a la vista aunque esté lejos del principio');
+    ok(await p.$eval('#plMovil', (i) => /previa\/fisioterapia-m\.webp/.test(i.src) && i.complete && i.naturalWidth > 0), 'el móvil enseña la web de una clínica de fisio (su captura carga)');
+    ok(await p.evaluate(() => { const f = getComputedStyle(document.getElementById('plFoto')).backgroundImage; return /fondo-fisioterapia/.test(f); }), 'el fondo de la escena es el de la fisio');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= screen.width), 'la escena cabe a lo ancho');
+    await foto(p, 'escena');
+    ok(/negocio=Fisioterapia/.test(await p.$eval('#plInfo .pl-quiero', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio al formulario');
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#plInfo .pl-quiero')]); await espera(1500);
+    ok(/nosotros\.html/.test(p.url()) && await p.$eval('#fNegocio', (e) => /fisio/i.test(e.value)).catch(() => false), 'y en el formulario aparece ya su negocio', p.url());
     ok(!p.errores.length, 'sin errores de JavaScript', p.errores.join(' | '));
     await p.close();
   }],

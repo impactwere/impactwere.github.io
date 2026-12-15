@@ -59,3 +59,8 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - El MP4 de la intro sale de esta misma escena: `Recursos_ImpactWere/Marca/videos/intro-logotipo/`. Si cambia la escena, hay que volver a grabarlo.
 - **No escribir a mano entre `<!-- comun:… -->`**: `construir.py` lo sustituye por `partes/`. Pasó con los enlaces del dossier y con la sección
   «Pruébalas tú» de Plantillas (dic. 2026). Ahora avisa con «SE PIERDE»; una línea para una sola página se pone en `partes/` con `data-solo="plantillas"`.
+- **Plantillas** (dic. 2026): una sola barra de negocios arriba manda en toda la página (escena portátil+móvil+fondo, ficha, vídeo, avisos del
+  panel de la guía). Los datos de cada negocio salen de `PLANTILLAS` (js/comun.js) y las tiendas y los avisos, de `js/plantillas.js`. Si se
+  añade un oficio: su `ejemplos/pantallas/<vídeo>.jpg` (960×504), `fondo-<vídeo>.jpg`, `previa/<vídeo>-m.webp` y sus avisos en `AVISOS`.
+- **Contacto vive en Nosotros** (`nosotros.html#contacto`). `contacto.html` solo redirige, para no romper enlaces viejos; no añadir nada allí.
+- El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).

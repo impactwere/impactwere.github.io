@@ -143,7 +143,7 @@ const campo = (() => {
   // el fondo se dibuja a 30 fotogramas por segundo (se mueve despacio: no se nota y deja sitio a los modelos 3D y al scroll)
   let ultimo = 0;
   function bucle(t) {
-    if (document.hidden || reducido || ritmo.nivel > 1) { corriendo = false; return; }   // nivel 2 de ahorro: el fondo se queda quieto
+    if (document.hidden || reducido || ritmo.nivel > 1 || raiz.classList.contains('iw-video')) { corriendo = false; return; }   // nivel 2 de ahorro (o un vídeo en marcha): el fondo se queda quieto
     const dt = t - ultimo; if (dt >= (ritmo.nivel ? 62 : 30)) { dibujar(ultimo ? Math.min(4, dt / 16.7) : 1); ultimo = t; }
     requestAnimationFrame(bucle);
   }
@@ -152,7 +152,17 @@ const campo = (() => {
   addEventListener('resize', medir); document.addEventListener('visibilitychange', () => { if (!hayIntro()) arranca(); });
   addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
   if (reducido) dibujar(); else { dibujar(); trasIntro(arranca); }
-  return { destello() { destello = 1; }, empuja(yo) { if (!reducido) nueva(yo, true, true); } };
+  return { destello() { destello = 1; }, empuja(yo) { if (!reducido) nueva(yo, true, true); }, sigue() { if (!hayIntro()) arranca(); } };
+})();
+
+// ---------- mientras suena un vídeo, el fondo animado se para: todo el trabajo del navegador es para el vídeo ----------
+(() => {
+  const algunoSuena = () => [...document.querySelectorAll('video')].some((x) => !x.paused && !x.ended);
+  document.addEventListener('play', (e) => { if (e.target.tagName === 'VIDEO') raiz.classList.add('iw-video'); }, true);
+  for (const t of ['pause', 'ended', 'emptied']) document.addEventListener(t, (e) => {
+    if (e.target.tagName !== 'VIDEO' || algunoSuena()) return;
+    raiz.classList.remove('iw-video'); campo.sigue();
+  }, true);
 })();
 
 // ---------- luz del cursor, tarjetas iluminadas, palabras gigantes y barra de lectura ----------
@@ -223,7 +233,7 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
 (() => {
   if (!document.body.classList.contains('pagina-inicio')) return;
   const h = decodeURIComponent(location.hash.slice(1)); if (!h || h === 'inicio' || h === 'principal') return;
-  const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#panel', trabajos: 'servicios.html#webs', trato: 'nosotros.html#trato', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'contacto.html' };
+  const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#guia', trabajos: 'plantillas.html', trato: 'plantillas.html#guia', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'nosotros.html#contacto' };
   const plantilla = ORDEN.find((k) => k === h || PLANTILLAS[k].video === h);
   const destino = PAGINA[h] || (plantilla ? `plantillas.html#${h}` : null);
   if (destino) location.replace(destino);

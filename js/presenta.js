@@ -1,15 +1,25 @@
-/* Vídeo de presentación de la portada: se carga solo cuando el visitante pulsa «Ver el vídeo» (preload="none") y suena con sus controles. */
+/* Vídeo de presentación de la portada (index.html #video): 1080p en el ordenador y 720p en el móvil (dos <source>).
+   No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, cuando el ratón o el dedo van hacia él,
+   empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js). */
 (() => {
   const caja = document.getElementById('presentaV');
   const video = document.getElementById('presentaVideo');
   const boton = document.getElementById('presentaPlay');
   if (!caja || !video || !boton) return;
+  const prepara = (nivel) => { if (video.preload !== 'auto' && video.preload !== nivel) video.preload = nivel; };
+  if ('IntersectionObserver' in window) {
+    const cerca = new IntersectionObserver((es) => { if (es[0].isIntersecting) { prepara('metadata'); cerca.disconnect(); } }, { rootMargin: '400px 0px' });
+    cerca.observe(caja);
+  }
+  for (const ev of ['pointerenter', 'pointerdown', 'focusin']) caja.addEventListener(ev, () => prepara('auto'), { passive: true });
   boton.addEventListener('click', () => {
-    caja.classList.add('suena');
+    prepara('auto');
+    caja.classList.add('suena', 'cargando');
     video.controls = true;
     const p = video.play();
-    if (p && p.catch) p.catch(() => {});
-    video.focus();
+    if (p && p.catch) p.catch(() => caja.classList.remove('cargando'));
+    video.focus({ preventScroll: true });
   });
-  video.addEventListener('ended', () => { caja.classList.remove('suena'); video.controls = false; boton.focus(); });
+  video.addEventListener('playing', () => caja.classList.remove('cargando'));
+  video.addEventListener('ended', () => { caja.classList.remove('suena'); video.controls = false; boton.focus({ preventScroll: true }); });
 })();

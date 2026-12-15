@@ -35,16 +35,15 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
 <!-- /comun:cabeza -->
-<title>Plantillas de asistentes de WhatsApp · ImpactWere</title>
-<meta name="description" content="Trece asistentes de WhatsApp grabados funcionando, del gimnasio a la clínica dental, la peluquería o el taller. Y el panel desde el que tu equipo lo ve todo.">
+<title>Plantillas de webs, asistentes y tiendas · ImpactWere</title>
+<meta name="description" content="Elige tu negocio y mira su web, su asistente de WhatsApp y su panel funcionando: trece oficios y cuatro tiendas de ejemplo, con datos de demostración.">
 <meta property="og:title" content="Plantillas de asistentes de WhatsApp · ImpactWere">
-<meta property="og:description" content="Trece asistentes de WhatsApp grabados funcionando, uno por oficio, y el panel de tu equipo.">
+<meta property="og:description" content="Elige tu negocio y mira su web, su asistente de WhatsApp y su panel funcionando.">
 <meta property="og:url" content="https://impactwere.com/plantillas.html">
 <link rel="canonical" href="https://impactwere.com/plantillas.html">
 <link rel="stylesheet" href="css/previa.css">
+<link rel="stylesheet" href="css/plantillas.css">
 <script src="js/plantillas.js" defer></script>
-<script src="js/previa-webs.js" defer></script>
-<script src="js/previa.js" defer></script>
 <script src="js/panel.js" defer></script>
 <script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 </head>
@@ -65,37 +64,52 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
       <a href="./" data-p="inicio" class="solo-icono" aria-label="Inicio"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><b>Inicio</b></a>
       <a href="servicios.html" data-p="servicios"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg><b>Servicios</b></a>
       <a href="plantillas.html" data-p="plantillas" aria-current="page"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h16A2.5 2.5 0 0 1 22.5 6v10a2.5 2.5 0 0 1-2.5 2.5h-9l-5 4v-4H4A2.5 2.5 0 0 1 1.5 16V6A2.5 2.5 0 0 1 4 3.5zm6 4.2v6.6l5.6-3.3z" fill="currentColor"/></svg><b>Plantillas</b></a>
-      <a href="seguridad.html" data-p="seguridad"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6zm-1.2 13.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z" fill="currentColor"/></svg><b>Seguridad</b></a>
       <a href="mantenimiento.html" data-p="mantenimiento" class="ancho"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg><b>Mantenimiento</b></a>
+      <a href="seguridad.html" data-p="seguridad"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6zm-1.2 13.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z" fill="currentColor"/></svg><b>Seguridad</b></a>
       <a href="contratar.html" data-p="contratar"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v1.5H2V7a2 2 0 0 1 2-2zM2 11h20v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3.5 3.5v1.6h4.5v-1.6z" fill="currentColor"/></svg><b>Contratar</b></a>
       <a href="nosotros.html" data-p="nosotros"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM14.5 19c.1-2-.6-3.7-1.8-4.9 3.7-.8 8.3.8 8.3 4.9z" fill="currentColor"/></svg><b>Nosotros</b></a>
-      <a href="contacto.html" data-p="contacto" class="demo-m"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.3 21 3.5l-6.6 17.8-3.3-7.6z" fill="currentColor"/></svg><b>Contacto</b></a>
+      <a href="nosotros.html#contacto" class="demo-m"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.3 21 3.5l-6.6 17.8-3.3-7.6z" fill="currentColor"/></svg><b>Hablemos</b></a>
     </nav>
-    <div class="acciones-cab"><a class="rapido" href="tel:+34699416366" aria-label="Llamar al 699 41 63 66"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.6 4.4-2.1 1.6a12 12 0 0 0 5.8 5.8l1.6-2.1 4.4 1.6v2.6a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.6 5.5a2 2 0 0 1 2-2z" fill="currentColor"/></svg></a><a class="rapido wa" href="https://wa.me/34699416366?text=Hola%2C%20me%20interesa%20lo%20que%20hac%C3%A9is%20en%20ImpactWere%20para%20mi%20negocio." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5zm5.3 13.3c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.1.3.7 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z" fill="currentColor"/></svg></a><a class="boton p" href="contacto.html" data-p="contacto"><span class="b-largo">Solicita el servicio</span><span class="b-corto">Contacto</span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+    <div class="acciones-cab"><a class="rapido" href="tel:+34699416366" aria-label="Llamar al 699 41 63 66"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.6 4.4-2.1 1.6a12 12 0 0 0 5.8 5.8l1.6-2.1 4.4 1.6v2.6a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.6 5.5a2 2 0 0 1 2-2z" fill="currentColor"/></svg></a><a class="rapido wa" href="https://wa.me/34699416366?text=Hola%2C%20me%20interesa%20lo%20que%20hac%C3%A9is%20en%20ImpactWere%20para%20mi%20negocio." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5zm5.3 13.3c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.1.3.7 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z" fill="currentColor"/></svg></a><a class="boton p" href="nosotros.html#contacto"><span class="b-largo">Solicita el servicio</span><span class="b-corto">Hablemos</span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
   </div></div>
 </header>
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion seccion-cine" id="plantillas">
-    <span class="palabra" aria-hidden="true">plantillas · plantillas</span>
+  <div class="pl-barra-caja" id="plBarraCaja">
+    <div class="pl-barra" role="tablist" aria-label="Tipo de negocio" id="plBarra"></div>
+    <button type="button" class="pl-fl pl-ant" id="plAnt" aria-label="Ver los negocios anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="pl-fl pl-sig" id="plSig" aria-label="Ver más negocios" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <section class="pl-hero" id="plantillas" style="--k:var(--gym)" aria-labelledby="plT">
+    <div class="pl-fondo" aria-hidden="true"><span class="pl-foto" id="plFoto"></span><span class="pl-luz"></span><span class="pl-suelo"></span><span class="pl-iconos" id="plIconos"></span></div>
+    <div class="env">
+      <div class="pl-cab">
+        <span class="antetitulo"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Plantillas · web, asistente y panel</span>
+        <h1 id="plT" class="como-h2">Elige tu negocio y <span class="trazo">míralo funcionando</span>.</h1>
+      </div>
+      <div class="pl-escena" id="plEscena" role="tabpanel" aria-labelledby="pl-gym">
+        <div class="pl-aparatos">
+          <div class="obj3d pl-portatil" id="plPortatil" data-3d="3d/portatil.glb" data-zoom="0.98" data-una-vez data-fija data-pantallas="" data-angulo="-0.32" data-alto="0.3" aria-hidden="true"><img class="obj-reserva" src="render/modelo-portatil.webp" alt="" width="900" height="786" decoding="async"></div>
+          <div class="pl-movil" aria-hidden="true"><span class="pl-movil-isla"></span><div class="pl-movil-pantalla"><img id="plMovil" src="previa/gimnasio-m.webp" alt="" width="780" height="3800" decoding="async"></div></div>
+        </div>
+        <div class="pl-info" id="plInfo" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion pl-sec" id="video" aria-labelledby="plVideoT">
     <div class="env">
       <div class="cabeza">
-        <div class="cabeza-con-ico"><img class="cabeza-ico" src="render/ico-video.webp" alt="" width="288" height="288" loading="lazy" decoding="async"><div><span class="antetitulo"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Asistentes de WhatsApp · listos para adaptar</span><h1 class="como-h2">Trece plantillas, <span class="trazo">grabadas funcionando</span>.</h1></div></div>
-        <p class="entradilla">Un minuto por oficio. En los de citas ves la web de ejemplo, una reserva con el asistente y el panel donde aparece; en gimnasio y restaurante, el asistente y su panel. Son grabaciones de pantalla con datos de demostración.</p>
+        <div><span class="antetitulo" id="plVidAnte"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>El vídeo · grabado funcionando</span><h2 id="plVideoT">Así se usa en <span class="trazo" id="plVidNombre">un gimnasio</span>.</h2></div>
+        <p class="entradilla" id="plVidTxt">Un minuto de grabación de pantalla con datos de demostración.</p>
       </div>
-      <div class="teatro cine" id="cine" style="--k:var(--gym)">
-        <div class="escenario-v" id="escenarioV">
-          <canvas class="ambiente" id="ambiente" width="48" height="27" aria-hidden="true"></canvas>
-          <div class="haz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <canvas class="reflejo" id="reflejo" width="160" height="90" aria-hidden="true"></canvas>
-          <div class="pantalla-v" id="plPanel" role="tabpanel" aria-labelledby="pl-gym" style="--k:var(--gym)">
-            <video id="plVideo" playsinline webkit-playsinline preload="metadata" poster="video/gimnasio.jpg" src="video/gimnasio.mp4"></video>
-            <span class="barrido" aria-hidden="true"></span>
-            <span class="hojear" id="hojear" aria-hidden="true"><span class="hojear-img"></span><span class="hojear-linea"></span></span>
-            <p class="aviso-v" id="plAviso" role="status" hidden></p>
-            <span class="sello" id="plSello"><i class="ic" style="--i:url(/iconos/h04-01.png)"></i>Gimnasio · 57 s</span>
-            <button class="velo-v" type="button" id="plPlay"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b id="plPlayTxt">Ver el vídeo</b></span></button>
+      <div class="pl-visor" id="plVisor">
+        <div class="pantalla-v" id="plPanel" style="--k:var(--gym)" tabindex="-1">
+          <video id="plVideo" playsinline webkit-playsinline preload="metadata" poster="video/gimnasio.jpg" src="video/gimnasio.mp4"></video>
+          <p class="aviso-v" id="plAviso" role="status" hidden></p>
+          <span class="sello" id="plSello"><i class="ic" style="--i:url(/iconos/h04-01.png)"></i>Gimnasio · 57 s</span>
+          <button class="velo-v" type="button" id="plPlay"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b id="plPlayTxt">Ver el vídeo</b></span></button>
             <div class="mandos" id="mandos">
               <button type="button" class="m-btn" id="mPlay" aria-label="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l13-7.5z" fill="currentColor"/><path class="i-pausa" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg></button>
               <div class="linea-t" id="lineaT" role="slider" tabindex="0" aria-label="Avance del vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0:00">
@@ -107,58 +121,24 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
               <button type="button" class="m-btn" id="mSon" aria-label="Quitar el sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path class="i-son" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="i-mudo" d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
               <button type="button" class="m-btn" id="mGrande" aria-label="Ver a pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
-          </div>
         </div>
-        <div class="ficha luz" id="plFicha"></div>
       </div>
-      <div class="tira-caja" id="plCaja">
-        <div class="tira" role="tablist" aria-label="Plantillas" id="plTabs"></div>
-        <button type="button" class="tira-fl tira-ant" id="plAnt" aria-label="Ver las plantillas anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="tira-fl tira-sig" id="plSig" aria-label="Ver más plantillas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
+      <ul class="pl-tiendas" id="tiendas" aria-label="Tiendas de ejemplo" hidden>
+        <li class="pl-tienda" style="--k:var(--t-suple)"><span class="pl-tienda-foto"><img src="ejemplos/suplementos.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>Forja Nutrición</b><small>Tienda de suplementos</small></span><span class="pl-tienda-l"><a href="tiendas/suplementos/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de suplementos en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/suplementos/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de suplementos en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
+        <li class="pl-tienda" style="--k:var(--t-moda)"><span class="pl-tienda-foto"><img src="ejemplos/moda.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>Lona &amp; Hilo</b><small>Tienda de moda</small></span><span class="pl-tienda-l"><a href="tiendas/moda/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de moda en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/moda/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de moda en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
+        <li class="pl-tienda" style="--k:var(--t-perfu)"><span class="pl-tienda-foto"><img src="ejemplos/perfumeria.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>Ámbar y Lirio</b><small>Tienda de perfumería</small></span><span class="pl-tienda-l"><a href="tiendas/perfumeria/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de perfumeria en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/perfumeria/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de perfumeria en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
+        <li class="pl-tienda" style="--k:var(--t-alim)"><span class="pl-tienda-foto"><img src="ejemplos/alimentacion.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>La Despensa de Olmo</b><small>Tienda de alimentación</small></span><span class="pl-tienda-l"><a href="tiendas/alimentacion/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de alimentacion en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/alimentacion/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de alimentacion en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
+      </ul>
     </div>
   </section>
 
-  <section class="seccion seccion-web" id="web">
-    <span class="palabra" aria-hidden="true">tu web · tu web · tu web</span>
+  <section class="seccion pl-sec" id="guia" aria-labelledby="guiaT">
     <div class="env">
       <div class="cabeza">
-        <div><span class="antetitulo" style="color:var(--led2)"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Web + asistente · webs de ejemplo</span><h2>Y así quedaría <span class="trazo">tu web</span>, con el asistente dentro.</h2></div>
-        <p class="entradilla">Cada plantilla trae su página: tus servicios, tus precios, tu equipo y un botón que abre el chat, donde el asistente reserva solo. En el navegador ves la web de ejemplo del oficio y en el móvil, una animación del chat. Todo con datos de demostración.</p>
+        <div><span class="antetitulo" style="color:var(--led2)"><i class="ic" style="--i:url(/iconos/h02-04.png)"></i>Guía</span><h2 id="guiaT">Cómo funciona en <span class="trazo" id="plGuiaNombre">tu gimnasio</span>.</h2></div>
+        <p class="entradilla">El cliente escribe, el asistente resuelve lo de siempre y tu equipo decide lo demás desde un panel en el navegador, sin instalar nada.</p>
       </div>
-      <div class="pv-barra-of"><div class="pv-oficios" id="pvOficios" aria-label="Elige el oficio de la maqueta"></div></div>
-      <div class="pv-escena" id="pvEscena" role="img" aria-label="Maqueta animada con datos de demostración">
-        <div class="pv-nave">
-          <div class="pv-nave-barra" aria-hidden="true"><i></i><i></i><i></i><span class="pv-url"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="pvDominio">web de ejemplo</span></span></div>
-          <div class="pv-vista" id="pvVista" aria-hidden="true">
-            <div class="pv-sitio" id="pvSitio"></div>
-            <span class="pv-fab" id="pvFab"><svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="currentColor"/></svg></span>
-            <div class="pv-toast" id="pvToast"><span class="pv-toast-ic"><i class="ic" style="--i:url(/iconos/h02-01.png)"></i></span><span><small>Panel · nueva reserva</small><b id="pvAvisoTxt"></b></span></div>
-            <svg class="pv-cursor" id="pvCursor" viewBox="0 0 22 22"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          </div>
-        </div>
-        <div class="pv-movil" aria-hidden="true">
-          <div class="pv-movil-cab"><span class="pv-avatar" id="pvAvatar"></span><span><b id="pvChatNombre"></b><small>cuenta de empresa · asistente</small></span></div>
-          <div class="pv-chat" id="pvChat"></div>
-          <div class="pv-entrada"><span class="pv-escribe" id="pvEscribe"></span><span class="pv-enviar"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l2.6 8.5z" fill="currentColor"/></svg></span></div>
-        </div>
-      </div>
-      <div class="pv-control">
-        <button type="button" class="pv-pausa" id="pvPausa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="i-play" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><b>Pausar la animación</b></button>
-        <a class="pv-real" id="pvReal" href="https://impactwere.com/dental-web/" target="_blank" rel="noopener" hidden>Abrir la web de ejemplo en otra pestaña<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="pv-real pv-todas" href="#probar">Ver las 13 webs de ejemplo con su panel</a>
-        <a class="pv-quiero" id="pvQuiero" href="contacto.html">La quiero para mi negocio</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="seccion" id="panel">
-    <span class="palabra" aria-hidden="true">avisos · avisos · avisos</span>
-    <div class="env">
-      <div class="cabeza">
-        <div><span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(/iconos/h02-04.png)"></i>El panel de tu equipo</span><h2>Lo que el bot no decide, le llega <span class="trazo">a tu equipo</span>.</h2></div>
-        <p class="entradilla">Un panel en el navegador, sin instalar nada. Cada aviso trae lo que el cliente estaba haciendo y se resuelve con un botón.</p>
-      </div>
+      <div class="pl-guia-bloque" id="panel">
       <div class="flujo" role="img" aria-label="Cómo funciona: el cliente escribe, el asistente contesta y el panel recibe lo que necesita una persona">
         <div class="paso-f luz" style="--k:var(--auto)"><span class="cuadro"><i class="ic" style="--i:url(/iconos/h01-04.png)"></i></span><span><b>Tu cliente escribe</b><small>cuando quiere, a cualquier hora</small></span></div>
         <span class="hilo" aria-hidden="true"></span>
@@ -168,7 +148,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
       </div>
       <div class="panel-g">
         <div class="ventana" id="ventana">
-          <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span>Panel de tu negocio</span><em><i class="ic" style="--i:url(/iconos/h01-03.png)"></i><b id="vHechos">0 resueltos</b></em></div>
+          <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span id="vNombre">Panel de tu negocio</span><em><i class="ic" style="--i:url(/iconos/h01-03.png)"></i><b id="vHechos">0 resueltos</b></em></div>
           <div class="v-cuerpo">
             <div class="v-menu" aria-hidden="true"><b><i class="ic" style="--i:url(/iconos/h02-10.png)"></i>Hoy <em id="pCuenta">0</em></b><span><i class="ic" style="--i:url(/iconos/h02-01.png)"></i>Agenda</span><span><i class="ic" style="--i:url(/iconos/h01-02.png)"></i>Conversaciones</span><span><i class="ic" style="--i:url(/iconos/h01-07.png)"></i>Avisos</span><span><i class="ic" style="--i:url(/iconos/h02-12.png)"></i>Quién hizo qué</span></div>
             <div class="v-lista" id="pLista" aria-label="Avisos de ejemplo del panel"></div>
@@ -185,40 +165,28 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
           <p class="pista"><i class="ic" style="--i:url(/iconos/h08-11.png)"></i>Pulsa tú los botones del panel</p>
         </div>
       </div>
+      </div>
+      <div class="pl-guia-bloque">
+        <h3 class="pl-guia-t">Cómo lo ponemos en marcha</h3>
+        <ol class="pl-pasos">
+          <li class="luz"><span class="num">1</span><h4>Demo con tu negocio</h4><p>Montamos la plantilla con tus horarios, precios y productos, para que veas cómo quedaría antes de decidir nada.</p></li>
+          <li class="luz"><span class="num">2</span><h4>Lo ajustamos contigo</h4><p>Textos, casos especiales y qué pasa siempre por una persona. Lo probamos con cientos de conversaciones simuladas.</p></li>
+          <li class="luz"><span class="num">3</span><h4>Prueba real y entrega</h4><p>Desde un móvil que no es nuestro: reservas, pagos de prueba y un reinicio del servidor sin perder nada. Después, 15 minutos para enseñar el panel a tu equipo.</p></li>
+          <li class="luz"><span class="num">4</span><h4>Lo mantenemos</h4><p>15 días de garantía de montaje y, a partir de ahí, mantenimiento mensual: vigilancia, copias, arreglos y tus cambios.</p></li>
+        </ol>
+      </div>
+      <div class="pl-guia-bloque">
+        <h3 class="pl-guia-t">A tener en cuenta</h3>
+        <ul class="pl-normas">
+          <li><i class="ic" style="--i:url(/iconos/h02-01.png)"></i><b>Lo que necesitamos de ti</b><span>Tus servicios o productos, horarios, precios y cómo sueles contestar a tus clientes.</span></li>
+          <li><i class="ic" style="--i:url(/iconos/h02-14.png)"></i><b>Tu equipo sigue mandando</b><span>El asistente se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</span></li>
+          <li><i class="ic" style="--i:url(/iconos/h01-13.png)"></i><b>Tus datos, tuyos</b><span>Nunca los vendemos ni los usamos para otra cosa que darte el servicio. <a href="seguridad.html">Cómo los protegemos</a></span></li>
+          <li><i class="ic" style="--i:url(/iconos/h08-11.png)"></i><b>Todo lo de esta página es de ejemplo</b><span>Los negocios, las personas y las conversaciones son inventados; lo que hacen la web, el asistente y el panel, no.</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
-
-  <section class="seccion" id="probar" aria-labelledby="probarT">
-    <div class="env">
-      <div class="cabeza">
-        <div><span class="antetitulo" style="color:var(--led2)"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Pruébalas tú · sin registrarte</span><h2 id="probarT">Las 13 webs y las 4 tiendas, <span class="trazo">abiertas</span>.</h2></div>
-        <p class="entradilla">Entra en la web de tu sector, escribe en su chat como lo haría un cliente y mira en el panel cómo le llega a tu equipo. Todo con datos inventados: nada se envía ni se cobra.</p>
-      </div>
-      <ul class="pr-rejilla" aria-label="Webs de ejemplo por sector">
-        <li class="pr-c" style="--k:var(--gym)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h04-01.png)"></i></span><span class="pr-t"><b>Gimnasio</b><small>Altas, pago y reservas de clases</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/gimnasio/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de gimnasio en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/gimnasio/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de gimnasio en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--auto)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h05-01.png)"></i></span><span class="pr-t"><b>Autoescuela</b><small>Matrícula, prácticas y exámenes</small></span><span class="pr-l"><a href="https://impactwere.com/autoescuela-web/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de autoescuela en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/autoescuela-web/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de autoescuela en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--rest)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h06-01.png)"></i></span><span class="pr-t"><b>Restaurante</b><small>Carta, menú del día y mesas</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/restaurante/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de restaurante en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/restaurante/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de restaurante en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--pelu)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h07-01.png)"></i></span><span class="pr-t"><b>Peluquería</b><small>Citas por servicio y profesional</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/peluqueria/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de peluquería en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/peluqueria/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de peluquería en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--este)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-01.png)"></i></span><span class="pr-t"><b>Estética</b><small>Tratamientos y bonos</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/estetica/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de estética en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/estetica/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de estética en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--fisio)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-03.png)"></i></span><span class="pr-t"><b>Fisioterapia</b><small>Sesiones, valoraciones y mutuas</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/fisioterapia/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de fisioterapia en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/fisioterapia/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de fisioterapia en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--dental)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-05.png)"></i></span><span class="pr-t"><b>Clínica dental</b><small>Revisiones, limpiezas y urgencias</small></span><span class="pr-l"><a href="https://impactwere.com/dental-web/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de clínica dental en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/dental-web/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de clínica dental en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--vet)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-07.png)"></i></span><span class="pr-t"><b>Veterinaria</b><small>Consultas, vacunas y urgencias</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/veterinaria/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de veterinaria en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/veterinaria/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de veterinaria en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--clin)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-09.png)"></i></span><span class="pr-t"><b>Clínica</b><small>Podología, psicología, nutrición</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/clinica/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de clínica en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/clinica/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de clínica en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--acad)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-11.png)"></i></span><span class="pr-t"><b>Academia</b><small>Pruebas de nivel y grupos</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/academia/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de academia en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/academia/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de academia en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--opt)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-13.png)"></i></span><span class="pr-t"><b>Óptica</b><small>Graduación, lentillas y audición</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/optica/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de óptica en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/optica/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de óptica en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--taller)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-15.png)"></i></span><span class="pr-t"><b>Taller</b><small>Revisiones, pre-ITV y averías</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/taller/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de taller en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/taller/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de taller en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c" style="--k:var(--escuela)"><span class="pr-ic"><i class="ic" style="--i:url(/iconos/h09-17.png)"></i></span><span class="pr-t"><b>Escuela infantil</b><small>Visitas, plazas y familias</small></span><span class="pr-l"><a href="https://impactwere.com/oficios-web/escuela-infantil/" target="_blank" rel="noopener" aria-label="Abrir la web de ejemplo de escuela infantil en otra pestaña">Web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://impactwere.com/oficios-web/escuela-infantil/panel/" target="_blank" rel="noopener" aria-label="Abrir el panel de ejemplo de escuela infantil en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-      </ul>
-      <h3 class="pr-sub">Tiendas online de ejemplo</h3>
-      <ul class="pr-rejilla pr-tiendas" aria-label="Tiendas de ejemplo">
-        <li class="pr-c pr-tienda"><span class="pr-t"><b>Forja Nutrición</b><small>Tienda de suplementos</small></span><span class="pr-l"><a href="tiendas/suplementos/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de suplementos en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/suplementos/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de suplementos en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c pr-tienda"><span class="pr-t"><b>Lona &amp; Hilo</b><small>Tienda de moda</small></span><span class="pr-l"><a href="tiendas/moda/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de moda en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/moda/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de moda en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c pr-tienda"><span class="pr-t"><b>Ámbar y Lirio</b><small>Tienda de perfumería</small></span><span class="pr-l"><a href="tiendas/perfumeria/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de perfumería en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/perfumeria/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de perfumería en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pr-c pr-tienda"><span class="pr-t"><b>La Despensa de Olmo</b><small>Tienda de alimentación</small></span><span class="pr-l"><a href="tiendas/alimentacion/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de alimentación en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/alimentacion/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de alimentación en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-      </ul>
-    </div>
-  </section>
 
 <!-- comun:pie -->
 <section class="cierre-pag" aria-labelledby="cierreT">
@@ -230,7 +198,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
     </div>
     <div class="cierre-btn">
       <a class="boton s" href="dossier/ImpactWere-Dossier-corporativo.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Dossier en PDF</a>
-      <a class="boton p" href="contacto.html">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="boton p" href="nosotros.html#contacto">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
   </div></div>
 </section>
@@ -240,7 +208,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Asistentes de WhatsApp, webs, tiendas online y apps<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="seguridad.html">Seguridad</a><a href="mantenimiento.html">Mantenimiento</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros</a><a href="contacto.html">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>
 </footer>

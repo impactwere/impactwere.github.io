@@ -5,6 +5,7 @@
    - data-pantalla="a.jpg" imagen para la malla «Pantalla» del modelo.
    - data-pantallas="a.jpg|Nombre;b.jpg|Nombre"  varias: van pasando solas, se eligen con los botones que se crean
                            debajo (si la caja está dentro de un .obj-col) y al tocar el modelo pasa a la siguiente.
+   - data-fija             con varias pantallas, no pasan solas ni al tocar: las elige otro script con caja.obj3d.pantalla(i).
    - data-mira="Cabeza"    ese nodo del modelo gira hacia el cursor (el robot te sigue con la cabeza).
    - data-partes="Burbuja=Asistente de WhatsApp|#srv-whatsapp;Bolsa=Tienda online|#srv-tienda"
                            piezas que se pueden senalar: crecen al pasar, sale su nombre y al tocarlas se va a su ancla.
@@ -49,7 +50,7 @@ async function monta(caja) {
   const raiz = new THREE.Group(); escena.add(raiz);
   const modelo = gltf.scene; raiz.add(modelo);
   const mezcla = new THREE.AnimationMixer(modelo);
-  const unaVez = 'unaVez' in caja.dataset;
+  const unaVez = 'unaVez' in caja.dataset, fija = 'fija' in caja.dataset;
   const acciones = gltf.animations.map((c) => {
     const a = mezcla.clipAction(c);
     if (unaVez) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
@@ -172,7 +173,7 @@ async function monta(caja) {
   function clic(e) {
     caja.dispatchEvent(new CustomEvent('obj3d:clic', { bubbles: true }));
     if (partes.length) { busca(e); if (parteCursor) { irA(parteCursor); impulso(); return; } }
-    if (pantallas.length > 1) { ponPantalla(pantallaActual + 1, true); return; }
+    if (pantallas.length > 1 && !fija) { ponPantalla(pantallaActual + 1, true); return; }
     impulso();
     if (caja.dataset.clic === 'saludo') acciones.forEach((a) => a.reset().play()); else if (!unaVez) vel += 0.42;
   }
@@ -218,7 +219,7 @@ async function monta(caja) {
       if (fundido <= 0) { matPantalla.map = pantallas[pantallaSiguiente].tex; pantallaActual = pantallaSiguiente; pantallaSiguiente = -1; marcaBoton(); if (ultimoCambio < ahora) ultimoCambio = ahora; }
     } else if (fundido < 1) fundido = Math.min(1, fundido + dt * 4);
     if (matPantalla) matPantalla.color.setScalar(Math.max(0.04, fundido));
-    if (pantallas.length > 1 && !quieto && pantallaSiguiente < 0 && ahora - ultimoCambio > 4200 && empezado) { ultimoCambio = ahora; ponPantalla(pantallaActual + 1); }
+    if (pantallas.length > 1 && !fija && !quieto && pantallaSiguiente < 0 && ahora - ultimoCambio > 4200 && empezado) { ultimoCambio = ahora; ponPantalla(pantallaActual + 1); }
 
     if (!arrastra) {
       giroY += vel; vel *= 0.93;

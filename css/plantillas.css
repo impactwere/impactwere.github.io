@@ -1,0 +1,144 @@
+/* Plantillas (plantillas.html): barra de negocios arriba, escena con el portátil y el móvil del negocio elegido,
+   el vídeo y la guía. Lo maneja js/plantillas.js. El color del negocio llega en --kc (registrado para que cambie con transición). */
+@property --kc{syntax:'<color>';inherits:true;initial-value:#A07BE0}
+.pagina-plantillas{--t-suple:#FF7A3D;--t-moda:#C9A27E;--t-perfu:#D0628A;--t-alim:#7FB85A}
+.pagina-plantillas main{position:relative;transition:--kc .7s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- la barra de negocios (una sola, arriba; en el ordenador se queda pegada bajo el menú) ---------- */
+.pl-barra-caja{position:relative;z-index:12;width:min(var(--ancho),calc(100% - 32px));margin:8px auto 0}
+.pl-barra{display:flex;align-items:center;gap:6px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:6px;border-radius:18px;border:1px solid var(--linea2);
+  background:color-mix(in srgb,var(--capa) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 40px -26px #000}
+.pl-barra::-webkit-scrollbar{display:none}
+.pl-of{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px 8px 10px;border-radius:12px;border:0;background:transparent;color:var(--suave);
+  font:700 14.5px/1 var(--t);white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.pl-of .ic{font-size:18px;color:var(--k);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.pl-of:hover{background:#ffffff0d;color:var(--tinta)}
+.pl-of:hover .ic{transform:scale(1.15) rotate(-6deg)}
+.pl-of[aria-selected="true"]{background:color-mix(in srgb,var(--k) 22%,var(--capa2));color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k) 75%,transparent),0 8px 22px -12px var(--k)}
+.pl-of:focus-visible{outline:2px solid var(--led2);outline-offset:-2px}
+.pl-sep{flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 6px 0 10px;color:var(--tenue);font-size:12.5px;font-weight:700;white-space:nowrap}
+.pl-sep::before{content:"";width:1px;height:26px;background:var(--linea2)}
+.pl-fl{position:absolute;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;border:1px solid var(--linea2);background:var(--capa2);color:var(--tinta);display:grid;place-items:center;cursor:pointer;z-index:2;box-shadow:0 8px 20px -8px #000}
+.pl-fl svg{width:18px;height:18px}
+.pl-ant{left:-10px}.pl-sig{right:-10px}
+.pl-fl:hover{background:color-mix(in srgb,var(--kc) 30%,var(--capa2))}
+@media (min-width:721px) and (min-height:600px){.pl-barra-caja{position:sticky;top:calc(76px + env(safe-area-inset-top,0px))}}
+
+/* ---------- escena: fondo del negocio, portátil, móvil y ficha ---------- */
+.pl-hero{position:relative;isolation:isolate;padding:clamp(22px,4vh,44px) 0 clamp(36px,6vh,64px);margin-top:-62px;padding-top:calc(62px + clamp(22px,4vh,44px));overflow:hidden}
+.pl-fondo{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pl-foto{position:absolute;inset:-12%;background:center/cover no-repeat;filter:blur(26px) saturate(1.25) brightness(.62);opacity:.55;transform:scale(1.05);transition:opacity .45s ease}
+.pl-foto.cambia{opacity:0}
+.pl-luz{position:absolute;inset:0;background:
+  radial-gradient(48% 60% at 22% 30%,color-mix(in srgb,var(--kc) 34%,transparent),transparent 70%),
+  radial-gradient(40% 55% at 82% 70%,color-mix(in srgb,var(--kc) 26%,transparent),transparent 72%),
+  linear-gradient(180deg,color-mix(in srgb,var(--fondo) 55%,transparent) 0,transparent 30%,transparent 62%,var(--fondo) 100%)}
+.pl-suelo{position:absolute;left:-25%;right:-25%;bottom:0;height:46%;transform:perspective(560px) rotateX(62deg);transform-origin:50% 100%;opacity:.5;
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--kc) 55%,transparent) 0 1.5px,transparent 1.5px 72px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--kc) 55%,transparent) 0 1.5px,transparent 1.5px 72px);
+  -webkit-mask:linear-gradient(180deg,transparent,#000 45%,transparent 96%);mask:linear-gradient(180deg,transparent,#000 45%,transparent 96%)}
+.pl-iconos{position:absolute;inset:0}
+.pl-iconos .ic{position:absolute;color:var(--kc);opacity:0;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--kc) 60%,transparent));animation:plSale .7s cubic-bezier(.2,.9,.3,1.3) forwards,plFlota var(--d,9s) ease-in-out var(--r,0s) infinite alternate}
+.pl-iconos .ic.lejos{filter:blur(2px);opacity:0}
+@keyframes plSale{from{opacity:0;scale:.4}to{opacity:var(--o,.5);scale:1}}
+@keyframes plFlota{from{translate:0 0;rotate:var(--g0,-8deg)}to{translate:var(--dx,10px) var(--dy,-22px);rotate:var(--g1,8deg)}}
+.no-se-ve .pl-iconos .ic{animation-play-state:paused}
+
+.pl-hero .env{position:relative}
+.pl-cab{text-align:center;margin:0 auto clamp(10px,2vh,22px);max-width:820px}
+.pl-cab .antetitulo{color:color-mix(in srgb,var(--kc) 55%,#fff)}
+.pl-cab h1{margin:0 auto;max-width:none}
+.pl-escena{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:clamp(16px,3vw,44px);align-items:center}
+.pl-aparatos{position:relative;min-width:0;padding-right:clamp(40px,7vw,110px)}
+.pl-portatil{width:100%;height:clamp(300px,min(44vw,62vh),580px);position:relative;cursor:grab}
+.pl-portatil.agarrado{cursor:grabbing}
+.pl-portatil canvas{display:block;width:100%!important;height:100%!important}
+.pl-portatil .obj-reserva{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
+.pl-portatil.en3d .obj-reserva{opacity:0}
+.pl-movil{position:absolute;z-index:3;right:0;bottom:2%;width:clamp(112px,12.5vw,178px);aspect-ratio:9/19;border-radius:26px;padding:6px;
+  background:linear-gradient(145deg,#2A3350,#090C16 45%);box-shadow:0 0 0 1.5px #3A4670,inset 0 0 0 1px #ffffff14,0 40px 70px -28px #000,0 0 80px -30px var(--kc);rotate:4deg;transition:box-shadow .7s}
+.pl-movil-isla{position:absolute;z-index:2;top:11px;left:50%;width:34%;height:12px;margin-left:-17%;border-radius:99px;background:#05070C}
+.pl-movil-pantalla{position:relative;height:100%;border-radius:21px;overflow:hidden;background:#fff;container-type:size}
+.pl-movil-pantalla img{display:block;width:100%;height:auto;animation:plBaja 26s cubic-bezier(.45,0,.55,1) 1.2s infinite alternate;transition:opacity .35s}
+.pl-movil-pantalla img.cambia{opacity:0}
+@keyframes plBaja{0%,14%{transform:translateY(0)}86%,100%{transform:translateY(calc(-100% + 100cqh))}}
+.no-se-ve .pl-movil-pantalla img{animation-play-state:paused}
+
+.pl-info{position:relative;padding:clamp(18px,2.6vw,28px);border-radius:22px;border:1px solid color-mix(in srgb,var(--kc) 35%,var(--linea2));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--kc) 12%,var(--capa)),color-mix(in srgb,var(--capa) 92%,transparent));box-shadow:0 30px 60px -36px #000;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pl-info>*{animation:plEntra .45s cubic-bezier(.2,.8,.2,1) both}
+.pl-info>:nth-child(2){animation-delay:.04s}.pl-info>:nth-child(3){animation-delay:.08s}.pl-info>:nth-child(4){animation-delay:.12s}.pl-info>:nth-child(5){animation-delay:.16s}
+@keyframes plEntra{from{opacity:0;transform:translateY(8px)}}
+.pl-quien{display:block;color:color-mix(in srgb,var(--kc) 60%,#fff);font-weight:700;font-size:14px}
+.pl-nombre{display:flex;align-items:center;gap:12px;margin:6px 0 14px;font-size:clamp(26px,2.4vw,34px);max-width:none}
+.pl-nombre .ic{font-size:1em;color:var(--kc)}
+.pl-puntos{list-style:none;margin:0 0 18px;padding:0;display:grid}
+.pl-puntos li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #ffffff12;font-size:15px;line-height:1.35}
+.pl-puntos li .ic{flex:none;font-size:19px;color:var(--kc)}
+.pl-botones{display:flex;flex-wrap:wrap;gap:10px}
+.pl-botones .boton{padding:13px 18px;font-size:15px}
+.pl-botones .boton svg{width:16px;height:16px}
+.pl-quiero{display:inline-flex;align-items:center;gap:8px;margin-top:8px;min-height:44px;color:color-mix(in srgb,var(--kc) 55%,#fff);font-weight:700;text-decoration:none}
+.pl-quiero svg{width:16px;height:16px;transition:transform .2s}
+.pl-quiero:hover{text-decoration:underline;text-underline-offset:4px}
+.pl-quiero:hover svg{transform:translateX(3px)}
+.pl-nota{margin:12px 0 0;color:var(--tenue);font-size:13px}
+
+/* ---------- vídeo y guía ---------- */
+.pl-sec{min-height:0}
+.pl-visor{max-width:min(1060px,calc((100svh - 230px) * 16 / 9));min-width:min(100%,320px);margin:0 auto}
+.pl-visor .pantalla-v{max-width:none;box-shadow:0 40px 90px -50px #000,0 0 0 1px color-mix(in srgb,var(--kc) 30%,transparent),0 0 110px -50px var(--kc);border-color:transparent;transition:box-shadow .7s}
+.pl-visor .pantalla-v video{transition:opacity .3s}
+.pl-visor .pantalla-v.cambia video{opacity:0}
+.pl-tiendas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pl-tienda{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--linea);background:var(--fondo2);transition:border-color .3s,transform .3s}
+.pl-tienda:hover{border-color:color-mix(in srgb,var(--k) 60%,var(--linea2));transform:translateY(-3px)}
+.pl-tienda.elegida{border-color:var(--k);box-shadow:0 0 0 1px var(--k),0 20px 40px -26px var(--k)}
+.pl-tienda-foto{display:block;aspect-ratio:960/504;overflow:hidden}
+.pl-tienda-foto img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.pl-tienda:hover .pl-tienda-foto img{transform:scale(1.05)}
+.pl-tienda-t{display:flex;flex-direction:column;gap:2px;padding:12px 14px 4px}
+.pl-tienda-t b{font-family:var(--d);font-size:17px}
+.pl-tienda-t small{color:var(--tenue);font-size:13.5px}
+.pl-tienda-l{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px}
+.pl-tienda-l a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:11px;border:1px solid var(--linea2);color:var(--tinta);font-weight:700;font-size:14.5px;text-decoration:none;transition:background .2s,border-color .2s}
+.pl-tienda-l a svg{width:14px;height:14px}
+.pl-tienda-l a:hover{background:color-mix(in srgb,var(--k) 22%,transparent);border-color:var(--k)}
+
+.pl-guia-bloque{margin-top:clamp(26px,4vh,44px)}
+.pl-guia-bloque:first-of-type{margin-top:0}
+.pl-guia-t{font-size:clamp(20px,1.8vw,24px);font-weight:800;margin:0 0 14px}
+.pl-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:paso}
+.pl-pasos li{position:relative;padding:18px 18px 16px;border-radius:16px;border:1px solid var(--linea);background:var(--fondo2)}
+.pl-pasos .num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;margin-bottom:12px;background:color-mix(in srgb,var(--kc) 22%,var(--capa2));color:#fff;font:800 15px/1 var(--d);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 70%,transparent)}
+.pl-pasos h4{margin:0 0 6px;font:800 17px/1.15 var(--d)}
+.pl-pasos p{margin:0;color:var(--suave);font-size:14.5px;line-height:1.5}
+.pl-pasos li:not(:last-child)::after{content:"";position:absolute;top:34px;right:-9px;width:6px;height:6px;border-top:2px solid var(--linea2);border-right:2px solid var(--linea2);transform:rotate(45deg)}
+.pl-normas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pl-normas li{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;padding:16px 18px;border-radius:16px;border:1px solid var(--linea);background:var(--fondo2)}
+.pl-normas .ic{grid-row:span 2;font-size:24px;color:var(--led2);margin-top:2px}
+.pl-normas b{font-family:var(--d);font-size:16.5px}
+.pl-normas span{color:var(--suave);font-size:14.5px;line-height:1.5}
+.pl-normas a{color:var(--led2)}
+
+@media (max-width:1100px){
+  .pl-escena{grid-template-columns:1fr}
+  .pl-aparatos{max-width:720px;margin:0 auto;width:100%}
+  .pl-pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pl-pasos li:not(:last-child)::after{display:none}
+  .pl-tiendas{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .pl-barra-caja{width:calc(100% - 20px)}
+  .pl-fl{display:none}
+  .pl-portatil{height:clamp(220px,62vw,320px)}
+  .pl-aparatos{padding-right:64px}
+  .pl-movil{width:96px;border-radius:20px;padding:4px}.pl-movil-pantalla{border-radius:16px}.pl-movil-isla{top:8px;height:9px}
+  .pl-normas,.pl-pasos{grid-template-columns:1fr}
+  .pl-botones .boton{flex:1 1 auto}
+}
+@media (max-width:460px){.pl-tiendas{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .pagina-plantillas main{transition:none}
+  .pl-iconos .ic{animation:none;opacity:var(--o,.5)}
+  .pl-movil-pantalla img,.pl-info>*{animation:none}
+}

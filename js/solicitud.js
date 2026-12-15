@@ -1,4 +1,4 @@
-/* Solicitud del servicio (contacto.html) como una conversación: una pregunta cada vez, las respuestas quedan
+/* Solicitud del servicio (nosotros.html#contacto) como una conversación: una pregunta cada vez, las respuestas quedan
    como mensajes y se pueden corregir tocándolas. Sin JavaScript se ve como un formulario normal.
    Llega a impactwere@gmail.com por FormSubmit (gratis, sin cuenta); si falla, se ofrece WhatsApp, correo o copiar. */
 (() => {
