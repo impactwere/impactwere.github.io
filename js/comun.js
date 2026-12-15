@@ -65,6 +65,10 @@ function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').style.fo
 const CINTA = [['h02-01', 'Reservas', '--gym'], ['h03-01', 'Pagos por Bizum', '--led'], ['h01-11', 'Listas de espera', '--auto'], ['h01-07', 'Recordatorios', '--rest'], ['h02-10', 'Avisos al equipo', '--pelu'], ['h05-01', 'Prácticas', '--auto'], ['h06-14', 'Menú del día', '--rest'], ['h07-01', 'Citas por profesional', '--pelu'], ['h04-05', 'Clases con plazas', '--gym'], ['h02-15', 'Bajas apuntadas', '--led'], ['h01-16', 'Lo que no sabe, lo pregunta', '--auto'], ['h01-13', 'También en inglés', '--rest']];
 if ($('cinta')) $('cinta').innerHTML = [...CINTA, ...CINTA].map(([f, t, c]) => `<span style="--k:var(${c})">${ic(f)}${t}</span>`).join('');
 
+// la intro del logotipo tapa la portada unos segundos (js/intro.js): lo que no hace falta debajo espera a que acabe
+const hayIntro = () => raiz.classList.contains('iw-intro');
+const trasIntro = (f) => { if (hayIntro()) addEventListener('iw-intro-fin', f, { once: true }); else f(); };
+
 // ---------- modo ahorro: si el aparato no llega a mover la página con soltura, se quitan adornos ----------
 // Mide los fotogramas; con dos tandas seguidas por encima de ~24 ms sube un nivel: 1 = sin desenfoques ni telón animado, fondo
 // más lento y modelos 3D a 30 fps con menos píxeles; 2 = además el fondo se queda quieto. Se recuerda durante la visita.
@@ -79,7 +83,7 @@ const ritmo = (() => {
       else { if (antes) { const d = t - antes; if (d < 250) { suma += d; n++; } } antes = t; if (n >= 90) { malas = suma / n > 24 ? malas + 1 : 0; if (malas >= 2) { pon(nivel + 1); malas = 0; } n = 0; suma = 0; } }
       if (nivel < 2) requestAnimationFrame(mide);
     };
-    setTimeout(() => requestAnimationFrame(mide), 3000);   // el arranque de la página no cuenta
+    trasIntro(() => setTimeout(() => requestAnimationFrame(mide), 3000));   // ni el arranque de la página ni la intro cuentan
   }
   return { get nivel() { return nivel; }, alCambiar(f) { oyentes.push(f); } };
 })();
@@ -91,7 +95,7 @@ const campo = (() => {
   let W = 0, H = 0; const burbujas = []; let destello = 0; let corriendo = false; let mx = -999, my = -999;
   function medir() { const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
   // las piezas que flotan: una tira de ocho fotos de Blender (si no carga, se dibujan los bocadillos de línea de siempre)
-  let piezas = null; { const im = new Image(); im.onload = () => { piezas = im; if (reducido) dibujar(); }; im.src = '/render/piezas.webp'; }
+  let piezas = null; { const im = new Image(); im.onload = () => { piezas = im; if (reducido || hayIntro()) dibujar(); }; im.src = '/render/piezas.webp'; }
   function nueva(yo, abajo, chat) {
     burbujas.push({ x: yo ? W * (.6 + Math.random() * .36) : W * (.01 + Math.random() * .3), y: abajo ? H + 30 : Math.random() * H, w: 46 + Math.random() * 70, h: 22 + Math.random() * 10, v: .2 + Math.random() * .3, yo, a: abajo ? 0 : 1, ox: 0, oy: 0, s: chat ? (yo ? 0 : 1) : Math.floor(Math.random() * 8), r: (Math.random() - .5) * .5, vr: (Math.random() - .5) * .003 });
     if (burbujas.length > 28) burbujas.shift();
@@ -145,9 +149,9 @@ const campo = (() => {
   }
   function arranca() { if (!corriendo && !reducido) { corriendo = true; ultimo = 0; requestAnimationFrame(bucle); } }
   medir(); for (let i = 0; i < (innerWidth < 720 ? 7 : 12); i++) nueva(i % 2 === 0, false);
-  addEventListener('resize', medir); document.addEventListener('visibilitychange', arranca);
+  addEventListener('resize', medir); document.addEventListener('visibilitychange', () => { if (!hayIntro()) arranca(); });
   addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  if (reducido) dibujar(); else arranca();
+  if (reducido) dibujar(); else { dibujar(); trasIntro(arranca); }
   return { destello() { destello = 1; }, empuja(yo) { if (!reducido) nueva(yo, true, true); } };
 })();
 

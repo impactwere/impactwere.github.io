@@ -7,6 +7,8 @@ Cada página lleva unas marcas; lo que hay entre ellas se sustituye:
   <!-- comun:pie -->        ...  <!-- /comun:pie -->        (pie de página)
 Para cambiar el menú o el pie se edita partes/*.html y se vuelve a ejecutar. Lo demás de cada página se edita en la propia página.
 El enlace de la página actual queda marcado con aria-current="page" (atributo data-p = nombre de la página).
+Una línea de partes/*.html con data-solo="plantillas" sale solo en esa página.
+Ojo: lo que se escriba a mano entre las marcas se pierde al ejecutar; si había algún enlace o sección así, lo avisa («SE PIERDE»).
 """
 import datetime, pathlib, re, subprocess
 
@@ -28,9 +30,13 @@ for archivo, id_pagina in PAGINAS.items():
         texto = parte(marca)
         if marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
+        texto = '\n'.join(re.sub(r' data-solo="[^"]*"', '', l) for l in texto.split('\n') if 'data-solo="' not in l or f'data-solo="{id_pagina}"' in l)
         patron = re.compile(rf'<!-- comun:{marca} -->.*?<!-- /comun:{marca} -->', re.S)
         if not patron.search(html):
             print(f'{archivo}: sin la marca comun:{marca}'); continue
+        perdido = [x for x in re.findall(r'(?:href|id)="[^"]+"', patron.search(html).group(0)) if x not in texto]
+        if perdido:
+            print(f'{archivo}: SE PIERDE de comun:{marca} ->', ', '.join(dict.fromkeys(perdido)))
         html = patron.sub(lambda _: f'<!-- comun:{marca} -->\n{texto}\n<!-- /comun:{marca} -->', html)
     ruta.write_text(html, encoding='utf-8', newline='\n')
     print('ok', archivo)

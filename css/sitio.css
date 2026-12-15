@@ -48,7 +48,8 @@ main,.cab,.pie{position:relative;z-index:1}
 .marca .logo svg{width:22px;height:22px}
 .marca .logo{overflow:hidden;background:#000!important}.marca .logo img{width:100%;height:100%;object-fit:cover}
 .marca b{display:block;font:800 16px/1.05 var(--d);letter-spacing:-.01em}
-.nombre-iw em{font-style:normal;background:linear-gradient(90deg,#B57BFF,#7B2FF7);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* el nombre de la marca, en trazos: el mismo logotipo que la intro, el dossier y Marca/logos/minimal */
+.nombre-iw{display:block;width:98px;height:15.5px}
 .marca small{display:block;font-size:12px;color:var(--tenue);margin-top:2px}
 .menu-cab{display:flex;gap:2px;padding:4px;border-radius:14px;background:#05080F80;border:1px solid var(--linea);position:relative}
 .menu-cab a{position:relative;z-index:1;display:flex;align-items:center;gap:8px;text-decoration:none;color:#B9C5DC;font-size:15px;padding:10px 16px 10px 13px;border-radius:11px;transition:color .2s}

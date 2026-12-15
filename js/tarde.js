@@ -6,4 +6,6 @@ const carga = () => cuales.forEach((m) => import(`./${m}.js`).catch(() => { /* s
    un fotograma para que se pinte y entonces empieza el 3D. Con tope de 2,5 s por si la imagen no llega. */
 const reserva = document.querySelector('img.obj-reserva');
 const lista = reserva ? Promise.race([reserva.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
-lista.then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(carga, 0))));
+/* si está la intro del logotipo, el 3D espera a que termine: compilar sus materiales le quitaría fotogramas */
+const sinIntro = document.documentElement.classList.contains('iw-intro') ? new Promise((r) => addEventListener('iw-intro-fin', r, { once: true })) : Promise.resolve();
+Promise.all([lista, sinIntro]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(carga, 0))));

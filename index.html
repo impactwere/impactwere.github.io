@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>/* intro: js/intro.js */(function(){try{var q=location.search,d=document.documentElement,n=navigator,l;
+if(/[?&]sinintro\b/.test(q)||!/[?&]intro\b/.test(q)&&(sessionStorage.getItem("iw-intro")||n.webdriver||document.hidden||n.connection&&n.connection.saveData||matchMedia("(prefers-reduced-motion:reduce)").matches))return;
+d.classList.add("iw-intro","iw-vista","iw-tapada");sessionStorage.setItem("iw-intro",1);
+if(window.Worker&&window.OffscreenCanvas&&!window.INTRO_CAPTURA)window.iwObrero=new Worker("js/intro-escena.js");
+l=document.createElement("link");l.rel="preload";l.as="script";l.href="js/intro.js";document.head.appendChild(l)}catch(e){}})()</script>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -45,68 +50,30 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <link rel="preload" href="3d/movil.glb" as="fetch" crossorigin>
 <script src="js/movil.js" defer></script>
 <script type="module" src="js/tarde.js" data-modulos="movil3d,objeto3d"></script>
-<!-- intro: presentación con el logotipo, una vez por visita. Sin ella si el visitante pide menos movimiento, si es un navegador
-     automatizado (pruebas) o con ?sinintro. ?intro la fuerza. Si el JavaScript falla, no aparece y la web se ve normal. -->
-<script>(function(){try{var q=location.search,d=document.documentElement;
-if(/[?&]sinintro\b/.test(q))return;
-if(!/[?&]intro\b/.test(q)){if(sessionStorage.getItem("iw-intro")||navigator.webdriver||matchMedia("(prefers-reduced-motion: reduce)").matches)return}
-d.classList.add("iw-intro");sessionStorage.setItem("iw-intro","1")}catch(e){}})();</script>
+<!-- intro: lo que se ve encima de la portada (el guion que la activa está al principio de la cabeza) -->
 <style>
 #intro{display:none}
-html.iw-intro{overflow:hidden}
-html.iw-intro #intro,#intro.vivo{display:grid;position:fixed;inset:0;z-index:2147483000;place-items:center;background:#06040C;color:#F1EDFA;cursor:pointer;overflow:hidden;will-change:transform}
-#intro .in-luz{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;background:radial-gradient(closest-side,#9D4DFF2e,#9D4DFF0d 45%,transparent 70%);opacity:0}
-#intro .in-reja{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(closest-side,#000,transparent);opacity:0}
-#intro .in-punto{transform-box:fill-box;transform-origin:center}
-#intro .in-centro{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vh,22px)}
-#intro svg{width:clamp(76px,11vmin,116px);height:auto;overflow:visible}
-#intro .in-palabra{position:relative;overflow:hidden;display:flex;font:800 clamp(40px,7.4vw,92px)/1 "Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.045em}
-#intro .in-palabra span{display:inline-block;overflow:hidden;padding:0 .005em .08em}
-#intro .in-palabra i{display:inline-block;font-style:normal;transform:translateY(110%)}
-#intro .in-palabra .v i{background:linear-gradient(180deg,#C59BFF,#9D4DFF);-webkit-background-clip:text;background-clip:text;color:transparent}
-#intro .in-brillo{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff70 50%,transparent 70%);mix-blend-mode:overlay;transform:translateX(-100%);pointer-events:none}
-#intro .in-lema{display:flex;align-items:center;gap:14px;font:700 clamp(11px,1.3vw,14px)/1 "Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#A99CC4;opacity:0}
-#intro .in-lema b{display:block;width:clamp(28px,5vw,56px);height:1px;background:linear-gradient(90deg,transparent,#9D4DFF);transform:scaleX(0)}
-#intro .in-lema b+span+b{background:linear-gradient(90deg,#9D4DFF,transparent)}
-#intro .in-saltar{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:400 12px/1 "Atkinson Hyperlegible",ui-sans-serif,sans-serif;letter-spacing:.08em;color:#8C80B0;opacity:0}
+/* la página no se recoloca al acabar: la barra de desplazamiento sigue ahí, solo que del color del fondo */
+html.iw-intro{scrollbar-color:#06040C #06040C}
+/* primero se prepara la escena y, con la luz ya encendida, se pinta la portada debajo (quieta, completa; por eso el fondo no es del
+   todo opaco): así ni el arranque compite con ella ni abrirla cuesta fotogramas. «iw-vista» se queda: el portal ya es su entrada y no hace falta otra */
+html.iw-intro body>:not(#intro),html.iw-intro body>:not(#intro) *,html.iw-intro body>:not(#intro) ::before,html.iw-intro body>:not(#intro) ::after{animation-play-state:paused!important}
+html.iw-intro #principal h1 *{animation-play-state:running!important}
+html.iw-tapada body>:not(#intro){visibility:hidden}
+html.iw-vista #principal .entra>*,html.iw-vista #principal .escena{animation:none!important}
+html.iw-intro #intro{display:block;position:fixed;inset:0;z-index:2147483000;overflow:hidden;contain:strict;touch-action:none;background:#06040Cfd}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .in-x,#inL{position:absolute;opacity:0;will-change:transform,opacity}
+#intro .in-x svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:0 0;will-change:transform}
+#inL{opacity:1;overflow:visible;fill:#B9ADD2}#inL g{opacity:0}
+html.iw-intro .cab .marca .logo img,html.iw-intro .cab .marca .nombre-iw{opacity:0}
 </style>
 </head>
 <body class="pagina-inicio">
-<div id="intro" aria-hidden="true">
-  <div class="in-luz"></div><div class="in-reja"></div>
-  <div class="in-centro">
-    <svg viewBox="0 0 48 48"><defs><linearGradient id="in-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C59BFF"/><stop offset="1" stop-color="#7A3BFF"/></linearGradient></defs>
-      <circle class="in-punto" cx="8" cy="9" r="3.4" fill="url(#in-g)"/>
-      <path class="in-i" d="M8 38V19" stroke="#F1EDFA" stroke-width="6" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-      <path class="in-w" d="M17 19l6.5 19L30 23.5 36.5 38 43 19" fill="none" stroke="url(#in-g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
-    <div class="in-palabra"><span><i>I</i></span><span><i>m</i></span><span><i>p</i></span><span><i>a</i></span><span><i>c</i></span><span><i>t</i></span><span class="v"><i>W</i></span><span class="v"><i>e</i></span><span class="v"><i>r</i></span><span class="v"><i>e</i></span><b class="in-brillo"></b></div>
-    <div class="in-lema"><b></b><span>Haz más fácil tu negocio</span><b></b></div>
-  </div>
-  <div class="in-saltar">Toca o pulsa una tecla para entrar</div>
-</div>
-<script>(function(){var d=document.documentElement,o=document.getElementById("intro");if(!d.classList.contains("iw-intro")||!o||!o.animate)return d.classList.remove("iw-intro");
-o.classList.add("vivo");var $=function(s){return o.querySelector(s)},F="forwards",E="cubic-bezier(.16,1,.3,1)",fin=false,an=[];
-function a(el,k,t){var x=el.animate(k,Object.assign({fill:"both",easing:E},t));an.push(x);return x}
-a($(".in-luz"),[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:1800});
-a($(".in-reja"),[{opacity:0},{opacity:1}],{duration:1400,delay:200});
-a($(".in-punto"),[{transform:"scale(0)"},{transform:"scale(1.35)",offset:.6},{transform:"scale(1)"}],{duration:520,delay:150,easing:"ease-out"});
-a($(".in-i"),[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:420,delay:300});
-a($(".in-w"),[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:820,delay:480,easing:"cubic-bezier(.65,0,.35,1)"});
-a($("svg"),[{transform:"translateY(18px) scale(.92)"},{transform:"none"}],{duration:1300,delay:150});
-o.querySelectorAll(".in-palabra i").forEach(function(el,n){a(el,[{transform:"translateY(110%)"},{transform:"none"}],{duration:760,delay:900+n*42})});
-a($(".in-lema"),[{opacity:0,letterSpacing:".6em"},{opacity:1,letterSpacing:".32em"}],{duration:900,delay:1500});
-o.querySelectorAll(".in-lema b").forEach(function(el){a(el,[{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:700,delay:1750})});
-a($(".in-brillo"),[{transform:"translateX(-100%)"},{transform:"translateX(100%)"}],{duration:1000,delay:1600,easing:"cubic-bezier(.45,0,.2,1)"});
-a($(".in-saltar"),[{opacity:0},{opacity:1}],{duration:500,delay:1200});
-function salir(){if(fin)return;fin=true;removeEventListener("keydown",tecla);
-var t=0;a($(".in-centro"),[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-24px) scale(.97)"}],{duration:420,delay:t,easing:"cubic-bezier(.7,0,.84,0)"});
-var x=a(o,[{transform:"translateY(0)"},{transform:"translateY(-100%)"}],{duration:900,delay:260,easing:"cubic-bezier(.76,0,.24,1)"});
-setTimeout(function(){d.classList.remove("iw-intro")},600);
-x.finished.then(cerrar,cerrar)}
-function cerrar(){d.classList.remove("iw-intro");o.remove()}
-function tecla(e){if(e.key!=="Tab")salir()}
-o.addEventListener("click",function(){salir()});addEventListener("keydown",tecla);
-setTimeout(function(){salir()},2900);setTimeout(cerrar,6000)})();</script>
+<div id="intro" aria-hidden="true"></div>
+<script>(function(){var d=document.documentElement,o=document.getElementById("intro");if(!d.classList.contains("iw-intro"))return o.remove();
+var s=document.createElement("script"),q=function(){if(window.iwIntroViva)return;window.iwIntroViva=true;if(window.iwObrero){iwObrero.terminate();iwObrero=null}d.classList.remove("iw-intro","iw-tapada");o.remove();dispatchEvent(new Event("iw-intro-fin"))};
+s.src="js/intro.js";s.onerror=q;document.head.appendChild(s);setTimeout(q,4000)})();</script>
 <!-- comun:cabecera -->
 <canvas id="fondo" aria-hidden="true"></canvas>
 <div class="velo" aria-hidden="true"></div>
@@ -116,7 +83,7 @@ setTimeout(function(){salir()},2900);setTimeout(cerrar,6000)})();</script>
   <div class="env"><div class="barra">
     <a class="marca" href="./" aria-label="ImpactWere, inicio">
       <span class="logo" aria-hidden="true"><img src="marca/icono-180.png" alt="" width="38" height="38"></span>
-      <span><b class="nombre-iw">Impact<em>Were</em></b><small>Haz más fácil tu negocio</small></span>
+      <span><svg class="nombre-iw" viewBox="62.73 10.89 200.86 31.76" aria-hidden="true"><path d="M62.73 37.11V10.89H68.34V37.11ZM72.07 37.11V17.32H77.06L77.24 22.08L76.73 21.86Q77.13 20.27 77.96 19.16Q78.79 18.06 79.98 17.46Q81.16 16.87 82.56 16.87Q85.03 16.87 86.57 18.31Q88.1 19.75 88.54 22.19L87.84 22.23Q88.17 20.49 89 19.29Q89.83 18.09 91.05 17.48Q92.27 16.87 93.78 16.87Q95.85 16.87 97.33 17.72Q98.81 18.57 99.62 20.25Q100.43 21.93 100.43 24.37V37.11H94.89V25.92Q94.89 23.59 94.19 22.43Q93.49 21.27 91.9 21.27Q90.9 21.27 90.2 21.82Q89.5 22.38 89.11 23.43Q88.73 24.48 88.73 25.99V37.11H83.74V25.99Q83.74 23.7 83.08 22.49Q82.41 21.27 80.79 21.27Q79.79 21.27 79.07 21.82Q78.35 22.38 77.98 23.45Q77.61 24.52 77.61 25.99V37.11ZM103.13 42.65V17.32H108.44L108.55 21.49L108.11 21.3Q108.85 19.16 110.51 18.02Q112.17 16.87 114.39 16.87Q117.16 16.87 119 18.24Q120.85 19.61 121.79 21.95Q122.73 24.3 122.73 27.21Q122.73 30.09 121.79 32.46Q120.85 34.82 118.98 36.18Q117.12 37.55 114.35 37.55Q112.91 37.55 111.66 37.02Q110.4 36.48 109.5 35.52Q108.59 34.56 108.18 33.23L108.66 32.94V42.65ZM112.84 33.3Q114.79 33.3 115.92 31.68Q117.05 30.06 117.05 27.21Q117.05 24.37 115.92 22.74Q114.79 21.12 112.84 21.12Q111.54 21.12 110.6 21.8Q109.66 22.49 109.16 23.85Q108.66 25.22 108.66 27.21Q108.66 29.21 109.16 30.57Q109.66 31.94 110.6 32.62Q111.54 33.3 112.84 33.3ZM130.6 37.55Q127.53 37.55 125.59 36.13Q123.66 34.71 123.66 32.16Q123.66 29.54 125.3 28.12Q126.94 26.7 130.15 26.03L136.54 24.78Q136.54 22.86 135.67 21.88Q134.81 20.9 133.18 20.9Q131.59 20.9 130.71 21.62Q129.82 22.34 129.56 23.74L123.99 23.48Q124.54 20.23 126.92 18.55Q129.3 16.87 133.18 16.87Q137.61 16.87 139.85 18.98Q142.08 21.08 142.08 25.14V31.9Q142.08 32.75 142.36 33.03Q142.63 33.3 143.19 33.3H143.74V37.11Q143.48 37.18 142.91 37.26Q142.34 37.33 141.78 37.33Q140.6 37.33 139.59 36.92Q138.57 36.52 137.94 35.54Q137.32 34.56 137.32 32.75L137.8 33.12Q137.43 34.45 136.49 35.45Q135.54 36.44 134.05 37Q132.55 37.55 130.6 37.55ZM131.93 33.75Q133.29 33.75 134.33 33.21Q135.36 32.68 135.95 31.64Q136.54 30.61 136.54 29.21V28.25L132.04 29.21Q130.71 29.46 130.02 30.07Q129.34 30.68 129.34 31.64Q129.34 32.64 130.01 33.19Q130.67 33.75 131.93 33.75ZM153.6 37.55Q150.57 37.55 148.32 36.28Q146.07 35 144.81 32.68Q143.56 30.35 143.56 27.21Q143.56 24.07 144.81 21.77Q146.07 19.46 148.32 18.17Q150.57 16.87 153.6 16.87Q156.22 16.87 158.31 17.8Q160.39 18.72 161.69 20.46Q162.98 22.19 163.27 24.63L157.55 24.89Q157.29 23.04 156.24 22.1Q155.19 21.16 153.6 21.16Q151.53 21.16 150.39 22.74Q149.24 24.33 149.24 27.21Q149.24 30.09 150.39 31.7Q151.53 33.3 153.6 33.3Q155.19 33.3 156.26 32.33Q157.33 31.35 157.55 29.35L163.27 29.58Q163.02 32.01 161.74 33.8Q160.47 35.59 158.38 36.57Q156.3 37.55 153.6 37.55ZM172.28 37.11Q169.22 37.11 167.78 35.69Q166.34 34.26 166.34 31.16V12.66H171.88V30.5Q171.88 31.94 172.49 32.46Q173.1 32.97 174.31 32.97H177.08V37.11ZM163.16 21.45V17.32H177.08V21.45Z" fill="currentColor"/><path d="M184.28 37.11 177.19 10.89H183.06L187.57 29.35L192.11 10.89H197.02L201.6 29.35L206.07 10.89H211.94L204.89 37.11H198.83L194.55 20.34L190.26 37.11ZM221.06 37.55Q218.03 37.55 215.8 36.28Q213.56 35 212.33 32.68Q211.09 30.35 211.09 27.21Q211.09 24.07 212.33 21.77Q213.56 19.46 215.78 18.17Q217.99 16.87 221.02 16.87Q223.98 16.87 226.15 18.17Q228.33 19.46 229.53 21.86Q230.73 24.26 230.73 27.58V28.69H216.81Q216.92 31.05 218.09 32.2Q219.25 33.34 221.17 33.34Q222.57 33.34 223.51 32.75Q224.46 32.16 224.86 30.94L230.44 31.27Q229.66 34.23 227.15 35.89Q224.64 37.55 221.06 37.55ZM216.81 25.29H225.05Q224.94 23.11 223.85 22.04Q222.76 20.97 221.02 20.97Q219.29 20.97 218.16 22.1Q217.03 23.22 216.81 25.29ZM232.47 37.11V17.32H237.71L237.9 23.08L237.49 22.97Q237.97 19.98 239.19 18.65Q240.41 17.32 242.55 17.32H244.36V21.9H242.55Q241 21.9 240 22.3Q239 22.71 238.5 23.59Q238.01 24.48 238.01 25.99V37.11ZM253.92 37.55Q250.89 37.55 248.66 36.28Q246.42 35 245.19 32.68Q243.95 30.35 243.95 27.21Q243.95 24.07 245.19 21.77Q246.42 19.46 248.64 18.17Q250.86 16.87 253.88 16.87Q256.84 16.87 259.02 18.17Q261.19 19.46 262.39 21.86Q263.59 24.26 263.59 27.58V28.69H249.67Q249.78 31.05 250.95 32.2Q252.11 33.34 254.03 33.34Q255.43 33.34 256.38 32.75Q257.32 32.16 257.72 30.94L263.3 31.27Q262.52 34.23 260.01 35.89Q257.5 37.55 253.92 37.55ZM249.67 25.29H257.91Q257.8 23.11 256.71 22.04Q255.62 20.97 253.88 20.97Q252.15 20.97 251.02 22.1Q249.9 23.22 249.67 25.29Z" fill="#A36BFF"/></svg><small>Haz más fácil tu negocio</small></span>
     </a>
     <nav class="menu-cab" aria-label="Páginas" id="menu">
       <span class="pildora" id="pildora" aria-hidden="true"></span>
@@ -246,7 +213,7 @@ setTimeout(function(){salir()},2900);setTimeout(cerrar,6000)})();</script>
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Asistentes de WhatsApp, webs, tiendas online y apps<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="seguridad.html">Seguridad</a><a href="mantenimiento.html">Mantenimiento</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros</a><a href="contacto.html">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="seguridad.html">Seguridad</a><a href="mantenimiento.html">Mantenimiento</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros</a><a href="contacto.html">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>
 </footer>
@@ -256,7 +223,6 @@ setTimeout(function(){salir()},2900);setTimeout(cerrar,6000)})();</script>
   <button class="mu-b mu-as" id="muAs" type="button" aria-expanded="false" aria-label="Abrir el asistente de ImpactWere" hidden><svg class="ic-abre" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h16A2.5 2.5 0 0 1 22.500 6v10a2.5 2.5 0 0 1-2.5 2.5h-9l-5 4v-4H4A2.5 2.5 0 0 1 1.500 16V6A2.5 2.5 0 0 1 4 3.5z" fill="currentColor"/><circle cx="8" cy="11" r="1.4" fill="#6B2BD9"/><circle cx="12" cy="11" r="1.4" fill="#6B2BD9"/><circle cx="16" cy="11" r="1.4" fill="#6B2BD9"/></svg><svg class="ic-cierra" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><span>Pregunta al asistente</span></button>
 </div>
 <script src="js/asistente.js" defer></script>
-<script src="js/presenta.js" defer></script>
 <!-- /comun:pie -->
 </body>
 </html>

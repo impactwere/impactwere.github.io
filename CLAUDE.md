@@ -50,3 +50,12 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 ## Notas propias
 
 (Apunta aquí lo que aprendas de este repositorio que no esté en el código: decisiones, cuentas, trampas.)
+
+- **Intro de la portada** (logotipo en 3D, unos 5 s, una vez por visita): `js/intro-escena.js` es la escena (WebGL2 propio, en un worker), `js/intro.js` el
+  logotipo vectorial, el vuelo a la cabecera y los planes B, y el primer guion de `index.html` decide si sale. `impactwere.com/?intro` la fuerza y
+  `?sinintro` la quita. No sale en navegadores automatizados: las pruebas no la ven; para probarla, `?intro`.
+- La portada se pinta **debajo** mientras la luz está quieta, antes de caer. Si se añade algo pesado a la portada, esa pausa se alarga: medir con
+  `self.iwIntroRitmo` (milisegundos de cada fotograma) al terminar. Lo que no haga falta al principio, que espere al suceso `iw-intro-fin`.
+- El MP4 de la intro sale de esta misma escena: `Recursos_ImpactWere/Marca/videos/intro-logotipo/`. Si cambia la escena, hay que volver a grabarlo.
+- **No escribir a mano entre `<!-- comun:… -->`**: `construir.py` lo sustituye por `partes/`. Pasó con los enlaces del dossier y con la sección
+  «Pruébalas tú» de Plantillas (dic. 2026). Ahora avisa con «SE PIERDE»; una línea para una sola página se pone en `partes/` con `data-solo="plantillas"`.
