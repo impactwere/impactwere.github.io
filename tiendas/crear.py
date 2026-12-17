@@ -133,7 +133,7 @@ AJ7 = {
     "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva, envío en 24-48 h y planes personalizados",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
     "marca": True,
-    "fuentes": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap",
+    "fuentes": "/fonts/bebas-neue_archivo_space-mono-16c994.css",
     "tema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--tinta": "#070b14", "--suave": "#566176", "--fondo": "#ffffff", "--capa": "#f0f4f9", "--linea": "#dde4ee", "--radio": "6px",
              "--f-titulo": "'Bebas Neue',Impact,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "400", "--t-caja": "uppercase", "--t-espacio": ".01em",
              "--cab-fondo": "#04060c", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
@@ -472,7 +472,7 @@ def P(id, cat, nombre, precio, forma, color, color2="#1b1b1f", **k): return {"id
 SUPLEMENTOS = {
     "id": "suplementos", "carpeta": "tiendas/suplementos", "pestanas": True, "gestion": "tiendas/suplementos/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "Forja Nutrición", "marcaCorta": "Forja", "prefijo": "FJ", "sub": "Suplementación deportiva",
     "titulo": "Forja Nutrición | Tienda de suplementación deportiva online", "desc": "Plantilla de tienda online de suplementación: catálogo con stock real, compra con tarjeta, Bizum y PayPal, asistente de WhatsApp y panel.",
-    "fuentes": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&display=swap",
+    "fuentes": "/fonts/barlow-condensed_barlow-7eff9d.css",
     "tema": {"--marca": "#c2410c", "--marca2": "#9a3412", "--tinta": "#17191c", "--suave": "#5d626b", "--fondo": "#ffffff", "--capa": "#f4f3f1", "--linea": "#e4e2de", "--radio": "8px",
              "--f-titulo": "'Barlow Condensed',system-ui,sans-serif", "--f-texto": "Barlow,system-ui,sans-serif", "--t-peso": "800", "--t-caja": "uppercase", "--t-espacio": "0", "--prod-fondo": "#f4f3f1",
              "--cab-fondo": "#17191c", "--cab-tinta": "#fff", "--hero-fondo": "#17191c", "--hero-tinta": "#fff", "--hero-acento": "#ff7a45"},
@@ -539,7 +539,7 @@ P("straps", "snacks", "Straps de agarre · par", 9.9, "caja", "#e8501a", marca="
 MODA = {
     "id": "moda", "carpeta": "tiendas/moda", "pestanas": True, "gestion": "tiendas/moda/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "Lona & Hilo", "marcaCorta": "L&H", "prefijo": "LH", "sub": "Ropa hecha para durar",
     "titulo": "Lona & Hilo | Tienda de ropa online", "desc": "Plantilla de tienda online de moda: tallas, stock real, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
-    "fuentes": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap",
+    "fuentes": "/fonts/fraunces_dm-sans-167fe0.css",
     "tema": {"--marca": "#23392d", "--marca2": "#16261d", "--tinta": "#1d1b18", "--suave": "#6a655c", "--fondo": "#faf8f4", "--capa": "#f0ece4", "--linea": "#e2dccf", "--radio": "4px",
              "--f-titulo": "Fraunces,Georgia,serif", "--f-texto": "'DM Sans',system-ui,sans-serif", "--t-peso": "500", "--t-caja": "none", "--t-espacio": "-.02em", "--prod-fondo": "#f0ece4",
              "--cab-fondo": "#faf8f4", "--cab-tinta": "#1d1b18", "--hero-fondo": "#e6dfd2", "--hero-tinta": "#1d1b18", "--hero-acento": "#23392d"},
@@ -594,7 +594,7 @@ P("mochila", "complementos", "Mochila de lona encerada", 89, "bolsa", "#4b5a3a",
 PERFUMERIA = {
     "id": "perfumeria", "carpeta": "tiendas/perfumeria", "pestanas": True, "gestion": "tiendas/perfumeria/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "Ámbar y Lirio", "marcaCorta": "Á&L", "prefijo": "AL", "sub": "Perfumería de autor",
     "titulo": "Ámbar y Lirio | Perfumería online", "desc": "Plantilla de tienda online de perfumería: catálogo por familia olfativa, muestras, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
-    "fuentes": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap",
+    "fuentes": "/fonts/cormorant-garamond_jost-54d5e7.css",
     "tema": {"--marca": "#6b1e3a", "--marca2": "#4f1429", "--tinta": "#211a1c", "--suave": "#6d6266", "--fondo": "#fcf9f5", "--capa": "#f4ede4", "--linea": "#e8ddd0", "--radio": "2px",
              "--f-titulo": "'Cormorant Garamond',Georgia,serif", "--f-texto": "Jost,system-ui,sans-serif", "--t-peso": "600", "--t-caja": "none", "--t-espacio": "-.01em", "--prod-fondo": "#f4ede4",
              "--cab-fondo": "#fcf9f5", "--cab-tinta": "#211a1c", "--hero-fondo": "#3a1322", "--hero-tinta": "#fbeee6", "--hero-acento": "#e9b98f"},
@@ -653,7 +653,7 @@ P("estuche", "hogar", "Estuche regalo con 3 miniaturas de 10 ml", 59, "caja", "#
 ALIMENTACION = {
     "id": "alimentacion", "carpeta": "tiendas/alimentacion", "pestanas": True, "gestion": "tiendas/alimentacion/gestion", "horarioTexto": "Lunes a sábado: 10:00–14:00 y 17:00–20:30", "horarioLD": ["Mo-Sa 10:00-14:00", "Mo-Sa 17:00-20:30"], "nombre": "La Despensa de Olmo", "marcaCorta": "Olmo", "prefijo": "DO", "sub": "Productos de pequeños productores",
     "titulo": "La Despensa de Olmo | Tienda de alimentación online", "desc": "Plantilla de tienda online de alimentación: productos por peso y formato, lotes, compra con tarjeta y Bizum, asistente de WhatsApp y panel.",
-    "fuentes": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap",
+    "fuentes": "/fonts/bricolage-grotesque-730b55.css",
     "tema": {"--marca": "#2f5d3a", "--marca2": "#214429", "--tinta": "#22201b", "--suave": "#69645a", "--fondo": "#fffaf0", "--capa": "#f6eddb", "--linea": "#eadfc8", "--radio": "16px", "--oferta": "#c8432b",
              "--f-titulo": "'Bricolage Grotesque',system-ui,sans-serif", "--f-texto": "'Bricolage Grotesque',system-ui,sans-serif", "--t-peso": "800", "--t-caja": "none", "--t-espacio": "-.03em", "--prod-fondo": "#f6eddb",
              "--cab-fondo": "#fffaf0", "--cab-tinta": "#22201b", "--hero-fondo": "#f3d98b", "--hero-tinta": "#22201b", "--hero-acento": "#c8432b"},
@@ -882,7 +882,6 @@ def pagina_tienda(c, prof):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#fff")}">
 <link rel="icon" href="{ICONO(c, prof)}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{e(c["fuentes"])}">
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
 {f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css{V("marca.css")}">' if c.get("marca") else ""}

@@ -14,7 +14,7 @@ import pathlib, re
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas',
-           'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404'}
+           'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
 
 
 DETALLES = (
@@ -61,7 +61,7 @@ DOMINIO = 'https://impactwere.com'
 
 # El catálogo de oficios se publica desde otro repositorio bajo el mismo dominio.
 # No estimamos lastmod con la fecha de compilación o el commit anterior.
-urls = [a.removesuffix('index.html') for a in PAGINAS if a != '404.html']
+urls = [a.removesuffix('index.html') for a in PAGINAS if a not in ('404.html', 'legal.html')]  # legal.html lleva noindex
 urls.extend(['tiendas/', 'oficios-web/'])
 NL = chr(10)
 lineas = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

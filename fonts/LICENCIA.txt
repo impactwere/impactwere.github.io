@@ -1,0 +1,2 @@
+Estas fuentes son de Google Fonts y se publican con la licencia SIL Open Font License 1.1 (https://openfontlicense.org),
+que permite usarlas y redistribuirlas. Se sirven desde esta web para no enviar la IP de los visitantes a Google.

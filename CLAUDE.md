@@ -66,12 +66,15 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
   publicada), junto a las otras tres pruebas. Comprueba CSP y protección contra marcos en cada página, que nada se cargue de otro servidor
-  salvo Google Fonts, que no haya claves, que lo interno no se publique y que `security.txt` no caduque (renovar `Expires` cada año).
+  (tampoco Google Fonts: las letras van en `fonts/`), que no haya claves, que lo interno no se publique y que `security.txt` no caduque (renovar `Expires` cada año).
 - **three.js va en `vendor/three/`** (0.170.0, igual que en npm), no en jsDelivr: si hace falta otro módulo de `three/addons/`, copiarlo
   de `node_modules/three/examples/jsm/` a `vendor/three/addons/` con la misma ruta.
 - **`_config.yml` decide qué no se publica** (Jekyll de GitHub Pages): todo `.md`, `.py`, `.mjs`, `.cjs` o `.sh` nuevo fuera de `js/` va a
   su `exclude`, o `seguridad.mjs` falla. `.well-known/` va en `include` porque Jekyll se salta las carpetas con punto.
 - El formulario de contacto limpia los campos en `js/solicitud.js` (`limpio`): sin `<` `>`, sin caracteres invisibles y con el largo de su
   `maxlength`. Si se añade un campo, ponle `maxlength`.
+- **Textos legales** (dic. 2026): `legal.html` (aviso legal, privacidad y cookies; noindex, fuera del sitemap) con los datos del titular
+  autónomo, enlazada en el pie y en el aviso del formulario. Si se añade analítica, píxeles o cookies no técnicas, hace falta banner con
+  consentimiento previo y actualizar el apartado de cookies; si cambia el proveedor del formulario, actualizar privacidad.
 - En Windows, `barrido.mjs` y `recorridos.mjs` acaban todas las comprobaciones pero a veces se quedan colgados al cerrar Chrome
   (`b.close()`): el resultado vale; se corta el proceso.

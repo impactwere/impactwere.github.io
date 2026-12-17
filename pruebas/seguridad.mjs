@@ -2,7 +2,7 @@
 //   node pruebas/seguridad.mjs                      solo el código de esta carpeta
 //   node pruebas/seguridad.mjs https://impactwere.com   además, la web publicada
 // Mira: que cada página lleve la política de seguridad (CSP) y la protección contra marcos ajenos; que ningún script,
-// hoja de estilos o importmap venga de un servidor que no sea el nuestro (salvo Google Fonts); que no haya claves en
+// hoja de estilos o importmap venga de un servidor que no sea el nuestro (las letras también van en fonts/); que no haya claves en
 // ningún archivo del repositorio; que lo interno (.md, .py, .mjs…) esté en el exclude de _config.yml para no publicarse;
 // y, con una dirección, que lo interno dé 404, que las páginas y security.txt respondan y que http lleve a https.
 // Sale con código 1 si hay fallos.
@@ -13,7 +13,7 @@ import { execSync } from 'node:child_process';
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const URL_WEB = (process.argv[2] || '').replace(/\/$/, '');
 const fallos = []; const mal = (m) => fallos.push(m);
-const HOSTS_PERMITIDOS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+const HOSTS_PERMITIDOS = /^$/;   // ninguno: ni Google Fonts (enviaba la IP del visitante a Google; ahora van en fonts/)
 
 // ---------- 1. páginas: CSP, marcos y recursos de fuera ----------
 const paginas = fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html'));
@@ -21,6 +21,7 @@ for (const f of paginas) {
   const h = fs.readFileSync(path.join(RAIZ, f), 'utf8');
   if (/http-equiv="refresh"/i.test(h) && h.length < 3000) continue;           // contacto.html: solo redirige
   if (!/http-equiv="Content-Security-Policy"/i.test(h)) mal(`${f}: sin la política de seguridad (CSP) de partes/cabeza.html`);
+  if (/@@[A-Z]+@@/.test(h)) mal(`${f}: tiene un dato sin rellenar (@@…@@)`);
   if (!h.includes('window.top===window.self')) mal(`${f}: sin la protección contra marcos ajenos de partes/cabeza.html`);
   for (const m of h.matchAll(/<script\b[^>]*\bsrc="(https?:[^"]+)"/gi)) if (!HOSTS_PERMITIDOS.test(m[1])) mal(`${f}: script de fuera: ${m[1]}`);
   for (const m of h.matchAll(/<link\b[^>]*rel="(?:stylesheet|modulepreload|preload)"[^>]*href="(https?:[^"]+)"/gi)) if (!HOSTS_PERMITIDOS.test(m[1])) mal(`${f}: recurso de fuera: ${m[1]}`);
@@ -32,6 +33,12 @@ const listaGit = execSync('git ls-files', { cwd: RAIZ, encoding: 'utf8' }).split
 for (const f of listaGit.filter((x) => /^(js|tiendas\/motor)\/.*\.js$/.test(x))) {
   const s = fs.readFileSync(path.join(RAIZ, f), 'utf8');
   if (/\bimport\s*(?:[\w{}*\s,]+from\s*)?\(?\s*['"]https?:\/\//.test(s)) mal(`${f}: importa código de otro servidor`);
+}
+
+// ---------- 2b. ninguna página (tampoco tiendas ni propuestas) carga letras de Google ----------
+for (const f of listaGit.filter((x) => /\.(html|css|py)$/.test(x))) {
+  const s = fs.readFileSync(path.join(RAIZ, f), 'utf8');
+  if (/fonts\.googleapis\.com\/css|fonts\.gstatic\.com\/s\/|rel="preconnect" href="https:\/\/fonts\./.test(s)) mal(`${f}: carga letras de Google Fonts (sírvelas desde fonts/)`);
 }
 
 // ---------- 3. claves en el repositorio ----------
