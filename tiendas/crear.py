@@ -7,7 +7,7 @@ from legal import paginas_legales
 import hashlib
 def V(nombre):
     """?v=<huella del archivo>: el navegador pide el archivo nuevo en cuanto cambia (GitHub Pages guarda 10 min en caché)."""
-    try: return "?v=" + hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor", nombre), "rb").read()).hexdigest()[:8]
+    try: return "?v=" + hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor", nombre), "rb").read().replace(b"\r\n", b"\n")).hexdigest()[:8]  # igual en Windows (CRLF) que en git (LF)
     except OSError: return ""
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
@@ -869,7 +869,7 @@ def pagina_tienda(c, prof):
 <html lang="es" style="{e(estilo(c["tema"]))}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/ https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/ https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(c["titulo"])}</title>
@@ -942,7 +942,7 @@ def pagina_panel(c, prof):
 <html lang="es" style="{e(estilo(c.get("panelTema") or {"--marca": c["tema"]["--marca"], "--marca2": c["tema"]["--marca2"]}))}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/ https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/ https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel · {e(c["nombre"])}</title>
@@ -980,7 +980,7 @@ def pagina_demo(c, prof):
 <html lang="es" style="{e(estilo(tema))}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/ https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/ https://challenges.cloudflare.com; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self' https://sis-t.redsys.es:25443 https://sis.redsys.es; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{"Portal de gestión" if c.get("_portal") else "Asistente de WhatsApp y panel"} · {e(c["nombre"])}</title>

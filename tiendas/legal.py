@@ -27,6 +27,16 @@ def _datos(c):
     reg = e(L["registro"]) if L.get("registro") else _falta("Datos de inscripción en el Registro Mercantil (solo si es una sociedad)")
     return titular, nif, reg
 
+# Las tiendas de ejemplo y las propuestas se publican en impactwere.com: sus textos legales son un modelo y el titular real es
+# ImpactWere. Se dice arriba de cada página, para que nadie los tome por los de un negocio de verdad (LSSI art. 10).
+def _aviso_demo(c):
+    nom = e(c["nombre"]); ley = '<a href="https://impactwere.com/legal.html">aviso legal de ImpactWere</a>'
+    if c.get("propuesta"):
+        return (f'<p class="lg-demo"><b>Propuesta de ImpactWere para {nom}.</b> Es una versión de prueba de su futura tienda online: aquí no se '
+                f'puede comprar y estos textos son un borrador hasta que la tienda se publique en su dominio. El titular de esta web de prueba es ImpactWere ({ley}).</p>')
+    return (f'<p class="lg-demo"><b>Tienda de ejemplo de ImpactWere.</b> {nom} es un negocio inventado y estos textos legales son un modelo: los datos de '
+            f'la empresa, los productos y los pedidos no son reales y aquí no se compra nada. El titular de esta web es ImpactWere ({ley}).</p>')
+
 def _pagina(c, prof, titulo, cuerpo, actual):
     enlaces = [("aviso-legal.html", "Aviso legal"), ("privacidad.html", "Privacidad"), ("cookies.html", "Cookies"), ("condiciones.html", "Condiciones de compra"), ("desistimiento.html", "Devoluciones")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == actual else ""}>{t}</a>' for h, t in enlaces)
@@ -35,7 +45,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)} · {e(c["nombre"])}</title>
@@ -47,6 +57,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <header class="lg-cab"><a class="lg-marca" href="./">{logo}<span>{e(c["nombre"])}</span></a><a class="lg-volver" href="./">Volver a la tienda</a></header>
 <nav class="lg-nav" aria-label="Textos legales">{nav}</nav>
 <main class="lg-cuerpo"><h1>{e(titulo)}</h1><p class="lg-fecha">Última actualización: 2 de diciembre de 2026</p>
+{_aviso_demo(c)}
 {cuerpo}
 </main>
 <footer class="lg-pie"><span>{e(c["nombre"])} · {e(c["direccion"])}</span><span>{e(c.get("email", ""))}</span></footer>
