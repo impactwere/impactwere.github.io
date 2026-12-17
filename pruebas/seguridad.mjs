@@ -36,7 +36,7 @@ for (const f of listaGit.filter((x) => /^(js|tiendas\/motor)\/.*\.js$/.test(x)))
 
 // ---------- 3. claves en el repositorio ----------
 const CLAVES = /(sk-ant-[A-Za-z0-9_-]{10,}|sk_live_[A-Za-z0-9]{10,}|rk_live_|whsec_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|EAA[A-Za-z0-9]{40,}|AKIA[0-9A-Z]{16}|SG\.[A-Za-z0-9_-]{20,}\.|-----BEGIN [A-Z ]*PRIVATE KEY)/;
-for (const f of listaGit.filter((x) => /\.(js|mjs|cjs|html|json|md|py|txt|yml|yaml|env|sh|css)$/.test(x) && !/^vendor\/|\.min\.js$/.test(x))) {
+for (const f of listaGit.filter((x) => /\.(js|mjs|cjs|html|json|md|py|txt|yml|yaml|env|sh|css)$/.test(x) && !/^vendor\/|\.min\.js$|^pruebas\/seguridad\.mjs$/.test(x))) {   // esta prueba lleva los patrones dentro
   let s; try { s = fs.readFileSync(path.join(RAIZ, f), 'utf8'); } catch { continue; }
   const m = s.match(CLAVES); if (m) mal(`${f}: parece una clave (${m[0].slice(0, 12)}…)`);
 }
