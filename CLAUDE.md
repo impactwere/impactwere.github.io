@@ -64,3 +64,14 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   añade un oficio: su `ejemplos/pantallas/<vídeo>.jpg` (960×504), `fondo-<vídeo>.jpg`, `previa/<vídeo>-m.webp` y sus avisos en `AVISOS`.
 - **Contacto vive en Nosotros** (`nosotros.html#contacto`). `contacto.html` solo redirige, para no romper enlaces viejos; no añadir nada allí.
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
+- **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
+  publicada), junto a las otras tres pruebas. Comprueba CSP y protección contra marcos en cada página, que nada se cargue de otro servidor
+  salvo Google Fonts, que no haya claves, que lo interno no se publique y que `security.txt` no caduque (renovar `Expires` cada año).
+- **three.js va en `vendor/three/`** (0.170.0, igual que en npm), no en jsDelivr: si hace falta otro módulo de `three/addons/`, copiarlo
+  de `node_modules/three/examples/jsm/` a `vendor/three/addons/` con la misma ruta.
+- **`_config.yml` decide qué no se publica** (Jekyll de GitHub Pages): todo `.md`, `.py`, `.mjs`, `.cjs` o `.sh` nuevo fuera de `js/` va a
+  su `exclude`, o `seguridad.mjs` falla. `.well-known/` va en `include` porque Jekyll se salta las carpetas con punto.
+- El formulario de contacto limpia los campos en `js/solicitud.js` (`limpio`): sin `<` `>`, sin caracteres invisibles y con el largo de su
+  `maxlength`. Si se añade un campo, ponle `maxlength`.
+- En Windows, `barrido.mjs` y `recorridos.mjs` acaban todas las comprobaciones pero a veces se quedan colgados al cerrar Chrome
+  (`b.close()`): el resultado vale; se corta el proceso.

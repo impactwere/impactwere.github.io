@@ -1,0 +1,66 @@
+# Lo que NO se publica en impactwere.com: documentos internos, guiones y pruebas (siguen en el repositorio).
+# Si añades un script, una prueba o un .md interno, ponlo aquí. Las páginas, js/, css/, vendor/ y los medios sí se publican.
+# Jekyll se salta las carpetas que empiezan por punto: .well-known (security.txt) se publica a propósito
+include:
+  - .well-known
+exclude:
+  - pruebas
+  - partes
+  - tiendas/datos/nutricion
+  - 3d/movil.py
+  - 3d/objetos.py
+  - 3d/renders.py
+  - 3d/reservas.mjs
+  - CLAUDE.md
+  - PLAN.2026-12-06-1212.md
+  - PLAN.2026-12-07-0046.md
+  - PLAN.2026-12-07-0944.md
+  - PROMPT-ICONOS.md
+  - README.md
+  - construir.py
+  - demo-tienda/crear.py
+  - iconos-sectores.mjs
+  - iconos.mjs
+  - previa-capturas.mjs
+  - propuestas/aj7/arte/cortar.py
+  - tiendas/PRUEBAS.md
+  - tiendas/bateria.sh
+  - tiendas/catalogo.cjs
+  - tiendas/crear.py
+  - tiendas/legal.py
+  - tiendas/portal-cli.mjs
+  - tiendas/prueba-acceso.mjs
+  - tiendas/prueba-admin.mjs
+  - tiendas/prueba-afiliacion.mjs
+  - tiendas/prueba-aleatoria.cjs
+  - tiendas/prueba-asistente-datos.cjs
+  - tiendas/prueba-asistente.cjs
+  - tiendas/prueba-boletin.mjs
+  - tiendas/prueba-busqueda.cjs
+  - tiendas/prueba-comparar.cjs
+  - tiendas/prueba-cuenta.mjs
+  - tiendas/prueba-cuentas.cjs
+  - tiendas/prueba-cupones.mjs
+  - tiendas/prueba-estres.mjs
+  - tiendas/prueba-iva.mjs
+  - tiendas/prueba-legal.mjs
+  - tiendas/prueba-lenguaje.cjs
+  - tiendas/prueba-logs.mjs
+  - tiendas/prueba-mezcla.cjs
+  - tiendas/prueba-objetivos.cjs
+  - tiendas/prueba-pagos.mjs
+  - tiendas/prueba-perfil.mjs
+  - tiendas/prueba-planes.mjs
+  - tiendas/prueba-portal.mjs
+  - tiendas/prueba-puntos.mjs
+  - tiendas/prueba-registro.mjs
+  - tiendas/prueba-seguridad-chat.cjs
+  - tiendas/prueba-seguridad.mjs
+  - tiendas/prueba-stock-bolsa.mjs
+  - tiendas/prueba-usuarios.mjs
+  - tiendas/prueba-xss.mjs
+  - tiendas/prueba-zoom.mjs
+  - tiendas/prueba.mjs
+  - tiendas/simulacion-clientes.mjs
+  - tiendas/simular.cjs
+  - tiendas/video.mjs
