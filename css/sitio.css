@@ -94,12 +94,12 @@ main,.cab,.pie{position:relative;z-index:1}
 .portada{position:relative;padding-block:56px 40px;min-height:calc(100svh - 70px);display:grid;grid-template-columns:minmax(0,1fr);align-items:center;overflow:hidden}
 .portada .env{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;position:relative;width:100%}
 .etiqueta{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--suave);border:1px solid var(--linea);background:var(--fondo2);border-radius:99px;padding:6px 13px 6px 10px;margin-bottom:22px}
-.etiqueta i{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:latido 2s infinite}
+.etiqueta > i{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:latido 2s infinite}
 @keyframes latido{0%{box-shadow:0 0 0 0 #25D36677}70%{box-shadow:0 0 0 9px #25D36600}100%{box-shadow:0 0 0 0 #25D36600}}
 .portada h1{font-size:clamp(38px,4.4vw,62px);font-weight:800;max-width:15ch}
-.portada h1 .rota{display:inline-flex;align-items:center;gap:.12em;white-space:nowrap;color:var(--c);transition:color .5s}
-.portada h1 .rota .ic{font-size:.78em;animation:palabraEntra .55s cubic-bezier(.3,1.5,.5,1) both}
-.portada h1 .rota span{display:inline-block;animation:palabraEntra .55s .05s cubic-bezier(.2,.8,.2,1) both}
+.portada .etiqueta .rota{display:inline-flex;align-items:center;gap:.12em;white-space:nowrap;color:var(--c);transition:color .5s}
+.portada .etiqueta .rota .ic{font-size:.78em;animation:palabraEntra .55s cubic-bezier(.3,1.5,.5,1) both}
+.portada .etiqueta .rota span{display:inline-block;animation:palabraEntra .55s .05s cubic-bezier(.2,.8,.2,1) both}
 @keyframes palabraEntra{from{opacity:0;transform:translateY(.35em) rotate(4deg) scale(.9)}}
 .portada .sub{color:var(--suave);font:700 clamp(18px,1.7vw,24px)/1.25 var(--d);letter-spacing:-.01em;margin:18px 0 0;max-width:30ch}
 .botones{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}

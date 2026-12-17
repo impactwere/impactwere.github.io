@@ -9,7 +9,7 @@
 .mu-tel svg{margin-right:9px}
 .mu-wa{color:#fff;background:#1FAF55;border-color:#25D366}
 .mu-wa:hover{box-shadow:0 16px 34px -12px #25D366aa}
-.mu-as{height:58px;min-width:58px;border-radius:29px;color:#fff;border-color:var(--led2);background:linear-gradient(140deg,var(--led),#6B2BD9);box-shadow:0 16px 36px -12px var(--led)}
+.mu-as{height:58px;min-width:58px;border-radius:29px;color:#fff;border-color:var(--led2);background:linear-gradient(140deg,#8235DE,#5921BE);box-shadow:0 16px 36px -12px var(--led)}
 .mu-as svg{width:26px;height:26px;margin:0 15px}
 .mu-as[aria-expanded="true"] .ic-abre,.mu-as:not([aria-expanded="true"]) .ic-cierra{display:none}
 .mu-as::after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--wa);border:2px solid var(--fondo)}
@@ -33,7 +33,7 @@
 .mu-m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;animation:muMsg .3s cubic-bezier(.2,.8,.2,1) both}
 @keyframes muMsg{from{opacity:0;transform:translateY(8px)}}
 .mu-m.bot{align-self:flex-start;background:var(--capa2);border:1px solid var(--linea);border-bottom-left-radius:5px}
-.mu-m.yo{align-self:flex-end;background:linear-gradient(140deg,var(--led),#6B2BD9);color:#fff;border-bottom-right-radius:5px}
+.mu-m.yo{align-self:flex-end;background:linear-gradient(140deg,#8235DE,#5921BE);color:#fff;border-bottom-right-radius:5px}
 .mu-panel.es-wa .mu-m.bot{background:#12261B;border-color:#1E4A31}
 .mu-m b{font-weight:700;color:#fff}
 .mu-acc{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;max-width:100%;animation:muMsg .3s .08s cubic-bezier(.2,.8,.2,1) both}
@@ -52,7 +52,7 @@
 .mu-form input,.mu-form textarea{flex:1;min-width:0;min-height:46px;padding:11px 14px;border-radius:16px;border:1px solid var(--linea2);background:var(--capa);color:var(--tinta);font:400 16px/1.4 var(--t);resize:none}
 .mu-form input:focus-visible,.mu-form textarea:focus-visible{outline:2px solid var(--led2);outline-offset:1px}
 .mu-panel.es-wa .mu-form textarea:focus-visible{outline-color:#25D366}
-.mu-env{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(140deg,var(--led),#6B2BD9);color:#fff;cursor:pointer;transition:transform .2s}
+.mu-env{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(140deg,#8235DE,#5921BE);color:#fff;cursor:pointer;transition:transform .2s}
 .mu-env:hover{transform:translateY(-2px) scale(1.04)}.mu-env:active{transform:scale(.94)}
 .mu-env svg{width:20px;height:20px}
 .mu-ir{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:16px;background:#1FAF55;color:#fff;font:800 15.5px/1 var(--t);text-decoration:none;transition:transform .2s,box-shadow .25s}

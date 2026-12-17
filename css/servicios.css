@@ -1,0 +1,54 @@
+/* Portada */
+.portada h1{max-width:19ch;font-size:clamp(34px,min(3.9vw,6.6vh),64px);line-height:1.07}
+.portada .sub{max-width:40ch}
+.portada .etiqueta .rota{gap:5px;font-weight:700;color:var(--tinta)}
+.portada .etiqueta .rota .ic{font-size:16px;background-color:var(--c)}
+@media(max-width:850px){
+  .portada h1{font-size:clamp(28px,7.6vw,42px);max-width:21ch}
+}
+
+/* Páginas de servicio y enlaces por sector */
+.iw-intro-servicio,.iw-dudas{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,70px);align-items:center}
+.iw-intro-servicio{padding-block:clamp(48px,8vw,108px)}
+.iw-intro-servicio h1{font-size:clamp(36px,4.2vw,62px);line-height:1.07}
+.iw-intro-servicio .antetitulo,.iw-dudas a{color:var(--led2);min-height:42px}
+.iw-intro-servicio .entradilla,.iw-casos p,.iw-dudas p{color:#c6bddc;line-height:1.55}
+.iw-acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.iw-acciones .boton{line-height:1.2;text-align:center}
+.iw-intro-servicio figure{margin:0;min-width:0}
+.iw-intro-servicio figure a{display:block;border-radius:16px;box-shadow:0 10px 80px color-mix(in srgb,var(--k) 22%,transparent)}
+.iw-intro-servicio img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--linea2)}
+.iw-intro-servicio figcaption{font-size:14px;color:var(--suave);margin-top:14px}
+.iw-casos h2,.iw-rutas h2{max-width:none;font-size:clamp(28px,3vw,40px)}
+.iw-casos>div,.iw-rutas .env>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.iw-casos article{border-top:1px solid var(--linea2);padding:20px 8px 0 0}
+.iw-casos article span{font:700 16px var(--d);color:color-mix(in srgb,var(--k) 65%,white)}
+.iw-casos h3{margin:12px 0;font-size:24px;line-height:1.15}
+.iw-casos p,.iw-dudas p{margin:0;font-size:17px}
+.iw-dudas{padding-block:clamp(48px,7vw,100px);grid-template-columns:1fr 1.6fr;align-items:start}
+.iw-dudas h2{font-size:clamp(30px,3vw,40px)}
+.iw-dudas details{border-bottom:1px solid var(--linea2)}
+.iw-dudas summary{font:700 19px/1.35 var(--d);cursor:pointer;padding:18px 0}
+.iw-dudas summary::marker{color:var(--led2)}
+.iw-dudas p{padding-bottom:22px}
+.iw-dudas a{text-decoration:underline}
+.iw-rutas{padding-block:42px;background:var(--fondo2);border-block:1px solid var(--linea)}
+.iw-rutas a{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 20px/1.2 var(--d);text-decoration:none;padding:16px 0;border-bottom:1px solid var(--linea2)}
+.iw-rutas a span,.iw-rutas a:hover,.iw-dudas summary:hover{color:var(--led2)}
+@media(max-width:850px){
+  .iw-intro-servicio,.iw-casos>div,.iw-dudas,.iw-rutas .env>div{grid-template-columns:minmax(0,1fr)}
+  .iw-intro-servicio{padding-block:24px 48px}
+  .iw-rutas .env>div{gap:0;margin-top:12px}
+  .iw-acciones .boton{flex:auto;scroll-margin-block:90px 125px}
+  .iw-intro-servicio .entradilla{font-size:17px}
+}
+
+/* En móvil la cabecera ya incluye teléfono y WhatsApp.
+   Dejamos los accesos de ayuda junto al pie para no tapar la demo ni el presupuesto. */
+@media(max-width:980px){
+  .pagina-detalle .pie{padding-bottom:20px}
+  .pagina-detalle .muelle{position:relative;inset:auto;justify-content:center;flex-wrap:wrap;
+    padding:0 12px calc(110px + env(safe-area-inset-bottom,0px));background:var(--fondo)}
+  .pagina-detalle .mu-as span{max-width:175px;opacity:1;padding-right:14px}
+  .pagina-detalle .muelle.abierto{min-height:calc(164px + env(safe-area-inset-bottom,0px))}
+}

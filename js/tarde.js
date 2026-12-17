@@ -1,7 +1,29 @@
 /* Los modelos 3D arrancan cuando la página ya se ha pintado: three.js pesa y, si se ejecuta antes, retrasa lo primero que se ve.
    Uso: <script type="module" src="js/tarde.js" data-modulos="movil3d,objeto3d"></script> */
 const cuales = (document.querySelector('script[data-modulos]')?.dataset.modulos || '').split(',').filter(Boolean);
-const carga = () => cuales.forEach((m) => import(`./${m}.js`).catch(() => { /* sin 3D se quedan las imágenes de reserva */ }));
+const carga = () => {
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', carga, { once: true });
+    return;
+  }
+  const red = navigator.connection;
+  if (red?.saveData || ['slow-2g', '2g'].includes(red?.effectiveType)) return;
+  const cargarModulo = (m) => import(`./${m}.js`).catch(() => { /* sin 3D se quedan las imágenes de reserva */ });
+  for (const modulo of cuales) {
+    // Si solo hay un robot al pie, la librería puede esperar hasta que el lector se acerque.
+    const objetos = document.querySelectorAll('[data-3d]');
+    if (modulo !== 'objeto3d' || !('IntersectionObserver' in window) || !objetos.length) {
+      cargarModulo(modulo);
+      continue;
+    }
+    const cerca = new IntersectionObserver((entradas) => {
+      if (!entradas.some((e) => e.isIntersecting)) return;
+      cerca.disconnect();
+      cargarModulo(modulo);
+    }, { rootMargin: '450px 0px' });
+    objetos.forEach((objeto) => cerca.observe(objeto));
+  }
+};
 /* primero la imagen de reserva del modelo (es lo más grande de la primera pantalla): cuando está decodificada se deja pasar
    un fotograma para que se pinte y entonces empieza el 3D. Con tope de 2,5 s por si la imagen no llega. */
 const reserva = document.querySelector('img.obj-reserva');

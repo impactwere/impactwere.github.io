@@ -39,7 +39,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)} · {e(c["nombre"])}</title>
-{'<meta name="robots" content="noindex,nofollow">' if c.get("noindex") else ''}
+<meta name="robots" content="noindex{',nofollow' if c.get('noindex') else ''}">
 <link rel="icon" href="{c["logo"] if c.get("propuesta") and c.get("logo") else prof + "marca/icono-32.png"}">
 <link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
 </head>

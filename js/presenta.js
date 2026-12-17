@@ -1,5 +1,5 @@
 /* Vídeo de presentación de la portada (index.html #video): 1080p en el ordenador y 720p en el móvil (dos <source>).
-   No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, cuando el ratón o el dedo van hacia él,
+   No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, al enfocarlo o pulsarlo,
    empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js). */
 (() => {
   const caja = document.getElementById('presentaV');
@@ -7,11 +7,11 @@
   const boton = document.getElementById('presentaPlay');
   if (!caja || !video || !boton) return;
   const prepara = (nivel) => { if (video.preload !== 'auto' && video.preload !== nivel) video.preload = nivel; };
-  if ('IntersectionObserver' in window) {
-    const cerca = new IntersectionObserver((es) => { if (es[0].isIntersecting) { prepara('metadata'); cerca.disconnect(); } }, { rootMargin: '400px 0px' });
+  if (!navigator.connection?.saveData && 'IntersectionObserver' in window) {
+    const cerca = new IntersectionObserver((es) => { if (es[0].isIntersecting) { prepara('metadata'); cerca.disconnect(); } }, { rootMargin: '80px 0px' });
     cerca.observe(caja);
   }
-  for (const ev of ['pointerenter', 'pointerdown', 'focusin']) caja.addEventListener(ev, () => prepara('auto'), { passive: true });
+  for (const ev of ['pointerdown', 'focusin']) caja.addEventListener(ev, () => prepara('auto'), { passive: true });
   boton.addEventListener('click', () => {
     prepara('auto');
     caja.classList.add('suena', 'cargando');

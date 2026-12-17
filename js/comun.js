@@ -59,7 +59,7 @@ const ORDEN = ['gym', 'auto', 'rest', 'pelu', 'este', 'fisio', 'dental', 'vet', 
 
 let colorFondo = css('--gym') || '#A07BE0'; let plantillaActiva = 'gym';
 function colorActivo(k) { plantillaActiva = k; raiz.style.setProperty('--c', `var(${PLANTILLAS[k].color})`); colorFondo = css(PLANTILLAS[k].color) || colorFondo; }
-function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').style.fontSize = w.length > 15 ? '.68em' : w.length > 11 ? '.8em' : ''; $('rota').innerHTML = `${ic(PLANTILLAS[k].icono)}<span>${w}</span>`; }
+function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').innerHTML = `${ic(PLANTILLAS[k].icono)}<span>${w}</span>`; }
 
 // ---------- cinta de funciones ----------
 const CINTA = [['h02-01', 'Reservas', '--gym'], ['h03-01', 'Pagos por Bizum', '--led'], ['h01-11', 'Listas de espera', '--auto'], ['h01-07', 'Recordatorios', '--rest'], ['h02-10', 'Avisos al equipo', '--pelu'], ['h05-01', 'Prácticas', '--auto'], ['h06-14', 'Menú del día', '--rest'], ['h07-01', 'Citas por profesional', '--pelu'], ['h04-05', 'Clases con plazas', '--gym'], ['h02-15', 'Bajas apuntadas', '--led'], ['h01-16', 'Lo que no sabe, lo pregunta', '--auto'], ['h01-13', 'También en inglés', '--rest']];
@@ -188,7 +188,7 @@ addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: tru
     pild.style.opacity = 1; pild.style.left = a.offsetLeft + 'px'; pild.style.width = a.offsetWidth + 'px';
     if (sinTransicion) requestAnimationFrame(() => { pild.style.transition = ''; });
   };
-  const actual = () => menu.querySelector('a[aria-current="page"]');
+  const actual = () => menu.querySelector('a[aria-current]');
   // en el móvil la barra se desliza: la página actual queda centrada y a la vista
   const centra = (a, suave) => { if (!a || menu.scrollWidth <= menu.clientWidth + 2) return; const x = a.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2; menu.scrollTo({ left: Math.max(0, x), behavior: suave ? 'smooth' : 'auto' }); };
   const coloca = () => { pon(actual(), true); centra(actual()); };

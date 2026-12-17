@@ -10,11 +10,22 @@ El enlace de la página actual queda marcado con aria-current="page" (atributo d
 Una línea de partes/*.html con data-solo="plantillas" sale solo en esa página.
 Ojo: lo que se escriba a mano entre las marcas se pierde al ejecutar; si había algún enlace o sección así, lo avisa («SE PIERDE»).
 """
-import datetime, pathlib, re, subprocess
+import pathlib, re
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas',
            'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404'}
+
+
+DETALLES = (
+    'diseno-web-guadalajara.html',
+    'tienda-online.html',
+    'asistente-whatsapp.html',
+    'web-peluquerias.html',
+    'web-clinicas.html',
+    'web-gimnasios.html',
+)
+PAGINAS.update({archivo: 'detalle' for archivo in DETALLES})
 
 
 def parte(nombre):
@@ -24,11 +35,13 @@ def parte(nombre):
 for archivo, id_pagina in PAGINAS.items():
     ruta = AQUI / archivo
     if not ruta.exists():
-        print('falta', archivo); continue
+        raise FileNotFoundError(ruta)
     html = ruta.read_text(encoding='utf-8')
     for marca in ('cabeza', 'cabecera', 'pie'):
         texto = parte(marca)
-        if marca == 'cabecera':
+        if marca == 'cabecera' and id_pagina == 'detalle':
+            texto = texto.replace('data-p="servicios"', 'data-p="servicios" aria-current="location"')
+        elif marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
         texto = '\n'.join(re.sub(r' data-solo="[^"]*"', '', l) for l in texto.split('\n') if 'data-solo="' not in l or f'data-solo="{id_pagina}"' in l)
         patron = re.compile(rf'<!-- comun:{marca} -->.*?<!-- /comun:{marca} -->', re.S)
@@ -46,20 +59,13 @@ for archivo, id_pagina in PAGINAS.items():
 DOMINIO = 'https://impactwere.com'
 
 
-def fecha(archivo):
-    """Fecha del último cambio guardado en git; si no hay, la del archivo."""
-    try:
-        f = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', archivo], cwd=AQUI, capture_output=True, text=True).stdout.strip()
-        if f: return f
-    except OSError:
-        pass
-    return datetime.date.fromtimestamp((AQUI / archivo).stat().st_mtime).isoformat()
-
-
-urls = [(('' if a == 'index.html' else a), fecha(a)) for a in PAGINAS if a != '404.html' and (AQUI / a).exists()]
+# El catálogo de oficios se publica desde otro repositorio bajo el mismo dominio.
+# No estimamos lastmod con la fecha de compilación o el commit anterior.
+urls = [a.removesuffix('index.html') for a in PAGINAS if a != '404.html']
+urls.extend(['tiendas/', 'oficios-web/'])
 NL = chr(10)
 lineas = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-lineas += [f'  <url><loc>{DOMINIO}/{u}</loc><lastmod>{f}</lastmod></url>' for u, f in urls]
+lineas += [f'  <url><loc>{DOMINIO}/{u}</loc></url>' for u in urls]
 lineas += ['</urlset>', '']
 (AQUI / 'sitemap.xml').write_text(NL.join(lineas), encoding='utf-8', newline=NL)
 (AQUI / 'robots.txt').write_text(NL.join(['User-agent: *', 'Allow: /', '', f'Sitemap: {DOMINIO}/sitemap.xml', '']), encoding='utf-8', newline=NL)
