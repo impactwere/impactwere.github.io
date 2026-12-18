@@ -165,7 +165,7 @@
       if (!ya || ('precio' in limpio && limpio.precio !== ya.precio) || ('antes' in limpio && (limpio.antes || null) !== (ya.antes || null))) { if ('precio' in limpio || 'antes' in limpio) limpio.previo = null; } }
     let id = d.id; const antes = id ? prodCfg(id) : null;
     if (id && antes) { // rebajas legales: el precio tachado es el más bajo de los 30 días anteriores (art. 20 LOCM)
-      const m = minimo30(id, antes.precio); if (limpio.antes && m != null && limpio.antes > m) { mover(`Precio anterior ajustado: ${antes.nombre} ${euro(limpio.antes)} → ${euro(m)} (el más bajo de los últimos 30 días)`, { tipo: 'producto' }); limpio.antes = m; }
+      const m = antes.antes ? null : minimo30(id, antes.precio); if (limpio.antes && m != null && limpio.antes > m) { mover(`Precio anterior ajustado: ${antes.nombre} ${euro(limpio.antes)} → ${euro(m)} (el más bajo de los últimos 30 días)`, { tipo: 'producto' }); limpio.antes = m; }
       if (limpio.antes && limpio.precio != null && limpio.antes <= limpio.precio) limpio.antes = null;
       if (limpio.precio != null && limpio.precio !== antes.precio) anotaPrecio(id, antes.precio, limpio.precio);
     }
@@ -205,7 +205,7 @@
     const l = C.todos.filter(filtro); let n = 0; const hayPromo = l.some((p) => p.previo);
     for (const p of l) {
       if (pct > 0) {
-        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const m30 = minimo30(p.id, prev.precio); const base = m30 != null ? Math.min(prev.antes || prev.precio, m30) : (prev.antes || prev.precio); /* el tachado no puede pasar del más bajo de 30 días */
+        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const m30 = p.previo ? null : minimo30(p.id, prev.precio); const base = m30 != null ? Math.min(prev.antes || prev.precio, m30) : (prev.antes || prev.precio); /* rebaja nueva: el tachado no pasa del más bajo de 30 días; si ya había una rebaja en marcha y se aumenta, vale el precio de antes de la primera (art. 20 LOCM) */
         const nuevo = redondea(base * (1 - pct / 100));
         if (nuevo >= prev.precio) { if (p.previo) guardarSilencio(p.id, { precio: prev.precio, antes: prev.antes, previo: null }); continue; } // su oferta ya es mejor
         if (p.previo && p.precio === nuevo && p.antes === base) continue; /* ya tenía esta misma rebaja */
