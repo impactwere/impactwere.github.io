@@ -164,6 +164,11 @@
     { const ya = d.id ? prodCfg(d.id) : null; /* solo si de verdad cambian el precio o el anterior: editar el nombre de un producto rebajado no le borra su oferta */
       if (!ya || ('precio' in limpio && limpio.precio !== ya.precio) || ('antes' in limpio && (limpio.antes || null) !== (ya.antes || null))) { if ('precio' in limpio || 'antes' in limpio) limpio.previo = null; } }
     let id = d.id; const antes = id ? prodCfg(id) : null;
+    if (id && antes) { // rebajas legales: el precio tachado es el más bajo de los 30 días anteriores (art. 20 LOCM)
+      const m = minimo30(id, antes.precio); if (limpio.antes && m != null && limpio.antes > m) { mover(`Precio anterior ajustado: ${antes.nombre} ${euro(limpio.antes)} → ${euro(m)} (el más bajo de los últimos 30 días)`, { tipo: 'producto' }); limpio.antes = m; }
+      if (limpio.antes && limpio.precio != null && limpio.antes <= limpio.precio) limpio.antes = null;
+      if (limpio.precio != null && limpio.precio !== antes.precio) anotaPrecio(id, antes.precio, limpio.precio);
+    }
     if (!id) {
       id = `n${Date.now().toString(36)}`;
       k.nuevos.push({ id, objetivos: [], ...limpio, creado: Date.now() });
@@ -200,7 +205,7 @@
     const l = C.todos.filter(filtro); let n = 0; const hayPromo = l.some((p) => p.previo);
     for (const p of l) {
       if (pct > 0) {
-        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const base = prev.antes || prev.precio;
+        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const m30 = minimo30(p.id, prev.precio); const base = m30 != null ? Math.min(prev.antes || prev.precio, m30) : (prev.antes || prev.precio); /* el tachado no puede pasar del más bajo de 30 días */
         const nuevo = redondea(base * (1 - pct / 100));
         if (nuevo >= prev.precio) { if (p.previo) guardarSilencio(p.id, { precio: prev.precio, antes: prev.antes, previo: null }); continue; } // su oferta ya es mejor
         if (p.previo && p.precio === nuevo && p.antes === base) continue; /* ya tenía esta misma rebaja */
@@ -213,7 +218,11 @@
     if (n) mover(pct > 0 ? `Rebaja del ${pct} % aplicada a ${n} productos${grupo ? ` (${grupo})` : ''}` : `Rebajas quitadas de ${n} productos${grupo ? ` (${grupo})` : ''}`, { tipo: 'precio' });
     aplicaCatalogo(); cambio(); return n;
   }
-  function guardarSilencio(id, campos) { const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
+  // historial de precios de venta (para las rebajas): se apunta el precio de antes y el nuevo cada vez que cambia
+  function anotaPrecio(id, viejo, nuevo) { const h = ((E.precios ||= {})[id] ||= []); const ahora = Date.now(); if (!h.length && viejo != null) h.push({ ts: ahora, precio: viejo }); h.push({ ts: ahora, precio: nuevo }); const lim = ahora - 60 * 864e5; E.precios[id] = h.filter((x, i) => x.ts >= lim || i === h.length - 1 || (h[i + 1] && h[i + 1].ts >= lim)); }
+  /** Precio más bajo de los 30 días anteriores (incluido el de ahora), o null si no hay historial. */
+  function minimo30(id, actual) { const h = (E.precios || {})[id]; if (!h || !h.length) return null; const lim = Date.now() - 30 * 864e5; let m = actual != null ? actual : Infinity; for (let i = 0; i < h.length; i++) { const fin = h[i + 1] ? h[i + 1].ts : Infinity; if (fin >= lim) m = Math.min(m, h[i].precio); } return m === Infinity ? null : m; }
+  function guardarSilencio(id, campos) { if ('precio' in campos) { const p = prodCfg(id); if (p && campos.precio !== p.precio) anotaPrecio(id, p.precio, campos.precio); } const k = E.cat; const nv = k.nuevos.find((p) => p.id === id); if (nv) Object.assign(nv, campos); else k.mod[id] = { ...(k.mod[id] || {}), ...campos }; }
 
   // ---------------------------------------------------------------- cupones de descuento
   // Un código por pedido. Por defecto no se acumula con ofertas: el descuento solo se aplica a lo que no está rebajado.

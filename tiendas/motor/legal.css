@@ -31,6 +31,7 @@ a{color:#0e6fb0}
 .lg-chk input{width:18px;height:18px;margin-top:3px}
 .lg-a{font-style:italic;color:#636977}
 .lg-err{margin:0;padding:10px 12px;border-radius:10px;background:#fde8e8;color:#9b1c1c;font-weight:600}
+.lg-nota{margin:0;font-size:.9em;color:#4b5563}
 .lg-ok{margin:0;padding:12px 14px;border-radius:10px;background:#e7f6ec;color:#14532d}
 .lg-pie{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:18px clamp(16px,4vw,40px);font-size:13px;color:#636977;border-top:1px solid #e2e5ea;background:#fff}
 .trampa{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}

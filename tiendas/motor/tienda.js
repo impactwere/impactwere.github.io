@@ -667,14 +667,15 @@
       <div class="acciones"><button type="button" class="enlace" data-paso="1">Volver</button><button class="btn grande">Continuar</button></div></form>`;
     if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>
       ${C.pagos.filter((k) => !(k === 'reembolso' && D.envio === 'servicio')).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${k === 'reembolso' && D.envio === 'tienda' ? 'Pago en la tienda' : PAGOS[k]}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? 'Pagas al recogerlo, en efectivo o con tarjeta.' : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
-      <label class="check"><input type="checkbox" name="legal" required><span>He leído y acepto las <a href="condiciones.html" target="_blank" rel="noopener">condiciones de compra</a> (14 días para devolver, 3 años de garantía) y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <label class="check"><input type="checkbox" name="legal" required><span>He leído y acepto las <a href="condiciones.html" target="_blank" rel="noopener">condiciones de compra</a> (14 días para devolver, 3 años de garantía).</span></label>
+      <p class="nota">Usamos tus datos solo para gestionar el pedido, el envío y la factura. Más información en la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
       <p class="error" id="ePago" role="alert" hidden></p>
       <div class="acciones"><button type="button" class="enlace" data-paso="2">Volver</button><button class="btn grande" id="btnPagar">${etqPagar(D.pago, total)}</button></div></form>`;
     modal(`<div class="compra-m">${pasos}<div class="compra-g">${cuerpo}${resumen}</div></div>`, 'mTit', true);
   }
   document.addEventListener('input', (e) => { const c = e.target.closest?.('#fDatos [aria-invalid]'); if (!c) return; c.removeAttribute('aria-invalid'); const er = document.getElementById('eDatos'); if (er) er.hidden = true; });
   // el botón final dice lo que va a pasar: con contra reembolso o transferencia no se paga ahora
-  const etqPagar = (pago, total) => (pago === 'reembolso' ? `Confirmar pedido · ${euro(total)} al recibirlo` : pago === 'transferencia' ? `Confirmar pedido · ${euro(total)} por transferencia` : pago === 'tienda' ? `Confirmar pedido · ${euro(total)} en tienda` : `Pagar ${euro(total)}`);
+  const etqPagar = (pago, total) => (pago === 'reembolso' ? `Comprar y pagar ${euro(total)} al recibirlo` : pago === 'transferencia' ? `Comprar y pagar ${euro(total)} por transferencia` : pago === 'tienda' ? `Comprar y pagar ${euro(total)} en tienda` : `Pagar ${euro(total)}`) /* el botón dice por sí solo que hay obligación de pago (TJUE C-249/21) */;
   document.addEventListener('change', (e) => { const r = e.target.closest?.('#fPago [name=pago]'); const b = document.getElementById('btnPagar'); if (r && b) { const m = b.textContent.match(/[\d.,]+\s?€/); b.textContent = etqPagar(r.value, 0).replace(/[\d.,]+\s?€/, m ? m[0] : ''); } });
   function pasarela(total, hecho) {
     const tel = D.tel || '600 111 222';

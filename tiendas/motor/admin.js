@@ -120,7 +120,7 @@
             <label class="campo">Categoría<select name="cat">${C.categorias.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select></label></div>
           <fieldset class="grupo"><legend>Precio</legend>
             <div class="dos"><label class="campo">Precio de venta<span class="con-ud"><input name="precio" type="number" min="0.01" step="0.01" inputmode="decimal" required><span>€</span></span></label>
-              <label class="campo"><span>Precio anterior <small>(si está rebajado)</small></span><span class="con-ud"><input name="antes" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sin rebaja"><span>€</span></span></label></div>
+              <label class="campo"><span>Precio anterior <small>(si está rebajado: el más bajo de los últimos 30 días; si pones más, se ajusta solo)</small></span><span class="con-ud"><input name="antes" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sin rebaja"><span>€</span></span></label></div>
             <div class="rapidos" role="group" aria-label="Rebaja rápida"><span class="sec">Rebaja rápida:</span>${[10, 15, 20, 25].map((n) => `<button type="button" data-rapida="${n}">−${n} %</button>`).join('')}<button type="button" data-rapida="0">Quitar rebaja</button></div>
           </fieldset>
           <fieldset class="grupo"><legend>Stock</legend><div class="dos"><label class="campo">Unidades en tienda<input name="stock" type="number" min="0" step="1" inputmode="numeric"></label>
