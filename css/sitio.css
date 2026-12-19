@@ -1011,6 +1011,15 @@ form.sol{display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto;
 
 @media (max-width:760px){.seccion.hero-p.cal-hero{padding-top:108px}.cal-g{grid-template-columns:minmax(0,1fr);gap:14px}.cal-l{grid-template-columns:minmax(0,1fr);gap:16px}}
 
+/* seguridad.html y calidad.html · descarga del protocolo en PDF */
+.doc-sec{padding-block:clamp(20px,4vh,48px)}
+.doc-pdf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 48px;align-items:center;padding:30px 0;border-block:1px solid var(--linea2)}
+.doc-meta{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--led2)}
+.doc-pdf h2{font:800 clamp(21px,2.1vw,27px)/1.25 var(--d);margin:6px 0 8px;max-width:none}
+.doc-pdf p{margin:0;font-size:15.5px;line-height:1.55;color:var(--suave);max-width:64ch}
+.doc-pdf .boton svg{width:18px;height:18px}
+@media (max-width:760px){.doc-pdf{grid-template-columns:minmax(0,1fr)}.doc-pdf .boton{justify-self:start}}
+
 /* seguridad.html · «Los 14 ataques que probamos nosotros primero» */
 .ataque-l{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;max-width:1080px;counter-reset:a}
 .ataque-l li{counter-increment:a;display:grid;align-content:start;grid-template-columns:44px minmax(0,1fr);gap:4px 0;padding:18px 0;border-top:1px solid var(--linea)}
