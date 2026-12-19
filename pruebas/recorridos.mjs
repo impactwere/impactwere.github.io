@@ -1,7 +1,7 @@
 // Simulaciones de visitantes: cada «persona» entra con un objetivo y un aparato, hace lo que haría alguien de
 // verdad (tocar, escribir, volver atrás, equivocarse) y se comprueba con datos que lo consigue.
 //   CHROME=<chrome.exe> node pruebas/recorridos.mjs http://127.0.0.1:8792 [--solo marta,teclado] [--json salida.json] [--fotos carpeta]
-// El formulario nunca llega a nadie: barrido.mjs corta todo lo que sale y contesta él a FormSubmit.
+// Se prueba la vista previa local. No se pulsa enviar en aplicaciones externas.
 import fs from 'node:fs';
 import path from 'node:path';
 import { navegador, pestana, espera, recorre, mide } from './barrido.mjs';
@@ -56,16 +56,17 @@ const PERSONAS = {
     ok(/nosotros\.html#contacto/.test(p.url()), '«Hablemos» de la barra lleva al formulario de Nosotros', p.url());
     ok(await seVe(p, '#contacto h2'), 'al llegar se ve el titular del formulario');
     await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(400);
+    ok(await p.evaluate(() => { const aviso = document.querySelector('#avisoContacto'); return aviso.getBoundingClientRect().height > 0 && aviso.getBoundingClientRect().top < document.querySelector('#fNombre').getBoundingClientRect().top && !!aviso.querySelector('a[href*="legal"]'); }), 'privacidad y enlace accesibles antes del primer campo');
     await rellena(p, { mensaje: 'Somos tres y cogemos las citas por teléfono.' });
     await foto(p, '2-formulario');
     await toca(p, '#fEnviar'); await espera(1500);
-    const fin = await texto(p, '#hiloC');
-    ok(/Recibido, Marta/.test(fin), 'tras enviar le dicen que está recibido y cuándo contestan', fin.slice(-160));
-    const caja = await p.evaluate(() => { const e = document.querySelector('#hiloC .recibido'); if (!e) return null; const r = e.getBoundingClientRect(), barra = document.querySelector('#menu').getBoundingClientRect(); return { ancho: r.width, arriba: r.top, abajo: r.bottom, alto: innerHeight, barra: barra.top }; });
-    ok(caja && caja.ancho > 120 && caja.arriba >= 0 && caja.abajo <= Math.min(caja.alto, caja.barra) + 2, 'y ese «recibido» se ve en pantalla sin buscarlo (no queda fuera ni tapado por la barra)', JSON.stringify(caja));
-    ok(p.fuera.filter((u) => /formsubmit/.test(u)).length === 1 && /Marta Ruiz/.test(p.fuera.join(' ')) && /600 11 22 33/.test(p.fuera.join(' ')), 'la solicitud sale una sola vez, con su nombre y su teléfono', p.fuera.join(' '));
+    const fin = await texto(p, '#mensaje');
+    ok(/Marta Ruiz/.test(fin) && /600 11 22 33/.test(fin) && /Falta enviarlo/.test(await texto(p, '#listoT')), 'prepara el borrador con los datos y aclara que falta enviarlo', fin.slice(-160));
+    const caja = await p.evaluate(() => { const e = document.querySelector('#listoT'); if (!e) return null; const r = e.getBoundingClientRect(), barra = document.querySelector('#menu').getBoundingClientRect(); return { ancho: r.width, arriba: r.top, abajo: r.bottom, alto: innerHeight, barra: barra.top }; });
+    ok(caja && caja.ancho > 120 && caja.arriba >= 0 && caja.abajo <= Math.min(caja.alto, caja.barra) + 2, 'el aviso de envío pendiente se ve en pantalla sin buscarlo (no queda fuera ni tapado por la barra)', JSON.stringify(caja));
+    ok(!p.fuera.some(u => /formsubmit|Marta|600.11.22/.test(u)) && await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'no transmite la solicitud ni guarda sin permiso');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda a lo ancho');
-    await foto(p, '3-enviado'); sinErrores(p, 'en todo el recorrido'); await p.close();
+    await foto(p, '3-borrador'); sinErrores(p, 'en todo el recorrido'); await p.close();
   }],
 
   // ---------------------------------------------------------------------------------------------
@@ -149,14 +150,14 @@ const PERSONAS = {
     await abre(p, 'nosotros', '#contacto');
     await rellena(p, { nombre: 'Lucía Sanz', negocio: 'Academia', contacto: 'lucia@ejemplo.es' }, true);
     await p.keyboard.down('Control'); await p.keyboard.press('Enter'); await p.keyboard.up('Control'); await espera(300);
-    if (!/Recibido/.test(await texto(p, '#hiloC'))) { await p.focus('#fEnviar'); await p.keyboard.press('Enter'); }
+    await p.focus('#fEnviar'); await p.keyboard.press('Enter');
     await espera(1500);
-    ok(/Recibido, Lucía/.test(await texto(p, '#hiloC')), 'rellena y envía el formulario sin tocar el ratón', (await texto(p, '#hiloC')).slice(-120));
+    ok(/Lucía Sanz/.test(await texto(p, '#mensaje')) && await p.evaluate(() => document.activeElement.id === 'resultado'), 'prepara el mensaje y enfoca la vista previa solo con teclado');
     sinErrores(p, 'con teclado'); await p.close();
   }],
 
   // ---------------------------------------------------------------------------------------------
-  despistado: ['Andrés se equivoca al rellenar: deja huecos, escribe mal el contacto, corrige y pulsa enviar dos veces', async (b) => {
+  despistado: ['Andrés se equivoca al rellenar: deja huecos, escribe mal el contacto, corrige y prepara el mensaje dos veces', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
     await abre(p, 'nosotros', '#contacto');
     await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(300);
@@ -179,25 +180,28 @@ const PERSONAS = {
     await p.$eval('#fNombre', (e) => { e.value = ''; }); await p.type('#fNombre', 'Andrés');
     for (let n = 0; n < 5; n++) { await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(650); }
     ok(await p.$eval('#fNegocio', (e) => e.value === 'Bar 🍺 El Rincón') && await p.$eval('#fContacto', (e) => /611/.test(e.value)), 'al corregir no pierde lo que ya había escrito');
-    // recarga sin querer a punto de enviar: lo contestado sigue ahí y vuelve al mismo paso
+    ok(await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'sin marcar guardar, el borrador no persiste');
+    await toca(p, '#guardarBorrador');
+    ok(await p.evaluate(() => JSON.parse(sessionStorage.getItem('iw-solicitud') || '{}').solicitado === true), 'guarda solo si se le pide');
     await p.reload({ waitUntil: 'load' }); await espera(1200);
     ok(await p.$eval('#fNombre', (e) => e.value === 'Andrés') && await p.$eval('#fNegocio', (e) => e.value === 'Bar 🍺 El Rincón') && await p.$eval('.paso.activo', (e) => e.dataset.p === 'mensaje'),
       'si recarga la página sin querer, no pierde lo contestado y sigue donde estaba', await p.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nombre «${document.querySelector('#fNombre').value}»`));
     await p.$eval('#fEnviar', (e) => { e.click(); e.click(); }); await espera(1600);
-    ok(p.fuera.filter((u) => /formsubmit/.test(u)).length === 1, 'pulsar «Enviar» dos veces seguidas manda una sola solicitud', `${p.fuera.filter((u) => /formsubmit/.test(u)).length} envíos`);
-    ok(/Recibido, Andrés/.test(await texto(p, '#hiloC')), 'y acaba con el recibido');
-    ok(await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'una vez enviada, lo guardado se borra (no reaparece en la siguiente visita)');
+    ok(!p.fuera.some(u => /formsubmit|Andr/.test(u)), 'preparar un mensaje dos veces no lo transmite');
+    ok(/Andrés/.test(await texto(p, '#mensaje')), 'mantiene una vista previa');
+    await toca(p, '#borrarBorrador');
+    ok(await p.evaluate(() => !sessionStorage.getItem('iw-solicitud') && !document.querySelector('#fNombre').value && !document.querySelector('#mensaje').textContent && document.querySelector('#resultado').hidden && !document.querySelector('#abrirWa').hasAttribute('href')), 'borrar elimina también el enlace, el nombre y la vista previa');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda con textos raros');
     sinErrores(p, 'equivocándose'); await p.close();
 
-    // el servicio de formularios caído: tiene que quedar una salida
-    const q = await pestana(b, { ancho: 390, alto: 844, corta: /formsubmit\.co/ });
+    // Solo se verifican los destinos preparados. No abrir las aplicaciones externas.
+    const q = await pestana(b, { ancho: 390, alto: 844 });
     await abre(q, 'nosotros', '#contacto'); await rellena(q, { nombre: 'Andrés', negocio: 'Bar' }); await toca(q, '#fEnviar'); await espera(1500);
-    ok(await q.$eval('#resultado', (e) => !e.hidden), 'si el envío falla, sale el plan B (WhatsApp, correo o copiar)', await q.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nota «${document.querySelector('#formNota')?.textContent}», ${location.href}`));
+    ok(await q.$eval('#resultado', (e) => !e.hidden), 'el visitante puede elegir WhatsApp, correo o copiar');
     ok(await q.$eval('#abrirWa', (e) => /wa\.me\/34699416366\?text=Hola/.test(e.href)), 'el botón de WhatsApp lleva el mensaje ya escrito');
     ok(await q.$eval('#abrirCorreo', (e) => /^mailto:impactwere@gmail\.com\?subject=/.test(e.href)), 'y el del correo también');
     ok(/Andrés/.test(await texto(q, '#mensaje')), 'el mensaje se ve para poder copiarlo');
-    ok(await q.$eval('#fEnviar', (e) => !e.disabled), 'el botón de enviar queda libre para reintentar');
+    ok(await q.$eval('#fEnviar', (e) => !e.disabled), 'se puede volver a preparar el mensaje');
     await q.close();
   }],
 
@@ -261,7 +265,7 @@ const PERSONAS = {
     }
     await abre(p, 'nosotros', '#contacto');
     const f = await p.evaluate(() => { const f = document.querySelector('#formSol'); const campos = [...f.querySelectorAll('input:not([type=hidden]):not(.miel),textarea')].filter((e) => e.getBoundingClientRect().height > 0 && e.tabIndex >= 0).length; return { accion: f.getAttribute('action') || '', metodo: f.method, campos, enviar: !!f.querySelector('[type=submit]') && f.querySelector('[type=submit]').getBoundingClientRect().height > 0 }; });
-    ok(/^https:\/\/formsubmit\.co\//.test(f.accion) && f.metodo === 'post' && f.campos >= 5 && f.enviar, 'el formulario funciona como formulario normal (todos los campos a la vista y con destino)', JSON.stringify(f));
+    ok(!f.accion && !f.campos && !f.enviar && await p.evaluate(() => Array.from(document.querySelectorAll('noscript a[href^="mailto:"]')).some(e => e.getBoundingClientRect().height > 0)), 'sin JavaScript no hay envío accidental y queda disponible el correo', JSON.stringify(f));
     ok(await p.evaluate(() => [...document.querySelectorAll('a[href^="tel:"], a[href^="https://wa.me"]')].some((e) => e.getBoundingClientRect().height > 0)), 'y siempre hay un teléfono o WhatsApp que pulsar');
     await p.close();
   }],

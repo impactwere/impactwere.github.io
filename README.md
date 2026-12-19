@@ -35,7 +35,7 @@ Los enlaces antiguos de la web de una sola página (`/#taller`, `/#contacto`…)
   `ffmpeg -i video/X.mp4 -vf "fps=1/3,scale=192:108,tile=10xN" -frames:v 1 -q:v 5 video/miniaturas/X.jpg` (N = filas: fotogramas / 10, redondeando hacia arriba).
 - **Vídeos de las plantillas:** duran alrededor de un minuto, en 1080p (unos 6 MB cada uno). Los de los oficios de citas y la clínica dental se graban con `Plantillas/WEB_oficios-web/fuente/video.mjs <oficio>` (web, reserva con el asistente de verdad y panel) y se comprimen con `ffmpeg -i X.mp4 -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -c:a aac -b:a 112k -movflags +faststart`. Al cambiar uno: portada (`video/X.jpg`, 960×540), miniaturas, `FOTOS` en `js/plantillas.js` y `dur` en `js/comun.js`.
 - **Capturas de las webs de ejemplo:** `previa-capturas.mjs` saca `previa/<nombre>-e.webp` y `-m.webp` (las del móvil se usan en la escena de Plantillas; el `js/previa-webs.js` que también escribe ya no se usa).
-- **Solicitud (contacto):** conversación paso a paso; el tipo de negocio se escribe libre (con sugerencias). Llega a impactwere@gmail.com por FormSubmit; si falla, ofrece enviarlo por WhatsApp, por correo o copiarlo. Arriba están los botones de llamar y de WhatsApp directos.
+- **Solicitud de contacto.** Seis pasos para preparar un mensaje local. Antes del primer campo se muestra el aviso de privacidad. Solo se conserva en esta pestaña si se marca la opción de guardar. Para enviarlo, la persona elige su correo o WhatsApp y confirma allí. Abrir WhatsApp le pasa el texto del enlace a esa plataforma. También puede copiarlo o borrarlo.
 
 ## Pruebas (pasarlas antes de publicar)
 No hay que instalar nada: usan el Chrome de agent-browser (`CHROME=C:/Users/lanza/.agent-browser/browsers/chrome-…/chrome.exe`) y el puppeteer de hyperframes.
@@ -45,7 +45,7 @@ No hay que instalar nada: usan el Chrome de agent-browser (`CHROME=C:/Users/lanz
 4. `node pruebas/recorridos.mjs http://127.0.0.1:8793` — once visitantes simulados (móvil, portátil, un hostelero que mira los servicios, abre los ejemplos y pregunta al asistente, solo teclado, quien se equivoca, sin JavaScript, sin 3D, movimiento reducido, pantallas difíciles, enlaces viejos, quien toca todo). `--solo marta,jorge` pasa algunos; `--json archivo` guarda la tanda.
 5. `node pruebas/foco.mjs http://127.0.0.1:8793` — recorre cada página con Tab: foco visible, nada tapado ni invisible y todo con nombre.
 6. `node pruebas/velocidad.mjs http://127.0.0.1:8793 [--freno 4] [--movil]` — velocidad con el procesador frenado: peso, peticiones, cuándo pinta, bloqueos y fotogramas parada y desplazando. Por debajo de 30 fotogramas en una página, mirar qué se anima.
-Las pruebas cortan todo lo que sale a internet y contestan ellas a FormSubmit: **no envían nada de verdad**. No enviar el formulario desde otro navegador automatizado.
+Las pruebas usan datos ficticios y comprueban que el mensaje se prepara sin enviarse. No se pulsa enviar en aplicaciones externas.
 Lo que se aprende se apunta en `Programas/PROGRAMA_memoria-bots/webs/` (ver su `LEEME.md`) para la siguiente web.
 
 ## Velocidad (no estropearla)
@@ -63,7 +63,7 @@ En los titulares, `<span class="trazo">` subraya a rotulador con el color de la 
 
 ## Lo que hace `construir.py` además de estampar las partes
 Escribe `sitemap.xml` (con la fecha del último cambio de cada página) y `robots.txt`.
-- **Sin JavaScript** el formulario de contacto se envía igual (va directo a FormSubmit y vuelve a `nosotros.html#enviado`), y cada modelo 3D tiene dentro su imagen de reserva (`render/modelo-*.webp`), que también se ve si three.js no carga. Se rehacen con `node 3d/reservas.mjs http://127.0.0.1:8793`.
+- **Sin JavaScript** queda disponible el contacto por correo. El formulario permanece oculto para evitar que una solicitud se envíe al destino incorrecto. Se conservan las imágenes de reserva para los modelos 3D.
 - **Dudas frecuentes** en `contratar.html#dudas`: las respuestas salen solo de lo que la web ya dice; si se cambia una, cambiar también su copia en el JSON-LD de esa página.
 - **Clases del formulario:** la confirmación es `.recibido` (no reutilizar nombres cortos como `.hecho`, que ya usa el reproductor de vídeo).
 

@@ -115,7 +115,7 @@
       <div class="mu-pie"><div class="mu-chips" id="muChips"></div>
         <form class="mu-form" id="muForm"><input id="muTxt" type="text" autocomplete="off" maxlength="300" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta"><button class="mu-env" type="submit" aria-label="Enviar">${ICO_ENVIA}</button></form></div>`;
     const msgs = panel.querySelector('#muMsgs'), txt = panel.querySelector('#muTxt');
-    if (!charla.length) charla.push({ q: 'bot', t: '¡Hola! 👋 Soy el asistente de ImpactWere. Pregúntame qué hacemos, cuánto cuesta o cómo es la demo gratuita.' });
+    if (!charla.length) charla.push({ q: 'bot', t: '¡Hola! 👋 Soy el asistente automático de ImpactWere. Pregúntame qué hacemos, cuánto cuesta o cómo es la demo gratuita.' });
     charla.forEach((m) => pinta(msgs, m, false));
     const chips = panel.querySelector('#muChips');
     for (const c of ['¿Cuánto cuesta?', '¿Cómo es la demo?', '¿Qué hacéis?', '¿Tenéis algo para mi oficio?', 'Hablar con una persona']) {

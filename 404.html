@@ -4,7 +4,7 @@
 <base href="/"><!-- lo primero: esta página se sirve desde cualquier dirección que no exista -->
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>

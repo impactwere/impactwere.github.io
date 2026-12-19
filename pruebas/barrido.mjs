@@ -27,11 +27,6 @@ export async function pestana(navegador, { ancho = 1366, alto = 768, tactil = an
   p.on('request', (r) => {
     const u = r.url();
     if (corta && corta.test(u)) return r.abort();
-    if (/formsubmit\.co/.test(u)) {   // el formulario nunca sale: contesta la prueba (también a la consulta previa del navegador)
-      const cab = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
-      if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: cab });
-      fuera.push(`${r.method()} ${u} ${r.postData() || ''}`); return r.respond({ status: 200, contentType: 'application/json', headers: cab, body: '{"success":"true"}' });
-    }
     if (!PERMITIDOS.test(u)) { fuera.push(u); return r.abort(); }
     r.continue();
   });

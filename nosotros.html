@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -145,18 +145,20 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
           <span><b>ImpactWere</b><small><i class="en-linea"></i>Te contestamos en menos de 24 h laborables</small></span>
           <span class="paso-n-c" id="pasoN" aria-live="polite"></span>
         </div>
-        <form class="sol" id="formSol" novalidate action="https://formsubmit.co/impactwere@gmail.com" method="post">
-          <input type="hidden" name="_subject" value="Solicitud web (formulario sin JavaScript)">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_next" value="https://impactwere.com/nosotros.html#enviado">
-          <p class="msg ella recibido aviso-enviado" id="enviado">¡Recibido! Te contestamos en menos de 24 h laborables. Si te corre prisa, llámanos al <a href="tel:+34699416366">699 41 63 66</a>.</p>
-          <div class="msg ella intro">Soy el asistente de ImpactWere. Te hago <b>seis preguntas rápidas</b> (menos de un minuto) y el equipo te contesta en persona.</div>
+        <noscript><p class="iw-privacidad">Para preparar el borrador necesitas JavaScript. Puedes <a href="mailto:impactwere@gmail.com">escribirnos directamente</a> o llamarnos. Consulta <a href="legal.html#privacidad">cómo tratamos tu consulta y tus derechos</a>.</p></noscript>
+        <form class="sol" id="formSol" novalidate hidden method="post" aria-describedby="avisoContacto">
+          <div class="msg ella intro">Soy el asistente automático de ImpactWere. Te ayudo a preparar tu consulta en seis pasos. Al final eliges cómo enviarla.</div>
+          <div class="iw-privacidad" id="avisoContacto">
+            <p>Edder Josué Lino Díaz (ImpactWere) usará tu mensaje para atender tu solicitud y preparar tu propuesta. Puedes ejercer tus derechos por <a href="mailto:impactwere@gmail.com">correo</a>. <a href="legal.html#privacidad" target="_blank" rel="noopener">Ver privacidad</a></p>
+            <div class="iw-borrador"><label><input id="guardarBorrador" type="checkbox"> Guardar borrador en esta pestaña</label>
+              <button type="button" id="borrarBorrador">Borrar todo</button></div>
+          </div>
           <div class="hilo-c" id="hiloC" aria-live="polite"></div>
 
           <fieldset class="paso" data-p="nombre">
             <legend>¡Hola! ¿Cómo te llamas?</legend>
             <label class="oculto" for="fNombre">Tu nombre</label>
-            <div class="caja-r"><input id="fNombre" name="nombre" autocomplete="name" required maxlength="60" placeholder="Tu nombre"><button class="sig" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <div class="caja-r"><input id="fNombre" aria-describedby="avisoContacto" name="nombre" autocomplete="name" required maxlength="60" placeholder="Tu nombre"><button class="sig" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
             <p class="error" hidden>Escribe tu nombre para que sepamos quién eres.</p>
           </fieldset>
 
@@ -205,16 +207,18 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
             <textarea id="fMensaje" name="mensaje" rows="3" maxlength="800" placeholder="Opcional: qué te gustaría que hiciera, cuándo lo necesitas…"></textarea>
             <input type="text" name="_honey" id="fMiel" tabindex="-1" autocomplete="off" aria-hidden="true" class="miel">
             <div class="acciones-f">
-              <button class="boton p" type="submit" id="fEnviar"><i class="ic" style="--i:url(/iconos/h01-05.png)"></i>Enviar solicitud</button>
+              <button class="boton p" type="submit" id="fEnviar"><i class="ic" style="--i:url(/iconos/h01-05.png)"></i>Preparar mensaje</button>
             </div>
-            <p class="form-nota">ImpactWere usará tus datos solo para responderte y preparar tu demo (base legal: tu solicitud). El formulario lo envía FormSubmit, con servidores en EE. UU.; si lo prefieres, escríbenos por WhatsApp o correo. Puedes acceder a tus datos, corregirlos o borrarlos escribiendo a impactwere@gmail.com. Más información en la <a href="legal.html#privacidad">política de privacidad</a>.</p>
+            <p class="form-nota">Revisa el borrador antes de elegir el canal. No incluyas datos de salud, claves ni información de terceros.</p>
           </fieldset>
 
-          <div class="resultado" id="resultado" hidden>
+          <div class="resultado" id="resultado" hidden tabindex="-1" aria-labelledby="listoT">
+            <strong id="listoT">Tu mensaje está listo. Falta enviarlo.</strong>
             <p id="mensaje"></p>
+            <small>Al abrir WhatsApp se comparte el borrador con esa plataforma. Si prefieres, cópialo o abre tu correo. Pulsa enviar en la aplicación que elijas.</small>
             <div class="resultado-b">
-              <a class="boton s" id="abrirWa" href="https://wa.me/34699416366" target="_blank" rel="noopener">Enviarlo por WhatsApp</a>
-              <a class="boton s" id="abrirCorreo" href="mailto:impactwere@gmail.com">Enviarlo por correo</a>
+              <a class="boton s" id="abrirWa" href="https://wa.me/34699416366" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+              <a class="boton s" id="abrirCorreo" href="mailto:impactwere@gmail.com">Abrir correo</a>
               <button class="boton s" type="button" id="copiar">Copiar el mensaje</button>
             </div>
           </div>

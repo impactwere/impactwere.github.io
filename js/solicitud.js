@@ -1,9 +1,6 @@
-/* Solicitud del servicio (nosotros.html#contacto) como una conversación: una pregunta cada vez, las respuestas quedan
-   como mensajes y se pueden corregir tocándolas. Sin JavaScript se ve como un formulario normal.
-   Llega a impactwere@gmail.com por FormSubmit (gratis, sin cuenta); si falla, se ofrece WhatsApp, correo o copiar. */
+/* Borrador local. Compartir con una aplicación y enviar son decisiones de la persona. */
 (() => {
   const form = $('formSol'); if (!form) return;
-  const DESTINO = 'https://formsubmit.co/ajax/impactwere@gmail.com';
   const pasos = [...form.querySelectorAll('.paso')];
   const hilo = $('hiloC');
   let i = 0;
@@ -46,7 +43,15 @@
   const pregunta = (p) => p.querySelector('legend').textContent.replace('…', nombre1());
 
   const historia = (n) => pasos.slice(0, n).map((p, k) => `<div class="msg ella">${esc(pregunta(p))}</div><button type="button" class="msg yo" data-vuelve="${k}" aria-label="Cambiar tu respuesta: ${esc(respuesta(p))}">${esc(respuesta(p))}<small>Cambiar</small></button>`).join('');
+  function descartaVista() {
+    $('resultado').hidden = true;
+    $('mensaje').textContent = '';
+    $('abrirWa').removeAttribute('href');
+    $('abrirCorreo').removeAttribute('href');
+    $('formNota').textContent = '';
+  }
   function pinta(conEscribiendo) {
+    descartaVista();
     form.querySelectorAll('[data-nombre]').forEach((s) => { s.textContent = nombre1() || '…'; });
     hilo.innerHTML = historia(i);
     pasos.forEach((p, n) => p.classList.toggle('activo', n === i));
@@ -73,14 +78,19 @@
     guarda();
   }
 
-  // lo ya contestado se guarda en esta pestaña (no sale del navegador): si se recarga o se vuelve atrás no se pierde; se borra al enviar
+  // Solo se conserva un borrador si lo pide el visitante. No se guardan las vistas previas.
   const CLAVE = 'iw-solicitud';
+  const recordar = $('guardarBorrador');
+  const olvida = () => { try { sessionStorage.removeItem(CLAVE); } catch { /* sin permiso */ } };
   const guarda = () => {
-    try { const d = { paso: i }; new FormData(form).forEach((v, k) => { if (k[0] !== '_') (d[k] = d[k] || []).push(String(v).slice(0, 600)); }); sessionStorage.setItem(CLAVE, JSON.stringify(d)); } catch { /* sin almacenamiento: no pasa nada */ }
+    if (!recordar.checked) { olvida(); return; }
+    try { const d = { paso: i, solicitado: true }; new FormData(form).forEach((v, k) => { if (k[0] !== '_') (d[k] = d[k] || []).push(String(v).slice(0, 800)); }); sessionStorage.setItem(CLAVE, JSON.stringify(d)); } catch { recordar.checked = false; olvida(); $('formNota').textContent = 'Este navegador no permite guardar el borrador. Puedes continuar aquí.'; }
   };
   try {
     const d = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
-    if (d) {
+    if (d && !d.solicitado) olvida();
+    if (d && d.solicitado === true) {
+      recordar.checked = true;
       for (const c of form.elements) {
         if (!c.name || c.name[0] === '_' || !Array.isArray(d[c.name])) continue;
         if (c.type === 'checkbox' || c.type === 'radio') c.checked = d[c.name].includes(c.value);
@@ -101,10 +111,10 @@
   form.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox]):not([type=radio])') && !pasos[i].contains(form.querySelector('[type=submit]'))) { e.preventDefault(); avanza(); }
   });
-  form.addEventListener('input', (e) => { const p = e.target.closest('.paso'); if (p) { const err = p.querySelector('.error'); if (err && !err.hidden) valida(p); } guarda(); });
+  form.addEventListener('input', (e) => { if (e.target !== recordar) descartaVista(); const p = e.target.closest('.paso'); if (p) { const err = p.querySelector('.error'); if (err && !err.hidden) valida(p); } guarda(); });
 
-  // ---------- enviar ----------
-  form.addEventListener('submit', async (e) => {
+  // ---------- preparar sin enviar ----------
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     for (let n = 0; n < pasos.length; n++) if (!valida(pasos[n])) { i = n; pinta(false); return; }
     if (val('_honey')) return; // un robot ha rellenado el campo invisible
@@ -112,31 +122,23 @@
     const servicios = new FormData(form).getAll('servicios').map((s) => limpio('servicios', s)).join(', ') || 'lo vemos juntos';
     const texto = `Hola, soy ${nombre}. Tengo ${/^(un|una|el|la|mi)\s/i.test(negocio) ? negocio : `un negocio: ${negocio}`}${donde ? ` (${donde})` : ''}. Me interesa: ${servicios}.${msj ? ` ${msj}` : ''} Mi contacto: ${contacto} (prefiero ${pref === 'Llamada' ? 'que me llaméis' : pref.toLowerCase()}).`;
     $('mensaje').textContent = texto;
-    const boton = $('fEnviar'); boton.disabled = true; $('formNota').textContent = 'Enviando… puede tardar unos segundos.';
-    try {
-      const r = await fetch(DESTINO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ _subject: `Solicitud web: ${nombre} · ${negocio}${donde ? ` · ${donde}` : ''}`, _template: 'table', _captcha: 'false',
-          Nombre: nombre, 'Tipo de negocio': negocio, 'Negocio y pueblo': donde || '—', 'Le interesa': servicios, Contacto: contacto, 'Prefiere': pref, Mensaje: msj || '—', Resumen: texto }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
-      hilo.innerHTML = historia(pasos.length).replace(/<small>Cambiar<\/small>/g, '').replace(/data-vuelve="\d+"/g, 'disabled');
-      pasos.forEach((p) => p.classList.remove('activo'));
-      hilo.insertAdjacentHTML('beforeend', `<div class="msg ella recibido" role="status" tabindex="-1">¡Recibido, ${esc(nombre.split(' ')[0])}! Te contestamos en menos de 24 h laborables${pref === 'Llamada' ? ' con una llamada' : pref === 'WhatsApp' ? ' por WhatsApp' : ' por correo'}. Si tienes prisa, llámanos al <a href="tel:+34699416366">${CONFIG.telefono}</a>.</div>`);
-      $('formNota').textContent = ''; $('pasoN').textContent = 'Enviada'; robot('saluda'); $('charla').classList.add('enviada'); $('charla').style.setProperty('--avance', 1);
-      hilo.scrollTop = hilo.scrollHeight; campo.destello();
-      try { sessionStorage.removeItem(CLAVE); } catch { /* da igual */ }
-      // que el «recibido» quede a la vista (en el móvil caía debajo de la barra) y lo lea un lector de pantalla
-      const fin = hilo.querySelector('.recibido'); fin.scrollIntoView({ block: 'nearest', behavior: reducido ? 'auto' : 'smooth' }); fin.focus({ preventScroll: true });
-    } catch {
-      // plan B: que lo mande por WhatsApp o correo, o lo copie
-      $('resultado').hidden = false;
-      $('abrirWa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
-      $('abrirCorreo').href = `mailto:impactwere@gmail.com?subject=${encodeURIComponent('Solicitud de ' + nombre)}&body=${encodeURIComponent(texto)}`;
-      $('formNota').textContent = 'No hemos podido enviarlo ahora. Mándanoslo por WhatsApp o por correo con los botones, o cópialo.';
-    } finally { boton.disabled = false; }
+    $('abrirWa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
+    $('abrirCorreo').href = 'mailto:impactwere@gmail.com?subject=Solicitud%20de%20demo&body=' + encodeURIComponent(texto);
+    $('resultado').hidden = false;
+    $('resultado').focus({ preventScroll: true });
+    $('resultado').scrollIntoView({ block: 'center', behavior: reducido ? 'auto' : 'smooth' });
+    robot('saluda');
+  });
+  $('borrarBorrador').addEventListener('click', () => {
+    form.reset(); recordar.checked = false; olvida();
+    form.querySelectorAll('[aria-invalid]').forEach(c => c.removeAttribute('aria-invalid'));
+    form.querySelectorAll('.error').forEach(c => { c.hidden = true; });
+    i = 0; pinta(false); $('fNombre').focus();
+    $('formNota').textContent = 'Se ha borrado el borrador de esta pestaña.';
   });
   $('copiar').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('mensaje').textContent); $('formNota').textContent = 'Mensaje copiado.'; }
     catch { const r = document.createRange(); r.selectNodeContents($('mensaje')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('formNota').textContent = 'Texto seleccionado: cópialo con Ctrl+C.'; }
   });
+  form.hidden = false;
 })();
