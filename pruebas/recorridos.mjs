@@ -52,7 +52,7 @@ const PERSONAS = {
     ok(await seVe(p, '#menu'), 'la barra de abajo sigue a mano al bajar');
     await p.evaluate(() => scrollTo(0, 1300)); await espera(700); await p.evaluate(() => scrollTo(0, 1100)); await espera(700);
     ok(await p.evaluate(() => document.querySelector('.barra').getBoundingClientRect().top >= 0), 'al subir un poco, la barra de arriba vuelve');
-    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#menu a.demo-m')]); await espera(1200);
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, 'a.demo-m')]); await espera(1200);
     ok(/nosotros\.html#contacto/.test(p.url()), '«Hablemos» de la barra lleva al formulario de Nosotros', p.url());
     ok(await seVe(p, '#contacto h2'), 'al llegar se ve el titular del formulario');
     await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(400);

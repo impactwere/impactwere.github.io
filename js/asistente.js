@@ -160,7 +160,7 @@
 
   function muestra(boton, foco) {
     vuelve = boton; panel.hidden = false; muelle.classList.add('abierto');
-    btnAs.setAttribute('aria-expanded', modo === 'as'); btnAs.setAttribute('aria-label', modo === 'as' ? 'Cerrar el asistente' : 'Abrir el asistente de ImpactWere');
+    btnAs.setAttribute('aria-expanded', modo === 'as'); btnAs.setAttribute('aria-label', modo === 'as' ? 'Cerrar el asistente' : 'Pregunta al asistente de ImpactWere');
     btnAs.classList.remove('nuevo'); try { sessionStorage.setItem('iw-muelle-visto', '1'); } catch { /* da igual */ }
     panel.querySelector('#muX').addEventListener('click', cierra);
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) foco.focus({ preventScroll: true });   // en el móvil no se abre el teclado sin pedirlo
@@ -168,7 +168,7 @@
   function cierra() {
     if (panel.hidden) return;
     panel.hidden = true; panel.innerHTML = ''; modo = null; muelle.classList.remove('abierto');
-    btnAs.setAttribute('aria-expanded', 'false'); btnAs.setAttribute('aria-label', 'Abrir el asistente de ImpactWere');
+    btnAs.setAttribute('aria-expanded', 'false'); btnAs.setAttribute('aria-label', 'Pregunta al asistente de ImpactWere');
     if (vuelve && panel.dataset.teclado) vuelve.focus(); delete panel.dataset.teclado;
   }
   btnAs.addEventListener('click', () => { if (modo === 'as') cierra(); else abreAsistente(); });
