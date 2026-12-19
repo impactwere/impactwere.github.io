@@ -14,7 +14,7 @@ import pathlib, re
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas',
-           'seguridad.html': 'seguridad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
+           'seguridad.html': 'seguridad', 'calidad.html': 'calidad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
 
 
 DETALLES = (

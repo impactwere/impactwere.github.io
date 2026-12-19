@@ -9,7 +9,7 @@ import { navegador, pestana, espera, recorre, mide } from './barrido.mjs';
 const a = process.argv.slice(2), opcion = (n) => { const i = a.indexOf(`--${n}`); return i < 0 ? null : a[i + 1]; };
 const base = (a.find((x) => /^https?:/.test(x)) || 'http://127.0.0.1:8792').replace(/\/$/, '');
 const solo = opcion('solo')?.split(','), fotos = opcion('fotos'); if (fotos) fs.mkdirSync(fotos, { recursive: true });
-const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'mantenimiento', 'contratar', 'nosotros'];
+const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'calidad', 'mantenimiento', 'contratar', 'nosotros'];
 const resultados = [];
 let actual = null;
 const ok = (cond, texto, detalle = '') => { actual.pasos.push({ bien: !!cond, texto, detalle: cond ? '' : String(detalle).slice(0, 300) }); console.log(`  ${cond ? '✓' : '✗'} ${texto}${cond || !detalle ? '' : ` → ${String(detalle).slice(0, 200)}`}`); return !!cond; };
@@ -72,7 +72,7 @@ const PERSONAS = {
   jorge: ['Jorge, gerente de un gimnasio, mira desde el portátil qué se ofrece, las plantillas y cómo se contrata', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768 });
     await abre(p, 'index');
-    ok(await p.$$eval('#menu a', (x) => x.filter((e) => e.getBoundingClientRect().width > 0).length) >= 7, 'las siete páginas están a la vista en el menú');
+    ok(await p.$$eval('#menu a', (x) => x.filter((e) => e.getBoundingClientRect().width > 0).length) >= 8, 'las ocho páginas están a la vista en el menú');
     ok(await p.evaluate(() => { const r = document.querySelector('.acciones-cab .boton').getBoundingClientRect(); return r.right <= innerWidth && r.width > 60; }), 'el botón de solicitar se ve entero en la cabecera');
     // los botones de oficio y las preguntas rápidas quedaban debajo del lienzo 3D: el ratón no llegaba a ellos
     const tapados = await p.evaluate(() => [...document.querySelectorAll('#selector button, #prueba button')].filter((e) => { const c = e.getBoundingClientRect(); if (!c.width) return false; const t = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !(t === e || e.contains(t)); }).map((e) => (e.getAttribute('aria-label') || e.innerText).trim()));
