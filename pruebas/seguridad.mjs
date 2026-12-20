@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import crypto from 'node:crypto';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const URL_WEB = (process.argv[2] || '').replace(/\/$/, '');
@@ -22,6 +23,16 @@ for (const f of paginas) {
   if (/http-equiv="refresh"/i.test(h) && h.length < 3000) continue;           // contacto.html: solo redirige
   if (!/http-equiv="Content-Security-Policy"/i.test(h)) mal(`${f}: sin la política de seguridad (CSP) de partes/cabeza.html`);
   if (/@@[A-Z]+@@/.test(h)) mal(`${f}: tiene un dato sin rellenar (@@…@@)`);
+  { // CSP estricta (diciembre de 2026): solo guiones de esta web y los escritos en la página con su huella al día
+    const csp = (h.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/i) || [])[1] || '';
+    if (csp && !/default-src 'self'/.test(csp)) mal(`${f}: la CSP no limita por defecto a esta web (default-src 'self'): ejecuta python construir.py`);
+    if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp)) mal(`${f}: la CSP deja ejecutar guiones sueltos ('unsafe-inline' o 'unsafe-eval')`);
+    if (/script-src/.test(csp)) for (const m of h.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/type="application\/(ld\+)?json"/.test(m[1])) continue;
+      const huella = `'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`;
+      if (!csp.includes(huella)) { mal(`${f}: un guion de la página no está en la CSP (se ha cambiado a mano): ejecuta python construir.py`); break; }
+    }
+  }
   if (!h.includes('window.top===window.self')) mal(`${f}: sin la protección contra marcos ajenos de partes/cabeza.html`);
   for (const m of h.matchAll(/<script\b[^>]*\bsrc="(https?:[^"]+)"/gi)) if (!HOSTS_PERMITIDOS.test(m[1])) mal(`${f}: script de fuera: ${m[1]}`);
   for (const m of h.matchAll(/<link\b[^>]*rel="(?:stylesheet|modulepreload|preload)"[^>]*href="(https?:[^"]+)"/gi)) if (!HOSTS_PERMITIDOS.test(m[1])) mal(`${f}: recurso de fuera: ${m[1]}`);

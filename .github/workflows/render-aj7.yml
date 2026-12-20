@@ -6,6 +6,7 @@ on:
     branches: [master]
     paths: ['propuestas/aj7/**', 'propuestas/aj7-gestion/**', 'tiendas/motor/**', 'marca/**']
   workflow_dispatch:
+permissions: {}   # el aviso no necesita tocar el repositorio: el token de GitHub va sin ningún permiso
 jobs:
   avisar:
     runs-on: ubuntu-latest

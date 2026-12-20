@@ -28,6 +28,27 @@ DETALLES = (
 PAGINAS.update({archivo: 'detalle' for archivo in DETALLES})
 
 
+import base64
+import hashlib
+
+# Política de seguridad (CSP) estricta: solo se ejecuta lo de esta web. Los guiones escritos dentro de la página van con su
+# huella (sha256), que se calcula aquí cada vez: si alguien cambia uno a mano, hay que volver a ejecutar construir.py.
+GUION = re.compile(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', re.S)
+
+
+def csp(html):
+    huellas = []
+    for attrs, cuerpo in GUION.findall(html):
+        tipo = (re.search(r'type="([^"]+)"', attrs) or [None, ''])[1]
+        if tipo in ('application/ld+json', 'application/json'):
+            continue  # son datos: no se ejecutan
+        huellas.append("'sha256-" + base64.b64encode(hashlib.sha256(cuerpo.encode('utf-8')).digest()).decode() + "'")
+    guiones = ' '.join(["'self'", *dict.fromkeys(huellas)])
+    return ("default-src 'self'; script-src " + guiones + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests")
+
+
 def parte(nombre):
     return (AQUI / 'partes' / f'{nombre}.html').read_text(encoding='utf-8').strip('\n')
 
@@ -51,6 +72,7 @@ for archivo, id_pagina in PAGINAS.items():
         if perdido:
             print(f'{archivo}: SE PIERDE de comun:{marca} ->', ', '.join(dict.fromkeys(perdido)))
         html = patron.sub(lambda _: f'<!-- comun:{marca} -->\n{texto}\n<!-- /comun:{marca} -->', html)
+    html = re.sub(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")', lambda m: m.group(1) + csp(html) + m.group(2), html, count=1)
     ruta.write_text(html, encoding='utf-8', newline='\n')
     print('ok', archivo)
 

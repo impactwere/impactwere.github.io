@@ -72,6 +72,10 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   de `node_modules/three/examples/jsm/` a `vendor/three/addons/` con la misma ruta.
 - **`_config.yml` decide qué no se publica** (Jekyll de GitHub Pages): todo `.md`, `.py`, `.mjs`, `.cjs` o `.sh` nuevo fuera de `js/` va a
   su `exclude`, o `seguridad.mjs` falla. `.well-known/` va en `include` porque Jekyll se salta las carpetas con punto.
+- **CSP estricta** (dic. 2026): `construir.py` escribe en cada página `default-src 'self'` y en `script-src` la huella sha256 de cada
+  `<script>` escrito dentro de la página. Si cambias uno a mano (o añades uno), vuelve a ejecutar `python construir.py`: si no, el navegador
+  lo bloquea y `seguridad.mjs` falla. Nada de `onclick=` ni `javascript:` en el HTML (se bloquean): los eventos, en `js/`. Si algún día
+  hace falta cargar algo de otro servidor, se añade su dominio en `csp()` de `construir.py`.
 - El formulario de contacto limpia los campos en `js/solicitud.js` (`limpio`): sin `<` `>`, sin caracteres invisibles y con el largo de su
   `maxlength`. Si se añade un campo, ponle `maxlength`.
 - **Textos legales** (dic. 2026): `legal.html` (aviso legal, privacidad y cookies; noindex, fuera del sitemap) con los datos del titular
