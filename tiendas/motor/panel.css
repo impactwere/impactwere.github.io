@@ -972,6 +972,6 @@ fieldset[hidden]{display:none!important}
 /* móvil: lo que se pulsa con el dedo mide al menos 44 px (WCAG 2.5.8 y lo que pide el barrido) */
 @media (max-width:760px){
   button.p{min-height:44px}
-  .guia>summary{min-height:44px;display:flex;align-items:center}
+  .guia>summary,.cont-cab .guia>summary{min-height:44px;display:flex;align-items:center}
   button.enlace{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;margin-block:-13px}
 }
