@@ -8,7 +8,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .aviso-demo{background:#111;color:#fff;font-size:13px;text-align:center;padding:7px 14px}
 .aviso-demo a{color:#fff;font-weight:700}
 .barra{display:flex;align-items:center;gap:14px;padding:12px 22px;background:var(--barra);color:#fff}
-.barra .logo{width:42px;height:42px;border-radius:11px;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--tinta);overflow:hidden;flex:none;font-size:14px}
+.barra .logo{width:42px;height:42px;border-radius:11px;background:#fff;display:grid;place-items:center;font-weight:800;color:#0b1220;overflow:hidden;flex:none;font-size:14px}
 .barra .logo img{width:100%;height:100%;object-fit:contain}
 .barra h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .barra p{margin:0;font-size:12.5px;opacity:.75}
@@ -966,3 +966,12 @@ fieldset[hidden]{display:none!important}
 @media (max-width:600px){.aviso-demo .aviso-largo{display:none}.aviso-demo .aviso-corto{display:inline}}
 /* en el móvil estrecho la cabecera se salía por la derecha (459 px en 390): «Solo panel» es para el escritorio */
 @media (max-width:480px){.barra #soloPanel{display:none}}
+/* pie del portal: enlace a su privacidad y aviso legal */
+.pie-legal{padding:18px 20px 26px;text-align:center;font-size:13px}
+.pie-legal a{color:var(--suave,#93a2b8);display:inline-block;padding:12px 4px}
+/* móvil: lo que se pulsa con el dedo mide al menos 44 px (WCAG 2.5.8 y lo que pide el barrido) */
+@media (max-width:760px){
+  button.p{min-height:44px}
+  .guia>summary{min-height:44px;display:flex;align-items:center}
+  button.enlace{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;margin-block:-13px}
+}

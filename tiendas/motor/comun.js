@@ -733,7 +733,7 @@
     if (/\b(que sabores|sabores tiene|sabores hay|cuantos sabores|en que sabores)\b/.test(t)) return 'sab';
     return '';
   }
-  function menu() { return B(`¡Hola! 👋 Soy el asistente de *${C.nombre}*. Te digo precios y si hay stock, te recomiendo según tu objetivo, miro cómo va tu pedido${C.tiendaFisica ? ' y te aparto lo que quieras para recoger en tienda' : ''}.\n¿Qué necesitas?${C.bot.privacidad ? `\n\n${C.bot.privacidad}` : ''}`, [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido'], ['m_envio', 'Envíos y pagos']]); }
+  function menu() { return B(`¡Hola! 👋 Soy el asistente automático de *${C.nombre}* (no soy una persona). Te digo precios y si hay stock, te recomiendo según tu objetivo, miro cómo va tu pedido${C.tiendaFisica ? ' y te aparto lo que quieras para recoger en tienda' : ''}.\n¿Qué necesitas?${C.bot.privacidad ? `\n\n${C.bot.privacidad}` : ''}`, [['m_cat', 'Ver productos'], ['m_pedido', 'Mi pedido'], ['m_envio', 'Envíos y pagos']]); }
   function catalogo(cat) {
     if (!cat) return B(`Tenemos esto:\n${C.categorias.map((c) => `• ${c.nombre}`).join('\n')}\n\nDime qué buscas (por ejemplo «${C.bot.ejemplo}») y te digo precio y stock.`, C.categorias.slice(0, 3).map((c) => [`c_${c.id}`, c.nombre]));
     const todos = C.productos.filter((p) => p.cat === cat.id); const l = todos.slice(0, 7);
@@ -1432,7 +1432,7 @@
     if (/\b(teneis|vendeis|hay|trabajais|os queda|os quedan|tendreis)\b/.test(t)) { s.pedia = ent.texto; aviso('noentiendo', `Preguntan por algo que no está en el catálogo: «${ent.texto}»`); return B('Eso no lo veo en nuestro catálogo ahora mismo 😕 Si me dices para qué lo quieres, te busco algo parecido de lo que sí tenemos. ', [['m_cat', 'Ver productos']]); }
     aviso('noentiendo', `El asistente no supo contestar: «${ent.texto}»`);
     if (!/\?/.test(ent.texto) && !/\b(pero|aunque)\b|\by (una?|el|la|los|las|otr\w*|que|cuanto|cual|como|donde|cuando|si|me|le|tambien|para|de)\b/.test(t) && /\b(gracias|adios|hasta luego|hasta pronto|chao|nos vemos|me voy|lo pienso|ya te digo|ya os digo)\b/.test(base) && (!buscarProducto(t) || (/\b(gracias|lo pienso|adios)\b/.test(base) && pal.length <= 7)) && pal.length <= 16) return B(`¡A ti${s.nombre ? `, ${s.nombre}` : ''}! 💪 Aquí estoy para lo que necesites, y si te surge algo con un pedido, escríbeme por aquí.`);
-    if (/\b(eres (un )?(robot|bot|ia|maquina|humano|persona|real)|hablo con (un )?(robot|bot|una persona|alguien)|eres de verdad)\b/.test(base)) return B('Soy el asistente virtual de AJ7 Fitness 🤖 Te ayudo con productos, precios, envíos y pedidos al momento.', [['m_cat', 'Ver productos']]);
+    if (/\b(eres (un )?(robot|bot|ia|maquina|humano|persona|real)|hablo con (un )?(robot|bot|una persona|alguien)|eres de verdad)\b/.test(base)) return B(`Soy el asistente virtual de ${C.nombre} 🤖 Te ayudo con productos, precios, envíos y pedidos al momento.`, [['m_cat', 'Ver productos']]);
     if (/\b(chiste|algo gracioso|hazme reir)\b/.test(base)) return B('Ahí va uno 😄 ¿Por qué la mancuerna nunca discute? Porque siempre lleva el peso de la conversación. ¿Te ayudo a buscar algo?', [['m_cat', 'Ver productos']]);
     if (/^(ja|je|ji|xd|lol|jaja\w*|jeje\w*|jiji\w*)( |$)/.test(t) && pal.length <= 4) return B('😄 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);
     if (/\b(tonto|inutil|idiota|no sirves|eres malo|basura|una mierda|pesado)\b/.test(base)) return B('Siento no estar ayudándote como esperabas 🙏 Dímelo con otras palabras o prueba con una de estas:', ejemplosChat(t));

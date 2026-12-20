@@ -134,7 +134,7 @@ AJ7 = {
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
     "marca": True,
     "fuentes": "/fonts/bebas-neue_archivo_space-mono-16c994.css",
-    "tema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--tinta": "#070b14", "--suave": "#566176", "--fondo": "#ffffff", "--capa": "#f0f4f9", "--linea": "#dde4ee", "--radio": "6px",
+    "tema": {"--marca": "#1b9ae3", "--marca-tx": "#0d72b3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--tinta": "#070b14", "--suave": "#566176", "--fondo": "#ffffff", "--capa": "#f0f4f9", "--linea": "#dde4ee", "--radio": "6px",
              "--f-titulo": "'Bebas Neue',Impact,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "400", "--t-caja": "uppercase", "--t-espacio": ".01em",
              "--cab-fondo": "#04060c", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
     "panelTema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--fondo": "#060a12", "--capa": "#0e1624", "--linea": "#1e2a3f", "--tinta": "#eef3fb", "--suave": "#93a2ba", "--barra": "#03060c", "--sobre-tinta": "#070b14"},
@@ -801,8 +801,53 @@ def _bloque(b, c):
     return ""
 
 def aviso(c, panel=False):
-    if c.get("propuesta"): return ""  # la propuesta va sin franja: ya se sabe que es una demostración
+    if c.get("propuesta"):  # la propuesta también lleva franja: la URL es pública y no debe pasar por la web oficial del negocio
+        return f'<div class="aviso-demo"><span class="aviso-largo">Propuesta de <a href="https://impactwere.com/">ImpactWere</a> para {e(c["nombre"])} · demostración: no es la web oficial y no se cobra nada.</span><span class="aviso-corto">Propuesta de ImpactWere · demostración</span></div>'
     return '<div class="aviso-demo"><span class="aviso-largo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada.</span><span class="aviso-corto">Tienda de ejemplo · pagos de prueba</span> <a href="../">Ver más ejemplos</a></div>'
+
+GUION = re.compile(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', re.S)
+def endurecer(html):
+    """CSP sin 'unsafe-inline' en script-src: cada <script> escrito en la página va con su huella sha256 (como construir.py de la web)."""
+    import base64, hashlib
+    hs = ["'sha256-" + base64.b64encode(hashlib.sha256(cuerpo.encode("utf-8")).digest()).decode() + "'"
+          for attrs, cuerpo in GUION.findall(html) if not re.search(r'type="application/(ld\+)?json"', attrs)]
+    return re.sub(r"(script-src 'self') 'unsafe-inline'", lambda m: " ".join([m.group(1), *dict.fromkeys(hs)]), html, count=1)
+
+def privacidad_portal(c, prof):
+    """Privacidad y aviso legal del portal de gestión de una propuesta: demo con datos inventados que solo vive en el navegador."""
+    i = e(c["id"]); nom = e(c["nombre"])
+    filas = [(f"tienda-{i}-v4", "Pedidos, productos, stock y ajustes de la demostración"), (f"tienda-{i}-v4-sync", "Si hay cambios por guardar"),
+             (f"acceso-panel-{i}", "Que has entrado en el portal"), (f"acceso-panel-{i}-viva", "Hora de tu última actividad (la sesión caduca a los 20 minutos)"),
+             (f"acceso-intentos-{i}", "Intentos fallidos de entrada (para frenar pruebas de contraseñas)"), (f"accesos-{i}", "Registro de las últimas 40 entradas"),
+             (f"ultima-copia-{i}", "Fecha de la última copia de seguridad descargada"), (f"cookies-{i}", "Tu elección sobre las cookies")]
+    tabla = "".join(f"<tr><td><code>{k}</code></td><td>{v}</td><td>localStorage de este navegador; hasta que lo borres</td></tr>" for k, v in filas)
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacidad y aviso legal · Portal de gestión de {nom}</title>
+<meta name="description" content="Qué es este portal de demostración, quién lo ha hecho y qué guarda en tu navegador.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
+</head>
+<body>
+<header class="lg-cab"><a class="lg-marca" href="./"><span>Portal de gestión · {nom}</span></a><a class="lg-volver" href="./">Volver al portal</a></header>
+<main class="lg-cuerpo"><h1>Privacidad y aviso legal</h1>
+<p class="lg-aviso"><b>Demostración.</b> Este portal es una propuesta de <a href="https://impactwere.com/">ImpactWere</a> para {nom}: no es el portal real de la tienda, los pedidos, clientes y cifras son inventados y no se cobra nada.</p>
+<h2>Quién lo hace</h2><p>La propuesta la ha preparado ImpactWere (<a href="https://impactwere.com/legal.html">aviso legal de ImpactWere</a>). Si {nom} la contrata, este texto se cambiará por el de la tienda, con su titular y sus datos.</p>
+<h2>Qué datos se tratan</h2><p>Ninguno tuyo. Todo lo que ves y lo que cambies se guarda solo en tu navegador y no se manda a ningún servidor. No hay analítica, publicidad ni contenido de terceros.</p>
+<h2>Qué guarda tu navegador</h2>
+<table><thead><tr><th>Nombre</th><th>Para qué</th><th>Dónde y cuánto tiempo</th></tr></thead><tbody>{tabla}</tbody></table>
+<p>Para borrarlo todo: en el portal, pestaña «Seguridad» → «Volver a los datos de ejemplo», o borra los datos de este sitio en tu navegador.</p>
+<h2>Tus derechos</h2><p>Como no guardamos datos tuyos, no hay nada que pedirnos. Aun así, puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, <a href="https://www.aepd.es/">aepd.es</a>). Si tienes una duda sobre esta demostración, escribe a ImpactWere desde <a href="https://impactwere.com/contratar.html">impactwere.com</a>.</p>
+<h2>Créditos</h2><p>Fotos de producto: de la web de {nom} y de sus marcas, solo para enseñar la propuesta.</p>
+</main>
+</body>
+</html>
+"""
 
 def cfg_js(c):
     quita = {"bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
@@ -891,9 +936,9 @@ def pagina_tienda(c, prof):
 <div class="promo">Envío gratis a partir de {gratis} € · {e(c["envio"]["plazo"])} · Pago seguro</div>
 <header class="cab">
   <div class="env cab-f">
-    <a class="logo" href="#" aria-label="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
+    <a class="logo" href="#" title="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
-    <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de la web y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" aria-label="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
+    <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de la web y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" title="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
   <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env">{cats}</div></nav>
 </header>
@@ -920,7 +965,7 @@ def pagina_tienda(c, prof):
 <aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
 <div id="modal"></div>
 {ubi}
-{flot_ini}{(f'<button class="wa-btn" id="waBtn" aria-expanded="false" aria-controls="waPop" aria-label="WhatsApp de {e(c["nombre"])}">' + WA_SVG + '</button>') if c.get("contactoWhatsapp") and c.get("whatsapp") else ""}<button id="chatBtn" aria-expanded="false" aria-controls="chat"><span>¿Te ayudo?</span></button>{flot_fin}
+{flot_ini}{(f'<button class="wa-btn" id="waBtn" aria-expanded="false" aria-controls="waPop" aria-label="WhatsApp de {e(c["nombre"])}">' + WA_SVG + '</button>') if c.get("contactoWhatsapp") and c.get("whatsapp") else ""}<button id="chatBtn" aria-expanded="false" aria-controls="chat" aria-label="¿Te ayudo? Abrir el chat del asistente"><span>¿Te ayudo?</span></button>{flot_fin}
 <section id="chat" aria-label="Asistente de la tienda">
   <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>{"Asistente · responde al momento" if c.get("contactoWhatsapp") else "En línea · contesta al momento"}</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chatCuerpo" aria-live="polite"></div>
@@ -955,7 +1000,7 @@ def pagina_panel(c, prof):
 <header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])} · panel</h1><p>{("Pedidos, productos y stock en un sitio" if c.get("contactoWhatsapp") else "Pedidos, productos, stock y atención en un sitio") if c.get("propuesta") else "Pedidos, stock y atención en un sitio · datos de ejemplo"}</p></div><span class="hueco"></span>
   {'<a class="p" href="./">Ver el WhatsApp</a>' if c.get("_portal") and not c.get("contactoWhatsapp") else ''}<a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a>{'' if c.get("propuesta") else '<button data-a="reiniciar">Reiniciar demo</button>'}</header>
 <main class="cuerpo"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></main>
-<div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
+<div id="toast" role="status"></div><div id="tip" aria-hidden="true"></div>{'<footer class="pie-legal"><a href="privacidad.html">Privacidad y aviso legal del portal</a></footer>' if c.get("_portal") else ''}
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
 <script src="{prof}tiendas/motor/acceso.js{V("acceso.js")}"></script>
@@ -991,7 +1036,7 @@ def pagina_demo(c, prof):
 </head>
 <body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{"" if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{'<span class="chip-demo">Propuesta de ImpactWere · demostración con datos inventados</span>' if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
   <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button>{'' if c.get("propuesta") else '<button data-a="reiniciar">Reiniciar demo</button>'}</header>
 <main class="area-demo">
   <section class="col" aria-label="Chats"><h2>Chats</h2><p class="nota">Conversaciones de WhatsApp. El asistente contesta solo; si escribes tú, se pausa en ese chat.</p><div class="contactos" id="contactos"></div></section>
@@ -1002,7 +1047,7 @@ def pagina_demo(c, prof):
   </section>
   <section class="col panel-col" aria-label="Panel de la tienda"><div class="pest" id="pest" role="tablist"></div><div class="cont" id="cont"></div></section>
 </main>
-<div id="toast" role="status"></div><div id="tip" role="tooltip"></div>
+<div id="toast" role="status"></div><div id="tip" aria-hidden="true"></div>{'<footer class="pie-legal"><a href="privacidad.html">Privacidad y aviso legal del portal</a></footer>' if c.get("_portal") else ''}
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
 {f'<script src="{prof}tiendas/motor/acceso.js{V("acceso.js")}"></script>' if c.get("_portal") else ''}
@@ -1058,8 +1103,8 @@ for c in TODAS:
         if c.get("sinFoto"): cp["sinFoto"] = pre(c["sinFoto"])
         if c.get("iconosSabor"): cp["iconosSabor"] = {k: pre(v) for k, v in c["iconosSabor"].items()}
         if c.get("etiquetas"): cp["etiquetas"] = {k: pre(v) for k, v in c["etiquetas"].items()}
-        for nombre, texto in (("index.html", sin_wa(pagina_demo(cp, gprof), cp)), ("panel.html", pagina_panel(cp, gprof))):
-            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
+        for nombre, texto in (("index.html", sin_wa(pagina_demo(cp, gprof), cp)), ("panel.html", pagina_panel(cp, gprof)), ("privacidad.html", privacidad_portal(cp, gprof))):
+            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto))
         rel = "../" * len(c["carpeta"].split("/")) + g + "/"
         c["panelUrl"] = rel + "panel.html"
         for nombre, dst in (("panel.html", "panel.html"), ("asistente.html", "index.html")):
@@ -1069,7 +1114,7 @@ for c in TODAS:
     else:
         paginas = (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof)))
     for nombre, texto in paginas:
-        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
+        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto))
     for nombre, texto in paginas_legales(c, prof).items():
-        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto.replace('cookies.js" defer>', f'cookies.js" data-id="{c["id"]}" defer>'))
+        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto.replace('cookies.js" defer>', f'cookies.js" data-id="{c["id"]}" defer>')))
     print("ok", c["carpeta"], len(c["productos"]), "productos")
