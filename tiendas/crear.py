@@ -889,7 +889,7 @@ def pagina_tienda(c, prof):
         PIN = '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
         IG = '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>'
         ig = "".join(f'<button class="ig-btn" data-ig="{k}" aria-expanded="false" aria-controls="igPop" aria-label="Instagram de {e(x["nombre"])} (@{e(x["u"])})">{svg(IG)}<span>{e(x["corto"])}</span></button>' for k, x in enumerate(c.get("instagram", [])))
-        flot_ini = f'<div id="flot"><button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Dónde estamos">{svg(PIN, 2.2)}<span>Tienda</span></button>{ig}'
+        flot_ini = f'<div id="flot"><button id="ubiBtn" aria-expanded="false" aria-controls="ubi" aria-label="Tienda: dónde estamos">{svg(PIN, 2.2)}<span>Tienda</span></button>{ig}'
         flot_fin = '</div>'
         tel = c.get("telefono", "")
         ubi = (f'<div id="ubi" class="pop" role="dialog" aria-labelledby="ubiT" hidden>'
@@ -936,7 +936,7 @@ def pagina_tienda(c, prof):
 <div class="promo">Envío gratis a partir de {gratis} € · {e(c["envio"]["plazo"])} · Pago seguro</div>
 <header class="cab">
   <div class="env cab-f">
-    <a class="logo" href="#" title="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
+    <a class="logo" href="./" title="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
     <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de la web y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" title="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>

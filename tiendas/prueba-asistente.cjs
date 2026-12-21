@@ -327,5 +327,8 @@ caso('h37e', 'y el CIF?', /Aviso legal/, /No he entendido/);
 di('h37f', 'info de la whey premium 2kg'); caso('h37f', 'y en otro sabor?', /Vainilla/, /si el fallo es nuestro/);
 caso('h37g', 'me ha llegado otro sabor', /no te cuesta nada/, null);
 caso('h37h', 'caducan?', null, /puntos/);
+// un producto con «mujer» en el nombre que no es ropa (la sonda de Sereno, A9): no se contesta como ropa aunque antes se hablara de camisetas
+di('h38', '¿Tenéis Camiseta ONE MORE REP AJ7FITNESS Negra?'); caso('h38', '¿Tenéis Rutina de Entrenamiento Mujer? ¿Me lo enseñas?', /Rutina de Entrenamiento Mujer/, /En ropa no tenemos/);
+caso('h38b', 'que camisetas teneis'); caso('h38b', 'y de mujer?', /mujer/, null);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

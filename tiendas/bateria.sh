@@ -3,7 +3,10 @@
 #   bash tiendas/bateria.sh            (con el servidor estático en http://localhost:8766:  python -m http.server 8766)
 # Las pruebas van EN SERIE a propósito: las del asistente comparten estado (tiendas/.sim) y dos a la vez dan fallos falsos.
 cd "$(dirname "$0")/.."
-export CHROME="${CHROME:-$(node -e "import('file:///C:/Users/lanza/OneDrive/Desktop/Bots%20de%20whatsapp/Hecsport/scripts/navegador.js').then(m=>console.log(m.buscarChrome()))")}"
+# Chrome o Edge instalados (la ruta antigua de Hecsport ya no existe y dejaba sin navegador todas las pruebas de navegador)
+if [ -z "$CHROME" ]; then for c in "/c/Program Files/Google/Chrome/Application/chrome.exe" "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe" "$LOCALAPPDATA/Google/Chrome/Application/chrome.exe" "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" /usr/bin/google-chrome /usr/bin/chromium; do [ -f "$c" ] && { CHROME="$(cygpath -m "$c" 2>/dev/null || echo "$c")"; break; }; done; fi
+[ -n "$CHROME" ] || { echo "No encuentro Chrome ni Edge: CHROME=<ruta> bash tiendas/bateria.sh"; exit 1; }
+export CHROME
 T="${TMP_CAPTURAS:-$(cygpath -m "${TEMP:-/tmp}" 2>/dev/null || echo /tmp)/aj7-capturas}"; mkdir -p "$T"  # sin espacios en la ruta: va sin comillas en cada orden
 U="${URL_BASE:-http://localhost:8766}"; A=$U/propuestas/aj7; mal=0
 r(){ o=$(eval "timeout 300 $2" 2>&1 | grep -E 'comprobaciones|fuera:|✗' | tail -5 | tr '\n' ' ' | cut -c1-420); echo "$1: ${o:-SIN RESULTADO (se colgó o no arrancó)}"; case "$o" in *"· 0 mal"*|*"fuera: true"*) ;; *) mal=$((mal+1));; esac; }

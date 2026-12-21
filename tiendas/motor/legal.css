@@ -3,9 +3,9 @@
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16181d;background:#f6f7f9}
 a{color:#0e6fb0}
 .lg-cab{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,40px);background:#070b14;color:#fff}
-.lg-marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+.lg-marca{display:flex;align-items:center;min-height:44px;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:18px}
 .lg-marca img{border-radius:9px;background:#fff}
-.lg-volver{color:#cfe6f7;font-weight:700;font-size:14px}
+.lg-volver{display:inline-flex;align-items:center;min-height:44px;color:#cfe6f7;font-weight:700;font-size:14px}
 .lg-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px clamp(16px,4vw,40px);background:#fff;border-bottom:1px solid #e2e5ea}
 .lg-nav a{padding:7px 12px;border-radius:99px;text-decoration:none;color:#16181d;font-size:14px;font-weight:600;border:1px solid #e2e5ea}
 .lg-nav a[aria-current]{background:#16181d;color:#fff;border-color:#16181d}
