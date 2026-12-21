@@ -171,7 +171,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 `);
     }
   }
-  await b.close();
+  await Promise.race([b.close(), espera(4000)]);   // en Windows, cerrar Chrome a veces no responde nunca y la lista no salía
   for (const [k, v] of resumen) console.log(`✗ [${v.join(',')}] ${k}`);
   console.log(`\n${paginas.length} páginas × ${anchos.length} anchos · ${resumen.size} hallazgos distintos`);
   process.exit(resumen.size ? 1 : 0);

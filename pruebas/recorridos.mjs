@@ -16,7 +16,7 @@ const ok = (cond, texto, detalle = '') => { actual.pasos.push({ bien: !!cond, te
 const abre = async (p, pag, extra = '') => { await p.goto(`${base}/${pag}${pag.includes('.') || pag === '' ? '' : '.html'}${extra}`, { waitUntil: 'load', timeout: 30000 }); await espera(1200); };
 const texto = (p, sel) => p.$eval(sel, (e) => e.innerText.trim()).catch(() => '');
 const seVe = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }, sel);
-const toca = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.evaluate((x) => x.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(300); const tactil = (await p.viewport()).hasTouch; try { if (tactil) await e.tap(); else await e.click(); } catch { await e.evaluate((x) => x.click()); } await espera(350); return true; };
+const toca = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.evaluate((x) => x.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })); await espera(300); const tactil = (await p.viewport()).hasTouch; try { if (tactil) await e.tap(); else await e.click(); } catch { await e.evaluate((x) => x.click()); } await espera(350); return true; };
 const foto = async (p, nombre) => { if (fotos) await p.screenshot({ path: path.join(fotos, `${actual.id}-${nombre}.jpg`), type: 'jpeg', quality: 72 }); };
 const sinErrores = (p, cuando) => ok(!p.errores.length, `sin errores ${cuando}`, p.errores.join(' | '));
 
@@ -39,7 +39,15 @@ const PERSONAS = {
     await abre(p, 'index');
     for (let i = 0; i < 6 && !(await seVe(p, 'h1')); i++) await espera(500);   // la primera página paga el arranque del navegador
     ok(await seVe(p, 'h1'), 'el titular se ve en la primera pantalla');
-    ok(await p.evaluate(() => { const r = document.querySelector('#movil')?.getBoundingClientRect(); return r && r.top < innerHeight - 80; }), 'el móvil de muestra asoma en la primera pantalla');
+    ok(await p.evaluate(() => { const r = document.querySelector('.c-calle .c-rotulo').getBoundingClientRect(), b = document.querySelector('#menu').getBoundingClientRect(); return r.top > 0 && r.bottom < Math.min(innerHeight, b.top) && r.left >= 0 && r.right <= innerWidth && r.width > innerWidth * .4; }), 'el rótulo de la calle se ve entero en la primera pantalla');
+    await p.type('#miNombre', 'Peluquería Marta'); await espera(300);
+    ok(await p.evaluate(() => { const r = document.querySelector('.c-calle .c-rotulo'), s = r.firstElementChild; return s.textContent === 'Peluquería Marta' && s.offsetWidth <= r.clientWidth && s.offsetHeight <= r.clientHeight; }), 'al escribir su negocio, sale en el rótulo y cabe entero');
+    await toca(p, '#miForma button'); await espera(6800);
+    ok(await p.evaluate(() => document.querySelector('.c-calle').classList.contains('encendida') && +getComputedStyle(document.querySelector('.c-son')).opacity > .95 && document.querySelector('#reloj').textContent === '23:40'), 'al encender el rótulo se hace de noche y el reloj llega a las 23:40', await texto(p, '#reloj'));
+    ok(await p.$$eval('#charla li.sale', (x) => x.length) >= 3, 'y la conversación sale del rótulo');
+    await foto(p, '0-calle');
+    await p.$eval('#miNombre', (e) => { e.value = ''; e.dispatchEvent(new Event('input')); });
+    await p.$eval('#escena', (e) => e.scrollIntoView({ behavior: 'instant', block: 'start' })); await espera(700);
     ok(await seVe(p, '#menu a[aria-current="page"]'), 'la barra de abajo marca dónde está');
     await toca(p, '#selector [data-k="pelu"]'); await espera(900);
     ok(/peluquer/i.test(await texto(p, '#negocio')), 'al tocar «Peluquería» la conversación pasa a ser la de una peluquería', await texto(p, '#negocio'));
@@ -47,10 +55,10 @@ const PERSONAS = {
     await toca(p, '#prueba button'); await espera(2600);
     ok(await p.$$eval('#chat .burbuja', (x) => x.length) > antes || (await p.$$eval('#chat .burbuja', (x) => x.length)) >= 2, 'al tocar una pregunta el asistente contesta');
     await foto(p, '1-portada');
-    await p.evaluate(() => scrollTo(0, 900)); await espera(700); await p.evaluate(() => scrollTo(0, 1500)); await espera(700);
+    await p.evaluate(() => scrollTo({ top: 900, behavior: 'instant' })); await espera(700); await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await espera(700);
     ok(await p.evaluate(() => document.querySelector('#cab').getBoundingClientRect().bottom < 30 || document.querySelector('.barra').getBoundingClientRect().bottom < 10), 'al bajar, la barra de arriba se aparta');
     ok(await seVe(p, '#menu'), 'la barra de abajo sigue a mano al bajar');
-    await p.evaluate(() => scrollTo(0, 1300)); await espera(700); await p.evaluate(() => scrollTo(0, 1100)); await espera(700);
+    await p.evaluate(() => scrollTo({ top: 1300, behavior: 'instant' })); await espera(700); await p.evaluate(() => scrollTo({ top: 1100, behavior: 'instant' })); await espera(700);
     ok(await p.evaluate(() => document.querySelector('.barra').getBoundingClientRect().top >= 0), 'al subir un poco, la barra de arriba vuelve');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, 'a.demo-m')]); await espera(1200);
     ok(/nosotros\.html#contacto/.test(p.url()), '«Hablemos» de la barra lleva al formulario de Nosotros', p.url());
@@ -75,8 +83,20 @@ const PERSONAS = {
     await abre(p, 'index');
     ok(await p.$$eval('#menu a', (x) => x.filter((e) => e.getBoundingClientRect().width > 0).length) >= 8, 'las ocho páginas están a la vista en el menú');
     ok(await p.evaluate(() => { const r = document.querySelector('.acciones-cab .boton').getBoundingClientRect(); return r.right <= innerWidth && r.width > 60; }), 'el botón de solicitar se ve entero en la cabecera');
-    // los botones de oficio y las preguntas rápidas quedaban debajo del lienzo 3D: el ratón no llegaba a ellos
-    const tapados = await p.evaluate(() => [...document.querySelectorAll('#selector button, #prueba button')].filter((e) => { const c = e.getBoundingClientRect(); if (!c.width) return false; const t = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !(t === e || e.contains(t)); }).map((e) => (e.getAttribute('aria-label') || e.innerText).trim()));
+    // la calle de los oficios: las flechas pasan al siguiente local y todo lo demás cambia con él
+    await p.$eval('#escena', (e) => e.scrollIntoView({ behavior: 'instant', block: 'center' })); await espera(1200);
+    await toca(p, '#ofLuego'); await espera(1500);
+    ok(await p.$eval('#selector [data-k="auto"]', (e) => { const r = e.getBoundingClientRect(); return e.getAttribute('aria-selected') === 'true' && r.left >= 0 && r.right <= innerWidth; }), 'la flecha pasa a la autoescuela y su local queda a la vista');
+    ok(await p.evaluate(() => /autoescuela/.test(document.querySelector('#escEnlace').href) && /autoescuela\.jpg/.test(document.querySelector('#escFoto').src) && !!document.querySelector('#semana .nueva').textContent), 'el escaparate enseña la web de ese oficio y la trastienda, su agenda');
+    // el móvil 3D y las preguntas rápidas no se tapan entre sí: el ratón llega a los botones y al local elegido
+    // si la persona mueve la fila, la demo (que cambia sola de oficio) no se la quita de las manos
+    await p.hover('#selector [data-k="auto"]'); await p.mouse.wheel({ deltaX: 900 }); await espera(700);
+    const donde = () => p.$eval('#selector', (e) => Math.round(e.scrollLeft)); const mia = await donde();
+    await p.evaluate(() => { reproducir('gym'); }); await espera(1200);
+    ok(Math.abs(await donde() - mia) < 4, 'la demo no mueve la fila mientras la persona la está mirando', `${mia} → ${await donde()}`);
+    await toca(p, '#ofAntes'); await espera(1200);
+    ok(Math.abs(await donde() - mia) > 40, 'y al elegir un oficio, la fila vuelve a seguirle');
+    const tapados = await p.evaluate(() => [...document.querySelectorAll('#selector button[aria-selected="true"], #prueba button, .c-flechas button')].filter((e) => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const c = e.getBoundingClientRect(); if (!c.width) return false; const t = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !(t === e || e.contains(t)); }).map((e) => (e.getAttribute('aria-label') || e.innerText).trim()));
     ok(!tapados.length, 'nada tapa los botones de oficio ni las preguntas rápidas (el ratón llega a todos)', tapados.join(', '));
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#menu a[data-p="servicios"]')]); await espera(2500);
     ok(/servicios\.html/.test(p.url()) && await seVe(p, 'h1'), 'Servicios abre y se ve el titular');
@@ -272,7 +292,7 @@ const PERSONAS = {
 
   // ---------------------------------------------------------------------------------------------
   sin3d: ['Un aparato sin 3D (three.js no llega o no hay WebGL): la web se ve con sus imágenes de reserva', async (b) => {
-    const p = await pestana(b, { ancho: 1366, alto: 768, corta: /cdn\.jsdelivr\.net/ });
+    const p = await pestana(b, { ancho: 1366, alto: 768, corta: /\/vendor\/three\// });
     for (const pag of ['index', 'servicios', 'seguridad', 'contratar', 'nosotros']) {
       await abre(p, pag); await recorre(p, 200); await espera(600);
       const r = await p.evaluate(() => {
@@ -282,9 +302,10 @@ const PERSONAS = {
       });
       ok(r.h1 && !r.vacias, `${pag}: sin 3D no queda ningún hueco vacío`, r.vacias);
     }
-    await abre(p, 'index'); await toca(p, '#selector [data-k="rest"]'); await espera(900);
+    await abre(p, 'index'); await p.$eval('#escenario', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(1500);   // la demo arranca al verse
+    await toca(p, '#selector [data-k="rest"]'); await espera(900);
     ok(/restaurante|Encina/i.test(await texto(p, '#negocio')), 'el móvil de la portada sigue funcionando (plano) sin 3D', await texto(p, '#negocio'));
-    ok(!p.errores.filter((e) => !/three|import|module|jsdelivr/i.test(e)).length, 'y no salta ningún otro error', p.errores.join(' | '));
+    ok(!p.errores.filter((e) => !/three|import|module/i.test(e)).length, 'y no salta ningún otro error', p.errores.join(' | '));
     await p.close();
   }],
 
@@ -349,6 +370,21 @@ const PERSONAS = {
   }],
 
   // ---------------------------------------------------------------------------------------------
+  invitado: ['Alguien abre el enlace que le hemos mandado con el nombre de su negocio ya puesto', async (b) => {
+    const p = await pestana(b, { ancho: 1366, alto: 768 });
+    await abre(p, 'index', `#negocio=${encodeURIComponent('Óptica Núñez & Hijos')}`);
+    ok(await p.$$eval('[data-minombre]', (x) => x.length > 3 && x.every((e) => e.textContent === 'Óptica Núñez & Hijos')), 'su nombre sale en el rótulo, la furgoneta, el panel y el amanecer');
+    ok(await p.$$eval('.c-rotulo', (x) => x.every((r) => { const a = r.getBoundingClientRect(), t = r.firstElementChild.getBoundingClientRect(); return t.left >= a.left - 1 && t.right <= a.right + 1; })), 'y cabe entero en todos los rótulos');
+    ok(await p.$eval('.c-amanecer .boton', (e) => { const u = new URL(e.href); return !u.search && u.hash === `#contacto?negocio=${encodeURIComponent('Óptica Núñez & Hijos')}`; }), 'el botón de la demo se lleva el nombre al formulario, sin mandarlo al servidor');
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.c-amanecer .boton')]); await espera(1500);
+    ok(await p.evaluate(() => [...document.querySelectorAll('#contacto input')].some((e) => e.value === 'Óptica Núñez & Hijos')), 'y el formulario ya lo trae escrito');
+    ok(await p.waitForFunction(() => location.hash === '#contacto' && document.getElementById('contacto').getBoundingClientRect().top < innerHeight / 2, { timeout: 6000 }).catch(() => null), 'y se llega al formulario, con la dirección limpia', await p.evaluate(() => location.href));
+    await abre(p, 'index', '#negocio=Bar 100%');
+    ok(await texto(p, '.c-calle .c-rotulo') === 'Bar 100%', 'un enlace escrito a mano, con un % suelto, también vale', await texto(p, '.c-calle .c-rotulo'));
+    await p.goto('about:blank'); await abre(p, 'index', `#negocio=${encodeURIComponent('<img src=x onerror=alert(1)>Bar con un nombre larguísimo de verdad')}`);
+    ok(await p.evaluate(() => { const r = document.querySelector('.c-calle .c-rotulo'), t = r.textContent; return t.length <= 26 && !/[<>]/.test(t) && !r.querySelector('img'); }), 'un enlace con código dentro solo deja texto, y corto', await texto(p, '.c-calle .c-rotulo'));
+    sinErrores(p, 'con el enlace preparado'); await p.close();
+  }],
   curioso: ['Un visitante curioso toca todo lo que parece pulsable en cada página', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768 });
     for (const pag of PAGINAS) {
@@ -392,7 +428,7 @@ for (const [id, [titulo, hace]] of Object.entries(PERSONAS)) {
   console.log(`\n${titulo}`);
   try { await hace(b); } catch (e) { ok(false, 'el recorrido se ha interrumpido', e.message); for (const x of await b.pages()) if (x.url() !== 'about:blank') await x.close().catch(() => {}); }
 }
-await b.close();
+await Promise.race([b.close(), espera(4000)]);   // en Windows, cerrar Chrome a veces no responde nunca
 const mal = resultados.flatMap((r) => r.pasos.filter((x) => !x.bien).map((x) => `${r.id}: ${x.texto}`));
 console.log(`\n${resultados.length} personas · ${resultados.reduce((n, r) => n + r.pasos.length, 0)} comprobaciones · ${mal.length} fallos`);
 if (opcion('json')) fs.writeFileSync(opcion('json'), JSON.stringify({ fecha: new Date().toISOString(), base, resultados }, null, 1));

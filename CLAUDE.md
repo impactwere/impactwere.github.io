@@ -82,5 +82,12 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Textos legales** (dic. 2026): `legal.html` (aviso legal, privacidad y cookies; noindex, fuera del sitemap) con los datos del titular
   autónomo, enlazada en el pie y en el aviso del formulario. Si se añade analítica, píxeles o cookies no técnicas, hace falta banner con
   consentimiento previo y actualizar el apartado de cookies; si cambia el proveedor del formulario, actualizar privacidad.
-- En Windows, `barrido.mjs` y `recorridos.mjs` acaban todas las comprobaciones pero a veces se quedan colgados al cerrar Chrome
-  (`b.close()`): el resultado vale; se corta el proceso.
+- En Windows, cerrar Chrome (`b.close()`) a veces no responde nunca: `barrido.mjs` y `recorridos.mjs` esperan 4 s y siguen (antes la
+  lista de hallazgos del barrido no llegaba a salir). No pasar dos pruebas con navegador a la vez: se quedan sin tiempo y dan fallos falsos.
+- **La portada es «La calle»** (dic. 2026): las reglas, los colores y cómo rehacer los renders están en `DESIGN.md`. Va sola: `css/calle.css` y
+  `js/calle.js` no afectan a las demás páginas, y en la portada no hay fondo animado (`js/comun.js`) ni la franja de cierre del pie (`construir.py`).
+- En la calle, `--u` son los píxeles que mide un metro y depende del ancho **y del alto**: si se toca, mirar 1366×768, 1280×640, 1920×1080 y 390×844,
+  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes llevan la misma cuenta (36 × 5,75svh = 207svh).
+- El lienzo 3D del móvil es más grande que el móvil: lo que se ponga cerca y se pulse necesita `z-index` por encima (lo vigila Jorge en `recorridos`).
+- El nombre que escribe el visitante solo vive en la página y pasa al formulario tras la almohadilla (`nosotros.html#contacto?negocio=…`), que el
+  navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.

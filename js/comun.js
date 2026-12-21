@@ -91,6 +91,8 @@ window.ritmo = ritmo;
 
 // ---------- fondo: rejilla de puntos y burbujas de chat que suben y se enlazan ----------
 const campo = (() => {
+  // la portada tiene su propia escena (la calle, js/calle.js): ahí no hay fondo animado
+  if (document.body.classList.contains('pagina-inicio')) return { destello() {}, empuja() {}, sigue() {} };
   const cv = $('fondo'); const cx = cv.getContext('2d');
   let W = 0, H = 0; const burbujas = []; let destello = 0; let corriendo = false; let mx = -999, my = -999;
   function medir() { const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
@@ -230,7 +232,7 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
 
 // ---------- enlaces antiguos (cuando todo estaba en una sola página) ----------
 (() => {
-  if (!document.body.classList.contains('pagina-inicio')) return;
+  if (!document.body.classList.contains('pagina-inicio') || location.hash.startsWith('#negocio=')) return;   // ese lo lee js/calle.js
   const h = decodeURIComponent(location.hash.slice(1)); if (!h || h === 'inicio' || h === 'principal') return;
   const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#guia', trabajos: 'plantillas.html', trato: 'plantillas.html#guia', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'nosotros.html#contacto' };
   const plantilla = ORDEN.find((k) => k === h || PLANTILLAS[k].video === h);
@@ -272,6 +274,7 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
 
 // ---------- telón de fondo: tres capas renderizadas que se mueven a distinta velocidad con el ratón y el scroll ----------
 (() => {
+  if (document.body.classList.contains('pagina-inicio')) return;
   const t = document.createElement('div'); t.className = 'telon'; t.setAttribute('aria-hidden', 'true');
   t.innerHTML = '<i class="t-lejos"><b></b></i><i class="t-media"><b></b></i><i class="t-cerca"><b></b></i>';
   document.body.prepend(t);

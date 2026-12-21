@@ -64,6 +64,13 @@ for archivo, id_pagina in PAGINAS.items():
             texto = texto.replace('data-p="servicios"', 'data-p="servicios" aria-current="location"')
         elif marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
+        if marca == 'cabeza' and id_pagina == 'inicio':   # al compartir la portada sale su calle, no el logotipo
+            for viejo, nuevo in (('marca/logo-horizontal.jpg', 'marca/compartir-calle.jpg'), ('content="1672"', 'content="1200"'), ('content="941"', 'content="630"'),
+                                 ('content="ImpactWere · Haz más fácil tu negocio"', 'content="Una calle de noche: todos han cerrado menos un local con el rótulo encendido, que está dando una cita"')):
+                assert viejo in texto, viejo
+                texto = texto.replace(viejo, nuevo)
+        if marca == 'pie' and id_pagina == 'inicio':   # la portada tiene su propio cierre (el amanecer, con la petición de demo)
+            texto = re.sub(r'<section class="cierre-pag".*?</section>\n', '', texto, flags=re.S)
         texto = '\n'.join(re.sub(r' data-solo="[^"]*"', '', l) for l in texto.split('\n') if 'data-solo="' not in l or f'data-solo="{id_pagina}"' in l)
         patron = re.compile(rf'<!-- comun:{marca} -->.*?<!-- /comun:{marca} -->', re.S)
         if not patron.search(html):
