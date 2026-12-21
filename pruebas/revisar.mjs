@@ -63,11 +63,14 @@ for (const pag of paginas) {
     if (!url || /^(https?:|mailto:|tel:|data:|blob:|javascript:|\/\/)/i.test(url)) return;
     const [ruta0, ancla] = url.split('#'); const ruta = ruta0.split('?')[0];
     const destino = ruta === '' ? pag : path.posix.normalize(ruta.replace(/^\//, ''));
-    const enDisco = path.join(RAIZ, destino);
+    let enDisco = path.join(RAIZ, destino);
+    // una ruta desde la raíz del sitio («/propuestas/aj7/arte/…») en una web que vive en una subcarpeta: se busca subiendo carpetas
+    if (!fs.existsSync(enDisco) && url.startsWith('/')) for (let d = path.dirname(RAIZ), i = 0; i < 4 && d !== path.dirname(d); d = path.dirname(d), i++) { const x = path.join(d, destino); if (fs.existsSync(x)) { enDisco = x; break; } }
     if (!fs.existsSync(enDisco)) return mal(pag, `${de} apunta a «${url}», que no existe`);
     if (fs.statSync(enDisco).isDirectory()) { if (!fs.existsSync(path.join(enDisco, 'index.html'))) mal(pag, `${de} apunta a la carpeta «${url}», sin index.html`); return; }
-    locales.add(destino);
-    if (ancla && destino.endsWith('.html') && !ids(destino).has(decodeURIComponent(ancla))) mal(pag, `${de} apunta a «${url}»: esa ancla no existe`);
+    const rel = enDisco === path.join(RAIZ, destino) ? destino : path.relative(RAIZ, enDisco);   // fuera de la carpeta: relativa a ella
+    locales.add(rel);
+    if (ancla && rel.endsWith('.html') && !ids(rel).has(decodeURIComponent(ancla))) mal(pag, `${de} apunta a «${url}»: esa ancla no existe`);
   };
   for (const a of etiquetas(h, 'a')) {
     const href = atributo(a, 'href');

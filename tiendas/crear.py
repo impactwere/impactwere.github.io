@@ -1109,7 +1109,22 @@ for c in TODAS:
         c["panelUrl"] = rel + "panel.html"
         for nombre, dst in (("panel.html", "panel.html"), ("asistente.html", "index.html")):
             with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f:
-                f.write(f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Portal de gestión</title><script>location.replace("{rel}{dst}" + location.search + location.hash)</script><a href="{rel}{dst}">Ir al portal de gestión</a>')
+                # dirección antigua del portal: página mínima completa (lang, viewport, CSP con la huella del script, h1 y pie con la privacidad)
+                f.write(endurecer(f'''<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Dirección antigua del portal de gestión de la demostración de {e(c["nombre"])}: lleva al portal nuevo.">
+<title>Portal de gestión · {e(c["nombre"])}</title>
+<script>location.replace("{rel}{dst}" + location.search + location.hash)</script>
+</head>
+<body><main><h1>Portal de gestión</h1><p>Esta dirección ha cambiado. <a href="{rel}{dst}">Ir al portal de gestión</a></p></main>
+<footer><a href="privacidad.html">Privacidad y aviso legal</a></footer></body>
+</html>
+'''))
         paginas = (("index.html", pagina_tienda(c, prof)),)
     else:
         paginas = (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof)))
