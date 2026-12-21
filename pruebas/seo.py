@@ -58,7 +58,7 @@ def principal():
     mapa = ElementTree.parse(RAIZ / 'sitemap.xml')
     urls = [e.text for e in mapa.findall('.//{*}loc')]
     publicas = {DOMINIO + p.name.removesuffix('index.html'): p for p in RAIZ.glob('*.html')
-                if p.name not in {'404.html', 'contacto.html'}}
+                if p.name not in {'404.html', 'contacto.html'} and not Cabecera(p).excluida()}  # noindex (legal.html) no va al sitemap
     publicas[DOMINIO + 'tiendas/'] = RAIZ / 'tiendas/index.html'
     publicas[DOMINIO + 'oficios-web/'] = PLANTILLAS / 'WEB_oficios-web/index.html'
     if set(urls) != set(publicas) or len(urls) != len(publicas):
