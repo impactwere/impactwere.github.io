@@ -136,7 +136,7 @@ AJ7 = {
     "fuentes": "/fonts/bebas-neue_archivo_space-mono-16c994.css",
     "tema": {"--marca": "#1b9ae3", "--marca-tx": "#0d72b3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--tinta": "#070b14", "--suave": "#566176", "--fondo": "#ffffff", "--capa": "#f0f4f9", "--linea": "#dde4ee", "--radio": "6px",
              "--f-titulo": "'Bebas Neue',Impact,sans-serif", "--f-texto": "Archivo,system-ui,sans-serif", "--t-peso": "400", "--t-caja": "uppercase", "--t-espacio": ".01em",
-             "--cab-fondo": "#04060c", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3"},
+             "--cab-fondo": "#04060c", "--cab-tinta": "#ffffff", "--hero-fondo": "#070b14", "--hero-tinta": "#ffffff", "--hero-acento": "#1b9ae3", "--precio-hero": "#9fd6f7"},
     "panelTema": {"--marca": "#1b9ae3", "--marca2": "#4bb4f0", "--sobre-marca": "#04121f", "--fondo": "#060a12", "--capa": "#0e1624", "--linea": "#1e2a3f", "--tinta": "#eef3fb", "--suave": "#93a2ba", "--barra": "#03060c", "--sobre-tinta": "#070b14"},
     "hero": {"kicker": "Suplementación deportiva · Guadalajara", "eco": "AJ7", "h1": "Tus objetivos, <em>nuestra meta</em>",
              "p": "Suplementación deportiva con tienda en Guadalajara y envío a toda España en 24‑48 h. Pásate, pregunta y prueba.",
