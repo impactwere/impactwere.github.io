@@ -42,8 +42,10 @@ await b.close(); fs.rmSync(D, { recursive: true, force: true });
 // la web publicada va siempre cifrada (HTTPS)
 try {
   const r = await fetch('https://impactwere.com/propuestas/aj7/', { method: 'HEAD' });
-  ok(r.ok && /max-age/.test(r.headers.get('strict-transport-security') || ''), 'la web publicada usa HTTPS y obliga a usarlo (HSTS)');
-  const h = await fetch('https://impactwere.com/propuestas/aj7/', { method: 'HEAD', redirect: 'manual' });
+  ok(r.ok, 'la web publicada carga por HTTPS');
+  // GitHub Pages con dominio propio no manda HSTS ni deja ponerlo: lo que obliga a HTTPS es «Enforce HTTPS» (la redirección de abajo)
+  if (!/max-age/.test(r.headers.get('strict-transport-security') || '')) console.log('· sin cabecera HSTS (GitHub Pages con dominio propio no la manda; la redirección a https sí obliga)');
+  const h = await fetch('http://impactwere.com/propuestas/aj7/', { method: 'HEAD', redirect: 'manual' });
   ok([301, 308].includes(h.status) && /^https:/.test(h.headers.get('location') || ''), 'si se entra por http, redirige a https');
 } catch { console.log('· sin conexión: no se comprueba HTTPS'); }
 console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);
