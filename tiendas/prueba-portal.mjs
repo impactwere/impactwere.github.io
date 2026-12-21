@@ -37,7 +37,8 @@ await t.evaluate(() => window.TO.crearPedido({ clave: 'desde-la-tienda', origen:
 await e(1500);
 ok(/Pedido nuevo/.test(await p.$eval('#toast', (x) => x.textContent)), 'un pedido hecho en la tienda salta en el panel al momento');
 ok(/En directo/.test(await p.$eval('#vivo', (x) => x.textContent)), 'el panel enseña que está en directo');
-// buscador de productos del panel
+// buscador de productos del panel (la pestaña del panel vuelve al frente: en segundo plano Chrome no atiende el clic y la prueba se colgaba)
+await t.close(); await p.bringToFront();
 await p.click('[data-p="productos"]'); await e(400); await p.type('#qProd', 'protiena'); await e(500);
 ok(/corregido/.test(await p.$eval('.res-busca', (x) => x.textContent)) && (await p.$$eval('.adm-t tbody tr', (l) => l.length)) > 3, 'el buscador de productos entiende faltas («protiena»)');
 await p.click('[data-adm="limpia-busca"]'); await e(300); await p.select('#fMarcaProd', 'Sauzero'); await e(400);

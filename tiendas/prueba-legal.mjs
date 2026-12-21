@@ -53,8 +53,10 @@ await leer('desistimiento.html'); await clic(lg, '#fDesist .lg-btn'); await espe
 ok(!(await lg.$eval('#desErr', (e) => e.hidden)), 'el formulario de desistimiento dice qué falta');
 await lg.type('#fDesist [name=productos]', 'Creatina Creapure 300 g, sin abrir'); await lg.type('#fDesist [name=pedido]', 'AJ-1050');
 await lg.$eval('#fDesist [name=fecha]', (e) => { const d = new Date(Date.now() - 3 * 864e5); e.value = d.toISOString().slice(0, 10); });
-await lg.type('#fDesist [name=nombre]', 'Ana Prueba'); await lg.type('#fDesist [name=correo]', 'ana@correo.es'); await clic(lg, '#fDesist [name=priv]'); await clic(lg, '#fDesist .lg-btn'); await espera(200);
-ok(/Recibido/.test(await txt(lg, '#desOk')), 'y con todo relleno confirma el desistimiento');
+await lg.type('#fDesist [name=nombre]', 'Ana Prueba'); await lg.type('#fDesist [name=correo]', 'ana@correo.es');
+ok(!(await lg.$('#fDesist [name=priv]')) && /privacidad\.html/.test(await lg.$eval('#fDesist .lg-nota', (e) => e.innerHTML)), 'sin casilla de privacidad (base legal: obligación legal, no consentimiento) y con el aviso que enlaza a la privacidad');
+await clic(lg, '#fDesist .lg-btn'); await espera(200);
+ok(/Desistimiento enviado|desistimiento ya escrito/.test(await txt(lg, '#desOk')), 'y con todo relleno lo envía (con servidor) o deja el correo ya escrito (sin servidor)');
 await foto(lg, '3-desistimiento');
 
 // ---- tienda: aviso de complementos, casillas
