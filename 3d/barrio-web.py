@@ -50,6 +50,7 @@ def convierte(f):
     elif n.startswith('t-'):
         guarda(im, n, 700, 78)
     else:
+        im = Image.alpha_composite(Image.new('RGBA', im.size, '#180E30'), im)      # donde se ve cielo, el de la noche de la calle
         guarda(im.convert('RGB'), n, {'p': 760, 'f': 900, 'c': 1000}.get(n[0] if n[1] == '-' else '', 1920), 78)
 
 

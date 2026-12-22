@@ -517,6 +517,8 @@ def local_fase(bx, fase, txt=None):
     if fase != 1:
         caja((rw + .16, .1, rh + .16), (bx, F - .06, rz - .08), HIERRO(), .02)
         caja((rw, .06, rh), (bx, F - .13, rz), {0: mat('sinrot', '#A79F93', rug=.8), 2: mat('imprim', '#6F5A9C', rug=.8, grano=.06), 3: VIOLETA()}[fase], .012)
+    if fase == 3:       # abierto: el nombre, encendido
+        letras('Tu negocio', (bx, F - .17, rz + rh / 2), .62, lucido('#FFFFFF', 1.8), 'Bricolage', .03, 1, 4.6)
     RECTOS['rotulo'] = (bx - rw / 2, bx + rw / 2, rz, rz + rh, F - .16)
     ca = MADERA() if fase >= 2 else mat('madera_v', '#8E7C6B', rug=.8, grano=.2, esc_grano=16)
     escaparate(bx, F, -1.55, 3.1, 2.15, .42, ca, divisiones=2)
