@@ -1,4 +1,4 @@
-# Genera las páginas de las demos de tienda (una por tipo) con el mismo esqueleto: python demo-tienda/crear.py
+# Genera las páginas de las demos de tienda (una por tipo) con el mismo esqueleto: python demo-tienda/crear.py  (y después python construir.py, que pone la huella de la CSP)
 import json, os
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 
@@ -6,6 +6,8 @@ ESQ = """<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{nombre} · demo de WhatsApp con stock</title>
 <meta name="description" content="{desc}">
@@ -22,6 +24,7 @@ ESQ = """<!doctype html>
   <div class="logo" id="logo" aria-hidden="true"></div>
   <div><h1 id="nombre"></h1><div class="sub" id="sub"></div></div>
   <span class="chip">Demo con datos de ejemplo · ImpactWere</span>
+  <a class="legal" href="/legal.html">Aviso legal y privacidad</a>
   <span class="hueco"></span>
   <button data-a="reiniciar">Reiniciar demo</button>
 </header>

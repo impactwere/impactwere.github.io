@@ -8,7 +8,7 @@
 .pl-calle .b-fila::-webkit-scrollbar{display:none}
 .pl-calle .b-fila>*{scroll-snap-align:center}
 #pl-gym{scroll-initial-target:nearest}
-.b-fila button{position:absolute;inset:auto 0 0;height:calc(8.6*var(--u));border:0;padding:0;background:none;cursor:pointer}
+.b-fila [data-k]{position:absolute;inset:auto 0 0;height:calc(8.6*var(--u));border:0;padding:0;background:none;cursor:pointer}
 .b-fila button:focus-visible{outline-offset:-6px}
 /* el robot espera en la acera, delante del local elegido: el del centro */
 .pl-robot{position:absolute;z-index:3;left:50%;bottom:calc(1.75*var(--u));width:calc(2.5*var(--u));height:auto;margin-left:calc(.55*var(--u));pointer-events:none}
@@ -64,3 +64,4 @@
 @media (prefers-reduced-motion:reduce){
   .pl-movil-pantalla img{animation:none}
 }
+@media (scripting:none){.pl-elige{display:none}}

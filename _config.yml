@@ -28,6 +28,7 @@ exclude:
   - iconos-sectores.mjs
   - iconos.mjs
   - previa-capturas.mjs
+  - previa-video.mjs
   - propuestas/aj7/arte/cortar.py
   - tiendas/PRUEBAS.md
   - tiendas/bateria.sh

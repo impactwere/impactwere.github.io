@@ -1317,11 +1317,11 @@ def esc_camara(n):
         for d0, d1, g, m in ((r * .84, r * (1.3 if echado else 1.02), .1, ac), (r * 1.2, r * 1.46, .15, os_)):
             curva([(c * d0, .42, z + s_ * d0), (c * d1, .42, z + s_ * d1)], g, m)
         col_ = '#4CF08A' if echado else '#5A4A33'
-        esfera(.075, (c * r * 1.36, .22, z + s_ * r * 1.36), mat('piloto%d' % echado, col_, rug=.3, grano=0, luz=14 if echado else .2, luzcolor=col_), sub=3)
+        esfera(.075, (c * r * 1.36, .22, z + s_ * r * 1.36), mat('piloto%d' % echado, col_, rug=.3, grano=0, luz=2.4 if echado else .2, luzcolor=col_), sub=3)
         if echado:
             luz_punto((c * r * 1.36, .05, z + s_ * r * 1.36), 3.2, '#4CF08A', .05)
-    luz_area((-3.0, -4.6, 6.2), 4.5, 3.0, 520, '#FFE8CC', rot=(math.radians(52), 0, math.radians(-30))).visible_glossy = True
-    luz_area((4.0, -4.0, 2.4), 2.4, 3.6, 190, '#C9B2FF', rot=(math.radians(82), 0, math.radians(46))).visible_glossy = True
+    luz_area((-3.0, -4.6, 6.2), 4.5, 3.0, 400, '#FFE8CC', rot=(math.radians(52), 0, math.radians(-30))).visible_glossy = True
+    luz_area((4.0, -4.0, 2.4), 2.4, 3.6, 150, '#C9B2FF', rot=(math.radians(82), 0, math.radians(46))).visible_glossy = True
     luz_area((0, -7.0, 2.7), 6, .7, 120, '#FFFFFF', rot=(math.radians(90), 0, 0)).visible_glossy = True
 
 
@@ -1356,7 +1356,7 @@ def esc_taller():
     esfera(.055, (4.2, .28, 1.71), mat('bombilla', '#FFE3B0', grano=0, luz=26, luzcolor='#FFD9A0'), sub=3)
     luz_punto((4.2, .1, 1.6), 30, '#FFC680', .06)
     robot(-3.5, -.25, z=.45, k=1.4)
-    luz_area((-2.5, -5.0, 5.4), 5, 3, 520, '#FFE6C8', rot=(math.radians(56), 0, math.radians(-20))).visible_glossy = True
+    luz_area((-2.5, -5.0, 5.4), 5, 3, 420, '#FFE6C8', rot=(math.radians(56), 0, math.radians(-20))).visible_glossy = True
     luz_area((4.5, -3.5, 3.6), 2.4, 2.4, 130, '#D9BEFF', rot=(math.radians(66), 0, math.radians(48))).visible_glossy = True
 
 

@@ -94,6 +94,7 @@ main{overflow:clip}
 .b-escena>img{width:100%;height:auto}
 /* ---------- la calle del pie: el mapa de la web, de noche. Encendido, el edificio en el que estás ---------- */
 .b-pie{--v:max(15px,calc(100vw/83));--alto:8.32;position:relative;overflow:hidden;margin-top:var(--aire);padding-top:clamp(40px,7vh,80px);text-align:center;background:linear-gradient(var(--fondo),#1C1038 86%)}
+.b-pie:not(:has(.b-acc)){padding-top:clamp(130px,13vw,200px)}
 .b-pie h2{font-size:clamp(34px,4.7vw,66px);line-height:1;max-width:none;letter-spacing:-.035em}
 .b-pie p{color:#CFC3E6;font-size:clamp(17px,1.35vw,19px);max-width:46ch;margin:16px auto 0}
 .b-pie .b-acc{margin-top:24px}

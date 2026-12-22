@@ -76,7 +76,7 @@ def calle(que):
         foto = lambda k: (f'<img src="render/barrio/t-{TIENDAS[k]}-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async">'
                           f'<img class="c-noche" data-src="render/barrio/t-{TIENDAS[k]}-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async">')
         local = lambda k: f'<div>{foto(k)}<button type="button" role="tab" id="pl-{k}" data-k="{k}" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="{NOMBRE[k]}"></button></div>'
-        adorno = lambda k: f'<div aria-hidden="true">{foto(k)}<button type="button" data-k="{k}" tabindex="-1"></button></div>'
+        adorno = lambda k: f'<div aria-hidden="true">{foto(k)}<span data-k="{k}"></span></div>'
         plano = f'<div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio">{"".join(map(adorno, claves[-3:]))}{"".join(map(local, claves))}{"".join(map(adorno, claves[:3]))}</div></div>'
     elif nombre == 'tiendas':
         alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'rest': 'un restaurante'}
@@ -137,6 +137,12 @@ for archivo, id_pagina in PAGINAS.items():
     ruta.write_text(html, encoding='utf-8', newline='\n')
     print('ok', archivo)
 
+
+# ---- páginas sueltas sin las partes comunes (la que lleva a Nosotros y las dos demos antiguas): solo la CSP con sus huellas
+for archivo in ('contacto.html', 'suplementacion/index.html', 'tienda/index.html'):
+    ruta = AQUI / archivo
+    html = ruta.read_text(encoding='utf-8')
+    ruta.write_text(re.sub(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")', lambda m: m.group(1) + csp(html) + m.group(2), html, count=1), encoding='utf-8', newline='\n')
 
 # ---- mapa del sitio (para Google) y robots.txt: salen de la lista de páginas
 DOMINIO = 'https://impactwere.com'

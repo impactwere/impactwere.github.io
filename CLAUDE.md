@@ -61,9 +61,9 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - El MP4 de la intro sale de esta misma escena: `Recursos_ImpactWere/Marca/videos/intro-logotipo/`. Si cambia la escena, hay que volver a grabarlo.
 - **No escribir a mano entre `<!-- comun:… -->`**: `construir.py` lo sustituye por `partes/`. Pasó con los enlaces del dossier y con la sección
   «Pruébalas tú» de Plantillas (dic. 2026). Ahora avisa con «SE PIERDE»; una línea para una sola página se pone en `partes/` con `data-solo="plantillas"`.
-- **Plantillas** (dic. 2026): una sola barra de negocios arriba manda en toda la página (escena portátil+móvil+fondo, ficha, vídeo, avisos del
-  panel de la guía). Los datos de cada negocio salen de `PLANTILLAS` (js/comun.js) y las tiendas y los avisos, de `js/plantillas.js`. Si se
-  añade un oficio: su `ejemplos/pantallas/<vídeo>.jpg` (960×504), `fondo-<vídeo>.jpg`, `previa/<vídeo>-m.webp` y sus avisos en `AVISOS`.
+- **Plantillas** (22 dic. 2026): diecisiete locales en fila y el del centro manda en toda la página. Los datos de cada negocio salen de
+  `PLANTILLAS` (js/comun.js); las tiendas, los avisos y la marca de cada ejemplo, de `js/plantillas.js`. Si se añade un oficio: su local en
+  `3d/barrio.py`, su clave en `TIENDAS` y `NOMBRE` de `construir.py`, sus `previa/` (`previa-capturas.mjs`) y sus avisos en `AVISOS`.
 - **Contacto vive en Nosotros** (`nosotros.html#contacto`). `contacto.html` solo redirige, para no romper enlaces viejos; no añadir nada allí.
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
@@ -84,8 +84,11 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   consentimiento previo y actualizar el apartado de cookies; si cambia el proveedor del formulario, actualizar privacidad.
 - En Windows, cerrar Chrome (`b.close()`) a veces no responde nunca: `barrido.mjs` y `recorridos.mjs` esperan 4 s y siguen (antes la
   lista de hallazgos del barrido no llegaba a salir). No pasar dos pruebas con navegador a la vez: se quedan sin tiempo y dan fallos falsos.
-- **La portada es «La calle»** (dic. 2026): las reglas, los colores y cómo rehacer los renders están en `DESIGN.md`. Va sola: `css/calle.css` y
-  `js/calle.js` no afectan a las demás páginas, y en la portada no hay fondo animado (`js/comun.js`) ni la franja de cierre del pie (`construir.py`).
+- **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y al cambiar de página se viaja hasta él. Reglas, tabla de
+  edificios, viaje y cómo rehacer los renders, en `DESIGN.md`. Una página nueva necesita: su `<section class="b-hero">` con
+  `<!-- calle:<sitio> -->`, `<body class="… en-calle">` y sus metros en `DONDE` (`js/barrio.js`).
+- La transición entre páginas (`@view-transition`) va **escrita en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no
+  llegaba a tiempo y salía un fotograma negro (medido: 2 de cada 5 llegadas a la portada; dentro de la página, 7 de 7 bien).
 - En la calle, `--u` son los píxeles que mide un metro y depende del ancho **y del alto**: si se toca, mirar 1366×768, 1280×640, 1920×1080 y 390×844,
   que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes llevan la misma cuenta (36 × 5,75svh = 207svh).
 - **Nunca escribir variables CSS en `<html>` (ni en una sección entera) al bajar o al mover el ratón**: el navegador rehace el estilo de todo lo que hay

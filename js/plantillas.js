@@ -117,7 +117,7 @@
   }
   sel.addEventListener('change', () => elige(sel.value));
   $('plEntra').addEventListener('click', (e) => { e.preventDefault(); baja(); });
-  fila.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; elige(b.dataset.k); baja(); });
+  fila.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; elige(b.dataset.k); baja(); });
   fila.addEventListener('keydown', (e) => {
     const paso = { ArrowRight: 1, ArrowLeft: -1, Home: -99, End: 99 }[e.key]; if (!paso) return; e.preventDefault();
     const i = LISTA.indexOf(actual), j = Math.abs(paso) === 99 ? (paso < 0 ? 0 : LISTA.length - 1) : (i + paso + LISTA.length) % LISTA.length;
