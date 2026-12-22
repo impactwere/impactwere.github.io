@@ -4,15 +4,25 @@
 
 De cada hora de la calle salen tres medidas: <hora>.webp (3000 px), <hora>-2000.webp y <hora>-m.webp (los 16 m del centro, para el
 teléfono). Los locales de oficio llevan el nombre de su plantilla (PLANTILLAS[…].video en js/comun.js).
+
+Lo que se mueve (si están sus PNG en la carpeta):
+  fig-dia-*.png, fig-tarde-*.png   la gente y el coche (FIGURA=todas) → gente-dia.webp y gente-tarde.webp
+  f-dia-sola.png, f-tarde-sola.png la franja de la calle sin nadie (GENTE=0 ZONA=…), que se pega sobre f-dia.png y f-tarde.png
+  f-cerrada.png                    las persianas bajadas con la luz de la tarde (CERRADO=1) → persianas.webp
+  m-<oficio>-NN.png                los fotogramas de cada oficio (MOVER=1) → m-<oficio>.webp
+Las medidas de cada tira se escriben solas en css/calle.css y js/movil.js, entre las marcas «medidas» (no tocarlas a mano).
 """
+import json
 import pathlib
+import re
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 DE = pathlib.Path(sys.argv[1])
-A = pathlib.Path(__file__).parent.parent / 'render' / 'calle'
+WEB = pathlib.Path(__file__).parent.parent
+A = WEB / 'render' / 'calle'
 A.mkdir(parents=True, exist_ok=True)
 
 
@@ -44,10 +54,34 @@ def guarda(im, nombre, ancho, calidad=80):
     print(nombre, im.size, f'{(A / f"{nombre}.webp").stat().st_size // 1024} KB')
 
 
+def entre_marcas(archivo, texto):
+    f = WEB / archivo
+    t = f.read_bytes().decode('utf-8')
+    fin = '\r\n' if '\r\n' in t else '\n'
+    nuevo, n = re.subn(r'(/\* medidas[^\n]*\n).*?(/\* fin medidas \*/)', lambda m: m[1] + texto.replace('\n', fin) + m[2], t, flags=re.S)
+    assert n == 1, archivo
+    f.write_bytes(nuevo.encode('utf-8'))
+
+
+def rampa(v, a, b):
+    return np.clip((v - a) / (b - a), 0, 1)
+
+
+def franja(im, f):
+    """pega encima la franja renderizada aparte, con el borde de arriba difuminado"""
+    if not f.exists():
+        return im
+    n = Image.open(f).convert('RGBA')
+    x0, y0, x1, y1 = n.getbbox()
+    filas = rampa(np.arange(im.height, dtype=np.float32), y0 + 2, y0 + 26) if y0 > 4 else np.ones(im.height, np.float32)
+    m = Image.fromarray(np.round(np.repeat(filas[:, None], im.width, 1) * 255).astype(np.uint8))
+    return Image.composite(n, im, m)
+
+
 for hora in ('dia', 'tarde', 'noche0', 'noche1', 'amanecer'):
     f = DE / f'f-{hora}.png'
     if f.exists():
-        im = Image.open(f).convert('RGBA')
+        im = franja(Image.open(f).convert('RGBA'), DE / f'f-{hora}-sola.png')
         if hora in ('tarde', 'noche0', 'amanecer'):
             im = violeta(im, hora)
         w = im.width
@@ -63,3 +97,80 @@ for escena in ('escaparate', 'reparto', 'furgo', 'trastienda', 'cine'):
 for f in DE.glob('o-*.png'):
     im = Image.open(f).convert('RGBA')
     guarda(im, {'escuela': 'escuela-infantil'}.get(f.stem[2:], f.stem[2:]), im.width, 80)
+
+# ---------------------------------------------------------------- lo que se mueve
+css = []
+
+
+def limpia(im, orilla=14):
+    """quita el velo casi invisible del suelo y difumina la orilla del recorte, para que la sombra no acabe en una raya"""
+    a = np.asarray(im, dtype=np.float32).copy()
+    h, w = a.shape[:2]
+    x, y = np.minimum(np.arange(w), w - 1 - np.arange(w)), np.minimum(np.arange(h), h - 1 - np.arange(h))
+    a[..., 3] = np.clip((a[..., 3] - 9) * 255 / 246, 0, 255) * rampa(x, 0, orilla)[None, :] * rampa(y, 0, orilla)[:, None]
+    return Image.fromarray(np.round(a).astype(np.uint8))
+
+
+for hora in ('dia', 'tarde'):
+    f = DE / f'fig-{hora}.json'
+    if not f.exists():
+        continue
+    fichas, piezas, y = json.loads(f.read_text()), [], 0
+    for n, d in fichas.items():
+        im = limpia(Image.open(DE / f'fig-{hora}-{n}.png').convert('RGBA'))
+        x0, y0, x1, y1 = im.getbbox()
+        piezas.append((n, im.crop((x0, y0, x1, y1)), d['pie'][0] - x0, d['pie'][1] - y0, y))
+        y += y1 - y0 + 2
+    ancho = max(p[1].width for p in piezas)
+    hoja = Image.new('RGBA', (ancho, y))
+    for n, im, px, py, y0 in piezas:
+        hoja.paste(im, (0, y0))
+        css.append(f'.f-{n} .{hora}{{--w:{im.width};--h:{im.height};--px:{px:.1f};--py:{py:.1f};--y:{y0}}}')
+    hoja.save(A / f'gente-{hora}.webp', quality=82, method=6, alpha_quality=80)
+    css.append(f'.c-gente .{hora}{{--hoja:{ancho}}}')
+    print('gente', hora, hoja.size, f"{(A / f'gente-{hora}.webp').stat().st_size // 1024} KB")
+
+for nombre, clase, hora, web in (('cerrada', '.c-persianas', 'tarde', 'persianas'), ('amanecer-cerrado', '.alba', 'amanecer', 'persianas-alba')):
+    f = DE / f'f-{nombre}.png'
+    if not f.exists():
+        continue
+    im = violeta(Image.open(f).convert('RGBA'), hora)
+    huecos = sorted((r for n, r in json.loads(f.with_suffix('.json').read_text()).items() if n.startswith('persiana')), key=lambda r: r[0])
+    if clase == '.alba':
+        huecos = [r for r in huecos if .4 < r[0] < .6]      # en el amanecer solo abre el del visitante
+    t, l = min(r[1] for r in huecos) - .004, max(r[3] for r in huecos) + .004
+    y0, y1 = round(t * im.height), round(l * im.height)
+    t, l = y0 / im.height, (y1 - y0) / im.height
+    guarda(im.crop((0, y0, im.width, y1)), web, im.width, 76)
+    css.append(f'{clase}{{--a:{t:.5f};--l:{l:.5f}}}')
+    for i, (a, b, c, d) in enumerate(huecos, 1):
+        css.append(f'{clase} i:nth-child({i}){{--x:{a:.5f};--y:{(b - t) / l:.5f};--w:{c - a:.5f};--h:{(d - b) / l:.5f}}}')
+
+tiras = {}
+for f in sorted(DE.glob('m-*.json')):
+    n = f.stem[2:]
+    d = json.loads(f.read_text())
+    if 'caja' not in d:
+        continue
+    x0, y0, x1, y1 = d['caja']
+    fs = [np.asarray(Image.open(g).convert('RGBA').crop(d['caja']), dtype=np.float32) for g in sorted(DE.glob(f'm-{n}-[0-9][0-9].png'))]
+    hoja = Image.new('RGBA', (x1 - x0, (y1 - y0) * len(fs)))
+    orilla = 34 if n == 'optica' else 4     # el neón ilumina la pared entera: su recorte tiene que acabar sin que se note
+    for i, a in enumerate(fs):   # solo lo que cambia respecto al primero, que es la imagen quieta
+        dif = np.abs(a - fs[0]).max(axis=2)
+        m = Image.fromarray(np.round(rampa(dif, 5, 13) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6))
+        h, w = dif.shape
+        x, y = np.minimum(np.arange(w), w - 1 - np.arange(w)), np.minimum(np.arange(h), h - 1 - np.arange(h))
+        t = a.copy()
+        t[..., 3] *= np.asarray(m, dtype=np.float32) / 255 * rampa(x, -1, orilla)[None, :] * rampa(y, -1, orilla)[:, None]
+        hoja.paste(Image.fromarray(np.round(t).astype(np.uint8)), (0, i * (y1 - y0)))
+    n = {'escuela': 'escuela-infantil'}.get(n, n)
+    hoja.save(A / f'm-{n}.webp', quality=80 if hoja.width * hoja.height < 400_000 else 58, method=6, alpha_quality=70)
+    W, H = d['imagen']
+    tiras[n] = [[round(v, 3) for v in (x0 / W * 100, y0 / H * 100, (x1 - x0) / W * 100, (y1 - y0) / H * 100)], len(fs), d['dura'], d['orden']]
+    print('tira', n, hoja.size, f"{(A / f'm-{n}.webp').stat().st_size // 1024} KB")
+
+if css:
+    entre_marcas('css/calle.css', '\n'.join(css) + '\n')
+if tiras:
+    entre_marcas('js/movil.js', 'const TIRAS = {\n' + ''.join(f"  '{n}': {json.dumps(t)},\n" for n, t in tiras.items()) + '};\n')

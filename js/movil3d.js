@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { entorno } from './entorno3d.js';
 
 const escenario = document.getElementById('escenario');
 const movil = document.getElementById('movil');
@@ -27,9 +27,8 @@ async function arranca() {
   lienzo.append(gl.domElement, css.domElement);
 
   const escena = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(gl);
-  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camara = new THREE.PerspectiveCamera(24, 1, 1, 400);
+  escena.environment = await entorno(gl);
   const clave = new THREE.DirectionalLight(0xffffff, 1.6); clave.position.set(12, 18, 30); escena.add(clave);
   const borde = new THREE.PointLight(0x9d4dff, 900, 0, 2); borde.position.set(-14, 6, -6); escena.add(borde);
   const borde2 = new THREE.PointLight(0x25d366, 500, 0, 2); borde2.position.set(14, -8, -4); escena.add(borde2);
@@ -55,6 +54,7 @@ async function arranca() {
   raiz.add(obj);
   const ALTO_MOVIL = caja.max.y - caja.min.y;
 
+  await gl.compileAsync(escena, camara);   // sin parar la página, como en js/entorno3d.js
   escenario.prepend(lienzo); escenario.classList.add('en3d');
 
   // ---------- tamaño: el móvil ocupa lo mismo que ocupaba el de CSS ----------

@@ -167,13 +167,16 @@ const campo = (() => {
   }, true);
 })();
 
-// ---------- luz del cursor, tarjetas iluminadas, palabras gigantes y barra de lectura ----------
-let pendL = false; let ex = 0, ey = 0;
-addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; if (!pendL) { pendL = true; requestAnimationFrame(() => { raiz.style.setProperty('--mx', ex + 'px'); raiz.style.setProperty('--my', ey + 'px'); pendL = false; }); } }, { passive: true });
+// ---------- bajar suave a los apartados, pero solo dentro de la página: al llegar desde otra («Hablemos») se cae directo en el sitio ----------
+addEventListener('load', () => setTimeout(() => raiz.classList.add('suave'), 400));
+
+// ---------- luz del cursor, tarjetas iluminadas y palabras gigantes ----------
+// en su elemento y nunca en <html>: una variable puesta en la raíz rehace el estilo de la página entera en cada movimiento
+let pendL = false; let ex = 0, ey = 0; const veloLuz = document.querySelector('.velo');
+if (veloLuz) addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; if (!pendL) { pendL = true; requestAnimationFrame(() => { veloLuz.style.setProperty('--mx', ex + 'px'); veloLuz.style.setProperty('--my', ey + 'px'); pendL = false; }); } }, { passive: true });
 document.addEventListener('pointermove', (e) => { const t = e.target.closest?.('.luz'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--x', `${e.clientX - r.left}px`); t.style.setProperty('--y', `${e.clientY - r.top}px`); }, { passive: true });
 const palabras = [...document.querySelectorAll('.palabra')];
 function alScroll() {
-  const alto = raiz.scrollHeight - innerHeight; raiz.style.setProperty('--leido', alto > 0 ? (scrollY / alto).toFixed(4) : 0);
   if (!reducido) for (const p of palabras) { const r = p.parentElement.getBoundingClientRect(); p.style.setProperty('--p', ((innerHeight - r.top) / (innerHeight + r.height)).toFixed(3)); }
 }
 addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: true }); alScroll();

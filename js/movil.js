@@ -111,6 +111,38 @@ const DEMOS = {
 
 // ---------- la calle de los oficios: trece locales en fila (3d/calle.py); el elegido se enciende y su conversación sale en el móvil ----------
 const tira = $('selector');
+/* medidas de las tiras: las escribe 3d/calle-web.py. [zona en % de la foto: izquierda, arriba, ancho, alto], fotogramas, segundos que dura, orden */
+const TIRAS = {
+  'academia': [[19.545, 63.84, 15.455, 6.125], 4, 2.6, [0, 1, 2, 3, 0, 0]],
+  'autoescuela': [[6.364, 69.022, 77.727, 30.978], 16, 2.4, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]],
+  'clinica': [[25.758, 61.249, 13.485, 9.894], 8, 1.0, [0, 1, 2, 3, 4, 5, 6, 7, 4, 0, 0, 0]],
+  'dental': [[10.455, 63.486, 20.758, 18.375], 9, 2.0, [0, 1, 2, 3, 4, 3, 2, 1, 0, 5, 6, 7, 8, 7, 6, 5]],
+  'escuela-infantil': [[50.152, 69.14, 14.545, 14.605], 12, 1.3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
+  'estetica': [[21.97, 59.246, 13.182, 17.314], 7, 2.4, [0, 1, 2, 3, 4, 5, 6, 6, 6, 5, 4, 3, 2, 1]],
+  'fisioterapia': [[44.091, 65.018, 21.364, 20.73], 8, 0.98, [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 7]],
+  'gimnasio': [[74.545, 59.128, 19.545, 27.915], 9, 2.2, [0, 1, 2, 3, 4, 3, 2, 1, 0, 5, 6, 7, 8, 7, 6, 5]],
+  'optica': [[22.576, 32.509, 49.091, 19.199], 2, 2.4, [0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0]],
+  'peluqueria': [[93.485, 61.484, 5.758, 12.603], 9, 0.9, [0, 1, 2, 3, 4, 5, 6, 7, 8]],
+  'restaurante': [[41.061, 59.011, 52.121, 20.848], 20, 2.3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]],
+  'robot': [[46.533, 68.93, 2.0, 8.93], 5, 1.0, [0, 1, 2, 1, 0, 3, 4, 3]],
+  'taller': [[5.303, 57.833, 57.879, 30.035], 7, 3.2, [0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 5, 4, 3, 2, 1, 0]],
+  'veterinaria': [[50.0, 73.263, 24.545, 15.901], 5, 0.55, [0, 1, 2, 1, 0, 3, 4, 3]],
+};
+/* fin medidas */
+// pone (una vez) la tira de fotogramas encima de la foto y la pasa unos segundos; el primero es la propia foto
+async function pasaTira(foto, n, segundos, sigue = () => true) {
+  const [[x, y, w, h], total, dura, orden] = TIRAS[n];
+  if (!foto.nextElementSibling?.matches('.vivo')) foto.insertAdjacentHTML('afterend', `<span class="vivo" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><img src="render/calle/m-${n}.webp" alt=""></span>`);
+  const i = foto.nextElementSibling.firstElementChild; await i.decode(); if (!sigue()) return null;
+  return i.animate([...orden, 0].map((f) => ({ transform: `translateY(${-f / total * 100}%)`, easing: 'step-end' })), { duration: dura * 1000, iterations: Math.max(1, Math.floor(segundos / dura)) });
+}
+// el local elegido se mueve unos cinco segundos y vuelve a su foto: el poste gira, el perro mueve la cola, el elevador baja…
+let moviendo = null;
+function daVida(k) {
+  moviendo?.cancel(); moviendo = null; const n = PLANTILLAS[k].video; if (reducido || !TIRAS[n]) return;
+  pasaTira(tira.querySelector(`[data-k="${k}"] img`), n, 5, () => plantillaActiva === k && !moviendo).then((a) => { if (!a) return; moviendo = a; a.onfinish = () => { moviendo = null; }; }).catch(() => {});
+}
+if (fino) tira.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-k]'); if (b && b.dataset.k === plantillaActiva && !moviendo && !b.contains(e.relatedTarget)) daVida(plantillaActiva); });
 const eco = (lista) => lista.map((k) => `<img class="eco" src="render/calle/${PLANTILLAS[k].video}.webp" alt="" width="700" height="900" loading="lazy" decoding="async">`).join('');
 tira.innerHTML = eco(ORDEN.slice(-3)) + ORDEN.map((k, i) => `<button type="button" role="tab" aria-selected="false" tabindex="-1" data-k="${k}" aria-label="${PLANTILLAS[k].nombre}" style="--c:var(${PLANTILLAS[k].color})"><img src="render/calle/${PLANTILLAS[k].video}.webp" alt="" width="700" height="900" ${i > 3 ? 'loading="lazy" ' : ''}decoding="async"><span class="progreso"></span></button>`).join('') + eco(ORDEN.slice(0, 3));
 // deja el local elegido a la vista: a la izquierda del móvil en pantallas anchas, centrado en las estrechas
@@ -161,6 +193,7 @@ async function escribeBot(mia, texto, botones) {
 function prepara(k) {
   const d = DEMOS[k]; const p = PLANTILLAS[k]; colorActivo(k); chipsPrueba(k); if (!suya()) pasea(k, !!vuelta);
   document.querySelectorAll('#selector button').forEach((b) => { const es = b.dataset.k === k; b.setAttribute('aria-selected', String(es)); b.tabIndex = es ? 0 : -1; b.querySelector('.progreso').style.cssText = 'transform:scaleX(0);transition:none'; });
+  if (vuelta) daVida(k);
   $('foto').innerHTML = ic(p.icono); $('negocio').textContent = window.miNegocio || d.titulo; $('chat').innerHTML = ''; $('avisoPanel').classList.remove('visible');
   dispatchEvent(new CustomEvent('iw-oficio', { detail: k }));   // el escaparate y la trastienda (js/calle.js) cambian con el oficio
 }

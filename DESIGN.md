@@ -31,8 +31,14 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
 
 ## Reglas de la portada
 
-- **Un solo gesto de movimiento: encender la luz.** La calle, los locales de oficio, cada escena y la ronda se encienden. No hay
+- **Un solo gesto de la interfaz: encender la luz.** La calle, los locales de oficio, cada escena y la ronda se encienden. No hay
   apariciones en cascada, partículas, brillos ni nada flotando.
+- **En la maqueta solo se mueve lo que cuenta algo**, y siempre con piezas del propio render:
+  - *La calle cierra* (con el scroll): cada local baja su persiana a su hora, la gente y el coche se van a casa y el del visitante cierra
+    el último. Si se sube, todo vuelve atrás. Horas y caminos: `CIERRA` y `GENTE` en `js/calle.js`.
+  - *El oficio elegido trabaja*: gira el poste del barbero, el perro mueve la cola, baja el elevador… Solo el elegido, cinco segundos como
+    mucho, y vuelve a su foto. Con ratón, se repite al pasar por encima.
+  - *El amanecer*: sube la persiana del visitante y el robot saluda, una vez.
 - **El morado es del visitante.** En la calle solo lo llevan su local, su toldo y su furgoneta; en la página, los botones.
 - **Una acción principal por pantalla.** En la primera, encender el rótulo; al final, pedir la demo. «Pide una demo» está siempre en la cabecera.
 - Titular, una frase y un enlace por escena. Sin antetítulos, sin tarjetas, sin rejillas de iconos.
@@ -69,13 +75,23 @@ copiar esos números a los `style="--x…"` de `index.html`.
 blender -b --factory-startup --python 3d/calle.py -- salida/f-dia.png VISTA=portada ESTADO=dia ANCHO=3000 MUESTRAS=32
 blender … -- salida/o-taller.png VISTA=oficio:taller ESTADO=noche1 ANCHO=660 MUESTRAS=32
 blender … -- salida/f-furgo.png VISTA=reparto PIEZA=furgo ESTADO=noche1 ANCHO=1700 MUESTRAS=32
+blender … -- salida/fig-dia.png FIGURA=todas ESTADO=dia ANCHO=4200 MUESTRAS=32                      (y fig-tarde, ESTADO=tarde)
+blender … -- salida/f-dia-sola.png VISTA=portada ESTADO=dia ANCHO=3000 GENTE=0 ZONA=-18,18,-2.75,3.2    (y f-tarde-sola)
+blender … -- salida/f-cerrada.png VISTA=portada ESTADO=tarde ANCHO=3000 GENTE=0 CERRADO=1 ZONA=-18,18,-.1,3.1
+blender … -- salida/f-amanecer-cerrado.png VISTA=portada ESTADO=amanecer ANCHO=3000 CENTRO=0 ZONA=-3.7,3.7,-.4,3.1
+blender … -- salida/m-taller.png VISTA=oficio:taller ESTADO=noche1 ANCHO=660 MUESTRAS=20 MOVER=1     (m-robot: VISTA=portada ESTADO=amanecer)
 python 3d/calle-web.py salida
 ```
+
+Lo que se mueve son tiras de fotogramas (`mueve()` en `calle.py`): de cada fotograma solo se guarda lo que cambia respecto a la foto quieta,
+así que encima de ella no se nota la costura. `calle-web.py` escribe solo las medidas en `css/calle.css` y `js/movil.js`, entre las marcas
+«medidas»: no se tocan a mano. La gente y el coche van en metros (`--x` a lo largo, `--d` hacia la acera de enfrente) con la misma
+perspectiva que la cámara del render.
 
 El violeta del local del centro se corrige al pasar a WebP (`violeta()` en `calle-web.py`): la luz del sol bajo lo llevaba al magenta y la
 de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen no se toca.
 
-Para añadir un oficio: su función `of_<nombre>()` en `3d/calle.py`, su render y su entrada en `PLANTILLAS` y `DEMOS`.
+Para añadir un oficio: su función `of_<nombre>()` en `3d/calle.py`, su movimiento en `mueve()`, sus dos renders y su entrada en `PLANTILLAS` y `DEMOS`.
 
 ## Referencias
 

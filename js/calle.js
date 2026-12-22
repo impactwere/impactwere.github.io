@@ -36,7 +36,13 @@
   if (campoN.value) nombra();   // el navegador a veces recuerda lo escrito al volver atrás
 
   // ---------- el día pasa con el scroll ----------
-  const pon = (k, v) => calle.style.setProperty(k, v);
+  // cada valor va directo a su elemento, y solo si cambia: con variables puestas en la sección, el navegador rehacía el estilo de
+  // la calle entera en cada fotograma (15-20 ms). El dibujo de partida, el de las 10:00, está en css/calle.css
+  const puesto = new WeakMap();
+  const pon = (e, k, v) => { let c = puesto.get(e); if (!c) puesto.set(e, c = {}); if (c[k] !== v) { c[k] = v; if (k[0] === '-') e.style.setProperty(k, v); else e.style[k] = v; } };
+  const uno = (s) => escena.querySelector(s), [, cieloT, cieloN] = q('.c-cielo i', escena), [sol, luna] = q('.c-astro', escena);
+  const plano = uno('.c-plano'), capaT = uno('.c-tarde'), capaN = uno('.c-noche0'), velo = uno('.c-velo'), deDia = uno('.c-de-dia'), son = uno('.c-son');
+  const genteD = q('.c-gente .dia', escena), genteT = q('.c-gente .tarde', escena);
   const reloj = document.getElementById('reloj'), charla = q('#charla li');
   let esperas = [], hablando = false, pintado = -1, luces = null;
   function habla(si) {
@@ -53,36 +59,59 @@
     const i = HORAS.findIndex(([x]) => x >= p) || 1, [x0, y0] = HORAS[Math.max(0, i - 1)], [x1, y1] = HORAS[Math.max(1, i)];
     const m = Math.round((y0 + (y1 - y0) * entre(p, x0, x1)) / 5) * 5; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
   }
+  // ---------- se hace de noche: cada local baja su persiana a su hora y la gente se va a casa ----------
+  // las persianas van de izquierda a derecha, dos por local: taller, dental, peluquería, el del visitante (cierra el último), bar, gimnasio y óptica
+  const persianas = q('.c-persianas i', escena), CIERRA = [.13, .145, .17, .185, .23, .245, .295, .31, .26, .275, .2, .215, .15, .165];
+  // quién · desde y hasta qué punto del recorrido · metros que anda · zancada. La madre y su hijo terminan antes de cruzar
+  const GENTE = [['madre', .025, .31, 19, .9], ['nino', .03, .315, 19, .62], ['leo', .05, .27, 17, .9], ['vecino', .09, .3, 11, .9], ['abuela', .06, .34, -14, .7], ['ana', .14, .35, -17, .85], ['coche', .16, .34, 36, 0]]
+    .map(([n, ...r]) => { const e = escena.querySelector(`.f-${n}`), v = (k) => Number(e.style.getPropertyValue(k)); return [e, v('--x'), v('--d'), v('--z'), ...r]; });
+  function cierra(p) {
+    persianas.forEach((e, i) => pon(e, '--k', suave(entre(p, CIERRA[i], CIERRA[i] + .045)).toFixed(3)));
+    for (const [e, x0, d0, z0, a, b, m, zancada] of GENTE) {
+      const t = entre(p, a, b), acera = d0 > -5 || !zancada, cruza = acera ? 1 : entre(t, 0, .2);
+      const andado = !zancada ? m * t * t * (1.6 - .6 * t) : acera ? m * t : cruza * 1.2 + m * entre(t, .16, 1);
+      const d = acera ? d0 : d0 + cruza * 2.8, z = d > -3.4 && zancada ? .16 : z0, k = 44 / (44 + d);
+      const salto = zancada ? Math.abs(Math.sin(Math.PI * (Math.abs(andado) + cruza * 2) / zancada)) * .075 : 0;
+      // la misma cuenta que .c-gente div en css/calle.css (ahí, para la calle quieta)
+      pon(e, 'transform', `translate3d(calc(${(18 + (x0 + andado) * k).toFixed(3)}*var(--u)),calc(${(k * (9.5 - z) - 12.25 - salto).toFixed(3)}*var(--u)),0) scale(${(k / (zancada ? 1.0732 : 1.121)).toFixed(4)})`);
+      pon(e, 'visibility', t === 1 ? 'hidden' : '');
+    }
+  }
   function pinta(p) {
     if (Math.abs(p - pintado) < .0004) return; pintado = p;
     const tarde = suave(entre(p, .07, .3)), noche = suave(entre(p, .34, .54));
-    pon('--tarde', tarde.toFixed(3)); pon('--noche', noche.toFixed(3)); pon('--fin', suave(entre(p, .4, 1)).toFixed(3));
-    pon('--baja', entre(p, .04, .36).toFixed(3)); pon('--sube', suave(entre(p, .42, .66)).toFixed(3));
-    const diaT = 1 - entre(p, .3, .4), nocheT = entre(p, .52, .62);
-    pon('--dia-t', diaT.toFixed(3)); pon('--noche-t', nocheT.toFixed(3));
+    cierra(p);
+    const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .3, .4), nocheT = entre(p, .52, .62);
+    pon(cieloT, 'opacity', T); pon(capaT, 'opacity', T); pon(cieloN, 'opacity', N); pon(capaN, 'opacity', N); pon(luna, 'opacity', N); pon(velo, 'opacity', N);
+    for (const e of genteD) pon(e, 'opacity', Math.min(1, 2 - tarde * 2).toFixed(3)); for (const e of genteT) pon(e, 'opacity', Math.min(1, tarde * 2).toFixed(3));
+    pon(sol, 'transform', `translateY(${(entre(p, .04, .36) * 62).toFixed(2)}vh)`); pon(luna, 'transform', `translateY(${((1 - suave(entre(p, .42, .66))) * 66).toFixed(2)}vh)`);
+    pon(plano, 'transform', `scale(${(1 + suave(entre(p, .4, 1)) * .09).toFixed(4)})`);
+    pon(deDia, 'opacity', diaT.toFixed(3)); pon(deDia, 'transform', `translateY(${((diaT - 1) * 18).toFixed(1)}px)`);
+    pon(son, 'opacity', nocheT.toFixed(3)); pon(son, 'transform', `translateY(${((1 - nocheT) * 18).toFixed(1)}px)`);
     calle.classList.toggle('sin-forma', diaT < .5); forma.inert = diaT < .5;   // lo que no se ve tampoco coge el foco
     calle.classList.toggle('apagada', noche > .6 && p < .58);
     enciende(p > .58);
-    reloj.textContent = hora(p); document.body.classList.toggle('en-calle', p < .985);
+    const h = hora(p); if (reloj.textContent !== h) reloj.textContent = h; document.body.classList.toggle('en-calle', p < .985);
   }
-  let largo = 1, arriba = 0, p = 0, vivo = false;
+  let largo = 1, arriba = 0, p = 0, vivo = false, antes = 0;
   function mide() {
     largo = Math.max(1, calle.offsetHeight - innerHeight); arriba = calle.offsetTop;
-    const plano = escena.querySelector('.c-plano'), rot = plano.querySelector('.c-rotulo');
-    pon('--rot', `${Math.round(plano.offsetHeight - rot.offsetTop)}px`);
+    const rot = plano.querySelector('.c-rotulo');
+    pon(calle, '--rot', `${Math.round(plano.offsetHeight - rot.offsetTop)}px`);
     ajusta();
   }
-  // el recorrido sigue al scroll con un poco de inercia: a saltos de rueda también anochece suave
-  function paso() {
-    const meta = entre(scrollY - arriba, 0, largo); p += (meta - p) * .16;
+  // el recorrido sigue al scroll con un poco de inercia: a saltos de rueda también anochece suave. Va por tiempo y no por
+  // fotogramas, para que tarde lo mismo en un equipo lento que en una pantalla de 120 Hz
+  function paso(t) {
+    const meta = entre(scrollY - arriba, 0, largo); p += (meta - p) * (1 - Math.exp(-Math.min(100, Math.max(0, t - antes)) / 95)); antes = t;
     if (Math.abs(meta - p) < .0006) { p = meta; vivo = false; }
     pinta(p); if (vivo) requestAnimationFrame(paso);
   }
-  const mueve = () => { if (!vivo) { vivo = true; requestAnimationFrame(paso); } };
+  const mueve = () => { if (!vivo) { vivo = true; antes = performance.now(); requestAnimationFrame(paso); } };
 
   if (reducido) {   // sin recorrido: una sola pantalla; el botón enciende la calle y ya está
     calle.classList.add('fija'); mide(); pinta(0);
-    forma.addEventListener('submit', (e) => { e.preventDefault(); pinta(1); forma.inert = false; pon('--dia-t', 1); });
+    forma.addEventListener('submit', (e) => { e.preventDefault(); pinta(1); forma.inert = false; pon(deDia, 'opacity', '1'); pon(deDia, 'transform', 'none'); });
   } else {
     mide(); p = entre(scrollY - arriba, 0, largo); pinta(p);
     addEventListener('scroll', mueve, { passive: true });
@@ -100,12 +129,27 @@
   addEventListener('resize', () => { mide(); if (!reducido) mueve(); });
   document.fonts?.ready.then(ajusta);
 
-  // las otras horas de la calle se piden cuando la primera imagen ya está puesta
-  const pide = () => q('.c-plano img[data-src]', escena).forEach((i) => {
+  // el ensayo: la primera vez que se dibuja algo nuevo (la persiana recortada, una foto a medio fundir) el navegador tiene que
+  // preparar la tarjeta gráfica y se para (medido: tres parones de 0,7 s en el primer giro de rueda). Se dibuja todo antes, con la
+  // página quieta y tan transparente que no se ve (.ensayo en css/calle.css); si ya se está bajando, no hace falta
+  async function ensaya() {
+    // las dos que van de fondo (persianas y gente de tarde) no son <img>: se esperan con una suelta
+    const fondos = ['persianas', 'gente-tarde'].map((n) => { const i = new Image(); i.src = `render/calle/${n}.webp`; return i; });
+    await Promise.all([...q('.c-plano img', escena), ...fondos].map((i) => i.decode().catch(() => {})));
+    if (reducido || p > 0) return;
+    calle.classList.add('ensayo');   // seis fotogramas y no un tiempo: con el equipo cargado, un tiempo puede pasar sin que se dibuje nada
+    for (let i = 0; i < 6 && !p; i++) await new Promise(requestAnimationFrame);
+    calle.classList.remove('ensayo');
+  }
+  // las otras horas de la calle se piden cuando la primera imagen ya está puesta y el navegador, libre; con tope, porque en un equipo
+  // agobiado ese momento puede no llegar. Si se empieza a bajar antes, en el acto
+  let pedida = false;
+  const pide = () => { if (pedida) return; pedida = true; calle.classList.add('lista'); q('.c-plano img[data-src]', escena).forEach((i) => {
     const s = i.previousElementSibling; if (s) s.srcset = s.dataset.srcset; i.sizes = i.dataset.sizes; i.srcset = i.dataset.srcset; i.src = i.dataset.src; i.removeAttribute('data-src');
-  });
+  }); ensaya(); };
   const primera = escena.querySelector('.c-dia img');
-  Promise.race([primera.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(() => trasIntro(() => (self.requestIdleCallback || setTimeout)(pide)));
+  Promise.race([primera.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(() => trasIntro(() => (self.requestIdleCallback || setTimeout)(pide, { timeout: 1500 })));
+  for (const t of ['scroll', 'submit']) addEventListener(t, pide, { once: true, passive: true });
 
   // ---------- cada escena se enciende al llegar ----------
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); ajusta(); } }), { threshold: .3 });
@@ -139,6 +183,17 @@
   // ---------- el cine: al darle al vídeo, baja la luz de la plaza ----------
   const video = document.getElementById('presentaVideo'), publico = document.querySelector('.c-publico');
   if (video && publico) { video.addEventListener('playing', () => { publico.style.opacity = .35; }); for (const t of ['pause', 'ended']) video.addEventListener(t, () => { publico.style.opacity = ''; }); }
+
+  // ---------- el amanecer: al llegar, sube la persiana del visitante y el robot saluda ----------
+  const alba = document.querySelector('.c-amanecer');
+  if (!reducido) {
+    alba.classList.add('cerrada');
+    // se mira el rótulo y no la calle entera, que en el teléfono es mucho más ancha que la pantalla
+    new IntersectionObserver((es, o) => {
+      if (!es.at(-1).isIntersecting) return; o.disconnect(); alba.classList.remove('cerrada');
+      setTimeout(() => { if (typeof TIRAS === 'object' && TIRAS.robot) pasaTira(alba.querySelector('.alba'), 'robot', 3).catch(() => {}); }, 1900);
+    }, { threshold: .9, rootMargin: '0px 0px -14% 0px' }).observe(alba.querySelector('.c-rotulo'));
+  }
 
   // ---------- la ronda: el farol recorre la calle con el scroll; con ratón, lo llevas tú ----------
   const ronda = document.getElementById('ronda'), farol = ronda.querySelector('.c-plano');

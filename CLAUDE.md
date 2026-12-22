@@ -88,6 +88,15 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   `js/calle.js` no afectan a las demás páginas, y en la portada no hay fondo animado (`js/comun.js`) ni la franja de cierre del pie (`construir.py`).
 - En la calle, `--u` son los píxeles que mide un metro y depende del ancho **y del alto**: si se toca, mirar 1366×768, 1280×640, 1920×1080 y 390×844,
   que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes llevan la misma cuenta (36 × 5,75svh = 207svh).
+- **Nunca escribir variables CSS en `<html>` (ni en una sección entera) al bajar o al mover el ratón**: el navegador rehace el estilo de todo lo que hay
+  dentro. `--leido` y `--mx` lo hacían en todas las páginas y costaban 15-20 ms por fotograma; puestas en su elemento, menos de 1 ms (dic. 2026).
+- **La primera vez que algo se dibuja, la tarjeta gráfica se prepara y la página se para.** Medir siempre con el navegador recién abierto: ya
+  «calentado», el parón no sale. En la portada lo evita `ensaya()` (`js/calle.js`: dibuja todo casi transparente con la página quieta) y en los
+  modelos 3D, `js/entorno3d.js` y `compileAsync`. Si se añade otra capa o efecto a la calle, va también en `.ensayo` (`css/calle.css`).
+  Los degradados más caros de estrenar (0,3-0,4 s cada uno con el equipo cargado): los de más de cuatro colores, contando los de los extremos
+  (se parten en dos capas, como el cielo de `.c-amanecer`), y los que llevan `color-mix()` (mejor el color ya mezclado, como en `.cab`).
+- Lo que se mueve en la calle (gente, persianas, oficios) son recortes del mismo render: cómo rehacerlos, en `DESIGN.md`. Las medidas entre las marcas
+  «medidas» de `css/calle.css` y `js/movil.js` las escribe `3d/calle-web.py`: no tocarlas a mano.
 - El lienzo 3D del móvil es más grande que el móvil: lo que se ponga cerca y se pulse necesita `z-index` por encima (lo vigila Jorge en `recorridos`).
 - El nombre que escribe el visitante solo vive en la página y pasa al formulario tras la almohadilla (`nosotros.html#contacto?negocio=…`), que el
   navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.
