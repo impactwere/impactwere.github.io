@@ -125,7 +125,7 @@ async function graba(O) {
     await corre(240); await p.keyboard.press('Enter'); suena('envio'); const r = await contesta(antes); if (seco) console.log(`  yo> ${t}\n  el> ${r.t.replace(/\n+/g, ' / ').slice(0, 260)}\n      [${r.b.join(' | ')}]`); await corre(leer); return r;
   };
   const pulsa = async (re, leer) => {
-    const hay = await p.evaluate((x) => { const e = [...document.querySelectorAll('#chat button:not([disabled]), #chat li, #chat [role=option]')].find((y) => y.getClientRects().length && new RegExp(x, 'i').test(y.textContent.trim())); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); document.querySelectorAll('[data-vc]').forEach((y) => y.removeAttribute('data-vc')); e.setAttribute('data-vc', ''); return e.textContent.trim(); }, re);
+    const hay = await p.evaluate((x) => { const hoja = document.querySelector('#chat .hoja'), e = [...(hoja ? hoja.querySelectorAll('button') : document.querySelectorAll('#chat button:not([disabled])'))].find((y) => y.getClientRects().length && new RegExp(x, 'i').test(y.textContent.trim())); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); document.querySelectorAll('[data-vc]').forEach((y) => y.removeAttribute('data-vc')); e.setAttribute('data-vc', ''); return e.textContent.trim(); }, re);
     if (!hay) return null; const { n: antes } = await leido(); await corre(120); await clic('[data-vc]', 60); const r = await contesta(antes); if (seco) console.log(`  yo> [${hay}]\n  el> ${r.t.replace(/\n+/g, ' / ').slice(0, 260)}\n      [${r.b.join(' | ')}]`); await corre(leer); return r;
   };
 
@@ -150,7 +150,7 @@ async function graba(O) {
     if (otra) { r = await escribe(otra, 900); continue; }
     if (/revisa|confirm|correcto|todo bien/i.test(t) && r.b.some((x) => /confirm|^s[ií]/i.test(x))) { r = await pulsa('^(sí|si|confirm)', 1000); continue; }
     if (/nombre/i.test(t) && !r.lista) { r = await escribe(NOMBRE, 1000); continue; }
-    if (r.lista) { await p.evaluate(() => { document.querySelectorAll('[data-vl]').forEach((x) => x.removeAttribute('data-vl')); [...document.querySelectorAll('#chatMsgs [data-lista]:not([disabled])')].at(-1).setAttribute('data-vl', ''); }); await clic('[data-vl]', 500); r = (G.elige && await pulsa(G.elige, 900)) || await pulsa('^\\d{1,2}:\\d{2}', 900) || await pulsa('.', 900); continue; }
+    if (r.lista) { await p.evaluate(() => { document.querySelectorAll('[data-vl]').forEach((x) => x.removeAttribute('data-vl')); [...document.querySelectorAll('#chatMsgs [data-lista]:not([disabled])')].at(-1).setAttribute('data-vl', ''); }); await clic('[data-vl]', 500); r = (G.elige && await pulsa(G.elige, 900)) || await pulsa('^\\d{1,2}:\\d{2}', 900) || await pulsa('igual|cualquiera|sin preferencia', 900) || await pulsa('.', 900); continue; }
     if (r.b.length) { r = (G.elige && await pulsa(G.elige, 900)) || await pulsa('^\\d{1,2}:\\d{2}', 900) || await pulsa('^por la tarde', 900) || await pulsa('igual|cualquiera|sin preferencia', 900) || await pulsa(`^${r.b[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 900); continue; }
     r = await escribe(/mañana o por la tarde/i.test(t) ? 'por la tarde' : /qué día|cuándo/i.test(t) ? 'el viernes' : 'sí', 900);
   }

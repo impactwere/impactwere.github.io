@@ -32,7 +32,7 @@ if (resto.includes('--compartir')) {
     const p = await nav.newPage(); await p.setBypassCSP(true); await p.setViewport({ width: 1200, height: 630 });
     await p.goto(`${AQUI}/${n}?sinviaje`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
     await p.addStyleTag({ content: '.cab,.muelle,.b-hero .acciones,.b-hero .b-acc,.pl-elige,.pl-flecha{display:none!important}body>:not(main){display:none!important}' });
-    await p.evaluate((logo) => { const d = document.createElement('div'); d.innerHTML = `<img src="${logo}" alt="" style="width:54px;height:54px;border-radius:13px"><b style="font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff">ImpactWere</b>`; d.style.cssText = 'position:fixed;left:40px;bottom:30px;z-index:99;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 8px #0009)'; document.querySelector('main').append(d); }, LOGO);
+    await p.evaluate((logo) => { const d = document.createElement('div'); d.innerHTML = `<img src="${logo}" alt="" style="width:54px;height:54px;border-radius:13px"><b style="font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff">ImpactWere</b>`; d.style.cssText = 'position:fixed;right:40px;bottom:30px;z-index:99;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 8px #0009)'; document.querySelector('main').append(d); }, LOGO);
     await espera(400); await p.screenshot({ path: `marca/compartir-${n.replace('.html', '')}.jpg`, type: 'jpeg', quality: 84 }); console.log(n); await p.close();
   }
   await Promise.race([nav.close(), espera(4000)]); process.exit(0);
