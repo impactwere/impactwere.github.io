@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -19,23 +19,28 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ImpactWere">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://impactwere.com/marca/logo-horizontal.jpg">
+<meta property="og:image" content="https://impactwere.com/marca/compartir-contratar.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="ImpactWere · Haz más fácil tu negocio">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un local en obras con el cartel de la reforma, en la calle de ImpactWere">
 <meta name="twitter:card" content="summary_large_image">
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-contratar.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Presupuesto, contratación y formas de pago · ImpactWere</title>
 <meta name="description" content="Pide una demo gratuita y un presupuesto para tu web, tienda o asistente de WhatsApp. Consulta cómo se acuerdan el precio inicial y la cuota mensual.">
@@ -43,12 +48,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:description" content="Pide una demo gratuita y un presupuesto para tu web, tienda o asistente de WhatsApp. Consulta cómo se acuerdan el precio inicial y la cuota mensual.">
 <meta property="og:url" content="https://impactwere.com/contratar.html">
 <link rel="canonical" href="https://impactwere.com/contratar.html">
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-contratar">
+<body class="pagina-contratar en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -75,84 +78,70 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion hero-p" id="contratar" style="--k:var(--led)">
-    <div class="env hero-p-env">
-      <div class="hero-p-txt">
-        <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v1.5H2V7a2 2 0 0 1 2-2zM2 11h20v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3.5 3.5v1.6h4.5v-1.6z" fill="currentColor"/></svg>Contratar</span>
-        <h1>Primero lo ves <span class="trazo">funcionando</span>. Después decides.</h1>
-        <p class="entradilla">Prueba una demo gratuita de tu proyecto. Si encaja con lo que necesitas, recibirás un presupuesto por escrito con el coste inicial y la cuota mensual.</p>
-        <ul class="claves"><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Demo gratuita, sin compromiso</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Presupuesto por escrito antes de empezar</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Un pago de alta y una cuota fija al mes</li></ul>
-        <div class="botones"><a class="boton p" href="nosotros.html#contacto">Pide tu demo gratuita<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="boton s" href="#pasos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver los pasos</a></div>
-      </div>
-      <div class="contrata-col">
-      <div class="obj3d obj-contrata" data-3d="3d/contratar.glb" data-alto="0.1" data-zoom="2.1" data-partes="Demo=Demo gratuita|#paso-demo;Presupuesto=Presupuesto a medida|#paso-presupuesto;Alta=Alta|#paso-alta;Cuota=Cuota mensual|#paso-cuota" aria-hidden="true"><img class="obj-reserva" src="render/modelo-contratar.webp" fetchpriority="high" alt="" width="900" height="324" decoding="async"><span class="obj-suelo"></span></div>
-      <ol class="contrata-lado">
-        <li class="paso-c luz" id="paso-demo" data-parte="Demo" style="--k:var(--led)"><img src="render/ico-video.webp" alt="" width="72" height="72" decoding="async"><span><b>Demo gratuita</b>Tu asistente, tu web o tu tienda, con tus horarios y productos.</span></li>
-        <li class="paso-c luz" id="paso-presupuesto" data-parte="Presupuesto" style="--k:var(--auto)"><img src="render/ico-documento.webp" alt="" width="72" height="72" decoding="async"><span><b>Presupuesto a medida</b>Según las piezas y conexiones que necesites.</span></li>
-        <li class="paso-c luz" id="paso-alta" data-parte="Alta" style="--k:var(--rest)"><img src="render/ico-tarjeta.webp" alt="" width="72" height="72" decoding="async"><span><b>Alta</b>Un solo pago por el montaje.</span></li>
-        <li class="paso-c luz" id="paso-cuota" data-parte="Cuota" style="--k:var(--wa)"><img src="render/ico-calendario.webp" alt="" width="72" height="72" decoding="async"><span><b>Cuota mensual</b>Mantenimiento, alojamiento y copias.</span></li>
-      </ol>
-      </div>
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero" id="contratar">
+    <div class="env b-texto">
+      <h1>Primero lo ves funcionando. Después decides.</h1>
+      <p>La demo es gratuita. Si te encaja, recibes un presupuesto por escrito.</p>
+      <div class="b-acc"><a class="boton p" href="nosotros.html#contacto">Pide tu demo gratuita</a><a class="c-ir" href="#pasos">Ver los pasos</a></div>
     </div>
+    <!-- calle:contratar -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano">
+<picture class="c-dia"><source media="(max-width:600px) and (orientation:portrait)" srcset="render/barrio/contratar-dia-m.webp"><img src="render/barrio/contratar-dia-2000.webp" srcset="render/barrio/contratar-dia-2000.webp 2000w, render/barrio/contratar-dia.webp 2600w" sizes="max(100vw, min(138.5vw, 186svh))" alt="Maqueta de una calle: un local en obras, con el andamio puesto y el rótulo a medio pintar" width="2600" height="932" fetchpriority="high"></picture>
+<picture class="c-noche"><source media="(max-width:600px) and (orientation:portrait)" data-srcset="render/barrio/contratar-noche-m.webp"><img data-src="render/barrio/contratar-noche-2000.webp" data-srcset="render/barrio/contratar-noche-2000.webp 2000w, render/barrio/contratar-noche.webp 2600w" data-sizes="max(100vw, min(138.5vw, 186svh))" alt="" width="2600" height="932"></picture></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
   </section>
 
-  <section class="seccion" id="pasos">
-    <span class="palabra" aria-hidden="true">paso a paso · paso a paso</span>
-    <div class="env">
-      <div class="cabeza-c"><h2>De la primera llamada a la <span class="trazo">puesta en marcha</span></h2></div>
-      <ol class="etapas">
-        <li class="luz"><span class="num">01</span><h3>Nos cuentas</h3><p>Cuéntanos qué tarea te quita más tiempo. Puedes escribirnos por WhatsApp, llamarnos o rellenar el formulario.</p></li>
-        <li class="luz"><span class="num">02</span><h3>Demo gratuita</h3><p>Te enseñamos un ejemplo con tus servicios, horarios o productos para que puedas probarlo antes de decidir.</p></li>
-        <li class="luz"><span class="num">03</span><h3>Presupuesto y acuerdo</h3><p>Detallamos qué incluye el proyecto, qué queda fuera y qué gastos corresponden a otros proveedores.</p></li>
-        <li class="luz"><span class="num">04</span><h3>Puesta en marcha</h3><p>Activamos el servicio con 15 días de garantía de montaje. Después comienza el <a href="mantenimiento.html">mantenimiento mensual</a>.</p></li>
-      </ol>
-    </div>
+  <section class="b-sec" id="pasos" aria-labelledby="pasosT">
+    <div class="env"><h2 id="pasosT">De la primera llamada a la puesta en marcha</h2></div>
+    <!-- el mismo local en cuatro momentos -->
+    <ol class="p-fases b-pasos">
+        <li><img src="render/barrio/f-0.webp" alt="Maqueta: un local vacío con el cartel de libre" width="900" height="771" loading="lazy" decoding="async"><h3>1. Nos cuentas</h3><p>Cuéntanos qué tarea te quita más tiempo. Puedes escribirnos por WhatsApp, llamarnos o rellenar el formulario.</p></li>
+        <li><img src="render/barrio/f-1.webp" alt="Maqueta: la demo dibujada en tiza sobre la fachada" width="900" height="771" loading="lazy" decoding="async"><h3>2. Demo gratuita</h3><p>Te enseñamos un ejemplo con tus servicios, horarios o productos para que puedas probarlo antes de decidir.</p></li>
+        <li><img src="render/barrio/f-2.webp" alt="Maqueta: el local en obras, con el andamio" width="900" height="771" loading="lazy" decoding="async"><h3>3. Presupuesto y acuerdo</h3><p>Detallamos qué incluye el proyecto, qué queda fuera y qué gastos corresponden a otros proveedores.</p></li>
+        <li><img src="render/barrio/f-3.webp" alt="Maqueta: el local abierto y con clientes" width="900" height="771" loading="lazy" decoding="async"><h3>4. Puesta en marcha</h3><p>Activamos el servicio con 15 días de garantía de montaje. Después comienza el <a href="mantenimiento.html">mantenimiento mensual</a>.</p></li>
+    </ol>
   </section>
 
-  <section class="seccion" id="pagos" style="--k:var(--wa)">
-    <span class="palabra" aria-hidden="true">sin sorpresas · sin sorpresas</span>
-    <div class="env">
-      <div class="cabeza-c"><h2>Cómo <span class="trazo">se paga</span>.</h2></div>
-      <div class="mant">
-        <ul class="incluye">
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h11l5 5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>El precio sale de tu propuesta</b>Depende de lo que montemos y de con qué haya que conectarlo. Por eso no hay tarifas publicadas: te lo damos cerrado y por escrito.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M2.5 10h19" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Alta y cuota mensual</b>Un pago por el montaje y una cuota fija al mes por el mantenimiento. Los dos importes se acuerdan antes de empezar.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 7v5l3.5 2M17 3v4h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Cobro automático cada mes</b>Si prefieres no estar pendiente, lo dejamos cobrándose solo el día que acordemos. Dínoslo al contratar y lo activamos.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Con factura</b>Cada pago lleva su factura, para tu contabilidad.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5v5M12 16v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><b>Lo que cobran otros, aparte y claro</b>El dominio, las comisiones del banco o de la pasarela de pago y los mensajes de WhatsApp los cobra cada proveedor. Te decimos cuánto es antes de empezar.</span></li>
+  <section class="b-sec" id="pagos" aria-labelledby="pagosT">
+    <div class="env p-pagos">
+      <div>
+        <h2 id="pagosT">Cómo se paga</h2>
+        <ul class="b-lista">
+          <li><b>El precio sale de tu propuesta</b>Depende de lo que montemos y de con qué haya que conectarlo. Por eso no hay tarifas publicadas: te lo damos cerrado y por escrito.</li>
+          <li><b>Cobro automático cada mes</b>Si prefieres no estar pendiente, lo dejamos cobrándose solo el día que acordemos. Dínoslo al contratar y lo activamos.</li>
+          <li><b>Con factura</b>Cada pago lleva su factura, para tu contabilidad.</li>
+          <li><b>Lo que cobran otros, aparte y claro</b>El dominio, las comisiones del banco o de la pasarela de pago y los mensajes de WhatsApp los cobra cada proveedor. Te decimos cuánto es antes de empezar.</li>
         </ul>
-        <div class="monitor luz">
-          <div class="mon-cab"><span class="latido" aria-hidden="true"></span><b>Tu cuota, de un vistazo</b><em>ejemplo</em></div>
-          <ul class="mon-lista">
-            <li><span>Demo con tu negocio</span><i>gratuita</i></li>
-            <li><span>Presupuesto</span><i>por escrito</i></li>
-            <li><span>Alta</span><i>un solo pago</i></li>
-            <li><span>Mantenimiento</span><i>cuota fija al mes</i></li>
-            <li><span>Cobro automático</span><i>si lo pides</i></li>
-          </ul>
-          <div class="mon-pie">
-            <div><b>15 días</b><span>de garantía de montaje</span></div>
-            <div><b>Mes a mes</b><span>se deja avisando con 30 días</span></div>
-            <div><b>Tus datos</b><span>son tuyos, también si lo dejas</span></div>
-          </div>
-        </div>
+      </div>
+      <div class="p-recibo">
+        <h3>Tu cuota, de un vistazo</h3>
+        <dl>
+          <div><dt>Demo con tu negocio</dt><dd>gratuita</dd></div>
+          <div><dt>Presupuesto</dt><dd>por escrito</dd></div>
+          <div><dt>Alta</dt><dd>un solo pago</dd></div>
+          <div><dt>Mantenimiento</dt><dd>cuota fija al mes</dd></div>
+        </dl>
+        <p>15 días de garantía de montaje. Mes a mes: se deja avisando con 30 días, y tus datos siguen siendo tuyos.</p>
       </div>
     </div>
   </section>
 
-  <section class="seccion" id="dudas">
-    <span class="palabra" aria-hidden="true">dudas · dudas · dudas</span>
-    <div class="env">
-      <div class="cabeza-c"><h2>Preguntas <span class="trazo">frecuentes</span></h2></div>
-      <div class="dudas">
-        <details class="duda" name="dudas" open><summary><span class="num">01</span><span class="duda-q">¿Cuánto cuesta?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>El precio depende de las funciones y de las conexiones con otros sistemas. Una web con horarios y contacto requiere menos trabajo que una tienda con pagos y control de stock. Tras la demo te enviamos un presupuesto cerrado.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">02</span><span class="duda-q">¿La demo me compromete a algo?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>No. La demo es gratuita y sin compromiso: la ves funcionando con tu negocio y, si no te convence, no pagas nada. <a href="nosotros.html#contacto">Pedir la demo</a>.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">03</span><span class="duda-q">¿Qué se paga y cuándo?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>Un pago de alta por el montaje y una cuota fija al mes por el mantenimiento. Los dos importes se acuerdan por escrito antes de empezar.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">04</span><span class="duda-q">¿Hay permanencia?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>No. Puedes cancelar el servicio con 30 días de antelación. Los datos de tu negocio siguen siendo tuyos.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">05</span><span class="duda-q">¿Qué entra en la cuota mensual?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>La vigilancia cada hora, el soporte, los arreglos y las actualizaciones de seguridad, tus cambios pequeños, el alojamiento y las copias de seguridad. <a href="mantenimiento.html">Ver el mantenimiento</a>.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">06</span><span class="duda-q">¿Hay gastos aparte?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>El dominio, las comisiones del banco o de la pasarela de pago y los mensajes de WhatsApp los cobra cada proveedor. Te decimos cuánto es antes de empezar.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">07</span><span class="duda-q">¿Y si algo falla después de entregarlo?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>El montaje tiene 15 días de garantía. A partir de ahí lo cubre el mantenimiento: la primera respuesta llega en 24 h laborables, antes si fallan la tienda o los pagos.</p></div></details>
-        <details class="duda" name="dudas"><summary><span class="num">08</span><span class="duda-q">¿Tengo que saber de informática?</span><span class="duda-mas" aria-hidden="true"></span></summary><div class="duda-r"><p>No. Nos encargamos de la configuración y del mantenimiento. Te enseñamos a cambiar precios, consultar las citas y preparar pedidos desde el panel.</p></div></details>
+  <section class="b-sec" id="dudas" aria-labelledby="dudasT">
+    <div class="env p-dudas">
+      <h2 id="dudasT">Preguntas frecuentes</h2>
+      <div class="b-dudas">
+        <details name="dudas" open><summary>¿Cuánto cuesta?</summary><div><p>El precio depende de las funciones y de las conexiones con otros sistemas. Una web con horarios y contacto requiere menos trabajo que una tienda con pagos y control de stock. Tras la demo te enviamos un presupuesto cerrado.</p></div></details>
+        <details name="dudas"><summary>¿La demo me compromete a algo?</summary><div><p>No. La demo es gratuita y sin compromiso: la ves funcionando con tu negocio y, si no te convence, no pagas nada. <a href="nosotros.html#contacto">Pedir la demo</a>.</p></div></details>
+        <details name="dudas"><summary>¿Qué se paga y cuándo?</summary><div><p>Un pago de alta por el montaje y una cuota fija al mes por el mantenimiento. Los dos importes se acuerdan por escrito antes de empezar.</p></div></details>
+        <details name="dudas"><summary>¿Hay permanencia?</summary><div><p>No. Puedes cancelar el servicio con 30 días de antelación. Los datos de tu negocio siguen siendo tuyos.</p></div></details>
+        <details name="dudas"><summary>¿Qué entra en la cuota mensual?</summary><div><p>La vigilancia cada hora, el soporte, los arreglos y las actualizaciones de seguridad, tus cambios pequeños, el alojamiento y las copias de seguridad. <a href="mantenimiento.html">Ver el mantenimiento</a>.</p></div></details>
+        <details name="dudas"><summary>¿Hay gastos aparte?</summary><div><p>El dominio, las comisiones del banco o de la pasarela de pago y los mensajes de WhatsApp los cobra cada proveedor. Te decimos cuánto es antes de empezar.</p></div></details>
+        <details name="dudas"><summary>¿Y si algo falla después de entregarlo?</summary><div><p>El montaje tiene 15 días de garantía. A partir de ahí lo cubre el mantenimiento: la primera respuesta llega en 24 h laborables, antes si fallan la tienda o los pagos.</p></div></details>
+        <details name="dudas"><summary>¿Tengo que saber de informática?</summary><div><p>No. Nos encargamos de la configuración y del mantenimiento. Te enseñamos a cambiar precios, consultar las citas y preparar pedidos desde el panel.</p></div></details>
       </div>
     </div>
   </section>
@@ -160,25 +149,38 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 </main>
 
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" aria-current="page" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

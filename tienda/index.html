@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nBdgZBJOmq1CgmIrtWNfON1BOEoL1SCPNrGTqvx3djs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tienda La Alameda · demo de WhatsApp con stock</title>
@@ -19,6 +21,7 @@
   <div class="logo" id="logo" aria-hidden="true"></div>
   <div><h1 id="nombre"></h1><div class="sub" id="sub"></div></div>
   <span class="chip">Demo con datos de ejemplo · ImpactWere</span>
+  <a class="legal" href="/legal.html">Aviso legal y privacidad</a>
   <span class="hueco"></span>
   <button data-a="reiniciar">Reiniciar demo</button>
 </header>

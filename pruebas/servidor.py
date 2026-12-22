@@ -1,4 +1,4 @@
-"""Servidor local para probar la web: sin caché, con hilos y con cola larga (el de Python por defecto corta
+"""Servidor local para probar la web: sin caché (salvo la tira del viaje), con hilos y con cola larga (el de Python por defecto corta
 conexiones cuando una página pide muchos archivos a la vez). Si la dirección no existe sirve 404.html, como GitHub Pages.
   python pruebas/servidor.py [carpeta] [puerto]      (por defecto: la carpeta de la web y el 8793)
 """
@@ -9,7 +9,9 @@ class SinCache(http.server.SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-store')
+        # la tira de la calle se guarda 10 minutos, como en GitHub Pages: el viaje entre páginas cuenta con tenerla ya en el navegador
+        viaje = self.path.startswith(('/render/barrio/tira-', '/render/barrio/furgo'))
+        self.send_header('Cache-Control', 'max-age=600' if viaje else 'no-store')
         super().end_headers()
 
     def send_error(self, code, message=None, explain=None):

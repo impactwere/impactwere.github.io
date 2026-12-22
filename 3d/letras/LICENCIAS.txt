@@ -8,3 +8,19 @@ Federo.ttf: Copyright (c) 2011 by Olexa M. Volochay | Cyreal.org. All rights res
 Limelight.ttf: Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight.This Font Software is licensed under the SIL Open Font License, Version 1.1.This license is copied below, and is also available with a FAQ at:http://scripts.sil.org/OFL
 OleoScript.ttf: Copyright (c) 2012, Soytutype (contact@soytutype.com.ar|soytutype@gmail.com), with reserved fontname 'Oleo'
 SairaStencil.ttf: Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira)
+
+
+Letras de las webs de ejemplo, para que el rótulo de cada tienda sea el de su web (sacadas de sus archivos web):
+SixCaps.ttf: Copyright (c) 2010 by vernon adams. All rights reserved.
+TenorSans.ttf: Copyright (c) 2010, 2011, Denis Masharov <denis.masharov@gmail.com>. This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+Bricolage.ttf: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+Gabarito.ttf: Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+Hanken.ttf: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+Archivo.ttf: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Lexend.ttf: Copyright 2019 The Lexend Project Authors (https://github.com/googlefonts/lexend)
+BigShoulders.ttf: Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+Shantell.ttf: Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+Caprasimo.ttf: Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts).
+SofiaExtra.ttf: Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+RedHat.ttf: Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)
+Overpass.ttf: Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)

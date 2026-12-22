@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -19,23 +19,28 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ImpactWere">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://impactwere.com/marca/logo-horizontal.jpg">
+<meta property="og:image" content="https://impactwere.com/marca/compartir-calidad.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="ImpactWere · Haz más fácil tu negocio">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una sastrería, en la calle de ImpactWere">
 <meta name="twitter:card" content="summary_large_image">
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-calidad.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Calidad: lo que lleva cada web · ImpactWere</title>
 <meta name="description" content="Textos legales, accesibilidad, privacidad, velocidad y diseño sin ruido: lo que revisamos en cada web antes de publicarla y cómo lo comprobamos.">
@@ -43,12 +48,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:description" content="Textos legales, accesibilidad, privacidad, velocidad y diseño sin ruido: lo que revisamos en cada web antes de publicarla y cómo lo comprobamos.">
 <meta property="og:url" content="https://impactwere.com/calidad.html">
 <link rel="canonical" href="https://impactwere.com/calidad.html">
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-calidad">
+<body class="pagina-calidad en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -75,110 +78,127 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion hero-p cal-hero" id="calidad-inicio" style="--k:var(--led)">
-    <div class="env">
-      <div class="hero-p-txt">
-        <span class="antetitulo" style="color:var(--led2)">Calidad</span>
-        <h1>Lo que lleva cada web <span class="trazo">antes de publicarse</span></h1>
-        <p class="entradilla">Todo esto viene incluido. Lo comprobamos con pruebas propias y una persona del equipo da el visto bueno a cada versión.</p>
-      </div>
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero" id="calidad-inicio">
+    <div class="env b-texto">
+      <h1>Lo que lleva cada web antes de publicarse</h1>
+      <p>Todo esto viene incluido, y una persona del equipo da el visto bueno a cada versión.</p>
+      <div class="b-acc"><a class="boton p" href="#lista">Ver qué revisamos</a><a class="c-ir" href="nosotros.html#contacto">Pide una demo gratis</a></div>
     </div>
+    <!-- calle:calidad -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano">
+<picture class="c-dia"><source media="(max-width:600px) and (orientation:portrait)" srcset="render/barrio/calidad-dia-m.webp"><img src="render/barrio/calidad-dia-2000.webp" srcset="render/barrio/calidad-dia-2000.webp 2000w, render/barrio/calidad-dia.webp 2600w" sizes="max(100vw, min(138.5vw, 186svh))" alt="Maqueta de una calle: una sastrería con maniquíes en el escaparate" width="2600" height="932" fetchpriority="high"></picture>
+<picture class="c-noche"><source media="(max-width:600px) and (orientation:portrait)" data-srcset="render/barrio/calidad-noche-m.webp"><img data-src="render/barrio/calidad-noche-2000.webp" data-srcset="render/barrio/calidad-noche-2000.webp 2000w, render/barrio/calidad-noche.webp 2600w" data-sizes="max(100vw, min(138.5vw, 186svh))" alt="" width="2600" height="932"></picture></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
   </section>
 
-  <section class="seccion cal-sec" id="lista" aria-label="Lo que incluye cada web">
-    <div class="env">
-      <div class="cal-g" id="legal">
+  <div class="b-sec" id="lista">
+    <div class="b-escena p-prueba c-luz"><img src="render/barrio/sastre.webp" alt="Maqueta del probador de la sastrería: una página web en el caballete, con la regla encima, y el robot y el sastre tomándole medidas" width="1920" height="1120" loading="lazy" decoding="async"></div>
+    <div class="env p-medidas">
+      <section class="p-medida" id="legal">
         <h2>Legal</h2>
-        <ul class="cal-l">
-          <li><b>Aviso legal y privacidad propios</b><span>En la misma web, enlazados desde el pie de cada página.</span></li>
-          <li><b>Aviso antes del primer dato</b><span>Quién lo trata, para qué y qué derechos tienes.</span></li>
-          <li><b>Cookies sin sorpresas</b><span>Una tabla con lo que guarda el navegador. Si hace falta banner, «Rechazar» se ve igual que «Aceptar».</span></li>
-          <li><b>Créditos y licencias</b><span>De cada foto, icono y letra. Si algo está hecho con IA, se dice.</span></li>
-          <li><b>Sin trucos</b><span>Ni casillas ya marcadas, ni cuentas atrás, ni opiniones inventadas.</span></li>
-          <li><b>Rúbrica legal por proyecto</b><span>Normativa española y europea. No sustituye a un abogado: si algo no está claro, lo decimos.</span></li>
+        <ul class="b-lista dos">
+          <li><b>Aviso legal y privacidad propios</b>En la misma web, enlazados desde el pie de cada página.</li>
+          <li><b>Aviso antes del primer dato</b>Quién lo trata, para qué y qué derechos tienes.</li>
+          <li><b>Cookies sin sorpresas</b>Una tabla con lo que guarda el navegador. Si hace falta banner, «Rechazar» se ve igual que «Aceptar».</li>
+          <li><b>Créditos y licencias</b>De cada foto, icono y letra. Si algo está hecho con IA, se dice.</li>
+          <li><b>Sin trucos</b>Ni casillas ya marcadas, ni cuentas atrás, ni opiniones inventadas.</li>
+          <li><b>Rúbrica legal por proyecto</b>Normativa española y europea. No sustituye a un abogado: si algo no está claro, lo decimos.</li>
         </ul>
-      </div>
-      <div class="cal-g" id="negocio">
+      </section>
+      <section class="p-medida" id="negocio">
         <h2>Según tu negocio</h2>
-        <ul class="cal-l">
-          <li><b>Tienda online</b><span>Precio final con IVA y envío, 14 días de desistimiento y garantía de 3 años.</span></li>
-          <li><b>Bar o restaurante</b><span>Alérgenos antes de pedir. Precios y fotos reales o marcados como orientativos.</span></li>
-          <li><b>Clínica o actividad regulada</b><span>Registro sanitario y número de colegiado, sin prometer resultados.</span></li>
-          <li><b>Asistente de WhatsApp o chat</b><span>Dice que es automático y pasa con una persona cuando se lo pides.</span></li>
-          <li><b>Fotos y datos de personas</b><span>Permiso de imagen por escrito. Nunca datos reales en pruebas.</span></li>
+        <ul class="b-lista dos">
+          <li><b>Tienda online</b>Precio final con IVA y envío, 14 días de desistimiento y garantía de 3 años.</li>
+          <li><b>Bar o restaurante</b>Alérgenos antes de pedir. Precios y fotos reales o marcados como orientativos.</li>
+          <li><b>Clínica o actividad regulada</b>Registro sanitario y número de colegiado, sin prometer resultados.</li>
+          <li><b>Asistente de WhatsApp o chat</b>Dice que es automático y pasa con una persona cuando se lo pides.</li>
+          <li><b>Fotos y datos de personas</b>Permiso de imagen por escrito. Nunca datos reales en pruebas.</li>
         </ul>
-      </div>
-      <div class="cal-g" id="accesible">
+      </section>
+      <section class="p-medida" id="accesible">
         <h2>Accesible</h2>
-        <ul class="cal-l">
-          <li><b>WCAG 2.2, nivel AA</b><span>Probada en un navegador real, en móvil y en ordenador.</span></li>
-          <li><b>Se lee bien</b><span>Contraste de 4,5 a 1 y letra de 16 px en el móvil.</span></li>
-          <li><b>Sin ratón</b><span>Todo funciona con teclado y con lector de pantalla.</span></li>
-          <li><b>Sin mareos</b><span>Si tu móvil pide menos movimiento, las animaciones se calman.</span></li>
+        <ul class="b-lista dos">
+          <li><b>WCAG 2.2, nivel AA</b>Probada en un navegador real, en móvil y en ordenador.</li>
+          <li><b>Se lee bien</b>Contraste de 4,5 a 1 y letra de 16 px en el móvil.</li>
+          <li><b>Sin ratón</b>Todo funciona con teclado y con lector de pantalla.</li>
+          <li><b>Sin mareos</b>Si tu móvil pide menos movimiento, las animaciones se calman.</li>
         </ul>
-      </div>
-      <div class="cal-g" id="privada">
+      </section>
+      <section class="p-medida" id="privada">
         <h2>Privada y rápida</h2>
-        <ul class="cal-l">
-          <li><b>Todo desde tu servidor</b><span>Letras, imágenes y código propios: nada de Google Fonts ni CDNs.</span></li>
-          <li><b>El mapa, al pulsarlo</b><span>No se carga al abrir la página.</span></li>
-          <li><b>Estadísticas sin cookies</b><span>O solo si el visitante acepta.</span></li>
-          <li><b>Imágenes ligeras</b><span>En WebP y con sus medidas, para que nada salte al cargar.</span></li>
+        <ul class="b-lista dos">
+          <li><b>Todo desde tu servidor</b>Letras, imágenes y código propios: nada de Google Fonts ni CDNs.</li>
+          <li><b>El mapa, al pulsarlo</b>No se carga al abrir la página.</li>
+          <li><b>Estadísticas sin cookies</b>O solo si el visitante acepta.</li>
+          <li><b>Imágenes ligeras</b>En WebP y con sus medidas, para que nada salte al cargar.</li>
         </ul>
-      </div>
-      <div class="cal-g" id="diseno">
+      </section>
+      <section class="p-medida" id="diseno">
         <h2>Diseño sin ruido</h2>
-        <ul class="cal-l">
-          <li><b>Tu estilo, elegido por ti</b><span>Seis propuestas en vista previa antes de empezar.</span></li>
-          <li><b>Una acción principal</b><span>Llamar, reservar o pedir, siempre a mano en el móvil.</span></li>
-          <li><b>Pocas letras y tamaños</b><span>Una escala fija, para que todo parezca de la misma casa.</span></li>
-          <li><b>Medido, no a ojo</b><span>Una herramienta propia revisa 24 señales de ruido visual.</span></li>
+        <ul class="b-lista dos">
+          <li><b>Tu estilo, elegido por ti</b>Seis propuestas en vista previa antes de empezar.</li>
+          <li><b>Una acción principal</b>Llamar, reservar o pedir, siempre a mano en el móvil.</li>
+          <li><b>Pocas letras y tamaños</b>Una escala fija, para que todo parezca de la misma casa.</li>
+          <li><b>Medido, no a ojo</b>Una herramienta propia revisa 24 señales de ruido visual.</li>
         </ul>
-      </div>
-      <div class="cal-g" id="demos">
+      </section>
+      <section class="p-medida" id="demos">
         <h2>Demos honestas</h2>
-        <ul class="cal-l">
-          <li><b>Se ve que es una demo</b><span>Una franja visible desde la primera pantalla.</span></li>
-          <li><b>Sin efectos reales</b><span>Ni pedidos, ni pagos, ni mensajes a nadie.</span></li>
-          <li><b>Datos inventados</b><span>Y fuera de Google hasta que sea la web oficial.</span></li>
+        <ul class="b-lista dos">
+          <li><b>Se ve que es una demo</b>Una franja visible desde la primera pantalla.</li>
+          <li><b>Sin efectos reales</b>Ni pedidos, ni pagos, ni mensajes a nadie.</li>
+          <li><b>Datos inventados</b>Y fuera de Google hasta que sea la web oficial.</li>
         </ul>
-      </div>
-      <p class="cal-cierre">Antes de publicar, cada versión pasa la lista de comprobaciones, la prueba de seguridad en el navegador, el asistente probado como un cliente, la accesibilidad y visitantes simulados. Si algo falla, no se publica. La protección contra ataques está en <a href="seguridad.html">Seguridad</a>.</p>
-    </div>
-  </section>
-<section class="seccion doc-sec" aria-labelledby="docT">
-  <div class="env">
-    <div class="doc-pdf">
-      <div>
-        <span class="doc-meta">Documento PDF · 23 páginas</span>
-        <h2 id="docT">Protocolo de calidad y cumplimiento web</h2>
-        <p>Cada requisito con su norma: textos legales, lo que pide cada actividad, accesibilidad, privacidad y rendimiento, diseño, demostraciones y las doce comprobaciones antes de publicar.</p>
-      </div>
-      <a class="boton s" href="documentos/ImpactWere-Protocolo-de-calidad.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Descargar PDF</a>
+      </section>
+      <p class="b-nota">Antes de publicar, cada versión pasa la lista de comprobaciones, la prueba de seguridad en el navegador, el asistente probado como un cliente, la accesibilidad y visitantes simulados. Si algo falla, no se publica. La protección contra ataques está en <a href="seguridad.html">Seguridad</a>.</p>
     </div>
   </div>
-</section>
+
+  <section class="b-sec p-doc" aria-labelledby="docT">
+    <div class="env">
+      <h2 id="docT">Protocolo de calidad y cumplimiento web</h2>
+      <p class="b-dice">Cada requisito con su norma: textos legales, lo que pide cada actividad, accesibilidad, privacidad y rendimiento, diseño, demostraciones y las doce comprobaciones antes de publicar.</p>
+      <a class="c-ir" href="documentos/ImpactWere-Protocolo-de-calidad.pdf" download>Descargar el PDF (23 páginas)</a>
+    </div>
+  </section>
 </main>
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" aria-current="page" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

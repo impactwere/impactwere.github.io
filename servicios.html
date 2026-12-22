@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -19,23 +19,28 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ImpactWere">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://impactwere.com/marca/logo-horizontal.jpg">
+<meta property="og:image" content="https://impactwere.com/marca/compartir-servicios.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="ImpactWere · Haz más fácil tu negocio">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un mercado con un puesto por servicio, en la calle de ImpactWere">
 <meta name="twitter:card" content="summary_large_image">
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-servicios.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Diseño web, tiendas y asistentes de WhatsApp · ImpactWere</title>
 <meta name="description" content="Elige qué necesitas para atender a tus clientes en Guadalajara. Compara los servicios de diseño web, tiendas, WhatsApp, apps, gestión y mantenimiento.">
@@ -43,14 +48,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:description" content="Elige qué necesitas para atender a tus clientes en Guadalajara. Compara los servicios de diseño web, tiendas, WhatsApp, apps, gestión y mantenimiento.">
 <meta property="og:url" content="https://impactwere.com/servicios.html">
 <link rel="canonical" href="https://impactwere.com/servicios.html">
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
-<link rel="stylesheet" href="css/webs.css">
-<link rel="stylesheet" href="css/servicios.css">
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-servicios">
+<body class="pagina-servicios en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -77,120 +78,120 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion hero-p" id="servicios-inicio" style="--k:var(--led)">
-    <div class="env hero-p-env">
-      <div class="hero-p-txt">
-        <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>Qué hacemos</span>
-        <h1>Servicios para <span class="trazo">tu negocio</span></h1>
-        <p class="entradilla">Puedes empezar con una web y añadir reservas cuando las necesites. Si vendes por WhatsApp y en la tienda online, tu equipo verá los pedidos y el stock en el mismo panel.</p>
-        <ul class="claves"><li data-parte="Burbuja"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>WhatsApp que reserva, cobra y contesta</li><li data-parte="Ventana"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Webs y tiendas online que venden</li><li data-parte="Movil"><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Apps y paneles para tu equipo</li></ul>
-        <p class="pista-3d">Pasa por las piezas del modelo y toca una para ver qué incluye.</p>
-        <div class="botones"><a class="boton p" href="nosotros.html#contacto">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="boton s" href="#servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver los seis servicios</a></div>
-        <nav class="atajos" aria-label="En esta página"><span>En esta página</span><a href="plantillas.html">Webs de ejemplo</a><a href="#modulos">Módulos</a><a href="mantenimiento.html">Mantenimiento</a></nav>
-      </div>
-      <div class="obj3d" data-3d="3d/servicios.glb" data-alto="0.35" data-zoom="1.3" data-partes="Burbuja=Asistente de WhatsApp|#srv-whatsapp;Bolsa=Tienda online|#srv-tienda;Ventana=Página web|#srv-web;Movil=Apps|#srv-app;Nucleo=Panel de gestión|#srv-panel" aria-hidden="true"><img class="obj-reserva" src="render/modelo-servicios.webp" fetchpriority="high" alt="" width="900" height="932" decoding="async"><span class="obj-suelo"></span></div>
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero" id="servicios-inicio">
+    <div class="env b-texto">
+      <h1>Servicios para tu negocio</h1>
+      <p>Puedes empezar con una web y añadir reservas o tienda cuando las necesites.</p>
+      <div class="b-acc"><a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a><a class="c-ir" href="#servicios">Ver los seis servicios</a></div>
     </div>
+    <!-- calle:servicios -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano">
+<picture class="c-dia"><source media="(max-width:600px) and (orientation:portrait)" srcset="render/barrio/servicios-dia-m.webp"><img src="render/barrio/servicios-dia-2000.webp" srcset="render/barrio/servicios-dia-2000.webp 2000w, render/barrio/servicios-dia.webp 2600w" sizes="max(100vw, min(138.5vw, 186svh))" alt="Maqueta de una calle: un mercado con seis puestos, uno por servicio, y las casas de al lado" width="2600" height="932" fetchpriority="high"></picture>
+<picture class="c-noche"><source media="(max-width:600px) and (orientation:portrait)" data-srcset="render/barrio/servicios-noche-m.webp"><img data-src="render/barrio/servicios-noche-2000.webp" data-srcset="render/barrio/servicios-noche-2000.webp 2000w, render/barrio/servicios-noche.webp 2600w" data-sizes="max(100vw, min(138.5vw, 186svh))" alt="" width="2600" height="932"></picture></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
   </section>
 
-  <section class="seccion" id="servicios">
-    <span class="palabra" aria-hidden="true">servicios · servicios</span>
-    <div class="env">
-      <div class="cabeza-c"><h2>Qué incluye <span class="trazo">cada servicio</span></h2><p class="entradilla">Elige un servicio para ver ejemplos y conocer las opciones de configuración.</p></div>
-      <div class="srv-rejilla amplia">
-        <a id="srv-whatsapp" data-parte="Burbuja" class="srv luz" href="asistente-whatsapp.html" style="--k:var(--wa)">
-          <span class="srv-ic r3d"><img src="render/ico-whatsapp.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-          <h3>Asistente de WhatsApp</h3>
+  <section class="b-sec" id="servicios" aria-labelledby="serviciosT">
+    <div class="env b-cab"><h2 id="serviciosT">Qué incluye cada servicio</h2><p class="b-dice">Si vendes por WhatsApp y en la tienda online, tu equipo verá los pedidos y el stock en el mismo panel.</p></div>
+    <ol class="p-mercado">
+        <li id="srv-whatsapp">
+          <a href="asistente-whatsapp.html"><img src="render/barrio/p-whatsapp.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Asistente de WhatsApp</h3></a>
           <p>Responde a preguntas sobre precios y horarios, confirma citas y permite cobrar por Bizum con código desde el WhatsApp de tu negocio.</p>
-          <ul><li>Citas, clases y plazas con huecos reales</li><li>Cobro por Bizum con código</li><li>Precios, horarios y dudas de siempre</li><li>Aviso a tu equipo si hace falta una persona</li><li>Se puede pausar cuando quieras</li><li>13 plantillas por oficio para empezar</li></ul>
-          <span class="srv-ir">Cómo funciona el asistente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a id="srv-tienda" data-parte="Bolsa" class="srv luz" href="tienda-online.html" style="--k:var(--taller)">
-          <span class="srv-ic r3d"><img src="render/ico-tienda.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-          <h3>Tienda online</h3>
+          <ul><li>Aviso a tu equipo si hace falta una persona</li><li>Se puede pausar cuando quieras</li><li>13 plantillas por oficio para empezar</li></ul>
+        </li>
+        <li id="srv-tienda">
+          <a href="tienda-online.html"><img src="render/barrio/p-tienda.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Tienda online</h3></a>
           <p>Catálogo, carrito y pago en la pasarela de tu banco. El stock se descuenta solo y el cliente sigue su pedido paso a paso.</p>
-          <ul><li>Pedidos de la web y de WhatsApp juntos</li><li>Tarjeta, Bizum o transferencia</li><li>Envío o recogida en tienda</li><li>Buscador, filtros y tallas</li><li>Cupones, rebajas y lotes</li><li>Textos legales y cookies incluidos</li></ul>
-          <span class="srv-ir">Cómo funciona la tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a id="srv-web" data-parte="Ventana" class="srv luz" href="diseno-web-guadalajara.html" style="--k:var(--auto)">
-          <span class="srv-ic r3d"><img src="render/ico-web.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-          <h3>Página web</h3>
+          <ul><li>Pedidos de la web y de WhatsApp juntos</li><li>Envío o recogida en tienda</li><li>Cupones, rebajas y lotes</li></ul>
+        </li>
+        <li id="srv-web">
+          <a href="diseno-web-guadalajara.html"><img src="render/barrio/p-web.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Página web</h3></a>
           <p>Diseñamos la página para que tus clientes vean tus servicios, consulten precios y encuentren el local desde el móvil.</p>
-          <ul><li>Con carta, citas, tarifas o zona de clientes</li><li>Horario, mapa y cómo llegar</li><li>Botón directo a tu WhatsApp</li><li>Asistente dentro de la página</li><li>Formulario con filtro de spam</li><li>Conexión cifrada (HTTPS)</li></ul>
-          <span class="srv-ir">Ver opciones de diseño web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a id="srv-panel" data-parte="Nucleo" class="srv luz" href="plantillas.html#panel" style="--k:var(--led)">
-          <span class="srv-ic r3d"><img src="render/ico-panel.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-          <h3>Panel de gestión</h3>
+          <ul><li>Con carta, citas, tarifas o zona de clientes</li><li>Botón directo a tu WhatsApp</li><li>Formulario con filtro de spam</li></ul>
+        </li>
+        <li id="srv-panel">
+          <a href="plantillas.html#panel"><img src="render/barrio/p-panel.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Panel de gestión</h3></a>
           <p>Consulta las citas de hoy, prepara pedidos y responde a las conversaciones desde el móvil o el ordenador.</p>
-          <ul><li>Contestas por el mismo chat</li><li>Productos, precios y stock los cambias tú</li><li>Un usuario por persona, con permisos</li><li>Registro de quién hizo qué</li><li>Estadísticas</li><li>Usuario de solo lectura para invitados</li></ul>
-          <span class="srv-ir">Probar el panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a id="srv-app" data-parte="Movil" class="srv luz" href="nosotros.html#contacto" style="--k:var(--pelu)">
-          <span class="srv-ic r3d"><img src="render/ico-app.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-          <h3>Apps</h3>
+          <ul><li>Productos, precios y stock los cambias tú</li><li>Un usuario por persona, con permisos</li><li>Estadísticas y registro de quién hizo qué</li></ul>
+        </li>
+        <li id="srv-app">
+          <a href="nosotros.html#contacto"><img src="render/barrio/p-app.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Apps</h3></a>
           <p>Apps sencillas para tus clientes o tu equipo, en el móvil y en el navegador, con los mismos datos que el panel.</p>
-          <ul><li>Pedidos y avisos en el móvil</li><li>Android y navegador</li><li>Los mismos datos que el panel</li><li>Hechas para tu forma de trabajar</li></ul>
-          <span class="srv-ir">Cuéntanos tu idea<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-        <a id="srv-mant" class="srv srv-mant luz" href="mantenimiento.html" style="--k:var(--rest)">
-          <span class="srv-ic r3d"><img src="render/ico-mantenimiento.webp" alt="" width="288" height="288" loading="lazy" decoding="async"></span>
-          <h3>Mantenimiento mensual</h3>
+          <ul><li>Pedidos y avisos en el móvil</li><li>Android y navegador</li><li>Hechas para tu forma de trabajar</li></ul>
+        </li>
+        <li id="srv-mant">
+          <a href="mantenimiento.html"><img src="render/barrio/p-mantenimiento.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Mantenimiento mensual</h3></a>
           <p>Supervisamos el servicio y resolvemos incidencias por una cuota mensual acordada de antemano.</p>
-          <ul><li>Vigilancia cada hora</li><li>Aviso si algo deja de responder</li><li>Copias de seguridad y alojamiento</li><li>Arreglos y tus cambios pequeños</li><li>Primera respuesta en 24 h laborables</li><li>Mes a mes: se deja avisando con 30 días</li></ul>
-          <span class="srv-ir">Qué incluye<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </a>
-      </div>
+          <ul><li>Vigilancia cada hora y copias de seguridad</li><li>Primera respuesta en 24 h laborables</li><li>Mes a mes: se deja avisando con 30 días</li></ul>
+        </li>
+    </ol>
+  </section>
+
+  <section class="b-sec" id="modulos" aria-labelledby="modulosT">
+    <div class="env">
+      <div class="b-cab"><h2 id="modulosT">Funciones para tu web</h2><p class="b-dice">Puedes añadir una agenda, un catálogo o una zona de clientes a medida que cambie tu forma de trabajar.</p></div>
+      <dl class="p-indice">
+        <div><dt>Para que te encuentren</dt><dd>Tus datos listos para Google, horario, mapa y cómo llegar, carta o servicios con precios, fotos de tu negocio y botones de llamar y WhatsApp.</dd></div>
+        <div><dt>Para reservar</dt><dd>Citas con huecos reales, clases con plazas, lista de espera, cambiar o anular la cita y recordatorios.</dd></div>
+        <div><dt>Para vender</dt><dd>Catálogo con buscador y filtros, carrito, envío o recogida, tarjeta, Bizum y transferencia, cupones, rebajas y lotes, stock que se descuenta solo y seguimiento del pedido.</dd></div>
+        <div><dt>Cuentas de cliente</dt><dd>Registro e inicio de sesión, historial de pedidos, puntos y regalos, favoritos y avisos, y sus datos guardados.</dd></div>
+        <div><dt>Para atender</dt><dd>Asistente dentro de la web, asistente de WhatsApp, formulario con filtro de spam, preguntas frecuentes y boletín de novedades.</dd></div>
+        <div><dt>Para tu equipo</dt><dd>Panel de gestión, un usuario por persona con sus permisos, registro de quién hizo qué, estadísticas e invitado de solo lectura.</dd></div>
+        <div><dt>Legal y seguridad</dt><dd>Aviso legal, privacidad y cookies, condiciones de venta y desistimiento, conexión cifrada (HTTPS), copia de seguridad diaria y vigilancia cada hora.</dd></div>
+      </dl>
+      <p class="b-nota"><b>¿No ves lo tuyo?</b> Explícanos qué tarea quieres resolver y te diremos si podemos adaptarnos a tu forma de trabajar. <a class="c-ir" href="nosotros.html#contacto">Cuéntanos tu idea</a></p>
     </div>
   </section>
 
-
-  <section class="seccion seccion-modulos" id="modulos" style="--k:var(--led)">
-    <span class="palabra" aria-hidden="true">módulos · módulos</span>
+  <section class="b-sec p-tramo" aria-labelledby="tramoT">
     <div class="env">
-      <div class="cabeza-c"><span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".55"/><path d="M17 13.500v7M13.500 17h7" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>Funciones opcionales</span><h2>Funciones para <span class="trazo">tu web</span></h2><p class="entradilla">Puedes añadir una agenda, un catálogo o una zona de clientes a medida que cambie tu forma de trabajar.</p></div>
-      <div class="modulos">
-        <article class="mod luz" style="--k:var(--auto)"><h3><span class="mod-n">01</span>Para que te encuentren</h3><ul><li>Tus datos listos para Google</li><li>Horario, mapa y cómo llegar</li><li>Carta o servicios con precios</li><li>Fotos de tu negocio</li><li>Botones de llamar y WhatsApp</li></ul></article>
-        <article class="mod luz" style="--k:var(--fisio)"><h3><span class="mod-n">02</span>Para reservar</h3><ul><li>Citas con huecos reales</li><li>Clases con plazas</li><li>Lista de espera</li><li>Cambiar o anular la cita</li><li>Recordatorios</li></ul></article>
-        <article class="mod luz" style="--k:var(--rest)"><h3><span class="mod-n">03</span>Para vender</h3><ul><li>Catálogo con buscador y filtros</li><li>Carrito, envío o recogida</li><li>Tarjeta, Bizum y transferencia</li><li>Cupones, rebajas y lotes</li><li>Stock que se descuenta solo</li><li>Seguimiento del pedido</li></ul></article>
-        <article class="mod luz" style="--k:var(--pelu)"><h3><span class="mod-n">04</span>Cuentas de cliente</h3><ul><li>Registro e inicio de sesión</li><li>Historial de pedidos</li><li>Puntos y regalos</li><li>Favoritos y avisos</li><li>Sus datos guardados</li></ul></article>
-        <article class="mod luz" style="--k:var(--wa)"><h3><span class="mod-n">05</span>Para atender</h3><ul><li>Asistente dentro de la web</li><li>Asistente de WhatsApp</li><li>Formulario con filtro de spam</li><li>Preguntas frecuentes</li><li>Boletín de novedades</li></ul></article>
-        <article class="mod luz" style="--k:var(--led)"><h3><span class="mod-n">06</span>Para tu equipo</h3><ul><li>Panel de gestión</li><li>Un usuario por persona, con permisos</li><li>Registro de quién hizo qué</li><li>Estadísticas</li><li>Invitado de solo lectura</li></ul></article>
-        <article class="mod luz" style="--k:var(--vet)"><h3><span class="mod-n">07</span>Legal y seguridad</h3><ul><li>Aviso legal, privacidad y cookies</li><li>Condiciones de venta y desistimiento</li><li>Conexión cifrada (HTTPS)</li><li>Copia de seguridad diaria</li><li>Vigilancia cada hora</li></ul></article>
-        <a class="mod mod-cta luz" href="nosotros.html#contacto" style="--k:var(--led)"><h3>¿No ves lo tuyo?</h3><p>Explícanos qué tarea quieres resolver y te diremos si podemos adaptarnos a tu forma de trabajar.</p><span class="web-ir">Cuéntanos tu idea<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-      </div>
-    </div>
-  </section>
-  <section class="iw-rutas">
-    <div class="env">
-      <h2>Webs por sector</h2>
-      <div>        <a href="web-peluquerias.html">Peluquerías <span aria-hidden="true">→</span></a>
-        <a href="web-clinicas.html">Clínicas <span aria-hidden="true">→</span></a>
-        <a href="web-gimnasios.html">Gimnasios <span aria-hidden="true">→</span></a>
-      </div>
+      <h2 id="tramoT">Webs por sector</h2>
+      <ul class="locales">
+        <li><a href="web-peluquerias.html"><img src="render/barrio/t-peluqueria-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><b>Peluquerías</b></a></li>
+        <li><a href="web-clinicas.html"><img src="render/barrio/t-clinica-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><b>Clínicas</b></a></li>
+        <li><a href="web-gimnasios.html"><img src="render/barrio/t-gimnasio-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><b>Gimnasios</b></a></li>
+      </ul>
     </div>
   </section>
 </main>
 
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" aria-current="page" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

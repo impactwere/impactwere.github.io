@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -19,23 +19,28 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ImpactWere">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://impactwere.com/marca/logo-horizontal.jpg">
+<meta property="og:image" content="https://impactwere.com/marca/compartir-web-clinicas.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="ImpactWere · Haz más fácil tu negocio">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El local de este negocio entre sus vecinos, en la calle de ImpactWere">
 <meta name="twitter:card" content="summary_large_image">
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-web-clinicas.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Diseño web para clínicas y consultas con cita previa · ImpactWere</title>
 <meta name="description" content="Organiza especialidades, profesionales y primeras visitas en la web de tu clínica. Prueba cómo solicitar cita y consultar horarios desde el móvil.">
@@ -44,13 +49,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:url" content="https://impactwere.com/web-clinicas.html">
 <link rel="canonical" href="https://impactwere.com/web-clinicas.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://impactwere.com/web-clinicas.html#servicio","url":"https://impactwere.com/web-clinicas.html","name":"Diseño web para clínicas y consultas","description":"Organiza especialidades, profesionales y primeras visitas en la web de tu clínica. Prueba cómo solicitar cita y consultar horarios desde el móvil.","provider":{"@id":"https://impactwere.com/#empresa"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"}}</script>
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
-<link rel="stylesheet" href="css/servicios.css">
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-detalle">
+<body class="pagina-detalle en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -75,85 +77,96 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
   </div></div>
 </header>
 <!-- /comun:cabecera -->
-<main id="principal" style="--k:var(--dental)">
-  <section class="env iw-intro-servicio">
-    <div>
-      <a class="antetitulo" href="servicios.html">← Todos los servicios</a>
+<main id="principal">
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero">
+    <div class="env b-texto">
       <h1>Diseño web para clínicas y consultas</h1>
-      <p class="entradilla">Quien llega por primera vez suele tener tres dudas. Qué cita pedir, con quién y cómo llegar. Organizamos la web para que pueda resolverlas antes de llamar a recepción.</p>
-      <div class="iw-acciones">
-        <a class="boton p" href="https://impactwere.com/oficios-web/clinica/">Ver la consulta de ejemplo</a>
-        <a class="boton s" href="nosotros.html?negocio=Cl%C3%ADnica#contacto">Pedir presupuesto</a>
-      </div>
+      <p>Qué cita pedir, con quién y cómo llegar, resuelto antes de llamar a recepción.</p>
+      <div class="b-acc"><a class="boton p" href="https://impactwere.com/oficios-web/clinica/">Ver la consulta de ejemplo</a><a class="c-ir" href="nosotros.html?negocio=Cl%C3%ADnica#contacto">Pedir presupuesto</a></div>
     </div>
-    <figure>
-      <a href="https://impactwere.com/oficios-web/clinica/"><img src="ejemplos/pantallas/clinica.jpg" width="960" height="504" alt="Web de una consulta de demostración" fetchpriority="high"></a>
-      <figcaption>Web de una consulta de demostración · Datos ficticios</figcaption>
-    </figure>
+    <!-- calle:tiendas dental,vet,clin,acad,opt -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano"><div class="b-fila"><div><img src="render/barrio/t-dental-dia.webp" alt="" width="700" height="1290"><img class="c-noche" data-src="render/barrio/t-dental-noche.webp" alt="" width="700" height="1290"></div><div><img src="render/barrio/t-veterinaria-dia.webp" alt="" width="700" height="1290"><img class="c-noche" data-src="render/barrio/t-veterinaria-noche.webp" alt="" width="700" height="1290"></div><div><img src="render/barrio/t-clinica-dia.webp" alt="Maqueta de una clínica" width="700" height="1290"><img class="c-noche" data-src="render/barrio/t-clinica-noche.webp" alt="" width="700" height="1290"></div><div><img src="render/barrio/t-academia-dia.webp" alt="" width="700" height="1290"><img class="c-noche" data-src="render/barrio/t-academia-noche.webp" alt="" width="700" height="1290"></div><div><img src="render/barrio/t-optica-dia.webp" alt="" width="700" height="1290"><img class="c-noche" data-src="render/barrio/t-optica-noche.webp" alt="" width="700" height="1290"></div></div></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
   </section>
-  <section class="env iw-casos">
-    <h2>Antes de la consulta</h2>
-    <div>
-        <article>
-          <span aria-hidden="true">01</span>
-          <h3>Primera visita o revisión</h3>
-          <p>Una primera consulta puede necesitar más tiempo que una revisión. Separamos los tipos de cita y mostramos la duración, el profesional y los horarios correspondientes. Quien tenga dudas puede hablar con recepción.</p>
-        </article>
-        <article>
-          <span aria-hidden="true">02</span>
-          <h3>Información útil antes de salir</h3>
-          <p>Incluimos la ubicación de la consulta, las indicaciones de acceso y el teléfono. Si trabajas con distintas aseguradoras, podemos explicar qué gestiones requieren confirmación del equipo.</p>
-        </article>
-        <article>
-          <span aria-hidden="true">03</span>
-          <h3>Qué se queda en recepción</h3>
-          <p>Diseñamos la reserva para pedir solo los datos de contacto y de agenda necesarios. El asistente atiende consultas administrativas y deriva al equipo las que requieran criterio profesional.</p>
-        </article>
-    </div>
-  </section>
-  <section class="env iw-dudas">
-    <h2>Preguntas frecuentes</h2>
-    <div>
-        <details>
-          <summary>¿Puedo ver un ejemplo de clínica dental?</summary>
-          <p>Sí. En la <a href="https://impactwere.com/dental-web/">demo de clínica dental</a> puedes comparar cómo se presentan los tratamientos y cómo se solicita una cita. Prueba con datos ficticios y evita introducir información médica.</p>
-        </details>
-        <details>
-          <summary>¿Se puede mantener mi programa de gestión?</summary>
-          <p>Revisamos las opciones de conexión antes de ofrecer sincronización. Si el programa no admite reservas externas, podemos recoger solicitudes para que recepción confirme la hora.</p>
-        </details>
-    </div>
-  </section>
-  <section class="iw-rutas">
+
+  <section class="b-sec p-ejemplo" aria-labelledby="casosT">
     <div class="env">
-      <h2>Servicios para tu negocio</h2>
-      <div>        <a href="diseno-web-guadalajara.html">Diseño web <span aria-hidden="true">→</span></a>
-        <a href="tienda-online.html">Tiendas online <span aria-hidden="true">→</span></a>
-        <a href="asistente-whatsapp.html">Reservas por WhatsApp <span aria-hidden="true">→</span></a>
+      <figure>
+        <a href="https://impactwere.com/oficios-web/clinica/"><img src="previa/clinica.webp" width="1440" height="756" alt="Web de una consulta de demostración" loading="lazy" decoding="async"></a>
+        <figcaption>Web de una consulta de demostración · Datos ficticios</figcaption>
+      </figure>
+      <p class="p-grande">Quien llega por primera vez suele tener tres dudas. Qué cita pedir, con quién y cómo llegar. Organizamos la web para que pueda resolverlas antes de llamar a recepción.</p>
+    </div>
+    <div class="env p-casos">
+      <h2 id="casosT">Antes de la consulta</h2>
+      <div>
+        <h3>Primera visita o revisión</h3>
+        <p>Una primera consulta puede necesitar más tiempo que una revisión. Separamos los tipos de cita y mostramos la duración, el profesional y los horarios correspondientes. Quien tenga dudas puede hablar con recepción.</p>
+        <h3>Información útil antes de salir</h3>
+        <p>Incluimos la ubicación de la consulta, las indicaciones de acceso y el teléfono. Si trabajas con distintas aseguradoras, podemos explicar qué gestiones requieren confirmación del equipo.</p>
+        <h3>Qué se queda en recepción</h3>
+        <p>Diseñamos la reserva para pedir solo los datos de contacto y de agenda necesarios. El asistente atiende consultas administrativas y deriva al equipo las que requieran criterio profesional.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="b-sec" id="dudas" aria-labelledby="dudasT">
+    <div class="env p-dudas">
+      <h2 id="dudasT">Preguntas frecuentes</h2>
+      <div class="b-dudas">
+        <details name="dudas" open><summary>¿Puedo ver un ejemplo de clínica dental?</summary><div><p>Sí. En la <a href="https://impactwere.com/dental-web/">demo de clínica dental</a> puedes comparar cómo se presentan los tratamientos y cómo se solicita una cita. Prueba con datos ficticios y evita introducir información médica.</p></div></details>
+        <details name="dudas"><summary>¿Se puede mantener mi programa de gestión?</summary><div><p>Revisamos las opciones de conexión antes de ofrecer sincronización. Si el programa no admite reservas externas, podemos recoger solicitudes para que recepción confirme la hora.</p></div></details>
+      </div>
+    </div>
+  </section>
+  <section class="b-sec p-tramo" aria-labelledby="tramoT">
+    <div class="env">
+      <h2 id="tramoT">Servicios para tu negocio</h2>
+      <ul class="puestos">
+        <li><a href="diseno-web-guadalajara.html"><img src="render/barrio/p-web.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><b>Diseño web</b></a></li>
+        <li><a href="tienda-online.html"><img src="render/barrio/p-tienda.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><b>Tiendas online</b></a></li>
+        <li><a href="asistente-whatsapp.html"><img src="render/barrio/p-whatsapp.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><b>Reservas por WhatsApp</b></a></li>
+      </ul>
     </div>
   </section>
 </main>
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" aria-current="location" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

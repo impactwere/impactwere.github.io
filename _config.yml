@@ -8,6 +8,8 @@ exclude:
   - partes
   - tiendas/datos/nutricion
   - 3d/calle.py
+  - 3d/barrio-web.py
+  - 3d/barrio.py
   - 3d/calle-web.py
   - 3d/letras
   - 3d/movil.py
@@ -26,6 +28,7 @@ exclude:
   - iconos-sectores.mjs
   - iconos.mjs
   - previa-capturas.mjs
+  - previa-video.mjs
   - propuestas/aj7/arte/cortar.py
   - tiendas/PRUEBAS.md
   - tiendas/bateria.sh

@@ -9,6 +9,7 @@ button{font:inherit;cursor:pointer}
 .logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--c2);display:grid;place-items:center;font:800 15px/1 system-ui;letter-spacing:-.02em;flex:none}
 .barra h1{margin:0;font:800 19px/1.1 system-ui;letter-spacing:-.01em}
 .barra .sub{font-size:12.5px;opacity:.85}
+.legal{color:inherit;font-size:12.5px;padding:12px 4px}
 .chip{font-size:11.5px;font-weight:700;background:#ffffff26;border:1px solid #ffffff40;padding:4px 9px;border-radius:99px}
 .hueco{flex:1}
 .barra button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:9px;padding:7px 12px;font-weight:600}

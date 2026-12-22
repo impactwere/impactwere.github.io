@@ -4,6 +4,8 @@
 
 VISTA   portada (30 m de calle) · movil (11 m, para el teléfono) · oficio:<nombre> (un local de 7 m: gimnasio, taller…)
         trastienda · escaparate · reparto (escenas de las secciones de la portada)
+        sitio:<nombre> (36 m de calle con un edificio en el centro: servicios, seguridad…) · tienda:<nombre> (un local de 7 m con la
+        cámara de la calle) · puesto:<nombre>, vitrina, camara… (escenas de las demás páginas). Todo eso está en 3d/barrio.py
 ESTADO  dia · tarde · noche0 (todo apagado) · noche1 (farolas, ventanas y rótulo) · amanecer
 Los rectángulos donde la web pone texto o pantallas (rótulo, monitor, escaparate, furgoneta) salen en <salida>.json, en tanto
 por uno de la imagen: como la cámara mira de frente, son rectángulos rectos y no hace falta deformar nada.
@@ -20,8 +22,11 @@ ESTADO = OP.get('ESTADO', 'dia')
 ANCHO = int(OP.get('ANCHO', 1300))
 MUESTRAS = int(OP.get('MUESTRAS', 48))
 VISTA = OP.get('VISTA', 'portada')
-OFICIO = VISTA.split(':')[1] if ':' in VISTA else ''
-CALLE = VISTA in ('portada', 'movil')
+CLASE, _, CUAL = VISTA.partition(':')
+OFICIO = CUAL if CLASE in ('oficio', 'tienda') else ''
+SITIO = CUAL if CLASE == 'sitio' else ''
+TIENDA = CLASE == 'tienda'              # un local suelto, pero con la cámara y el suelo de la calle: puestos en fila son la calle
+CALLE = VISTA in ('portada', 'movil') or bool(SITIO) or TIENDA
 PIEZA = OP.get('PIEZA', '')      # solo en reparto: «fondo» (sin furgoneta) o «furgo» (la furgoneta sola, transparente)
 NOCHE = ESTADO.startswith('noche')
 CERRADO = ESTADO in ('noche0', 'noche1', 'amanecer') or OP.get('CERRADO') == '1'      # persianas bajadas
@@ -685,12 +690,12 @@ def suelo():
     for i in range(-46, 47):           # bordillo
         caja((.97, .3, ACERA + .015), (i * .985, F - 3.42, 0), PIEDRA2(), .03)
     caja((90, 14, .1), (0, F - 10.5, -.1), mat('asfalto', '#5C5768', rug=.95, grano=.5, esc_grano=60, varia=.08), 0, 'asfalto')
-    for i in range(-3, 4) if not OFICIO else ():             # paso de peatones, frente al local
+    for i in range(-3, 4) if not OFICIO and SITIO not in ('solar',) else ():             # paso de peatones, frente al local
         caja((.5, 3.6, .012), (i * .98, F - 6.6, 0), mat('pintura', '#EDE8DF', rug=.8, grano=.3), .002)
     caja((90, .1, .012), (0, F - 3.9, 0), mat('pintura', '#EDE8DF'), 0)
 
 
-if VISTA not in ('trastienda', 'cine') and not FIGURA:
+if VISTA not in ('trastienda', 'cine', 'camara', 'taller', 'sastre') and not FIGURA:
     suelo()
 
 
@@ -1012,7 +1017,11 @@ def local(m, h, rotulo, hueco, pta, vs=(), remate='cornisa', tol=None, marco=Non
     txt, fuente, alto, ml, ancho = rotulo
     if not ml.name.startswith('neon'):       # letras de caja con luz propia, para que se lean de noche
         v = COLOR.get(ml.name, '#F6E7C4')
-        ml = mat('luzrot' + v, v, grano=0, luz=1.5, luzcolor=v)
+        r_, g_, b_ = lin(v)[:3]
+        if .2126 * r_ + .7152 * g_ + .0722 * b_ > .22:
+            ml = mat('luzrot' + v, v, grano=0, luz=1.5, luzcolor=v)
+        else:       # letra oscura sobre rótulo claro: se ilumina el rótulo, no la letra
+            fondo_rot = mat('rotluz' + fondo_rot.name, COLOR.get(fondo_rot.name, '#FBF6EC'), rug=.5, grano=0, luz=.55 if LUCES else .12, luzcolor=COLOR.get(fondo_rot.name, '#FBF6EC'))
     caja((w - 1.0, .08, h_rot), (0, F - .06, z_rot), fondo_rot or NEGRO(), .015)
     letras(txt, (0, F - .12, z_rot + h_rot / 2), alto, ml, fuente, .05, 1.06, ancho)
     for i in range(focos):
@@ -1647,14 +1656,19 @@ def mueve():
         return (.02, 1.02, .42, 1.72, F), 1.3, list(range(12)), f
 
 
+# el resto de la calle: los edificios de cada página y las tiendas con los colores de su web de ejemplo
+exec(compile(open(os.path.join(AQUI, 'barrio.py'), encoding='utf-8').read(), 'barrio.py', 'exec'))
+
 if FIGURA:
     figuras()
-elif CALLE:
-    monta_calle()
 elif OFICIO:
     globals()['of_' + OFICIO]()
+elif SITIO:
+    monta_sitio(SITIO)
+elif CALLE:
+    monta_calle()
 else:
-    globals()['esc_' + VISTA]()
+    globals()['esc_' + CLASE](*[CUAL] if CUAL else [])
 
 # ---------------------------------------------------------------- luz
 w = bpy.data.worlds.new('w')
@@ -1687,9 +1701,12 @@ VISTAS = {  # ancho del encuadre en metros sobre la fachada, alto, centro x, bas
     'escaparate': (9.6, 5.6, 0, -.95),
     'reparto': (10.4, 5.2, 0, -1.5),
     'cine': (10.0, 5.6, 0, -.95),
+    'sitio': (36.0, 12.9, 0, -2.75),
+    'tienda': (7.0, 12.9, 0, -2.75),
+    **VISTAS_BARRIO,
 }
-AW, AH, CX, BZ = VISTAS['oficio' if OFICIO else VISTA]
-D, HC = (44, 9.5) if CALLE else (30, 3.2) if OFICIO else (9, 1.75) if VISTA == 'trastienda' else (26, 2.6)
+AW, AH, CX, BZ = VISTAS[CLASE]
+D, HC = (44, 9.5) if CALLE else (30, 3.2) if OFICIO else (9, 1.75) if VISTA == 'trastienda' else CAMARAS_BARRIO.get(CLASE, (26, 2.6))
 cam = bpy.data.cameras.new('cam')
 co = bpy.data.objects.new('cam', cam)
 col.objects.link(co)

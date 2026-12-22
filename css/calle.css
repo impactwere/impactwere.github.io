@@ -1,6 +1,6 @@
 /* La portada: una calle en miniatura (renders de 3d/calle.py) que va de las 10:00 a la mañana siguiente.
    Escenas: la calle · los oficios · el escaparate · el reparto · la trastienda · el cine · la ronda · el amanecer.
-   Colores, letras, botones y cabecera son los de toda la web (css/sitio.css); aquí solo está lo propio de la portada.
+   El plano, el cielo, los colores y el viaje entre páginas son de toda la web (css/barrio.css); aquí solo está lo propio de la portada.
    Reglas y porqués: DESIGN.md. */
 @property --l1{syntax:'<number>';inherits:true;initial-value:0}
 @property --l2{syntax:'<number>';inherits:true;initial-value:0}
@@ -9,41 +9,18 @@
 @property --l5{syntax:'<number>';inherits:true;initial-value:0}
 @property --l6{syntax:'<number>';inherits:true;initial-value:0}
 @property --l7{syntax:'<number>';inherits:true;initial-value:0}
-
-.pagina-inicio{--sale:cubic-bezier(.2,.8,.2,1);--papel:#FFF8EF;--noche-tinta:#1A1230;--violeta:#8A2BFF}
-.pagina-inicio #fondo,.pagina-inicio .velo{display:none}
-.pagina-inicio .cab{position:fixed;inset-inline:0}
-.pagina-inicio.en-calle .cab{background:none}
-.pagina-inicio .progreso-lectura{display:none}
-.pagina-inicio main::before{content:none}
-.pagina-inicio main{overflow:clip}
 .pagina-inicio h2{font-size:clamp(32px,4.3vw,60px);line-height:1;max-width:17ch}
 .c-dice p{color:var(--suave);font-size:clamp(17px,1.35vw,19px);max-width:46ch;margin:18px 0 0}
-.c-ir{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:700;color:var(--led2);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 45%,transparent);transition:text-decoration-color .2s,color .2s}
-.c-ir:hover{color:var(--tinta);text-decoration-color:currentColor}
-
-/* ---------- el plano de la calle: 36 m de fachada; --u son los píxeles que mide un metro ----------
-   A lo ancho se ven entre 26 y 31 m (11 en el teléfono). Manda también el alto: los tejados y el rótulo tienen que quedar siempre
-   por debajo del titular y de la conversación (probado a 1366×768, 1280×640 y 1920×1080). */
-.c-plano{--u:max(2.778vw,min(max(3.846vw,min(8.93vw,4.2svh)),5.75svh));position:absolute;left:50%;bottom:0;width:calc(36*var(--u));height:calc(12.9*var(--u));margin-left:calc(-18*var(--u))}
-.c-plano picture,.c-plano picture img{position:absolute;inset:0;width:100%;height:100%}
 .c-rotulo{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);display:grid;place-items:center;overflow:hidden;color:#fff;font:800 20px/1 var(--d);letter-spacing:-.005em;white-space:nowrap;text-shadow:0 .045em 0 #3d0a78,.03em .09em .06em #0006}
 .c-rotulo span{display:block}
-
-/* en el teléfono la imagen es el recorte de los 16 m del centro */
-@media (max-width:600px) and (orientation:portrait){.c-plano picture{left:27.78%;width:44.44%;right:auto}.c-gente .f-ana{display:none}}   /* ella cae justo debajo del reloj */
-
+@media (max-width:600px) and (orientation:portrait){
+  .c-gente .f-ana{display:none}
+}
+/* ella cae justo debajo del reloj */
 /* ---------- 1 · la calle: de las 10:00 a las 23:40 ---------- */
-.c-calle{position:relative;height:340vh}   /* lo que cambia al bajar lo escribe js/calle.js en cada pieza; aquí, las 10:00 */
+.c-calle{position:relative;height:340vh}
+/* lo que cambia al bajar lo escribe js/calle.js en cada pieza; aquí, las 10:00 */
 .c-escena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--noche-tinta);background:#C4D6F8}
-.c-cielo,.c-cielo i{position:absolute;inset:0}
-.c-cielo i{background:linear-gradient(#BFD3F8,#F8F0E6 74%)}
-.c-cielo i:nth-child(2){background:linear-gradient(#A98FDB,#F3A9A0 48%,#FFC592 76%);opacity:0}
-.c-cielo i:nth-child(3){background:linear-gradient(#06040C,#150C2C 42%,#3A2168 82%);opacity:0}
-/* el sol se pone por la izquierda, de donde viene la luz del render; la luna sale por la derecha */
-.c-astro{position:absolute;width:clamp(54px,8.4vmin,92px);aspect-ratio:1;border-radius:50%;background:#FFF4D2;left:13vw;top:15vh;will-change:transform}
-.c-astro.luna{left:auto;right:12vw;top:16vh;background:#EFE8FF;transform:translateY(66vh);opacity:0}
-.c-astro.luna::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 38%,#D5CBEE 0 13%,transparent 14%),radial-gradient(circle at 62% 60%,#D9D0F0 0 18%,transparent 19%),radial-gradient(circle at 66% 26%,#DDD5F2 0 8%,transparent 9%)}
 .c-calle .c-plano{transform-origin:50% var(--cy,54%);will-change:transform}
 .c-tarde,.c-noche0{opacity:0}
 /* cada persiana baja a su hora (--k, de 0 a 1): se descubre en su sitio la foto de la calle cerrada y el canto va por delante */
@@ -55,8 +32,10 @@
 /* el ensayo de js/calle.js: todo lo que saldrá al bajar se dibuja una vez, sin que se vea, para que el primer giro de rueda no se pare.
    Las persianas, opacas y asomando una décima de píxel: dentro de algo transparente el navegador las dibuja de otra manera y no sirve. El canto
    va liso por lo mismo: con degradado, cada variante costaba un parón de hasta 0,8 s */
-.ensayo :is(.c-tarde,.c-noche0,.c-velo,.luna,.c-cielo i+i,.c-gente .tarde){opacity:.003!important}   /* con menos, el motor gráfico lo redondea a cero y no lo dibuja */
-.ensayo .c-persianas i{--k:.0008!important}.ensayo .c-persianas i:nth-child(even){--k:.0014!important}
+.ensayo :is(.c-tarde,.c-noche0,.c-velo,.luna,.c-cielo i+i,.c-gente .tarde){opacity:.003!important}
+/* con menos, el motor gráfico lo redondea a cero y no lo dibuja */
+.ensayo .c-persianas i{--k:.0008!important}
+.ensayo .c-persianas i:nth-child(even){--k:.0014!important}
 .ensayo .c-persianas i::after{opacity:.003!important}
 /* la gente y el coche: --x y --d son metros (a lo largo de la calle y hacia la acera de enfrente) y --k, la perspectiva del render */
 .c-gente{--e:calc(var(--u)/116.667)}
@@ -111,7 +90,6 @@
 .c-calle .c-rotulo{transition:text-shadow .5s,color .5s}
 .apagada .c-rotulo{color:#A996C9}
 .encendida .c-rotulo{color:#fff;text-shadow:0 0 .34em #ffffff9c,0 .045em 0 #4a0f90;transition-delay:1.3s}
-
 .c-texto{position:absolute;z-index:4;inset:clamp(92px,13svh,132px) 0 auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
 .c-texto>*{grid-area:1/1;width:100%}
 .c-calle h1{color:var(--noche-tinta)}
@@ -130,9 +108,6 @@
 .c-charla li:nth-child(even){justify-self:end;border-radius:16px 16px 5px 16px;background:#6E1BD9;color:#fff;transform-origin:100% 100%}
 .c-charla li.sale{opacity:1;transform:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1.2,.3,1)}
 .c-reloj{position:absolute;z-index:4;left:max(22px,calc((100vw - var(--ancho))/2 + 22px));bottom:26px;color:#fff;font:800 clamp(24px,2.4vw,34px)/1 var(--d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-/* la noche de la calle acaba en el negro violeta del resto de la web */
-.c-velo{position:absolute;z-index:3;inset:auto 0 0;height:11svh;background:linear-gradient(transparent,var(--fondo));opacity:0;pointer-events:none}
-
 /* ---------- 2 · los oficios: la calle de los trece locales ---------- */
 .c-oficios{position:relative;padding-top:clamp(56px,9vh,110px)}
 .c-paseo{--alto-l:clamp(430px,calc(100svh - 250px),700px);position:relative;margin-top:clamp(20px,4vh,44px);height:var(--alto-l)}
@@ -158,24 +133,21 @@
 #escenario .aviso-panel{right:auto;left:-64px;bottom:24%}
 #prueba{position:absolute;z-index:3;left:34vw;bottom:-34px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(560px,56vw)}
 #prueba button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px 8px 13px;border:0;border-radius:12px;background:var(--papel);color:var(--noche-tinta);font:700 14.5px/1.15 var(--t);cursor:pointer;box-shadow:0 10px 22px -12px #000;transition:transform .15s var(--sale),background .2s}
-#prueba button:hover{background:#fff;transform:translateY(-2px)}#prueba button:active{transform:scale(.97)}
+#prueba button:hover{background:#fff;transform:translateY(-2px)}
+#prueba button:active{transform:scale(.97)}
 #prueba .ic{font-size:16px;background-color:#6E1BD9}
 .c-cab{display:flex;align-items:end;justify-content:space-between;gap:24px}
 /* el lienzo del móvil es más grande que el móvil: ni tapa las flechas ni se lleva el clic de los locales de al lado */
 #escenario .lienzo3d{clip-path:inset(0 15%)}
 .c-flechas{position:relative;z-index:3;display:flex;gap:8px;flex:none}
 .c-flechas button{width:52px;height:52px;border:0;border-radius:14px;display:grid;place-items:center;background:var(--capa2);color:var(--tinta);cursor:pointer;transition:background .2s,transform .15s}
-.c-flechas button:hover{background:var(--linea2)}.c-flechas button:active{transform:scale(.94)}
+.c-flechas button:hover{background:var(--linea2)}
+.c-flechas button:active{transform:scale(.94)}
 .c-flechas svg{width:20px;height:20px}
-
 /* ---------- las escenas con hueco: el render va encima y la web, detrás, en el agujero ---------- */
 .c-cuadro{--izq:transparent;--der:transparent;--orilla:linear-gradient(90deg,var(--izq),#000 14% 86%,var(--der)),linear-gradient(transparent,#000 16% 88%,transparent);position:relative;aspect-ratio:var(--p);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
 .c-cuadro>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .c-hueco{position:absolute;left:calc(var(--x) - .15%);top:calc(var(--y) - .15%);width:calc(var(--w) + .3%);height:calc(var(--h) + .3%);overflow:hidden;background:#0B0716}
-/* cada escena se enciende al llegar a ella: el mismo gesto que la calle */
-.c-luz{transition:opacity .7s}
-.c-luz:not(.vista){opacity:.16}
-
 /* 3 · el escaparate */
 .c-escaparate{padding-top:clamp(90px,15vh,170px)}
 .c-escaparate .c-dice{display:grid;grid-template-columns:1.28fr .72fr;gap:20px 48px;align-items:end}
@@ -188,7 +160,6 @@ a.c-hueco:hover img{transform:scale(1.025)}
 .c-pie-esc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 34px;margin-top:6px}
 .c-pie-esc .c-ir{margin:0}
 .c-sectores{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;color:var(--suave)}
-
 /* 4 · el reparto */
 .c-reparto,.c-trastienda{padding-top:clamp(90px,15vh,170px)}
 .c-dos{--sangra:calc((min(100vw,1720px) - min(100vw,var(--ancho)))/-2 - 22px);display:grid;grid-template-columns:minmax(330px,.66fr) 1.34fr;align-items:center;gap:20px 40px}
@@ -203,8 +174,8 @@ a.c-hueco:hover img{transform:scale(1.025)}
 .c-pedido{position:absolute;left:14%;top:16%;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:14px;background:var(--papel);color:var(--noche-tinta);opacity:0;transform:translateY(12px) scale(.96);transition:opacity .3s,transform .5s cubic-bezier(.2,1.2,.3,1)}
 .vista+.c-pedido{opacity:1;transform:none;transition-delay:1.5s}
 .c-pedido svg{width:36px;height:36px;padding:8px;border-radius:10px;background:#157A3E;color:#fff}
-.c-pedido b{display:block;font:800 17px/1.15 var(--d)}.c-pedido small{font-size:14px;color:#5A5070}
-
+.c-pedido b{display:block;font:800 17px/1.15 var(--d)}
+.c-pedido small{font-size:14px;color:#5A5070}
 /* 5 · la trastienda: el panel, en el monitor */
 .c-trastienda .c-dos{grid-template-columns:1.34fr minmax(330px,.66fr)}
 .c-trastienda .c-cuadro{--p:4.2/2.7;margin-left:var(--sangra)}
@@ -217,7 +188,6 @@ a.c-hueco:hover img{transform:scale(1.025)}
 .c-semana i{border-radius:.9cqw;background:color-mix(in srgb,var(--c) 34%,#fff);transition:background .4s}
 .c-semana .nueva{z-index:1;margin-inline:-1cqw;padding:1.2cqw 1.5cqw;border-radius:1.3cqw;background:#6E1BD9;color:#fff;font:700 2.5cqw/1.22 var(--t);animation:cEntra .5s 1s cubic-bezier(.2,1.2,.3,1) both}
 @keyframes cEntra{from{opacity:0;transform:scale(.8)}}
-
 /* 6 · el cine de verano: el vídeo */
 .c-cine{padding-top:clamp(90px,15vh,170px)}
 .c-cine h2{max-width:none;text-align:center}
@@ -225,17 +195,16 @@ a.c-hueco:hover img{transform:scale(1.025)}
 .c-cine .presenta-v{position:absolute;max-width:none;min-width:0;margin:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 .c-cine .c-publico{transition:opacity .5s}
 .c-cine .presenta-nota{margin-top:4px}
-
 /* 7 · la ronda: la calle apagada y la luz del farol, que sigue al cursor o al scroll */
 .c-ronda{position:relative;height:100svh;min-height:760px;margin-top:clamp(70px,12vh,140px);overflow:hidden;--lx:30%;--ly:60%}
 .c-ronda .env{position:relative;z-index:2;padding-top:clamp(96px,13svh,130px);display:grid;grid-template-columns:1.1fr .9fr;gap:20px 60px;align-items:start}
 .c-ronda ul{margin:4px 0 0;padding:0;list-style:none;color:var(--suave);font-size:clamp(17px,1.35vw,19px)}
-.c-ronda li+li{margin-top:9px}.c-ronda li b{color:var(--tinta)}
+.c-ronda li+li{margin-top:9px}
+.c-ronda li b{color:var(--tinta)}
 .c-ronda .c-irs{display:flex;flex-wrap:wrap;gap:0 24px}
 .c-ronda .c-apagada{opacity:.62}
 .c-ronda .c-farol{position:absolute;inset:0;-webkit-mask:radial-gradient(circle calc(6*var(--u)) at var(--lx) var(--ly),#000 40%,transparent);mask:radial-gradient(circle calc(6*var(--u)) at var(--lx) var(--ly),#000 40%,transparent)}
 .c-ronda::after{content:"";position:absolute;inset:auto 0 0;height:16svh;background:linear-gradient(transparent,var(--fondo));pointer-events:none}
-
 /* 8 · el amanecer */
 /* el cielo va en dos tramos: con más de cuatro colores en un degradado, el navegador prepara un dibujo que para la página 0,3-0,4 s, tres veces */
 .c-amanecer{position:relative;height:100svh;min-height:680px;overflow:hidden;background:linear-gradient(var(--fondo),#2A1752 44.44%,#9C5A8E) 0 0/100% 54% no-repeat,linear-gradient(#9C5A8E 54%,#FFB98C 78%)}
@@ -248,7 +217,6 @@ a.c-hueco:hover img{transform:scale(1.025)}
 .c-amanecer.cerrada .alba i{--k:1;transition:none}
 .c-amanecer .boton{margin-top:24px;min-height:54px;font-size:17px}
 .pagina-inicio .pie{border-top:0}
-
 /* ---------- pantallas medianas y móvil ---------- */
 @media (max-width:980px){
   .c-escaparate .c-dice,.c-dos,.c-trastienda .c-dos,.c-ronda .env{grid-template-columns:minmax(0,1fr)}
@@ -274,12 +242,15 @@ a.c-hueco:hover img{transform:scale(1.025)}
   .c-forma{margin-top:16px}
   .c-forma .boton{padding:14px 15px;font-size:15.5px}
   .c-forma input{font-size:16px;padding:0 10px}
-  .c-astro{left:auto;right:9vw;top:44svh}.c-astro.luna{right:9vw;top:27svh}
+  .c-astro{left:auto;right:9vw;top:44svh}
+  .c-astro.luna{right:9vw;top:27svh}
   .c-son br{display:none}
   /* en el recorrido de la calle bastan los botones de la cabecera: los flotantes salen al acabar */
-  .en-calle .muelle{opacity:0;visibility:hidden}.pagina-inicio .muelle{transition:opacity .3s,visibility .3s}
+  .en-calle .muelle{opacity:0;visibility:hidden}
+  .pagina-inicio .muelle{transition:opacity .3s,visibility .3s}
   .c-charla{font-size:15.5px}
-  .c-reloj{left:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));padding:6px 10px 7px;border-radius:10px;background:var(--papel);color:var(--noche-tinta);font-size:19px}   /* aquí cae sobre la acera y la farola: con placa se lee a cualquier hora */
+  .c-reloj{left:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));padding:6px 10px 7px;border-radius:10px;background:var(--papel);color:var(--noche-tinta);font-size:19px}
+  /* aquí cae sobre la acera y la farola: con placa se lee a cualquier hora */
   .c-flechas{display:none}
   /* las pantallas de las escenas se acercan: el hueco ocupa casi todo el ancho */
   .c-escaparate .c-cuadro,.c-cine .c-cuadro{width:164vw;margin-left:calc(50% - 82vw)}
@@ -289,23 +260,41 @@ a.c-hueco:hover img{transform:scale(1.025)}
   .c-pedido b{font-size:16px}
   .c-amanecer{height:auto;min-height:0;padding-bottom:calc(7.6*8.93vw + 60px)}
 }
-@media (max-width:384px){.c-forma .c-ancho{display:none}.c-forma .boton{padding-inline:13px}}
+@media (max-width:384px){
+  .c-forma .c-ancho{display:none}
+  .c-forma .boton{padding-inline:13px}
+}
 /* ventanas bajas: con dos mensajes basta y no llegan al titular */
-@media (max-height:700px) and (min-width:721px){.c-charla li:nth-child(-n+2){display:none}}
+@media (max-height:700px) and (min-width:721px){
+  .c-charla li:nth-child(-n+2){display:none}
+}
 /* móviles bajitos: no queda cielo para el sol ni la luna */
-@media (max-width:720px) and (max-height:640px){.c-astro{display:none}}
+@media (max-width:720px) and (max-height:640px){
+  .c-astro{display:none}
+}
 /* móvil tumbado y portátiles muy bajos: titular en una línea y un solo mensaje */
 @media (max-height:520px) and (min-width:560px){
   .c-texto{inset-block-start:88px}
-  .c-calle h1 b,.c-son b{font-size:clamp(22px,min(7.6svh,4.4vw),34px);max-width:none}.c-calle h1 span{font-size:15px;margin-top:4px}
+  .c-calle h1 b,.c-son b{font-size:clamp(22px,min(7.6svh,4.4vw),34px);max-width:none}
+  .c-calle h1 span{font-size:15px;margin-top:4px}
   .c-son br{display:none}
-  .c-forma{margin-top:8px;padding:4px}.c-forma .boton{padding-block:12px}
+  .c-forma{margin-top:8px;padding:4px}
+  .c-forma .boton{padding-block:12px}
   .c-charla li:nth-child(-n+3){display:none}
 }
-
 /* sin JavaScript o con «reducir movimiento» no hay recorrido: la calle se queda en una sola pantalla */
 .c-calle.fija{height:100svh}
 .c-calle.fija .c-son,.c-calle.fija .c-charla{display:none}
 .c-calle.fija.encendida h1{color:#fff}
-@media (scripting:none){.c-calle{height:100svh}.c-son,.c-charla,.c-reloj,.c-paseo,.c-flechas{display:none}.c-luz:not(.vista){opacity:1}.c-reparto .c-cuadro .c-furgo{transform:none}.c-pedido{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.c-luz:not(.vista){opacity:1}.c-reparto .c-cuadro .c-furgo{transform:none}.c-pedido{opacity:1;transform:none}}
+@media (scripting:none){
+  .c-calle{height:100svh}
+  .c-son,.c-charla,.c-reloj,.c-paseo,.c-flechas{display:none}
+  .c-luz:not(.vista){opacity:1}
+  .c-reparto .c-cuadro .c-furgo{transform:none}
+  .c-pedido{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .c-luz:not(.vista){opacity:1}
+  .c-reparto .c-cuadro .c-furgo{transform:none}
+  .c-pedido{opacity:1;transform:none}
+}

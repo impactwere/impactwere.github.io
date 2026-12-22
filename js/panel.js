@@ -28,7 +28,7 @@ async function resolver(fila) {
   if (!fila || fila.classList.contains('hecha')) return; const b = fila.querySelector('button');
   estallido(b, fila.dataset.ico, getComputedStyle(fila).getPropertyValue('--k'));
   fila.classList.add('hecha'); b.textContent = 'Hecho ✓'; cuenta(); hechos++; $('vHechos').textContent = `${hechos} ${hechos === 1 ? 'resuelto' : 'resueltos'}`;
-  $('pToast').innerHTML = `${ic('h01-03')}<span>${esc(fila.dataset.toast)}</span>`; $('pToast').classList.add('visible'); campo.destello();
+  $('pToast').innerHTML = `${ic('h01-03')}<span>${esc(fila.dataset.toast)}</span>`; $('pToast').classList.add('visible');
   await espera(1700); fila.classList.add('fuera'); $('pToast').classList.remove('visible');
   await espera(600); fila.remove(); nuevaTarea(true);
 }

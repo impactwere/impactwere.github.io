@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -19,23 +19,28 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ImpactWere">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://impactwere.com/marca/logo-horizontal.jpg">
+<meta property="og:image" content="https://impactwere.com/marca/compartir-seguridad.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
-<meta property="og:image:alt" content="ImpactWere · Haz más fácil tu negocio">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un banco con la cámara acorazada a la vista, en la calle de ImpactWere">
 <meta name="twitter:card" content="summary_large_image">
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-seguridad.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Seguridad y protección de datos · ImpactWere</title>
 <meta name="description" content="Cómo protegemos los mensajes, los pagos y el acceso al panel de gestión. Consulta qué revisamos antes de publicar y cómo vigilamos el servicio.">
@@ -43,12 +48,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:description" content="Cómo protegemos los mensajes, los pagos y el acceso al panel de gestión. Consulta qué revisamos antes de publicar y cómo vigilamos el servicio.">
 <meta property="og:url" content="https://impactwere.com/seguridad.html">
 <link rel="canonical" href="https://impactwere.com/seguridad.html">
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-seguridad">
+<body class="pagina-seguridad en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -75,117 +78,137 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion hero-p cal-hero" id="seguridad-inicio" style="--k:var(--wa)">
-    <div class="env">
-      <div class="hero-p-txt">
-        <span class="antetitulo" style="color:var(--wa)">Seguridad</span>
-        <h1>Cómo protegemos <span class="trazo">tu negocio y a tus clientes</span></h1>
-        <p class="entradilla">Pagos, accesos y datos, revisados en cada proyecto. Antes de entregarlo intentamos romperlo nosotros, y el contrato recoge qué hace cada parte con los datos.</p>
-      </div>
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero" id="seguridad-inicio">
+    <div class="env b-texto">
+      <h1>Cómo protegemos tu negocio y a tus clientes</h1>
+      <p>Antes de entregar cada proyecto, intentamos romperlo nosotros.</p>
+      <div class="b-acc"><a class="boton p" href="#lista">Ver los siete cerrojos</a><a class="c-ir" href="nosotros.html#contacto">Pide una demo gratis</a></div>
     </div>
+    <!-- calle:seguridad -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano">
+<picture class="c-dia"><source media="(max-width:600px) and (orientation:portrait)" srcset="render/barrio/seguridad-dia-m.webp"><img src="render/barrio/seguridad-dia-2000.webp" srcset="render/barrio/seguridad-dia-2000.webp 2000w, render/barrio/seguridad-dia.webp 2600w" sizes="max(100vw, min(138.5vw, 186svh))" alt="Maqueta de una calle: un banco de piedra con columnas y la puerta de una cámara acorazada" width="2600" height="932" fetchpriority="high"></picture>
+<picture class="c-noche"><source media="(max-width:600px) and (orientation:portrait)" data-srcset="render/barrio/seguridad-noche-m.webp"><img data-src="render/barrio/seguridad-noche-2000.webp" data-srcset="render/barrio/seguridad-noche-2000.webp 2000w, render/barrio/seguridad-noche.webp 2600w" data-sizes="max(100vw, min(138.5vw, 186svh))" alt="" width="2600" height="932"></picture></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
   </section>
 
-  <section class="seccion cal-sec" id="lista" aria-label="Cómo protegemos cada proyecto">
+  <div class="b-sec" id="lista">
+    <div class="env p-camara">
+      <!-- la cámara acorazada: con cada apartado que se lee se echa un cerrojo -->
+      <figure data-sigue=".p-grupo"><img class=puesta src="render/barrio/c-0.webp" alt="Maqueta de una cámara acorazada con siete cerrojos: se echa uno con cada apartado" width="1000" height="1000" decoding="async"><img src="render/barrio/c-1.webp" alt="" width="1000" height="1000" decoding="async"><img src="render/barrio/c-2.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-3.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-4.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-5.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-6.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-7.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"></figure>
+      <div>
+        <section class="p-grupo" id="pagos">
+          <h2>Pagos</h2>
+          <ul class="b-lista dos">
+          <li><b>La tarjeta nunca pasa por nosotros</b>Se paga en la pasarela del banco (Redsys o Stripe). Ni la web ni nuestro servidor ven sus datos.</li>
+          <li><b>El precio lo calcula el servidor</b>Si alguien lo cambia justo antes de pagar, el servidor vuelve a calcularlo con sus propios datos.</li>
+          <li><b>Solo pagos de verdad</b>Un pedido se confirma con el aviso firmado de la pasarela, nunca porque el navegador diga que está pagado.</li>
+          <li><b>Cantidades y descuentos con límite</b>Nada de −1 unidades ni 0,001. Cada código de descuento, un solo uso.</li>
+        </ul>
+        </section>
+        <section class="p-grupo" id="panel">
+          <h2>Panel y cuentas</h2>
+          <ul class="b-lista dos">
+          <li><b>Acceso protegido</b>Contraseña larga y única por negocio, captcha al tercer fallo y bloqueo al quinto.</li>
+          <li><b>Cada cuenta ve solo lo suyo</b>Lo probamos con dos cuentas: cambiar un número en la dirección no enseña el pedido de otro.</li>
+          <li><b>Nadie se hace administrador</b>El papel de cada cuenta lo pone el servidor, no quien se registra.</li>
+          <li><b>Registro de accesos</b>Quién entró y cuándo. Para quien solo tiene que mirar, un usuario de solo lectura.</li>
+        </ul>
+        </section>
+        <section class="p-grupo" id="datos">
+          <h2>Datos de tus clientes</h2>
+          <ul class="b-lista dos">
+          <li><b>Tú decides, nosotros cuidamos</b>Tú eres el responsable. Nosotros tratamos los datos solo para dar el servicio, con contrato de encargo.</li>
+          <li><b>Buscar, descargar o borrar</b>Desde el panel, los datos de una persona en un momento, si te los pide.</li>
+          <li><b>Copia diaria, servidores en Europa</b>Servidor en Frankfurt con disco propio: un reinicio no borra reservas, pedidos ni chats.</li>
+          <li><b>Aviso en menos de 24 horas</b>Si hubiera un incidente de seguridad, te lo contamos y te ayudamos a avisar a la AEPD a tiempo.</li>
+        </ul>
+        </section>
+        <section class="p-grupo" id="web">
+          <h2>La web</h2>
+          <ul class="b-lista dos">
+          <li><b>Solo se ejecuta nuestro código</b>Una política de seguridad en cada página: si alguien cuela código, el navegador no lo ejecuta.</li>
+          <li><b>Nada de terceros al cargar</b>Letras, imágenes y scripts salen de tu web. Los mapas no se cargan hasta que el visitante lo pide.</li>
+          <li><b>Nadie la mete dentro de otra página</b>Así nadie puede hacerse pasar por ti con tu propia web.</li>
+          <li><b>Formularios a prueba de abusos</b>Campos trampa invisibles, límite de intentos y conexión cifrada en todo.</li>
+        </ul>
+        </section>
+        <section class="p-grupo" id="asistente">
+          <h2>El asistente</h2>
+          <ul class="b-lista dos">
+          <li><b>Dice que es automático</b>Desde el primer mensaje, y ofrece hablar con una persona.</li>
+          <li><b>WhatsApp oficial de Meta</b>Comprueba la firma de Meta antes de aceptar un mensaje. Su clave se queda en el servidor.</li>
+          <li><b>No se deja engañar</b>No revela sus instrucciones, no da datos de otras personas y aguanta mensajes enormes.</li>
+          <li><b>No se inventa precios</b>Comparamos sus respuestas con tu carta o tu tarifa, precio a precio.</li>
+        </ul>
+        </section>
+        <section class="p-grupo" id="claves">
+          <h2>Claves y código</h2>
+          <ul class="b-lista dos">
+          <li><b>Ninguna clave en el código</b>Viven en el servidor. Antes de publicar buscamos las olvidadas, y si una llegara a verse, se cambia.</li>
+          <li><b>Lo privado se protege en el servidor</b>Esconder un botón no protege nada: sin sesión, el servidor no entrega los datos.</li>
+          <li><b>Lo que escribe la gente es solo texto</b>Un nombre o un comentario con código se ve tal cual; nunca se mezcla con una orden a la base de datos.</li>
+          <li><b>Archivos que son lo que dicen</b>Solo fotos de verdad y del tamaño permitido. Configuración, pruebas y copias no se publican.</li>
+        </ul>
+        </section>
+        <section class="p-grupo" id="entrega">
+          <h2>Antes de entregar</h2>
+          <ul class="b-lista dos">
+          <li><b>Intentamos romperlo</b>Catorce ataques: precios cambiados, pagos falsos, accesos sin contraseña. Tienen que fallar todos.</li>
+          <li><b>Restauramos una copia</b>Para ver que de verdad sirve, antes de que haga falta.</li>
+          <li><b>Lo probamos desde fuera</b>En un móvil que no es nuestro y reiniciando el servidor, sin perder nada.</li>
+          <li><b>Lo dejamos vigilado</b>Con el <a href="mantenimiento.html">mantenimiento</a>, una revisión automática cada hora.</li>
+        </ul>
+        </section>
+      </div>
+    </div>
+    <div class="env"><p class="b-nota">Ninguna revisión deja un sistema seguro al 100 %, pero así cerramos los fallos más comunes antes de que nadie los encuentre. Lo legal, la accesibilidad y el diseño están en <a href="calidad.html">Calidad</a>.</p></div>
+  </div>
+
+  <section class="b-sec p-doc" aria-labelledby="docT">
     <div class="env">
-      <div class="cal-g" id="pagos">
-        <h2>Pagos</h2>
-        <ul class="cal-l">
-          <li><b>La tarjeta nunca pasa por nosotros</b><span>Se paga en la pasarela del banco (Redsys o Stripe). Ni la web ni nuestro servidor ven sus datos.</span></li>
-          <li><b>El precio lo calcula el servidor</b><span>Si alguien lo cambia justo antes de pagar, el servidor vuelve a calcularlo con sus propios datos.</span></li>
-          <li><b>Solo pagos de verdad</b><span>Un pedido se confirma con el aviso firmado de la pasarela, nunca porque el navegador diga que está pagado.</span></li>
-          <li><b>Cantidades y descuentos con límite</b><span>Nada de −1 unidades ni 0,001. Cada código de descuento, un solo uso.</span></li>
-        </ul>
-      </div>
-      <div class="cal-g" id="panel">
-        <h2>Panel y cuentas</h2>
-        <ul class="cal-l">
-          <li><b>Acceso protegido</b><span>Contraseña larga y única por negocio, captcha al tercer fallo y bloqueo al quinto.</span></li>
-          <li><b>Cada cuenta ve solo lo suyo</b><span>Lo probamos con dos cuentas: cambiar un número en la dirección no enseña el pedido de otro.</span></li>
-          <li><b>Nadie se hace administrador</b><span>El papel de cada cuenta lo pone el servidor, no quien se registra.</span></li>
-          <li><b>Registro de accesos</b><span>Quién entró y cuándo. Para quien solo tiene que mirar, un usuario de solo lectura.</span></li>
-        </ul>
-      </div>
-      <div class="cal-g" id="datos">
-        <h2>Datos de tus clientes</h2>
-        <ul class="cal-l">
-          <li><b>Tú decides, nosotros cuidamos</b><span>Tú eres el responsable. Nosotros tratamos los datos solo para dar el servicio, con contrato de encargo.</span></li>
-          <li><b>Buscar, descargar o borrar</b><span>Desde el panel, los datos de una persona en un momento, si te los pide.</span></li>
-          <li><b>Copia diaria, servidores en Europa</b><span>Servidor en Frankfurt con disco propio: un reinicio no borra reservas, pedidos ni chats.</span></li>
-          <li><b>Aviso en menos de 24 horas</b><span>Si hubiera un incidente de seguridad, te lo contamos y te ayudamos a avisar a la AEPD a tiempo.</span></li>
-        </ul>
-      </div>
-      <div class="cal-g" id="web">
-        <h2>La web</h2>
-        <ul class="cal-l">
-          <li><b>Solo se ejecuta nuestro código</b><span>Una política de seguridad en cada página: si alguien cuela código, el navegador no lo ejecuta.</span></li>
-          <li><b>Nada de terceros al cargar</b><span>Letras, imágenes y scripts salen de tu web. Los mapas no se cargan hasta que el visitante lo pide.</span></li>
-          <li><b>Nadie la mete dentro de otra página</b><span>Así nadie puede hacerse pasar por ti con tu propia web.</span></li>
-          <li><b>Formularios a prueba de abusos</b><span>Campos trampa invisibles, límite de intentos y conexión cifrada en todo.</span></li>
-        </ul>
-      </div>
-      <div class="cal-g" id="asistente">
-        <h2>El asistente</h2>
-        <ul class="cal-l">
-          <li><b>Dice que es automático</b><span>Desde el primer mensaje, y ofrece hablar con una persona.</span></li>
-          <li><b>WhatsApp oficial de Meta</b><span>Comprueba la firma de Meta antes de aceptar un mensaje. Su clave se queda en el servidor.</span></li>
-          <li><b>No se deja engañar</b><span>No revela sus instrucciones, no da datos de otras personas y aguanta mensajes enormes.</span></li>
-          <li><b>No se inventa precios</b><span>Comparamos sus respuestas con tu carta o tu tarifa, precio a precio.</span></li>
-        </ul>
-      </div>
-      <div class="cal-g" id="claves">
-        <h2>Claves y código</h2>
-        <ul class="cal-l">
-          <li><b>Ninguna clave en el código</b><span>Viven en el servidor. Antes de publicar buscamos las olvidadas, y si una llegara a verse, se cambia.</span></li>
-          <li><b>Lo privado se protege en el servidor</b><span>Esconder un botón no protege nada: sin sesión, el servidor no entrega los datos.</span></li>
-          <li><b>Lo que escribe la gente es solo texto</b><span>Un nombre o un comentario con código se ve tal cual; nunca se mezcla con una orden a la base de datos.</span></li>
-          <li><b>Archivos que son lo que dicen</b><span>Solo fotos de verdad y del tamaño permitido. Configuración, pruebas y copias no se publican.</span></li>
-        </ul>
-      </div>
-      <div class="cal-g" id="entrega">
-        <h2>Antes de entregar</h2>
-        <ul class="cal-l">
-          <li><b>Intentamos romperlo</b><span>Catorce ataques: precios cambiados, pagos falsos, accesos sin contraseña. Tienen que fallar todos.</span></li>
-          <li><b>Restauramos una copia</b><span>Para ver que de verdad sirve, antes de que haga falta.</span></li>
-          <li><b>Lo probamos desde fuera</b><span>En un móvil que no es nuestro y reiniciando el servidor, sin perder nada.</span></li>
-          <li><b>Lo dejamos vigilado</b><span>Con el <a href="mantenimiento.html">mantenimiento</a>, una revisión automática cada hora.</span></li>
-        </ul>
-      </div>
-      <p class="cal-cierre">Ninguna revisión deja un sistema seguro al 100 %, pero así cerramos los fallos más comunes antes de que nadie los encuentre. Lo legal, la accesibilidad y el diseño están en <a href="calidad.html">Calidad</a>.</p>
+      <h2 id="docT">Protocolo de seguridad y protección de datos</h2>
+      <p class="b-dice">Todo en detalle: pagos, paneles, datos, la web y el asistente, los 14 ataques que probamos, las simulaciones de carga y de fallos, y cómo actuamos ante un incidente.</p>
+      <a class="c-ir" href="documentos/ImpactWere-Protocolo-de-seguridad.pdf" download>Descargar el PDF (35 páginas)</a>
     </div>
   </section>
-<section class="seccion doc-sec" aria-labelledby="docT">
-  <div class="env">
-    <div class="doc-pdf">
-      <div>
-        <span class="doc-meta">Documento PDF · 35 páginas</span>
-        <h2 id="docT">Protocolo de seguridad y protección de datos</h2>
-        <p>Todo en detalle: pagos, paneles, datos, la web y el asistente, los 14 ataques que probamos, las simulaciones de carga y de fallos, y cómo actuamos ante un incidente.</p>
-      </div>
-      <a class="boton s" href="documentos/ImpactWere-Protocolo-de-seguridad.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Descargar PDF</a>
-    </div>
-  </div>
-</section>
 </main>
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" aria-current="page" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

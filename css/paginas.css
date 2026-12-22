@@ -1,0 +1,127 @@
+/* Lo propio de cada página interior, por orden: comunes, Servicios, Mantenimiento, Contratar, Seguridad, Calidad, Nosotros y detalle.
+   La llegada, los apartados y el pie son de css/barrio.css. */
+/* ---------- preguntas frecuentes, tramo de tres locales y documento ---------- */
+.p-dudas,.p-casos{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px 64px;align-items:start}
+.p-dudas h2,.p-casos h2{position:sticky;top:112px}
+.b-dudas details{border-top:1px solid var(--linea2)}
+.b-dudas details:last-child{border-bottom:1px solid var(--linea2)}
+.b-dudas summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:68px;padding:14px 0;cursor:pointer;list-style:none;font:700 clamp(18px,1.5vw,21px)/1.25 var(--d)}
+.b-dudas summary::-webkit-details-marker{display:none}
+.b-dudas summary::after{content:"";flex:none;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) 50%/100% 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 100% no-repeat;transition:rotate .25s var(--sale)}
+.b-dudas details[open] summary::after{rotate:45deg}
+.b-dudas summary:hover{color:var(--led2)}
+.b-dudas p{margin:0;padding:0 48px 24px 0;color:var(--suave);max-width:62ch}
+.p-tramo ul{list-style:none;margin:clamp(20px,4vh,40px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-tramo a{display:block;text-decoration:none;text-align:center}
+.p-tramo img{width:100%;height:auto;aspect-ratio:7/8.1;object-fit:cover;object-position:50% 84%;filter:brightness(.72);transition:filter .3s}
+.p-tramo .puestos img{aspect-ratio:1/.9;object-position:50% 40%}
+.p-tramo b{display:block;padding:16px 6px;font:800 clamp(18px,1.6vw,23px)/1.2 var(--d)}
+.p-tramo a:hover img,.p-tramo a:focus-visible img{filter:none}
+.p-tramo a:hover b{color:var(--led2)}
+.p-doc .c-ir{font-size:18px}
+/* ---------- Servicios: el mercado, un puesto por servicio ---------- */
+.p-mercado{list-style:none;margin:clamp(32px,6vh,64px) auto 0;padding:0;max-width:1680px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:clamp(36px,6vh,64px)}
+.p-mercado>li{scroll-margin-top:90px}
+.p-mercado a{display:block;text-decoration:none}
+.p-mercado img{width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 16% 82%,transparent);mask:linear-gradient(transparent,#000 16% 82%,transparent);filter:brightness(.86);transition:filter .3s}
+.p-mercado a:hover img,.p-mercado a:focus-visible img{filter:brightness(1.12)}
+.p-mercado h3{padding-inline:clamp(20px,2.6vw,44px);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 55%,transparent)}
+.p-mercado a:hover h3{color:var(--led2)}
+.p-mercado p{margin:10px 0 0;padding-inline:clamp(20px,2.6vw,44px);max-width:44em}
+.p-mercado ul{list-style:none;margin:14px 0 0;padding:0 clamp(20px,2.6vw,44px);color:var(--suave)}
+.p-mercado ul li{padding:3px 0}
+.p-indice{margin:clamp(28px,5vh,56px) 0 0}
+.p-indice div{display:grid;grid-template-columns:.8fr 1.2fr;gap:4px 64px;padding:20px 0;border-top:1px solid var(--linea2)}
+.p-indice dt{font:800 clamp(21px,1.9vw,27px)/1.15 var(--d);letter-spacing:-.02em}
+.p-indice dd{margin:0;color:var(--suave);max-width:60ch}
+.p-indice+.b-nota b{color:var(--tinta)}
+.b-nota .c-ir{margin:0 0 0 8px}
+/* ---------- Mantenimiento: el taller, con las ruedas en marcha ---------- */
+.p-taller{position:relative;max-width:1500px;margin:clamp(20px,4vh,48px) auto 0}
+.p-taller .obj3d{position:absolute;left:50%;top:-1%;width:min(56%,760px);aspect-ratio:900/932;margin:0;transform:translateX(-44%)}
+.p-mes{display:grid;grid-template-columns:1.7fr 1fr;gap:36px 64px;align-items:start}
+.p-monitor{padding:22px;border-radius:18px;background:var(--fondo2);border:1px solid var(--linea2)}
+.p-monitor .mon-cab{margin:0 0 12px;flex-wrap:wrap}
+.p-monitor .mon-cab b{flex:1}
+.p-monitor .mon-lista{gap:0}
+.p-monitor .mon-lista li{padding:12px 0;border-radius:0;background:none;border-top:1px solid var(--linea2);font-size:16px}
+.p-monitor .mon-lista i{font-size:14px}
+.p-monitor p{margin:12px 0 0;color:var(--suave);font-size:14px}
+.p-monitor em{font-style:normal;font-variant-numeric:tabular-nums}
+/* ---------- Contratar: el mismo local en cuatro momentos ---------- */
+.p-fases{list-style:none;margin:clamp(28px,5vh,56px) auto 0;padding:0;max-width:1760px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.p-fases img{width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 14% 84%,transparent);mask:linear-gradient(transparent,#000 14% 84%,transparent)}
+.p-fases h3,.p-fases p{padding-inline:clamp(18px,1.9vw,34px)}
+.p-fases h3{margin-top:6px}
+.p-fases p{margin:10px 0 0;color:var(--suave)}
+.p-pagos{display:grid;grid-template-columns:1.25fr .75fr;gap:48px 88px;align-items:center}
+.p-pagos .b-lista{margin-top:32px}
+.p-recibo{--diente:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;position:relative;padding:34px 30px 44px;color:var(--noche-tinta);background:var(--papel);rotate:1.6deg;-webkit-mask:var(--diente);mask:var(--diente)}
+.p-recibo h3{font-size:23px}
+.p-recibo dl{margin:18px 0}
+.p-recibo dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1.5px dashed #1A123040}
+.p-recibo dt{font-weight:700}
+.p-recibo dd{margin:0;text-align:right}
+.p-recibo p{margin:0;padding-top:16px;border-top:2px solid var(--noche-tinta);font-size:15.5px;line-height:1.45}
+/* ---------- Seguridad: la cámara acorazada echa un cerrojo con cada apartado ---------- */
+.p-camara{display:grid;grid-template-columns:1fr 1.12fr;gap:40px 72px;align-items:start}
+.p-camara figure{position:sticky;top:max(96px,calc(50svh - 290px));margin:0;aspect-ratio:1;--orilla:radial-gradient(closest-side,#000 74%,transparent 96%);-webkit-mask:var(--orilla);mask:var(--orilla)}
+.p-camara figure img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.p-camara figure img.puesta{opacity:1}
+.p-camara figure img:first-child{opacity:1}
+.p-grupo{scroll-margin-top:130px}
+.p-grupo+.p-grupo{margin-top:clamp(56px,11vh,110px)}
+.b-sec .p-grupo h2,.b-sec .p-medida h2{font-size:clamp(27px,2.7vw,38px);margin-bottom:22px}
+/* ---------- Calidad: el probador y las medidas ---------- */
+.p-prueba{max-width:1500px;margin:0 auto}
+.p-medida{display:grid;grid-template-columns:.62fr 1.38fr;gap:18px 56px;padding:clamp(30px,5vh,48px) 0;border-top:1px solid var(--linea2);scroll-margin-top:90px}
+.p-medida:first-child{border-top:0}
+/* ---------- Nosotros: el equipo y el contacto ---------- */
+.p-nos h2{max-width:24ch;font-size:clamp(28px,3.3vw,46px);line-height:1.06}
+.p-nos .b-lista{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(28px,5vh,52px)}
+.p-contacto{display:grid;grid-template-columns:1fr 1fr;gap:40px 72px;align-items:start}
+.p-directo{list-style:none;margin:32px 0 0;padding:0}
+.p-directo a{display:block;padding:16px 0;border-top:1px solid var(--linea2);text-decoration:none;font:800 clamp(21px,2vw,29px)/1.2 var(--d);letter-spacing:-.02em;overflow-wrap:anywhere;transition:color .2s}
+.p-directo li:last-child a{border-bottom:1px solid var(--linea2)}
+.p-directo small{display:block;color:var(--suave);font:400 15.5px/1.4 var(--t);letter-spacing:0;margin-bottom:2px}
+.p-directo a:hover{color:var(--led2)}
+/* ---------- páginas de detalle: la web de ejemplo y cómo funciona ---------- */
+.p-ejemplo>.env:first-child{display:grid;grid-template-columns:1.35fr .65fr;gap:28px 56px;align-items:center}
+.p-ejemplo figure{margin:0}
+.p-ejemplo figure img{width:100%;height:auto;border-radius:12px}
+.p-ejemplo figcaption{margin-top:10px;color:var(--suave);font-size:14px}
+.p-grande{margin:0;font-size:clamp(18px,1.5vw,21px);line-height:1.5}
+.p-casos{margin-top:var(--aire)}
+.p-casos h3+p{margin:10px 0 0;color:var(--suave);max-width:60ch}
+.p-casos p+h3{margin-top:34px}
+@media (max-width:1080px){
+  .p-fases{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}
+  .p-camara .b-lista.dos{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .p-dudas,.p-casos,.p-mes,.p-pagos,.p-contacto,.p-medida,.p-ejemplo>.env:first-child{grid-template-columns:minmax(0,1fr)}
+  .p-dudas h2,.p-casos h2{position:static}
+  .p-nos .b-lista{grid-template-columns:minmax(0,1fr)}
+  .p-recibo{max-width:440px}
+}
+@media (max-width:820px){
+  /* en el teléfono la cámara se queda arriba, pequeña, mientras se leen los apartados */
+  .p-camara{grid-template-columns:minmax(0,1fr)}
+  .p-camara figure{position:relative;top:0;width:min(100%,420px);margin-inline:auto}
+  .p-mercado{grid-template-columns:minmax(0,1fr)}
+  .p-mercado img{aspect-ratio:1/.82;object-fit:cover;object-position:50% 46%}
+  .p-indice div{grid-template-columns:minmax(0,1fr)}
+  .p-taller .b-escena{overflow:hidden}
+  .p-taller .b-escena img{width:150%;max-width:none;margin-left:-25%}
+  .p-taller .obj3d{width:78%}
+}
+@media (max-width:620px){
+  .p-fases{grid-template-columns:minmax(0,1fr)}
+  .p-prueba{overflow:hidden}
+  .p-prueba img{width:150%;max-width:none;margin-left:-25%}
+  .p-tramo ul{gap:0}
+  .p-tramo b{font-size:15.5px;padding-inline:2px}
+  .p-tramo .puestos{grid-template-columns:minmax(0,1fr)}
+  .p-tramo .locales img{aspect-ratio:7/11}
+  .p-recibo{padding-inline:22px}
+}

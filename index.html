@@ -8,7 +8,7 @@ if(window.Worker&&window.OffscreenCanvas&&!window.INTRO_CAPTURA)window.iwObrero=
 l=document.createElement("link");l.rel="preload";l.as="script";l.href="js/intro.js";document.head.appendChild(l)}catch(e){}})()</script>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SGH5W9Rpa3BjwKByFRWng3O8CGZEWo5GwhpVo7nMod0=' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8=' 'sha256-7pPeGcgk3pFuApBYDI21MxVeqijGflIKgp79sB60L0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SGH5W9Rpa3BjwKByFRWng3O8CGZEWo5GwhpVo7nMod0=' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8=' 'sha256-7pPeGcgk3pFuApBYDI21MxVeqijGflIKgp79sB60L0E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -33,14 +33,19 @@ l=document.createElement("link");l.rel="preload";l.as="script";l.href="js/intro.
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-calle.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Diseño web, tiendas online y WhatsApp en Guadalajara · ImpactWere</title>
 <meta name="description" content="Diseñamos páginas web, tiendas online y asistentes de WhatsApp en Guadalajara. Prueba cómo tus clientes pueden pedir cita o hacer un pedido desde el móvil.">
@@ -72,14 +77,12 @@ html.iw-intro .cab .marca .logo img,html.iw-intro .cab .marca .nombre-iw{opacity
 </style>
 <link rel="stylesheet" href="css/calle.css">
 </head>
-<body class="pagina-inicio">
+<body class="pagina-inicio en-calle">
 <div id="intro" aria-hidden="true"></div>
 <script>(function(){var d=document.documentElement,o=document.getElementById("intro");if(!d.classList.contains("iw-intro"))return o.remove();
 var s=document.createElement("script"),q=function(){if(window.iwIntroViva)return;window.iwIntroViva=true;if(window.iwObrero){iwObrero.terminate();iwObrero=null}d.classList.remove("iw-intro","iw-tapada");o.remove();dispatchEvent(new Event("iw-intro-fin"))};
 s.src="js/intro.js";s.onerror=q;document.head.appendChild(s);setTimeout(q,4000)})();</script>
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -172,7 +175,7 @@ s.src="js/intro.js";s.onerror=q;document.head.appendChild(s);setTimeout(q,4000)}
         <p>Tu web enseña qué haces, cuánto cuesta y cómo llegar. Quien te encuentra desde el móvil puede llamarte o pedir cita al momento.</p>
       </div>
       <div class="c-cuadro c-luz">
-        <a class="c-hueco" id="escEnlace" href="https://impactwere.com/oficios-web/" style="--x:20.856%;--y:19.477%;--w:58.288%;--h:52.46%" aria-label="Abrir la web de ejemplo"><img id="escFoto" src="ejemplos/pantallas/gimnasio.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></a>
+        <a class="c-hueco" id="escEnlace" href="https://impactwere.com/oficios-web/" style="--x:20.856%;--y:19.477%;--w:58.288%;--h:52.46%" aria-label="Abrir la web de ejemplo"><img id="escFoto" src="previa/gimnasio.webp" alt="" width="1440" height="756" loading="lazy" decoding="async"></a>
         <img src="render/calle/escaparate.webp" alt="" width="1800" height="1050" loading="lazy" decoding="async">
       </div>
       <div class="c-pie-esc">
@@ -272,7 +275,15 @@ s.src="js/intro.js";s.onerror=q;document.head.appendChild(s);setTimeout(q,4000)}
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="servicios.html">Servicios</a>
+      <a href="plantillas.html">Plantillas</a>
+      <a href="mantenimiento.html">Mantenimiento</a>
+      <a href="seguridad.html">Seguridad</a>
+      <a href="calidad.html">Calidad</a>
+      <a href="contratar.html">Contratar</a>
+      <a href="nosotros.html">Nosotros</a>
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>
