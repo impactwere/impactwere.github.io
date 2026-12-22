@@ -1046,7 +1046,7 @@ def of_taller():        # Motor Henares: hormigón y naranja de seguridad
     muro(7, 5.2, [(-1.1, .02, 4.1, 2.75), (2.45, .1, 1.25, 2.45)], (0, F, 0), m)
     cuerpo(0, F, 7, 5.2, 6, m)
     cornisa(0, F, 5.1, 7, go, .22, .16)
-    caja((6.4, .08, .86), (0, F - .06, 3.3), na, .015)
+    caja((6.4, .08, .86), (0, F - .06, 3.3), na if ESTADO == 'dia' else lucido('#FF5A00', .9), .015)   # de noche se enciende el fondo: la letra es negra
     letras('MOTOR HENARES', (0, F - .12, 3.73), .56, mat('goma_l', '#16181A', rug=.6, grano=0), 'BigShoulders', .05, 1.04, 5.7)
     for i in range(9):       # franja de aviso
         prisma([(0, 0), (.36, 0), (.6, .24), (.24, .24)], .02, (-3.4 + i * .76, F - .04, 2.88), go, eje='y', bisel=0)

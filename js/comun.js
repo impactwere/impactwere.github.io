@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (s) => esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const delAncla = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };   // con un enlace mal copiado (#%), como si no lo llevara
 const raiz = document.documentElement;
 const css = (v) => getComputedStyle(raiz).getPropertyValue(v).trim();
 const ic = (f, extra = '') => `<i class="ic ${extra}" style="--i:url(/iconos/${f}.png)" aria-hidden="true"></i>`;
@@ -152,7 +153,7 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
 // ---------- enlaces antiguos (cuando todo estaba en una sola página) ----------
 (() => {
   if (!document.body.classList.contains('pagina-inicio') || location.hash.startsWith('#negocio=')) return;   // ese lo lee js/calle.js
-  const h = decodeURIComponent(location.hash.slice(1)); if (!h || h === 'inicio' || h === 'principal') return;
+  const h = delAncla(); if (!h || h === 'inicio' || h === 'principal') return;
   const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#guia', trabajos: 'plantillas.html', trato: 'plantillas.html#guia', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'nosotros.html#contacto' };
   const plantilla = ORDEN.find((k) => k === h || PLANTILLAS[k].video === h);
   const destino = PAGINA[h] || (plantilla ? `plantillas.html#${h}` : null);

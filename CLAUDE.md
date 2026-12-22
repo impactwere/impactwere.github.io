@@ -64,6 +64,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Plantillas** (22 dic. 2026): diecisiete locales en fila y el del centro manda en toda la página. Los datos de cada negocio salen de
   `PLANTILLAS` (js/comun.js); las tiendas, los avisos y la marca de cada ejemplo, de `js/plantillas.js`. Si se añade un oficio: su local en
   `3d/barrio.py`, su clave en `TIENDAS` y `NOMBRE` de `construir.py`, sus `previa/` (`previa-capturas.mjs`) y sus avisos en `AVISOS`.
+  Al cambiar las fotos de una plantilla, sus créditos en `legal.html` tienen que ser los de su propia página legal (salen en las capturas).
 - **Contacto vive en Nosotros** (`nosotros.html#contacto`). `contacto.html` solo redirige, para no romper enlaces viejos; no añadir nada allí.
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web

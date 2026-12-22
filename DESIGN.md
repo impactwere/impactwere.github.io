@@ -24,7 +24,7 @@ tocan), al bajar anochece y el texto sigue sobre `--fondo`. El pie es la calle d
 página encendido; el robot en 3D asoma por detrás de los tejados.
 
 **El viaje** (`viaja()` en `js/barrio.js`). Los metros de cada edificio están en `DONDE`. La página nueva sabe de cuál se viene por el
-`referrer` (no se guarda nada), dibuja la calle desde allí en un lienzo (`render/barrio/tira.webp`, 24 píxeles por metro) y llega a la
+`referrer` (no se guarda nada), dibuja la calle desde allí en un lienzo (`render/barrio/tira-0…6.webp`, 24 píxeles por metro, en trozos de 48 m para que esté lista a tiempo) y llega a la
 imagen buena. Dura entre 0,7 y 1,5 s según lo lejos que esté, la furgoneta va por delante y el titular está a la vista desde el
 principio. **Nunca hace esperar:** si la tira no está ya en el navegador en 0,4 s, si se llega a un apartado concreto (`#contacto`) o con
 «reducir movimiento», se llega sin viaje. La página que se deja aguanta en pantalla hasta que la calle echa a andar (`.anda`): sin eso

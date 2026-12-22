@@ -65,6 +65,7 @@ TIENDAS = {'gym': 'gimnasio', 'auto': 'autoescuela', 'rest': 'restaurante', 'pel
            'clin': 'clinica', 'acad': 'academia', 'opt': 'optica', 'taller': 'taller', 'escuela': 'escuela', 'suplementos': 'suplementos', 'moda': 'moda', 'perfumeria': 'perfumeria', 'alimentacion': 'alimentacion'}
 NOMBRE = {'gym': 'Gimnasio', 'auto': 'Autoescuela', 'rest': 'Restaurante', 'pelu': 'Peluquería', 'este': 'Estética', 'fisio': 'Fisioterapia', 'dental': 'Clínica dental', 'vet': 'Veterinaria', 'clin': 'Clínica',
           'acad': 'Academia', 'opt': 'Óptica', 'taller': 'Taller', 'escuela': 'Escuela infantil', 'suplementos': 'Tienda de suplementos', 'moda': 'Tienda de moda', 'perfumeria': 'Perfumería', 'alimentacion': 'Tienda de alimentación'}
+PRISA = (' loading="lazy"', '', ' fetchpriority="high"')
 CIELO = '<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>\n<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>'
 VELO = '<span class="c-velo" aria-hidden="true"></span>'
 
@@ -73,10 +74,11 @@ def calle(que):
     nombre, _, cuales = que.partition(' ')
     if nombre == 'fila':       # los 17 locales de Plantillas; a los lados, tres más de adorno para que la calle no se acabe
         claves = list(TIENDAS)
-        foto = lambda k: (f'<img src="render/barrio/t-{TIENDAS[k]}-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async">'
+        # los cinco que se ven al llegar se piden ya, y el del centro el primero: es el que espera el viaje (js/barrio.js)
+        foto = lambda k, ya=False: (f'<img src="render/barrio/t-{TIENDAS[k]}-dia.webp" alt="" width="700" height="1290"{PRISA[0 if not ya else 2 if k == claves[0] else 1]} decoding="async">'
                           f'<img class="c-noche" data-src="render/barrio/t-{TIENDAS[k]}-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async">')
-        local = lambda k: f'<div>{foto(k)}<button type="button" role="tab" id="pl-{k}" data-k="{k}" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="{NOMBRE[k]}"></button></div>'
-        adorno = lambda k: f'<div aria-hidden="true">{foto(k)}<span data-k="{k}"></span></div>'
+        local = lambda k: f'<div>{foto(k, k in claves[:3])}<button type="button" role="tab" id="pl-{k}" data-k="{k}" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="{NOMBRE[k]}"></button></div>'
+        adorno = lambda k: f'<div aria-hidden="true">{foto(k, k in claves[-2:])}<span data-k="{k}"></span></div>'
         plano = f'<div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio">{"".join(map(adorno, claves[-3:]))}{"".join(map(local, claves))}{"".join(map(adorno, claves[:3]))}</div></div>'
     elif nombre == 'tiendas':
         alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'rest': 'un restaurante'}
@@ -97,6 +99,10 @@ def calle(que):
 RELOJ = '<div class="b-reloj" aria-hidden="true"><i></i><i></i></div>'
 
 
+SE_VE = {'servicios': 'Un mercado con un puesto por servicio', 'plantillas': 'Una fila de locales, uno por plantilla', 'mantenimiento': 'Una relojería con su reloj en marcha', 'seguridad': 'Un banco con la cámara acorazada a la vista',
+         'calidad': 'Una sastrería', 'contratar': 'Un local en obras con el cartel de la reforma', 'nosotros': 'La oficina del equipo', 'detalle': 'El local de este negocio entre sus vecinos'}
+
+
 def parte(nombre):
     return (AQUI / 'partes' / f'{nombre}.html').read_text(encoding='utf-8').strip('\n')
 
@@ -112,9 +118,11 @@ for archivo, id_pagina in PAGINAS.items():
             texto = texto.replace('data-p="servicios"', 'data-p="servicios" aria-current="location"')
         elif marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
-        if marca == 'cabeza' and id_pagina == 'inicio':   # al compartir la portada sale su calle, no el logotipo
-            for viejo, nuevo in (('marca/logo-horizontal.jpg', 'marca/compartir-calle.jpg'), ('content="1672"', 'content="1200"'), ('content="941"', 'content="630"'),
-                                 ('content="ImpactWere · Haz más fácil tu negocio"', 'content="Una calle de noche: todos han cerrado menos un local con el rótulo encendido, que está dando una cita"')):
+        foto = f'compartir-{"calle" if id_pagina == "inicio" else archivo.removesuffix(".html")}.jpg'
+        if marca == 'cabeza' and (AQUI / 'marca' / foto).exists():   # al compartir una página sale su edificio (previa-capturas.mjs --compartir), no el logotipo
+            que = ('Una calle de noche: todos han cerrado menos un local con el rótulo encendido, que está dando una cita' if id_pagina == 'inicio'
+                   else f'{SE_VE.get(id_pagina, SE_VE["detalle"])}, en la calle de ImpactWere')
+            for viejo, nuevo in (('marca/logo-horizontal.jpg', f'marca/{foto}'), ('content="1672"', 'content="1200"'), ('content="941"', 'content="630"'), ('content="ImpactWere · Haz más fácil tu negocio"', f'content="{que}"')):
                 assert viejo in texto, viejo
                 texto = texto.replace(viejo, nuevo)
         if marca == 'pie' and id_pagina == 'inicio':   # la portada tiene su propio cierre (el amanecer, con la petición de demo) y es ella misma una calle

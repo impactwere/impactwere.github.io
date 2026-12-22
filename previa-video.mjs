@@ -183,6 +183,10 @@ async function graba(O) {
     execFileSync('python', [path.join(PLANTILLA, 'scripts/video/audio4.py'), path.join(tmp, 'sonidos.json'), path.join(PLANTILLA, 'video/sfx'), path.join(tmp, 'banda.wav')], { stdio: 'ignore' });
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, '%05d.jpg'), '-i', path.join(tmp, 'banda.wav'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p',
       '-af', 'loudnorm=I=-21:TP=-3:LRA=9', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-shortest', '-movflags', '+faststart', `video/${O}.mp4`]);
+    // la portada (la web, sin letreros) y las miniaturas de la barra de avance: una cada 3 s, en mosaico de 10 columnas
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '3.4', '-i', `video/${O}.mp4`, '-frames:v', '1', '-vf', 'scale=960:540', '-q:v', '4', `video/${O}.jpg`]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `video/${O}.mp4`, '-vf', `fps=1/3,scale=192:108,tile=10x${Math.ceil(seg / 30)}`, '-frames:v', '1', '-q:v', '5', `video/miniaturas/${O}.jpg`]);
+    console.log(`  dur: '${seg >= 60 ? '1 min ' : ''}${Math.round(seg % 60)} s'`);
     console.log(`  video/${O}.mp4 ${fs.statSync(`video/${O}.mp4`).size >> 10} KB`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 6, retryDelay: 500 }); } catch { /* Chrome aún lo suelta: Windows lo limpia */ }

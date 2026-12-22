@@ -10,7 +10,8 @@
   const TIENDA = (i) => 51.7 + 7 * i;   // el centro de cada local de la fila, en el orden de js/comun.js
   const DONDE = { index: 0, servicios: 32.4, plantillas: TIENDA(0), mantenimiento: 178.7, seguridad: 196.9, calidad: 214.7, contratar: 230.4, nosotros: 246.1,
     'asistente-whatsapp': 32.4, 'web-gimnasios': TIENDA(0), 'diseno-web-guadalajara': TIENDA(2), 'web-peluquerias': TIENDA(3), 'web-clinicas': TIENDA(8), 'tienda-online': TIENDA(14) };
-  const TIRA = { src: '/render/barrio/tira.webp', desde: -42, ppm: 24 };   // la calle entera en una tira: 24 píxeles por metro
+  // la calle entera, a 24 píxeles por metro y en siete trozos de 48 m: de una pieza tardaba medio segundo en prepararse y el viaje se perdía
+  const TIRA = { desde: -42, ppm: 24, mide: 48, fotos: [0, 1, 2, 3, 4, 5, 6].map((i) => `/render/barrio/tira-${i}.webp`) };
   const FURGO = '/render/barrio/furgo.webp';
   const pagina = (ruta) => ruta.replace(/^\//, '').replace(/\.html$/, '') || 'index';
   const lista = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
@@ -21,20 +22,31 @@
     const destino = plano ? Number(heroe?.dataset.x ?? DONDE[pagina(location.pathname)]) : NaN, lejos = Math.abs(destino - origen);
     if (!(lejos > 3) || scrollY > 40 || innerWidth < 1) return;
     const dir = Math.sign(destino - origen);
-    const cosas = await Promise.race([Promise.all([lista(TIRA.src), lista(FURGO)]).catch(() => null), espera(420)]);
-    if (!cosas) return;   // si la tira no estaba ya en el navegador, se llega sin viaje: nunca se hace esperar
-    const [tira, furgo] = cosas, cv = document.createElement('canvas'), cx = cv.getContext('2d');
+    const u = plano.offsetHeight / 12.9, dura = Math.min(1500, 720 + lejos * 3.4), zoom = Math.min(.52, lejos / 260);
+    // los trozos por los que pasa la cámara, empezando por el del edificio de salida; con los que se ven allí ya se puede arrancar
+    const trozos = [], aqui = innerWidth / u / 2 + 3, cabe = aqui / (1 - zoom), trozo = (x) => Math.min(TIRA.fotos.length - 1, Math.max(0, Math.floor((x - TIRA.desde) / TIRA.mide)));
+    const pide = (i) => { trozos[i] ??= { listo: 0 }; return trozos[i].pide ??= lista(TIRA.fotos[i]).then((f) => { trozos[i].foto = f; }).finally(() => { trozos[i].listo = 1; }); };
+    const salida = []; for (let i = trozo(origen - aqui); i <= trozo(origen + aqui); i++) salida.push(pide(i));
+    const furgo = await Promise.race([Promise.all([lista(FURGO), ...salida]).then(([f]) => f, () => null), espera(420)]);
+    if (!furgo) return;   // si no estaban ya en el navegador, se llega sin viaje: nunca se hace esperar
+    for (let i = trozo(origen); i !== trozo(destino + dir * cabe) + dir; i += dir) pide(i).catch(() => {});
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d');
     cv.className = 'viaje'; cv.setAttribute('aria-hidden', 'true'); plano.before(cv);
-    const u = plano.offsetHeight / 12.9, W = cv.width = innerWidth, H = cv.height = Math.ceil(12.9 * u); cv.style.height = `${H}px`;
-    const dura = Math.min(1500, 720 + lejos * 3.4), zoom = Math.min(.52, lejos / 260), foto = plano.querySelector('img');
+    const W = cv.width = innerWidth, H = cv.height = Math.ceil(12.9 * u); cv.style.height = `${H}px`;
+    const foto = plano.querySelector('img[fetchpriority]') || plano.querySelector('img');
     plano.style.transformOrigin = '50% 100%';
     await new Promise((fin) => {
-      let t0 = 0;
+      let t0 = 0, antes = 0;
       requestAnimationFrame(function paso(t) {
-        t0 ||= t; const k = entre(t - t0, 0, dura), e = k * k * k * (k * (k * 6 - 15) + 10), px = u * (1 - zoom * Math.sin(Math.PI * k) ** 1.4);
+        t0 ||= t; if (trozos.some((x) => !x.listo && x.falta)) t0 += t - antes; antes = t;   // si un trozo no ha llegado, la cámara lo espera
+        const k = entre(t - t0, 0, dura), e = k * k * k * (k * (k * 6 - 15) + 10), px = u * (1 - zoom * Math.sin(Math.PI * k) ** 1.4);
         const cam = origen + (destino - origen) * e, ve = W / px;
         cx.clearRect(0, 0, W, H);
-        cx.drawImage(tira, (cam - ve / 2 - TIRA.desde) * TIRA.ppm, 0, ve * TIRA.ppm, tira.height, 0, H - 12.9 * px, W, 12.9 * px);
+        for (let i = trozo(cam - ve / 2); i <= trozo(cam + ve / 2); i++) {
+          const x = Math.round(W / 2 + (TIRA.desde + i * TIRA.mide - cam) * px), f = trozos[i]?.foto;   // bordes en píxeles enteros: no se ve la junta
+          if (f) cx.drawImage(f, x, H - 12.9 * px, Math.round(W / 2 + (TIRA.desde + i * TIRA.mide + f.width / TIRA.ppm - cam) * px) - x, 12.9 * px);
+          else { pide(i).catch(() => {}); trozos[i].falta = 1; }
+        }
         // la furgoneta va siempre un poco más deprisa que la cámara: entra por detrás y sale por delante
         const fx = dir * (ve + 6) * (suave(k) - .5);
         const an = 5.4 * px, al = an * furgo.height / furgo.width;
@@ -50,7 +62,7 @@
   }
   if (raiz.classList.contains('viajando')) viaja().catch(() => {}).finally(() => { if (raiz.classList.contains('viajando')) llega(); });
   // para el siguiente viaje, la tira se pide cuando ya no hay nada que hacer (y nunca si se ha pedido ahorrar datos)
-  if (!reducido && !navigator.connection?.saveData) trasIntro(() => addEventListener('load', () => setTimeout(() => (self.requestIdleCallback || setTimeout)(() => { for (const s of [TIRA.src, FURGO]) new Image().src = s; }, { timeout: 4000 }), 1200)));
+  if (!reducido && !navigator.connection?.saveData) trasIntro(() => addEventListener('load', () => setTimeout(() => (self.requestIdleCallback || setTimeout)(() => { for (const s of [...TIRA.fotos, FURGO]) new Image().src = s; }, { timeout: 4000 }), 1200)));
 
   // ---------- al bajar, anochece ----------
   const puesto = new WeakMap();
@@ -69,7 +81,7 @@
     // la noche se pide cuando el día ya está puesto; si se empieza a bajar antes, en el acto
     let pedida = false;
     const pide = () => { if (pedida) return; pedida = true; q('img[data-src]', heroe).forEach((i) => { const s = i.previousElementSibling; if (s?.matches('source')) s.srcset = s.dataset.srcset; if (i.dataset.srcset) { i.sizes = i.dataset.sizes; i.srcset = i.dataset.srcset; } i.src = i.dataset.src; i.removeAttribute('data-src'); }); };   // las de Plantillas llevan loading=lazy: solo se piden las cercanas
-    const primera = heroe.querySelector('.c-plano img');
+    const primera = heroe.querySelector('.c-plano img[fetchpriority]') || heroe.querySelector('.c-plano img');
     Promise.race([primera ? primera.decode().catch(() => {}) : 0, espera(2500)]).then(() => (self.requestIdleCallback || setTimeout)(pide, { timeout: 1500 }));
     addEventListener('scroll', pide, { once: true, passive: true });
   }

@@ -1,8 +1,9 @@
 // Fotografía y graba las webs de ejemplo para el escaparate de Plantillas (previa/).
-//   node previa-capturas.mjs <base de las webs por oficio> <base de esta web> [--video | --movil] [oficio…]
+//   node previa-capturas.mjs <base de las webs por oficio> <base de esta web> [--video | --movil | --compartir] [oficio…]
 // Las bases son servidores locales: <base>/oficios-web/gimnasio/, <base>/dental-web/, <base>/autoescuela-web/ y <esta web>/tiendas/moda/.
 // De cada una salen previa/<oficio>.webp (1440×756), previa/<oficio>-m.webp (780×3800, el móvil) y, con --video, previa/<oficio>.mp4
-// (diez segundos bajando por la web y volviendo arriba, sin sonido). Necesita Chrome, ffmpeg y python con Pillow.
+// (diez segundos bajando por la web y volviendo arriba, sin sonido). Con --compartir, en su lugar,
+// marca/compartir-<página>.jpg (1200×630): el edificio de cada página, que es lo que sale al mandarla por WhatsApp. Necesita Chrome, ffmpeg y python con Pillow.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,17 @@ const abre = async (url, w, h, movil) => {
   // se quita lo que taparía la web: el aviso de cookies de las tiendas y el juego de graduar la vista de la óptica
   await p.evaluate(() => { for (const b of document.querySelectorAll('button, a')) if (/^(rechazar opcionales|ya lo veo bien)$/i.test(b.textContent.trim())) b.click(); document.activeElement?.blur(); }); await espera(900); return p;
 };
+if (resto.includes('--compartir')) {
+  const LOGO = `data:image/png;base64,${fs.readFileSync('marca/icono-192.png').toString('base64')}`;
+  for (const n of fs.readdirSync('.').filter((f) => f.endsWith('.html') && !/^(index|404|contacto|legal)\./.test(f) && fs.readFileSync(f, 'utf8').includes('class="b-hero'))) {
+    const p = await nav.newPage(); await p.setBypassCSP(true); await p.setViewport({ width: 1200, height: 630 });
+    await p.goto(`${AQUI}/${n}?sinviaje`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
+    await p.addStyleTag({ content: '.cab,.muelle,.b-hero .acciones,.b-hero .b-acc,.pl-elige,.pl-flecha{display:none!important}body>:not(main){display:none!important}' });
+    await p.evaluate((logo) => { const d = document.createElement('div'); d.innerHTML = `<img src="${logo}" alt="" style="width:54px;height:54px;border-radius:13px"><b style="font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff">ImpactWere</b>`; d.style.cssText = 'position:fixed;left:40px;bottom:30px;z-index:99;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 8px #0009)'; document.querySelector('main').append(d); }, LOGO);
+    await espera(400); await p.screenshot({ path: `marca/compartir-${n.replace('.html', '')}.jpg`, type: 'jpeg', quality: 84 }); console.log(n); await p.close();
+  }
+  await Promise.race([nav.close(), espera(4000)]); process.exit(0);
+}
 for (const [n, url] of WEBS) {
   const f = path.join(tmp, `${n}.png`);
   if (!video) {

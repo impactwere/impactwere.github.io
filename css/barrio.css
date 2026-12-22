@@ -38,7 +38,7 @@ main{overflow:clip}
 /* ---------- la llegada a cada página: su edificio, de día; al bajar, anochece (js/barrio.js) ---------- */
 .b-hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;color:var(--noche-tinta);background:#C4D6F8}
 .b-hero .c-noche{opacity:0}
-.b-texto{position:relative;z-index:4;padding-top:clamp(88px,12svh,132px);display:grid;justify-items:center;text-align:center;transition:color .22s}
+.b-texto{position:relative;z-index:4;padding-top:clamp(88px,12svh,132px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;transition:color .22s}
 .b-texto h1{font-size:clamp(32px,min(4.5vw,7.5svh),74px);font-weight:800;line-height:1;letter-spacing:-.035em;max-width:16em}
 .b-texto p{font:700 clamp(17px,1.4vw,20px)/1.38 var(--t);max-width:37em;margin:12px 0 0;text-wrap:balance}
 .b-acc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 26px;margin-top:16px}

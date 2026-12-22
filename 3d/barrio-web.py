@@ -5,7 +5,7 @@
   s-<sitio>-dia.png y s-<sitio>-noche.png   el tramo de cada página: 2600 px, 2000 px y -m (los 16 m del centro, para el teléfono)
   t-<tienda>-dia.png y t-<tienda>-noche.png los locales de la fila de Plantillas
   p-*.png, f-*.png, c-*.png, taller, sastre, vitrina   las escenas de cerca
-Con ellos se montan además tira.webp (la calle entera, para el viaje entre páginas) y pie.webp (la de noche del pie). Las medidas se
+Con ellos se montan además tira-0…6.webp (la calle entera, para el viaje entre páginas) y pie.webp (la de noche del pie). Las medidas se
 escriben solas en css/barrio.css, entre las marcas «medidas» (no tocarlas a mano).
 """
 import json
@@ -76,7 +76,8 @@ for sitio, x0, x1, donde in trozos:
     tira.paste(im, (round((donde - DESDE) * PPM), 0))
 for i, t in enumerate(TIENDAS):
     tira.paste(trozo(abre(f't-{t}-dia'), 51.7 + 7 * i, 7, 48.2 + 7 * i, 55.2 + 7 * i, PPM), (round((48.2 + 7 * i - DESDE) * PPM), 0))
-guarda(tira, 'tira', tira.width, 62)
+for i, x in enumerate(range(0, tira.width, 48 * PPM)):      # en trozos de 48 m: de una pieza, el navegador tardaba medio segundo en prepararla
+    guarda(tira.crop((x, 0, min(x + 48 * PPM, tira.width), tira.height)), f'tira-{i}', 48 * PPM, 62)
 
 # la furgoneta de ImpactWere, sola (5,3 m de largo)
 furgo = Image.open(CALLE / 'furgo.webp').convert('RGBA')

@@ -194,7 +194,7 @@
 
   // ---------- arranque: el negocio del enlace (#taller, #tienda-moda, #tiendas…) o el gimnasio ----------
   function delEnlace(salto) {
-    const h = decodeURIComponent(location.hash.slice(1));
+    const h = delAncla();
     const k = h === 'tiendas' ? 'suplementos' : LISTA.find((x) => x === h || N[x].clave === h || N[x].video === h); if (!k) return false;
     elige(k, { marca: false, salto }); return true;
   }
