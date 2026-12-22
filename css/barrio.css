@@ -138,13 +138,14 @@ main{overflow:clip}
   .c-astro{display:none}
 }
 /* móvil tumbado y portátiles muy bajos: titular en una línea y sin frase */
+/* el sol, apartado del titular (los hay de una línea entera) */
+@media (min-width:721px){.b-hero .c-astro:not(.luna){left:4.5vw}}
 /* portátiles con la ventana baja (1366×650, 1280×640): titular y frase en una línea, para que los botones no pisen los tejados ni el reloj */
 @media (min-width:1100px) and (min-height:521px) and (max-height:720px){
   .b-texto{padding-top:80px}
   .b-texto h1{font-size:min(3.5vw,7.4svh);max-width:none}
   .b-acc{margin-top:12px}
   .b-texto p{max-width:none;margin-top:8px}
-  .b-hero .c-astro:not(.luna){left:4.5vw}
 }
 @media (max-height:520px) and (min-width:560px){
   .b-hero{min-height:360px}
