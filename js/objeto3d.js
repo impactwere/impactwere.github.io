@@ -19,7 +19,7 @@
    Si no hay WebGL o falla la carga, se queda lo que haya dentro del div (una imagen de respaldo, si se pone). */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { entorno } from './entorno3d.js';
 
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cargador = new GLTFLoader();
@@ -41,7 +41,7 @@ async function monta(caja) {
   gl.outputColorSpace = THREE.SRGBColorSpace;
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1;
   const escena = new THREE.Scene();
-  escena.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture;   // una por lienzo: no se puede compartir entre contextos de WebGL
+  escena.environment = await entorno(gl);
   const luz = new THREE.DirectionalLight(0xffffff, 1.4); luz.position.set(10, 16, 20); escena.add(luz);
   const tono = getComputedStyle(caja).getPropertyValue('--k').trim() || '#9d4dff';
   const borde = new THREE.PointLight(new THREE.Color(tono), 600, 0, 2); borde.position.set(-12, 4, -6); escena.add(borde);
@@ -147,6 +147,7 @@ async function monta(caja) {
   camara.position.set(0, radio * alto * 2.2, radio / Math.tan(THREE.MathUtils.degToRad(14)) * 1.02); camara.lookAt(0, 0, 0);
   const anguloBase = Number(caja.dataset.angulo || 0);
 
+  await gl.compileAsync(escena, camara);   // sin parar la página, como en js/entorno3d.js
   caja.prepend(gl.domElement); caja.classList.add('en3d');
   function mide() {
     const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return;

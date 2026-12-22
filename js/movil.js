@@ -1,4 +1,4 @@
-/* La demo del móvil de la portada: conversaciones de los bots, órbita de iconos y «Pruébalo tú».
+/* La demo del móvil de la portada: conversaciones de los bots, la calle de los oficios y «Pruébalo tú».
    js/movil3d.js lo pone dentro del móvil 3D (Blender) cuando el navegador puede. */
 // ---------- conversaciones del móvil (de los bots de demostración) y preguntas para «Pruébalo tú» ----------
 const DEMOS = {
@@ -109,51 +109,70 @@ const DEMOS = {
   prueba: [['h03-01', '¿Cuánto cuesta al mes?', 'Jornada completa: *380 €/mes*. Media jornada: *260 €/mes*. Comedor: 95 €/mes.'], ['h09-17', '¿Qué edades tenéis?', 'Desde las *16 semanas hasta los 3 años*, en aulas de 0-1, 1-2 y 2-3 años.'], ['h01-07', 'Hoy no va, tiene fiebre', 'Gracias por avisar 🧸 *Se lo pasamos a su educadora*. ¡Que se mejore!'], ['h02-01', '¿Qué horario tenéis?', 'De lunes a viernes de *7:30 a 17:30*. Visitas de 10:00 a 12:30 y de 15:30 a 17:00.']] },
 };
 
-// color activo de la página (velo, móvil, órbita, aviso, iconos del fondo)
-// ---------- órbita de iconos alrededor del móvil ----------
-const orbita = (() => {
-  const caja = $('orbita'); let els = []; let vivo = false;
-  function pon(k) {
-    const lista = PLANTILLAS[k].orbita;
-    if (!els.length) { caja.innerHTML = lista.map((f) => ic(f)).join(''); els = [...caja.children]; monta(); return; }
-    els.forEach((el, i) => { el.classList.add('sale'); setTimeout(() => { el.style.setProperty('--i', `url(/iconos/${lista[i % lista.length]}.png)`); el.classList.remove('sale'); }, 260 + i * 45); });
-  }
-  // La órbita la mueve el navegador solo (animación de transform y opacidad, fuera del hilo principal): antes se escribía el
-  // estilo de cada icono 60 veces por segundo y eso obligaba a recalcular estilos en cada fotograma.
-  const VUELTA = 30000; let anims = []; let anchoHecho = 0;
-  const pose = (t, ancho, alto) => { const z = (Math.sin(t) + 1) / 2; return { transform: `translate(${(Math.cos(t) * ancho).toFixed(1)}px,${(Math.sin(t) * alto - 10).toFixed(1)}px) scale(${(.62 + z * .55).toFixed(3)}) rotate(${(Math.cos(t) * 12).toFixed(1)}deg)`, opacity: (.35 + z * .65).toFixed(2) }; };
-  function monta() {
-    if (!els.length) return;
-    const estrecho = innerWidth < 620; const ancho = estrecho ? 175 : 235, alto = estrecho ? 70 : 95; anchoHecho = ancho;
-    anims.forEach((x) => x.cancel()); anims = [];
-    els.forEach((el, i) => {
-      const f0 = i / els.length;
-      if (reducido || !el.animate) { const q = pose(f0 * Math.PI * 2, ancho, alto); el.style.transform = q.transform; el.style.opacity = q.opacity; el.style.zIndex = f0 % 1 < .5 ? 3 : 0; return; }
-      const cuadros = []; for (let n = 0; n <= 60; n++) cuadros.push(pose((f0 + n / 60) * Math.PI * 2, ancho, alto));
-      const an = el.animate(cuadros, { duration: VUELTA, iterations: Infinity }); if (!vivo) an.pause(); anims.push(an);
-    });
-    capas();
-  }
-  // delante o detrás del móvil: cambia dos veces por vuelta, así que basta con mirarlo de vez en cuando
-  function capas() { anims.forEach((an, i) => { const f = (i / els.length + (Number(an.currentTime) || 0) / VUELTA) % 1; const z = f < .5 ? '3' : '0'; if (els[i].style.zIndex !== z) els[i].style.zIndex = z; }); }
-  setInterval(() => { if (vivo && !document.hidden) capas(); }, 400);
-  addEventListener('resize', () => { if ((innerWidth < 620 ? 175 : 235) !== anchoHecho) monta(); });
-  new IntersectionObserver((es) => { vivo = es[0].isIntersecting; anims.forEach((an) => (vivo ? an.play() : an.pause())); }).observe($('escena'));
-  return { pon };
-})();
+// ---------- la calle de los oficios: trece locales en fila (3d/calle.py); el elegido se enciende y su conversación sale en el móvil ----------
+const tira = $('selector');
+/* medidas de las tiras: las escribe 3d/calle-web.py. [zona en % de la foto: izquierda, arriba, ancho, alto], fotogramas, segundos que dura, orden */
+const TIRAS = {
+  'academia': [[19.545, 63.84, 15.455, 6.125], 4, 2.6, [0, 1, 2, 3, 0, 0]],
+  'autoescuela': [[6.364, 69.022, 77.727, 30.978], 16, 2.4, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]],
+  'clinica': [[25.758, 61.249, 13.485, 9.894], 8, 1.0, [0, 1, 2, 3, 4, 5, 6, 7, 4, 0, 0, 0]],
+  'dental': [[10.455, 63.486, 20.758, 18.375], 9, 2.0, [0, 1, 2, 3, 4, 3, 2, 1, 0, 5, 6, 7, 8, 7, 6, 5]],
+  'escuela-infantil': [[50.152, 69.14, 14.545, 14.605], 12, 1.3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
+  'estetica': [[21.97, 59.246, 13.182, 17.314], 7, 2.4, [0, 1, 2, 3, 4, 5, 6, 6, 6, 5, 4, 3, 2, 1]],
+  'fisioterapia': [[44.091, 65.018, 21.364, 20.73], 8, 0.98, [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 7]],
+  'gimnasio': [[74.545, 59.128, 19.545, 27.915], 9, 2.2, [0, 1, 2, 3, 4, 3, 2, 1, 0, 5, 6, 7, 8, 7, 6, 5]],
+  'optica': [[22.576, 32.509, 49.091, 19.199], 2, 2.4, [0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0]],
+  'peluqueria': [[93.485, 61.484, 5.758, 12.603], 9, 0.9, [0, 1, 2, 3, 4, 5, 6, 7, 8]],
+  'restaurante': [[41.061, 59.011, 52.121, 20.848], 20, 2.3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]],
+  'robot': [[46.533, 68.93, 2.0, 8.93], 5, 1.0, [0, 1, 2, 1, 0, 3, 4, 3]],
+  'taller': [[5.303, 57.833, 57.879, 30.035], 7, 3.2, [0, 1, 2, 3, 4, 5, 6, 6, 6, 6, 5, 4, 3, 2, 1, 0]],
+  'veterinaria': [[50.0, 73.263, 24.545, 15.901], 5, 0.55, [0, 1, 2, 1, 0, 3, 4, 3]],
+};
+/* fin medidas */
+// pone (una vez) la tira de fotogramas encima de la foto y la pasa unos segundos; el primero es la propia foto
+async function pasaTira(foto, n, segundos, sigue = () => true) {
+  const [[x, y, w, h], total, dura, orden] = TIRAS[n];
+  if (!foto.nextElementSibling?.matches('.vivo')) foto.insertAdjacentHTML('afterend', `<span class="vivo" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><img src="render/calle/m-${n}.webp" alt=""></span>`);
+  const i = foto.nextElementSibling.firstElementChild; await i.decode(); if (!sigue()) return null;
+  return i.animate([...orden, 0].map((f) => ({ transform: `translateY(${-f / total * 100}%)`, easing: 'step-end' })), { duration: dura * 1000, iterations: Math.max(1, Math.floor(segundos / dura)) });
+}
+// el local elegido se mueve unos cinco segundos y vuelve a su foto: el poste gira, el perro mueve la cola, el elevador baja…
+let moviendo = null;
+function daVida(k) {
+  moviendo?.cancel(); moviendo = null; const n = PLANTILLAS[k].video; if (reducido || !TIRAS[n]) return;
+  pasaTira(tira.querySelector(`[data-k="${k}"] img`), n, 5, () => plantillaActiva === k && !moviendo).then((a) => { if (!a) return; moviendo = a; a.onfinish = () => { moviendo = null; }; }).catch(() => {});
+}
+if (fino) tira.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-k]'); if (b && b.dataset.k === plantillaActiva && !moviendo && !b.contains(e.relatedTarget)) daVida(plantillaActiva); });
+const eco = (lista) => lista.map((k) => `<img class="eco" src="render/calle/${PLANTILLAS[k].video}.webp" alt="" width="700" height="900" loading="lazy" decoding="async">`).join('');
+tira.innerHTML = eco(ORDEN.slice(-3)) + ORDEN.map((k, i) => `<button type="button" role="tab" aria-selected="false" tabindex="-1" data-k="${k}" aria-label="${PLANTILLAS[k].nombre}" style="--c:var(${PLANTILLAS[k].color})"><img src="render/calle/${PLANTILLAS[k].video}.webp" alt="" width="700" height="900" ${i > 3 ? 'loading="lazy" ' : ''}decoding="async"><span class="progreso"></span></button>`).join('') + eco(ORDEN.slice(0, 3));
+// deja el local elegido a la vista: a la izquierda del móvil en pantallas anchas, centrado en las estrechas
+function pasea(k, suave = true) {
+  const b = tira.querySelector(`[data-k="${k}"]`); if (!b) return;
+  const donde = innerWidth > 980 ? .34 : .5;
+  tira.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - tira.clientWidth * donde, behavior: suave && !reducido ? 'smooth' : 'instant' });
+}
 
 // ---------- el móvil ----------
-$('selector').innerHTML = ORDEN.map((k) => `<button role="tab" aria-selected="false" data-k="${k}" aria-label="${PLANTILLAS[k].nombre}" data-nombre="${PLANTILLAS[k].nombre}" style="--c:var(${PLANTILLAS[k].color})">${ic(PLANTILLAS[k].icono)}<span class="progreso"></span></button>`).join('');
 let vuelta = 0; let mano = 0;
-$('selector').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) reproducir(b.dataset.k); };
-function onda() { if (reducido) return; const i = document.createElement('i'); $('ondas').append(i); setTimeout(() => i.remove(), 2500); }
+// si la persona mueve la fila buscando su local, la demo sigue sola pero no se la recoloca (vuelve a hacerlo cuando elige uno o a los 15 s)
+let movida = -1e9; const suya = () => performance.now() - movida < 15000;
+for (const t of ['pointerdown', 'touchmove', 'wheel']) tira.addEventListener(t, (e) => { if (t !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) movida = performance.now(); }, { passive: true });
+const elige = (k) => { movida = -1e9; reproducir(k); };
+tira.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) elige(b.dataset.k); };
+const vecino = (n) => ORDEN[(ORDEN.indexOf(plantillaActiva) + n + ORDEN.length) % ORDEN.length];
+tira.addEventListener('keydown', (e) => {
+  const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; const k = n ? vecino(n) : e.key === 'Home' ? ORDEN[0] : e.key === 'End' ? ORDEN.at(-1) : null;
+  if (!k) return; e.preventDefault(); elige(k); tira.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true });
+});
+for (const [id, n] of [['ofAntes', -1], ['ofLuego', 1]]) $(id)?.addEventListener('click', () => elige(vecino(n)));
+let anchoVisto = innerWidth;   // en el móvil, esconder la barra del navegador también avisa: la fila solo se recoloca si cambia el ancho
+addEventListener('resize', () => { if (innerWidth !== anchoVisto) { anchoVisto = innerWidth; pasea(plantillaActiva, false); } });
 function burbuja(quien, texto, botones) {
   const h = new Date(); const hh = `${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}`;
   let html = `<div class="burbuja ${quien === 'yo' ? 'yo' : ''}">${fmt(texto)}<span class="hora">${hh}${quien === 'yo' ? ic('h01-03') : ''}</span></div>`;
   if (botones) html += `<div class="botones-wa">${botones.map((b, i) => `<span data-i="${i}">${esc(b)}</span>`).join('')}</div>`;
   $('chat').insertAdjacentHTML('beforeend', html);
   while ($('chat').children.length > 9) $('chat').firstElementChild.remove();
-  onda(); campo.empuja(quien === 'yo');
 }
 // el cliente «teclea» en la caja antes de enviar
 async function teclea(mia, texto) {
@@ -172,9 +191,11 @@ async function escribeBot(mia, texto, botones) {
   if (mia !== vuelta) return false; burbuja('bot', texto, botones); return true;
 }
 function prepara(k) {
-  const d = DEMOS[k]; const p = PLANTILLAS[k]; colorActivo(k); palabraTitular(k); chipsPrueba(k); orbita.pon(k);
-  document.querySelectorAll('#selector button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.k === k)); b.querySelector('.progreso').style.cssText = 'transform:scaleX(0);transition:none'; });
-  $('foto').innerHTML = ic(p.icono); $('negocio').textContent = d.titulo; $('chat').innerHTML = ''; $('avisoPanel').classList.remove('visible');
+  const d = DEMOS[k]; const p = PLANTILLAS[k]; colorActivo(k); chipsPrueba(k); if (!suya()) pasea(k, !!vuelta);
+  document.querySelectorAll('#selector button').forEach((b) => { const es = b.dataset.k === k; b.setAttribute('aria-selected', String(es)); b.tabIndex = es ? 0 : -1; b.querySelector('.progreso').style.cssText = 'transform:scaleX(0);transition:none'; });
+  if (vuelta) daVida(k);
+  $('foto').innerHTML = ic(p.icono); $('negocio').textContent = window.miNegocio || d.titulo; $('chat').innerHTML = ''; $('avisoPanel').classList.remove('visible');
+  dispatchEvent(new CustomEvent('iw-oficio', { detail: k }));   // el escaparate y la trastienda (js/calle.js) cambian con el oficio
 }
 async function reproducir(k) {
   const mia = ++vuelta; const d = DEMOS[k]; prepara(k); clearTimeout(mano);
@@ -192,7 +213,7 @@ async function reproducir(k) {
       burbuja('yo', botones[pulsado]); await espera(400);
     }
   }
-  mostrarPanel(d); campo.destello();
+  mostrarPanel(d);
   await espera(2600); if (mia !== vuelta) return;
   reproducir(ORDEN[(ORDEN.indexOf(k) + 1) % ORDEN.length]);
 }

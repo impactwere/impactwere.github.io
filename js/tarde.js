@@ -10,9 +10,9 @@ const carga = () => {
   if (red?.saveData || ['slow-2g', '2g'].includes(red?.effectiveType)) return;
   const cargarModulo = (m) => import(`./${m}.js`).catch(() => { /* sin 3D se quedan las imágenes de reserva */ });
   for (const modulo of cuales) {
-    // Si solo hay un robot al pie, la librería puede esperar hasta que el lector se acerque.
-    const objetos = document.querySelectorAll('[data-3d]');
-    if (modulo !== 'objeto3d' || !('IntersectionObserver' in window) || !objetos.length) {
+    // Si el modelo está más abajo (el robot del pie, el móvil de la portada), la librería espera a que el lector se acerque.
+    const objetos = document.querySelectorAll({ objeto3d: '[data-3d]', movil3d: '#escenario' }[modulo] || 'body');
+    if (!('IntersectionObserver' in window) || !objetos.length) {
       cargarModulo(modulo);
       continue;
     }

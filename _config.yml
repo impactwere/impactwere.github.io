@@ -7,11 +7,15 @@ exclude:
   - pruebas
   - partes
   - tiendas/datos/nutricion
+  - 3d/calle.py
+  - 3d/calle-web.py
+  - 3d/letras
   - 3d/movil.py
   - 3d/objetos.py
   - 3d/renders.py
   - 3d/reservas.mjs
   - CLAUDE.md
+  - DESIGN.md
   - PLAN.2026-12-06-1212.md
   - PLAN.2026-12-07-0046.md
   - PLAN.2026-12-07-0944.md

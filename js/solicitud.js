@@ -8,7 +8,9 @@
   // sugerencias para el tipo de negocio (se puede escribir cualquier cosa)
   const SUGERENCIAS = [...ORDEN.map((k) => PLANTILLAS[k].nombre), 'Tienda de ropa', 'Tienda de alimentación', 'Perfumería', 'Tienda de suplementos', 'Bar o cafetería', 'Inmobiliaria', 'Hotel o casa rural', 'Centro deportivo', 'Despacho o asesoría'];
   $('negocios').innerHTML = SUGERENCIAS.map((s) => `<option value="${esc(s)}">`).join('');
-  const pide = new URLSearchParams(location.search).get('negocio'); if (pide) $('fNegocio').value = pide.slice(0, 80);
+  // desde la portada el nombre llega tras la almohadilla (#contacto?negocio=…), que no sale del navegador; se lee y se deja el ancla limpia
+  const [ancla, datos] = location.hash.split('?'); if (datos) location.replace(ancla);
+  const pide = new URLSearchParams(datos || location.search).get('negocio'); if (pide) $('fNegocio').value = pide.slice(0, 80);
 
   // lo que sale del formulario se limpia aquí aunque alguien quite el maxlength o escriba HTML: sin < > ni caracteres de
   // control, y como mucho el largo de su campo (lo que no tiene maxlength, 200)

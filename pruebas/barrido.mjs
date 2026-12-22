@@ -80,17 +80,33 @@ export const mide = (p, tactil) => p.evaluate((tactil) => {
   [...cortados].slice(0, 5).forEach((x) => out.push(`texto cortado: ${x}`));
 
   // contraste del texto con su fondo (WCAG AA: 4,5 en letra normal, 3 en letra grande). Los degradados se
-  // resuelven con su color más claro y lo que va sobre una foto no se mide.
+  // resuelven con su color más claro (los verticales, con el que hay detrás del texto) y lo que va sobre una foto no se mide.
   const rgba = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; };
   const lienzo = document.createElement('canvas').getContext('2d');
   const aRgba = (c) => { if (/^rgba?\(/.test(c)) return rgba(c); const m = c.match(/^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)/); if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : +m[4]]; lienzo.fillStyle = '#000'; lienzo.fillStyle = c; const h = lienzo.fillStyle; if (h.startsWith('#')) return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 1]; return rgba(h); };
   const sobre = (a, b) => { const k = a[3]; return [a[0] * k + b[0] * (1 - k), a[1] * k + b[1] * (1 - k), a[2] * k + b[2] * (1 - k), 1]; };
   const luz = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  // degradados opacos de arriba abajo con sus tramos en %, uno o varios en capas que empiezan arriba (el cielo de la portada): se mira el
+  // color que hay justo detrás del texto, no el más claro de todos
+  const vertical = (s, caja, e) => {
+    const altos = s.backgroundSize.split(', '), capas = [];
+    for (const [i, im] of s.backgroundImage.split(/, (?=linear-gradient\()/).entries()) {
+      const m = im.match(/^linear-gradient\(((?:rgb\([^)]+\)(?: [\d.]+%)?(?:, )?)+)\)$/), a = altos[i % altos.length], alto = a === 'auto' ? 1 : +(a.match(/^100% ([\d.]+)%$/)?.[1] ?? NaN) / 100; if (!m || isNaN(alto) || !/^(0(%|px) 0(%|px)(, )?)+$/.test(s.backgroundPosition)) return null;
+      const T = [...m[1].matchAll(/(rgb\([^)]+\))(?: ([\d.]+)%)?/g)].map((t, n, l) => [(t[2] === undefined ? (n ? (n === l.length - 1 ? 1 : NaN) : 0) : t[2] / 100) * alto, aRgba(t[1])]); if (T.some(([y]) => isNaN(y))) return null;
+      capas.push({ T, alto }); if (alto === 1) break;
+    }
+    if (capas.at(-1).alto < 1) return null;
+    const c = caja.getBoundingClientRect(), r = e.getBoundingClientRect(), y0 = (r.top - c.top) / c.height, y1 = (r.bottom - c.top) / c.height;
+    const cual = (y) => capas.find((x) => y <= x.alto) || capas.at(-1);
+    const en = (y) => { const { T } = cual(y); if (y <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { const k = (y - T[i - 1][0]) / (T[i][0] - T[i - 1][0] || 1); return [0, 1, 2].map((n) => T[i - 1][1][n] + (T[i][1][n] - T[i - 1][1][n]) * k).concat(1); } return T.at(-1)[1]; };
+    return [en(y0), en(y1), ...capas.flatMap((x) => x.T.filter(([y]) => y > y0 && y < y1 && cual(y) === x).map((t) => t[1]))];
+  };
   const fondoDe = (e, tinta) => {
     const capas = [], igual = (p, q) => q && Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 4;
     for (let x = e; x; x = x.parentElement) {
       const s = getComputedStyle(x);
       if (/url\(/.test(s.backgroundImage)) return null;                      // sobre una imagen: no se puede medir
+      const v = vertical(s, x, e); if (v) { capas.push(v.sort((p, q) => luz(q) - luz(p))[0]); break; }
       if (/gradient/.test(s.backgroundImage)) { const cs = (s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb[^)]+\)/g) || []).map(aRgba).filter((c) => c && c[3] > 0.02 && !(x === e && igual(c, tinta))); if (cs.length) capas.push(cs.sort((p, q) => luz(q) * q[3] - luz(p) * p[3])[0]); }
       const c = aRgba(s.backgroundColor); if (c && c[3] > 0) capas.push(c);
       if (c && c[3] >= 0.99) break;
@@ -171,7 +187,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 `);
     }
   }
-  await b.close();
+  await Promise.race([b.close(), espera(4000)]);   // en Windows, cerrar Chrome a veces no responde nunca y la lista no salía
   for (const [k, v] of resumen) console.log(`✗ [${v.join(',')}] ${k}`);
   console.log(`\n${paginas.length} páginas × ${anchos.length} anchos · ${resumen.size} hallazgos distintos`);
   process.exit(resumen.size ? 1 : 0);
