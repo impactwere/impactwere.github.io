@@ -1,0 +1,145 @@
+/* La calle de toda la web. Cada página es un edificio de la misma calle (renders de 3d/barrio.py) y al cambiar de página se viaja
+   hasta él. Aquí está lo común: el plano, el cielo, el anochecer, el viaje, los apartados y la calle del pie.
+   La portada añade lo suyo en css/calle.css. Reglas y porqués: DESIGN.md. */
+:root{--sale:cubic-bezier(.2,.8,.2,1);--papel:#FFF8EF;--noche-tinta:#1A1230;--violeta:#8A2BFF;--aire:clamp(84px,13vh,150px)}
+.cab{position:fixed;inset-inline:0}
+.en-calle .cab{background:none}
+main{overflow:clip}
+/* ---------- el plano: 36 m de fachada; --u son los píxeles que mide un metro ----------
+   A lo ancho se ven entre 26 y 31 m (11 en el teléfono). Manda también el alto: los tejados y el rótulo tienen que quedar siempre
+   por debajo del titular (probado a 1366×768, 1280×640, 1920×1080 y 390×844). */
+.c-plano{--u:max(2.778vw,min(max(3.846vw,min(8.93vw,4.2svh)),5.75svh))}
+.c-plano{position:absolute;left:50%;bottom:0;width:calc(36*var(--u));height:calc(12.9*var(--u));margin-left:calc(-18*var(--u))}
+.c-plano picture,.c-plano picture img{position:absolute;inset:0;width:100%;height:100%}
+/* en las páginas interiores hay más titular: la calle, un poco más lejos */
+.b-hero,.b-hero .c-plano{--u:max(2.778vw,min(max(3.846vw,min(8.93vw,4.2svh)),5.15svh))}
+/* en el teléfono la imagen es el recorte de los 16 m del centro */
+@media (max-width:600px) and (orientation:portrait){
+  .c-plano picture{left:27.78%;width:44.44%;right:auto}
+}
+.c-cielo,.c-cielo i{position:absolute;inset:0}
+.c-cielo i{background:linear-gradient(#BFD3F8,#F8F0E6 74%)}
+.c-cielo i:nth-child(2){background:linear-gradient(#A98FDB,#F3A9A0 48%,#FFC592 76%);opacity:0}
+.c-cielo i:nth-child(3){background:linear-gradient(#06040C,#150C2C 42%,#3A2168 82%);opacity:0}
+/* el sol se pone por la izquierda, de donde viene la luz del render; la luna sale por la derecha */
+.c-astro{position:absolute;width:clamp(54px,8.4vmin,92px);aspect-ratio:1;border-radius:50%;background:#FFF4D2;left:13vw;top:15vh;will-change:transform}
+.c-astro.luna{left:auto;right:12vw;top:16vh;background:#EFE8FF;transform:translateY(66vh);opacity:0}
+.c-astro.luna::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 38%,#D5CBEE 0 13%,transparent 14%),radial-gradient(circle at 62% 60%,#D9D0F0 0 18%,transparent 19%),radial-gradient(circle at 66% 26%,#DDD5F2 0 8%,transparent 9%)}
+/* la noche de la calle acaba en el negro violeta de los apartados */
+.c-velo{position:absolute;z-index:3;inset:auto 0 0;height:11svh;background:linear-gradient(transparent,var(--fondo));opacity:0;pointer-events:none}
+.c-ir{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:700;color:var(--led2);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 45%,transparent);transition:text-decoration-color .2s,color .2s}
+.c-ir:hover{color:var(--tinta);text-decoration-color:currentColor}
+/* cada escena se enciende al llegar a ella: el mismo gesto que la calle */
+.c-luz{transition:opacity .7s}
+.c-luz:not(.vista){opacity:.16}
+@media (scripting:none),(prefers-reduced-motion:reduce){
+  .c-luz:not(.vista){opacity:1}
+}
+/* ---------- la llegada a cada página: su edificio, de día; al bajar, anochece (js/barrio.js) ---------- */
+.b-hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;color:var(--noche-tinta);background:#C4D6F8}
+.b-hero .c-noche{opacity:0}
+.b-texto{position:relative;z-index:4;padding-top:clamp(88px,12svh,132px);display:grid;justify-items:center;text-align:center;transition:color .22s}
+.b-texto h1{font-size:clamp(32px,min(4.5vw,7.5svh),74px);font-weight:800;line-height:1;letter-spacing:-.035em;max-width:16em}
+.b-texto p{font:700 clamp(17px,1.4vw,20px)/1.38 var(--t);max-width:37em;margin:12px 0 0;text-wrap:balance}
+.b-acc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 26px;margin-top:16px}
+.b-acc .c-ir{margin:0;color:inherit;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.b-hero .c-ir:hover{color:inherit;text-decoration-color:currentColor}
+.b-hero.de-noche .b-texto{color:#fff}
+/* las tiendas, una al lado de otra: la fila de Plantillas y la llegada de las páginas de cada sector */
+.b-fila{position:absolute;inset:0;display:flex;justify-content:center}
+.b-fila>*{position:relative;flex:none;width:calc(7*var(--u));height:100%}
+.b-fila img{position:absolute;inset:0;width:100%;height:100%}
+/* las agujas de la relojería, con la hora de verdad */
+.b-reloj{position:absolute}
+.b-reloj i{position:absolute;left:50%;bottom:50%;width:5%;margin-left:-2.5%;height:30%;border-radius:99px;background:#2A2233;transform-origin:50% 100%}
+.b-reloj i+i{width:3.4%;margin-left:-1.7%;height:41%}
+.b-reloj::after{content:"";position:absolute;inset:46%;border-radius:50%;background:#2A2233}
+/* medidas: las escribe 3d/barrio-web.py */
+.m-inicio{--x:0.0;--w:7.4}
+.m-servicios{--x:7.4;--w:16.2}
+.m-plantillas{--x:23.6;--w:7}
+.m-mantenimiento{--x:30.6;--w:9.6}
+.m-seguridad{--x:40.2;--w:12.0}
+.m-calidad{--x:52.2;--w:9.6}
+.m-contratar{--x:61.8;--w:7.4}
+.m-nosotros{--x:69.2;--w:10.4}
+.b-reloj{left:47.157%;top:24.485%;width:5.686%;height:15.868%}
+.p-vitrina .cristal{left:9.291%;top:2.097%;width:81.418%;height:73.277%}
+/* fin medidas */
+/* ---------- el viaje: la calle pasa por delante hasta el edificio de la página ---------- */
+.viaje{position:absolute;inset:auto 0 0;width:100%;pointer-events:none}
+.viajando .c-plano{opacity:0;animation:planoYa 0s 2.4s forwards}
+/* si el guion no llega, la calle sale igual */
+@keyframes planoYa{to{opacity:1}}
+.viajando .c-astro{visibility:hidden}
+/* la página que se deja aguanta hasta que el viaje ha arrancado (.anda, en js/barrio.js) y se desvanece encima de él */
+::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:.24s linear both seVa}
+.viajando:not(.anda)::view-transition-old(root){animation-play-state:paused}
+::view-transition-new(root){mix-blend-mode:normal;animation:none}
+@keyframes seVa{to{opacity:0}}
+/* ---------- los apartados ---------- */
+.b-sec{position:relative;padding-top:var(--aire)}
+.b-sec h2{font-size:clamp(32px,4.3vw,60px);line-height:1;max-width:19ch}
+.b-sec h3{font-size:clamp(21px,1.8vw,25px);line-height:1.12}
+.b-dice{max-width:46ch;margin:18px 0 0;color:var(--suave);font-size:clamp(17px,1.35vw,19px)}
+.b-dice a,.b-lista a,.b-dudas a,.b-nota a,.b-pasos a{color:var(--tinta);text-underline-offset:4px}
+.b-cab{display:grid;grid-template-columns:1.28fr .72fr;gap:18px 48px;align-items:end}
+.b-cab .b-dice{margin:0}
+.b-nota{color:var(--suave);max-width:70ch;margin:clamp(40px,6vh,64px) 0 0}
+.b-lista{list-style:none;margin:0;padding:0;display:grid;gap:22px 48px;color:var(--suave)}
+.b-lista b{display:block;color:var(--tinta);font-size:18px;line-height:1.3;margin-bottom:3px}
+.b-lista.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* una escena a lo ancho, que se funde con el fondo por los cuatro lados */
+.b-escena{--orilla:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 12% 84%,transparent);position:relative;-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
+.b-escena>img{width:100%;height:auto}
+/* ---------- la calle del pie: el mapa de la web, de noche. Encendido, el edificio en el que estás ---------- */
+.b-pie{--v:max(15px,calc(100vw/83));--alto:8.32;position:relative;overflow:hidden;margin-top:var(--aire);padding-top:clamp(40px,7vh,80px);text-align:center;background:linear-gradient(var(--fondo),#1C1038 86%)}
+.b-pie h2{font-size:clamp(34px,4.7vw,66px);line-height:1;max-width:none;letter-spacing:-.035em}
+.b-pie p{color:#CFC3E6;font-size:clamp(17px,1.35vw,19px);max-width:46ch;margin:16px auto 0}
+.b-pie .b-acc{margin-top:24px}
+.b-pie .b-acc .boton{min-height:54px;font-size:17px}
+.b-robot.obj3d{position:absolute;z-index:0;right:max(20px,5vw);bottom:calc(var(--alto)*var(--v) + .55vw);width:clamp(170px,17vw,270px);height:auto;aspect-ratio:1;margin:0;animation:none}
+.b-mapa{position:relative;z-index:1;margin-top:clamp(14px,4vh,44px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.b-mapa::-webkit-scrollbar{display:none}
+.b-mapa ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;width:max-content;min-width:100%;background:linear-gradient(#0000 calc(var(--alto)*var(--v)),#2A2140 0 calc(100% - 2px),transparent 0)}
+.b-mapa a{position:relative;display:block;width:calc(var(--w)*var(--v));padding-top:calc(var(--alto)*var(--v));text-decoration:none;color:#D9CFEE}
+.b-mapa i{position:absolute;inset:0 0 auto;height:calc(var(--alto)*var(--v));background:url(../render/barrio/pie.webp) calc(var(--x)*-1*var(--v)) 0/auto 100% no-repeat;opacity:.42;transition:opacity .3s}
+.b-mapa a:hover i,.b-mapa a:focus-visible i,.b-mapa a[aria-current] i{opacity:1}
+.b-mapa b{display:block;padding:11px 4px 16px;font:700 clamp(14px,1.15vw,17px)/1.2 var(--t);white-space:nowrap}
+.b-mapa a:hover b,.b-mapa a[aria-current] b{color:#fff}
+.b-mapa a[aria-current] b::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.45em;background:var(--led2)}
+.b-mapa a:focus-visible{outline-offset:-4px}
+.pie{border-top:0}
+@media (max-width:980px){
+  .b-cab{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:720px){
+  .b-sec h2{font-size:clamp(31px,8.6vw,42px)}
+  .b-texto{padding-top:86px}
+  .b-texto h1{font-size:clamp(33px,9.6vw,44px)}
+  .b-texto p{font-size:16.5px;margin-top:12px}
+  .b-acc{margin-top:16px}
+  .c-astro{left:auto;right:9vw;top:44svh}
+  .c-astro.luna{right:9vw;top:27svh}
+  .b-lista.dos{grid-template-columns:minmax(0,1fr)}
+  /* en la llegada bastan los botones de la cabecera: los flotantes salen al bajar */
+  .en-calle .muelle{opacity:0;visibility:hidden}
+  .muelle{transition:opacity .3s,visibility .3s}
+  .b-pie{--v:21px}
+  .b-mapa{margin-top:132px}
+  .b-robot.obj3d{width:160px;right:12px;bottom:calc(var(--alto)*var(--v) + 6px)}
+  .b-mapa ul{padding-inline:16px;justify-content:flex-start}
+  .b-pie h2{font-size:clamp(33px,9.6vw,44px)}
+}
+/* móviles bajitos: no queda cielo para el sol ni la luna */
+@media (max-width:720px) and (max-height:640px){
+  .c-astro{display:none}
+}
+/* móvil tumbado y portátiles muy bajos: titular en una línea y sin frase */
+@media (max-height:520px) and (min-width:560px){
+  .b-hero{min-height:360px}
+  .b-texto{padding-top:84px}
+  .b-texto h1{font-size:clamp(22px,min(7.6svh,4.4vw),34px);max-width:none}
+  .b-texto p{display:none}
+  .b-acc{margin-top:8px}
+}

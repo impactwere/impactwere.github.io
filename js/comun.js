@@ -1,4 +1,4 @@
-/* ImpactWere · código común a todas las páginas: datos de las plantillas, fondo animado, luz del cursor y menú.
+/* ImpactWere · código común a todas las páginas: datos de las plantillas, modo ahorro y menú. La calle va aparte, en js/barrio.js.
    Cada página añade el suyo (js/movil.js, js/plantillas.js, js/panel.js, js/solicitud.js, js/extras.js). */
 // ---------- configuración del grupo: cambiar aquí ----------
 const CONFIG = { telefono: '699 41 63 66', whatsapp: '34699416366' }; // teléfono que se ve en la web y número de WhatsApp con prefijo, sin espacios ni +
@@ -59,11 +59,6 @@ const ORDEN = ['gym', 'auto', 'rest', 'pelu', 'este', 'fisio', 'dental', 'vet', 
 
 let colorFondo = css('--gym') || '#A07BE0'; let plantillaActiva = 'gym';
 function colorActivo(k) { plantillaActiva = k; raiz.style.setProperty('--c', `var(${PLANTILLAS[k].color})`); colorFondo = css(PLANTILLAS[k].color) || colorFondo; }
-function palabraTitular(k) { const w = PLANTILLAS[k].palabra; $('rota').innerHTML = `${ic(PLANTILLAS[k].icono)}<span>${w}</span>`; }
-
-// ---------- cinta de funciones ----------
-const CINTA = [['h02-01', 'Reservas', '--gym'], ['h03-01', 'Pagos por Bizum', '--led'], ['h01-11', 'Listas de espera', '--auto'], ['h01-07', 'Recordatorios', '--rest'], ['h02-10', 'Avisos al equipo', '--pelu'], ['h05-01', 'Prácticas', '--auto'], ['h06-14', 'Menú del día', '--rest'], ['h07-01', 'Citas por profesional', '--pelu'], ['h04-05', 'Clases con plazas', '--gym'], ['h02-15', 'Bajas apuntadas', '--led'], ['h01-16', 'Lo que no sabe, lo pregunta', '--auto'], ['h01-13', 'También en inglés', '--rest']];
-if ($('cinta')) $('cinta').innerHTML = [...CINTA, ...CINTA].map(([f, t, c]) => `<span style="--k:var(${c})">${ic(f)}${t}</span>`).join('');
 
 // la intro del logotipo tapa la portada unos segundos (js/intro.js): lo que no hace falta debajo espera a que acabe
 const hayIntro = () => raiz.classList.contains('iw-intro');
@@ -89,97 +84,18 @@ const ritmo = (() => {
 })();
 window.ritmo = ritmo;
 
-// ---------- fondo: rejilla de puntos y burbujas de chat que suben y se enlazan ----------
-const campo = (() => {
-  // la portada tiene su propia escena (la calle, js/calle.js): ahí no hay fondo animado
-  if (document.body.classList.contains('pagina-inicio')) return { destello() {}, empuja() {}, sigue() {} };
-  const cv = $('fondo'); const cx = cv.getContext('2d');
-  let W = 0, H = 0; const burbujas = []; let destello = 0; let corriendo = false; let mx = -999, my = -999;
-  function medir() { const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (reducido) dibujar(); }
-  // las piezas que flotan: una tira de ocho fotos de Blender (si no carga, se dibujan los bocadillos de línea de siempre)
-  let piezas = null; { const im = new Image(); im.onload = () => { piezas = im; if (reducido || hayIntro()) dibujar(); }; im.src = '/render/piezas.webp'; }
-  function nueva(yo, abajo, chat) {
-    burbujas.push({ x: yo ? W * (.6 + Math.random() * .36) : W * (.01 + Math.random() * .3), y: abajo ? H + 30 : Math.random() * H, w: 46 + Math.random() * 70, h: 22 + Math.random() * 10, v: .2 + Math.random() * .3, yo, a: abajo ? 0 : 1, ox: 0, oy: 0, s: chat ? (yo ? 0 : 1) : Math.floor(Math.random() * 8), r: (Math.random() - .5) * .5, vr: (Math.random() - .5) * .003 });
-    if (burbujas.length > 28) burbujas.shift();
-  }
-  function forma(x, y, w, h, r, cola) {
-    cx.beginPath(); cx.moveTo(x + r, y); cx.lineTo(x + w - r, y); cx.quadraticCurveTo(x + w, y, x + w, y + r); cx.lineTo(x + w, y + h - r); cx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    if (cola > 0) { cx.lineTo(x + w - 6, y + h); cx.lineTo(x + w + 5, y + h + 6); cx.lineTo(x + w - 14, y + h); }
-    cx.lineTo(x + r, y + h); if (cola < 0) { cx.lineTo(x + 14, y + h); cx.lineTo(x - 5, y + h + 6); cx.lineTo(x + 6, y + h); }
-    cx.quadraticCurveTo(x, y + h, x, y + h - r); cx.lineTo(x, y + r); cx.quadraticCurveTo(x, y, x + r, y); cx.closePath();
-  }
-  let puntos = null;
-  function dibujar(cuantos = 1) {   // k: cuántos fotogramas de 60 Hz han pasado (el fondo se pinta a 30)
-    cx.clearRect(0, 0, W, H);
-    if (!puntos) { const t = document.createElement('canvas'); t.width = 28; t.height = 56; const c = t.getContext('2d'); c.fillStyle = '#1A2742'; c.fillRect(0, 0, 1.4, 1.4); c.fillRect(14, 28, 1.4, 1.4); puntos = cx.createPattern(t, 'repeat'); }
-    cx.save(); cx.translate(0, -((scrollY * .15) % 56)); cx.fillStyle = puntos; cx.globalAlpha = .6; cx.fillRect(0, 0, W, H + 56); cx.restore();
-    for (const b of burbujas) {
-      if (!reducido) b.y -= b.v * cuantos; b.a = Math.min(1, b.a + .02 * cuantos);
-      const dx = b.x + b.w / 2 - mx, dy = b.y - my; const d = Math.hypot(dx, dy); const fuerza = d < 190 ? (1 - d / 190) * (piezas ? 54 : 24) : 0;
-      const sua = Math.min(1, .1 * cuantos); b.ox += ((d ? dx / d : 0) * fuerza - b.ox) * sua; b.oy += ((d ? dy / d : 0) * fuerza - b.oy) * sua;
-      const vis = Math.min(1, Math.max(0, b.y / (H * .3))) * b.a; if (vis <= 0) continue;
-      const col = b.yo ? '#25D366' : colorFondo; const x = b.x + b.ox, y = b.y + b.oy;
-      if (piezas) {   // pieza renderizada en Blender: gira despacio y, si el cursor la empuja, un poco más
-        if (!reducido) b.r += (b.vr * (b.s < 2 ? .3 : 1) + fuerza * .0012 * Math.sign(b.vr || 1)) * cuantos;
-        const t = b.w * .92, k = (b.w - 46) / 70;   // las grandes están «más cerca»: más opacas
-        cx.save(); cx.translate(x + b.w / 2, y + b.h / 2); cx.rotate(b.s < 2 ? Math.sin(b.r * 3) * .22 : b.r);
-        cx.globalAlpha = (.2 + k * .45) * (x < W * .5 && W > 720 ? .7 : 1) * vis;   // más tenues en la mitad del texto
-        cx.drawImage(piezas, b.s * 200, 0, 200, 200, -t / 2, -t / 2, t, t); cx.restore();
-        continue;
-      }
-      forma(x, y, b.w, b.h, 9, b.yo ? 1 : -1);
-      cx.globalAlpha = .34 * vis; cx.lineWidth = 1.1; cx.strokeStyle = col; cx.stroke();
-      cx.globalAlpha = .05 * vis; cx.fillStyle = col; cx.fill();
-      cx.globalAlpha = .22 * vis; cx.fillRect(x + 9, y + 8, b.w * .55, 2); cx.fillRect(x + 9, y + 14, b.w * .35, 2);
-    }
-    cx.lineWidth = 1; cx.strokeStyle = colorFondo;
-    for (let i = 0; i < burbujas.length; i++) for (let j = i + 1; j < burbujas.length; j++) {
-      const p = burbujas[i], q = burbujas[j]; const d = Math.hypot(p.x - q.x, p.y - q.y);
-      if (d < 190) { cx.globalAlpha = (1 - d / 190) * (piezas ? .07 : .11) * Math.min(p.a, q.a); cx.beginPath(); cx.moveTo(p.x + p.ox + p.w / 2, p.y + p.oy + p.h / 2); cx.lineTo(q.x + q.ox + q.w / 2, q.y + q.oy + q.h / 2); cx.stroke(); }
-    }
-    if (destello > 0) { cx.globalAlpha = destello * .12; const g = cx.createRadialGradient(W * .78, H * .45, 0, W * .78, H * .45, W * .5); g.addColorStop(0, '#9D4DFF'); g.addColorStop(1, 'rgba(255,90,71,0)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); destello = Math.max(0, destello - .02 * cuantos); }
-    cx.globalAlpha = 1;
-    for (let i = burbujas.length - 1; i >= 0; i--) if (burbujas[i].y < -60) burbujas.splice(i, 1);
-    if (!reducido && burbujas.length < (W < 720 ? 8 : 12) && Math.random() < .012 * cuantos) nueva(Math.random() < .5, true);
-  }
-  // el fondo se dibuja a 30 fotogramas por segundo (se mueve despacio: no se nota y deja sitio a los modelos 3D y al scroll)
-  let ultimo = 0;
-  function bucle(t) {
-    if (document.hidden || reducido || ritmo.nivel > 1 || raiz.classList.contains('iw-video')) { corriendo = false; return; }   // nivel 2 de ahorro (o un vídeo en marcha): el fondo se queda quieto
-    const dt = t - ultimo; if (dt >= (ritmo.nivel ? 62 : 30)) { dibujar(ultimo ? Math.min(4, dt / 16.7) : 1); ultimo = t; }
-    requestAnimationFrame(bucle);
-  }
-  function arranca() { if (!corriendo && !reducido) { corriendo = true; ultimo = 0; requestAnimationFrame(bucle); } }
-  medir(); for (let i = 0; i < (innerWidth < 720 ? 7 : 12); i++) nueva(i % 2 === 0, false);
-  addEventListener('resize', medir); document.addEventListener('visibilitychange', () => { if (!hayIntro()) arranca(); });
-  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  if (reducido) dibujar(); else { dibujar(); trasIntro(arranca); }
-  return { destello() { destello = 1; }, empuja(yo) { if (!reducido) nueva(yo, true, true); }, sigue() { if (!hayIntro()) arranca(); } };
-})();
-
-// ---------- mientras suena un vídeo, el fondo animado se para: todo el trabajo del navegador es para el vídeo ----------
+// ---------- mientras suena un vídeo, lo demás se para: todo el trabajo del navegador es para el vídeo ----------
 (() => {
   const algunoSuena = () => [...document.querySelectorAll('video')].some((x) => !x.paused && !x.ended);
   document.addEventListener('play', (e) => { if (e.target.tagName === 'VIDEO') raiz.classList.add('iw-video'); }, true);
   for (const t of ['pause', 'ended', 'emptied']) document.addEventListener(t, (e) => {
     if (e.target.tagName !== 'VIDEO' || algunoSuena()) return;
-    raiz.classList.remove('iw-video'); campo.sigue();
+    raiz.classList.remove('iw-video');
   }, true);
 })();
 
 // ---------- bajar suave a los apartados, pero solo dentro de la página: al llegar desde otra («Hablemos») se cae directo en el sitio ----------
 addEventListener('load', () => setTimeout(() => raiz.classList.add('suave'), 400));
-
-// ---------- luz del cursor, tarjetas iluminadas y palabras gigantes ----------
-// en su elemento y nunca en <html>: una variable puesta en la raíz rehace el estilo de la página entera en cada movimiento
-let pendL = false; let ex = 0, ey = 0; const veloLuz = document.querySelector('.velo');
-if (veloLuz) addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; if (!pendL) { pendL = true; requestAnimationFrame(() => { veloLuz.style.setProperty('--mx', ex + 'px'); veloLuz.style.setProperty('--my', ey + 'px'); pendL = false; }); } }, { passive: true });
-document.addEventListener('pointermove', (e) => { const t = e.target.closest?.('.luz'); if (!t) return; const r = t.getBoundingClientRect(); t.style.setProperty('--x', `${e.clientX - r.left}px`); t.style.setProperty('--y', `${e.clientY - r.top}px`); }, { passive: true });
-const palabras = [...document.querySelectorAll('.palabra')];
-function alScroll() {
-  if (!reducido) for (const p of palabras) { const r = p.parentElement.getBoundingClientRect(); p.style.setProperty('--p', ((innerHeight - r.top) / (innerHeight + r.height)).toFixed(3)); }
-}
-addEventListener('scroll', () => requestAnimationFrame(alScroll), { passive: true }); alScroll();
 
 // ---------- menú: la píldora marca la página actual y se desliza a la que pulsas; en el móvil la barra se desliza ----------
 (() => {
@@ -243,78 +159,10 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
   if (destino) location.replace(destino);
 })();
 
-// ---------- móvil: sin cursor, los iconos grandes de la portada giran con el scroll ----------
-(() => {
-  if (reducido || (fino && innerWidth > 720)) return;
-  const grandes = [...document.querySelectorAll('.gran')].filter((g) => g.querySelector('.giro')); if (!grandes.length) return;
-  let pend = false;
-  const gira = () => {
-    pend = false;
-    grandes.forEach((g) => {
-      const r = g.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-      const k = Math.min(1, Math.max(0, (r.top + r.height * .3) / innerHeight));
-      g.style.setProperty('--f', Math.round((1 - k) * 12)); g.classList.add('dentro');
-    });
-  };
-  addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(gira); } }, { passive: true }); gira();
-})();
-
-// ---------- tarjetas que se inclinan hacia el cursor ----------
-(() => {
-  if (reducido || !fino || innerWidth <= 720) return;
-  const SEL = '.gran, .srv, .capa-c, .caso, .tienda-m, .etapas li, .oferta, .cifra, .dir, .paso-c';
-  document.querySelectorAll(SEL).forEach((el) => {
-    el.classList.add('inclina');
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      const fuerza = Math.min(9, 2200 / Math.max(r.width, 1));   // las tarjetas anchas se inclinan menos
-      el.style.setProperty('--f', Math.round((x + .5) * 12));   // fotograma de los iconos que giran
-      el.style.setProperty('--ry', (x * fuerza).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * fuerza).toFixed(2) + 'deg'); el.classList.add('dentro');
-    });
-    el.addEventListener('pointerleave', () => el.classList.remove('dentro'));
-  });
-})();
-
-// ---------- telón de fondo: tres capas renderizadas que se mueven a distinta velocidad con el ratón y el scroll ----------
-(() => {
-  if (document.body.classList.contains('pagina-inicio')) return;
-  const t = document.createElement('div'); t.className = 'telon'; t.setAttribute('aria-hidden', 'true');
-  t.innerHTML = '<i class="t-lejos"><b></b></i><i class="t-media"><b></b></i><i class="t-cerca"><b></b></i>';
-  document.body.prepend(t);
-  if (reducido) return;
-  let px = 0, py = 0, ox = 0, oy = 0, s = 0, os = 0, vivo = false;
-  const mide = () => { const max = document.documentElement.scrollHeight - innerHeight; os = max > 0 ? Math.min(1, scrollY / max) : 0; arranca(); };
-  function paso() {
-    px += (ox - px) * 0.06; py += (oy - py) * 0.06; s += (os - s) * 0.12;
-    t.style.setProperty('--px', px.toFixed(4)); t.style.setProperty('--py', py.toFixed(4)); t.style.setProperty('--s', s.toFixed(4));
-    if (Math.abs(ox - px) + Math.abs(oy - py) + Math.abs(os - s) > 0.0015 && !document.hidden) requestAnimationFrame(paso); else vivo = false;
-  }
-  function arranca() { if (!vivo) { vivo = true; requestAnimationFrame(paso); } }
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; ox = e.clientX / innerWidth * 2 - 1; oy = e.clientY / innerHeight * 2 - 1; arranca(); }, { passive: true });
-  addEventListener('scroll', mide, { passive: true }); addEventListener('resize', mide); mide();
-})();
-
-// ---------- aparición al hacer scroll: las tarjetas entran una tras otra al verse ----------
-(() => {
-  if (reducido || !('IntersectionObserver' in window)) return;
-  const SEL = '.gran, .mini, .srv, .capa-c, .caso, .tienda-m, .paso-f, .cifra, .incluye li, .monitor, .etapas li, .cierre-caja, .cabeza, .cabeza-c, .ventana, .puntos li';
-  const els = [...document.querySelectorAll(SEL)].filter((el) => !el.closest('.hero-p, .portada'));
-  if (!els.length) return;
-  const obs = new IntersectionObserver((es) => {
-    es.filter((e) => e.isIntersecting).forEach((e, n) => {
-      obs.unobserve(e.target);
-      const hermanos = [...e.target.parentElement.children].filter((x) => x.classList.contains('rev'));
-      const retraso = Math.min(hermanos.indexOf(e.target), 6) * 70;
-      setTimeout(() => { e.target.classList.add('visto'); setTimeout(() => e.target.classList.remove('rev', 'visto'), 700); }, retraso);
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  els.forEach((el) => { el.classList.add('rev'); obs.observe(el); });
-})();
-
 // ---------- lo que no está a la vista no se anima ----------
 // Una animación en marcha obliga al navegador a trabajar en cada fotograma aunque quede fuera de la pantalla.
 (() => {
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('no-se-ve', !e.isIntersecting)), { rootMargin: '60px' });
-  document.querySelectorAll('main > section, .cierre-pag, .gran-ico.giro, #cinta, .monitor, .ventana, .boveda').forEach((e) => io.observe(e));
+  document.querySelectorAll('main > section, .b-pie, .ventana').forEach((e) => io.observe(e));
 })();

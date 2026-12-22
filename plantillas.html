@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -28,14 +28,19 @@
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Demos de webs, tiendas y asistentes por sector · ImpactWere</title>
 <meta name="description" content="Prueba una reserva, recorre una tienda o abre el panel. Explora trece tipos de negocio y cuatro tiendas con datos de demostración.">
@@ -43,17 +48,13 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:description" content="Prueba una reserva, recorre una tienda o abre el panel. Explora trece tipos de negocio y cuatro tiendas con datos de demostración.">
 <meta property="og:url" content="https://impactwere.com/plantillas.html">
 <link rel="canonical" href="https://impactwere.com/plantillas.html">
-<link rel="stylesheet" href="css/previa.css">
+<link rel="stylesheet" href="css/paginas.css">
 <link rel="stylesheet" href="css/plantillas.css">
 <script src="js/plantillas.js" defer></script>
 <script src="js/panel.js" defer></script>
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
-<link rel="stylesheet" href="css/servicios.css">
 </head>
-<body class="pagina-plantillas">
+<body class="pagina-plantillas en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -80,36 +81,38 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <div class="pl-barra-caja" id="plBarraCaja">
-    <div class="pl-barra" role="tablist" aria-label="Tipo de negocio" id="plBarra"></div>
-    <button type="button" class="pl-fl pl-ant" id="plAnt" aria-label="Ver los negocios anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="pl-fl pl-sig" id="plSig" aria-label="Ver más negocios" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </div>
-  <section class="pl-hero" id="plantillas" style="--k:var(--gym)" aria-labelledby="plT">
-    <div class="pl-fondo" aria-hidden="true"><span class="pl-foto" id="plFoto"></span><span class="pl-luz"></span><span class="pl-suelo"></span><span class="pl-iconos" id="plIconos"></span></div>
-    <div class="env">
-      <div class="pl-cab">
-        <span class="antetitulo"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Plantillas · web, asistente y panel</span>
-        <h1 id="plT" class="como-h2">Prueba una demo de <span class="trazo">tu sector</span></h1>
-      </div>
-      <div class="pl-escena" id="plEscena" role="tabpanel" aria-labelledby="pl-gym">
-        <div class="pl-aparatos">
-          <div class="obj3d pl-portatil" id="plPortatil" data-3d="3d/portatil.glb" data-zoom="0.98" data-una-vez data-fija data-pantallas="" data-angulo="-0.32" data-alto="0.3" aria-hidden="true"><img class="obj-reserva" src="render/modelo-portatil.webp" alt="" width="900" height="786" decoding="async"></div>
-          <div class="pl-movil" aria-hidden="true"><span class="pl-movil-isla"></span><div class="pl-movil-pantalla"><img id="plMovil" src="previa/gimnasio-m.webp" alt="" width="780" height="3800" decoding="async"></div></div>
-        </div>
-        <div class="pl-info" id="plInfo" aria-live="polite"></div>
-      </div>
+  <!-- la fila: diecisiete locales de la calle; se pasea con el dedo, las flechas o el desplegable (js/plantillas.js) -->
+  <section class="b-hero pl-hero" id="plantillas" aria-labelledby="plT">
+    <div class="env b-texto">
+      <h1 id="plT">Prueba una demo de tu sector</h1>
+      <p>Trece plantillas y cuatro tiendas online. Entra en la que más se parezca a tu negocio.</p>
+      <div class="pl-elige"><button type="button" class="pl-fl pl-ant" id="plAnt" aria-label="Local anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pl-forma"><label class="oculto" for="plSel">Tipo de negocio</label><select id="plSel"></select><a class="boton p" id="plEntra" href="#escaparate">Entrar</a></div><button type="button" class="pl-fl pl-sig" id="plSig" aria-label="Local siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
+    <!-- calle:fila -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio"><div aria-hidden="true"><img src="render/barrio/t-moda-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-moda-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" data-k="moda" tabindex="-1"></button></div><div aria-hidden="true"><img src="render/barrio/t-perfumeria-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-perfumeria-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" data-k="perfumeria" tabindex="-1"></button></div><div aria-hidden="true"><img src="render/barrio/t-alimentacion-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-alimentacion-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" data-k="alimentacion" tabindex="-1"></button></div><div><img src="render/barrio/t-gimnasio-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-gimnasio-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-gym" data-k="gym" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Gimnasio"></button></div><div><img src="render/barrio/t-autoescuela-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-autoescuela-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-auto" data-k="auto" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Autoescuela"></button></div><div><img src="render/barrio/t-restaurante-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-restaurante-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-rest" data-k="rest" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Restaurante"></button></div><div><img src="render/barrio/t-peluqueria-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-peluqueria-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-pelu" data-k="pelu" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Peluquería"></button></div><div><img src="render/barrio/t-estetica-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-estetica-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-este" data-k="este" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Estética"></button></div><div><img src="render/barrio/t-fisioterapia-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-fisioterapia-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-fisio" data-k="fisio" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Fisioterapia"></button></div><div><img src="render/barrio/t-dental-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-dental-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-dental" data-k="dental" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Clínica dental"></button></div><div><img src="render/barrio/t-veterinaria-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-veterinaria-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-vet" data-k="vet" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Veterinaria"></button></div><div><img src="render/barrio/t-clinica-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-clinica-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-clin" data-k="clin" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Clínica"></button></div><div><img src="render/barrio/t-academia-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-academia-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-acad" data-k="acad" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Academia"></button></div><div><img src="render/barrio/t-optica-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-optica-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-opt" data-k="opt" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Óptica"></button></div><div><img src="render/barrio/t-taller-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-taller-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-taller" data-k="taller" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Taller"></button></div><div><img src="render/barrio/t-escuela-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-escuela-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-escuela" data-k="escuela" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Escuela infantil"></button></div><div><img src="render/barrio/t-suplementos-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-suplementos-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-suplementos" data-k="suplementos" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Tienda de suplementos"></button></div><div><img src="render/barrio/t-moda-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-moda-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-moda" data-k="moda" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Tienda de moda"></button></div><div><img src="render/barrio/t-perfumeria-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-perfumeria-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-perfumeria" data-k="perfumeria" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Perfumería"></button></div><div><img src="render/barrio/t-alimentacion-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-alimentacion-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" role="tab" id="pl-alimentacion" data-k="alimentacion" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Tienda de alimentación"></button></div><div aria-hidden="true"><img src="render/barrio/t-gimnasio-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-gimnasio-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" data-k="gym" tabindex="-1"></button></div><div aria-hidden="true"><img src="render/barrio/t-autoescuela-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-autoescuela-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" data-k="auto" tabindex="-1"></button></div><div aria-hidden="true"><img src="render/barrio/t-restaurante-dia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><img class="c-noche" data-src="render/barrio/t-restaurante-noche.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"><button type="button" data-k="rest" tabindex="-1"></button></div></div></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
+    <img class="pl-robot" src="render/robot.webp" alt="" width="720" height="720" decoding="async">
   </section>
 
-  <section class="seccion pl-sec" id="video" aria-labelledby="plVideoT">
+  <!-- el escaparate del local elegido: su web de escritorio detrás del cristal y la del móvil, delante -->
+  <section class="b-sec pl-local" id="escaparate" role="tabpanel" aria-labelledby="pl-gym">
+    <div class="p-vitrina" id="plVitrina">
+      <img class="v-foto" src="render/barrio/vitrina.webp" alt="" width="1920" height="1183" loading="lazy" decoding="async">
+      <a class="cristal" id="plCristal" target="_blank" rel="noopener"><img id="plWeb" alt="" width="1440" height="756" decoding="async"><video id="plPasea" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></a>
+      <div class="pl-movil" aria-hidden="true"><div class="pl-movil-pantalla"><img id="plMovil" alt="" width="780" height="3800" loading="lazy" decoding="async"></div></div>
+    </div>
+    <div class="env pl-ficha" id="plInfo" aria-live="polite"></div>
+    <noscript><div class="env"><p class="b-dice">Abre los ejemplos directamente: <a href="https://impactwere.com/oficios-web/">webs por oficio</a> y <a href="tiendas/">tiendas online</a>.</p></div></noscript>
+  </section>
+
+  <section class="b-sec" id="video" aria-labelledby="plVideoT">
+    <div class="env b-cab"><h2 id="plVideoT">Así se usa en <span id="plVidNombre">un gimnasio</span></h2><p class="b-dice" id="plVidTxt">Un minuto de grabación de pantalla con datos de demostración.</p></div>
     <div class="env">
-      <div class="cabeza">
-        <div><span class="antetitulo" id="plVidAnte"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>El vídeo · grabado funcionando</span><h2 id="plVideoT">Así se usa en <span class="trazo" id="plVidNombre">un gimnasio</span>.</h2></div>
-        <p class="entradilla" id="plVidTxt">Un minuto de grabación de pantalla con datos de demostración.</p>
-      </div>
       <div class="pl-visor" id="plVisor">
-        <div class="pantalla-v" id="plPanel" style="--k:var(--gym)" tabindex="-1">
+        <div class="pantalla-v" id="plPanel" tabindex="-1">
           <video id="plVideo" playsinline webkit-playsinline preload="metadata" poster="video/gimnasio.jpg" src="video/gimnasio.mp4"></video>
           <p class="aviso-v" id="plAviso" role="status" hidden></p>
           <span class="sello" id="plSello"><i class="ic" style="--i:url(/iconos/h04-01.png)"></i>Gimnasio · 57 s</span>
@@ -127,30 +130,13 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
             </div>
         </div>
       </div>
-      <ul class="pl-tiendas" id="tiendas" aria-label="Tiendas de ejemplo" hidden>
-        <li class="pl-tienda" style="--k:var(--t-suple)"><span class="pl-tienda-foto"><img src="ejemplos/suplementos.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>Forja Nutrición</b><small>Tienda de suplementos</small></span><span class="pl-tienda-l"><a href="tiendas/suplementos/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de suplementos en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/suplementos/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de suplementos en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pl-tienda" style="--k:var(--t-moda)"><span class="pl-tienda-foto"><img src="ejemplos/moda.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>Lona &amp; Hilo</b><small>Tienda de moda</small></span><span class="pl-tienda-l"><a href="tiendas/moda/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de moda en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/moda/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de moda en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pl-tienda" style="--k:var(--t-perfu)"><span class="pl-tienda-foto"><img src="ejemplos/perfumeria.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>Ámbar y Lirio</b><small>Tienda de perfumería</small></span><span class="pl-tienda-l"><a href="tiendas/perfumeria/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de perfumeria en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/perfumeria/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de perfumeria en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-        <li class="pl-tienda" style="--k:var(--t-alim)"><span class="pl-tienda-foto"><img src="ejemplos/alimentacion.jpg" alt="" width="960" height="504" loading="lazy" decoding="async"></span><span class="pl-tienda-t"><b>La Despensa de Olmo</b><small>Tienda de alimentación</small></span><span class="pl-tienda-l"><a href="tiendas/alimentacion/" target="_blank" rel="noopener" aria-label="Abrir la tienda de ejemplo de alimentacion en otra pestaña">Tienda<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="tiendas/alimentacion/gestion/" target="_blank" rel="noopener" aria-label="Abrir el panel de la tienda de alimentacion en otra pestaña">Panel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></li>
-      </ul>
     </div>
   </section>
 
-  <section class="seccion pl-sec" id="guia" aria-labelledby="guiaT">
+  <section class="b-sec" id="guia" aria-labelledby="guiaT">
     <div class="env">
-      <div class="cabeza">
-        <div><span class="antetitulo" style="color:var(--led2)"><i class="ic" style="--i:url(/iconos/h02-04.png)"></i>Guía</span><h2 id="guiaT">Cómo funciona en <span class="trazo" id="plGuiaNombre">tu gimnasio</span>.</h2></div>
-        <p class="entradilla">El asistente responde a las consultas habituales. Tu equipo puede abrir el panel en el navegador y continuar la conversación.</p>
-      </div>
-      <div class="pl-guia-bloque" id="panel">
-      <div class="flujo" role="img" aria-label="Cómo funciona: el cliente escribe, el asistente contesta y el panel recibe lo que necesita una persona">
-        <div class="paso-f luz" style="--k:var(--auto)"><span class="cuadro"><i class="ic" style="--i:url(/iconos/h01-04.png)"></i></span><span><b>Tu cliente escribe</b><small>cuando quiere, a cualquier hora</small></span></div>
-        <span class="hilo" aria-hidden="true"></span>
-        <div class="paso-f luz" style="--k:var(--led)"><span class="cuadro"><i class="ic" style="--i:url(/iconos/h01-12.png)"></i></span><span><b>El asistente resuelve</b><small>contesta, reserva y apunta lo que no sabe</small></span></div>
-        <span class="hilo dos" aria-hidden="true"></span>
-        <div class="paso-f luz" style="--k:var(--rest)"><span class="cuadro"><i class="ic" style="--i:url(/iconos/h02-14.png)"></i></span><span><b>Tu equipo decide</b><small>pagos, quejas y casos raros, con contexto</small></span></div>
-      </div>
-      <div class="panel-g">
+      <div class="b-cab"><h2 id="guiaT">Lo que pasa en el mostrador de <span id="plGuiaNombre">tu gimnasio</span></h2><p class="b-dice">Tu cliente escribe a cualquier hora, el asistente resuelve y tu equipo decide lo que necesita criterio. Pulsa tú los botones del panel.</p></div>
+      <div class="pl-panel" id="panel">
         <div class="ventana" id="ventana">
           <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span id="vNombre">Panel de tu negocio</span><em><i class="ic" style="--i:url(/iconos/h01-03.png)"></i><b id="vHechos">0 resueltos</b></em></div>
           <div class="v-cuerpo">
@@ -160,68 +146,62 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
           <div class="v-toast" id="pToast" aria-live="polite"></div>
           <svg class="cursor" id="pCursor" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
-        <div>
-          <ul class="puntos">
-            <li><span class="cuadro"><i class="ic" style="--i:url(/iconos/h02-02.png)"></i></span><h3>Primero, lo de hoy</h3><p>Pagos por confirmar, gente que pide hablar con alguien, huecos que se liberan. En orden.</p></li>
-            <li><span class="cuadro"><i class="ic" style="--i:url(/iconos/h01-02.png)"></i></span><h3>Contestas por el mismo chat</h3><p>Escribes desde el panel y al cliente le llega por WhatsApp. El bot se aparta mientras hablas tú.</p></li>
-            <li><span class="cuadro"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i></span><h3>Los imprevistos, con un botón</h3><p>Una clase que no se da o un día que cierras: avisa a los apuntados y deja de ofrecerlo.</p></li>
-          </ul>
-          <p class="pista"><i class="ic" style="--i:url(/iconos/h08-11.png)"></i>Pulsa tú los botones del panel</p>
-        </div>
-      </div>
-      </div>
-      <div class="pl-guia-bloque">
-        <h3 class="pl-guia-t">Cómo lo ponemos en marcha</h3>
-        <ol class="pl-pasos">
-          <li class="luz"><span class="num">1</span><h4>Demo con tu negocio</h4><p>Montamos la plantilla con tus horarios, precios y productos, para que veas cómo quedaría antes de decidir nada.</p></li>
-          <li class="luz"><span class="num">2</span><h4>Lo ajustamos contigo</h4><p>Textos, casos especiales y qué pasa siempre por una persona. Lo probamos con cientos de conversaciones simuladas.</p></li>
-          <li class="luz"><span class="num">3</span><h4>Prueba real y entrega</h4><p>Desde un móvil que no es nuestro: reservas, pagos de prueba y un reinicio del servidor sin perder nada. Después, 15 minutos para enseñar el panel a tu equipo.</p></li>
-          <li class="luz"><span class="num">4</span><h4>Lo mantenemos</h4><p>15 días de garantía de montaje y, a partir de ahí, mantenimiento mensual: vigilancia, copias, arreglos y tus cambios.</p></li>
-        </ol>
-      </div>
-      <div class="pl-guia-bloque">
-        <h3 class="pl-guia-t">A tener en cuenta</h3>
-        <ul class="pl-normas">
-          <li><i class="ic" style="--i:url(/iconos/h02-01.png)"></i><b>Lo que necesitamos de ti</b><span>Tus servicios o productos, horarios, precios y cómo sueles contestar a tus clientes.</span></li>
-          <li><i class="ic" style="--i:url(/iconos/h02-14.png)"></i><b>Tu equipo sigue mandando</b><span>El asistente se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</span></li>
-          <li><i class="ic" style="--i:url(/iconos/h01-13.png)"></i><b>Tus datos, tuyos</b><span>Nunca los vendemos ni los usamos para otra cosa que darte el servicio. <a href="seguridad.html">Cómo los protegemos</a></span></li>
-          <li><i class="ic" style="--i:url(/iconos/h08-11.png)"></i><b>Todo lo de esta página es de ejemplo</b><span>Los negocios, las personas y las conversaciones son inventados; lo que hacen la web, el asistente y el panel, no.</span></li>
+        <ul class="b-lista">
+          <li><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien, huecos que se liberan. En orden.</li>
+          <li><b>Contestas por el mismo chat</b>Escribes desde el panel y al cliente le llega por WhatsApp. El bot se aparta mientras hablas tú.</li>
+          <li><b>Los imprevistos, con un botón</b>Una clase que no se da o un día que cierras: avisa a los apuntados y deja de ofrecerlo.</li>
         </ul>
       </div>
     </div>
   </section>
-  <section class="iw-rutas">
-    <div class="env">
-      <h2>Webs por sector</h2>
-      <div>        <a href="web-peluquerias.html">Peluquerías <span aria-hidden="true">→</span></a>
-        <a href="web-clinicas.html">Clínicas <span aria-hidden="true">→</span></a>
-        <a href="web-gimnasios.html">Gimnasios <span aria-hidden="true">→</span></a>
-      </div>
+
+  <section class="b-sec" aria-labelledby="notaT">
+    <div class="env p-casos">
+      <h2 id="notaT">A tener en cuenta</h2>
+      <ul class="b-lista">
+        <li><b>Lo que necesitamos de ti</b>Tus servicios o productos, horarios, precios y cómo sueles contestar a tus clientes. Los pasos están en <a href="contratar.html#pasos">Contratar</a>.</li>
+        <li><b>Tu equipo sigue mandando</b>El asistente se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</li>
+        <li><b>Tus datos, tuyos</b>Nunca los vendemos ni los usamos para otra cosa que darte el servicio. <a href="seguridad.html">Cómo los protegemos</a>.</li>
+        <li><b>Todo lo de esta página es de ejemplo</b>Los negocios, las personas y las conversaciones son inventados; lo que hacen la web, el asistente y el panel, no. Más sobre webs para <a href="web-peluquerias.html">peluquerías</a>, <a href="web-clinicas.html">clínicas</a> y <a href="web-gimnasios.html">gimnasios</a>.</li>
+      </ul>
     </div>
   </section>
 </main>
 
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
+      <a class="c-ir" href="dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier en PDF</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton s" href="dossier/ImpactWere-Dossier-corporativo.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Dossier en PDF</a>
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" aria-current="page" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

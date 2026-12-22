@@ -1,4 +1,4 @@
-/* ---------- muelle de contacto (abajo a la derecha, en fila): teléfono, WhatsApp y asistente ---------- */
+/* ---------- muelle de contacto (abajo a la derecha): teléfono, WhatsApp y asistente ---------- */
 .muelle{position:fixed;z-index:34;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row;align-items:center;gap:10px;pointer-events:none}
 .mu-b{pointer-events:auto;display:inline-flex;align-items:center;gap:0;height:50px;min-width:50px;padding:0;border-radius:25px;border:1px solid var(--linea2);background:color-mix(in srgb,var(--capa2) 92%,transparent);color:var(--tinta);font:700 15px/1 var(--t);text-decoration:none;cursor:pointer;box-shadow:0 14px 30px -14px #000;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .25s,background .2s}
 .mu-b svg{width:22px;height:22px;margin:0 13px;flex:none}
@@ -16,6 +16,10 @@
 .mu-as{position:relative}
 .mu-as.nuevo{animation:muLate 2.6s 1.2s 2}
 @keyframes muLate{0%,100%{box-shadow:0 16px 36px -12px var(--led),0 0 0 0 #9D4DFF66}50%{box-shadow:0 16px 36px -12px var(--led),0 0 0 14px #9D4DFF00}}
+/* en el ordenador, en columna por el margen: en fila tapaba el texto */
+@media (min-width:981px){
+  .muelle{flex-direction:column;align-items:flex-end;right:max(10px,calc((100vw - 1440px)/4))}
+}
 .mu-panel{position:fixed;z-index:37;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(388px,calc(100vw - 24px));max-height:min(620px,calc(100svh - 120px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-radius:22px;overflow:hidden;border:1px solid var(--linea2);background:var(--fondo2);box-shadow:0 40px 80px -30px #000,0 0 0 1px #ffffff08;transform-origin:100% 100%;animation:muEntra .32s cubic-bezier(.2,.9,.3,1.15) both}
 .mu-panel[hidden]{display:none}
 @keyframes muEntra{from{opacity:0;transform:translateY(14px) scale(.94)}}
@@ -42,7 +46,8 @@
 .mu-acc a.wa{border-color:#25D36688;background:#25D3661f;color:#5CF29A}
 .mu-escribe{align-self:flex-start;display:flex;gap:4px;padding:13px 14px;border-radius:16px;border-bottom-left-radius:5px;background:var(--capa2);border:1px solid var(--linea)}
 .mu-escribe i{width:6px;height:6px;border-radius:50%;background:var(--suave);animation:muPunto 1s infinite}
-.mu-escribe i:nth-child(2){animation-delay:.15s}.mu-escribe i:nth-child(3){animation-delay:.3s}
+.mu-escribe i:nth-child(2){animation-delay:.15s}
+.mu-escribe i:nth-child(3){animation-delay:.3s}
 @keyframes muPunto{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .mu-pie{padding:10px 12px 12px;border-top:1px solid var(--linea);background:var(--fondo2);display:grid;gap:9px}
 .mu-chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
@@ -53,7 +58,8 @@
 .mu-form input:focus-visible,.mu-form textarea:focus-visible{outline:2px solid var(--led2);outline-offset:1px}
 .mu-panel.es-wa .mu-form textarea:focus-visible{outline-color:#25D366}
 .mu-env{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(140deg,#8235DE,#5921BE);color:#fff;cursor:pointer;transition:transform .2s}
-.mu-env:hover{transform:translateY(-2px) scale(1.04)}.mu-env:active{transform:scale(.94)}
+.mu-env:hover{transform:translateY(-2px) scale(1.04)}
+.mu-env:active{transform:scale(.94)}
 .mu-env svg{width:20px;height:20px}
 .mu-ir{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:16px;background:#1FAF55;color:#fff;font:800 15.5px/1 var(--t);text-decoration:none;transition:transform .2s,box-shadow .25s}
 .mu-ir:hover{transform:translateY(-2px);box-shadow:0 14px 28px -12px #25D366}
@@ -61,16 +67,25 @@
 .mu-nota{margin:0;font-size:12.5px;color:var(--tenue);text-align:center}
 @media (max-width:980px){
   .muelle{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:max(12px,env(safe-area-inset-right,0px));gap:8px}
-  .mu-b{height:46px;min-width:46px}.mu-b svg{margin:0 11px}
+  .mu-b{height:46px;min-width:46px}
+  .mu-b svg{margin:0 11px}
   .mu-tel{display:none}
-  .mu-as{height:54px;min-width:54px}.mu-as svg{margin:0 13px}
+  .mu-as{height:54px;min-width:54px}
+  .mu-as svg{margin:0 13px}
   .mu-panel{right:max(12px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));max-height:calc(100svh - 112px - env(safe-area-inset-top,0px))}
   .muelle.abierto .mu-b{display:none}
 }
-@media (prefers-reduced-motion:reduce){.mu-panel,.mu-m,.mu-acc,.mu-as.nuevo,.mu-escribe i{animation:none}}
-@media print{.muelle,.mu-panel{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .mu-panel,.mu-m,.mu-acc,.mu-as.nuevo,.mu-escribe i{animation:none}
+}
+@media print{
+  .muelle,.mu-panel{display:none}
+}
 .mu-as[aria-expanded="true"] span{max-width:0;opacity:0;padding:0}
 .muelle.abierto .mu-b:not(.mu-as){visibility:hidden}
 .mu-tel:not(:hover):not(:focus-visible) span{max-width:0;opacity:0;padding:0}
 .mu-tel:not(:hover):not(:focus-visible) svg{margin-right:13px}
-@media (min-width:1560px){.mu-tel:not(:hover):not(:focus-visible) span{max-width:170px;opacity:1;padding-right:18px}.mu-tel:not(:hover):not(:focus-visible) svg{margin-right:9px}}
+@media (min-width:1560px){
+  .mu-tel:not(:hover):not(:focus-visible) span{max-width:170px;opacity:1;padding-right:18px}
+  .mu-tel:not(:hover):not(:focus-visible) svg{margin-right:9px}
+}

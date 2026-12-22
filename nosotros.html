@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -28,14 +28,19 @@
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Equipo y contacto en Guadalajara · ImpactWere</title>
 <meta name="description" content="Habla con el equipo de ImpactWere en Guadalajara. Cuéntanos qué necesitas por teléfono, correo o WhatsApp y pide una demostración gratuita.">
@@ -44,12 +49,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:url" content="https://impactwere.com/nosotros.html">
 <link rel="canonical" href="https://impactwere.com/nosotros.html">
 <script src="js/solicitud.js" defer></script>
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-nosotros">
+<body class="pagina-nosotros en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -76,70 +79,47 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion hero-p" id="nosotros" style="--k:var(--led)">
-    <div class="env hero-p-env">
-      <div class="hero-p-txt">
-        <span class="antetitulo" style="color:var(--led)"><i class="ic" style="--i:url(/iconos/h01-15.png)"></i>Quiénes somos</span>
-        <h1>Tu equipo de diseño web en <span class="trazo">Guadalajara</span></h1>
-        <p class="entradilla">Somos un equipo pequeño de Guadalajara. Diseñamos webs, tiendas y asistentes de WhatsApp a partir de las preguntas que recibes cada día y de cómo organizas las citas o los pedidos.</p>
-        <ul class="ventajas">
-          <li><span class="cuadro" style="--k:var(--led)"><i class="ic" style="--i:url(/iconos/h02-14.png)"></i></span><span><b>Trato directo</b>Hablas siempre con quien lo construye, sin centralitas.</span></li>
-          <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(/iconos/h02-08.png)"></i></span><span><b>Probado a fondo</b>Cientos de conversaciones simuladas antes de encenderlo.</span></li>
-          <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(/iconos/h01-13.png)"></i></span><span><b>Tus datos, tuyos</b>Nunca los vendemos ni los usamos para otra cosa que darte el servicio.</span></li>
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero" id="nosotros">
+    <div class="env b-texto">
+      <h1>Tu equipo de diseño web en Guadalajara</h1>
+      <p>Hablas siempre con quien construye tu web, tu tienda o tu asistente.</p>
+      <div class="b-acc"><a class="boton p" href="#contacto">Cuéntanos tu negocio</a><a class="c-ir" href="servicios.html">Ver qué hacemos</a></div>
+    </div>
+    <!-- calle:nosotros -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano">
+<picture class="c-dia"><source media="(max-width:600px) and (orientation:portrait)" srcset="render/barrio/nosotros-dia-m.webp"><img src="render/barrio/nosotros-dia-2000.webp" srcset="render/barrio/nosotros-dia-2000.webp 2000w, render/barrio/nosotros-dia.webp 2600w" sizes="max(100vw, min(138.5vw, 186svh))" alt="Maqueta de una calle: la oficina de ImpactWere, con una cabina de teléfono y un buzón en la acera" width="2600" height="932" fetchpriority="high"></picture>
+<picture class="c-noche"><source media="(max-width:600px) and (orientation:portrait)" data-srcset="render/barrio/nosotros-noche-m.webp"><img data-src="render/barrio/nosotros-noche-2000.webp" data-srcset="render/barrio/nosotros-noche-2000.webp 2000w, render/barrio/nosotros-noche.webp 2600w" data-sizes="max(100vw, min(138.5vw, 186svh))" alt="" width="2600" height="932"></picture></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
+  </section>
+
+  <section class="b-sec" id="que-hacemos" aria-labelledby="queT">
+    <div class="env p-nos">
+      <h2 id="queT">Somos un equipo pequeño y trabajamos a partir de las preguntas que recibes cada día</h2>
+      <ul class="b-lista">
+          <li><b>Trato directo</b>Hablas siempre con quien lo construye, sin centralitas. La primera respuesta llega en 24 h laborables como máximo.</li>
+          <li><b>Probado a fondo</b>Cientos de conversaciones simuladas antes de encenderlo. Puedes probar <a href="plantillas.html">13 plantillas y 4 tiendas</a> de ejemplo.</li>
+          <li><b>Tus datos, tuyos</b>Nunca los vendemos ni los usamos para otra cosa que darte el servicio.</li>
         </ul>
-        <div class="botones"><a class="boton p" href="#contacto">Cuéntanos tu negocio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="boton s" href="plantillas.html">Ver las plantillas</a></div>
-      </div>
-      <div class="nos-lado">
-        <div class="obj3d obj-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.05" aria-hidden="true"><img class="obj-reserva" src="render/modelo-robot.webp" fetchpriority="high" alt="" width="900" height="640" decoding="async"><span class="obj-suelo"></span></div>
-        <div class="cifras-iw">
-          <div class="cifra luz"><b>13</b><span>plantillas de WhatsApp, una por oficio</span></div>
-          <div class="cifra luz"><b>4</b><span>tiendas de ejemplo abiertas para probar</span></div>
-          <div class="cifra luz"><b>24 h</b><span>como máximo para la primera respuesta</span></div>
-        </div>
-      </div>
     </div>
   </section>
 
-  <section class="seccion nos-que" id="que-hacemos" aria-labelledby="queT">
-    <div class="env">
-      <div class="nos-que-cab"><span class="antetitulo"><i class="ic" style="--i:url(/iconos/h02-16.png)"></i>Qué hacemos</span><h2 id="queT">En qué podemos ayudarte</h2></div>
-      <div class="minis"><a class="mini luz" href="servicios.html" style="--k:var(--wa)"><img src="render/ico-whatsapp.webp" alt="" width="288" height="288" loading="lazy" decoding="async"><span><b>Asistentes de WhatsApp</b><small>Citas, reservas y dudas, a cualquier hora</small></span><i class="mini-ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><a class="mini luz" href="plantillas.html" style="--k:var(--led2)"><img src="render/ico-web.webp" alt="" width="288" height="288" loading="lazy" decoding="async"><span><b>Webs</b><small>Rápidas, claras y con el asistente dentro</small></span><i class="mini-ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><a class="mini luz" href="plantillas.html#tiendas" style="--k:var(--rest)"><img src="render/ico-tienda.webp" alt="" width="288" height="288" loading="lazy" decoding="async"><span><b>Tiendas online</b><small>Catálogo, carrito, pagos y panel</small></span><i class="mini-ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a><a class="mini luz" href="mantenimiento.html" style="--k:var(--led)"><img src="render/ico-mantenimiento.webp" alt="" width="288" height="288" loading="lazy" decoding="async"><span><b>Mantenimiento</b><small>Vigilancia, copias, arreglos y cambios</small></span><i class="mini-ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i></a></div>
-    </div>
-  </section>
-
-  <section class="seccion" id="contacto">
-    <span class="palabra" aria-hidden="true">hablamos · hablamos</span>
-    <div class="env contacto">
-      <div class="con-texto">
-        <div class="obj3d obj-mensaje" data-3d="3d/mensaje.glb" data-alto="0.12" data-zoom="1.25" style="--k:var(--wa)" aria-hidden="true"><img class="obj-reserva" src="render/modelo-mensaje.webp" alt="" width="600" height="540" decoding="async"></div>
-        <span class="antetitulo" style="color:var(--led2)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.3 21 3.5l-6.6 17.8-3.3-7.6z" fill="currentColor"/></svg>Contacto</span>
-        <h2 class="como-h1">Cuéntanos qué necesita <span class="trazo">tu negocio</span>.</h2>
-        <p class="entradilla">Hablarás directamente con quien va a preparar tu proyecto. Para empezar, basta con contarnos a qué te dedicas y qué te gustaría mejorar.</p>
-        <div class="directo">
-          <a class="dir luz" href="tel:+34699416366" style="--k:var(--led)">
-            <span class="dir-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.6 4.4-2.1 1.6a12 12 0 0 0 5.8 5.8l1.6-2.1 4.4 1.6v2.6a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.6 5.5a2 2 0 0 1 2-2z" fill="currentColor"/></svg></span>
-            <span class="dir-t"><small>Llámanos</small><b>699 41 63 66</b></span>
-            <span class="dir-ir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </a>
-          <a class="dir luz" id="dirWa" href="https://wa.me/34699416366?text=Hola%2C%20me%20interesa%20lo%20que%20hac%C3%A9is%20en%20ImpactWere%20para%20mi%20negocio." target="_blank" rel="noopener" style="--k:var(--wa)">
-            <span class="dir-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5zm5.3 13.3c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.1.3.7 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z" fill="currentColor"/></svg></span>
-            <span class="dir-t"><small>Escríbenos por WhatsApp</small><b>Abrir el chat</b></span>
-            <span class="dir-ir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </a>
-          <a class="dir luz" href="mailto:impactwere@gmail.com?subject=Quiero%20saber%20m%C3%A1s%20de%20ImpactWere" style="--k:var(--auto)">
-            <span class="dir-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m3.5 6.5 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
-            <span class="dir-t"><small>Correo</small><b>impactwere@gmail.com</b></span>
-            <span class="dir-ir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </a>
-        </div>
-        <ul class="ventajas">
-          <li><span class="cuadro" style="--k:var(--gym)"><i class="ic" style="--i:url(/iconos/h02-01.png)"></i></span><span><b>Con tus datos</b>Te lo enseñamos montado con lo tuyo desde el primer día.</span></li>
-          <li><span class="cuadro" style="--k:var(--wa)"><i class="ic" style="--i:url(/iconos/h01-13.png)"></i></span><span><b>Sin compromiso</b>Decides después de verlo funcionando.</span></li>
+  <section class="b-sec" id="contacto" aria-labelledby="contactoT">
+    <div class="env p-contacto">
+      <div>
+        <h2 id="contactoT">Cuéntanos qué necesita tu negocio</h2>
+        <p class="b-dice">Hablarás directamente con quien va a preparar tu proyecto. Para empezar, basta con contarnos a qué te dedicas y qué te gustaría mejorar.</p>
+        <ul class="p-directo">
+          <li><a href="tel:+34699416366"><small>Llámanos</small>699 41 63 66</a></li>
+          <li><a id="dirWa" href="https://wa.me/34699416366?text=Hola%2C%20me%20interesa%20lo%20que%20hac%C3%A9is%20en%20ImpactWere%20para%20mi%20negocio." target="_blank" rel="noopener"><small>Escríbenos por WhatsApp</small>Abrir el chat</a></li>
+          <li><a href="mailto:impactwere@gmail.com?subject=Quiero%20saber%20m%C3%A1s%20de%20ImpactWere"><small>Correo</small>impactwere@gmail.com</a></li>
         </ul>
       </div>
-
       <div class="charla-col">
-      <div class="charla luz" id="charla">
+      <div class="charla" id="charla">
         <div class="charla-cab">
           <span class="charla-foto"><img src="render/robot-cara.webp" alt="" width="160" height="160"></span>
           <span><b>ImpactWere</b><small><i class="en-linea"></i>Te contestamos en menos de 24 h laborables</small></span>
@@ -231,25 +211,32 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 </main>
 
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
-    </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+<section class="b-pie" aria-labelledby="cierreT">
+<h2 id="cierreT">Sigue por la calle</h2>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" aria-current="page" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

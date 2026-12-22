@@ -160,7 +160,7 @@
   const semana = document.getElementById('semana'), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   let puesta = fotoE.getAttribute('src');
   function escaparate(k) {
-    const o = PLANTILLAS[k], ruta = `ejemplos/pantallas/${o.video}.jpg`;
+    const o = PLANTILLAS[k], ruta = `previa/${o.video}.webp`;
     enlaceE.href = pieE.href = o.web; enlaceE.setAttribute('aria-label', `Abrir la web de ejemplo: ${o.nombre.toLowerCase()}`);
     pieE.textContent = `Abre esta web de ejemplo: ${o.nombre.toLowerCase()}`;
     if (ruta === puesta) return; puesta = ruta;

@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-uzi4ajk+H91X9eVaYgflQzsv7AvWNjm5DYjBf9YtpmY=' 'sha256-vMn2I+fYuvYWDwlPaqyvu51T9400m525cIUgqLXWXZU=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -28,14 +28,19 @@
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/logo-horizontal.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://impactwere.com/#web","name":"ImpactWere","alternateName":["Impact Were","impactwere.com"],"url":"https://impactwere.com/","inLanguage":"es-ES","publisher":{"@id":"https://impactwere.com/#empresa"}}</script>
+<style>@view-transition{navigation:auto}</style>
 <script>/* una transición entre páginas cancelada por el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(t){t.ready.catch(function(){});t.finished.catch(function(){})}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name==="InvalidStateError"&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
+<script>/* al venir de otra página se viaja por la calle hasta su edificio (js/barrio.js): mientras tanto, el plano espera */
+(function(d,r){try{if(new URL(r).origin===location.origin&&new URL(r).pathname!==location.pathname&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&](intro|sinviaje)/.test(location.search)){d.classList.add("viajando");setTimeout(function(){d.classList.add("anda")},900);setTimeout(function(){d.classList.remove("viajando","anda")},2600)}}catch(e){}})(document.documentElement,document.referrer);</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="css/sitio.css">
+<link rel="stylesheet" href="css/barrio.css">
 <link rel="stylesheet" href="css/muelle.css">
 <script src="js/comun.js" defer></script>
+<script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Mantenimiento web y soporte mensual · ImpactWere</title>
 <meta name="description" content="Consulta qué cubre la cuota de mantenimiento de ImpactWere. Incluye supervisión del servicio, copias de seguridad, soporte y pequeños cambios.">
@@ -44,12 +49,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <meta property="og:url" content="https://impactwere.com/mantenimiento.html">
 <link rel="canonical" href="https://impactwere.com/mantenimiento.html">
 <script src="js/extras.js" defer></script>
-<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
+<link rel="stylesheet" href="css/paginas.css">
 </head>
-<body class="pagina-mantenimiento">
+<body class="pagina-mantenimiento en-calle">
 <!-- comun:cabecera -->
-<canvas id="fondo" aria-hidden="true"></canvas>
-<div class="velo" aria-hidden="true"></div>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <header class="cab" id="cab">
@@ -76,71 +79,88 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.name===
 <!-- /comun:cabecera -->
 
 <main id="principal">
-  <section class="seccion hero-p" id="mantenimiento-inicio" style="--k:var(--rest)">
-    <div class="env hero-p-env">
-      <div class="hero-p-txt">
-        <span class="antetitulo" style="color:var(--rest)"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg>Mantenimiento mensual</span>
-        <h1>Mantenimiento web y <span class="trazo">soporte mensual</span></h1>
-        <p class="entradilla">Vigilamos el servicio, hacemos copias de seguridad y atendemos las incidencias. En el <a href="contratar.html">presupuesto</a> verás cuánto cuesta al mes y qué cambios incluye la cuota.</p>
-        <ul class="claves"><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Vigilancia cada hora, con aviso si algo falla</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Arreglos, copias y alojamiento incluidos</li><li><span class="tic-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Mes a mes, se deja avisando con 30 días</li></ul>
-        <div class="botones"><a class="boton p" href="nosotros.html#contacto">Solicita el servicio<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><a class="boton s" href="#mantenimiento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Ver qué incluye</a></div>
-      </div>
-      <div class="obj3d" data-3d="3d/engranajes.glb" data-ritmo-scroll data-alto="0.1" aria-hidden="true"><img class="obj-reserva" src="render/modelo-engranajes.webp" fetchpriority="high" alt="" width="900" height="932" decoding="async"><span class="obj-suelo"></span></div>
+  <!-- la llegada: el edificio de esta página, de día; al bajar, anochece (css/barrio.css, js/barrio.js) -->
+  <section class="b-hero" id="mantenimiento-inicio">
+    <div class="env b-texto">
+      <h1>Mantenimiento web y soporte mensual</h1>
+      <p>Vigilamos el servicio, hacemos copias de seguridad y atendemos las incidencias.</p>
+      <div class="b-acc"><a class="boton p" href="nosotros.html#contacto">Solicita el servicio</a><a class="c-ir" href="#mantenimiento">Ver qué incluye</a></div>
     </div>
+    <!-- calle:mantenimiento -->
+<div class="c-cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="c-astro" aria-hidden="true"></span><span class="c-astro luna" aria-hidden="true"></span>
+<div class="c-plano">
+<picture class="c-dia"><source media="(max-width:600px) and (orientation:portrait)" srcset="render/barrio/mantenimiento-dia-m.webp"><img src="render/barrio/mantenimiento-dia-2000.webp" srcset="render/barrio/mantenimiento-dia-2000.webp 2000w, render/barrio/mantenimiento-dia.webp 2600w" sizes="max(100vw, min(138.5vw, 186svh))" alt="Maqueta de una calle: una relojería con un reloj grande en la fachada" width="2600" height="932" fetchpriority="high"></picture>
+<picture class="c-noche"><source media="(max-width:600px) and (orientation:portrait)" data-srcset="render/barrio/mantenimiento-noche-m.webp"><img data-src="render/barrio/mantenimiento-noche-2000.webp" data-srcset="render/barrio/mantenimiento-noche-2000.webp 2000w, render/barrio/mantenimiento-noche.webp 2600w" data-sizes="max(100vw, min(138.5vw, 186svh))" alt="" width="2600" height="932"></picture>
+<div class="b-reloj" aria-hidden="true"><i></i><i></i></div></div>
+<span class="c-velo" aria-hidden="true"></span>
+<!-- /calle -->
   </section>
 
-  <section class="seccion" id="mantenimiento">
-    <span class="palabra" aria-hidden="true">cada mes · cada mes</span>
-    <div class="env">
-      <div class="cabeza-c"><h2>Qué hacemos <span class="trazo">cada mes</span>.</h2></div>
-      <div class="mant">
-        <ul class="incluye">
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Vigilancia cada hora</b>Comprobamos que el bot, la web y WhatsApp responden, y nos llega un aviso si algo falla.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Soporte directo</b>Por correo o WhatsApp en horario laboral. Primera respuesta en 24 h laborables, antes si fallan la tienda o los pagos.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><span><b>Arreglos y actualizaciones</b>Corrección de errores y actualizaciones de seguridad, sin que tengas que pedirlo.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Tus cambios pequeños</b>Un horario nuevo, un texto, lo que el bot no supo contestar. Los productos, precios y stock los cambias tú desde el panel.</span></li>
-          <li><span class="cuadro-m"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></span><span><b>Alojamiento y copias</b>Servidor, certificado HTTPS y copias de seguridad, todo incluido en la cuota.</span></li>
+  <section class="b-sec" id="mantenimiento" aria-labelledby="mantT">
+    <div class="env b-cab"><h2 id="mantT">Qué hacemos cada mes</h2><p class="b-dice">En el <a href="contratar.html">presupuesto</a> verás cuánto cuesta al mes y qué cambios incluye la cuota.</p></div>
+    <!-- el taller de la relojería: la pared es un render y las ruedas, el modelo 3D de verdad (corren más al comprobar) -->
+    <div class="p-taller c-luz">
+      <div class="b-escena"><img src="render/barrio/taller.webp" alt="Maqueta del taller de la relojería: el robot de ImpactWere junto a la mesa de trabajo" width="1920" height="1120" loading="lazy" decoding="async"></div>
+      <div class="obj3d" data-3d="3d/engranajes.glb" data-ritmo-scroll data-alto="0.1" aria-hidden="true"><img class="obj-reserva" src="render/modelo-engranajes.webp" alt="" width="900" height="932" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="env p-mes">
+        <ul class="b-lista">
+          <li><b>Vigilancia cada hora</b>Comprobamos que el bot, la web y WhatsApp responden, y nos llega un aviso si algo falla.</li>
+          <li><b>Soporte directo</b>Por correo o WhatsApp en horario laboral. Primera respuesta en 24 h laborables, antes si fallan la tienda o los pagos.</li>
+          <li><b>Arreglos y actualizaciones</b>Corrección de errores y actualizaciones de seguridad, sin que tengas que pedirlo.</li>
+          <li><b>Tus cambios pequeños</b>Un horario nuevo, un texto, lo que el bot no supo contestar. Los productos, precios y stock los cambias tú desde el panel.</li>
+          <li><b>Alojamiento y copias</b>Servidor, certificado HTTPS y copias de seguridad, todo incluido en la cuota.</li>
+          <li><b>Mes a mes</b>Se deja avisando con 30 días. El montaje tiene, además, 15 días de garantía.</li>
         </ul>
-                <div class="monitor luz con-asoma" id="monitor"><div class="asoma-recorte" aria-hidden="true"><img class="asoma" src="render/robot-asoma.webp" alt="" width="300" height="300" loading="lazy" decoding="async"></div>
-          <div class="mon-cab"><span class="latido" aria-hidden="true"></span><b>Vigilancia de tu negocio</b><em id="monProx">próxima comprobación en 59:59</em><button type="button" class="mon-ya" id="monYa">Comprobar ahora</button></div>
-          <ul class="mon-lista" id="monLista">
-            <li><span>Asistente de WhatsApp</span><i>responde</i></li>
-            <li><span>Conexión con Meta</span><i>correcta</i></li>
-            <li><span>Tienda online</span><i>en línea</i></li>
-            <li><span>Panel del equipo</span><i>en línea</i></li>
-            <li><span>Copia de seguridad</span><i>hecha hoy</i></li>
-          </ul>
-          <div class="mon-pie">
-            <div><b>15 días</b><span>de garantía de montaje</span></div>
-            <div><b>Mes a mes</b><span>se deja avisando con 30 días</span></div>
-            <div><b>Sin sorpresas</b><span>servidor y mensajes de Meta, claros desde el principio</span></div>
-          </div>
-        </div>
+      <div class="p-monitor" id="monitor">
+        <div class="mon-cab"><b>Vigilancia de tu negocio</b><button type="button" class="mon-ya" id="monYa">Comprobar ahora</button></div>
+        <ul class="mon-lista" id="monLista">
+          <li><span>Asistente de WhatsApp</span><i>responde</i></li>
+          <li><span>Conexión con Meta</span><i>correcta</i></li>
+          <li><span>Tienda online</span><i>en línea</i></li>
+          <li><span>Panel del equipo</span><i>en línea</i></li>
+          <li><span>Copia de seguridad</span><i>hecha hoy</i></li>
+        </ul>
+        <p><em id="monProx">próxima comprobación en 59:59</em> · ejemplo de lo que vemos nosotros</p>
       </div>
     </div>
   </section>
 </main>
 
 <!-- comun:pie -->
-<section class="cierre-pag" aria-labelledby="cierreT">
-  <div class="env"><div class="cierre-caja luz">
-    <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
-    <div class="cierre-txt">
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+<section class="b-pie" aria-labelledby="cierreT">
+  <div class="env">
+    <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
+    <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+    <div class="b-acc">
+      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
     </div>
-    <div class="cierre-btn">
-      <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis<span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    </div>
-  </div></div>
+  </div>
+  <!-- el robot asoma por detrás de los tejados: mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
+  <div class="obj3d b-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
+  <nav class="b-mapa" aria-label="La calle: todas las páginas">
+    <ul>
+      <li><a href="./" data-p="inicio" class="m-inicio"><i aria-hidden="true"></i><b>Inicio</b></a></li>
+      <li><a href="servicios.html" data-p="servicios" class="m-servicios"><i aria-hidden="true"></i><b>Servicios</b></a></li>
+      <li><a href="plantillas.html" data-p="plantillas" class="m-plantillas"><i aria-hidden="true"></i><b>Plantillas</b></a></li>
+      <li><a href="mantenimiento.html" data-p="mantenimiento" aria-current="page" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
+      <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
+      <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
+      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
+    </ul>
+  </nav>
 </section>
+<script type="module" src="js/tarde.js" data-modulos="objeto3d"></script>
 <footer class="pie">
   <div class="env">
     <div class="pie-marca">
       <img class="logo-pie" src="marca/logo-circular-132.webp" alt="" width="44" height="44" loading="lazy">
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
-    <nav class="enlaces-pie" aria-label="Pie de página"><a href="servicios.html">Servicios</a><a href="plantillas.html">Plantillas</a><a href="mantenimiento.html">Mantenimiento</a><a href="seguridad.html">Seguridad</a><a href="calidad.html">Calidad</a><a href="contratar.html">Contratar</a><a href="nosotros.html">Nosotros y contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+    <nav class="enlaces-pie" aria-label="Pie de página">
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>
