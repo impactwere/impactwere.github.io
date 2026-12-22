@@ -12,7 +12,8 @@ main{overflow:clip}
 .c-plano{position:absolute;left:50%;bottom:0;width:calc(36*var(--u));height:calc(12.9*var(--u));margin-left:calc(-18*var(--u))}
 .c-plano picture,.c-plano picture img{position:absolute;inset:0;width:100%;height:100%}
 /* en las páginas interiores hay más titular: la calle, un poco más lejos */
-.b-hero,.b-hero .c-plano{--u:max(2.778vw,min(max(3.846vw,min(8.93vw,4.2svh)),5.15svh))}
+.b-hero,.b-hero .c-plano{--u:max(var(--min,2.778vw),min(max(3.846vw,min(8.93vw,4.2svh)),5.15svh))}
+.b-hero:has(.b-fila){--min:2.86vw}   /* cinco locales son 35 m, no 36 */
 /* en el teléfono la imagen es el recorte de los 16 m del centro */
 @media (max-width:600px) and (orientation:portrait){
   .c-plano picture{left:27.78%;width:44.44%;right:auto}
@@ -137,6 +138,14 @@ main{overflow:clip}
   .c-astro{display:none}
 }
 /* móvil tumbado y portátiles muy bajos: titular en una línea y sin frase */
+/* portátiles con la ventana baja (1366×650, 1280×640): titular y frase en una línea, para que los botones no pisen los tejados ni el reloj */
+@media (min-width:1100px) and (min-height:521px) and (max-height:720px){
+  .b-texto{padding-top:80px}
+  .b-texto h1{font-size:min(3.5vw,7.4svh);max-width:none}
+  .b-acc{margin-top:12px}
+  .b-texto p{max-width:none;margin-top:8px}
+  .b-hero .c-astro:not(.luna){left:4.5vw}
+}
 @media (max-height:520px) and (min-width:560px){
   .b-hero{min-height:360px}
   .b-texto{padding-top:84px}
