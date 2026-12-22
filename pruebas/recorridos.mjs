@@ -152,7 +152,7 @@ const PERSONAS = {
   teclado: ['Lucía no usa ratón: recorre la web y pide el servicio solo con el teclado', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768 });
     await abre(p, 'index');
-    await p.keyboard.press('Tab'); await espera(300);
+    await p.keyboard.press('Tab'); await llega(p, () => document.activeElement.matches('.saltar') && document.activeElement.getBoundingClientRect().top >= 0, 3000);
     const primero = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return { t: e.textContent.trim(), visible: r.top >= 0 && r.height > 0 }; });
     ok(/saltar/i.test(primero.t) && primero.visible, 'lo primero que coge el foco es «Saltar al contenido», y se ve', JSON.stringify(primero));
     await p.keyboard.press('Enter'); await espera(400);
