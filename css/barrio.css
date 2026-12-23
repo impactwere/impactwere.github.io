@@ -1,12 +1,12 @@
 /* La calle de toda la web. Cada página es un edificio de la misma calle (renders de 3d/barrio.py). Aquí está lo común: el plano, la
    portada de las páginas interiores, el paso de una a otra, los apartados, la tarjeta del robot y la calle del pie.
    Inicio añade lo suyo en css/calle.css. Reglas y porqués: DESIGN.md. */
-:root{--sale:cubic-bezier(.2,.8,.2,1);--papel:#FFF8EF;--noche-tinta:#1A1230;--violeta:#8A2BFF;--aire:clamp(84px,13vh,150px);--suave:#C6BBDD;--pasa:cubic-bezier(.2,0,0,1)}
-main{overflow:clip}
+:root{--sale:cubic-bezier(.2,.8,.2,1);--papel:#FFF8EF;--noche-tinta:#1A1230;--violeta:#8A2BFF;--aire:clamp(84px,13vh,150px);--suave:#D9D0EB;--pasa:cubic-bezier(.2,0,0,1)}
+main{overflow:clip;font-size:17.5px}
 /* ---------- el plano de Inicio: 36 m de fachada; --u son los píxeles que mide un metro ----------
-   A lo ancho se ven entre 26 y 31 m (11 en el teléfono). Manda también el alto: los tejados y el rótulo tienen que quedar siempre
+   A lo ancho se ven entre 29 y 36 m (13 en el teléfono). Manda también el alto: los tejados y el rótulo tienen que quedar siempre
    por debajo del titular (probado a 1366×768, 1280×640, 1920×1080 y 390×844). */
-.c-plano{--u:max(2.778vw,min(max(3.846vw,min(8.93vw,4.2svh)),5.75svh))}
+.c-plano{--u:max(2.778vw,min(max(3.4vw,min(7.6vw,3.7svh)),4.5svh))}
 .c-plano{position:absolute;left:50%;bottom:0;width:calc(36*var(--u));height:calc(12.9*var(--u));margin-left:calc(-18*var(--u))}
 .c-plano picture,.c-plano picture img{position:absolute;inset:0;width:100%;height:100%}
 /* la ciudad a lo lejos: cerros y tejados de una sola tinta, detrás de las casas; da fondo a la calle y no llega al titular */
@@ -29,19 +29,19 @@ main{overflow:clip}
 .c-velo{position:absolute;z-index:3;inset:auto 0 0;height:11svh;background:linear-gradient(transparent,var(--fondo));opacity:0;pointer-events:none}
 .c-ir{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:700;color:var(--led2);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 45%,transparent);transition:text-decoration-color .2s,color .2s}
 .c-ir:hover{color:var(--tinta);text-decoration-color:currentColor}
-/* ---------- la portada de cada página: a la izquierda, el texto sobre liso; a la derecha, su edificio encendido ----------
-   La calle va en su propia ventana (.b-ventana), con el lado del texto y el borde de abajo fundidos: nunca hay dibujo detrás de una letra. */
-.b-hero{--u:max(3.85vw,6.1svh);position:relative;display:grid;align-items:center;height:min(94vh,66vw);height:min(94svh,66vw);min-height:560px;overflow:hidden;background:linear-gradient(90deg,var(--fondo) 34%,transparent 66%),linear-gradient(#0B0719,#1B1140 74%,var(--fondo) 98%)}
-.b-ventana{position:absolute;inset:0;overflow:hidden;--orilla:linear-gradient(90deg,transparent 45%,#000 64%),linear-gradient(#000 78%,transparent 96%);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect;view-transition-name:calle}
-.b-hero .c-plano{--u:inherit;left:70%;bottom:calc(-.9*var(--u));width:calc(28*var(--u))}
-.b-hero .c-plano::before{background-size:calc(36*var(--u)) 124%;background-position:50% 100%;opacity:.8}   /* aquí no hay titular encima: asoma más */
-.b-texto{position:relative;z-index:4;width:100%;padding-top:76px;view-transition-name:portada}
-.b-texto>*{max-width:min(560px,43vw)}
-.b-texto h1{font-size:clamp(40px,4.5vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.022em}
-.b-texto p{max-width:min(470px,36vw);margin:20px 0 0;color:#DCD3EE;font-size:clamp(18px,1.4vw,21px);line-height:1.45}
+/* ---------- la portada de cada página: manda el titular, a todo lo ancho; abajo a la derecha, pequeño y en penumbra, su edificio ----------
+   La calle va en su propia ventana (.b-ventana), con el lado del texto y los bordes fundidos: nunca hay dibujo detrás de una letra. */
+.b-hero{--u:max(2.1vw,min(2.6vw,4.4svh));position:relative;min-height:max(500px,min(73vh,50vw));min-height:max(500px,min(73svh,50vw));padding-bottom:40px;overflow:hidden;background:linear-gradient(90deg,var(--fondo) 44%,transparent 76%),linear-gradient(var(--fondo) 44%,#1B1140 86%,var(--fondo) 99%)}
+.b-ventana{position:absolute;inset:0;overflow:hidden;--orilla:linear-gradient(90deg,transparent 50%,#000 66%),linear-gradient(transparent 36%,#000 54% 84%,transparent 97%);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect;view-transition-name:calle}
+.b-hero .c-plano{--u:inherit;left:77%;bottom:calc(-.9*var(--u));width:calc(28*var(--u));opacity:.7}
+.b-hero .c-plano::before{opacity:.6}
+.b-texto{position:relative;z-index:4;width:100%;padding-top:clamp(112px,16svh,156px);view-transition-name:portada}
+.b-texto>*{max-width:min(560px,44vw)}
+.b-texto h1{max-width:13em;font-size:clamp(46px,min(6.2vw,11svh),98px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.b-texto p{margin:clamp(20px,3.4svh,34px) 0 0;color:var(--tinta);font-size:clamp(20px,1.6vw,24px);line-height:1.45}
 .b-acc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:28px}
-.b-acc .boton{min-height:52px;font-size:17px}
-.b-acc .c-ir{margin:0;color:var(--tinta);font-size:17px}
+.b-acc .boton{min-height:54px;font-size:18px}
+.b-acc .c-ir{margin:0;color:var(--tinta);font-size:18px}
 /* las tiendas, una al lado de otra: la fila de Plantillas y la llegada de las páginas de cada sector */
 .b-fila{position:absolute;inset:0;display:flex;justify-content:center}
 .b-fila>*{position:relative;flex:none;width:calc(7*var(--u));height:100%}
@@ -96,34 +96,35 @@ main{overflow:clip}
 /* ---------- los apartados ---------- */
 /* lo que hay en la página, a un toque */
 .b-indice{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,4vh,44px)}
-.b-indice a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:#17102E;color:#E6DEF6;font-size:16.5px;font-weight:700;text-decoration:none;transition:background .15s,color .15s}
+.b-indice a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:#17102E;color:#E6DEF6;font-size:17px;font-weight:700;text-decoration:none;transition:background .15s,color .15s}
 .b-indice a:hover{background:#2B1D52;color:#fff}
 .b-indice+.b-sec{padding-top:clamp(56px,9vh,100px)}
-/* fichas grandes, de dos en dos: la escena y, debajo, lo que hay que leer */
-.b-fichas{list-style:none;max-width:var(--ancho);margin:clamp(30px,5vh,52px) auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(48px,7vh,76px) clamp(28px,3.4vw,48px)}
-.b-fichas>li{scroll-margin-top:96px}
-.b-fichas img{width:100%;height:auto;object-fit:cover;border-radius:20px;margin-bottom:22px}
-.b-fichas p{margin:10px 0 0;color:var(--suave);font-size:18px;max-width:34em}
+/* fichas, una por fila: primero lo que hay que leer, en grande, y al final su escena, en pequeño */
+.b-fichas{list-style:none;max-width:var(--ancho);margin:clamp(36px,6vh,64px) auto 0;padding:0 22px;display:grid;gap:clamp(48px,8vh,84px)}
+.b-fichas>li{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,16vw,220px);gap:0 clamp(28px,4.4vw,68px);align-items:center;scroll-margin-top:96px}
+.b-fichas img{width:100%;height:auto;object-fit:cover;border-radius:16px;opacity:.78}
+.b-sec .b-fichas h3{font-size:clamp(28px,2.9vw,42px);line-height:1.08}
+.b-fichas p{margin:14px 0 0;color:var(--suave);font-size:clamp(18px,1.4vw,20.5px);max-width:32em}
 .b-sec{position:relative;padding-top:var(--aire)}
-.b-sec h2{font-size:clamp(33px,3.9vw,56px);line-height:1.04;letter-spacing:-.022em;max-width:19ch}
-.b-sec h3{font-size:clamp(22px,1.9vw,27px);line-height:1.15;letter-spacing:-.015em}
-.b-dice{max-width:46ch;margin:18px 0 0;color:var(--suave);font-size:clamp(18px,1.35vw,20px)}
+.b-sec h2{font-size:clamp(36px,4.7vw,70px);line-height:1.03;letter-spacing:-.025em;max-width:19ch}
+.b-sec h3{font-size:clamp(23px,2.1vw,30px);line-height:1.15;letter-spacing:-.015em}
+.b-dice{max-width:46ch;margin:20px 0 0;color:var(--suave);font-size:clamp(19px,1.5vw,22px)}
 .b-dice a,.b-lista a,.b-dudas a,.b-nota a,.b-pasos a{color:var(--tinta);text-underline-offset:4px}
 .b-cab{display:grid;grid-template-columns:1.28fr .72fr;gap:18px 48px;align-items:end}
 .b-cab .b-dice{margin:0}
 .b-nota{color:var(--suave);max-width:70ch;margin:clamp(40px,6vh,64px) 0 0}
-.b-lista{list-style:none;margin:0;padding:0;display:grid;gap:24px 48px;color:var(--suave);font-size:17.5px}
-.b-lista b{display:block;color:var(--tinta);font-size:20px;line-height:1.3;margin-bottom:4px}
+.b-lista{list-style:none;margin:0;padding:0;display:grid;gap:30px 52px;color:var(--suave);font-size:18.5px}
+.b-lista b{display:block;color:var(--tinta);font-size:22.5px;line-height:1.25;margin-bottom:6px}
 .b-lista.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* una escena a lo ancho, que se funde con el fondo por los cuatro lados */
 .b-escena{--orilla:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 12% 84%,transparent);position:relative;-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
 .b-escena>img{width:100%;height:auto}
 /* ---------- la tarjeta del robot: cierra cada página pidiendo la demo ---------- */
 .cierre-pag{position:relative;z-index:1;padding-top:var(--aire)}
-.cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(210px,21vw,296px);border-radius:28px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
-.cierre-robot.obj3d{position:absolute;left:clamp(0px,1.2vw,22px);bottom:-10px;width:clamp(190px,20vw,276px);height:auto;aspect-ratio:1;margin:0;animation:none}
-.cierre-caja h2{font-size:clamp(27px,2.8vw,40px);line-height:1.06;letter-spacing:-.02em;max-width:17ch}
-.cierre-caja p{margin:12px 0 0;color:#DCD3EE;font-size:clamp(17px,1.25vw,18.5px);max-width:44ch}
+.cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(190px,17.5vw,248px);border-radius:28px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
+.cierre-robot.obj3d{position:absolute;left:clamp(0px,1.2vw,22px);bottom:-10px;width:clamp(168px,16vw,224px);height:auto;aspect-ratio:1;margin:0;animation:none}
+.cierre-caja h2{font-size:clamp(30px,3.3vw,50px);line-height:1.06;letter-spacing:-.02em;max-width:17ch}
+.cierre-caja p{margin:14px 0 0;color:var(--tinta);font-size:clamp(18px,1.4vw,20px);max-width:44ch}
 .cierre-btn{display:grid;justify-items:center;gap:4px}
 .cierre-btn .boton{min-height:56px;padding-inline:26px;font-size:17.5px;white-space:nowrap}
 .cierre-btn .c-ir{margin:0;color:var(--tinta)}
@@ -133,7 +134,7 @@ main{overflow:clip}
 .b-mapa::-webkit-scrollbar{display:none}
 .b-mapa ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;width:max-content;min-width:100%;background:linear-gradient(#0000 calc(var(--alto)*var(--v)),#2A2140 0 calc(100% - 2px),transparent 0)}
 .b-mapa a{position:relative;display:block;width:calc(var(--w)*var(--v));padding-top:calc(var(--alto)*var(--v));text-align:center;text-decoration:none;color:#D9CFEE}
-.b-mapa i{position:absolute;inset:0 0 auto;height:calc(var(--alto)*var(--v));background:url(../render/barrio/pie.webp) calc(var(--x)*-1*var(--v)) 0/auto 100% no-repeat;background-image:image-set(url(../render/barrio/pie.avif) type("image/avif"),url(../render/barrio/pie.webp) type("image/webp"));opacity:.36;transition:opacity .3s}
+.b-mapa i{position:absolute;inset:0 0 auto;height:calc(var(--alto)*var(--v));background:url(../render/barrio/pie.webp) calc(var(--x)*-1*var(--v)) 0/auto 100% no-repeat;background-image:image-set(url(../render/barrio/pie.avif) type("image/avif"),url(../render/barrio/pie.webp) type("image/webp"));opacity:.28;transition:opacity .3s}
 .b-mapa a:hover i,.b-mapa a:focus-visible i,.b-mapa a[aria-current] i{opacity:1}
 .b-mapa b{display:block;padding:11px 4px 16px;font:700 clamp(15px,1.15vw,17px)/1.2 var(--t);white-space:nowrap}
 .b-mapa a:hover b,.b-mapa a[aria-current] b{color:#fff}
@@ -142,28 +143,34 @@ main{overflow:clip}
 .pie{border-top:0}
 @media (max-width:980px){
   .b-cab{grid-template-columns:minmax(0,1fr)}
-  .cierre-caja{grid-template-columns:minmax(0,1fr);padding-left:230px}
-  .cierre-robot.obj3d{width:214px}
+  .cierre-caja{grid-template-columns:minmax(0,1fr);padding-left:206px}
+  .cierre-robot.obj3d{width:184px}
   .cierre-btn{justify-items:start}
 }
 /* ---------- teléfono y tableta de pie: el texto arriba, sobre liso, y el edificio debajo ---------- */
 @media (max-width:760px),(max-width:1100px) and (orientation:portrait){
-  .b-hero{--u:max(8.4vw,3.9svh);display:block;height:auto;min-height:min(94svh,1100px);padding-bottom:calc(10.5*var(--u));background:linear-gradient(var(--fondo) 40%,#1B1140 84%,var(--fondo) 99%)}
-  .b-ventana{inset:auto 0 0;height:calc(11.6*var(--u));--orilla:linear-gradient(transparent,#000 22% 80%,transparent 99%)}
+  .b-hero{--u:max(5vw,min(6.8vw,3.3svh));min-height:0;padding-bottom:calc(10.2*var(--u));background:linear-gradient(var(--fondo) 52%,#1B1140 88%,var(--fondo) 99%)}
+  .b-ventana{inset:auto 0 0;height:calc(11*var(--u));--orilla:linear-gradient(90deg,transparent calc(50% - 6.3*var(--u)),#000 calc(50% - 3.6*var(--u)) calc(50% + 3.6*var(--u)),transparent calc(50% + 6.3*var(--u))),linear-gradient(transparent,#000 22% 80%,transparent 99%)}
   .b-hero .c-plano{left:50%;bottom:calc(-1.1*var(--u))}
   .b-hero .c-plano picture{left:41.07%;width:46.43%;right:auto}   /* la foto es el recorte de los 13 m del centro */
-  .b-texto{padding-top:104px}
-  .b-texto>*{max-width:620px}
-  .b-texto h1{font-size:clamp(35px,9.8vw,60px);line-height:1.04}
-  .b-texto p{max-width:560px;margin-top:14px;font-size:clamp(17.5px,2.6vw,21px)}
+  .b-texto{padding-top:clamp(100px,14svh,150px)}
+  .b-texto>*{max-width:640px}
+  .b-texto h1{max-width:12em;font-size:clamp(38px,11.4vw,82px);line-height:1.02}
+  .b-texto p{margin-top:18px;font-size:clamp(19px,2.8vw,23px)}
   .b-acc{margin-top:22px}
 }
 @media (max-width:720px){
-  .b-fichas{grid-template-columns:minmax(0,1fr);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));row-gap:48px}
-  .b-fichas img{border-radius:16px;margin-bottom:18px}
+  /* la escena, pequeña, al lado del título; lo que se lee, a todo lo ancho */
+  .b-fichas{gap:52px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+  .b-nota .c-ir{margin-left:0}
+  .b-fichas>li{grid-template-columns:minmax(0,1fr) 92px;gap:0 18px}
+  .b-fichas>li>div{display:contents}
+  .b-fichas>li>*,.b-fichas>li>div>p{grid-column:1/-1}
+  .b-fichas>li>div>h3{grid-area:1/1}
+  .b-fichas>li>img{grid-area:1/2;border-radius:12px}
   .b-indice{gap:8px}
   .b-indice a{padding:0 14px;font-size:16px}
-  .b-sec h2{font-size:clamp(31px,8.6vw,42px)}
+  .b-sec h2{font-size:clamp(34px,9.6vw,50px)}
   .c-astro{left:auto;right:9vw;top:44svh}
   .c-astro.luna{right:9vw;top:27svh}
   .b-lista.dos{grid-template-columns:minmax(0,1fr)}
@@ -185,16 +192,17 @@ main{overflow:clip}
 }
 /* portátiles con la ventana baja (1366×650, 1280×640) */
 @media (min-width:761px) and (max-height:720px){
-  .b-hero{min-height:min(560px,100svh)}
-  .b-texto h1{font-size:clamp(34px,min(4.5vw,8.6svh),60px)}
-  .b-texto p{margin-top:14px}
-  .b-acc{margin-top:18px}
+  .b-hero{min-height:min(520px,100svh)}
+  .b-texto{padding-top:100px}
+  .b-texto p{margin-top:16px}
+  .b-acc{margin-top:20px}
 }
 /* móvil tumbado */
 @media (max-height:520px) and (min-width:560px){
-  .b-hero{display:grid;min-height:340px;height:100svh}
-  .b-texto h1{font-size:clamp(26px,8.4svh,38px)}
-  .b-texto p{margin-top:8px;font-size:16.5px;line-height:1.35}
+  .b-hero{min-height:max(340px,100svh);padding-bottom:24px}
+  .b-texto{padding-top:84px}
+  .b-texto h1{font-size:clamp(30px,10svh,46px)}
+  .b-texto p{margin-top:8px;font-size:17px;line-height:1.35}
   .b-acc{margin-top:10px}
   .b-acc .boton{min-height:46px}
 }

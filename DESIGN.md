@@ -19,11 +19,20 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 | Webs por sector | el local de ese oficio, entre sus vecinos | |
 | Error 404 | el solar | |
 
-**Siempre igual, para no perderse.** Arriba, la portada: a la izquierda, sobre liso, de qué va la página (titular, una frase, un botón y un
-enlace); a la derecha, su edificio encendido a la hora azul, con el centro al 70 % del ancho. En el teléfono y en la tableta de pie, el
-texto arriba y el edificio debajo. **Nunca hay dibujo detrás de una letra**: la imagen va en su ventana (`.b-ventana`), con el lado del texto y
-el borde de abajo fundidos a `--fondo`. Al bajar, las cosas en detalle: fichas grandes de dos en dos (`.b-fichas`), y en las páginas
-largas, «En esta página» (`.b-indice`). Al final, la tarjeta con el robot en 3D para pedir la demo y la calle entera como mapa,
+**Primero se lee, luego se mira** (el usuario lo pidió dos veces, el 22 y el 23 de diciembre de 2026). El texto y lo que se ofrece mandan en
+cada pantalla; los dibujos y los modelos acompañan, pequeños y en penumbra. En la práctica:
+
+- El titular es siempre lo más grande de la pantalla, y ninguna escena ocupa más que el texto al que acompaña.
+- Los dibujos van a un lado o al final de su fila, con `opacity` entre .6 y .85. Se encienden del todo solo al ir a pulsarlos.
+- Lo que sí es contenido se queda a su tamaño y a plena luz: el móvil que contesta, las webs de ejemplo, el vídeo, el panel y los PDF.
+- Al añadir una escena, la prueba es entornar los ojos: si lo primero que se ve es el dibujo, es demasiado grande o demasiado claro.
+
+**Siempre igual, para no perderse.** Arriba, la portada: el titular a todo lo ancho, sobre liso, y debajo una frase, un botón y un enlace;
+abajo a la derecha, pequeño y a media luz, su edificio a la hora azul (centro al 77 % del ancho). Mide unos tres cuartos de la pantalla, para
+que asome lo siguiente. En el teléfono y en la tableta de pie, el texto arriba y el edificio debajo. **Nunca hay dibujo detrás de una letra**:
+la imagen va en su ventana (`.b-ventana`), con los bordes fundidos a `--fondo`. Al bajar, las cosas en detalle: fichas a una por fila
+(`.b-fichas`: el texto y, al final, su escena en pequeño), la entrada con su escena al lado (`.p-entrada`) y, en las páginas largas, «En
+esta página» (`.b-indice`). Al final, la tarjeta con el robot en 3D para pedir la demo y la calle entera como mapa,
 apagada, con el edificio de la página marcado.
 
 **El paso de una página a otra** (`css/barrio.css`, «paso entre páginas»; no lleva JavaScript que dibuje nada). La cabecera no se mueve, el
@@ -85,7 +94,7 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
 | Papel | Valor |
 |---|---|
 | fondo | `--fondo` #06040C |
-| texto / texto suave | `--tinta` #F1EDFA · `--suave` #C6BBDD |
+| texto / texto suave | `--tinta` #F1EDFA · `--suave` #D9D0EB |
 | marca (botones, su local) | #8F45FF → #681DDD |
 | enlaces de noche | `--led2` #C59BFF |
 | papel de avisos y preguntas | `--papel` #FFF8EF, con tinta `--noche-tinta` #1A1230 |
@@ -95,8 +104,9 @@ Los colores de pueblo (cal, teja, ocre, verde carruaje) son del render y no se u
 
 ## Letras
 
-Bricolage Grotesque 800 para titulares y para el nombre del rótulo; Atkinson Hyperlegible para lo demás. En la portada:
-84 (titular) · 60 (títulos) · 34 (reloj) · 21 · 19 · 16-17 · 14,5. Las letras de los rótulos de los vecinos (Limelight, Oleo Script,
+Bricolage Grotesque 800 para titulares y para el nombre del rótulo; Atkinson Hyperlegible para lo demás. Tamaños
+máximos: 98-100 (titular de cada página) · 70-74 (títulos) · 50 (apartados) · 42 (fichas) · 30-32 · 22 (entradillas) · 18,5 (listas) ·
+17,5 (cuerpo) · 14,5-16 (notas). Las letras de los rótulos de los vecinos (Limelight, Oleo Script,
 Comfortaa, Anton, Saira Stencil One, Federo, Bungee y las de cada plantilla; todas con licencia OFL, en `3d/letras/LICENCIAS.txt`) están dentro del render y no se descargan.
 
 ## Los renders

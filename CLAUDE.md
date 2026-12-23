@@ -88,13 +88,16 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y, al cambiar de página, la calle corre hasta él. Reglas, tabla de
   edificios, paso entre páginas, menú y cómo rehacer los renders, en `DESIGN.md`. Una página nueva necesita: su `<section class="b-hero">` con
   `<!-- calle:<sitio> -->` y sus metros en `DONDE` (`js/barrio.js`). `en-calle` en el `<body>` es solo de Inicio.
-- **Las portadas interiores no llevan dibujo detrás del texto** (lo pidió el CEO): el texto a un lado sobre liso y el edificio al otro. Vigila
-  que siga así `portada` en `recorridos.mjs`.
+- **El texto manda y los dibujos acompañan** (lo pidió el CEO dos veces, 22 y 23 dic. 2026): titular a todo lo ancho, escenas pequeñas y a media luz, y
+  nunca dibujo detrás de una letra. La regla entera, en `DESIGN.md` («Primero se lee, luego se mira»). Antes de añadir o agrandar un dibujo, leerla.
+- Si algo de la calle de Inicio va por detrás de las casas (el sol, la luna), tiene que apagarse antes de llegar a ellas: `.c-calle .c-plano` es algo
+  transparente y se vería a través.
 - El paso entre páginas (`@view-transition`) va **escrito en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no
   llegaba a tiempo y salía un fotograma negro. Allí también está `<link rel="expect">`: sin él, a Inicio se llegaba antes de haber leído su portada.
   Para verlo parado en un punto: `document.getAnimations()` en `pagereveal`, con `pause()` y `currentTime`.
 - En la calle, `--u` son los píxeles que mide un metro y depende del ancho **y del alto**: si se toca, mirar 1366×768, 1280×640, 1920×1080 y 390×844,
-  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes de Inicio llevan la misma cuenta (36 × 5,75svh = 207svh).
+  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes de Inicio llevan la misma cuenta (36 × 4,5svh = 162svh) y los de
+  las portadas interiores, la suya (28 × `--u`; en `calle()` de `construir.py` y en `pide()` de `js/barrio.js`).
 - **Nunca escribir variables CSS en `<html>` (ni en una sección entera) al bajar o al mover el ratón**: el navegador rehace el estilo de todo lo que hay
   dentro. `--leido` y `--mx` lo hacían en todas las páginas y costaban 15-20 ms por fotograma; puestas en su elemento, menos de 1 ms (dic. 2026).
 - **La primera vez que algo se dibuja, la tarjeta gráfica se prepara y la página se para.** Medir siempre con el navegador recién abierto: ya

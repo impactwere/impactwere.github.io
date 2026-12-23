@@ -85,6 +85,7 @@
     const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .3, .4), nocheT = entre(p, .52, .62);
     pon(cieloT, 'opacity', T); pon(capaT, 'opacity', T); pon(cieloN, 'opacity', N); pon(capaN, 'opacity', N); pon(luna, 'opacity', N); pon(velo, 'opacity', N);
     for (const e of genteD) pon(e, 'opacity', Math.min(1, 2 - tarde * 2).toFixed(3)); for (const e of genteT) pon(e, 'opacity', Math.min(1, tarde * 2).toFixed(3));
+    pon(sol, 'opacity', 1 - entre(p, .12, .24));   // se apaga al llegar a los tejados: la calle es algo transparente y se vería a través de las casas
     pon(sol, 'transform', `translateY(${(entre(p, .04, .36) * 62).toFixed(2)}vh)`); pon(luna, 'transform', `translateY(${((1 - suave(entre(p, .42, .66))) * 66).toFixed(2)}vh)`);
     pon(plano, 'transform', `scale(${(1 + suave(entre(p, .4, 1)) * .09).toFixed(4)})`);
     pon(deDia, 'opacity', diaT.toFixed(3)); pon(deDia, 'transform', `translateY(${((diaT - 1) * 18).toFixed(1)}px)`);
@@ -154,7 +155,9 @@
   for (const t of ['scroll', 'submit']) addEventListener(t, pide, { once: true, passive: true });
 
   // ---------- cada escena se enciende al llegar ----------
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); ajusta(); } }), { threshold: .3 });
+  // una escena se enciende cuando sus dibujos han llegado (o a los 2,5 s): si no, el nombre salía solo en la pared, sin la furgoneta
+  const dibujada = (e) => Promise.race([Promise.all([...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })), new Promise((r) => { setTimeout(r, 2500); })]);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); dibujada(e.target).then(() => { e.target.classList.add('vista'); ajusta(); }); } }), { threshold: .3 });
   q('.c-luz').forEach((e) => io.observe(e));
 
   // ---------- el escaparate y la trastienda siguen al oficio que se está viendo ----------

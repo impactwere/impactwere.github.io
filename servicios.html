@@ -95,7 +95,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div>
     <!-- calle:servicios -->
 <div class="b-ventana" id="bCalle"><div class="c-plano">
-<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/servicios-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/servicios-m.webp"><source type="image/avif" srcset="render/barrio/servicios-2000.avif 2000w, render/barrio/servicios.avif 2600w" sizes="max(108vw, 171svh)"><img src="render/barrio/servicios-2000.webp" alt="Maqueta de una calle: un mercado con seis puestos, uno por servicio, y las casas de al lado" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture></div></div>
+<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/servicios-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/servicios-m.webp"><source type="image/avif" srcset="render/barrio/servicios-1200.avif 1200w, render/barrio/servicios-2000.avif 2000w, render/barrio/servicios.avif 2600w" sizes="max(59vw, min(73vw, 124svh))"><img src="render/barrio/servicios-2000.webp" alt="Maqueta de una calle: un mercado con seis puestos, uno por servicio, y las casas de al lado" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture></div></div>
 <!-- /calle -->
   </section>
   <nav class="env b-indice" aria-label="En esta página"><a href="#srv-whatsapp">WhatsApp</a><a href="#srv-tienda">Tienda online</a><a href="#srv-web">Página web</a><a href="#srv-panel">Panel</a><a href="#srv-app">Apps</a><a href="#srv-mant">Mantenimiento</a><a href="#modulos">Todas las funciones</a></nav>
@@ -104,34 +104,40 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <div class="env b-cab"><h2 id="serviciosT">Qué incluye cada servicio</h2><p class="b-dice">Si vendes por WhatsApp y en la tienda online, tu equipo verá los pedidos y el stock en el mismo panel.</p></div>
     <ol class="b-fichas p-mercado">
         <li id="srv-whatsapp">
-          <a href="asistente-whatsapp.html"><img src="render/barrio/p-whatsapp.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Asistente de WhatsApp</h3></a>
-          <p>Responde a preguntas sobre precios y horarios, confirma citas y permite cobrar por Bizum con código desde el WhatsApp de tu negocio.</p>
+          <div><h3><a href="asistente-whatsapp.html">Asistente de WhatsApp</a></h3>
+          <p>Responde a preguntas sobre precios y horarios, confirma citas y permite cobrar por Bizum con código desde el WhatsApp de tu negocio.</p></div>
           <ul><li>Aviso a tu equipo si hace falta una persona</li><li>Se puede pausar cuando quieras</li><li>13 plantillas por oficio para empezar</li></ul>
+          <img src="render/barrio/p-whatsapp.webp" alt="" width="760" height="744" loading="lazy" decoding="async">
         </li>
         <li id="srv-tienda">
-          <a href="tienda-online.html"><img src="render/barrio/p-tienda.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Tienda online</h3></a>
-          <p>Catálogo, carrito y pago en la pasarela de tu banco. El stock se descuenta solo y el cliente sigue su pedido paso a paso.</p>
+          <div><h3><a href="tienda-online.html">Tienda online</a></h3>
+          <p>Catálogo, carrito y pago en la pasarela de tu banco. El stock se descuenta solo y el cliente sigue su pedido paso a paso.</p></div>
           <ul><li>Pedidos de la web y de WhatsApp juntos</li><li>Envío o recogida en tienda</li><li>Cupones, rebajas y lotes</li></ul>
+          <img src="render/barrio/p-tienda.webp" alt="" width="760" height="744" loading="lazy" decoding="async">
         </li>
         <li id="srv-web">
-          <a href="diseno-web-guadalajara.html"><img src="render/barrio/p-web.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Página web</h3></a>
-          <p>Diseñamos la página para que tus clientes vean tus servicios, consulten precios y encuentren el local desde el móvil.</p>
+          <div><h3><a href="diseno-web-guadalajara.html">Página web</a></h3>
+          <p>Diseñamos la página para que tus clientes vean tus servicios, consulten precios y encuentren el local desde el móvil.</p></div>
           <ul><li>Con carta, citas, tarifas o zona de clientes</li><li>Botón directo a tu WhatsApp</li><li>Formulario con filtro de spam</li></ul>
+          <img src="render/barrio/p-web.webp" alt="" width="760" height="744" loading="lazy" decoding="async">
         </li>
         <li id="srv-panel">
-          <a href="plantillas.html#panel"><img src="render/barrio/p-panel.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Panel de gestión</h3></a>
-          <p>Consulta las citas de hoy, prepara pedidos y responde a las conversaciones desde el móvil o el ordenador.</p>
+          <div><h3><a href="plantillas.html#panel">Panel de gestión</a></h3>
+          <p>Consulta las citas de hoy, prepara pedidos y responde a las conversaciones desde el móvil o el ordenador.</p></div>
           <ul><li>Productos, precios y stock los cambias tú</li><li>Un usuario por persona, con permisos</li><li>Estadísticas y registro de quién hizo qué</li></ul>
+          <img src="render/barrio/p-panel.webp" alt="" width="760" height="744" loading="lazy" decoding="async">
         </li>
         <li id="srv-app">
-          <a href="nosotros.html#contacto"><img src="render/barrio/p-app.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Apps</h3></a>
-          <p>Apps sencillas para tus clientes o tu equipo, en el móvil y en el navegador, con los mismos datos que el panel.</p>
+          <div><h3><a href="nosotros.html#contacto">Apps</a></h3>
+          <p>Apps sencillas para tus clientes o tu equipo, en el móvil y en el navegador, con los mismos datos que el panel.</p></div>
           <ul><li>Pedidos y avisos en el móvil</li><li>Android y navegador</li><li>Hechas para tu forma de trabajar</li></ul>
+          <img src="render/barrio/p-app.webp" alt="" width="760" height="744" loading="lazy" decoding="async">
         </li>
         <li id="srv-mant">
-          <a href="mantenimiento.html"><img src="render/barrio/p-mantenimiento.webp" alt="" width="760" height="744" loading="lazy" decoding="async"><h3>Mantenimiento mensual</h3></a>
-          <p>Supervisamos el servicio y resolvemos incidencias por una cuota mensual acordada de antemano.</p>
+          <div><h3><a href="mantenimiento.html">Mantenimiento mensual</a></h3>
+          <p>Supervisamos el servicio y resolvemos incidencias por una cuota mensual acordada de antemano.</p></div>
           <ul><li>Vigilancia cada hora y copias de seguridad</li><li>Primera respuesta en 24 h laborables</li><li>Mes a mes: se deja avisando con 30 días</li></ul>
+          <img src="render/barrio/p-mantenimiento.webp" alt="" width="760" height="744" loading="lazy" decoding="async">
         </li>
     </ol>
   </section>

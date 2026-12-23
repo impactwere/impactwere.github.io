@@ -16,7 +16,7 @@ const OFICIOS = ['gimnasio', 'restaurante', 'peluqueria', 'estetica', 'fisiotera
 const WEBS = [...OFICIOS.map((o) => [o, `${BASE}/oficios-web/${o}/`]), ['dental', `${BASE}/dental-web/`], ['autoescuela', `${BASE}/autoescuela-web/`],
   ...['suplementos', 'moda', 'perfumeria', 'alimentacion'].map((t) => [`tienda-${t}`, `${AQUI}/tiendas/${t}/`])].filter(([n]) => !solo.length || solo.includes(n));
 const chrome = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find((x) => fs.existsSync(x));
-const nav = await requiere('puppeteer-core').launch({ executablePath: chrome, headless: 'new', args: ['--no-sandbox', '--hide-scrollbars', '--use-angle=d3d11', '--ignore-gpu-blocklist'], protocolTimeout: 180000 });
+const nav = await requiere('puppeteer-core').launch({ timeout: 120000, executablePath: chrome, headless: 'new', args: ['--no-sandbox', '--hide-scrollbars', '--use-angle=d3d11', '--ignore-gpu-blocklist'], protocolTimeout: 180000 });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capturas-'));
 const webp = (de, a, ancho) => execFileSync('python', ['-c', `import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');w=int(sys.argv[3]);im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS) if im.width!=w else im;im.save(sys.argv[2],quality=80,method=6)`, de, a, String(ancho)]);
 const abre = async (url, w, h, movil) => {
@@ -30,7 +30,7 @@ if (resto.includes('--compartir')) {
   const LOGO = `data:image/png;base64,${fs.readFileSync('marca/icono-192.png').toString('base64')}`;
   for (const n of fs.readdirSync('.').filter((f) => f.endsWith('.html') && !/^(404|contacto|legal)\./.test(f) && /class="b-hero|id="calle"/.test(fs.readFileSync(f, 'utf8')))) {
     const p = await nav.newPage(); await p.setBypassCSP(true); await p.setViewport({ width: 1200, height: 630 });
-    const inicio = n === 'index.html'; await p.goto(`${AQUI}/${n}${inicio ? '?sinintro' : ''}`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
+    const inicio = n === 'index.html'; await p.goto(`${AQUI}/${n}${inicio ? '?sinintro' : ''}`, { waitUntil: 'load', timeout: 90000 }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
     if (inicio) { await p.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' })); await espera(7000); }   // la de Inicio, a las 23:40 y con la conversación
     await p.addStyleTag({ content: '.cab,.muelle,.b-hero .acciones,.b-hero .b-acc,.pl-elige,.pl-flecha{display:none!important}body>:not(main),main>:not(.b-hero,.c-calle,.firma),.c-reloj{display:none!important}main::before{display:none!important}' });
     await p.evaluate((logo) => { const d = document.createElement('div'); d.className = 'firma'; d.innerHTML = `<img src="${logo}" alt="" style="width:54px;height:54px;border-radius:13px"><b style="font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff">ImpactWere</b>`; d.style.cssText = 'position:fixed;right:40px;bottom:30px;z-index:99;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 8px #0009)'; document.querySelector('main').append(d); }, LOGO);

@@ -96,17 +96,18 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div>
     <!-- calle:mantenimiento -->
 <div class="b-ventana" id="bCalle"><div class="c-plano">
-<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/mantenimiento-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/mantenimiento-m.webp"><source type="image/avif" srcset="render/barrio/mantenimiento-2000.avif 2000w, render/barrio/mantenimiento.avif 2600w" sizes="max(108vw, 171svh)"><img src="render/barrio/mantenimiento-2000.webp" alt="Maqueta de una calle: una relojería con un reloj grande en la fachada" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture>
+<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/mantenimiento-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/mantenimiento-m.webp"><source type="image/avif" srcset="render/barrio/mantenimiento-1200.avif 1200w, render/barrio/mantenimiento-2000.avif 2000w, render/barrio/mantenimiento.avif 2600w" sizes="max(59vw, min(73vw, 124svh))"><img src="render/barrio/mantenimiento-2000.webp" alt="Maqueta de una calle: una relojería con un reloj grande en la fachada" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture>
 <div class="b-reloj" aria-hidden="true"><i></i><i></i></div></div></div>
 <!-- /calle -->
   </section>
 
   <section class="b-sec" id="mantenimiento" aria-labelledby="mantT">
-    <div class="env b-cab"><h2 id="mantT">Qué hacemos cada mes</h2><p class="b-dice">En el <a href="contratar.html">presupuesto</a> verás cuánto cuesta al mes y qué cambios incluye la cuota.</p></div>
+    <div class="env p-entrada"><div><h2 id="mantT">Qué hacemos cada mes</h2><p class="b-dice">En el <a href="contratar.html">presupuesto</a> verás cuánto cuesta al mes y qué cambios incluye la cuota.</p></div>
     <!-- el taller de la relojería: la pared es un render y las ruedas, el modelo 3D de verdad (corren más al comprobar) -->
     <div class="p-taller">
       <div><img src="render/barrio/taller.webp" alt="Maqueta del taller de la relojería: el robot de ImpactWere junto a la mesa de trabajo" width="1920" height="1120" loading="lazy" decoding="async"></div>
       <div class="obj3d" data-3d="3d/engranajes.glb" data-ritmo-scroll data-alto="0.1" aria-hidden="true"><img class="obj-reserva" src="render/modelo-engranajes.webp" alt="" width="900" height="932" loading="lazy" decoding="async"></div>
+    </div>
     </div>
     <div class="env p-mes">
         <ul class="b-lista">

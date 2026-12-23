@@ -2,8 +2,8 @@
 
   python 3d/barrio-web.py <carpeta con los PNG>
 
-  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600 y 2000 px) y -m, los 13 m del centro, para el teléfono.
-                   En AVIF, y además en WebP las dos últimas, para los navegadores que no lo abren
+  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600, 2000 y 1200 px) y -m, los 13 m del centro, para el teléfono.
+                   En AVIF, y además en WebP la de 2000 y la del teléfono, para los navegadores que no lo abren
   t-<tienda>.png   los locales de la fila de Plantillas
   p-*.png, f-*.png, c-*.png, taller, sastre, vitrina   las escenas de cerca
 Con ellos se monta además pie.webp (la calle del pie). Las medidas se escriben solas en css/barrio.css, entre las marcas «medidas»
@@ -41,13 +41,13 @@ def ligera(im, nombre, ancho):
 
 
 def grande(im, nombre, ancho, movil, calidad=80):
-    """la foto de una portada: en AVIF, que pesa la mitad, a sus tres medidas; y en WebP, la mediana y la del teléfono, para quien no lo abra"""
-    for sufijo, de, w in (('', im, ancho), ('-2000', im, 2000), ('-m', movil, 1240)):
+    """la foto de una portada: en AVIF, que pesa la mitad, a sus cuatro medidas; y en WebP, la de 2000 y la del teléfono, para quien no lo abra"""
+    for sufijo, de, w in (('', im, ancho), ('-2000', im, 2000), ('-1200', im, 1200), ('-m', movil, 1240)):
         w = min(w, de.width)
         chica = de.resize((w, round(de.height * w / de.width)), Image.LANCZOS)
         chica.save(A / f'{nombre}{sufijo}.avif', quality=60, speed=4)
         print(nombre + sufijo, chica.size, f'{(A / f"{nombre}{sufijo}.avif").stat().st_size // 1024} KB (avif)')
-        if sufijo:
+        if sufijo in ('-2000', '-m'):
             guarda(chica, nombre + sufijo, w, calidad)
 
 

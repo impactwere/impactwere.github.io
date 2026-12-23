@@ -18,7 +18,7 @@
     const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
     const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';
     const una = f[1] === '-' ? '' : dePie.matches ? '-m' : '-2000';      // la misma que elegirá la página: en AVIF si el navegador lo abre
-    s.type = 'image/avif'; s.srcset = una === '-2000' ? `${r}-2000.avif 2000w, ${r}.avif 2600w` : `${r}${una}.avif`; if (una === '-2000') s.sizes = 'max(108vw, 171svh)';
+    s.type = 'image/avif'; s.srcset = una === '-2000' ? `${r}-1200.avif 1200w, ${r}-2000.avif 2000w, ${r}.avif 2600w` : `${r}${una}.avif`; if (una === '-2000') s.sizes = 'max(59vw, min(73vw, 124svh))';
     document.createElement('picture').append(s, i); i.src = `${r}${una}.webp`;
   };
   if (!navigator.connection?.saveData) {
