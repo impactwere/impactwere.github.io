@@ -107,7 +107,9 @@
       if (d.E && d.v !== ver && !enVuelo && !tSubida) { ver = d.v; adopta(d.E); marcaSync(false); } else if (d.v && !d.E) ver = d.v;
     } catch { conectado.ok = false; }
   }
-  async function subeYa() { if (tSubida) { clearTimeout(tSubida); tSubida = null; await sube(); } for (let i = 0; enVuelo && i < 100; i++) await new Promise((r) => setTimeout(r, 50)); }
+  // deja en el servidor todo lo pendiente (como mucho 12 s). Si ya había una subida en camino, se espera y luego se manda lo nuevo: antes se
+  // salía sin mandarlo, y a quien creaba su cuenta con mala conexión se le decía que ese correo ya tenía cuenta
+  async function subeYa() { const t0 = Date.now(); while ((tSubida || enVuelo) && Date.now() - t0 < 12e3) { if (enVuelo) { await new Promise((r) => setTimeout(r, 50)); continue; } clearTimeout(tSubida); tSubida = null; await sube(); if (!conectado.ok) break; } }
   async function bajaYa() { const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } }
   // anti-bots (Cloudflare Turnstile): solo cuando el servidor lo pide (428, tras fallos o varias cuentas seguidas); se muestra el reto y se reintenta
   function cargaTurnstile() { if (typeof window === 'undefined' || window.turnstile) return Promise.resolve(); return new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = () => ok(); sc.onerror = () => ok(); document.head.append(sc); }); }
