@@ -1,17 +1,17 @@
 # Diseño de impactwere.com
 
-Toda la web es **una sola calle**, una maqueta hecha en Blender. Cada página es un edificio de esa calle y, al cambiar de página, se va
-andando hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del visitante; las demás comparten `css/barrio.css` y
+Toda la web es **una sola calle**, una maqueta hecha en Blender. Cada página es un edificio de esa calle y, al cambiar de página, la calle
+corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del visitante; las demás comparten `css/barrio.css` y
 `js/barrio.js`, y lo propio de cada una está en `css/paginas.css` (y `css/plantillas.css` y `css/legal.css`).
 
 ## La calle entera
 
-| Página | Qué es en la calle | Qué hay dentro, de noche |
+| Página | Qué es en la calle | Qué hay al bajar |
 |---|---|---|
 | Inicio | el local del visitante | la noche entera (apartado siguiente) |
 | Servicios | el mercado | seis puestos, uno por servicio, y la carta de funciones |
 | Plantillas | diecisiete locales en fila, con el nombre de cada plantilla y tienda | el escaparate con la web de verdad detrás del cristal, su vídeo y su panel |
-| Mantenimiento | la relojería (el reloj da la hora de verdad) | el taller, con los engranajes en 3D |
+| Mantenimiento | la relojería (el reloj da la hora de verdad) | el taller por dentro, con los engranajes en 3D |
 | Seguridad | el banco | la cámara acorazada: un cerrojo se cierra con cada apartado |
 | Calidad | la sastrería | la mesa de cortar y las medidas de cada web |
 | Contratar | un local en obras | el mismo local en cuatro fases, de vacío a abierto, y el recibo |
@@ -19,16 +19,22 @@ andando hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del v
 | Webs por sector | el local de ese oficio, entre sus vecinos | |
 | Error 404 | el solar | |
 
-**Siempre igual, para no perderse:** se llega de día (titular, una frase, un botón y un enlace sobre el cielo; los tejados nunca los
-tocan), al bajar anochece y el texto sigue sobre `--fondo`. El pie es la calle de noche, con todos los edificios como menú y el de la
-página encendido; el robot en 3D asoma por detrás de los tejados.
+**Siempre igual, para no perderse.** Arriba, la portada: a la izquierda, sobre liso, de qué va la página (titular, una frase, un botón y un
+enlace); a la derecha, su edificio encendido a la hora azul, con el centro al 70 % del ancho. En el teléfono y en la tableta de pie, el
+texto arriba y el edificio debajo. **Nunca hay dibujo detrás de una letra**: la imagen va en su ventana (`.b-ventana`), con el lado del texto y
+el borde de abajo fundidos a `--fondo`. Al bajar, las cosas en detalle: fichas grandes de dos en dos (`.b-fichas`), y en las páginas
+largas, «En esta página» (`.b-indice`). Al final, la tarjeta con el robot en 3D para pedir la demo y la calle entera como mapa,
+apagada, con el edificio de la página marcado.
 
-**El viaje** (`viaja()` en `js/barrio.js`). Los metros de cada edificio están en `DONDE`. La página nueva sabe de cuál se viene por el
-`referrer` (no se guarda nada), dibuja la calle desde allí en un lienzo (`render/barrio/tira-0…6.webp`, 24 píxeles por metro, en trozos de 48 m para que esté lista a tiempo) y llega a la
-imagen buena. Dura entre 0,7 y 1,5 s según lo lejos que esté, la furgoneta va por delante y el titular está a la vista desde el
-principio. **Nunca hace esperar:** si la tira no está ya en el navegador en 0,4 s, si se llega a un apartado concreto (`#contacto`) o con
-«reducir movimiento», se llega sin viaje. La página que se deja aguanta en pantalla hasta que la calle echa a andar (`.anda`): sin eso
-hay un parpadeo. Para verlo sin viaje: `?sinviaje`.
+**El paso de una página a otra** (`css/barrio.css`, «paso entre páginas»; no lleva JavaScript que dibuje nada). La cabecera no se mueve, el
+texto cambia en su sitio y la calle corre hacia el edificio nuevo: hacia la derecha si está más adelante en el menú y hacia la izquierda
+si está antes (tipo `atras`, que pone el guion de `partes/cabeza.html`). Dura 0,4-0,5 s. **Si se había bajado, no corre nada**: lo que se
+leía se apaga y la portada nueva se enciende arriba (`sin-calle`, en `pageswap` de `js/barrio.js`). Con Inicio, que es de día y a pantalla
+completa, también se enciende. Con «reducir movimiento», la página cambia sin más.
+
+**El menú.** En pantallas anchas, las ocho páginas a la vista. Por debajo de 1000 px, un botón «Menú» en la barra de arriba, que no se va
+nunca, abre una hoja con filas de 46-54 px y, debajo, pedir la demo, llamar y WhatsApp. Se cierra tocando fuera, con Escape o al salir del
+menú con el tabulador. Los dos botones redondos de abajo se apartan al bajar y vuelven al subir.
 
 **Plantillas.** La fila se pasea con el dedo, las flechas o el desplegable, y da la vuelta. El del centro es el elegido y todo lo de abajo
 se adapta a él. Los rótulos llevan el nombre de cada web de ejemplo (Atalaya, Rotonda, Casa Encina…), con su letra y sus colores.
@@ -60,7 +66,8 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
   apariciones en cascada, partículas, brillos ni nada flotando.
 - **En la maqueta solo se mueve lo que cuenta algo**, y siempre con piezas del propio render:
   - *La calle cierra* (con el scroll): cada local baja su persiana a su hora, la gente y el coche se van a casa y el del visitante cierra
-    el último. Si se sube, todo vuelve atrás. Horas y caminos: `CIERRA` y `GENTE` en `js/calle.js`.
+    el último. Si se sube, todo vuelve atrás. Horas y caminos: `CIERRA` y `GENTE` en `js/calle.js`. Cada persona tiene dos posturas, con los
+    pies juntos y a media zancada (`FIGURAS` en `3d/calle.py`), y la clase `anda` las alterna según los metros que lleva andados.
   - *El oficio elegido trabaja*: gira el poste del barbero, el perro mueve la cola, baja el elevador… Solo el elegido, cinco segundos como
     mucho, y vuelve a su foto. Con ratón, se repite al pasar por encima.
   - *El amanecer*: sube la persiana del visitante y el robot saluda, una vez.
@@ -70,13 +77,15 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
 - Los rótulos son HTML puesto encima del render: por eso la cámara mira de frente, con las verticales rectas.
 - «Reducir movimiento»: la calle se queda en una pantalla, el botón la enciende sin recorrido y todo lo demás sale ya encendido.
 - Sin JavaScript: la calle de día, el formulario (que lleva el nombre a Nosotros) y todas las escenas con sus enlaces.
+- **Bordes redondeados: 6, 12, 16 y 20 px** (y 50 % o 99 px para círculos y píldoras). Los del móvil dibujado van aparte: son los del aparato.
+- **Los PDF se enseñan** (Seguridad, Calidad y Contratar): qué son a un lado y tres hojas de verdad al otro (`.p-doc`), con «Leer el PDF» y «Descargarlo».
 
 ## Colores
 
 | Papel | Valor |
 |---|---|
 | fondo | `--fondo` #06040C |
-| texto / texto suave | `--tinta` #F1EDFA · `--suave` #A99CC4 |
+| texto / texto suave | `--tinta` #F1EDFA · `--suave` #C6BBDD |
 | marca (botones, su local) | #8F45FF → #681DDD |
 | enlaces de noche | `--led2` #C59BFF |
 | papel de avisos y preguntas | `--papel` #FFF8EF, con tinta `--noche-tinta` #1A1230 |
@@ -118,18 +127,18 @@ de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen
 
 ### El resto de la calle
 
-`3d/barrio.py` (lo carga `calle.py`) tiene los demás edificios, los diecisiete locales y las escenas de cerca, y `3d/barrio-web.py` los
-pasa a `render/barrio/`, monta la tira del viaje y la calle del pie y escribe las medidas en `css/barrio.css`.
+`3d/piezas.py` tiene lo que se repite en toda la calle: las casas (balcones, contraventanas, tejas, canalones), los árboles, las personas y
+el robot. `3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `calle.py` carga los dos.
+`3d/barrio-web.py` lo pasa a `render/barrio/`, monta la calle del pie y escribe las medidas en `css/barrio.css`; lo que ya está al día se lo salta.
 
 ```
-blender … -- salida/s-seguridad-dia.png VISTA=sitio:seguridad ESTADO=dia ANCHO=2600 MUESTRAS=16        (y -noche, ESTADO=noche1 ANCHO=2000)
-blender … -- salida/t-taller-dia.png VISTA=tienda:taller ESTADO=dia ANCHO=700 MUESTRAS=14               (y -noche)
-blender … -- salida/p-web.png VISTA=puesto:web ESTADO=noche1 ANCHO=760      fase:0…3 (f-0) · camara:0…7 (c-0) · taller TREN=0 · sastre · vitrina
+blender … -- salida/s-seguridad.png VISTA=sitio:seguridad ESTADO=noche2 ANCHO=2600 MUESTRAS=16         noche2 es la hora azul de las portadas
+blender … -- salida/t-taller.png VISTA=tienda:taller ESTADO=noche2 ANCHO=700 MUESTRAS=16
+blender … -- salida/p-web.png VISTA=puesto:web ESTADO=noche1 ANCHO=900      fase:0…3 (f-0) · camara:0…7 (c-0) · taller TREN=0 · sastre · vitrina
 python 3d/barrio-web.py salida
 ```
 
-Los edificios se tocan por las medianeras, que es donde se corta la tira: si cambia el ancho de uno, cambian `SITIOS` en `barrio.py`,
-`CENTRO` y los trozos en `barrio-web.py` y `DONDE` en `js/barrio.js`.
+Si cambia el ancho de un edificio, cambian `SITIOS` en `barrio.py`, `CENTRO` en `barrio-web.py` y `DONDE` en `js/barrio.js`.
 
 Para añadir un oficio a la portada: su función `of_<nombre>()` en `3d/calle.py`, su movimiento en `mueve()`, sus dos renders y su entrada en `PLANTILLAS` y `DEMOS`.
 
@@ -137,4 +146,5 @@ Para añadir un oficio a la portada: su función `of_<nombre>()` en `3d/calle.py
 
 La vista de frente y las verticales rectas vienen del cine de Wes Anderson y de las maquetas de escaparate; las figuras, de los muñecos
 de madera torneada. Cómo se decidió: tres direcciones enseñadas en el navegador (la calle, el bodegón y la carta tipográfica);
-se eligió la calle el 21 de diciembre de 2026, y al día siguiente se llevó a toda la web.
+se eligió la calle el 21 de diciembre de 2026, y al día siguiente se llevó a toda la web. Las portadas interiores
+pasaron ese mismo día de la calle de día, con el titular sobre el cielo, a la hora azul con el texto sobre liso: de día, el dibujo competía con las letras.

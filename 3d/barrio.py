@@ -131,38 +131,6 @@ def letrero(txt, x, y, z, w, h, fondo, tinta, fuente='Bricolage', alto=None):
 
 
 # ---------------------------------------------------------------- casas de relleno
-def casa(bx, w, h, m, cols=2, pta=0, remate='tejado', tipo='balcon', carp=None, contra=None, zoc=None):
-    carp = carp or MADERA()
-    xs = [-w / 2 + w * (i + .5) / cols for i in range(cols)]
-    filas = [4.0] + ([6.35] if h > 7.8 else [])
-    vs = [(x, z, 1.05, (1.7 if h < 7.8 else 1.45) if z < 5 else 1.25) for z in filas for x in xs]
-    bajos = [x for i, x in enumerate(xs) if i != pta]
-    muro(w, h, [(xs[pta], .1, 1.3, 2.6)] + [(x, 1.0, 1.15, 1.5) for x in bajos] + vs, (bx, F, 0), m)
-    cuerpo(bx, F, w, h, 6, m)
-    caja((w + .02, .1, .62), (bx, F - .03, 0), zoc or PIEDRA(), .015)
-    puerta(bx, F, xs[pta], 1.3, 2.6, carp, vidrio=False)
-    caja((1.62, .1, .16), (bx + xs[pta], F - .04, 2.71), PIEDRA(), .02)
-    for x in bajos:
-        ventana(bx, F, x, 1.0, 1.15, 1.5, BLANCO(), alfeizar=PIEDRA())
-        for i in range(7):
-            caja((.022, .022, 1.62), (bx + x - .54 + i * .18, F - .1, .94), HIERRO(), 0)
-        for z in (1.2, 2.3):
-            caja((1.2, .022, .022), (bx + x, F - .1, z), HIERRO(), 0)
-    for i, (x, z, a, b) in enumerate(vs):
-        ventana(bx, F, x, z, a, b, BLANCO(), alfeizar=None if tipo == 'balcon' and z < 5 else PIEDRA(), contra=contra)
-        if tipo == 'balcon' and z < 5:
-            balcon(bx, F, x, z, 1.7, PIEDRA())
-            maceta(bx + x + (.5 if i % 2 else -.5), F - .4, z, .12, HOJA, mat('flor', '#E0486B', rug=.7, grano=0) if i % 2 else None)
-        elif not contra:
-            caja((a + .3, .08, .13), (bx + x, F - .03, z + b + .03), CAL(), .015)
-    cornisa(bx, F, 3.5, w, CAL(), .16, .12)
-    if remate == 'tejado':
-        tejado(bx, F, h + .1, w + .08, 5)
-    else:
-        cornisa(bx, F, h - .12, w + .04, PIEDRA(), .3, .22)
-        caja((w - .3, .28, .4), (bx, F + .25, h), m, .02)
-
-
 # ---------------------------------------------------------------- SERVICIOS: el mercado
 CESTAS = ['#C25E3A', '#7C9A55', '#E9A13B', '#B93A32', '#5E8450']
 
@@ -263,7 +231,7 @@ def tren(x, y, z, k=1.0, paso=0):
 
 def esfera_reloj(x, y, z, r, caja_m=None, hora=None, nombre=None):
     aro(x, y, z, r * 1.06, r * .1, caja_m or mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0))
-    disco(x, y + .02, z, r * 1.02, lucido('#FFF6E0', 1.3), .05)
+    disco(x, y + .02, z, r * 1.02, lucido('#FFF1D2', .82), .05)
     for i in range(12):
         a = i * math.pi / 6
         largo = r * (.16 if i % 3 == 0 else .09)
@@ -367,7 +335,7 @@ def banco(bx):
             luz_punto((bx + x, F - .45, .75), 14, '#FFC98A', .1)
     caja((w, 1.5, .95), (bx, F + .55, 4.05), pi, .02)
     cornisa(bx, F - .2, 4.88, w + .2, pi, .22, .22)
-    letras('SEGURIDAD', (bx, F - .24, 4.5), .56, lucido('#FFE6AE', 1.8) if LUCES else mat('grab', '#4B3A2A', rug=.6, grano=0), 'Bricolage', .06, 1.14, 8)
+    letras('SEGURIDAD', (bx, F - .24, 4.5), .56, mat('grab', '#2B2140', rug=.5, grano=0), 'Bricolage', .06, 1.14, 8)
     RECTOS['rotulo'] = (bx - 4, bx + 4, 4.1, 4.9, F - .24)
     placa([(bx - w / 2 - .1, 5.1), (bx + w / 2 + .1, 5.1), (bx, 7.05)], F + .5, pi, 1.4, .02)
     placa([(bx - w / 2 + 1.0, 5.22), (bx + w / 2 - 1.0, 5.22), (bx, 6.75)], F - .19, mat('piedra_s', '#D3C6AE'), .04, .01)
@@ -557,12 +525,12 @@ def local_fase(bx, fase, txt=None):
         robot(bx + 1.15, F - 1.85, k=1.12)
         modelo('mensaje', 'GloboRaiz', .8, (bx - .1, F - 1.95, 2.02))
     if fase == 2:
-        andamio(bx, -3.0, .3, 2.25)
-        robot(bx - .55, F - .85, z=2.31, k=1.0)
+        andamio(bx, -3.0, .3, 1.5)
+        robot(bx - .55, F - .85, z=1.56, k=1.0)
         # las letras o la lona, según quién mire: en la página, el rótulo con su nombre
         for x, c in ((-2.5, '#8A1FF0'), (-2.15, '#F3EDE1')):
-            torno([(0, 0), (.13, 0), (.14, .26), (.12, .26), (.12, .22), (0, .22)], (bx + x, F - .8, 2.31), mat('cubo' + c, '#C9CBD2', rug=.4, metal=.6, grano=0), 20)
-            disco_ = torno([(0, 0), (.12, 0), (0, .001)], (bx + x, F - .8, 2.54), mat('pint' + c, c, rug=.3, grano=0), 20)
+            torno([(0, 0), (.13, 0), (.14, .26), (.12, .26), (.12, .22), (0, .22)], (bx + x, F - .8, 1.56), mat('cubo' + c, '#C9CBD2', rug=.4, metal=.6, grano=0), 20)
+            disco_ = torno([(0, 0), (.12, 0), (0, .001)], (bx + x, F - .8, 1.79), mat('pint' + c, c, rug=.3, grano=0), 20)
         persona(bx + 1.35, F - 2.0, '#D99A55', pelo='#2A1B12', falda='#3A3550')
         persona(bx + 2.5, F - 1.95, '#2E9C98', pelo='#20160F', falda='#2A2233')
         modelo('contratar', 'Flota1', .86, (bx + 1.92, F - 2.25, .72))
@@ -594,10 +562,7 @@ def local_fase(bx, fase, txt=None):
 
 def obra(bx):
     local_fase(bx, 2)
-    # el rótulo, a falta de una letra: la lleva el robot
-    letras('CONTRATA', (bx - .28, F - .2, 3.78), .6, lucido('#FFFFFF', 1.8), 'Bricolage', .06, 1.04, 4.75)
-    o = letras('R', (bx + .42, F - 1.12, 3.2), .6, lucido('#FFFFFF', 1.8), 'Bricolage', .06)
-    o.rotation_euler = (math.pi / 2, .2, 0)
+    letras('CONTRATAR', (bx, F - .2, 3.78), .6, lucido('#FFFFFF', 1.8), 'Bricolage', .06, 1.04, 5.1)
     if LUCES:
         for i in (-1.9, 0, 1.9):
             foco_rotulo(bx + i, F - .05, 4.42)
@@ -1117,7 +1082,7 @@ def of_escuela():       # Pequeñines: bloques de madera
 # las cuatro tiendas online
 def of_suplementos():   # Forja Nutrición
     na = PLANO('forja', '#F0561D')
-    local(C('forja_f', '#2A2D2E'), 5.4, ('FORJA NUTRICIÓN', 'SofiaExtra', .5, mat('blanco_h', '#FFFFFF', rug=.45, grano=0), 5.2), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=HIERRO(), fondo_rot=na, pared='#3A3E40', suelo='#55504C', divs=3, remate='peto', zocalo=(na, .3))
+    local(C('forja_f', '#2A2D2E'), 5.4, ('FORJA NUTRICIÓN', 'SofiaExtra', .42, mat('blanco_h', '#FFFFFF', rug=.45, grano=0), 5.2), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=HIERRO(), fondo_rot=na, pared='#3A3E40', suelo='#55504C', divs=3, remate='peto', zocalo=(na, .3), entre=4.6)
     for k in range(3):
         balda(-1.0, F + 1.1, .5 + k * .72, 3.6, [bote(c, .19, .5, '#141616') for c in ('#E8A412', '#5C2A1C', '#F2F0EA', '#F0561D', '#8A6238', '#E8A412', '#3A3E40')[k:k + 6]], HIERRO())
     persona(2.42, F + 1.7, '#F0561D', pelo='#2A1B12', falda='#141616')
@@ -1136,7 +1101,7 @@ def of_moda():          # Lona & Hilo
 
 def of_perfumeria():    # Ámbar y Lirio
     gr = C('vino_p', '#4A1626')
-    local(gr, 5.4, ('Ámbar y Lirio', 'TenorSans', .46, PLANO('vinopl', '#4A1626'), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), fondo_rot=mat('marfil', '#FBF1E3', rug=.5, grano=.03), pared='#6B2438', suelo='#3A1420', remate='peto', tono='#FFDDB0')
+    local(gr, 5.4, ('Ámbar y Lirio', 'TenorSans', .39, PLANO('vinopl', '#4A1626'), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), fondo_rot=mat('marfil', '#FBF1E3', rug=.5, grano=.03), pared='#6B2438', suelo='#3A1420', remate='peto', tono='#FFDDB0', entre=4.6)
     for x, c, k in ((-2.3, '#F0C68A', 1.0), (-1.3, '#EBDD6E', 1.25), (-.3, '#8E6BC4', 1.0)):
         caja((.62 * k, .3 * k, .8 * k), (x, F + .85, .52), mat('perf' + c, c, rug=.06, grano=0), .08)
         torno([(0, 0), (.13 * k, 0), (.13 * k, .1 * k), (.09 * k, .12 * k), (.09 * k, .3 * k), (0, .3 * k)], (x, F + .85, .52 + .8 * k), NEGRO(), 24)
@@ -1329,10 +1294,10 @@ def esc_camara(n):
 
 def esc_taller():
     """la trastienda de la relojería: el tren de ruedas en marcha. MAQ=0-1 es el paso de un diente"""
-    pared = mat('pared_t', '#5A4468', varia=.05)
+    pared = mat('pared_t', '#3B3052', varia=.05)
     caja((14, .1, 8), (0, 1.5, -1), pared, 0)
     for i in range(-14, 15):
-        caja((.014, .02, 8), (i * .5, 1.44, -1), mat('friso2', '#48355A', rug=.6, grano=0), 0)
+        caja((.014, .02, 8), (i * .5, 1.44, -1), mat('friso2', '#2C2340', rug=.6, grano=0), 0)
     if OP.get('TREN', '1') == '1':     # en la web las ruedas son el modelo de verdad (3d/engranajes.glb), encima de esta pared
         tren(.1, .6, 2.78, 1.5, float(OP.get('MAQ', 0)))
     caja((12, 1.2, .1), (0, .3, .78), MADERA(), .015)

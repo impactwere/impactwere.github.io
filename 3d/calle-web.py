@@ -11,6 +11,7 @@ Lo que se mueve (si están sus PNG en la carpeta):
   f-cerrada.png                    las persianas bajadas con la luz de la tarde (CERRADO=1) → persianas.webp
   m-<oficio>-NN.png                los fotogramas de cada oficio (MOVER=1) → m-<oficio>.webp
 Las medidas de cada tira se escriben solas en css/calle.css y js/movil.js, entre las marcas «medidas» (no tocarlas a mano).
+Lo que no esté en la carpeta se queda como estaba: se pueden rehacer solo unas piezas.
 """
 import json
 import pathlib
@@ -54,12 +55,18 @@ def guarda(im, nombre, ancho, calidad=80):
     print(nombre, im.size, f'{(A / f"{nombre}.webp").stat().st_size // 1024} KB')
 
 
-def entre_marcas(archivo, texto):
+def entre_marcas(archivo, nuevas):
+    """cambia las líneas que empiezan igual y deja las demás"""
     f = WEB / archivo
     t = f.read_bytes().decode('utf-8')
     fin = '\r\n' if '\r\n' in t else '\n'
-    nuevo, n = re.subn(r'(/\* medidas[^\n]*\n).*?(/\* fin medidas \*/)', lambda m: m[1] + texto.replace('\n', fin) + m[2], t, flags=re.S)
-    assert n == 1, archivo
+    dentro = re.search(r'/\* medidas[^\n]*\n(.*?)/\* fin medidas \*/', t, flags=re.S)
+    clave = lambda x: re.match(r"\s*('[^']+'|[^{]+)", x)[1].strip()
+    lineas = {clave(x): x for x in dentro[1].splitlines() if x.strip()}
+    lineas.update((clave(x), x) for x in nuevas)
+    if '};' in lineas:      # el cierre de TIRAS, siempre al final
+        lineas['};'] = lineas.pop('};')
+    nuevo = t[:dentro.start(1)] + ''.join(x + fin for x in lineas.values()) + t[dentro.end(1):]
     f.write_bytes(nuevo.encode('utf-8'))
 
 
@@ -125,7 +132,8 @@ for hora in ('dia', 'tarde'):
     hoja = Image.new('RGBA', (ancho, y))
     for n, im, px, py, y0 in piezas:
         hoja.paste(im, (0, y0))
-        css.append(f'.f-{n} .{hora}{{--w:{im.width};--h:{im.height};--px:{px:.1f};--py:{py:.1f};--y:{y0}}}')
+        quien = f'.f-{n[:-1]}.anda' if n.endswith('2') else f'.f-{n}'      # nombre2: a media zancada
+        css.append(f'{quien} .{hora}{{--w:{im.width};--h:{im.height};--px:{px:.1f};--py:{py:.1f};--y:{y0}}}')
     hoja.save(A / f'gente-{hora}.webp', quality=82, method=6, alpha_quality=80)
     css.append(f'.c-gente .{hora}{{--hoja:{ancho}}}')
     print('gente', hora, hoja.size, f"{(A / f'gente-{hora}.webp').stat().st_size // 1024} KB")
@@ -171,6 +179,6 @@ for f in sorted(DE.glob('m-*.json')):
     print('tira', n, hoja.size, f"{(A / f'm-{n}.webp').stat().st_size // 1024} KB")
 
 if css:
-    entre_marcas('css/calle.css', '\n'.join(css) + '\n')
+    entre_marcas('css/calle.css', css)
 if tiras:
-    entre_marcas('js/movil.js', 'const TIRAS = {\n' + ''.join(f"  '{n}': {json.dumps(t)},\n" for n, t in tiras.items()) + '};\n')
+    entre_marcas('js/movil.js', [f"  '{n}': {json.dumps(t)}," for n, t in tiras.items()])

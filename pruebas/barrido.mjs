@@ -119,7 +119,7 @@ export const mide = (p, tactil) => p.evaluate((tactil) => {
   const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w2.nextNode(); n; n = w2.nextNode()) {
     if (n.nodeValue.trim().length < 2) continue;
-    const e = n.parentElement; if (!e || !seVe(e) || e.closest('[aria-hidden="true"],script,style,noscript,[disabled],.pantalla')) continue;
+    const e = n.parentElement; if (!e || !seVe(e) || e.getBoundingClientRect().width < 2 || e.closest('[aria-hidden="true"],script,style,noscript,[disabled],.pantalla')) continue;   // menos de 2 px: texto solo para lectores de pantalla
     if (cadena(e).some((x) => +getComputedStyle(x).opacity < 0.9)) continue;   // a medio aparecer
     const s = getComputedStyle(e); if (s.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || /text/.test(s.webkitBackgroundClip || '')) continue;
     const fondo = fondoDe(e, aRgba(s.color)); if (!fondo) continue;
@@ -157,7 +157,7 @@ export async function axe(p, ruta) {
 export async function navegador() {
   const puppeteer = requiere('puppeteer-core');
   if (!process.env.CHROME) throw new Error('Falta CHROME=<ruta a chrome.exe>');
-  return puppeteer.launch({ executablePath: process.env.CHROME, headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--window-size=1400,900'] });
+  return puppeteer.launch({ executablePath: process.env.CHROME, headless: true, timeout: 120000, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio', '--window-size=1400,900'] });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

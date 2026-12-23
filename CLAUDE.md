@@ -85,13 +85,16 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   consentimiento previo y actualizar el apartado de cookies; si cambia el proveedor del formulario, actualizar privacidad.
 - En Windows, cerrar Chrome (`b.close()`) a veces no responde nunca: `barrido.mjs` y `recorridos.mjs` esperan 4 s y siguen (antes la
   lista de hallazgos del barrido no llegaba a salir). No pasar dos pruebas con navegador a la vez: se quedan sin tiempo y dan fallos falsos.
-- **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y al cambiar de página se viaja hasta él. Reglas, tabla de
-  edificios, viaje y cómo rehacer los renders, en `DESIGN.md`. Una página nueva necesita: su `<section class="b-hero">` con
-  `<!-- calle:<sitio> -->`, `<body class="… en-calle">` y sus metros en `DONDE` (`js/barrio.js`).
-- La transición entre páginas (`@view-transition`) va **escrita en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no
-  llegaba a tiempo y salía un fotograma negro (medido: 2 de cada 5 llegadas a la portada; dentro de la página, 7 de 7 bien).
+- **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y, al cambiar de página, la calle corre hasta él. Reglas, tabla de
+  edificios, paso entre páginas, menú y cómo rehacer los renders, en `DESIGN.md`. Una página nueva necesita: su `<section class="b-hero">` con
+  `<!-- calle:<sitio> -->` y sus metros en `DONDE` (`js/barrio.js`). `en-calle` en el `<body>` es solo de Inicio.
+- **Las portadas interiores no llevan dibujo detrás del texto** (lo pidió el CEO): el texto a un lado sobre liso y el edificio al otro. Vigila
+  que siga así `portada` en `recorridos.mjs`.
+- El paso entre páginas (`@view-transition`) va **escrito en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no
+  llegaba a tiempo y salía un fotograma negro. Allí también está `<link rel="expect">`: sin él, a Inicio se llegaba antes de haber leído su portada.
+  Para verlo parado en un punto: `document.getAnimations()` en `pagereveal`, con `pause()` y `currentTime`.
 - En la calle, `--u` son los píxeles que mide un metro y depende del ancho **y del alto**: si se toca, mirar 1366×768, 1280×640, 1920×1080 y 390×844,
-  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes llevan la misma cuenta (36 × 5,75svh = 207svh).
+  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes de Inicio llevan la misma cuenta (36 × 5,75svh = 207svh).
 - **Nunca escribir variables CSS en `<html>` (ni en una sección entera) al bajar o al mover el ratón**: el navegador rehace el estilo de todo lo que hay
   dentro. `--leido` y `--mx` lo hacían en todas las páginas y costaban 15-20 ms por fotograma; puestas en su elemento, menos de 1 ms (dic. 2026).
 - **La primera vez que algo se dibuja, la tarjeta gráfica se prepara y la página se para.** Medir siempre con el navegador recién abierto: ya
@@ -104,3 +107,5 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - El lienzo 3D del móvil es más grande que el móvil: lo que se ponga cerca y se pulse necesita `z-index` por encima (lo vigila Jorge en `recorridos`).
 - El nombre que escribe el visitante solo vive en la página y pasa al formulario tras la almohadilla (`nosotros.html#contacto?negocio=…`), que el
   navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.
+- **El dossier y los protocolos (PDF) no se tocan aquí**: se escriben en `../Documentos/*.md` y `python ../Documentos/generar.py [dossier|seguridad|calidad]` deja
+  el PDF, sus tres hojas (`documentos/*-1..3.webp`, `dossier/dossier-1..3.webp`) y el número de páginas (`<span data-doc="…">`) en su sitio.

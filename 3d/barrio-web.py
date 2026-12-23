@@ -2,11 +2,11 @@
 
   python 3d/barrio-web.py <carpeta con los PNG>
 
-  s-<sitio>-dia.png y s-<sitio>-noche.png   el tramo de cada página: 2600 px, 2000 px y -m (los 16 m del centro, para el teléfono)
-  t-<tienda>-dia.png y t-<tienda>-noche.png los locales de la fila de Plantillas
+  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600 y 2000 px) y -m, los 13 m del centro, para el teléfono
+  t-<tienda>.png   los locales de la fila de Plantillas
   p-*.png, f-*.png, c-*.png, taller, sastre, vitrina   las escenas de cerca
-Con ellos se montan además tira-0…6.webp (la calle entera, para el viaje entre páginas) y pie.webp (la de noche del pie). Las medidas se
-escriben solas en css/barrio.css, entre las marcas «medidas» (no tocarlas a mano).
+Con ellos se monta además pie.webp (la calle del pie). Las medidas se escriben solas en css/barrio.css, entre las marcas «medidas»
+(no tocarlas a mano).
 """
 import json
 import pathlib
@@ -14,15 +14,15 @@ import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 
 DE = pathlib.Path(sys.argv[1])
 WEB = pathlib.Path(__file__).parent.parent
 A, CALLE = WEB / 'render' / 'barrio', WEB / 'render' / 'calle'
 A.mkdir(parents=True, exist_ok=True)
-ANCHO, ALTO, BASE = 36, 12.9, -2.75      # los metros que se ven en cada tramo y la altura de su borde de abajo
-CENTRO = {'servicios': 32.4, 'mantenimiento': 178.7, 'seguridad': 196.9, 'calidad': 214.7, 'contratar': 230.4, 'nosotros': 246.1, 'solar': 271.1}   # SITIOS de barrio.py
-TIENDAS = ['gimnasio', 'autoescuela', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'dental', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela', 'suplementos', 'moda', 'perfumeria', 'alimentacion']
+ANCHO, ALTO, BASE = 36, 12.9, -2.75      # los metros que abarca el encuadre de la calle y la altura de su borde de abajo
+PORTADA, MOVIL = (-18, 10), (-6.5, 6.5)  # lo que se ve en las portadas interiores, en metros desde el edificio (css/barrio.css)
 
 
 def guarda(im, nombre, ancho, calidad=80):
@@ -36,22 +36,60 @@ def abre(nombre):
     return Image.open(DE / f'{nombre}.png').convert('RGBA')
 
 
+def brilla(im, fuerza=.42):
+    """el resplandor de rótulos, faroles y escaparates; fuera de las casas, el halo se queda en el cielo de la página"""
+    t = np.asarray(im).astype(np.float32) / 255
+    a = t[..., 3:]
+    luz = t[..., :3] * a
+    vivo = luz * np.clip((luz.max(2, keepdims=True) - .74) / .26, 0, 1)
+    capa = Image.fromarray((vivo * 255).astype(np.uint8))
+    halo = sum(np.asarray(capa.filter(ImageFilter.GaussianBlur(im.width / d))).astype(np.float32) / 255 for d in (420, 105)) * fuerza
+    suma = 1 - (1 - luz) * (1 - np.clip(halo, 0, 1))
+    alfa = np.maximum(a, np.clip(halo.max(2, keepdims=True), 0, 1))
+    return Image.fromarray((np.concatenate([suma / np.maximum(alfa, 1e-4), alfa], 2).clip(0, 1) * 255).astype(np.uint8))
+
+
+def bordes(im):
+    """la luz del borde izquierdo y del derecho, fila a fila"""
+    t = np.asarray(im.convert('RGB')).astype(np.float32)
+    n = round(im.width * .03)
+    liso = lambda c: np.stack([np.convolve(np.pad(c[:, k], 12, mode='edge'), np.ones(25) / 25, 'valid') for k in range(3)], 1)
+    return liso(t[:, :n].mean(1)), liso(t[:, -n:].mean(1))
+
+
+def casa_suelo(im, meta):
+    """cada local ilumina su acera y se ha hecho por separado: se llevan los bordes del suelo a la misma luz, para que no se note la junta"""
+    t = np.asarray(im).astype(np.float32)
+    alto, ancho = t.shape[:2]
+    entra = np.clip((np.arange(alto) / alto - .765) / .035, 0, 1)[:, None, None]      # de la acera para abajo
+    x = np.linspace(0, 1, ancho)[None, :, None]
+    cerca = lambda d: (lambda u: u * u * (3 - 2 * u))(np.clip(1 - d / .34, 0, 1))
+    izq, der = bordes(im)
+    gana = 1 + entra * (cerca(x) * ((meta / np.maximum(izq, 1)).clip(.5, 1.8)[:, None] - 1) + cerca(1 - x) * ((meta / np.maximum(der, 1)).clip(.5, 1.8)[:, None] - 1))
+    t[..., :3] = (t[..., :3] * gana).clip(0, 255)
+    return Image.fromarray(t.astype(np.uint8))
+
+
+TIENDAS = sorted(DE.glob('t-*.png'))
+SUELO = np.mean([b for f in TIENDAS for b in bordes(Image.open(f))], 0) if TIENDAS else None
+
+
 def convierte(f):
-    n = f.stem.replace('noche1', 'noche')
-    hecha = A / f'{n[2:] if n.startswith("s-") else n}.webp'
-    if hecha.exists() and hecha.stat().st_mtime > f.stat().st_mtime:
+    n = f.stem
+    if (A / f'{n[2:] if n.startswith("s-") else n}.webp').exists() and (A / f'{n[2:] if n.startswith("s-") else n}.webp').stat().st_mtime > f.stat().st_mtime:
         return      # ya está al día
-    im = Image.open(f).convert('RGBA')
+    im = brilla(Image.open(f).convert('RGBA'))
     if n.startswith('s-'):
-        w, medio = im.width, round(im.width * 16 / 36 / 2)
-        guarda(im, f'{n[2:]}-2000', 2000, 78)
-        guarda(im.crop((w // 2 - medio, 0, w // 2 + medio, im.height)), f'{n[2:]}-m', 1240, 76)
-        guarda(im, n[2:], 2600, 78)
+        k = im.width / ANCHO
+        corta = lambda x: im.crop((round((x[0] + ANCHO / 2) * k), 0, round((x[1] + ANCHO / 2) * k), im.height))
+        guarda(corta(PORTADA), n[2:], 2600, 80)
+        guarda(corta(PORTADA), f'{n[2:]}-2000', 2000, 80)
+        guarda(corta(MOVIL), f'{n[2:]}-m', 1240, 78)
     elif n.startswith('t-'):
-        guarda(im, n, 700, 78)
+        guarda(casa_suelo(im, SUELO), n, 700, 80)
     else:
-        im = Image.alpha_composite(Image.new('RGBA', im.size, '#180E30'), im)      # donde se ve cielo, el de la noche de la calle
-        guarda(im.convert('RGB'), n, {'p': 760, 'f': 900, 'c': 1000}.get(n[0] if n[1] == '-' else '', 1920), 78)
+        im = Image.alpha_composite(Image.new('RGBA', im.size, '#100926'), im)      # donde se ve cielo, el de la noche de los apartados
+        guarda(im.convert('RGB'), n, {'p': 900, 'f': 1120, 'c': 1000}.get(n[0] if n[1] == '-' else '', 1920), 80)
 
 
 with ThreadPoolExecutor(6) as varios:
@@ -66,47 +104,31 @@ def trozo(im, centro, ancho, x0, x1, ppm, z0=BASE, z1=BASE + ALTO):
     return im.resize((round((x1 - x0) * ppm), round((z1 - z0) * ppm)), Image.LANCZOS, box=caja)
 
 
-# ---------------------------------------------------------------- la tira del viaje: se corta por las medianeras, que es donde casan todas las cámaras
-PPM, DESDE = 24, -42
-portada = Image.open(CALLE / 'dia.webp').convert('RGBA')
-trozos = [('solar', 276.9, 286.9, -42), ('nosotros', 251.3, 258.3, -32), ('solar', 258.3, 265.3, -25), (None, -18, 16.7, -18), ('servicios', 16.7, 48.2, 16.7)]
-trozos += [('mantenimiento', 167.2, 190.9, 167.2), ('seguridad', 190.9, 209.9, 190.9), ('calidad', 209.9, 226.7, 209.9), ('contratar', 226.7, 240.9, 226.7), ('nosotros', 240.9, 258.3, 240.9), ('solar', 258.3, 288.9, 258.3)]
-tira = Image.new('RGBA', (round((288.9 - DESDE) * PPM), round(ALTO * PPM)))
-for sitio, x0, x1, donde in trozos:
-    im = trozo(abre(f's-{sitio}-dia'), CENTRO[sitio], ANCHO, x0, x1, PPM) if sitio else trozo(portada, 0, ANCHO, x0, x1, PPM)
-    tira.paste(im, (round((donde - DESDE) * PPM), 0))
-for i, t in enumerate(TIENDAS):
-    tira.paste(trozo(abre(f't-{t}-dia'), 51.7 + 7 * i, 7, 48.2 + 7 * i, 55.2 + 7 * i, PPM), (round((48.2 + 7 * i - DESDE) * PPM), 0))
-for i, x in enumerate(range(0, tira.width, 48 * PPM)):      # en trozos de 48 m: de una pieza, el navegador tardaba medio segundo en prepararla
-    guarda(tira.crop((x, 0, min(x + 48 * PPM, tira.width), tira.height)), f'tira-{i}', 48 * PPM, 62)
-
-# la furgoneta de ImpactWere, sola (5,3 m de largo)
-furgo = Image.open(CALLE / 'furgo.webp').convert('RGBA')
-guarda(furgo.crop(furgo.getbbox()), 'furgo', 420, 78)
-
 # ---------------------------------------------------------------- la calle del pie, de noche
 PPM, Z0, Z1 = 38, -.62, 7.7
 noche = Image.open(CALLE / 'noche1.webp').convert('RGBA')
-piezas = [('inicio', noche, 0, ANCHO, 0, 7.4), ('servicios', 's', 0, 0, 0, 16.2), ('plantillas', abre('t-gimnasio-noche'), 0, 7, 0, 7)]
+piezas = [('inicio', noche, 0, ANCHO, 0, 7.4), ('servicios', 's', 0, 0, 0, 16.2), ('plantillas', abre('t-gimnasio'), 0, 7, 0, 7)]
 piezas += [(k, 's', 0, 0, 0, w) for k, w in (('mantenimiento', 9.6), ('seguridad', 12.0), ('calidad', 9.6), ('contratar', 7.4), ('nosotros', 10.4))]
 pie, x, css = Image.new('RGBA', (round(sum(p[5] for p in piezas) * PPM), round((Z1 - Z0) * PPM))), 0, []
 for nombre, im, centro, ancho, _, w in piezas:
     if im == 's':
-        im, ancho = abre(f's-{nombre}-noche'), ANCHO
+        im, ancho = abre(f's-{nombre}'), ANCHO
     pie.paste(trozo(im, centro, ancho, -w / 2, w / 2, PPM, Z0, Z1), (round(x * PPM), 0))
     css.append(f'.m-{nombre}{{--x:{x:.1f};--w:{w}}}')
     x += w
 guarda(pie, 'pie', pie.width, 74)
 
 # ---------------------------------------------------------------- las medidas
-r = json.loads((DE / 's-mantenimiento-dia.json').read_text())['reloj']
-css.append(f'.b-reloj{{left:{r[0]:.3%};top:{r[1]:.3%};width:{r[2] - r[0]:.3%};height:{r[3] - r[1]:.3%}}}')
+r = json.loads((DE / 's-mantenimiento.json').read_text())['reloj']
+k = ANCHO / (PORTADA[1] - PORTADA[0])
+css.append(f'.b-reloj{{left:{r[0] * k:.3%};top:{r[1]:.3%};width:{(r[2] - r[0]) * k:.3%};height:{r[3] - r[1]:.3%}}}')
 f = DE / 'vitrina.json'
 if f.exists():
     r = json.loads(f.read_text())['escaparate']
     css.append(f'.p-vitrina .cristal{{left:{r[0]:.3%};top:{r[1]:.3%};width:{r[2] - r[0]:.3%};height:{r[3] - r[1]:.3%}}}')
 hoja = WEB / 'css' / 'barrio.css'
 t = hoja.read_text(encoding='utf-8')
-t, n = re.subn(r'(/\* medidas[^\n]*\n).*?(/\* fin medidas \*/)', lambda m: m[1] + '\n'.join(css) + '\n' + m[2], t, flags=re.S)
-assert n == 1
+dentro = re.search(r'/\* medidas[^\n]*\n(.*?)/\* fin medidas \*/', t, flags=re.S)
+lineas = {x.split('{')[0]: x for x in dentro[1].splitlines() + css}      # lo que no se ha rehecho se queda como estaba
+t = t[:dentro.start(1)] + ''.join(x + '\n' for x in lineas.values()) + t[dentro.end(1):]
 hoja.write_text(t, encoding='utf-8', newline='\n')

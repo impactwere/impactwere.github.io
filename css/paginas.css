@@ -18,18 +18,24 @@
 .p-tramo b{display:block;padding:16px 6px;font:800 clamp(18px,1.6vw,23px)/1.2 var(--d)}
 .p-tramo a:hover img,.p-tramo a:focus-visible img{filter:none}
 .p-tramo a:hover b{color:var(--led2)}
-.p-doc .c-ir{font-size:18px}
+/* los documentos: a un lado qué son, al otro tres de sus hojas de verdad (las pone Documentos/generar.py) */
+.p-doc .env{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(28px,5vw,72px)}
+.p-doc .b-acc .c-ir{margin:0}
+.p-hojas-n{margin:14px 0 0;color:var(--suave);font-size:16px}
+.p-hojas{display:grid;grid-template-columns:1.12fr 1fr 1fr;align-items:end;gap:clamp(10px,1.4vw,18px)}
+.p-hojas img{display:block;width:100%;height:auto;border-radius:6px;background:#fff;transition:transform .25s cubic-bezier(.2,0,0,1)}
+.p-hojas img:first-child{box-shadow:0 0 0 1px var(--linea2)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.p-hojas:hover img{transform:translateY(-4px)}}
+.p-mercado img,.p-fases img,.p-taller img:not(.obj-reserva),.p-prueba img,.p-tramo .puestos img{background:var(--fondo2)}   /* mientras llega la foto, su hueco se ve */
 /* ---------- Servicios: el mercado, un puesto por servicio ---------- */
-.p-mercado{list-style:none;margin:clamp(32px,6vh,64px) auto 0;padding:0;max-width:1680px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:clamp(36px,6vh,64px)}
-.p-mercado>li{scroll-margin-top:90px}
+.p-mercado img{aspect-ratio:1.5;object-position:50% 43%;transition:filter .3s}
 .p-mercado a{display:block;text-decoration:none}
-.p-mercado img{width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 16% 82%,transparent);mask:linear-gradient(transparent,#000 16% 82%,transparent);filter:brightness(.86);transition:filter .3s}
-.p-mercado a:hover img,.p-mercado a:focus-visible img{filter:brightness(1.12)}
-.p-mercado h3{padding-inline:clamp(20px,2.6vw,44px);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 55%,transparent)}
+.p-mercado a:hover img,.p-mercado a:focus-visible img{filter:brightness(1.1)}
+.p-mercado h3{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 55%,transparent)}
 .p-mercado a:hover h3{color:var(--led2)}
-.p-mercado p{margin:10px 0 0;padding-inline:clamp(20px,2.6vw,44px);max-width:44em}
-.p-mercado ul{list-style:none;margin:14px 0 0;padding:0 clamp(20px,2.6vw,44px);color:var(--suave)}
-.p-mercado ul li{padding:3px 0}
+.p-mercado ul{list-style:none;margin:16px 0 0;padding:0;color:var(--tinta);font-size:17.5px}
+.p-mercado ul li{position:relative;padding:5px 0 5px 30px}
+.p-mercado ul li::before{content:"";position:absolute;left:3px;top:.72em;width:14px;height:7px;border:solid var(--led2);border-width:0 0 2.4px 2.4px;rotate:-45deg}
 .p-indice{margin:clamp(28px,5vh,56px) 0 0}
 .p-indice div{display:grid;grid-template-columns:.8fr 1.2fr;gap:4px 64px;padding:20px 0;border-top:1px solid var(--linea2)}
 .p-indice dt{font:800 clamp(21px,1.9vw,27px)/1.15 var(--d);letter-spacing:-.02em}
@@ -37,10 +43,11 @@
 .p-indice+.b-nota b{color:var(--tinta)}
 .b-nota .c-ir{margin:0 0 0 8px}
 /* ---------- Mantenimiento: el taller, con las ruedas en marcha ---------- */
-.p-taller{position:relative;max-width:1500px;margin:clamp(20px,4vh,48px) auto 0}
-.p-taller .obj3d{position:absolute;left:50%;top:-1%;width:min(56%,760px);aspect-ratio:900/932;margin:0;transform:translateX(-44%)}
+.p-taller{position:relative;max-width:calc(var(--ancho) - 44px);margin:clamp(28px,5vh,52px) auto clamp(40px,6vh,64px);overflow:hidden;border-radius:20px}
+.p-taller img:not(.obj-reserva){width:100%;height:auto;aspect-ratio:2.1;object-fit:cover;object-position:50% 62%}
+.p-taller .obj3d{position:absolute;left:50%;top:-6%;width:46%;aspect-ratio:900/932;margin:0;transform:translateX(-44%)}
 .p-mes{display:grid;grid-template-columns:1.7fr 1fr;gap:36px 64px;align-items:start}
-.p-monitor{padding:22px;border-radius:18px;background:var(--fondo2);border:1px solid var(--linea2)}
+.p-monitor{padding:22px;border-radius:20px;background:var(--fondo2);border:1px solid var(--linea2)}
 .p-monitor .mon-cab{margin:0 0 12px;flex-wrap:wrap}
 .p-monitor .mon-cab b{flex:1}
 .p-monitor .mon-lista{gap:0}
@@ -49,11 +56,7 @@
 .p-monitor p{margin:12px 0 0;color:var(--suave);font-size:14px}
 .p-monitor em{font-style:normal;font-variant-numeric:tabular-nums}
 /* ---------- Contratar: el mismo local en cuatro momentos ---------- */
-.p-fases{list-style:none;margin:clamp(28px,5vh,56px) auto 0;padding:0;max-width:1760px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.p-fases img{width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 14% 84%,transparent);mask:linear-gradient(transparent,#000 14% 84%,transparent)}
-.p-fases h3,.p-fases p{padding-inline:clamp(18px,1.9vw,34px)}
-.p-fases h3{margin-top:6px}
-.p-fases p{margin:10px 0 0;color:var(--suave)}
+.p-fases img{aspect-ratio:7/5.1;object-position:50% 58%}
 .p-pagos{display:grid;grid-template-columns:1.25fr .75fr;gap:48px 88px;align-items:center}
 .p-pagos .b-lista{margin-top:32px}
 .p-recibo{--diente:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;position:relative;padding:34px 30px 44px;color:var(--noche-tinta);background:var(--papel);rotate:1.6deg;-webkit-mask:var(--diente);mask:var(--diente)}
@@ -69,11 +72,13 @@
 .p-camara figure img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
 .p-camara figure img.puesta{opacity:1}
 .p-camara figure img:first-child{opacity:1}
-.p-grupo{scroll-margin-top:130px}
+.p-camara .b-lista.dos{grid-template-columns:minmax(0,1fr)}
+.p-grupo{scroll-margin-top:110px}
 .p-grupo+.p-grupo{margin-top:clamp(56px,11vh,110px)}
 .b-sec .p-grupo h2,.b-sec .p-medida h2{font-size:clamp(27px,2.7vw,38px);margin-bottom:22px}
 /* ---------- Calidad: el probador y las medidas ---------- */
-.p-prueba{max-width:1500px;margin:0 auto}
+.p-prueba{max-width:calc(var(--ancho) - 44px);margin:0 auto clamp(20px,4vh,40px);overflow:hidden;border-radius:20px}
+.p-prueba img{width:100%;height:auto;aspect-ratio:2.1;object-fit:cover;object-position:50% 60%}
 .p-medida{display:grid;grid-template-columns:.62fr 1.38fr;gap:18px 56px;padding:clamp(30px,5vh,48px) 0;border-top:1px solid var(--linea2);scroll-margin-top:90px}
 .p-medida:first-child{border-top:0}
 /* ---------- Nosotros: el equipo y el contacto ---------- */
@@ -94,10 +99,6 @@
 .p-casos{margin-top:var(--aire)}
 .p-casos h3+p{margin:10px 0 0;color:var(--suave);max-width:60ch}
 .p-casos p+h3{margin-top:34px}
-@media (max-width:1080px){
-  .p-fases{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}
-  .p-camara .b-lista.dos{grid-template-columns:minmax(0,1fr)}
-}
 @media (max-width:980px){
   .p-dudas,.p-casos,.p-mes,.p-pagos,.p-contacto,.p-medida,.p-ejemplo>.env:first-child{grid-template-columns:minmax(0,1fr)}
   .p-dudas h2,.p-casos h2{position:static}
@@ -105,23 +106,23 @@
   .p-recibo{max-width:440px}
 }
 @media (max-width:820px){
+  .p-doc .env{grid-template-columns:minmax(0,1fr)}
+  .p-hojas{max-width:520px}
   /* en el teléfono la cámara se queda arriba, pequeña, mientras se leen los apartados */
   .p-camara{grid-template-columns:minmax(0,1fr)}
   .p-camara figure{position:relative;top:0;width:min(100%,420px);margin-inline:auto}
-  .p-mercado{grid-template-columns:minmax(0,1fr)}
-  .p-mercado img{aspect-ratio:1/.82;object-fit:cover;object-position:50% 46%}
   .p-indice div{grid-template-columns:minmax(0,1fr)}
-  .p-taller .b-escena{overflow:hidden}
-  .p-taller .b-escena img{width:150%;max-width:none;margin-left:-25%}
-  .p-taller .obj3d{width:78%}
+  .p-taller{margin-inline:16px;border-radius:16px}
+  .p-taller img:not(.obj-reserva){aspect-ratio:1.25;object-position:0 50%;margin-bottom:-6%}   /* desde el robot hasta las ruedas */
+  .p-taller .obj3d{left:72%;top:6%;width:63%;transform:translateX(-50%)}
 }
 @media (max-width:620px){
-  .p-fases{grid-template-columns:minmax(0,1fr)}
-  .p-prueba{overflow:hidden}
-  .p-prueba img{width:150%;max-width:none;margin-left:-25%}
+  .p-prueba{margin-inline:16px;border-radius:16px}
+  .p-prueba img{aspect-ratio:1.25}
   .p-tramo ul{gap:0}
   .p-tramo b{font-size:15.5px;padding-inline:2px}
-  .p-tramo .puestos{grid-template-columns:minmax(0,1fr)}
+  .p-tramo .puestos{grid-template-columns:minmax(0,1fr);gap:10px}
+  .p-tramo .puestos img{aspect-ratio:2;object-position:50% 62%;border-radius:16px}
   .p-tramo .locales img{aspect-ratio:7/11}
   .p-recibo{padding-inline:22px}
 }

@@ -13,6 +13,7 @@ Lo que se mueve en la web sale aparte: la gente y el coche (FIGURA=…, con su s
 oficio (MOVER=1). Los renders se pasan a WebP con 3d/calle-web.py. Cómo se usa todo, en DESIGN.md.
 """
 import bpy, bmesh, math, os, random, sys, json
+from functools import partial
 from mathutils import Vector
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -34,7 +35,7 @@ GENTE = OP.get('GENTE', '1') == '1'     # 0: la calle sin nadie (la gente y el c
 FIGURA = OP.get('FIGURA', '')           # «todas»: cada figura sola con su sombra, transparente (ver FIGURAS)
 MOVER = OP.get('MOVER') == '1'          # los fotogramas de lo que se mueve en un oficio, o el saludo del robot (ver mueve())
 ZONA = [float(v) for v in OP['ZONA'].split(',')] if 'ZONA' in OP else None     # renderiza solo x0,x1,z0,z1 (metros en la fachada)
-LUCES = ESTADO in ('noche1', 'tarde')
+LUCES = ESTADO in ('noche1', 'noche2', 'tarde')
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LETRAS = os.path.join(AQUI, 'letras')
 random.seed(7)
@@ -339,21 +340,6 @@ def letras(txt, loc, alto, m, fuente, fondo=.05, sep=1.0, max_ancho=None):
 VENTANAS_ENC = 0
 
 
-def cuarto(x, z, w, h, y=.55, encendida=None):
-    """lo que se ve tras una ventana: de día penumbra, de noche luz cálida en algunas"""
-    global VENTANAS_ENC
-    if encendida is None:
-        encendida = random.random() < .62
-    if NOCHE and LUCES and encendida:
-        tono = random.choice(['#FFC271', '#FFB45C', '#FFD08F'])
-        m = mat('cuarto_luz' + tono, tono, grano=0, luz=random.choice([2.2, 2.9]), luzcolor=tono)
-    elif ESTADO == 'tarde' and encendida:
-        m = mat('cuarto_tarde', '#FFC271', grano=0, luz=1.4, luzcolor='#FFB968')
-    else:
-        m = mat('cuarto_osc', '#37414F' if not NOCHE else '#151525', grano=0)
-    caja((w + .3, .04, h + .3), (x, y, z - .15), m, 0)
-
-
 def cortina(x, z, w, h, lado):
     a = w * .3
     n = 14
@@ -367,62 +353,6 @@ def cortina(x, z, w, h, lado):
     bm.to_mesh(me)
     bm.free()
     return me
-
-
-def ventana(bx, y, x, z, w, h, marco, tipo='sencilla', alfeizar=None, contra=None, encendida=None):
-    """bx = centro del edificio; y = cara de la fachada"""
-    g = .06
-    X = bx + x
-    dy = y
-    for (tx, tz, px, pz) in [(w, g, 0, 0), (w, g, 0, h - g), (g, h, -w / 2 + g / 2, 0), (g, h, w / 2 - g / 2, 0), (g * .8, h, 0, 0)]:
-        caja((tx, .08, tz), (X + px, dy + .16, z + pz), marco, .008)
-    if h > 1.3:
-        caja((w, .05, g * .7), (X, dy + .16, z + h * .68), marco, .006)
-    caja((w, .015, h), (X, dy + .17, z), cristal(), 0)
-    prev = len(col.objects)
-    cuarto(X, z, w, h, y=dy + .6, encendida=encendida)
-    for l in (-1, 1):
-        me = cortina(0, 0, w, h, l)
-        pon(me, 'cortina', (X, dy, z), mat('visillo', '#F2EBDD', rug=.95, grano=0), liso=True)
-    if alfeizar:
-        caja((w + .22, .2, .07), (X, dy - .05, z - .07), alfeizar, .015)
-    if contra:
-        for l in (-1, 1):
-            cx = X + l * (w / 2 + w * .24)
-            caja((w * .44, .05, h), (cx, dy - .035, z), contra, .01)
-            for i in range(int(h / .13)):
-                caja((w * .36, .03, .05), (cx, dy - .065, z + .08 + i * .13), contra, .006, rot=(.5, 0, 0)) if .08 + i * .13 < h - .1 else None
-
-
-def balcon(bx, y, x, z, w, m_losa, prof=.62):
-    X = bx + x
-    caja((w, prof, .12), (X, y - prof / 2, z - .12), m_losa, .025)
-    caja((w - .16, prof - .1, .07), (X, y - prof / 2 + .04, z - .19), m_losa, .02)
-    r = .013
-    alto = .92
-    for zz, gg in ((.08, .03), (alto, .045)):
-        caja((w - .06, gg, gg), (X, y - prof + .05, z + zz), HIERRO(), .006)
-        for l in (-1, 1):
-            caja((gg, prof - .06, gg), (X + l * (w / 2 - .05), y - prof / 2, z + zz), HIERRO(), .006)
-    n = int((w - .06) / .115)
-    me = None
-    for i in range(n + 1):
-        px = X - (w - .1) / 2 + (w - .1) * i / n
-        if me is None:
-            o = torno([(0, 0), (r, 0), (r, .36), (.026, .42), (r, .48), (r, alto), (0, alto)], (px, y - prof + .05, z), HIERRO(), 8)
-            me = o.data
-        else:
-            pon(me, 'barrote', (px, y - prof + .05, z), liso=True)
-
-
-def maceta(x, y, z, r=.16, planta=HOJA, flor=None):
-    torno([(0, 0), (r * .72, 0), (r, r * 1.5), (r * 1.08, r * 1.5), (r * 1.08, r * 1.75), (r * .9, r * 1.75), (r * .85, r * 1.5), (0, r * 1.5)], (x, y, z), TEJA(), 20)
-    esfera(r * 1.45, (x, y, z + r * 2.5), planta(), (1, 1, .95), 4, r * .9)
-    if flor:
-        for i in range(9):
-            a, b = random.random() * 6.28, random.random() * 1.2
-            q = r * 1.75
-            esfera(r * .2, (x + q * math.cos(a) * math.cos(b), y + q * math.sin(a) * math.cos(b) * .8 - .02, z + r * 2.5 + q * math.sin(b)), flor, sub=2)
 
 
 def toldo(bx, y, x, z, w, m1, m2, vuelo=1.25, cae=.55, n=None):
@@ -617,32 +547,6 @@ def farola(x, y, alto=4.1):
         luz_punto((x, y - .25, z + .2), 150 if NOCHE else 60, '#FFC274', .12)
 
 
-def arbol(x, y, alto=3.6, r=1.15, m=HOJA):
-    torno([(0, 0), (.13, 0), (.09, .25), (.07, alto - r), (.05, alto - r * .4), (0, alto - r * .4)], (x, y, .12), MADERA(), 12)
-    for dx, dy, dz, k in ((0, 0, 0, 1), (.55, -.1, -.25, .68), (-.55, .05, -.2, .7), (.15, -.35, .42, .66), (-.2, .2, .5, .6)):
-        esfera(r * k, (x + dx * r, y + dy * r, .12 + alto - r * .35 + dz * r), m(), (1, .95, .86), 5, r * .32)
-    # alcorque
-    for (tx, ty, px, py) in ((1.0, .08, 0, -.46), (1.0, .08, 0, .46), (.08, 1.0, -.46, 0), (.08, 1.0, .46, 0)):
-        caja((tx, ty, .05), (x + px, y + py, .14), PIEDRA2(), .01)
-
-
-def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=False, falda=None):
-    """figurita de madera torneada"""
-    k = alto / 1.68
-    m = mat('ropa' + ropa, ropa, rug=.7, grano=.08)
-    b = falda or '#3A3550'
-    torno([(0, 0), (.2 * k, 0), (.215 * k, .04), (.2 * k, .5 * k), (.19 * k, .56 * k), (0, .56 * k)], (x, y, z), mat('ropa' + b, b, rug=.7, grano=.08), 28)
-    torno([(0, .55 * k), (.21 * k, .55 * k), (.225 * k, .62 * k), (.215 * k, .95 * k), (.17 * k, 1.16 * k), (.07 * k, 1.24 * k), (0, 1.24 * k)], (x, y, z), m, 28)
-    esfera(.185 * k, (x, y, z + 1.42 * k), mat('piel' + piel, piel, rug=.55, grano=.04), sub=4)
-    for l in (-1, 1):
-        esfera(.021 * k, (x + l * .062 * k, y - .176 * k, z + 1.415 * k), mat('ojo', '#241A1E', rug=.3, grano=0), sub=2)
-    # pelo: casquete por detrás y por arriba
-    esfera(.2 * k, (x, y + .035 * k, z + 1.455 * k), mat('pelo' + pelo, pelo, rug=.8, grano=.3), (1, .95, .96), 4)
-    if movil:
-        caja((.1, .02, .17), (x + .14 * k, y - .26 * k, z + .95 * k), mat('movil', '#1B1626', rug=.3, grano=0), .01, rot=(-.35, 0, 0))
-        esfera(.055 * k, (x + .15 * k, y - .22 * k, z + .97 * k), mat('piel' + piel, piel, rug=.55), sub=2)
-
-
 def coche(x, y, color, largo=3.5, faros=False):
     """utilitario redondeado de los setenta, de perfil"""
     k = largo / 3.5
@@ -680,20 +584,8 @@ ACERA = .16
 F = 0.0          # línea de fachada
 RECTOS = {}      # rectángulos donde la web pone texto o pantallas: (x0, x1, z0, z1, y)
 
-def suelo():
-    """acera con losas, bordillo, asfalto y paso de peatones"""
-    caja((90, 3.6, ACERA), (0, F - 1.8 + .3, 0), PIEDRA(), .03, 'acera')
-    for i in range(-60, 61):           # losas
-        caja((.012, 3.1, .006), (i * .75, F - 1.65, ACERA - .001), PIEDRA2(), 0)
-    for j in range(1, 5):
-        caja((90, .012, .006), (0, F - .1 - j * .68, ACERA - .001), PIEDRA2(), 0)
-    for i in range(-46, 47):           # bordillo
-        caja((.97, .3, ACERA + .015), (i * .985, F - 3.42, 0), PIEDRA2(), .03)
-    caja((90, 14, .1), (0, F - 10.5, -.1), mat('asfalto', '#5C5768', rug=.95, grano=.5, esc_grano=60, varia=.08), 0, 'asfalto')
-    for i in range(-3, 4) if not OFICIO and SITIO not in ('solar',) else ():             # paso de peatones, frente al local
-        caja((.5, 3.6, .012), (i * .98, F - 6.6, 0), mat('pintura', '#EDE8DF', rug=.8, grano=.3), .002)
-    caja((90, .1, .012), (0, F - 3.9, 0), mat('pintura', '#EDE8DF'), 0)
-
+# personas, árboles, plantas, casas, robot y suelo
+exec(compile(open(os.path.join(AQUI, 'piezas.py'), encoding='utf-8').read(), 'piezas.py', 'exec'))
 
 if VISTA not in ('trastienda', 'cine', 'camara', 'taller', 'sastre') and not FIGURA:
     suelo()
@@ -983,8 +875,9 @@ def neon(nombre, color, luz=5):
 
 
 def local(m, h, rotulo, hueco, pta, vs=(), remate='cornisa', tol=None, marco=None, pared='#EADFCB', suelo='#A98A68', divs=2, zocalo=None,
-          tipo='sencilla', luz=92, tono='#FFDDAE', marco_v=None, h_rot=.62, z_rot=2.88, fondo_rot=None, focos=2, w=7.0):
-    """fachada completa: rotulo = (texto, letra, alto, material de la letra, ancho máximo); hueco = (x, ancho, z, alto); pta = (x, ancho, alto)"""
+          tipo='sencilla', luz=92, tono='#FFDDAE', marco_v=None, h_rot=.62, z_rot=2.88, fondo_rot=None, focos=2, w=7.0, entre=3.0):
+    """fachada completa: rotulo = (texto, letra, alto, material de la letra, ancho máximo); hueco = (x, ancho, z, alto); pta = (x, ancho, alto).
+    entre: metros de un foco del rótulo a otro (más, si una tilde queda detrás)"""
     marco = marco or MADERA()
     x, a, z, b = hueco
     hu = [(x, z, a, b), (pta[0], .1, pta[1], pta[2])] + [(q[0], q[1], q[2], q[3]) for q in vs]
@@ -1025,7 +918,7 @@ def local(m, h, rotulo, hueco, pta, vs=(), remate='cornisa', tol=None, marco=Non
     caja((w - 1.0, .08, h_rot), (0, F - .06, z_rot), fondo_rot or NEGRO(), .015)
     letras(txt, (0, F - .12, z_rot + h_rot / 2), alto, ml, fuente, .05, 1.06, ancho)
     for i in range(focos):
-        foco_rotulo((i - (focos - 1) / 2) * 3.0, F - .05, z_rot + h_rot + .06)
+        foco_rotulo((i - (focos - 1) / 2) * entre, F - .05, z_rot + h_rot + .06)
     if tol:
         toldo(0, F - .02, 0, z_rot - .08, w - .9, tol[0], tol[1], .95, .36, 13)
 
@@ -1325,30 +1218,6 @@ def hueco_transparente():
     return m
 
 
-def robot(x, y, z=.16, k=1.0):
-    """la mascota del logotipo, en madera torneada como las demás figuras"""
-    b = mat('rob', '#F4F1FA', rug=.35, grano=0)
-    torno([(0, 0), (.17 * k, 0), (.24 * k, .08 * k), (.27 * k, .34 * k), (.24 * k, .6 * k), (.12 * k, .68 * k), (0, .68 * k)], (x, y, z), b, 36)
-    caja((.62 * k, .5 * k, .46 * k), (x, y, z + .74 * k), b, .15 * k)
-    caja((.48 * k, .06, .3 * k), (x, y - .235 * k, z + .82 * k), mat('visor', '#160F28', rug=.12, grano=0), .02)
-    for l in (-1, 1):
-        caja((.05 * k, .02, .11 * k), (x + l * .1 * k, y - .275 * k, z + .915 * k), neon('ojos', '#C9A2FF', 9), .008)
-        torno([(0, -.05), (.09 * k, -.05), (.09 * k, .05), (0, .05)], (x + l * .33 * k, y, z + .97 * k), VIOLETA(), 24, rot=(0, math.pi / 2, 0))
-    torno([(0, 0), (.014, 0), (.014, .16 * k), (0, .16 * k)], (x, y, z + 1.19 * k), HIERRO(), 8)
-    esfera(.055 * k, (x, y, z + 1.38 * k), neon('ant', '#C9A2FF', 7), sub=3)
-    for n, pts in (('saludo', [(.22, 0, .5), (.4, -.03, .66), (.47, -.05, .95)]), ('otro', [(-.22, 0, .5), (-.36, -.03, .36), (-.34, -.05, .16)])):
-        with grupo(n):
-            c = bpy.data.curves.new('brazo', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = .045 * k; c.use_fill_caps = True
-            s = c.splines.new('BEZIER'); s.bezier_points.add(2)
-            for p, q in zip(s.bezier_points, pts):
-                p.co = [v * k for v in q]; p.handle_left_type = p.handle_right_type = 'AUTO'
-            c.materials.append(b)
-            o = bpy.data.objects.new('brazo', c); col.objects.link(o); o.location = (x, y, z)
-    with grupo('saludo'):
-        esfera(.075 * k, (x + .47 * k, y - .05 * k, z + 1.0 * k), VIOLETA(), sub=3)
-    esfera(.075 * k, (x - .34 * k, y - .05 * k, z + .13 * k), VIOLETA(), sub=3)
-
-
 def esc_trastienda():
     y = 2.2
     pared = mat('pared_t', '#6B466E', varia=.05)
@@ -1412,17 +1281,9 @@ def esc_escaparate():
     for x in (-1.9, 0, 1.9):
         foco_rotulo(x, F - .05, 3.98)
     luz_area((0, F - .1, Z + H / 2), W * .9, H * .9, 70, '#EADFFF', rot=(math.radians(90), 0, 0))
-    persona(-1.05, F - 1.7, '#D99A55', pelo='#2A1B12', falda='#3A3550')
-    persona(-.35, F - 1.55, '#B93A32', pelo='#D9A24A', falda='#2F5A86', alto=1.6)
-    persona(2.05, F - 1.75, '#7FB7BE', pelo='#7A3B1E', falda='#5C5768', alto=1.74)
-    for o in col.objects:      # miran hacia el escaparate, de espaldas a nosotros
-        if o.name.startswith('esfera') and o.location.y < -1.3 and o.location.z > 1.4:
-            me = o.data.materials[0].name if o.data.materials else ''
-            if me.startswith('ojo'):
-                o.hide_render = True
-            if me.startswith('pelo'):
-                o.location.y -= .08
-                o.scale = (1.04, 1.04, 1.02)
+    persona(-1.05, F - 1.7, '#D99A55', pelo='#2A1B12', falda='#3A3550', giro=math.pi - .3)      # miran al escaparate, de espaldas a nosotros
+    persona(-.35, F - 1.55, '#B93A32', pelo='#D9A24A', falda='#2F5A86', alto=1.6, giro=math.pi - .1)
+    persona(2.05, F - 1.75, '#7FB7BE', pelo='#7A3B1E', falda='#5C5768', alto=1.74, giro=math.pi + .35)
     for x in (-3.75, 3.75):
         farola(x, F - 2.75)
 
@@ -1521,16 +1382,8 @@ def esc_cine():
     ropa = ['#B93A32', '#E8C98A', '#2E9C98', '#8A1FF0', '#D99A55', '#7FB7BE', '#E2628F']
     pelo = ['#2A1B12', '#7A3B1E', '#D9A24A', '#20160F', '#5B3A22', '#8C8790', '#7A3B1E']
     for i, x in enumerate((-3.45, -2.35, -1.25, 0.0, 1.3, 2.4, 3.5)):
-        antes = set(col.objects)
         nino = i == 4
-        persona(x, -3.6, ropa[i], pelo=pelo[i], alto=1.15 if nino else 1.62, z=-.12 if nino else -.38)
-        for o in set(col.objects) - antes:
-            n = o.data.materials[0].name if getattr(o.data, 'materials', None) else ''
-            if n.startswith('ojo'):
-                o.hide_render = True
-            if n.startswith('pelo'):
-                o.location.y -= .08
-                o.scale = [v * 1.04 for v in o.scale]
+        persona(x, -3.6, ropa[i], pelo=pelo[i], alto=1.15 if nino else 1.62, z=-.12 if nino else -.38, giro=math.pi + x * .05)      # hacia la pantalla
         for z in (.52, .7):
             caja((.62, .04, .11), (x, -3.95, z), MADERA(), .02)
         for l in (-1, 1):
@@ -1541,15 +1394,17 @@ def esc_cine():
 
 
 # ---------------------------------------------------------------- figuras sueltas: las mueve la web con el paso del día
-# lado: hacia dónde caminan (-1 izquierda, 1 derecha); miran un poco hacia allí
+# lado: hacia dónde caminan (-1 izquierda, 1 derecha); miran un poco hacia allí. De cada una salen dos posturas: con los pies juntos y a
+# media zancada (nombre2); la web las alterna mientras andan
 FIGURAS = {
-    'ana': (-1, lambda: persona(0, 0, '#D99A55', pelo='#2A1B12', movil=True, z=0)),
-    'leo': (1, lambda: persona(0, 0, '#E7CFA6', pelo='#20160F', falda='#2F6257', z=0)),
-    'abuela': (-1, lambda: persona(0, 0, '#DDA08D', pelo='#8C8790', falda='#5C5768', alto=1.56, z=0)),
-    'vecino': (1, lambda: persona(0, 0, '#2F5A86', pelo='#20160F', falda='#5C5768', z=0)),
-    'madre': (1, lambda: persona(0, 0, '#B93A32', pelo='#D9A24A', falda='#3A3550', z=0)),
-    'nino': (1, lambda: persona(0, 0, '#7FB7BE', pelo='#D9A24A', alto=1.12, falda='#2F5A86', z=0)),
+    'ana': (-1, lambda **o: persona(0, 0, '#D99A55', pelo='#2A1B12', movil=True, z=0, **o)),
+    'leo': (1, lambda **o: persona(0, 0, '#E7CFA6', pelo='#20160F', falda='#2F6257', z=0, **o)),
+    'abuela': (-1, lambda **o: persona(0, 0, '#DDA08D', pelo='#8C8790', falda='#5C5768', alto=1.56, z=0, **o)),
+    'vecino': (1, lambda **o: persona(0, 0, '#2F5A86', pelo='#20160F', falda='#5C5768', z=0, **o)),
+    'madre': (1, lambda **o: persona(0, 0, '#B93A32', pelo='#D9A24A', falda='#3A3550', z=0, **o)),
+    'nino': (1, lambda **o: persona(0, 0, '#7FB7BE', pelo='#D9A24A', alto=1.12, falda='#2F5A86', z=0, **o)),
 }
+FIGURAS = {n + s: (lado, partial(hace, pose=pose, giro=0)) for n, (lado, hace) in FIGURAS.items() for s, pose in (('', 'quieta'), ('2', 'anda'))}
 
 
 def figuras():
@@ -1560,7 +1415,7 @@ def figuras():
         with grupo(n):
             hace()
         e = eje(n, (0, 0, 0))
-        e.rotation_euler.z = math.radians(32 * lado)
+        e.rotation_euler.z = math.radians(48 * lado)      # casi de perfil: van calle abajo, pero se les ve la cara
         e.location = (0, F - 3.0, ACERA)
     for n, z in (('piso_coche', 0), ('piso', ACERA)):
         with grupo(n):
@@ -1675,12 +1530,12 @@ w = bpy.data.worlds.new('w')
 esc.world = w
 w.use_nodes = True
 bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
-AMB = {'dia': ('#D3DEFA', .78), 'tarde': ('#C98FB0', .55), 'amanecer': ('#E8BFC4', .6)}.get(ESTADO, ('#3A3B86', .16))
+AMB = {'dia': ('#D3DEFA', .78), 'tarde': ('#C98FB0', .55), 'amanecer': ('#E8BFC4', .6), 'noche2': ('#4350C0', .2)}.get(ESTADO, ('#3A3B86', .16))
 if VISTA == 'trastienda':
     AMB = ('#9A6BB8', .35)
 bg.inputs[0].default_value = lin(AMB[0])
 bg.inputs[1].default_value = AMB[1]
-SOL = {'dia': ('#FFEBCB', 5.6, 36, -52), 'tarde': ('#FF9A5C', 3.4, 13, -62), 'amanecer': ('#FFC08A', 3.6, 17, 58)}.get(ESTADO, ('#8FA3FF', .34 if VISTA != 'trastienda' else 0, 50, 35))
+SOL = {'dia': ('#FFEBCB', 5.6, 36, -52), 'tarde': ('#FF9A5C', 3.4, 13, -62), 'amanecer': ('#FFC08A', 3.6, 17, 58), 'noche2': ('#8C9BFF', .22, 48, -38)}.get(ESTADO, ('#8FA3FF', .34 if VISTA != 'trastienda' else 0, 50, 35))
 s = bpy.data.lights.new('sol', 'SUN')
 s.color = lin(SOL[0])[:3]
 s.energy = SOL[1]
@@ -1691,6 +1546,12 @@ elev, azi = math.radians(SOL[2]), math.radians(SOL[3])
 # el sol viene de delante (-y), por la izquierda (azi < 0) y de arriba
 d = Vector((math.sin(azi) * math.cos(elev), -math.cos(azi) * math.cos(elev), math.sin(elev)))
 so.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+
+if VIVA and SITIO:      # el edificio de la página es el protagonista: una luz cálida suave, como de escenario
+    for l in (-1, 1):
+        luz_area((l * 3.2, F - 7.5, 6.4), 2.0, 1.4, 230, '#FFD2A0', rot=Vector((l * -3.0, 7.5, -4.2)).to_track_quat('-Z', 'Y').to_euler())
+elif VIVA and TIENDA:   # los locales van en fila: a todos les llega la misma luz, de lado a lado
+    luz_area((0, F - 7.5, 6.4), 6.8, 1.4, 330, '#FFD2A0', rot=Vector((0, 7.5, -4.0)).to_track_quat('-Z', 'Y').to_euler())
 
 # ---------------------------------------------------------------- cámara nivelada con desplazamiento
 VISTAS = {  # ancho del encuadre en metros sobre la fachada, alto, centro x, base z
@@ -1740,7 +1601,7 @@ try:
     esc.view_settings.look = 'AgX - Medium High Contrast'
 except TypeError as e:
     print(e)
-esc.view_settings.exposure = {'dia': .15, 'tarde': .35, 'noche0': .9, 'noche1': .55, 'amanecer': .3}[ESTADO] + (.35 if not CALLE else 0)
+esc.view_settings.exposure = {'dia': .15, 'tarde': .35, 'noche0': .9, 'noche1': .55, 'noche2': .5, 'amanecer': .3}[ESTADO] + (.35 if not CALLE else 0)
 esc.render.image_settings.file_format = 'PNG'
 esc.render.image_settings.color_mode = 'RGBA'
 esc.render.filepath = os.path.abspath(SALIDA)

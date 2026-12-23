@@ -28,12 +28,13 @@ const abre = async (url, w, h, movil) => {
 };
 if (resto.includes('--compartir')) {
   const LOGO = `data:image/png;base64,${fs.readFileSync('marca/icono-192.png').toString('base64')}`;
-  for (const n of fs.readdirSync('.').filter((f) => f.endsWith('.html') && !/^(index|404|contacto|legal)\./.test(f) && fs.readFileSync(f, 'utf8').includes('class="b-hero'))) {
+  for (const n of fs.readdirSync('.').filter((f) => f.endsWith('.html') && !/^(404|contacto|legal)\./.test(f) && /class="b-hero|id="calle"/.test(fs.readFileSync(f, 'utf8')))) {
     const p = await nav.newPage(); await p.setBypassCSP(true); await p.setViewport({ width: 1200, height: 630 });
-    await p.goto(`${AQUI}/${n}?sinviaje`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
-    await p.addStyleTag({ content: '.cab,.muelle,.b-hero .acciones,.b-hero .b-acc,.pl-elige,.pl-flecha{display:none!important}body>:not(main){display:none!important}' });
-    await p.evaluate((logo) => { const d = document.createElement('div'); d.innerHTML = `<img src="${logo}" alt="" style="width:54px;height:54px;border-radius:13px"><b style="font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff">ImpactWere</b>`; d.style.cssText = 'position:fixed;right:40px;bottom:30px;z-index:99;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 8px #0009)'; document.querySelector('main').append(d); }, LOGO);
-    await espera(400); await p.screenshot({ path: `marca/compartir-${n.replace('.html', '')}.jpg`, type: 'jpeg', quality: 84 }); console.log(n); await p.close();
+    const inicio = n === 'index.html'; await p.goto(`${AQUI}/${n}${inicio ? '?sinintro' : ''}`, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
+    if (inicio) { await p.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' })); await espera(7000); }   // la de Inicio, a las 23:40 y con la conversación
+    await p.addStyleTag({ content: '.cab,.muelle,.b-hero .acciones,.b-hero .b-acc,.pl-elige,.pl-flecha{display:none!important}body>:not(main),main>:not(.b-hero,.c-calle,.firma),.c-reloj{display:none!important}main::before{display:none!important}' });
+    await p.evaluate((logo) => { const d = document.createElement('div'); d.className = 'firma'; d.innerHTML = `<img src="${logo}" alt="" style="width:54px;height:54px;border-radius:13px"><b style="font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:#fff">ImpactWere</b>`; d.style.cssText = 'position:fixed;right:40px;bottom:30px;z-index:99;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 8px #0009)'; document.querySelector('main').append(d); }, LOGO);
+    await espera(400); await p.screenshot({ path: `marca/compartir-${inicio ? 'calle' : n.replace('.html', '')}.jpg`, type: 'jpeg', quality: 84 }); console.log(n); await p.close();
   }
   await Promise.race([nav.close(), espera(4000)]); process.exit(0);
 }

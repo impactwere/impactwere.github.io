@@ -71,10 +71,11 @@
       const t = entre(p, a, b), acera = d0 > -5 || !zancada, cruza = acera ? 1 : entre(t, 0, .2);
       const andado = !zancada ? m * t * t * (1.6 - .6 * t) : acera ? m * t : cruza * 1.2 + m * entre(t, .16, 1);
       const d = acera ? d0 : d0 + cruza * 2.8, z = d > -3.4 && zancada ? .16 : z0, k = 44 / (44 + d);
-      const salto = zancada ? Math.abs(Math.sin(Math.PI * (Math.abs(andado) + cruza * 2) / zancada)) * .075 : 0;
+      const salto = zancada ? Math.abs(Math.sin(Math.PI * (Math.abs(andado) + cruza * 2) / zancada)) * .05 : 0;
       // la misma cuenta que .c-gente div en css/calle.css (ahí, para la calle quieta)
       pon(e, 'transform', `translate3d(calc(${(18 + (x0 + andado) * k).toFixed(3)}*var(--u)),calc(${(k * (9.5 - z) - 12.25 - salto).toFixed(3)}*var(--u)),0) scale(${(k / (zancada ? 1.0732 : 1.121)).toFixed(4)})`);
       pon(e, 'visibility', t === 1 ? 'hidden' : '');
+      if (zancada) e.classList.toggle('anda', t > 0 && salto < .03);      // al pisar, piernas abiertas; en el aire, juntas
     }
   }
   function pinta(p) {
