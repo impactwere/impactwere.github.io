@@ -333,6 +333,10 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 
 /* ---- aviso de cookies y mapa con consentimiento ---- */
 #avisoCookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:760px;margin-inline:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:#0b1220;color:#e8eef7;box-shadow:0 20px 50px -20px rgb(0 0 0/.6);font-size:14px;line-height:1.45}
+/* el aviso no tapa los botones flotantes: en ordenador va a su lado, en tableta encima y en el móvil los botones esperan a que se cierre */
+@media (min-width:1001px){#avisoCookies{left:20px;margin-inline:0 auto;max-width:min(760px,calc(100vw - 468px))}}
+@media (min-width:641px) and (max-width:1000px){#avisoCookies{bottom:84px}}
+@media (max-width:640px){body:has(#avisoCookies) #flot{visibility:hidden}}
 #avisoCookies p{margin:0;flex:1 1 320px}#avisoCookies b{margin-right:6px}#avisoCookies a{color:#7cc4f5}
 .ck-bt{display:flex;gap:8px;flex-wrap:wrap}
 .ck-bt button{border:1.5px solid #ffffff40;background:transparent;color:inherit;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
