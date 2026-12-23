@@ -113,6 +113,6 @@ ok(/Prueba/.test(await panel.evaluate((p) => TO.E().pedidos.find((x) => x.id ===
 await panel.evaluate(() => TO.reiniciar()); await espera(300);
 ok(await tienda.evaluate((i) => TO.prodCfg(i).precio !== 49.9, base0), 'reiniciar la demo deshace los cambios del catálogo');
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

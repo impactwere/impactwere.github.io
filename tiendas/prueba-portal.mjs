@@ -44,5 +44,5 @@ ok(/corregido/.test(await p.$eval('.res-busca', (x) => x.textContent)) && (await
 await p.click('[data-adm="limpia-busca"]'); await e(300); await p.select('#fMarcaProd', 'Sauzero'); await e(400);
 ok(await p.$$eval('.adm-t tbody tr', (l) => l.length > 0 && l.every((r) => /Sauzero/i.test(r.innerText))), 'filtra por marca');
 ok(!errores.length, `sin errores en la página${errores.length ? `: ${errores[0]}` : ''}`);
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

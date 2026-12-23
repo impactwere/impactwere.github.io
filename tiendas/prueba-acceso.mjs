@@ -98,6 +98,6 @@ ok(!(await p.$('#acceso')) && /Chechu/.test(await texto('#usuario')), 'al recarg
 await clic('#usuario [data-acc-salir]'); await espera(300);
 ok(await p.$('#acceso'), '«Salir» cierra la sesión');
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

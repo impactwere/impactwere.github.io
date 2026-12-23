@@ -34,4 +34,4 @@ await click('[data-cierra-modal]'); await e(200);
 // ningún listado repite productos
 const dup = await p.evaluate(async () => { const r = []; for (const b of document.querySelectorAll('.cats button')) { b.click(); await new Promise((z) => setTimeout(z, 250)); const ids = [...document.querySelectorAll('#grid .prod[data-p]')].map((x) => x.dataset.p); if (new Set(ids).size !== ids.length) r.push(b.textContent.trim()); } return r; });
 ok(!dup.length, `ningún listado repite un producto ${dup.join(', ')}`);
-ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await b.close();
+ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

@@ -6,7 +6,7 @@ const di = (c, m) => execFileSync('node', [path.join(__dirname, 'simular.cjs'), 
 let n = 0, mal = 0; const caso = (c, m, re, t) => { const r = di(c, m); n++; const ok = re.test(r); if (!ok) { mal++; console.log(`✗ ${t}\n   «${m}» →\n${r.slice(0, 300)}`); } else console.log(`✓ ${t}`); };
 execFileSync('node', [path.join(__dirname, 'simular.cjs'), 'propuestas/aj7', '--reiniciar']);
 caso('x1', 'y si pongo BIENVENIDA10 que pasa, da error o no?', /BIENVENIDA10\* no existe/, 'cupón inventado: no existe');
-caso('x1', 'el codigo AJ7-10 funciona?', /AJ7-10\* está activo/, 'cupón real: activo');
+caso('x1', 'el codigo DEMO10 funciona?', /DEMO10\* está activo/, 'cupón real: activo');
 caso('x2', 'no quiero tomar nada que me haga engordar', /no engorda por sí sola/, '«que no me haga engordar»');
 caso('x3', 'soy vegano, la de guisantes o arroz', /^(?![\s\S]*(Camiseta|Guantes))/, '«guisantes» no son guantes');
 caso('x4', 'soy nuevo en el gym y tengo poco presupuesto', /Para empezar no necesitas mucho/, 'principiante sin cifra');

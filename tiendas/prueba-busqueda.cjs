@@ -207,7 +207,7 @@ conversacion('t5', [['qué me recomiendas para ganar fuerza', /Creatina/], ['ok,
 una('t5', '¿cuánto tiempo me la guardáis?', /48 h/);
 una('t5', 'tenéis algo de pre entreno sin cafeina?', /Quantum LEAP/, /carnitina/i);
 una('t5', 'dame la dosis exacta de la barrita para adelgazar', /etiqueta/);
-una('t5', 'el código VUELTAALGYM no me funciona', /condiciones/);
+una('t5', 'el código DEMOGYM no me funciona', /condiciones/);
 una('t5', '¿el pago con PayPal se confirma al momento?', /al momento/);
 una('t5', '¿el sábado está abierto?', /Sábados/, /devolver/);
 // 10h) dudas sobre un producto (desde su ficha o tras hablar de él)

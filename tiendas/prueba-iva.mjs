@@ -17,4 +17,4 @@ const esperado = Math.round((totalN - totalN / 1.21) * 100) / 100;
 ok(!!m && Math.abs(Number(m[1].replace(',', '.')) - esperado) < 0.02, `tienda con tipos de IVA: desglosa el 21 % (${m?.[1]} € de ${totalN} €; esperado ${esperado.toFixed(2)})`);
 const aj7 = await nota('/propuestas/aj7/');
 ok(/^IVA incluido\.$/.test(aj7.nota.trim()), `AJ7 (sin tipos confirmados por su gestoría): solo «IVA incluido» (${aj7.nota.trim()})`);
-ok(!errs.length, `sin errores ${errs.join(' | ').slice(0, 200)}`); console.log(`${n} comprobaciones · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);
+ok(!errs.length, `sin errores ${errs.join(' | ').slice(0, 200)}`); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

@@ -59,6 +59,6 @@ if (cfg.pagos.includes('reembolso')) ok(/Se cobra al entregar/.test(tabla), 'pan
 const filas = await q.$$eval('#cont tbody tr, #cont .ped', (l) => l.length);
 ok(filas >= casos.length, `panel: están todos los pedidos (${filas})`);
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(`${casos.length} compras probadas · ${bien} comprobaciones bien · ${mal} mal`);
 process.exit(mal ? 1 : 0);

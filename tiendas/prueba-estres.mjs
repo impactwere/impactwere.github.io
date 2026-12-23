@@ -56,4 +56,4 @@ for (const tienda of ['propuestas/aj7', 'tiendas/suplementos', 'tiendas/moda']) 
 }
 ok(!errores.length, `sin errores de JavaScript ${errores.slice(0, 3).join(' | ')}`);
 console.log(`${bien + mal} comprobaciones · ${mal} mal`);
-await b.close(); process.exit(mal ? 1 : 0);
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

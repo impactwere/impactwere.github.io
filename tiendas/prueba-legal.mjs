@@ -52,11 +52,10 @@ await foto(lg, '2-condiciones');
 await leer('desistimiento.html'); await clic(lg, '#fDesist .lg-btn'); await espera(150);
 ok(!(await lg.$eval('#desErr', (e) => e.hidden)), 'el formulario de desistimiento dice qué falta');
 await lg.type('#fDesist [name=productos]', 'Creatina Creapure 300 g, sin abrir'); await lg.type('#fDesist [name=pedido]', 'AJ-1050');
-await lg.$eval('#fDesist [name=fecha]', (e) => { const d = new Date(Date.now() - 3 * 864e5); e.value = d.toISOString().slice(0, 10); });
 await lg.type('#fDesist [name=nombre]', 'Ana Prueba'); await lg.type('#fDesist [name=correo]', 'ana@correo.es');
 ok(!(await lg.$('#fDesist [name=priv]')) && /privacidad\.html/.test(await lg.$eval('#fDesist .lg-nota', (e) => e.innerHTML)), 'sin casilla de privacidad (base legal: obligación legal, no consentimiento) y con el aviso que enlaza a la privacidad');
 await clic(lg, '#fDesist .lg-btn'); await espera(200);
-ok(/Desistimiento enviado|desistimiento ya escrito/.test(await txt(lg, '#desOk')), 'y con todo relleno lo envía (con servidor) o deja el correo ya escrito (sin servidor)');
+ok(/Desistimiento confirmado|desistimiento ya escrito/.test(await txt(lg, '#desOk')), 'y con todo relleno lo envía (con servidor) o deja el correo ya escrito (sin servidor)');
 await foto(lg, '3-desistimiento');
 
 // ---- tienda: aviso de complementos, casillas
@@ -96,6 +95,6 @@ ok(/Datos borrados \(RGPD\)/.test(await txt(a, '#cont')), 'en Pedidos ya sale «
 await clic(a, '[data-p="seguridad"]'); await espera(300);
 ok(/Borró datos de un cliente/.test(await txt(a, '#cont')), 'y queda registrado quién lo hizo');
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

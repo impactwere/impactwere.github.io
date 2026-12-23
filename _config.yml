@@ -6,7 +6,7 @@ include:
 exclude:
   - pruebas
   - partes
-  - tiendas/datos/nutricion
+  - tiendas/datos
   - 3d/calle.py
   - 3d/barrio-web.py
   - 3d/barrio.py

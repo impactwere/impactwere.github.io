@@ -148,4 +148,4 @@ await pestana('avisos'); ok((await p.$$eval('#modal .cu-lista > li', (l) => l.le
 t = await pestana('puntos'); ok(new RegExp(`\\b${158 + 14}\\b`).test(t), 'A ve su saldo final (172: 158 + 14 del pedido 7)');
 ok((await p.$$eval('.pts-prem li.si', (l) => l.length)) === 3, 'con 172 puntos puede canjear tres premios (barrita, shaker y 3 €)');
 ok(errs.length === 0, `sin errores de JavaScript ${errs.join(' | ')}`);
-console.log(`${bien + mal} comprobaciones · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);
+console.log(`${bien + mal} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

@@ -39,7 +39,7 @@ const malTxt = await p.$eval('#eCuenta', (x) => x.textContent);
 await p.evaluate(() => { const f = document.getElementById('fCuenta'); f.clave.value = 'Gimnasio2026'; f.requestSubmit(); }); await e(500);
 const vuelve = await p.$eval('#cuentaBtn', (x) => x.textContent.trim());
 const csv = await (async () => { const g = await b.newPage(); await g.goto(`${process.argv[2] || 'http://localhost:8766'}/propuestas/aj7-gestion/panel.html#p=usuarios`, { waitUntil: 'networkidle0' }); await e(500); const t = await g.$eval('#cont', (x) => x.innerText); await g.evaluate(() => document.querySelector('#pest [data-p="pedidos"]').click()); await e(300); await g.evaluate(() => document.querySelectorAll('#cont details.ped-res').forEach((d) => { d.open = true; })); const pd = await g.$eval('#cont', (x) => x.innerText); await g.close(); return { t, pd }; })();
-ok(/8 caracteres/.test(err1), 'crear cuenta: rechaza una contraseña débil');
+ok(/10 caracteres/.test(err1), 'crear cuenta: rechaza una contraseña débil');
 ok(btn === 'Lucía', 'crear cuenta: entra y la cabecera saluda por el nombre');
 ok(/Te faltan 15,10/.test(bajo), 'carrito por debajo de 50 €: dice cuánto falta para el regalo');
 ok(prefill === 'lucia@correo.es', 'la compra se rellena con los datos de la cuenta (correo en minúsculas)');
@@ -51,4 +51,4 @@ ok(/incorrectos/.test(malTxt) && vuelve === 'Lucía', 'entrar: falla con la cont
 ok(/Usuarios registrados/.test(csv.t) && /1\s*Aceptan ofertas por correo/.test(csv.t), 'portal: pestaña Usuarios con quien se registra y cuántos aceptan ofertas');
 ok(/Regalo/.test(csv.pd) && /Cliente con cuenta/.test(csv.pd) && /Calle Mayor 12/.test(csv.pd), 'portal: el pedido enseña el regalo, que es cliente con cuenta y su dirección');
 ok(!errs.length, `sin errores de JavaScript ${errs.join(' | ')}`);
-console.log(`${bien + mal} comprobaciones · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);
+console.log(`${bien + mal} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);
