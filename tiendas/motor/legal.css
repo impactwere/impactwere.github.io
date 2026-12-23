@@ -10,7 +10,7 @@ a{color:#0e6fb0}
 .lg-nav a{padding:7px 12px;border-radius:99px;text-decoration:none;color:#16181d;font-size:14px;font-weight:600;border:1px solid #e2e5ea}
 .lg-nav a[aria-current]{background:#16181d;color:#fff;border-color:#16181d}
 .lg-cuerpo{max-width:860px;margin:0 auto;padding:30px clamp(16px,4vw,40px) 60px}
-.lg-cuerpo h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0}
+.lg-cuerpo h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0}.lg-cuerpo h1+.lg-demo{margin-top:16px}
 .lg-fecha{color:#636977;font-size:14px;margin:6px 0 22px}
 .lg-cuerpo h2{font-size:20px;margin:30px 0 8px}
 .lg-cuerpo p,.lg-cuerpo li{max-width:75ch}
@@ -23,6 +23,7 @@ a{color:#0e6fb0}
 .lg-tabla th{background:#f3f5f8;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#636977}
 .lg-btn{border:0;border-radius:10px;padding:10px 16px;background:#16181d;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .lg-btn:disabled{opacity:.6}
+.lg-ir{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .lg-form{display:grid;gap:14px;background:#fff;border:1px solid #e2e5ea;border-radius:14px;padding:20px;margin-top:18px}
 .lg-form label{display:grid;gap:6px;font-weight:600;font-size:14px}
 .lg-form input,.lg-form textarea{border:1px solid #d0d4db;border-radius:10px;padding:10px 12px;font:inherit}

@@ -15,7 +15,9 @@
   };
   const F = { cat: '', objetivo: '', q: '', marca: '', orden: 'destacados', n: 20 };
   let carro = []; try { carro = JSON.parse(localStorage.getItem(`carro-${C.id}`)) || []; } catch { carro = []; }
-  const guardaCarro = () => localStorage.setItem(`carro-${C.id}`, JSON.stringify(carro));
+  const guardaCarro = () => { D.clave = ''; localStorage.setItem(`carro-${C.id}`, JSON.stringify(carro)); }; // otra bolsa, otra compra: la clave del intento anterior ya no vale
+  // compra (3 pasos y pago)
+  const D = { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '', envio: 'mrw', pago: C.pagos[0], clave: '' };
   // el menú puede agrupar categorías (p. ej. «Proteínas y gainers»): una entrada filtra todas las suyas
   const enCat = (p, id) => !id || p.cat === id || !!(C.menu || []).find((g) => g.id === id)?.cats.includes(p.cat);
   const subtotal = () => carro.reduce((t, l) => t + prodCfg(l.id).precio * l.cant, 0);
@@ -537,17 +539,22 @@
   }
   // los datos del pedido (los mismos para la pasarela de demostración y para el pago real)
   function datosPedido(clave) { return { clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : D.envio === 'servicio' ? 'Plan personalizado (sin envío)' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: window.TO.canalWeb?.() || 'web' }, lineas: [...carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), ...(regaloActual() ? [{ id: regaloActual().id, cant: 1, precio: 0, regalo: true }] : [])], envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null, canje: canjeActual()?.id || null, empiezaYa: D.empiezaYa }; }
-  // vuelta del banco (?pago=ok|ko&clave=…): con «ok» se vacía la bolsa y se confirma; con «ko» el pedido pendiente se anula y la bolsa sigue ahí
-  function vueltaDelBanco() {
-    const q = new URLSearchParams(location.search); const pg = q.get('pago'); if (!pg) return; const clave = q.get('clave') || ''; history.replaceState(null, '', location.pathname + location.hash);
-    const guard = JSON.parse(sessionStorage.getItem(`pago-${C.id}`) || 'null'); sessionStorage.removeItem(`pago-${C.id}`);
-    setTimeout(() => { const ped = (window.TO.E().pedidos || []).find((x) => x.clave === clave) || (guard && (window.TO.E().pedidos || []).find((x) => x.id === guard.id));
-      if (pg === 'ok') { carro = []; guardaCarro(); pintaCarro(); D.clave = ''; codigo = ''; localStorage.removeItem(`cupon-${C.id}`); canjeSel = ''; localStorage.removeItem(KCJ);
-        modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pago recibido</h2>${ped ? `<p class="num">${esc(ped.id)}</p>` : ''}<p>El banco ha aceptado el pago. En unos segundos tu pedido aparece como pagado y te avisamos de cada paso.</p><div class="acciones centro"><button class="btn" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
-      } else { if (ped && ped.estado === 'pendiente') { window.TO.estadoPedido(ped.id, 'anulado'); window.TO.cambio(); } D.clave = ''; toast('El pago no se ha completado y no se ha cobrado nada. Tu bolsa sigue aquí: puedes intentarlo otra vez o elegir otra forma de pago.'); }
-    }, 1800);
+  // vuelta del banco (?pago=ok|ko&clave=…): lo que vale es lo que diga el servidor (el banco se lo confirma a él), no la dirección de la página
+  async function vueltaDelBanco() {
+    const q = new URLSearchParams(location.search); const pg = q.get('pago'); if (!pg || !window.TIENDA_API) return; const clave = q.get('clave') || '';
+    const firmado = Object.fromEntries(['Ds_SignatureVersion', 'Ds_MerchantParameters', 'Ds_Signature'].map((k) => [k, (q.get(k) || '').replace(/ /g, '+')])); history.replaceState(null, '', location.pathname + location.hash);
+    let guard = null; try { guard = JSON.parse(sessionStorage.getItem(`pago-${C.id}`) || 'null'); } catch { /* nada */ } sessionStorage.removeItem(`pago-${C.id}`); if (guard?.D) Object.assign(D, guard.D);
+    modal('<div class="gracias espera-b"><span class="gira" aria-hidden="true"></span><h2 id="mTit">Comprobando tu pago…</h2><p role="status">Estamos preguntando al banco. Son unos segundos.</p></div>', 'mTit');
+    const r = await window.TO.trasElBanco(clave, firmado, pg !== 'ok');
+    if (r.estado === 'hecho') return pedidoHecho(r.ped || { id: r.id, lineas: [], total: 0, cliente: { ...D }, envio: D.envio, pago: D.pago });
+    const contacto = [C.telefono && `el ${esc(C.telefono)}`, C.email && esc(C.email)].filter(Boolean).join(' o ');
+    if (pg === 'ok' || r.estado === 'red') { // el banco dice que sí, pero su aviso aún no ha llegado (o no hay conexión)
+      if (pg === 'ok') vaciaBolsa(); return modal(`<div class="gracias"><h2 id="mTit">${pg === 'ok' ? 'Tu banco está terminando de confirmar el pago' : 'No hay conexión con la tienda'}</h2><p>${pg === 'ok' ? `En cuanto lo haga te llega un correo${D.email ? ` a <b>${esc(D.email)}</b>` : ''} con tu número de pedido. No hace falta que pagues otra vez.` : 'Si has pagado, te llegará un correo con tu número de pedido. Si no, tu bolsa sigue aquí.'}</p>${contacto ? `<p class="nota">Si en unos minutos no te llega, escríbenos: ${contacto}.</p>` : ''}<div class="acciones centro"><button class="btn" data-cierra-modal>Entendido</button></div></div>`, 'mTit');
+    }
+    if (guard?.D && carro.length) D.clave = clave; // mismo intento de compra: si el primero acabara cobrándose, no habría dos pedidos
+    modal(`<div class="gracias"><h2 id="mTit">El pago no se ha completado</h2><p>No se ha hecho ningún pedido${r.estado === 'denegado' && r.motivo ? `: ${esc(r.motivo)}` : ' ni se ha cobrado nada'}.${carro.length ? ' Tu bolsa sigue aquí.' : ''}</p><div class="acciones centro">${carro.length ? `<button class="btn sec" data-cierra-modal>Volver a la tienda</button><button class="btn" data-paso="${guard?.D ? 3 : 1}">Elegir cómo pagar</button>` : '<button class="btn" data-cierra-modal>Volver a la tienda</button>'}</div></div>`, 'mTit');
   }
-  vueltaDelBanco();
+  setTimeout(vueltaDelBanco, 0); // con la página ya montada
   // contraseñas de cliente: 10 caracteres, letras y números, y ninguna de las que se prueban primero (la misma regla que el servidor)
   const MAL_CLAVE = 'La contraseña necesita 10 caracteres o más, con letras y números, y no puede ser de las más usadas.';
   const claveFuerte = (c) => String(c).length >= 10 && /\p{L}/u.test(c) && /\d/.test(c) && !/^(contrase|password|qwerty|abcd?1234|123456|aj7fitness)/i.test(c);
@@ -569,7 +576,8 @@
   const CORREO_OK = /^[^\s@<>"'(),;:\[\]]+@[^\s@<>"'(),;:\[\]]+\.[a-z]{2,}$/i;
   let enviandoCuenta = false;
   async function enviaCuenta(f) {
-    if (enviandoCuenta) return; enviandoCuenta = true; try { return await enviaCuenta0(f); } finally { enviandoCuenta = false; }
+    if (enviandoCuenta) return; enviandoCuenta = true; const b = f.querySelector('button.btn:not([type=button])'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; } // sellar la contraseña en el servidor tarda un par de segundos: que se note que está en ello
+    try { return await enviaCuenta0(f); } finally { enviandoCuenta = false; if (b?.isConnected) { b.disabled = false; b.textContent = txt; } }
   }
   async function enviaCuenta0(f) {
     const v = Object.fromEntries(new FormData(f)); if (v.web) return; const err = (t) => { const e = $('eCuenta'); e.hidden = false; e.textContent = t; };
@@ -646,9 +654,8 @@
   const abreCarro = (si = true) => { $('carro').classList.toggle('abierto', si); $('velo').classList.toggle('ver', si); if (si) $('carro').querySelector('button')?.focus(); };
 
   // ---------------------------------------------------------------- compra (3 pasos y pasarela en modo prueba)
-  const D = { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '', envio: 'mrw', pago: C.pagos[0] };
-  // con el cobro real activo solo se ofrecen las formas de pago conectadas de verdad (PayPal no lo está: en la demo «se aprueba solo»)
-  window.TO.pagoRealActivo?.().then((si) => { if (!si || !C.pagos.includes('paypal')) return; C.pagos = C.pagos.filter((k) => k !== 'paypal'); if (D.pago === 'paypal') D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k].replace(' (TPV Redsys)', '')).join(', '); }); });
+  // solo se ofrecen las formas de pago que la tienda tiene conectadas ahora mismo (lo dice el servidor); sin servidor, las de la demostración
+  const cobros = window.TIENDA_API ? window.TO.cobros().then((r) => { if (!r) return r; if (r.pagos.length && r.pagos.length !== C.pagos.length) { C.pagos = r.pagos; if (!C.pagos.includes(D.pago)) D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k].replace(' (TPV Redsys)', '')).join(', '); }); if (document.getElementById('fPago')) pasoCompra(3); } return r; }) : null;
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
   function pasoCompra(n = 1) {
@@ -672,7 +679,7 @@
       ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. Te avisamos por WhatsApp cuando esté listo.</small></span><em>Gratis</em></label>` : ''}
       <div class="acciones"><button type="button" class="enlace" data-paso="1">Volver</button><button class="btn grande">Continuar</button></div></form>`;
     if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>
-      ${C.pagos.filter((k) => !(k === 'reembolso' && D.envio === 'servicio')).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${k === 'reembolso' && D.envio === 'tienda' ? 'Pago en la tienda' : PAGOS[k]}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? 'Pagas al recogerlo, en efectivo o con tarjeta.' : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
+      ${C.pagos.filter((k) => !(k === 'reembolso' && D.envio === 'servicio')).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${k === 'reembolso' && D.envio === 'tienda' ? 'Pago en la tienda' : PAGOS[k].replace(' (TPV Redsys)', '')}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? 'Pagas al recogerlo, en efectivo o con tarjeta.' : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', movil: 'Con la tarjeta que ya tienes guardada en el móvil.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
       <label class="check"><input type="checkbox" name="legal" required><span>He leído y acepto las <a href="condiciones.html" target="_blank" rel="noopener">condiciones de compra</a> (14 días para desistir, 3 años de garantía).</span></label>
       ${carro.some((l) => prodCfg(l.id)?.servicio) ? '<label class="check"><input type="checkbox" name="empiezaYa"><span>Quiero que empecéis mi plan antes de que pasen los 14 días para desistir, y sé que cuando me lo entreguéis completo ya no podré desistir de él. <small>Si no la marcas, lo empezamos al pasar esos 14 días.</small></span></label>' : ''}
       <p class="nota">Tienes 14 días para desistir: basta con pulsar «Desistir del contrato aquí», al pie de la página o en tu cuenta. Los productos con precinto no se devuelven si lo has abierto.</p>
@@ -685,15 +692,16 @@
   // el botón final dice lo que va a pasar: con contra reembolso o transferencia no se paga ahora
   const etqPagar = (pago, total) => (pago === 'reembolso' ? `Comprar y pagar ${euro(total)} al recibirlo` : pago === 'transferencia' ? `Comprar y pagar ${euro(total)} por transferencia` : pago === 'tienda' ? `Comprar y pagar ${euro(total)} en tienda` : `Pagar ${euro(total)}`) /* el botón dice por sí solo que hay obligación de pago (TJUE C-249/21) */;
   document.addEventListener('change', (e) => { const r = e.target.closest?.('#fPago [name=pago]'); const b = document.getElementById('btnPagar'); if (r && b) { const m = b.textContent.match(/[\d.,]+\s?€/); b.textContent = etqPagar(r.value, 0).replace(/[\d.,]+\s?€/, m ? m[0] : ''); } });
-  function pasarela(total, hecho) {
+  function pasarela(total, hecho, falla) {
     const tel = D.tel || '600 111 222';
     const P = {
       tarjeta: `<div class="tpv"><div class="tpv-url">${IC('pago-seguro')}sis.redsys.es · página segura del banco</div><header><b>TPV Virtual</b><span>Redsys · entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><p class="com">${esc(C.nombre)}</p><label>Número de tarjeta<input value="4548 81•• •••• 0004" readonly></label><div class="dos"><label>Caducidad<input value="12/34" readonly></label><label>CVV<input value="•••" readonly></label></div><p class="nota">Estás en la página del banco: ${esc(C.nombre)} no ve ni guarda los datos de tu tarjeta. Tu banco te pedirá confirmarlo en su app.</p><button class="btn ancho grande" data-pagar>Pagar ${euro(total)}</button></div>`,
       bizum: `<div class="tpv bizum"><header><b>Bizum</b><span>entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><label>Tu móvil<input value="${esc(tel)}" readonly></label><p class="nota">Te llegaría un aviso a la app de tu banco para confirmar. En esta demo se confirma solo.</p><button class="btn ancho grande" data-pagar>Enviar aviso al banco</button></div>`,
+      movil: `<div class="tpv movil"><header><b>Google Pay / Apple Pay</b><span>entorno de pruebas</span></header><p class="imp-t">${euro(total)}</p><p class="nota">Aquí el banco te enseña tu tarjeta guardada en el móvil y la confirmas con la huella, la cara o el código. En esta demo se aprueba solo.</p><button class="btn ancho grande" data-pagar>Pagar con el móvil</button></div>`,
       paypal: `<div class="tpv paypal"><header><b>PayPal</b><span>sandbox</span></header><p class="imp-t">${euro(total)}</p><p class="nota">Aquí se abriría PayPal para que entres con tu cuenta. En esta demo se aprueba solo.</p><button class="btn ancho grande" data-pagar>Pagar con PayPal</button></div>`,
     }[D.pago];
     if (!P) return hecho();
-    modal(P, null, true);
+    modal(P, null, true); if (falla) { const b = document.createElement('button'); b.type = 'button'; b.className = 'enlace tpv-no'; b.textContent = 'Demo: probar una tarjeta sin saldo'; b.onclick = falla; document.querySelector('.tpv').append(b); }
     document.querySelector('[data-pagar]').onclick = (e) => { e.target.disabled = true; e.target.textContent = 'Autorizando con el banco…'; setTimeout(hecho, 1300); };
   }
   // antes de pagar: la bolsa no puede pedir más de lo que queda (el stock pudo bajar mientras tanto)
@@ -703,31 +711,43 @@
     if (!cambios.length) return true;
     guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); toast(`He ajustado tu bolsa: ${cambios.join('; ')}.`); return false;
   }
+  let comprando = false;
   async function terminaCompra() {
-    if (!revisaStock()) return;
+    if (comprando || !revisaStock()) return; comprando = true; const b = $('btnPagar'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
     const sub = subtotal() - descuento() - dtoCanje(); const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
-    const clave = D.clave || (D.clave = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`); // un pedido por compra aunque se pulse dos veces o se reintente
-    if (['tarjeta', 'bizum'].includes(D.pago) && await window.TO.pagoRealActivo?.()) { // pago real: el pedido queda pendiente y se paga en la página del banco
-      const ped = crearPedido(datosPedido(clave)); if (!ped) { D.clave = ''; cierraModal(); if (revisaStock()) toast('No se ha podido hacer el pedido: revisa tu bolsa.'); return; }
-      sessionStorage.setItem(`pago-${C.id}`, JSON.stringify({ clave, id: ped.id })); modal(`<div class="gracias"><h2 id="mTit">Te llevamos al banco…</h2><p>Vas a pagar en la página segura de ${D.pago === 'bizum' ? 'Bizum (Redsys)' : 'tu banco (Redsys)'}. No cierres esta ventana.</p></div>`, 'mTit');
-      const r = await window.TO.pagaReal(clave, D.pago); if (!r.ok) { cierraModal(); toast(r.msg); } return;
-    }
-    pasarela(sub + gastos, () => {
-      const ped = crearPedido({ clave, origen: 'web', cliente: { nombre: D.nombre, tel: D.tel, email: D.email, dir: D.envio === 'tienda' ? 'Recoge en tienda' : D.envio === 'servicio' ? 'Plan personalizado (sin envío)' : `${D.dir}, ${D.cp} ${D.ciudad}`, canal: window.TO.canalWeb?.() || 'web' }, lineas: [...carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio, var: l.var })), ...(regaloActual() ? [{ id: regaloActual().id, cant: 1, precio: 0, regalo: true }] : [])], envio: D.envio, pago: D.pago, cupon: descuento() ? codigo : null, canje: canjeActual()?.id || null, empiezaYa: D.empiezaYa });
-      if (!ped) { D.clave = ''; cierraModal(); if (revisaStock()) toast('No se ha podido hacer el pedido: revisa tu bolsa.'); return; } // stock agotado mientras pagaba: no se cobra ni se crea
-      D.clave = ''; codigo = ''; localStorage.removeItem(`cupon-${C.id}`); canjeSel = ''; localStorage.removeItem(KCJ);
-      if (cuenta) { cuenta.datos = { nombre: D.nombre, tel: D.tel, dir: D.dir, cp: D.cp, ciudad: D.ciudad }; const cl = clientes().find((x) => x.email === cuenta.email); if (cl) { cl.datos = cuenta.datos; cl.pedidos = (cl.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
-      (window.TO.E().sesion[window.TO.canalWeb()] ||= {}).nombre = D.nombre; window.TO.chatDe().push({ dir: 'out', ts: Date.now(), txt: `¡Gracias, ${D.nombre.split(' ')[0]}! 🙌 Hemos recibido tu pedido *${ped.id}* (${euro(ped.total)}).${D.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : D.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
-      carro = []; guardaCarro(); pintaCarro(); pintaCatalogo();
-      const ganados = cuenta && window.TO.FID?.() ? Math.floor(Math.max(0, (ped.total || 0) - (ped.gastos || 0)) * (window.TO.FID().porEuro || 1))  /* igual que puntosDe(): el total ya lleva restado el canje */ : 0;
-      modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${ped.id}</p>${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>puntos ganados con este pedido</small></div></div>` : ''}
-        <p>${D.envio === 'servicio' ? (D.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. En cuanto la recibamos, el equipo te escribe para preparar tu plan.' : `¡Plan contratado! En menos de 24 h el equipo de ${esc(C.nombre)} te escribe al ${esc(D.tel)} (WhatsApp) o a tu correo para conocerte y preparar tu rutina contigo.`) : D.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. El pedido sale al recibir el ingreso.' : D.envio === 'tienda' ? `Te avisamos${C.contactoWhatsapp ? '' : ' por WhatsApp'} cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
-        <dl class="gr-res"><dt>Pedido</dt><dd>${ped.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</dd><dt>Total</dt><dd><b>${euro(ped.total)}</b>${D.pago === 'reembolso' ? ' · lo pagas al recibirlo' : D.pago === 'transferencia' ? ' · pendiente de la transferencia' : ''}</dd><dt>Pago</dt><dd>${esc(String(window.TO.PAGOS[D.pago] || D.pago).replace(' (TPV Redsys)', ''))}</dd>${D.envio === 'servicio' ? '' : `<dt>Entrega</dt><dd>${D.envio === 'tienda' ? `Recogida en tienda · ${esc(C.direccion)}` : `${esc(C.envio.empresa)} ${esc(C.envio.plazo)}${D.dir ? ` · ${esc(D.dir)}${D.cp || D.ciudad ? `, ${esc([D.cp, D.ciudad].filter(Boolean).join(' '))}` : ''}` : ''}`}</dd>`}</dl>
-        <p class="nota">${window.TIENDA_API ? `${D.email ? `Te hemos enviado la confirmación a <b>${esc(D.email)}</b>. ` : ''}${cuenta ? 'Puedes seguir tu pedido en «Mi cuenta › Mis pedidos».' : 'Guarda el número de pedido: con él te decimos cómo va.'}` : 'Esto es una demostración: no se ha cobrado nada. El pedido ya aparece en el portal de la tienda, con el stock descontado.'}</p>
+    if (!D.clave) D.clave = window.TO.claveNueva(); const datos = datosPedido(D.clave); // un pedido por compra aunque se pulse dos veces o se reintente
+    const noVa = (r) => { comprando = false; if (b?.isConnected) { b.disabled = false; b.textContent = txt; } if (r.revisa) { cierraModal(); pintaCarro(); pintaCatalogo(); if (revisaStock()) { abreCarro(); toast(r.msg); } return; } if (!$('fPago')) pasoCompra(3); const e = $('ePago'); if (e) { e.hidden = false; e.textContent = r.msg; e.scrollIntoView({ block: 'nearest' }); } else toast(r.msg); };
+    try {
+      const enBanco = window.TO.EN_LINEA.includes(D.pago); const cb = window.TIENDA_API ? await cobros : null;
+      if (window.TIENDA_API && enBanco && cb?.real !== false) { // se paga en la página del banco: el pedido lo crea el servidor cuando el banco confirma el cobro
+        const { clave: _, ...mis } = D; try { sessionStorage.setItem(`pago-${C.id}`, JSON.stringify({ D: mis })); } catch { /* nada: al volver habrá que escribir los datos otra vez */ }
+        const r = await window.TO.compraServidor('pago', datos, { vuelta: `${location.origin}${location.pathname}` }); if (!r.ok) return noVa(r); if (r.ped) return pedidoHecho(r.ped);
+        modal(`<div class="gracias espera-b"><span class="gira" aria-hidden="true"></span><h2 id="mTit">Te llevamos al banco…</h2><p>Vas a pagar ${euro(sub + gastos)} en la página segura del banco (Redsys). Al terminar, vuelves aquí con tu número de pedido.</p></div>`, 'mTit');
+        const f = document.createElement('form'); f.method = 'POST'; f.action = r.url; for (const [k, v] of Object.entries(r.campos || {})) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); } document.body.append(f); f.submit(); comprando = false; return;
+      }
+      pasarela(sub + gastos, async () => {
+        try { if (window.TIENDA_API) { const r = await window.TO.compraServidor('pedido', datos); return r.ok ? pedidoHecho(r.ped) : noVa(r); }
+          const ped = crearPedido(datos); if (!ped) return noVa({ revisa: true, msg: 'No se ha podido hacer el pedido: revisa tu bolsa.' }); pedidoHecho(ped); // stock agotado mientras pagaba: no se cobra ni se crea
+        } finally { comprando = false; }
+      }, window.TIENDA_API ? null : () => { comprando = false; window.TO.apuntaIntento(datos, 'no hay saldo suficiente (prueba)'); noVa({ msg: 'El banco no ha autorizado el pago: no hay saldo suficiente. No se ha hecho ningún pedido ni se ha cobrado nada. Puedes probar con otra tarjeta u otra forma de pago.' }); });
+      if (enBanco) comprando = false; // la pasarela de demostración espera a que se pulse «Pagar»: si se cierra, se puede volver a empezar
+    } catch { noVa({ msg: 'Algo ha fallado al hacer el pedido. Vuelve a intentarlo: si ya había entrado, no se repite.' }); }
+  }
+  function vaciaBolsa() { carro = []; guardaCarro(); pintaCarro(); pintaCatalogo(); codigo = ''; localStorage.removeItem(`cupon-${C.id}`); canjeSel = ''; localStorage.removeItem(KCJ); }
+  // el pedido ya existe y tiene su número definitivo
+  function pedidoHecho(ped) {
+    const cl = ped.cliente || {}; const nombre = String(cl.nombre || D.nombre || '').trim(); const email = cl.email || D.email; const alDom = !['tienda', 'servicio'].includes(ped.envio); comprando = false;
+    if (cuenta) { const datos = { nombre: D.nombre || nombre, tel: D.tel || cl.tel, dir: D.dir, cp: D.cp, ciudad: D.ciudad }; if (D.nombre) cuenta.datos = datos; const c = clientes().find((x) => x.email === cuenta.email); if (c) { if (D.nombre) c.datos = datos; c.pedidos = (c.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
+    if (nombre) (window.TO.E().sesion[window.TO.canalWeb()] ||= {}).nombre = nombre; window.TO.chatDe().push({ dir: 'out', ts: Date.now(), txt: `¡Gracias${nombre ? `, ${nombre.split(' ')[0]}` : ''}! 🙌 Hemos recibido tu pedido *${ped.id}*${ped.total ? ` (${euro(ped.total)})` : ''}.${ped.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : ped.envio === 'servicio' ? ' Te escribimos para preparar tu plan.' : ped.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
+    vaciaBolsa(); const forma = PAGOS[ped.pago] || ped.pago;
+    const ganados = cuenta && window.TO.FID?.() ? Math.floor(Math.max(0, (ped.total || 0) - (ped.gastos || 0)) * (window.TO.FID().porEuro || 1))  /* igual que puntosDe(): el total ya lleva restado el canje */ : 0;
+    modal(`<div class="gracias"><span class="check-g">${ICO.ok}</span><h2 id="mTit">Pedido confirmado</h2><p class="num">${esc(ped.id)}</p>${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>puntos ganados con este pedido</small></div></div>` : ''}
+        <p>${ped.envio === 'servicio' ? (ped.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. En cuanto la recibamos, el equipo te escribe para preparar tu plan.' : `¡Plan contratado! En menos de 24 h el equipo de ${esc(C.nombre)} te escribe ${cl.tel ? `al ${esc(cl.tel)} (WhatsApp) o ` : ''}a tu correo para conocerte y preparar tu rutina contigo.`) : ped.pago === 'transferencia' ? 'Te hemos enviado los datos para la transferencia. El pedido sale al recibir el ingreso.' : ped.envio === 'tienda' ? `Te avisamos${C.contactoWhatsapp ? '' : ' por WhatsApp'} cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
+        ${ped.lineas?.length ? `<dl class="gr-res"><dt>Pedido</dt><dd>${ped.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</dd><dt>Total</dt><dd><b>${euro(ped.total)}</b>${ped.pago === 'reembolso' ? ' · lo pagas al recibirlo' : ped.pago === 'transferencia' ? ' · pendiente de la transferencia' : ''}</dd><dt>Pago</dt><dd>${esc(String(forma).replace(' (TPV Redsys)', ''))}</dd>${ped.envio === 'servicio' ? '' : `<dt>Entrega</dt><dd>${alDom ? `${esc(C.envio.empresa)} ${esc(C.envio.plazo)}${cl.dir ? ` · ${esc(cl.dir)}` : ''}` : `Recogida en tienda · ${esc(C.direccion)}`}</dd>`}</dl>` : ''}
+        <p class="nota">${window.TIENDA_API ? `${email ? `Te hemos enviado la confirmación a <b>${esc(email)}</b>. ` : ''}${cuenta ? 'Puedes seguir tu pedido en «Mi cuenta › Mis pedidos».' : 'Guarda el número de pedido: con él te decimos cómo va.'}` : 'Esto es una demostración: no se ha cobrado nada. El pedido ya aparece en el portal de la tienda, con el stock descontado.'}</p>
         ${C.whatsapp || C.telefono ? `<p class="gr-ayuda">¿Dudas con tu pedido? ${C.whatsapp ? `WhatsApp <b>${esc(C.whatsapp)}</b>` : ''}${C.whatsapp && C.telefono ? ' · ' : ''}${C.telefono ? `teléfono <b>${esc(C.telefono)}</b>` : ''}. Tienes 14 días para devolverlo.</p>` : ''}
         <div class="acciones centro">${window.TIENDA_API ? '' : `<a class="btn sec" href="${esc(C.panelUrl || 'panel.html')}" target="_blank" rel="noopener">Verlo en el portal (demo)</a>`}<button class="btn" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
-      pintaChat(); $('chatBtn').classList.add('nuevo');
-    });
+    pintaChat(); $('chatBtn').classList.add('nuevo');
   }
 
   // ---------------------------------------------------------------- ventana modal

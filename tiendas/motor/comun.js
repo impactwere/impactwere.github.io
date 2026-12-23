@@ -16,8 +16,11 @@
   // azar con semilla, para que los datos de ejemplo sean siempre los mismos
   function azarDe(semilla) { let x = [...String(semilla)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 
-  const PAGOS = { tarjeta: 'Tarjeta (TPV Redsys)', bizum: 'Bizum', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'En tienda' };
+  const PAGOS = { tarjeta: 'Tarjeta (TPV Redsys)', bizum: 'Bizum', movil: 'Google Pay / Apple Pay', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'En tienda' };
   const ESTADOS = { pendiente: 'Pendiente de pago', pagado: 'Pagado', preparado: 'Preparado', enviado: 'Enviado', listo: 'Listo para recoger', entregado: 'Entregado', anulado: 'Anulado' };
+  const EN_LINEA = ['tarjeta', 'bizum', 'movil', 'paypal']; // se pagan en el momento, en la página del banco
+  // clave de cada compra: la misma si se pulsa dos veces o se reintenta (un pedido, nunca dos) y nadie puede adivinarla
+  const claveNueva = () => { const az = new Uint8Array(16); (globalThis.crypto || {}).getRandomValues?.(az); return `${Date.now().toString(36)}-${[...az].map((x) => x.toString(16).padStart(2, '0')).join('')}`; };
   const prodCfg = (id) => (C.todos || C.productos).find((p) => p.id === id);
   const catDe = (p) => C.categorias.find((c) => c.id === p.cat);
 
@@ -41,7 +44,7 @@
         for (let j = 0; j < k; j++) { const p = vendibles[Math.floor(r() * vendibles.length)]; if (!lineas.some((l) => l.id === p.id)) lineas.push({ id: p.id, cant: r() < 0.8 ? 1 : 2, precio: p.precio }); }
         const sub = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
         const recoge = r() < 0.3; const gastos = recoge || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
-        const peso = { tarjeta: 46, bizum: 26, paypal: 14, reembolso: 9, transferencia: 5 }; const bolsa = C.pagos.flatMap((k) => Array(peso[k] || 5).fill(k));
+        const peso = { tarjeta: 46, bizum: 26, paypal: 14, movil: 12, reembolso: 9, transferencia: 5 }; const bolsa = C.pagos.flatMap((k) => Array(peso[k] || 5).fill(k));
         const pago = recoge && r() < 0.5 ? 'tienda' : bolsa[Math.floor(r() * bolsa.length)];
         const ts = hoy0.getTime() - d * DIA + (9 + r() * 11) * 3600e3;
         if (ts > Date.now()) continue;
@@ -72,7 +75,7 @@
   const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { const az = new Uint8Array(26); (globalThis.crypto || {}).getRandomValues?.(az); /* 26 caracteres en base 36: unos 134 bits */ c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
   const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
-  let pagoRealCache = null; let humanoTok = null;
+  let cobrosCache = null; let humanoTok = null;
   const cabeceras = () => ({ 'Content-Type': 'application/json', ...(humanoTok ? { 'X-Turnstile': humanoTok } : {}), ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
   function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
   function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
@@ -83,6 +86,7 @@
   async function sube() {
     tSubida = null; if (E && E.soloLectura) return; // cuenta de revisión: nada de lo que se toque aquí sube al servidor
     if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
+    if (primera && !ver) { await baja(); if (primera) { tSubida = setTimeout(sube, 3000); return; } } // un navegador nuevo primero lee la tienda: sus datos de ejemplo no se suben a una tienda de verdad
     enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
     try {
       const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
@@ -283,19 +287,25 @@
   }
   const rellenaFid = (tx) => String(tx).replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }); // {premios} y {porEuro} con lo que haya puesto en el portal
   const premios = () => (FID()?.catalogo || []).filter((x) => x && x.id && x.puntos > 0 && (x.tipo === 'descuento' ? x.valor > 0 : prodCfg(x.producto)));
-  function crearPedido({ origen, cliente, lineas, envio, pago, cupon, clave, canje, empiezaYa }) {
-    if (clave) { const ya = E.pedidos.find((x) => x.clave === clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
+  // la compra calculada, sin tocar nada: es lo que se manda al servidor y lo que crearPedido() apunta cuando no hay servidor
+  function preparaPedido({ origen, cliente, lineas, envio, pago, cupon, clave, canje, empiezaYa }) {
     lineas = (lineas || []).filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0 && l.precio >= 0 && !l.canje); if (!lineas.some((l) => !l.regalo)) return null;
     let cj = null; if (canje) { cj = premios().find((x) => x.id === canje) || null; if (!cj || puntosDe(cliente?.email).saldo < cj.puntos) return null; if (cj.tipo === 'producto') lineas = [...lineas, { id: cj.producto, cant: 1, precio: 0, canje: true }]; } // un premio por pedido, si llegan los puntos
     { const pide = {}; for (const l of lineas) if (!prodCfg(l.id)?.servicio) pide[l.id] = (pide[l.id] || 0) + l.cant; for (const [id, n] of Object.entries(pide)) if ((E.productos[id]?.stock ?? 0) < n) return null; } // nunca vender lo que no hay
     const sub0 = lineas.reduce((t, l) => t + l.precio * l.cant, 0);
     const vc = cupon ? validarCupon(cupon, lineas, cliente) : null; const desc = vc?.ok ? vc.descuento : 0;
-    if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`, { tipo: 'cupon', pedido: `${C.prefijo}-${E.seq + 1}`, importe: -desc }); }
     const dCj = cj?.tipo === 'descuento' ? redondea(Math.min(cj.valor, sub0 - desc)) : 0;
     const sub = redondea(sub0 - desc - dCj);
     const gastos = envio === 'tienda' || envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     const estado = pago === 'transferencia' ? 'pendiente' : pago === 'tienda' ? 'listo' : 'pagado';
-    const ped = { id: `${C.prefijo}-${++E.seq}`, ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(clave ? { clave } : {}), ...(lineas.some((l) => prodCfg(l.id)?.servicio) ? { empiezaYa: !!empiezaYa } : {}), ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}), ...(cj ? { canje: { id: cj.id, nombre: cj.nombre, puntos: cj.puntos, valor: dCj } } : {}) };
+    return { vc, cj, dCj, desc, ped: { ts: Date.now(), origen, cliente, lineas, envio, gastos, pago, total: redondea(sub + gastos), estado, ...(clave ? { clave } : {}), ...(lineas.some((l) => prodCfg(l.id)?.servicio) ? { empiezaYa: !!empiezaYa } : {}), ...(desc ? { cupon: { codigo: vc.cupon.codigo, pct: vc.cupon.pct, descuento: desc } } : {}), ...(cj ? { canje: { id: cj.id, nombre: cj.nombre, puntos: cj.puntos, valor: dCj } } : {}) } };
+  }
+  function crearPedido(datos) {
+    if (!API && E.intentos?.length && datos.clave) E.intentos = E.intentos.filter((x) => x.clave !== datos.clave); // lo ha pagado al segundo intento
+    if (datos.clave) { const ya = E.pedidos.find((x) => x.clave === datos.clave); if (ya) return ya; } // doble clic, recarga o reintento: el mismo pedido, nunca dos
+    const pr = preparaPedido({ ...datos, clave: datos.clave || claveNueva() }); if (!pr) return null; const { vc, cj, dCj, desc } = pr; const { origen, cliente, lineas } = pr.ped;
+    if (vc?.ok) { vc.cupon.usos++; mover(`Cupón ${vc.cupon.codigo} usado (−${euro(desc)})`, { tipo: 'cupon', pedido: `${C.prefijo}-${E.seq + 1}`, importe: -desc }); }
+    const ped = { id: `${C.prefijo}-${++E.seq}`, ...pr.ped };
     ped.huella = huellaDe(ped); if (cj) mover(`Canje de puntos en ${ped.id}: ${cj.nombre} (−${cj.puntos} puntos)`, { tipo: 'cupon', pedido: ped.id, importe: -dCj });
     E.pedidos.unshift(ped);
     for (const l of lineas) {
@@ -315,6 +325,8 @@
     cambio();
     return ped;
   }
+  // solo en la demostración (con servidor los lleva él): un pago que no se termina queda apuntado aparte, no es un pedido y no gasta número
+  function apuntaIntento(datos, motivo) { if (API) return; const pr = preparaPedido(datos); if (!pr) return; const { estado: _, ...ped } = pr.ped; E.intentos = [{ num: String(Date.now()).slice(-12), clave: datos.clave, ts: Date.now(), estado: 'denegado', metodo: datos.pago, cent: Math.round(ped.total * 100), motivo, ped }, ...(E.intentos || []).filter((x) => x.clave !== datos.clave)].slice(0, 50); mover(`Pago no terminado, no es un pedido: ${euro(ped.total)} con ${PAGOS[datos.pago].replace(' (TPV Redsys)', '').replace('Tarjeta', 'tarjeta')} · ${motivo}`, { tipo: 'pago' }); cambio(); }
   function controlPedidos() {
     const nums = E.pedidos.map((p) => Number(String(p.id).split('-').pop())).filter((n) => Number.isFinite(n));
     const vistos = new Map(); const duplicados = [];
@@ -363,7 +375,10 @@
   // ni frases de pasar la consulta al equipo o de llamar (red de seguridad por si alguna respuesta antigua lo trae)
   const SIN_EQUIPO = /(?:[^.!?\n]|\.(?=\S))*(se lo paso|le paso|te paso con|se lo he pasado|ya tiene el equipo|una persona del equipo|te atiende una persona|lo revise una persona|lo confirme una persona|te contestan?|te llam\w*|llamarte|se lo pregunto al equipo|le dejo (anotado|dicho|la consulta)|les dejo|se lo (dejo )?(anoto|anotado) al equipo|lo anoto también|pregúntale al equipo|les he añadido|lo (mira|busca|localiza|revisa|confirma) el equipo|el equipo (lo|te|les|ya|también) |el equipo ya tiene|aviso al equipo|(reviso|lo reviso|confírmalo antes|confirmalo antes) con el equipo|(anoto|anotado) al equipo|ya les he pasado|(te )?pasa con el equipo|hablar con el equipo|tu consulta para orientarte)[^.!?\n]*[.!?]?/gi;
   const limpiaEquipo = (t) => String(t).replace(SIN_EQUIPO, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/ {2,}/g, ' ').trim();
-  const B = (texto, botones = []) => ({ texto: limpiaEquipo(texto) || 'Cuéntame un poco más y te ayudo 🙂', botones: botones.filter(([id]) => id !== 'm_humano') });
+  // {pagos}: las formas de pago que la tienda tiene conectadas ahora mismo, para que el asistente no prometa una que no está
+  const frasePagos = () => { const l = C.pagos.flatMap((k) => ({ tarjeta: ['tarjeta'], movil: ['Google Pay', 'Apple Pay'], reembolso: ['contra reembolso'], transferencia: ['transferencia'] }[k] || [PAGOS[k]])).map((x) => `*${x}*`); return l.length > 1 ? `${l.slice(0, -1).join(', ')} o ${l.at(-1)}` : l[0] || 'en la tienda'; };
+  const rellena = (t) => String(t || '').replace(/\{pagos\}/g, frasePagos).replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; });
+  const B = (texto, botones = []) => ({ texto: limpiaEquipo(rellena(texto)) || 'Cuéntame un poco más y te ayudo 🙂', botones: botones.filter(([id]) => id !== 'm_humano') });
   const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
   const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
   function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t)) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
@@ -1198,7 +1213,7 @@
     const responderFaq = (f0) => {
       if (/\{(premios|porEuro)\}/.test(f0.texto) && !FID()) return B('Ahora mismo no hay un programa de puntos activo 🙏 Las ofertas del momento las tienes en la sección de ofertas.', [['m_cat', 'Ver productos']]);
       f0 = { ...f0, texto: rellenaFid(f0.texto) };
-      const f = { ...f0, texto: f0.texto.replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; }) };
+      const f = { ...f0, texto: rellena(f0.texto) };
       { const nombrados = productosNombrados(norm(f.texto.replace(/\S+@\S+|https?:\S+|@\w[\w.]*/g, ' ').replace(/\*/g, ' '))).filter((x) => x && !x.servicio); if (nombrados.length) { recuerdaLista(s, nombrados); if (nombrados.length === 1) s.prod = nombrados[0].id; guardar(); } } // «apúntame ese» después de una respuesta que nombra productos
       if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto , f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
@@ -1484,7 +1499,7 @@
     if (varias && !(E.sesion[canal] || {}).delicado) {
       const extra = [];
       for (const fr of String(ent.texto).split(/[?¿.!\n;,:]+| tambien | también | ademas | además | y si | y cuanto | y cuánto | y a que | y a qué | y se puede | y puedo /i).map((x) => x.trim()).filter((x) => x.split(/\s+/).length >= 2 && !/^(sin |que no |no |soy |pero |para ir |aunque |porque |es que )/i.test(x))) { /* los trozos que solo matizan («sin lactosa», «soy vegano») no son otra pregunta */
-        const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const f = mejorFaq(tf);
+        const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const fq = mejorFaq(tf); const f = fq && { ...fq, texto: rellena(fq.texto) }; // con las formas de pago y los precios ya puestos
         if (f && !f.avisa && !f.consejo && !r.texto.includes(f.texto.slice(0, 40)) && !extra.some((x) => x.startsWith(f.texto.slice(0, 30)))) { if (!/\{(premios|porEuro)\}/.test(f.texto) || FID()) extra.push(rellenaFid(f.texto)); continue; }
         const conDieta = !!(E.sesion[canal] || {}).dieta; /* con una dieta (vegano, sin lactosa) no se añaden productos que quizá no le valen */
         if (!conDieta) { const pf = buscarProducto(tf); if (pf && !pf.servicio && !r.texto.includes(pf.nombre) && !extra.some((x) => x.includes(pf.nombre))) { extra.push(`*${pf.nombre}*: ${euro(pf.precio)} · ${stock(pf.id) > 0 ? 'en stock' : 'agotado ahora'}`); continue; }
@@ -1523,7 +1538,7 @@
   }
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, E: () => E, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
+  window.TO = { C, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
@@ -1531,17 +1546,24 @@
     async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor; null = no hay servidor
       if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); return r.ok; } catch { return false; }
     },
-    // pago real (Redsys): solo si el servidor lo tiene activado. El pedido ya está creado (pendiente); aquí se pide al servidor la
-    // petición firmada (importe calculado por él) y se va a la página del banco. Lo marca pagado el aviso del banco al servidor.
-    async pagoRealActivo() { if (!API) return false; if (pagoRealCache != null) return pagoRealCache; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); pagoRealCache = d.pagoReal === 'redsys'; } catch { pagoRealCache = false; } return pagoRealCache; },
-    async pagaReal(clave, metodo) {
-      if (!API) return { ok: false, msg: 'Sin servidor no hay pago real.' };
-      try { await subeYa(); await bajaYa(); const r = await fetch(`${API}/pago`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ clave, metodo, vuelta: `${location.origin}${location.pathname}` }) }); const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.url) return { ok: false, msg: d.error || 'No se ha podido iniciar el pago.' };
-        const f = document.createElement('form'); f.method = 'POST'; f.action = d.url; for (const [k, v] of Object.entries(d.campos || {})) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
-        document.body.append(f); f.submit(); return { ok: true, pedido: d.pedido };
-      } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
+    // ---- comprar con servidor: el pedido lo crea, lo numera y lo guarda el servidor, y aquí solo se da por hecho con su respuesta
+    // qué formas de pago tiene la tienda ahora mismo ({ real, pruebas, pagos }); null = no contesta
+    async cobros() { if (!API) return { real: false, pagos: C.pagos }; if (cobrosCache) return cobrosCache; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); cobrosCache = { real: d.pagoReal === 'redsys', pruebas: !!d.pagoPruebas, pagos: Array.isArray(d.pagos) ? C.pagos.filter((k) => d.pagos.includes(k)) : C.pagos }; } catch { return null; } return cobrosCache; },
+    async compraServidor(ruta, datos, extra = {}) { // ruta: «pedido» (contra reembolso, transferencia…) o «pago» (en la página del banco)
+      if (!API) return { ok: false, msg: 'Sin servidor no se puede comprar.' }; const pr = preparaPedido(datos); if (!pr) return { ok: false, revisa: true, msg: 'No se ha podido hacer el pedido: revisa tu bolsa.' };
+      try { await subeYa(); const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ pedido: pr.ped, ...extra }) }); const d = await r.json().catch(() => ({}));
+        if (!r.ok) { cobrosCache = null; if (r.status === 409) await bajaYa().catch(() => {}); return { ok: false, revisa: r.status === 409, msg: d.error || 'La tienda no ha podido hacer el pedido. Inténtalo de nuevo en un momento.' }; }
+        if (d.id) { await bajaYa().catch(() => {}); return { ok: true, id: d.id, ped: E.pedidos.find((x) => x.id === d.id) || { ...pr.ped, id: d.id } }; } return { ok: true, ...d };
+      } catch { return { ok: false, red: true, msg: 'No hay conexión con la tienda. No sabemos si el pedido ha llegado: vuelve a pulsar y, si ya había entrado, no se repite.' }; }
     },
+    // al volver del banco: se le pasa al servidor lo que ha dicho el banco (va firmado) y se pregunta hasta saber en qué ha quedado
+    async trasElBanco(clave, firmado, cancela, segundos = 20) {
+      const post = async (ruta, cuerpo, form) => { const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : cabeceras(), body: form ? new URLSearchParams(form) : JSON.stringify(cuerpo) }); return { s: r.status, d: await r.json().catch(() => ({})) }; };
+      if (firmado?.Ds_Signature) await post('pago-redsys', null, firmado).catch(() => {}); if (cancela) await post('pago-cancela', { clave }).catch(() => {});
+      for (const t0 = Date.now(); ;) { const r = await post('pago-estado', { clave }).catch(() => null); if (r?.s === 200 && r.d.estado !== 'abierto') { if (r.d.id) await bajaYa().catch(() => {}); return { ...r.d, ped: r.d.id && E.pedidos.find((x) => x.id === r.d.id) }; } if (r?.s === 404) return { estado: 'nose' }; if (Date.now() - t0 > segundos * 1000) return { estado: r ? 'abierto' : 'red' }; await new Promise((ok) => setTimeout(ok, 1500)); }
+    },
+    // el portal ha comprobado en el banco que ese pago sí se cobró
+    async confirmaPago(num) { if (!API) return { ok: false, msg: 'Sin servidor.' }; try { await subeYa(); const r = await fetch(`${API}/pago-confirma`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ num }) }); const d = await r.json().catch(() => ({})); await bajaYa(); return r.ok ? { ok: true, id: d.id } : { ok: false, msg: d.error || 'No se ha podido.' }; } catch { return { ok: false, msg: 'Sin conexión con el servidor.' }; } },
     async subeFoto(datos) { // con servidor, las fotos del portal se guardan como archivos y el estado solo lleva su dirección
       if (!API) return null; try { const r = await fetch(`${API}/foto`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ datos }) }); const d = await r.json().catch(() => ({})); return r.ok && d.url ? d.url : null; } catch { return null; }
     },

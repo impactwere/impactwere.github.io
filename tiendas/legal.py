@@ -49,6 +49,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)} · {e(c["nombre"])}</title>
+<meta name="description" content="{e(titulo)} de {e(c["nombre"])}, {e(c["direccion"])}.">
 <meta name="robots" content="noindex{',nofollow' if c.get('noindex') else ''}">
 <link rel="icon" href="{c["logo"] if c.get("propuesta") and c.get("logo") else prof + "marca/icono-32.png"}">
 <link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
@@ -66,8 +67,37 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 </html>
 """
 
+# «esta página no existe»: con el mismo aspecto y la salida a la vista. <base> hace que valga para cualquier dirección mal escrita, tenga las carpetas que tenga
+def pagina_404(c, prof, carpeta, portal=False):
+    a, va = ("panel.html", "Ir al portal de gestión") if portal else ("./", "Ir a la tienda")
+    logo = f'<img src="{e(c["logo"])}" alt="" width="40" height="40">' if c.get("logo") and not portal else ""
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<base href="/{carpeta}/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página no encontrada · {e(c["nombre"])}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="{prof}marca/icono-32.png">
+<link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
+</head>
+<body>
+<header class="lg-cab"><a class="lg-marca" href="{a}">{logo}<span>{e(c["nombre"])}</span></a></header>
+<main class="lg-cuerpo"><h1>Esta página no existe</h1>
+{_aviso_demo(c)}
+<p>Puede que el enlace esté mal escrito o que la página haya cambiado de sitio.{"" if portal else " Tu carrito sigue como lo dejaste."}</p>
+<p><a class="lg-btn lg-ir" href="{a}">{va}</a></p>
+</main>
+<footer class="lg-pie"><a href="privacidad.html">Privacidad</a>{"" if portal else '<a href="aviso-legal.html">Aviso legal</a>'}</footer>
+</body>
+</html>
+"""
+
 def _pagos_txt(c):
-    P = {"tarjeta": "tarjeta", "bizum": "Bizum", "paypal": "PayPal", "reembolso": "contra reembolso", "transferencia": "transferencia"}
+    P = {"tarjeta": "tarjeta", "bizum": "Bizum", "movil": "Google Pay, Apple Pay", "paypal": "PayPal", "reembolso": "contra reembolso", "transferencia": "transferencia"}
     l = [P[x] for x in c.get("pagos", []) if x in P]
     if "tarjeta" in l and "Bizum" in l: l = [x for x in l if x not in ("tarjeta", "Bizum")]; l.insert(0, "tarjeta o Bizum (en la pasarela segura de nuestro banco)")
     return ", ".join(l[:-1]) + (" o " + l[-1] if len(l) > 1 else (l[0] if l else ""))
@@ -92,6 +122,7 @@ def paginas_legales(c, prof):
     planes = """<h2>Planes personalizados</h2>
 <p>Las rutinas y los planes son un servicio: después del pago te escribimos para conocer tu nivel, tu objetivo y tus días, y lo preparamos contigo. También tienes 14 días para desistir, contados desde la compra. Solo empezamos antes de que pasen si nos lo pides al comprar; en ese caso, si desistes con el plan a medias pagas la parte ya hecha, y cuando te lo entregamos completo ya no puedes desistir (arts. 103.a y 108.3 de la misma ley). Un plan de entrenamiento o de alimentación no sustituye el consejo de un médico.</p>
 """ if serv else ""
+    gp = "movil" in c.get("pagos", [])
     pp = "paypal" in c.get("pagos", [])  # PayPal solo si la tienda lo ofrece de verdad
     srv = c.get("servidor")  # tienda con servidor propio (cuentas, portal, correos): se nombran sus proveedores
     p = {}
@@ -119,11 +150,11 @@ def paginas_legales(c, prof):
 {('<tr><td>Tu cuenta de cliente (si te la creas): entrar, ver tus pedidos, guardar tus datos de envío y darte el regalo de los pedidos grandes</td><td>Nombre, correo, contraseña (guardada protegida, nunca en claro) (o el identificador de tu cuenta de Google, si entras con Google), datos de envío y pedidos</td><td>Tu solicitud al crear la cuenta (art. 6.1.b RGPD)</td><td>Hasta que borres la cuenta (lo puedes hacer tú mismo desde «Mi cuenta»); los pedidos se guardan lo que exige la ley</td></tr>' if c.get("cuentas") else '')}{'<tr><td>Preparar tu plan personalizado, si contratas uno</td><td>Nombre, teléfono o correo, tu nivel, tu objetivo y tus días de entrenamiento. No te pedimos datos de salud; si nos cuentas una lesión o algo parecido para adaptarlo, solo lo usamos con tu consentimiento explícito</td><td>Ejecución del contrato (art. 6.1.b) y, para lo que nos cuentes de tu salud, tu consentimiento explícito, que puedes retirar cuando quieras (art. 9.2.a)</td><td>Mientras preparamos y ajustamos el plan: los apuntes se borran 30 días después de entregarlo</td></tr>' if serv else ''}<tr><td>Atender tu desistimiento o tu devolución y mandarte el acuse de recibo</td><td>Nombre, correo, número de pedido y, si quieres, los productos</td><td>Obligación legal (art. 6.1.c RGPD y arts. 102 a 108 de la Ley de Consumidores)</td><td>6 años, con el pedido</td></tr>
 <tr><td>Avisarte cuando vuelva un producto agotado</td><td>Teléfono o correo y el producto</td><td>Tu consentimiento (art. 6.1.a)</td><td>Hasta que te avisemos o lo canceles</td></tr>
 <tr><td>Enviarte ofertas y novedades por correo (boletín, o la casilla de ofertas de tu cuenta, que viene desmarcada)</td><td>Correo y nombre</td><td>Tu consentimiento, que puedes retirar cuando quieras (art. 6.1.a RGPD y art. 21 LSSI)</td><td>Hasta que te des de baja</td></tr>
-{('<tr><td>Copias de seguridad, para no perder pedidos ni cuentas si algo falla</td><td>Los mismos datos de arriba</td><td>Interés legítimo en no perder los datos y obligación de protegerlos (art. 6.1.f y art. 32 RGPD)</td><td>30 días; las que se guardan fuera del servidor van cifradas</td></tr><tr><td>Guardar una copia de los correos que te enviamos (pedido, cambios de estado, contraseña), para poder comprobar que se mandaron</td><td>Correo, nombre y contenido del correo</td><td>Interés legítimo en poder demostrar lo que te comunicamos (art. 6.1.f)</td><td>Los últimos 300 correos; los más antiguos se borran solos</td></tr>' if srv else '')}<tr><td>Proteger la tienda frente a fraudes, bots y ataques</td><td>Dirección IP, datos técnicos de la conexión, intentos de acceso y altas y cambios de cuenta</td><td>Interés legítimo en la seguridad de la web y de los clientes (art. 6.1.f y considerando 49 RGPD)</td><td>Hasta 90 días, salvo que haga falta para una investigación</td></tr>
+{('<tr><td>Pagos que se empiezan y no se terminan, para poder comprobar un cobro que llegue tarde</td><td>Nombre, contacto, productos e importe</td><td>Medidas previas al contrato que pides (art. 6.1.b)</td><td>7 días</td></tr><tr><td>Copias de seguridad, para no perder pedidos ni cuentas si algo falla</td><td>Los mismos datos de arriba</td><td>Interés legítimo en no perder los datos y obligación de protegerlos (art. 6.1.f y art. 32 RGPD)</td><td>30 días; las que se guardan fuera del servidor van cifradas</td></tr><tr><td>Guardar una copia de los correos que te enviamos (pedido, cambios de estado, contraseña), para poder comprobar que se mandaron</td><td>Correo, nombre y contenido del correo</td><td>Interés legítimo en poder demostrar lo que te comunicamos (art. 6.1.f)</td><td>Los últimos 300 correos; los más antiguos se borran solos</td></tr>' if srv else '')}<tr><td>Proteger la tienda frente a fraudes, bots y ataques</td><td>Dirección IP, datos técnicos de la conexión, intentos de acceso y altas y cambios de cuenta</td><td>Interés legítimo en la seguridad de la web y de los clientes (art. 6.1.f y considerando 49 RGPD)</td><td>Hasta 90 días, salvo que haga falta para una investigación</td></tr>
 </tbody></table></div>
 <p>No tomamos decisiones automatizadas que te afecten de forma significativa. El asistente {'de la web' if c.get('contactoWhatsapp') else 'de WhatsApp'} solo responde preguntas sobre la tienda: no da consejo médico y, si le cuentas algo de salud, pasa la conversación a una persona del equipo. Te pedimos que no nos envíes datos de salud que no sean necesarios.</p>
 {('<h2>Entrar con Google</h2><p>Si eliges «Continuar con Google», Google nos confirma tu nombre y tu correo para crear o abrir tu cuenta. No recibimos tu contraseña de Google ni ningún otro dato de tu cuenta, y no publicamos nada en tu nombre. Google trata esos datos según su propia política de privacidad.</p>' if c.get("cuentas") else '')}<h2>Pagos: no vemos tu tarjeta</h2>
-<p>Los pagos con tarjeta y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys){' y los de PayPal, en PayPal' if pp else ''}. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho.</p>
+<p>Los pagos con tarjeta{', Google Pay, Apple Pay' if gp else ''} y Bizum se hacen en la página segura de nuestro banco (pasarela Redsys){' y los de PayPal, en PayPal, adonde te lleva esa misma página' if pp else ''}. Los datos de tu tarjeta los recibe directamente la entidad de pago, que está certificada según la norma de seguridad PCI DSS; nuestra tienda no los ve ni los guarda. Solo recibimos la confirmación de que el pago se ha hecho o el motivo por el que no.{' Si pagas con Google Pay o Apple Pay, Google o Apple usan la tarjeta que ya tienes guardada con ellos, según su propia política de privacidad.' if gp else ''} Si no terminas el pago, no hay pedido: guardamos ese intento (nombre, contacto y productos) 7 días, por si el banco nos avisa tarde o nos preguntas, y después se borra solo.</p>
 <h2>Quién más trata tus datos (encargados del tratamiento)</h2>
 <p>Solo los proveedores necesarios para que la tienda funcione, con contrato que les obliga a proteger tus datos y a usarlos únicamente para lo que les encargamos:</p>
 <ul><li><b>Desarrollo, alojamiento y mantenimiento de la web y del asistente:</b> {"un proveedor de servicios informáticos, con contrato de encargado del tratamiento" if c.get("propuesta") else "ImpactWere"}. {'Servidores en la Unión Europea.' if L.get('servidoresUE') else ''}</li>
@@ -136,6 +167,8 @@ def paginas_legales(c, prof):
 <h2>Cómo protegemos tus datos</h2>
 <ul><li>La web va cifrada (HTTPS).</li><li>Solo el personal autorizado de la tienda accede a los datos de clientes, con su propia contraseña, y queda registro de lo que se hace (lo que llega desde la web se marca como tal y no se puede hacer pasar por el equipo).</li><li>Las contraseñas de las cuentas no se guardan nunca en claro: se guardan protegidas con un cifrado de un solo sentido, y si cambias la tuya se cierran las demás sesiones y te avisamos por correo.</li><li>Los datos de tu tarjeta no pasan por esta web: se escriben en la página segura del banco.</li><li>Copias de seguridad diarias; las que se guardan fuera del servidor, cifradas.</li><li>Freno a los abusos y comprobación anti-bots a quien hace demasiados intentos.{' Además, la web está detrás de un cortafuegos con protección anti-bots.' if L.get('cortafuegos') else ''}</li><li>Pedimos solo los datos imprescindibles.</li>{'<li>Antes de mandarte publicidad o avisos de stock, te pedimos que confirmes tu correo con un enlace.</li>' if srv else ''}</ul>
 <p>Si alguna vez hubiera una brecha de seguridad que afecte a tus datos, lo comunicaríamos a la Agencia Española de Protección de Datos en un máximo de 72 horas y, si supone un riesgo alto para ti, también a ti.</p>
+<h2>Lo que se guarda en tu navegador</h2>
+<p>Esta web guarda en tu navegador lo que necesita para funcionar: tu bolsa, tu conversación con el asistente y, si entras en tu cuenta, tu sesión. Qué es cada cosa y cuánto dura está en la <a href="cookies.html">política de cookies</a>, y puedes borrarlo desde los ajustes de tu navegador.</p>
 <h2>Tus derechos</h2>
 <p>Puedes pedirnos <b>acceder</b> a tus datos, <b>corregirlos</b>, <b>borrarlos</b>, <b>oponerte</b> a que los usemos, <b>limitar</b> su uso o <b>llevártelos</b> en un archivo (portabilidad), y retirar tu consentimiento cuando quieras, sin que eso afecte a lo hecho antes. Escribe a <b>{mail}</b> indicando qué derecho quieres ejercer; te contestamos en un máximo de un mes. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">www.aepd.es</a>).</p>
 <h2>Menores</h2>
@@ -150,7 +183,7 @@ def paginas_legales(c, prof):
 <tr><td>carro-{e(c["id"])}, canje-{e(c["id"])}</td><td>Recordar lo que llevas en el carrito y el premio de puntos elegido</td><td>Técnica, propia (no necesita consentimiento)</td><td>Hasta que la borres</td></tr>
 <tr><td>tienda-{e(c["id"])}-v4 (y sus variantes -ficha, -canales, -sync)</td><td>Guardar en tu navegador la conversación con el asistente, tus pedidos de este dispositivo y, si entras en tu cuenta, tu sesión</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que la borres o cierres sesión</td></tr>
 {('<tr><td>cuenta-…, regalo-…</td><td>Mantener abierta tu sesión de cliente y recordar el regalo elegido</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que cierres sesión</td></tr>' if c.get("cuentas") else '')}<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
-<tr><td>cupon-{e(c["id"])}, pago-{e(c["id"])}, cu-int-{e(c["id"])}, cupon-intentos</td><td>Recordar el código de descuento que has escrito, el pedido que estás pagando y frenar los intentos seguidos</td><td>Técnica, propia</td><td>El código, hasta que compres o lo quites; lo demás, hasta cerrar la pestaña</td></tr>
+<tr><td>cupon-{e(c["id"])}, pago-{e(c["id"])}, cu-int-{e(c["id"])}, cupon-intentos</td><td>Recordar el código de descuento que has escrito, los datos de la compra mientras vas al banco y vuelves, y frenar los intentos seguidos</td><td>Técnica, propia</td><td>El código, hasta que compres o lo quites; lo demás, hasta cerrar la pestaña</td></tr>
 <tr><td>cookies-{e(c["id"])}</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
 {'<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>' if L.get('cortafuegos') else ''}
 {('<tr><td>Script de Google (accounts.google.com)</td><td>Solo si pulsas «Continuar con Google»: abre el inicio de sesión de Google</td><td>De terceros (Google), necesaria para lo que pides</td><td>Según la política de Google</td></tr>' if c.get("cuentas") else '')}{('<tr><td>Cloudflare Turnstile (challenges.cloudflare.com)</td><td>Solo si se hacen demasiados intentos: comprobar que eres una persona</td><td>De terceros (Cloudflare), técnica de seguridad</td><td>Lo que dura la comprobación</td></tr>' if srv else '')}

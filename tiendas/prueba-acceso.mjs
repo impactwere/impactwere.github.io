@@ -89,7 +89,7 @@ const seg = await texto('#cont');
 ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Acceso al panel en dos pasos/.test(seg) && /Freno a quien abusa de la tienda/.test(seg) && /Cada cliente ve solo lo suyo/.test(seg) && !/Todo el tráfico pasa por un cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
 ok(/Bloqueado/.test(seg) && /Contraseña incorrecta/.test(seg) && /Invitado/.test(seg) && /Correcto/.test(seg), 'y registra los accesos: correctos, fallidos, bloqueos e invitados');
 await foto('4-seguridad');
-await clic('[data-p="productos"]'); await espera(300); await clic('.adm-t [data-adm="editar"]'); await espera(400);
+await clic('[data-p="productos"]'); await p.waitForSelector('.adm-t [data-adm="editar"]', { timeout: 10000 }); await clic('.adm-t [data-adm="editar"]'); await p.waitForSelector('dialog.editor[open]', { timeout: 10000 }).catch(() => null); // sin tiempos fijos: con el ordenador cargado fallaba
 ok(await p.$('dialog.editor[open]'), 'ya puede editar productos');
 await foto('3-admin');
 await clic('[data-adm="cerrar"]'); await espera(200);
