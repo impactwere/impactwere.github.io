@@ -58,9 +58,18 @@
 .mu-ir:hover{transform:translateY(-2px);box-shadow:0 14px 28px -12px #25D366}
 .mu-ir svg{width:20px;height:20px}
 .mu-nota{margin:0;font-size:12.5px;color:var(--tenue);text-align:center}
-@media (max-width:980px){
-  .muelle{bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(14px,env(safe-area-inset-right,0px));gap:8px;transition:translate .24s var(--pasa),opacity .2s,visibility 0s}
+/* nunca encima del texto: en un portátil caben justo en el margen (1366 - 1251 = 115 px); con menos sitio, se apartan al bajar */
+@media (max-width:1411px){
+  .muelle{right:12px;gap:8px}
+  .mu-b{height:44px;min-width:44px}.mu-b svg{margin:0 10px}
+  .mu-as{height:50px;min-width:50px}.mu-as svg{margin:0 11px}
+}
+@media (max-width:1359px){
+  .muelle{transition:translate .24s var(--pasa),opacity .2s,visibility 0s}
   .muelle.aparte:not(.abierto){translate:0 24px;opacity:0;visibility:hidden;transition:translate .16s,opacity .16s,visibility 0s .16s}
+}
+@media (max-width:980px){
+  .muelle{bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(14px,env(safe-area-inset-right,0px))}
   .mu-b{height:46px;min-width:46px}.mu-b svg{margin:0 11px}
   .mu-as{height:54px;min-width:54px}.mu-as svg{margin:0 13px}
   .mu-panel{right:max(12px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));max-height:calc(100svh - 160px - env(safe-area-inset-top,0px))}

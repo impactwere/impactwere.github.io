@@ -11,14 +11,13 @@
 # en la línea de fachada todas las cámaras coinciden, así que no hay que deformar nada. Reglas y órdenes: DESIGN.md.
 
 VISTAS_BARRIO = {
-    'puesto': (4.6, 4.5, 0, -.42),
-    'fase': (8.4, 7.2, 0, -1.25),
-    'camara': (5.4, 5.4, 0, 0),
-    'taller': (9.6, 5.6, 0, 0),
-    'sastre': (9.6, 5.6, 0, 0),
+    'puesto': (4.2, 3.15, 0, .74),
+    'fase': (7.6, 5.7, 0, -.78),
+    'camara': (4.9, 4.9, 0, .25),
+    'sastre': (6.4, 4.8, 0, -.12),
     'vitrina': (11.2, 6.9, 0, -.95),
 }
-CAMARAS_BARRIO = {'puesto': (18, 2.0), 'fase': (32, 5.2), 'camara': (16, 2.7), 'taller': (15, 2.5), 'sastre': (15, 2.5), 'vitrina': (26, 2.6)}
+CAMARAS_BARRIO = {'puesto': (18, 2.0), 'fase': (32, 5.2), 'camara': (16, 2.7), 'sastre': (15, 2.5), 'vitrina': (26, 2.6)}
 
 
 # ---------------------------------------------------------------- utilidades
@@ -351,7 +350,7 @@ def banco(bx):
     puerta_acorazada(bx, Y + 1.7, 1.86, 1.42)
     # el sereno
     persona(bx + 1.55, F - 1.9, '#2F4A6B', pelo='#20160F', falda='#1F2E45', peinado='corto', pose='quieta', giro=.1, mira=-.25)
-    torno([(0, 0), (.24, 0), (.2, .05), (.2, .12), (.02, .16), (0, .16)], (bx + 1.55, F - 1.9, 1.75), mat('gorra', '#1F2E45', rug=.6, grano=0), 24)
+    torno([(0, 0), (.33, 0), (.29, .04), (.3, .15), (.27, .2), (.02, .23), (0, .23)], (bx + 1.55, F - 1.92, 1.6), mat('gorra', '#1F2E45', rug=.6, grano=0), 24)
     fx, fy, fz = bx + 1.98, F - 2.05, .82
     torno([(0, 0), (.09, 0), (.1, .02), (.08, .24), (.1, .26), (.02, .33), (0, .33)], (fx, fy, fz), lucido('#FFD48A', 7) if LUCES else mat('farol_off', '#E9E3D4', rug=.2, grano=0), 16)
     aro(fx, fy, fz + .4, .06, .012, HIERRO(), 20)
@@ -529,7 +528,9 @@ def local_fase(bx, fase, txt=None):
     if fase == 0:       # nos cuenta su negocio
         persona(bx - .1, F - 1.9, '#D99A55', pelo='#2A1B12', falda='#3A3550')
         robot(bx + 1.15, F - 1.85, k=1.12)
-        modelo('mensaje', 'GloboRaiz', .8, (bx - .1, F - 1.95, 2.02))
+        bocadillo(bx - .02, F - 1.95, 2.3, .92, .54, '#2FC268', -1)
+        for i in (-1, 0, 1):
+            esfera(.052, (bx - .02 + i * .2, F - 2.16, 2.57), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), sub=4)
     if fase == 2:
         andamio(bx, -3.0, .3, 1.5)
         surtido(bx - 1.2, F + 3.0, .16, 2.8, 4, .45, ['#C9B79C', '#B9A78C', '#D8CDBB'], 9)
@@ -1210,59 +1211,110 @@ def monta_sitio(nombre):
 
 
 # ---------------------------------------------------------------- escenas de cerca
-PUESTOS = {      # color del toldo, luz y pieza
-    'whatsapp': ('#1E9A4E', '#BFFFD6', lambda: modelo('mensaje', 'GloboRaiz', 1.18, (0, -.1, 1.06))),
-    'tienda': ('#E8772E', '#FFD9B0', lambda: modelo('servicios', 'Flota1', 1.3, (0, -.1, 1.06), .22)),
-    'web': ('#2F6FB5', '#CFE4FF', lambda: modelo('servicios', 'Flota2', 1.16, (0, -.1, 1.06), -.16)),
-    'panel': ('#6D35D8', '#E0CCFF', lambda: panel_puesto()),
-    'app': ('#C8568E', '#FFD3E8', lambda: modelo('servicios', 'Flota3', 1.34, (0, -.1, 1.06), .2)),
-    'mantenimiento': ('#2B7A6B', '#D5FFF4', lambda: tren(.0, -.1, 1.72, .56)),
+def plato(color, y=1.5, z=1.0, suelo=None):
+    """un fondo de estudio: suelo y pared de un solo color, unidos por una curva. Nada detrás de la pieza que distraiga"""
+    q = [(-9, z)] + [(y - 1.1 + 1.1 * math.sin(a), z + 1.1 - 1.1 * math.cos(a)) for a in [math.pi / 2 * i / 14 for i in range(15)]] + [(y, 12)]
+    me = bpy.data.meshes.new('plato')
+    me.from_pydata([(l * 14, b, c) for b, c in q for l in (-1, 1)], [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(q) - 1)])
+    return pon(me, 'plato', (0, 0, 0), mat('plato' + color, color, rug=.75, grano=0, varia=0), liso=True)
+
+
+def visto(x, y, z, r, color='#22B15A'):
+    """la marca de «hecho»: un disco verde con su visto blanco"""
+    disco(x, y, z, r, mat('visto' + color, color, rug=.32, grano=0, luz=.5, luzcolor=color), r * .3, 48, r * .08)
+    curva([(x - r * .46, y - r * .32, z + r * .02), (x - r * .1, y - r * .32, z - r * .32), (x + r * .5, y - r * .32, z + r * .36)], r * .115, mat('blancov', '#FFFFFF', rug=.35, grano=0, luz=.6, luzcolor='#FFFFFF'))
+
+
+def bocadillo(x, y, z, w, h, color, pico=1):
+    """un mensaje: una caja blanda y su pico, en una sola pieza"""
+    r = min(.42, h * .4)
+    esq = [((a * (w / 2 - r), 0, h / 2 + b * (h / 2 - r)), r) for a in (-1, 1) for b in (-1, 1)]
+    return blando([esq, [((pico * (w / 2 - r * 1.5), 0, r), r * .8), ((pico * (w / 2 - r * .7), 0, r), r * .8), ((pico * (w / 2 + r * .1), 0, -r * .85), r * .16)]], (x, y, z), mat('boc' + color, color, rug=.32, grano=0), vox=.018, suave=6, sub=5)
+
+
+def puesto_whatsapp():
+    bocadillo(-.42, .1, 1.5, 2.3, 1.26, '#2FC268', -1)
+    for i in range(3):
+        esfera(.125, (-.92 + i * .5, -.32, 2.13), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), sub=4)
+    bocadillo(1.02, -.45, 1.2, 1.24, .66, '#F7F4FF')
+    for l in (0, .2):          # leído
+        curva([(.74 + l, -.7, 1.55), (.84 + l, -.7, 1.44), (1.06 + l, -.7, 1.68)], .032, mat('leido', '#2F8FE8', rug=.4, grano=0, luz=.4, luzcolor='#2F8FE8'))
+
+
+def puesto_tienda():
+    modelo('servicios', 'Flota1', 1.72, (-.42, .1, 1.0), .2)
+    for x, z, a, h in ((.86, 1.0, .86, .6), (.8, 1.6, .56, .4)):
+        ca = mat('carton', '#D9AE74', rug=.85, grano=.1)
+        caja((a, .62, h), (x, -.1, z), ca, .02)
+        caja((.13, .63, h + .006), (x, -.1, z), mat('cinta', '#8A1FF0', rug=.3, grano=0), .012)
+
+
+def puesto_web():
+    modelo('servicios', 'Flota2', 1.62, (-.08, .15, 1.04), -.12)
+    # la flecha del ratón, encima del botón
+    m = mat('raton', '#FFFFFF', rug=.3, grano=0, luz=.25, luzcolor='#FFFFFF')
+    o = prisma([(0, 0), (0, -.62), (.15, -.49), (.25, -.72), (.36, -.67), (.26, -.45), (.45, -.45)], .1, (.42, -.6, 1.78), m, eje='y', bisel=.03)
+
+
+def puesto_panel():
+    b = mat('pan_b', '#8E63FF', rug=.3, grano=0)
+    o = caja((2.5, .24, 1.62), (0, .1, 1.03), b, .14); o.modifiers['b'].segments = 6
+    caja((2.26, .05, 1.38), (0, -.04, 1.15), mat('pan_o', '#150E27', rug=.3, grano=0), .06)
+    for i, (h, c) in enumerate(((.42, '#25D366'), (.7, '#60A5FA'), (.54, '#C4B5FD'), (.94, '#FB923C'))):
+        caja((.3, .1, h), (-.72 + i * .48, -.1, 1.27), mat('barra' + c, c, rug=.3, grano=0, luz=.7, luzcolor=c), .05)
+    caja((.7, .06, .09), (-.68, -.08, 2.32), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), .03)
+
+
+def puesto_app():
+    modelo('servicios', 'Flota3', 2.25, (-.5, .1, 1.02), .16)
+    bocadillo(.72, -.4, 2.12, 1.36, .7, '#F7F4FF', -1)
+    caja((.78, .04, .1), (.8, -.57, 2.5), mat('linea1', '#C24F8C', rug=.5, grano=0), .02)
+    caja((.54, .04, .1), (.68, -.57, 2.3), mat('linea2', '#CFC4DC', rug=.5, grano=0), .02)
+    disco(1.37, -.5, 2.82, .16, mat('aviso', '#F0433A', rug=.35, grano=0, luz=.5, luzcolor='#F0433A'), .12, 32, .02)
+
+
+def puesto_mantenimiento():
+    """la web, con su pulso y su visto: está vigilada"""
+    b = mat('man_b', '#2FA898', rug=.3, grano=0)
+    o = caja((2.4, .24, 1.62), (-.1, .1, 1.03), b, .14); o.modifiers['b'].segments = 6
+    caja((2.16, .05, 1.3), (-.1, -.04, 1.13), mat('pan_o', '#0C1A1C', rug=.3, grano=0), .06)
+    for i in range(3):
+        esfera(.045, (-1.1 + i * .15, -.05, 2.54), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), sub=3)
+    p = [(-1.0, 0), (-.62, 0), (-.5, .12), (-.4, 0), (-.28, 0), (-.16, .46), (.0, -.34), (.12, 0), (.32, 0), (.42, .12), (.52, 0), (.86, 0)]
+    o = curva([(a - .1, -.12, 1.76 + h) for a, h in p], .036, mat('pulso', '#4CF08A', rug=.4, grano=0, luz=2.2, luzcolor='#4CF08A'))
+    for q in o.data.splines[0].bezier_points:      # en picos, como en un monitor
+        q.handle_left_type = q.handle_right_type = 'VECTOR'
+    visto(1.06, -.42, 1.32, .36)
+
+
+# escenas de cerca
+PUESTOS = {      # color del puesto (el mismo que lleva en el mercado de la portada) y su pieza
+    'whatsapp': ('#0F6B3C', '#1E9A4E', puesto_whatsapp),
+    'tienda': ('#C9601F', '#E8772E', puesto_tienda),
+    'web': ('#1F58A8', '#2F6FB5', puesto_web),
+    'panel': ('#4A24A8', '#6D35D8', puesto_panel),
+    'app': ('#A83A72', '#C8568E', puesto_app),
+    'mantenimiento': ('#14645A', '#2B7A6B', puesto_mantenimiento),
 }
 
 
-def panel_puesto():
-    b = mat('pan_b', '#7C4DFF', rug=.3, grano=0)
-    o = caja((1.75, .22, 1.2), (0, -.05, 1.06), b, .1); o.modifiers['b'].segments = 6
-    caja((1.55, .04, .98), (0, -.17, 1.17), mat('pan_o', '#150E27', rug=.3, grano=0), .04)
-    for i, (h, c) in enumerate(((.3, '#25D366'), (.5, '#60A5FA'), (.4, '#C4B5FD'), (.68, '#FB923C'))):
-        caja((.2, .06, h), (-.48 + i * .32, -.2, 1.24), mat('barra' + c, c, rug=.3, grano=0, luz=.7, luzcolor=c), .03)
-    caja((.5, .05, .06), (-.44, -.2, 2.0), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), .02)
-
-
 def esc_puesto(k):
-    color, frio, pieza = PUESTOS[k]
-    lon = mat('lon' + k, color, rug=.7, grano=.06)
-    caja((8, .1, 6), (0, 2.1, -.2), mat('fondo_p', '#4A3350', varia=.05), 0)
-    for i in range(-9, 10):
-        caja((.014, .03, 6), (i * .44, 2.04, 0), mat('junta_f', '#33223A', rug=.8, grano=0), 0)
-    for l in (-1, 1):
-        caja((.12, .12, 3.5), (l * 2.24, -.2, 0), HIERRO(), .01)
-        caja((.12, .12, 3.5), (l * 2.24, 1.6, 0), HIERRO(), .01)
-    toldo(0, 1.0, 0, 3.72, 4.6, lon, VIOLETA2(), 1.75, .5, 11)
-    # mostrador
-    caja((4.36, .95, .86), (0, .05, ACERA), MADERA(), .02)
-    for i in range(12):
-        caja((.012, .02, .8), (-2.0 + i * .364, -.43, .19), mat('junta_m', '#6B4226', rug=.8, grano=0), 0)
-    caja((4.5, 1.08, .06), (0, .05, 1.0), mat('tapa_p', '#E9D9BE', rug=.5, grano=.05), .015)
-    caja((1.7, .75, .05), (0, .0, 1.03), lon, .02)
+    """un puesto del mercado visto de cerca: el toldo de su color y la pieza, sola, sobre un fondo liso"""
+    fondo, lona, pieza = PUESTOS[k]
+    plato(fondo)
+    toldo(0, 1.2, 0, 4.3, 5.4, mat('lon' + k, lona, rug=.7, grano=.04), VIOLETA2(), 1.6, .5, 11)
     pieza()
-    for l in (-1, 1):
-        for i in range(2):
-            lib = [('#C25E3A', '#F2C14B'), ('#7C9A55', '#E9A13B')][(l > 0) ^ (i > 0)]
-            cajon(l * (1.28 + i * .62), -.05 + i * .06, 1.06 + i * 0, .54, lib[i])
-    for l in (-1.45, 1.45):
-        lampara(l, .1, 2.62, HIERRO(), .2)
-        luz_punto((l, -.15, 2.5), 24, '#FFC680', .1)
-    luz_area((0, -2.6, 3.0), 2.4, 1.2, 60, '#FFEBD0', rot=(math.radians(52), 0, 0))
-    luz_area((-2.6, -1.2, 2.2), .8, 1.4, 18, frio, rot=(math.radians(80), 0, math.radians(-62)))
+    luz_area((-2.4, -4.2, 4.6), 2.6, 1.8, 165, '#FFF1DE', rot=Vector((2.4, 4.2, -3.0)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((3.4, -2.4, 2.4), 1.4, 1.8, 60, '#E9DCFF', rot=Vector((-3.4, 2.6, -.8)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((0, .3, 3.4), 3.6, .5, 46, '#FFFFFF', abajo=True)
 
 
 def esc_fase(n):
     local_fase(0, int(n))
     if n != '3':
-        luz_area((0, F - 7, 6.5), 7, 3, 210, '#FFE0BE', rot=(math.radians(55), 0, 0))
+        luz_area((0, F - 7, 6.5), 7, 3, 330, '#FFE0BE', rot=(math.radians(55), 0, 0))
     else:
-        luz_area((0, F - 7, 6.5), 7, 3, 90, '#FFE0BE', rot=(math.radians(55), 0, 0))
+        luz_area((0, F - 7, 6.5), 7, 3, 170, '#FFE0BE', rot=(math.radians(55), 0, 0))
     for l in (-1, 1):       # los vecinos, a oscuras
         muro(4, 6.2, [], (l * 5.72, F + .1, 0), mat('vecino_f', '#4A3350', varia=.05))
 
@@ -1270,14 +1322,7 @@ def esc_fase(n):
 def esc_camara(n):
     """la puerta de la cámara: siete cerrojos, uno por apartado de la página; el volante gira al echarlos"""
     n = int(n)
-    pa = mat('pared_c', '#4B3D66', varia=.06)
-    caja((9, .2, 8), (0, 1.2, -1), pa, 0)
-    for ix in range(-4, 5):
-        for iz in range(-1, 6):
-            caja((1.02, .04, 1.02), (ix * 1.08, 1.08, iz * 1.08), mat('plancha%d' % ((ix + iz) % 2), ['#54466F', '#4E4068'][(ix + iz) % 2], rug=.45, metal=.35, grano=.05), .03)
-            for sx in (-.42, .42):
-                for sz in (.1, .92):
-                    esfera(.025, (ix * 1.08 + sx, 1.05, iz * 1.08 + sz), mat('remache', '#8E82A8', rug=.4, metal=.6, grano=0), sub=2)
+    plato('#4B2F9A', 1.15, -4)
     z, r = 2.7, 1.5
     puerta_acorazada(0, .7, z, r, giro=.4 + n * math.radians(33))
     os_, ac = mat('acero_o', '#5B6070', rug=.4, metal=.9, grano=.05), mat('acero', '#B9BEC9', rug=.28, metal=1, grano=.03)
@@ -1293,73 +1338,28 @@ def esc_camara(n):
         if echado:
             luz_punto((c * r * 1.36, .05, z + s_ * r * 1.36), 3.2, '#4CF08A', .05)
     luz_area((-3.0, -4.6, 6.2), 4.5, 3.0, 400, '#FFE8CC', rot=(math.radians(52), 0, math.radians(-30))).visible_glossy = True
-    luz_area((4.0, -4.0, 2.4), 2.4, 3.6, 150, '#C9B2FF', rot=(math.radians(82), 0, math.radians(46))).visible_glossy = True
+    luz_area((4.0, -4.0, 2.4), 2.4, 3.6, 260, '#C9B2FF', rot=(math.radians(82), 0, math.radians(46))).visible_glossy = True
     luz_area((0, -7.0, 2.7), 6, .7, 120, '#FFFFFF', rot=(math.radians(90), 0, 0)).visible_glossy = True
 
 
-def esc_taller():
-    """la trastienda de la relojería: el tren de ruedas en marcha. MAQ=0-1 es el paso de un diente"""
-    pared = mat('pared_t', '#3B3052', varia=.05)
-    caja((14, .1, 8), (0, 1.5, -1), pared, 0)
-    for i in range(-14, 15):
-        caja((.014, .02, 8), (i * .5, 1.44, -1), mat('friso2', '#2C2340', rug=.6, grano=0), 0)
-    if OP.get('TREN', '1') == '1':     # en la web las ruedas son el modelo de verdad (3d/engranajes.glb), encima de esta pared
-        tren(.1, .6, 2.78, 1.5, float(OP.get('MAQ', 0)))
-    caja((12, 1.2, .1), (0, .3, .78), MADERA(), .015)
-    caja((12, .08, .34), (0, -.25, .44), mat('madera_o', '#7A4A2A', rug=.6, grano=.15, esc_grano=16), .01)
-    # herramientas colgadas y relojes parados a la hora de la próxima revisión
-    caja((2.3, .04, 1.5), (3.35, 1.42, 1.75), mat('panel_h', '#8A6446', rug=.8, grano=.1), .01)
-    ac = mat('acero', '#B9BEC9', rug=.28, metal=1, grano=.03)
-    for i in range(5):
-        x, l = 2.55 + i * .4, .95 - i * .1
-        curva([(x, 1.34, 3.05 - l), (x, 1.34, 3.05)], .035, ac)
-        aro(x, 1.34, 3.05 - l - .08, .085, .028, ac)
-    esfera_reloj(-3.6, 1.3, 4.35, .55, MADERA(), (10, 0))
-    esfera_reloj(-2.35, 1.3, 2.2, .3, mat('cja0', '#B93A32', rug=.4, grano=0), (10, 0))
-    # la mesa
-    caja((.62, .34, .32), (-2.1, .2, .88), ROJO(), .03)
-    for i in range(3):
-        engrane(2.35 + i * .02, .1 + i * .001, 1.2, .3, 12, '#CFC8DE') if i == 0 else None
-    engrane(3.05, .15, 1.12, .22, 10, '#25B85C')
-    for i, c in enumerate(('#F2C14B', '#2F5A86', '#B93A32')):
-        torno([(0, 0), (.035, 0), (.03, .3), (.012, .32), (.012, .62), (0, .62)], (3.75 + i * .16, .3, .88), PLANO('dest' + c, c), 14)
-    torno([(0, 0), (.13, 0), (.13, .02), (.02, .035), (.016, .05), (.016, .8), (0, .8)], (4.35, .35, .88), HIERRO(), 24)
-    torno([(.03, .13), (.06, .1), (.17, -.05), (.155, -.05), (.05, .08), (0, .1)], (4.2, .3, 1.75), PLANO('viol_t2', '#7C4DFF'), 32)
-    esfera(.055, (4.2, .28, 1.71), mat('bombilla', '#FFE3B0', grano=0, luz=26, luzcolor='#FFD9A0'), sub=3)
-    luz_punto((4.2, .1, 1.6), 30, '#FFC680', .06)
-    robot(-3.5, -.25, z=.45, k=1.4)
-    luz_area((-2.5, -5.0, 5.4), 5, 3, 420, '#FFE6C8', rot=(math.radians(56), 0, math.radians(-20))).visible_glossy = True
-    luz_area((4.5, -3.5, 3.6), 2.4, 2.4, 130, '#D9BEFF', rot=(math.radians(66), 0, math.radians(48))).visible_glossy = True
-
-
 def esc_sastre():
-    """el probador: se mide una web antes de entregarla"""
-    pared = mat('pared_s', '#4C4A6E', varia=.05)
-    caja((14, .1, 8), (0, 1.8, -1), pared, 0)
-    caja((14, .06, 1.05), (0, 1.74, -.1), mat('friso_s', '#37365A', rug=.6, grano=.06), .01)
-    caja((14, .1, .06), (0, 1.72, .95), mat('friso_s', '#37365A'), .015)
-    caja((14, 6, .1), (0, -1, -.1), mat('tarima', '#7A5236', rug=.6, grano=.15, esc_grano=10), 0)
-    # la web, en su caballete
+    """la prueba: una web en su caballete, con la cinta métrica, quien la mide y los seis vistos buenos, uno por apartado de la página"""
+    plato('#33409E', 2.0, 0)
     for l in (-1, 1):
-        curva([(l * 1.0, .7, .0), (l * .35, .95, 4.6)], .06, MADERA())
-    curva([(0, 1.6, 0), (0, 1.0, 4.4)], .05, MADERA())
-    caja((3.5, .3, .1), (0, .55, .98), MADERA(), .015)
-    modelo('servicios', 'Flota2', 2.5, (0, .6, 1.08))
-    cinta(-1.85, 1.85, .1, 3.72, .2)
-    for x in (-1.85, 1.85):
-        caja((.05, .04, .34), (x, .1, 3.65), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .008)
-    curva([(2.05, .15, 3.5), (2.12, .12, 2.3), (2.0, .1, 1.1)], .001, HIERRO())
-    robot(-2.75, -.1, z=0, k=1.75)
-    persona(2.75, .1, '#24405E', pelo='#8C8790', falda='#F3EDE1', alto=2.35, z=0)
-    curva([(2.52, -.28, 1.72), (2.75, -.34, 1.2), (2.98, -.28, 1.72)], .035, mat('cintam', '#F2C230', rug=.5, grano=.02))
-    maniqui(-4.15, .8, 0, '#7A2E3A', 1.55)
-    for i, c in enumerate(('#7A2E3A', '#2F6257', '#D99A55', '#2F5A86', '#C25E3A')):
-        torno([(0, 0), (.15, 0), (.15, 2.3), (0, 2.3)], (3.7 + i * .33, 1.35, 0), mat('rollo' + c, c, rug=.85, grano=.1), 18)
-    tijeras(-3.6, 1.62, 4.5, 1.0, mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .5)
-    lampara(0, -.4, 4.75, mat('tinta_s', '#24405E', rug=.45, grano=.04), .34)
-    luz_punto((0, -.6, 4.55), 90, '#FFD9A0', .2)
-    luz_area((-2.8, -4.6, 5.6), 4, 2, 230, '#FFE6C8', rot=(math.radians(52), 0, math.radians(-24)))
-    luz_area((4.4, -2.5, 3.4), 1.6, 2, 45, '#A9B9FF', rot=(math.radians(66), 0, math.radians(52)))
+        curva([(l * 1.12, .75, .0), (l * .5, 1.0, 4.2)], .06, MADERA())
+    caja((3.5, .34, .12), (-.2, .55, .92), MADERA(), .02)
+    modelo('servicios', 'Flota2', 2.3, (-.2, .62, 1.04))
+    cinta(-1.95, 1.55, .12, 3.5, .24)
+    for x in (-1.95, 1.55):
+        caja((.07, .06, .4), (x, .1, 3.42), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .012)
+    for i in range(6):
+        visto(-1.6 + i * .56, .3, .5, .2)
+    persona(2.25, -.35, '#B93A32', pelo='#8C8790', falda='#F3EDE1', alto=2.5, z=0, oficio='delantal', pose='saluda', giro=-.3, mira=-.3, peinado='mono')
+    curva([(1.98, -.72, 1.6), (2.02, -.78, 1.2), (2.05, -.74, .82)], .045, mat('cintam', '#F2C230', rug=.5, grano=.02))
+    curva([(2.4, -.8, 1.6), (2.42, -.84, 1.2), (2.42, -.8, .95)], .045, mat('cintam', '#F2C230', rug=.5, grano=.02))
+    robot(-2.45, -.5, z=0, k=1.3)
+    luz_area((-3.0, -5.0, 5.8), 4, 2.4, 520, '#FFF0DC', rot=Vector((3.0, 5.4, -4.0)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((4.6, -3.0, 3.6), 2, 2.4, 130, '#DCD2FF', rot=Vector((-4.0, 3.6, -1.6)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
 
 
 def esc_vitrina():

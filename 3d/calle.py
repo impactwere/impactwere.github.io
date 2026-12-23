@@ -34,7 +34,7 @@ CERRADO = ESTADO in ('noche0', 'noche1', 'amanecer') or OP.get('CERRADO') == '1'
 GENTE = OP.get('GENTE', '1') == '1'     # 0: la calle sin nadie (la gente y el coche van sueltos, con FIGURA, y los mueve la web)
 FIGURA = OP.get('FIGURA', '')           # «todas», o el nombre de una: cada figura sola con su sombra, transparente (ver FIGURAS)
 MOVER = OP.get('MOVER') == '1'          # los fotogramas de lo que se mueve en un oficio, o el saludo del robot (ver mueve())
-ZONA = [float(v) for v in OP['ZONA'].split(',')] if 'ZONA' in OP else None     # renderiza solo x0,x1,z0,z1 (metros en la fachada)
+ZONAS = [[float(v) for v in z.split(',')] for z in OP['ZONA'].split(';')] if 'ZONA' in OP else [None]     # renderiza solo x0,x1,z0,z1 (metros en la fachada); con «;», varias del mismo montaje: salida.png, salida-2.png…
 LUCES = ESTADO in ('noche1', 'noche2', 'tarde')
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LETRAS = os.path.join(AQUI, 'letras')
@@ -513,7 +513,7 @@ RECTOS = {}      # rectángulos donde la web pone texto o pantallas: (x0, x1, z0
 for _f in ('piezas.py', 'tiendas.py'):
     exec(compile(open(os.path.join(AQUI, _f), encoding='utf-8').read(), _f, 'exec'))
 
-if VISTA not in ('trastienda', 'cine', 'camara', 'taller', 'sastre') and not FIGURA:
+if VISTA not in ('trastienda', 'cine', 'camara', 'sastre') and CLASE != 'puesto' and not FIGURA:
     suelo()
 
 
@@ -1339,7 +1339,10 @@ elif MOVER:
         bpy.ops.render.render(write_still=True)
     json.dump({'caja': px, 'imagen': [W, H], 'dura': dura, 'orden': [unicos.index(v) for v in estados]}, open(base + '.json', 'w'))
 else:
-    if ZONA:
-        a = [(ZONA[0] - CX) / AW + .5, 1 - (ZONA[3] - BZ) / AH, (ZONA[1] - CX) / AW + .5, 1 - (ZONA[2] - BZ) / AH]
-        borde(*a)
-    bpy.ops.render.render(write_still=True)
+    esc.render.use_persistent_data = len(ZONAS) > 1
+    for n, z in enumerate(ZONAS):
+        if z:
+            borde((z[0] - CX) / AW + .5, 1 - (z[3] - BZ) / AH, (z[1] - CX) / AW + .5, 1 - (z[2] - BZ) / AH)
+        if n:
+            esc.render.filepath = f'{os.path.splitext(os.path.abspath(SALIDA))[0]}-{n + 1}.png'
+        bpy.ops.render.render(write_still=True)

@@ -18,7 +18,8 @@
     const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
     const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';
     const una = f[1] === '-' ? '' : dePie.matches ? '-m' : '-2000';      // la misma que elegirá la página: en AVIF si el navegador lo abre
-    s.type = 'image/avif'; s.srcset = una === '-2000' ? `${r}-1200.avif 1200w, ${r}-2000.avif 2000w, ${r}.avif 2600w` : `${r}${una}.avif`; if (una === '-2000') s.sizes = 'max(65vw, min(73vw, 124svh))';
+    s.type = 'image/avif'; s.srcset = !una ? `${r}.avif` : dePie.matches ? `${r}-m.avif 1240w, ${r}-m2.avif 1800w` : `${r}-1200.avif 1200w, ${r}-2000.avif 2000w, ${r}.avif 2600w`;
+    if (una) s.sizes = dePie.matches ? 'clamp(384px, calc((100svh - 412px - 30vw)*3.14), max(160vw, min(218vw, 106svh)))' : 'max(65vw, min(73vw, 124svh))';
     document.createElement('picture').append(s, i); i.src = `${r}${una}.webp`;
   };
   if (!navigator.connection?.saveData) {
@@ -58,7 +59,10 @@
     const pasos = q(fig.dataset.sigue); if (!pasos.length) continue;
     const fotos = q('img', fig), pon1 = (n) => fotos.forEach((f, i) => f.classList.toggle('puesta', i === Math.min(n, fotos.length - 1)));
     const mas = fotos.length > pasos.length ? 1 : 0;   // con una foto de más, la primera es «antes de empezar»
-    alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas)); });
+    const [cuenta, dice] = q('figcaption > *', fig);
+    alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas));
+      if (cuenta && n >= 0) { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2').textContent; }
+    });
   }
 
   // ---------- el mapa del pie: en el teléfono se desliza y empieza por el edificio en el que estás ----------

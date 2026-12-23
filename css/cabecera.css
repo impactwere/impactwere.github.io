@@ -3,7 +3,7 @@
 .cab{position:fixed;inset-inline:0;top:env(safe-area-inset-top,0px);z-index:30;padding-block:10px;view-transition-name:cab}
 .barra{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;min-height:60px;padding:6px 8px 6px 12px;border-radius:20px;background:#0E0A1C;border:1px solid #30244F;box-shadow:0 16px 34px -24px #000}
 /* al bajar, lo que pasa por debajo se apaga antes de asomar por encima de la barra */
-.cab::before{content:"";position:absolute;z-index:-1;inset:0 0 -10px;background:linear-gradient(var(--fondo) 62%,transparent);pointer-events:none;transition:opacity .2s}
+.cab::before{content:"";position:absolute;z-index:-1;inset:0 0 -10px;background:linear-gradient(var(--c1,var(--fondo)) 50%,transparent);pointer-events:none;transition:opacity .2s}
 .en-calle .cab::before{opacity:0}
 .marca small{white-space:nowrap}
 .menu-cab{position:relative;display:flex;gap:2px}

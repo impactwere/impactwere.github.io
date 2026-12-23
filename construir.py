@@ -85,7 +85,7 @@ def calle(que):
     else:                      # 28 m de calle, con el edificio a 18 m del borde izquierdo: ahí va el texto
         r = f'render/barrio/{nombre}'
         plano = f'''<div class="c-plano">
-<picture><source media="{DE_PIE}" type="image/avif" srcset="{r}-m.avif"><source media="{DE_PIE}" srcset="{r}-m.webp"><source type="image/avif" srcset="{r}-1200.avif 1200w, {r}-2000.avif 2000w, {r}.avif 2600w" sizes="max(65vw, min(73vw, 124svh))"><img src="{r}-2000.webp" alt="{SITIOS[nombre]}" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture>
+<picture><source media="{DE_PIE}" type="image/avif" srcset="{r}-m.avif 1240w, {r}-m2.avif 1800w" sizes="clamp(384px, calc((100svh - 412px - 30vw)*3.14), max(160vw, min(218vw, 106svh)))"><source media="{DE_PIE}" srcset="{r}-m.webp"><source type="image/avif" srcset="{r}-1200.avif 1200w, {r}-2000.avif 2000w, {r}.avif 2600w" sizes="max(65vw, min(73vw, 124svh))"><img src="{r}-2000.webp" alt="{SITIOS[nombre]}" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture>
 {RELOJ if nombre == 'mantenimiento' else ''}</div>'''.replace('\n</div>', '</div>')
     return f'<div class="b-ventana" id="bCalle">{plano}</div>'
 

@@ -22,12 +22,12 @@ def _bulto(bm, bolas, sub=2):
     bpy.data.meshes.remove(me)
 
 
-def blando(partes, loc, m, k=1.0, giro=0, vox=.02, suave=5, aplana=None, nombre='blando'):
+def blando(partes, loc, m, k=1.0, giro=0, vox=.02, suave=5, aplana=None, nombre='blando', sub=2):
     """partes: (punto a, punto b, radio a, radio b) o una lista de bolas [(centro, radio)]; se funden en una sola pieza lisa. aplana = (sx, sy, sz) para todo"""
     me = bpy.data.meshes.new(nombre)
     bm = bmesh.new()
     for q in partes:
-        _bulto(bm, q if isinstance(q, list) else [(q[0], q[2]), (q[1], q[3])])
+        _bulto(bm, q if isinstance(q, list) else [(q[0], q[2]), (q[1], q[3])], sub)
     s = aplana or (1, 1, 1)
     for v in bm.verts:
         v.co = Vector((v.co.x * s[0], v.co.y * s[1], v.co.z * s[2])) * k
@@ -55,6 +55,9 @@ def piel_de(color):
         if n in b.inputs:
             b.inputs[n].default_value = .12
             break
+    if NOCHE:           # de noche las caras no se hunden: un poco de luz propia, del mismo color
+        b.inputs['Emission Color'].default_value = lin(color)
+        b.inputs['Emission Strength'].default_value = .16
     return m
 
 
@@ -156,6 +159,9 @@ def prenda(color, corte, otro, k):
     nt.links.new(h if alto is None else M('-', h, M('*', alto, .5)), bp.inputs['Height'])
     nt.links.new(bp.outputs[0], b.inputs['Normal'])
     nt.links.new(sal, b.inputs['Base Color'])
+    if NOCHE:
+        nt.links.new(sal, b.inputs['Emission Color'])
+        b.inputs['Emission Strength'].default_value = .05
     return m
 
 
@@ -176,9 +182,10 @@ def cara_de(color, mofletes, r):
     mx = nt.nodes.new('ShaderNodeMix')
     mx.data_type = 'RGBA'
     q = [i for i in mx.inputs if i.type == 'RGBA']
-    q[0].default_value, q[1].default_value = lin(color), lin(mezcla(color, '#D9543F', .55))
+    q[0].default_value, q[1].default_value = lin(color), lin(mezcla(color, '#E2574A', .5))
     nt.links.new(M('*', t, .85), mx.inputs[0])
     nt.links.new(next(o for o in mx.outputs if o.type == 'RGBA'), b.inputs['Base Color'])
+    nt.links.new(next(o for o in mx.outputs if o.type == 'RGBA'), b.inputs['Emission Color'])
     return m
 
 
@@ -225,7 +232,7 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
     mujer = peinado in ('melena', 'largo', 'mono', 'coleta') or (peinado == 'rizado' and r.random() < .6)
     mayor = pelo == '#8C8790'
     if piel == '#E7B48F':
-        piel = r.choice(['#EBBB98', '#E2AB84', '#F0C5A6'] + (['#D79C74', '#B0744F', '#8A5A3E', '#D79C74'] if pelo in ('#2A1B12', '#20160F', '#5B3A22') else []))
+        piel = r.choice(['#F0C3A0', '#E8B48E', '#F5CEB0'] + (['#DDA57D', '#BD8059', '#9A6747', '#DDA57D'] if pelo in ('#2A1B12', '#20160F', '#5B3A22') else []))
     corte = r.choice(['sudadera', 'rayas', 'bicolor'] if nino else ['jersey', 'abierta', 'vestido', 'rayas', 'falda', 'abrigo'] if mujer else ['abierta', 'jersey', 'camisa', 'sudadera', 'cuadros', 'abierta'])
     otro = r.choice(['#F3EDE1', '#F7F4EE', '#E8D3A8', '#CFDCE3'])
     acento = r.choice([a for a in ACENTOS if a != ropa])
@@ -251,9 +258,14 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
         pose = 'movil'
     g = g0 if giro is None else giro
     mira = mira0 if mira is None and giro is None else (mira or 0)
-    cab = 1.56 if nino else 1.22                     # cabeza algo grande, como en una maqueta; los niños, más
+    cab = 1.95 if nino else 1.62                     # de muñeco: la cabeza manda y las piernas son cortas; los niños, más
+    pierna = .1 if not nino else .13                 # lo que se acortan las piernas: el tronco baja eso
+    suelo_z = z
+    z = z + (.57 - .67 * k if pose == 'sentado' else -pierna * k)
     L = (x, y, z)
     P = lambda partes, m, **o: blando(partes, L, m, k, g, **o)
+    corta = lambda q: q if q[2] < .13 else (q[0], q[1], .13 + (q[2] - .13) * (.55 - pierna) / .55)
+    PP = lambda partes, m, **o: P(partes, m, **o) if pose == 'sentado' else blando([[(corta(c_), r_) for c_, r_ in q] if isinstance(q, list) else (corta(q[0]), corta(q[1]), q[2], q[3]) for q in partes], (x, y, suelo_z), m, k, g, **o)
     cg, sg = math.cos(g), math.sin(g)
     W = lambda p: (x + (p[0] * cg - p[1] * sg) * k, y + (p[0] * sg + p[1] * cg) * k, z + p[2] * k)      # de la figura a la calle
     larga = corte in ('vestido', 'abrigo') or oficio == 'bata'
@@ -272,14 +284,14 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
         sube = .03 if d > 0 else 0
         fx, fy = l * .086 + (l * .025 if not d0 and l == lado else 0), -d - (.045 if not d0 and l == lado else 0)
         if desnuda or corto:
-            P([((fx, fy, .09 + sube), (l * .078, fy * .4, .36), .04, .05), ((l * .078, fy * .4, .36), (l * .075, 0, .56), .05, .062)], carne if corto else tela(medias) if medias != piel else carne)
+            PP([((fx, fy, .09 + sube), (l * .078, fy * .4, .36), .05, .058), ((l * .078, fy * .4, .36), (l * .075, 0, .6), .058, .07)], carne if corto else tela(medias) if medias != piel else carne)
         if not desnuda:
             zb = .4 if corto else .115
-            P([((fx, fy, zb + sube), (l * .086, fy * .45, .42), .064 if not corto else .08, .073), ((l * .086, fy * .45, .42), (l * .074, 0, .67), .075, .1)], bajo)
+            PP([((fx, fy, zb + sube), (l * .086, fy * .45, .42), .074 if not corto else .088, .082), ((l * .086, fy * .45, .42), (l * .074, 0, .67), .083, .102)], bajo)
             if not corto:       # el bajo, vuelto
-                P([((fx, fy, .105 + sube), (fx, fy, .128 + sube), .068, .068)], tela(tono(ropa if oficio == 'mono' else abajo, 1.18)), vox=.012, suave=2, aplana=(1, 1, 1))
-        P([[((fx, fy + .035, .066 + sube), .052), ((fx * 1.1, fy - .1, .054 + sube), .05), ((fx, fy + .02, .105 + sube), .04)]], mat('zap' + zap[0], zap[0], rug=.5, grano=0), vox=.013)
-        P([[((fx + a * .041, fy + b, .017 + sube), .017) for a in (-1, 1) for b in (.055, -.09)] + [((fx * 1.1, fy - .128, .017 + sube), .019)]], mat('sue' + zap[1], zap[1], rug=.6, grano=0), vox=.011, suave=1)
+                PP([((fx, fy, .105 + sube), (fx, fy, .13 + sube), .078, .078)], tela(tono(ropa if oficio == 'mono' else abajo, 1.18)), vox=.012, suave=2, aplana=(1, 1, 1))
+        PP([[((fx, fy + .03, .07 + sube), .06), ((fx * 1.1, fy - .085, .06 + sube), .06), ((fx, fy + .015, .1 + sube), .05)]], mat('zap' + zap[0], zap[0], rug=.5, grano=0), vox=.013)
+        PP([[((fx + a * .046, fy + b, .017 + sube), .017) for a in (-1, 1) for b in (.05, -.085)] + [((fx * 1.1, fy - .125, .017 + sube), .019)]], mat('sue' + zap[1], zap[1], rug=.6, grano=0), vox=.011, suave=1)
     # ---- brazos: hombro, codo y muñeca según la pose
     codo, mu, mano_vista = {}, {}, {}
     for l in (-1, 1):
@@ -320,7 +332,7 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
         P([(tuple(b - dd * .004), tuple(b + dd * .02), .052, .051)], prenda(tono('#FFFFFF' if oficio == 'bata' else abajo if oficio == 'mono' else ropa, .78), 'lisa', otro, k), vox=.011, suave=2)
         if mano_vista[l]:
             pm = b + dd * .068
-            P([(tuple(b + dd * .03), tuple(pm + dd * .018), .036, .041), (tuple(pm - dd * .01), (pm.x - l * .032, pm.y - .022, pm.z + .016), .02, .016)], carne, vox=.011, suave=3)
+            P([(tuple(b + dd * .03), tuple(pm + dd * .018), .043, .05), (tuple(pm - dd * .01), (pm.x - l * .036, pm.y - .026, pm.z + .018), .024, .02)], carne, vox=.011, suave=4)
         mu[l] = b + dd * .06
     # ---- lo que cae desde la cintura
     if corte == 'vestido':
@@ -385,102 +397,122 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
     if nino:        # mochila
         P([[((l * .06, .15, 1.02), .045) for l in (-1, 1)] + [((l * .065, .16, .8), .055) for l in (-1, 1)]], tela(acento), vox=.016)
         P([((l * .085, -.1, 1.04), (l * .1, -.02, 1.15), .013, .013) for l in (-1, 1)] + [((l * .085, -.1, 1.04), (l * .1, -.06, .84), .013, .013) for l in (-1, 1)], tela(acento), vox=.009, suave=1)
-    # ---- cuello y cabeza, que mira hacia un lado
-    P([((0, .004, 1.09), (0, -.004, 1.25), .053, .05)], carne)
-    H = Vector((0, -.008, 1.415 + (.075 if nino else 0)))
+    # ---- la cabeza: un huevo ancho y liso sobre los hombros, y una cara de cuatro rasgos, separados y pequeños
+    P([((0, .004, 1.1), (0, -.004, 1.24), .075, .07)], carne)
+    H = Vector((0, -.012, 1.405 + (.05 if nino else 0)))
     from mathutils import Matrix
-    R = Matrix.Rotation(mira, 3, 'Z') @ Matrix.Rotation(-.06 * lado, 3, 'Y') @ Matrix.Rotation(.1 if tel or pose == 'compra' else 0, 3, 'X')
+    R = Matrix.Rotation(mira, 3, 'Z') @ Matrix.Rotation(-.05 * lado, 3, 'Y') @ Matrix.Rotation(.1 if tel or pose == 'compra' else 0, 3, 'X')
     S = lambda p: tuple(H + R @ (Vector(p) * cab))
-    piel_c = cara_de(piel, [tuple(Vector(S((l * .102, -.128, -.045))) * k) for l in (-1, 1)], .062 * cab * k)
-    P([[(S((0, .004, .032)), .167 * cab)], [(S((l * .035, -.028, -.07)), .108 * cab) for l in (-1, 1)] + [(S((0, 0, .02)), .15 * cab)], [(S((0, -.05, -.108)), .078 * cab), (S((0, -.03, -.05)), .11 * cab)]], piel_c, vox=.0145)
-    P([(S((0, -.172, -.012)), S((0, -.186, -.026)), .016 * cab, .0225 * cab)], cara_de(piel, [tuple(Vector(S((0, -.2, -.026))) * k)], .05 * cab * k), vox=.0075, suave=2)
+    piel_c = cara_de(piel, [tuple(Vector(S((l * .098, -.12, -.052))) * k) for l in (-1, 1)], .05 * cab * k)
+    P([[(S((0, .008, .03)), .163 * cab), (S((0, .004, .0)), .163 * cab)] + [(S((l * .05, -.012, -.05)), .118 * cab) for l in (-1, 1)]], piel_c, vox=.0145, suave=8)
     for l in (-1, 1):
-        P([(S((l * .164, .014, -.022)), S((l * .172, .02, .022)), .027 * cab, .031 * cab)], carne, vox=.01, suave=2)
-    ojo, brillo = mat('ojo', '#241A1E', rug=.12, grano=0), mat('brillo', '#FFFFFF', grano=0, luz=.9)
-    ceja = mat('pelo2' + pelo, tono(pelo, .8), rug=.8, grano=0)
+        P([(S((l * .163, .016, -.03)), S((l * .167, .02, .0)), .024 * cab, .027 * cab)], carne, vox=.01, suave=2)
+    P([(S((0, FRENTE(0, -.03) - .003, -.03)), S((0, FRENTE(0, -.03) - .008, -.033)), .0145 * cab, .0165 * cab)], cara_de(piel, [tuple(Vector(S((0, -.19, -.03))) * k)], .045 * cab * k), vox=.0065, suave=2)
+    ojo, brillo = mat('ojo', '#2A1D24', rug=.18, grano=0), mat('brillo', '#FFFFFF', grano=0, luz=.9)
+    ceja = mat('pelo2' + pelo, tono(pelo, .82), rug=.8, grano=0)
+    en = lambda a, c_, fuera_=0: S((a, FRENTE(a, c_) - fuera_, c_))
     for l in (-1, 1):
-        ex = l * .061
-        P([(S((ex, -.1455, .004)), S((ex, -.1465, .03)), .0235 * cab, .0235 * cab)], ojo, vox=.006, suave=1)
-        P([(S((ex + .008, -.1675, .033)), S((ex + .0085, -.1675, .034)), .0068 * cab, .0068 * cab)], brillo, vox=.003, suave=0)
-        P([(S((l * .034, -.162, .088)), S((l * .064, -.158, .1)), .0075, .0092), (S((l * .064, -.158, .1)), S((l * .096, -.143, .086)), .0092, .006)], ceja, vox=.0045, suave=0)
+        P([(en(l * .06, -.004, -.004), en(l * .06, .016, -.004), .0165 * cab, .0165 * cab)], ojo, vox=.005, suave=1)
+        P([(en(l * .06 + .006, .02, .0095), en(l * .06 + .0062, .0205, .0095), .0052 * cab, .0052 * cab)], brillo, vox=.0026, suave=0)
+        P([(en(l * .042, .075), en(l * .062, .08), .0052 * cab, .006 * cab), (en(l * .062, .08), en(l * .082, .073), .006 * cab, .0046 * cab)], ceja, vox=.005, suave=1)
         if mujer:       # pestañas
-            P([(S((l * .078, -.157, .036)), S((l * .097, -.15, .05)), .0058, .0035)], ojo, vox=.0035, suave=0)
-    boca = [S((-.043 + .086 * i / 6, -.158 + .014 * abs(i - 3) / 3, -.079 - .021 * math.sin(math.pi * i / 6))) for i in range(7)]
-    P([(a, b, .0082, .0082) for a, b in zip(boca, boca[1:])], mat('boca', '#8E342E', rug=.5, grano=0), vox=.0045, suave=0)
-    pelos(peinado, S, P, pelo, cab, Random(pelo + ropa))
+            P([(en(l * .072, .022, .004), en(l * .087, .032, .004), .0046 * cab, .003 * cab)], ojo, vox=.0035, suave=0)
+    boca = [en(-.034 + .068 * i / 8, -.07 - .019 * math.sin(math.pi * i / 8), .0035) for i in range(9)]
+    P([(a, b, .0062 * cab, .0062 * cab) for a, b in zip(boca, boca[1:])], mat('boca', '#9A3B35', rug=.5, grano=0), vox=.0045, suave=0)
+    con_gorro = .3 < extra < .42 and not oficio and peinado not in ('mono', 'tupe', 'rizado')
+    pelos(peinado, S, P, pelo, cab, Random(pelo + ropa), con_gorro)
     # ---- gorro, gafas, bufanda
     if gafas and not nino:
         mo = mat('montura', '#2B2140', rug=.3, grano=0)
         for l in (-1, 1):
-            curva([W(S((l * .063 + .042 * math.cos(t), -.176 + .012 * abs(math.cos(t)), .016 + .038 * math.sin(t)))) for t in [math.pi * i / 6 for i in range(12)]], .0052 * k, mo, cerrada=True)
-            curva([W(S((l * .105, -.164, .02))), W(S((l * .15, -.09, .025))), W(S((l * .176, .0, .02)))], .0048 * k, mo)
-        curva([W(S((-.022, -.178, .02))), W(S((0, -.186, .026))), W(S((.022, -.178, .02)))], .0048 * k, mo)
-    if .3 < extra < .42 and not oficio and peinado not in ('mono', 'tupe', 'rizado'):      # gorro de punto
+            curva([W(en(l * .061 + .04 * math.cos(t), .006 + .037 * math.sin(t), .012)) for t in [math.pi * i / 8 for i in range(16)]], .0062 * k, mo, cerrada=True)
+            curva([W(en(l * .101, .012, .012)), W(S((l * .15, -.09, .015))), W(S((l * .176, .0, .012)))], .0055 * k, mo)
+        curva([W(en(-.021, .012, .012)), W(en(0, .017, .014)), W(en(.021, .012, .012))], .0055 * k, mo)
+    if con_gorro:      # gorro de punto
         gp = prenda(acento, 'jersey', otro, k)
-        P([[(S((0, .02, .095)), .172 * cab), (S((0, .035, .17)), .11 * cab)]], gp, vox=.015)
-        P([(S((.168 * math.sin(a), .022 - .172 * math.cos(a), .1)), S((.168 * math.sin(b), .022 - .172 * math.cos(b), .1)), .026 * cab, .026 * cab) for a, b in [(i * .628, i * .628 + .628) for i in range(10)]], prenda(tono(acento, .85), 'lisa', otro, k), vox=.012, suave=2)
-        P([(S((0, .05, .285)), S((0, .05, .286)), .04 * cab, .04 * cab)], prenda(otro, 'lisa', acento, k), vox=.01, suave=0)
+        P([[(S(q), .012 * cab) for q in casco(.176, (0, .012, .035), (0, -.25, 1), .075)]], gp, vox=.014, suave=4)
+        P([(S((.172 * math.sin(a), .012 - .172 * math.cos(a), .085 - .043 * math.cos(a))), S((.172 * math.sin(b), .012 - .172 * math.cos(b), .085 - .043 * math.cos(b))), .027 * cab, .027 * cab) for a, b in [(i * .628, i * .628 + .628) for i in range(10)]], prenda(tono(acento, .85), 'lisa', otro, k), vox=.012, suave=3)
+        P([(S((0, .03, .235)), S((0, .03, .236)), .036 * cab, .036 * cab)], prenda(otro, 'lisa', acento, k), vox=.01, suave=1)
     elif .42 < extra < .55 and not nino and not oficio:      # bufanda
         bf = prenda(acento, 'rayas' if mujer else 'lisa', tono(acento, 1.4), k)
-        P([(tuple(Vector((.092 * math.sin(a), -.085 * math.cos(a), 1.15 + .012 * math.cos(a)))), tuple(Vector((.092 * math.sin(b), -.085 * math.cos(b), 1.15 + .012 * math.cos(b)))), .036, .036) for a, b in [(i * .785, i * .785 + .785) for i in range(8)]], bf, vox=.014, suave=3)
-        P([[((lado * .045, -.125, 1.12), .026), ((lado * .06, -.165, .9), .024), ((lado * .095, -.155, .9), .024)]], bf, vox=.012, suave=2)
+        P([(tuple(Vector((.108 * math.sin(a), -.1 * math.cos(a), 1.135 + .01 * math.cos(a)))), tuple(Vector((.108 * math.sin(b), -.1 * math.cos(b), 1.135 + .01 * math.cos(b)))), .042, .042) for a, b in [(i * .785, i * .785 + .785) for i in range(8)]], bf, vox=.014, suave=4)
+        P([[((lado * .045, -.135, 1.12), .03), ((lado * .06, -.168, .92), .028), ((lado * .095, -.158, .92), .028)]], bf, vox=.012, suave=3)
 
 
-def pelos(tipo, S, P, color, cab, r):
-    """el pelo, a mechones: cada uno es una forma blanda y todos se funden sin perder el surco"""
+def FRENTE(a, c):
+    """dónde está la piel de la cara a esa altura: los rasgos se apoyan en ella, no flotan"""
+    r = 0
+    for t in [i / 12 for i in range(13)]:
+        for l in (-1, 0, 1):        # del casco a los mofletes, como el casco convexo que los une
+            cx, cy, cz, rr = l * .05 * t, .006 - .018 * t, .015 - .065 * t, .163 - .045 * t
+            q = rr * rr - (a - cx) ** 2 - (c - cz) ** 2
+            if q > 0:
+                r = min(r, cy - math.sqrt(q))
+    return r + .002
+
+
+def casco(r, centro, n, d):
+    """los puntos de una bola que quedan por encima de un plano (n · p > d): el pelo y los gorros nacen de ahí"""
+    n, ps = Vector(n).normalized(), []
+    for i in range(420):
+        u, a = 1 - 2 * (i + .5) / 420, i * 2.39996
+        q = Vector((math.cos(a) * math.sqrt(1 - u * u), math.sin(a) * math.sqrt(1 - u * u), u)) * r + Vector(centro)
+        if q.dot(n) > d:
+            ps.append(tuple(q))
+    return ps
+
+
+def pelos(tipo, S, P, color, cab, r, gorro=False):
+    """el pelo, de pocas formas y grandes: un casco liso que deja la cara libre y, encima, el peinado"""
     m = mechon(color)
     c = lambda a, b, ra, rb: (S(a), S(b), ra * cab, rb * cab)
+    B = lambda *q: [(S(p), rr * cab) for p, rr in q]
+    cas = lambda alto=.052, cae=.62: [(S(q), .012 * cab) for q in casco(.169, (0, .012, .03), (0, cae, 1), alto)]
     lado = r.choice((-1, 1))
-    nuca = [c((0, .035, .072), (0, .062, .015), .166, .156), c((-.05, .005, .13), (.05, .005, .13), .104, .104)]
-    # flequillo: mechones desde la raya hacia los lados
-    raya = lado * .055
-    def flequillo(cae, grueso=.044, hasta=.15, z0=.178):
-        q = []
-        for i in range(7):
-            t = -1 + 2 * i / 6
-            px = raya + (hasta * (1 if t > 0 else -1) - raya) * abs(t) ** .8
-            q.append(c((raya * (1 - abs(t) * .5) + px * .22, -.055, z0 + .014 * (1 - abs(t))), (px, -.128 + .085 * abs(t) ** 1.5, .118 - cae * abs(t) - .006 * (i % 2)), grueso, grueso * .74))
-        return q
-    pat = lambda largo: [c((l * .15, -.03, .075), (l * .158, -.022, largo), .038, .024) for l in (-1, 1)]
+    liso = dict(vox=.0125, suave=7)
     if tipo == 'calvo':
-        P([c((l * .13, .06, -.0), (l * .06, .135, -.01), .06, .06) for l in (-1, 1)], m)
-        P([c((l * .115, -.07, -.085), (l * .06, -.12, -.135), .034, .044) for l in (-1, 1)] + [c((-.06, -.12, -.135), (.06, -.12, -.135), .044, .044), c((-.045, -.168, -.052), (.045, -.168, -.052), .017, .017)], m, vox=.012, suave=2)
+        P([[*B(((l * .14, .05, .03), .036), ((l * .15, .03, -.03), .034), ((l * .09, .125, -.05), .05), ((l * .08, .13, .02), .045))] for l in (-1, 1)] + [B(((-.08, .13, -.05), .05), ((.08, .13, -.05), .05), ((-.08, .13, .02), .045), ((.08, .13, .02), .045))], m, **liso)
+        P([c((l * .006, FRENTE(0, -.052) - .004, -.052), (l * .042, FRENTE(.042, -.058) - .002, -.06), .0135, .0095) for l in (-1, 1)], m, vox=.008, suave=2)
         return
-    if tipo == 'corto':
-        P(nuca + flequillo(.035) + pat(-.0), m, vox=.0125, suave=5)
+    # el flequillo: ondas anchas que salen de la raya
+    def onda(x0, x1, z1, g=.05, y1=None):
+        return c((x0, -.075, .165), (x1, (FRENTE(min(max(x1, -.13), .13), z1) + .012) if y1 is None else y1, z1), g, g * .62)
+    pat = [B(((l * .152, -.03, .07), .03), ((l * .16, -.022, .0), .02), ((l * .15, .02, .05), .034)) for l in (-1, 1)]
+    if gorro:           # bajo el gorro solo asoman las patillas y la nuca
+        base = [B(((-.08, .11, -.05), .06), ((.08, .11, -.05), .06), ((-.11, .07, .02), .05), ((.11, .07, .02), .05))] + pat
+    else:
+        base = [cas()]
+    if tipo in ('corto', 'barba'):
+        P(base + pat + ([] if gorro else [onda(-lado * .07, lado * .01, .105, .05), onda(-lado * .06, lado * .08, .095, .052), onda(-lado * .03, lado * .135, .07, .05, -.085), onda(-lado * .09, -lado * .1, .1, .045), onda(-lado * .1, -lado * .148, .07, .04, -.07)]), m, **liso)
+        if tipo == 'barba':
+            arco = [(math.sin(a) * .148, -.012 - math.cos(a) * .1, -.05 - .075 * max(0, math.cos(a)) ** .7) for a in [-1.75 + 3.5 * i / 10 for i in range(11)]]
+            P([c(a, b, .034, .034) for a, b in zip(arco, arco[1:])] + [B(((-.045, -.1, -.125), .036), ((.045, -.1, -.125), .036), ((0, -.085, -.15), .04))], m, vox=.0115, suave=5)
+            P([c((l * .004, FRENTE(0, -.052) - .003, -.053), (l * .044, FRENTE(.044, -.06) - .001, -.063), .0135, .009) for l in (-1, 1)], m, vox=.008, suave=2)
     elif tipo == 'tupe':
-        P(nuca + [c((-.1 + .05 * i, -.08, .15), (-.085 + .05 * i + lado * .03, -.115, .212 - .012 * abs(i - 2)), .05, .042) for i in range(5)] + pat(.01), m, vox=.0125, suave=5)
-    elif tipo == 'barba':
-        P(nuca + flequillo(.02, .046) + pat(-.03), m, vox=.0125, suave=5)
-        P([c((l * .142, -.045, -.035), (l * .1, -.09, -.115), .03, .036) for l in (-1, 1)] + [c((l * .1, -.09, -.115), (l * .03, -.128, -.15), .036, .044) for l in (-1, 1)] + [c((l * .008, -.17, -.054), (l * .055, -.156, -.066), .014, .012) for l in (-1, 1)], m, vox=.011, suave=2)
-    elif tipo == 'melena':
-        P(nuca + flequillo(.03) + [c((l * .15, -.03, .09), (l * .178, -.01, -.075), .056, .056) for l in (-1, 1)] + [c((l * .178, -.01, -.075), (l * .145, -.035, -.135), .056, .036) for l in (-1, 1)] + [c((-.12, .09, -.06), (.12, .09, -.06), .09, .09), c((-.1, .09, -.12), (.1, .09, -.12), .066, .066)], m, vox=.013, suave=5)
-    elif tipo in ('largo', 'coleta'):
-        q = nuca + flequillo(.045)
-        if tipo == 'largo':
-            for l in (-1, 1):
-                q += [c((l * .15, -.02, .08), (l * .172, .0, -.1), .054, .05), c((l * .172, .0, -.1), (l * .15, -.05, -.24), .05, .042), c((l * .15, -.05, -.24), (l * .165, -.075, -.33), .042, .024),
-                      c((l * .09, .1, -.02), (l * .1, .11, -.3), .085, .055)]
-            q.append(c((0, .12, -.05), (0, .125, -.33), .09, .06))
+        P(base + pat + [B(((-.075, -.09, .15), .05), ((.075, -.09, .15), .05), ((lado * .06, -.105, .2), .05), ((-lado * .05, -.085, .185), .045), ((0, .02, .185), .05)), B(((lado * .06, -.105, .2), .05), ((lado * .115, -.075, .19), .036), ((lado * .1, -.02, .17), .04))], m, **liso)
+    elif tipo in ('melena', 'largo'):
+        baja, abre = (-.115, .165) if tipo == 'melena' else (-.25, .16)
+        q = [B(((l * .13, .02, .09), .06), ((l * abre, .005, -.02), .05), ((l * (abre - .008), -.012, baja), .042), ((l * .1, .09, baja), .05), ((l * .1, .1, .05), .07)) for l in (-1, 1)]
+        q.append(B(((-.1, .1, .05), .07), ((.1, .1, .05), .07), ((-.09, .1, baja), .05), ((.09, .1, baja), .05)))
+        if tipo == 'melena':
+            flequillo = [B(((x0 * .6, -.06, .16), .05), ((x1 * .6, -.06, .16), .05), ((x0, FRENTE(x0, .1) + .012, .098), .026), ((x1, FRENTE(x1, .1) + .012, .098), .026)) for x0, x1 in ((-.118, -.052), (-.03, .032), (.054, .118))]       # recto
         else:
-            q += pat(-.02) + [c((0, .19, .12), (lado * .06, .25, .0), .062, .062), c((lado * .06, .25, .0), (lado * .11, .22, -.2), .062, .03)]
-        P(q, m, vox=.013, suave=5)
-        if tipo == 'coleta':
-            P([c((0, .175, .13), (0, .18, .125), .05, .05)], mat('goma', '#B93A32', rug=.7, grano=0), vox=.012, suave=1)
+            flequillo = [B(((-lado * .045, -.07, .17), .044), ((lado * .05, -.09, .15), .042), ((lado * .125, -.095, .075), .034), ((lado * .145, -.05, .06), .034)), B(((-lado * .045, -.07, .17), .044), ((-lado * .11, -.085, .105), .036), ((-lado * .145, -.05, .06), .034))]      # a un lado
+        P(base + q + ([] if gorro else flequillo), m, **liso)
+    elif tipo == 'coleta':
+        P(base + pat + [onda(-lado * .05, lado * .06, .105, .046), onda(-lado * .03, lado * .13, .07, .044, -.09), onda(-lado * .07, -lado * .125, .075, .042, -.09)], m, **liso)
+        P([c((0, .165, .1), (lado * .04, .235, .03), .05, .058), c((lado * .04, .235, .03), (lado * .07, .215, -.13), .058, .022)], m, **liso)
+        P([c((0, .165, .115), (0, .172, .11), .044, .044)], mat('goma', '#B93A32', rug=.7, grano=0), vox=.012, suave=1)
     elif tipo == 'mono':
-        P(nuca + flequillo(.05, .04) + pat(-.0), m, vox=.0125, suave=5)
-        P([c((.045 * math.cos(a), .06 + .045 * math.sin(a), .235 + .012 * i), (.045 * math.cos(a + 1.1), .06 + .045 * math.sin(a + 1.1), .245 + .012 * i), .046, .046) for i, a in enumerate((0, 1.2, 2.4, 3.6, 4.8))], m, vox=.012, suave=2)
+        P(base + pat + [onda(-lado * .02, lado * .125, .075, .042, -.095), onda(-lado * .04, lado * .05, .11, .042), onda(-lado * .06, -lado * .125, .078, .042, -.095)], m, **liso)
+        P([c((0, .035, .235), (0, .035, .243), .066, .066)], m, vox=.012, suave=4)
+        P([c((.052 * math.cos(a), .035 + .052 * math.sin(a), .192), (.052 * math.cos(a + .8), .035 + .052 * math.sin(a + .8), .192), .013, .013) for a in [i * .8 for i in range(8)]], mat('goma', '#B93A32', rug=.7, grano=0), vox=.01, suave=1)
     elif tipo == 'rizado':
         q = Random(color + str(lado))
         rizos = []
-        for i in range(46):
-            a, e = q.uniform(0, 6.283), q.uniform(-.25, 1.5)
-            d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-            if d.y < -.35 and d.z < .6:
-                continue
-            v = d * q.uniform(.18, .2) + Vector((0, .03, .045))
-            rizos.append(c(tuple(v), tuple(v * 1.04), q.uniform(.036, .052), .038))
-        P(nuca + rizos, m, vox=.0125, suave=1)
+        for i, p in enumerate(casco(.166, (0, .015, .045), (0, .55, 1), .085)[::7]):
+            rizos.append(c(p, tuple(Vector(p) * 1.05), q.uniform(.05, .062), .046))
+        P(base + pat + rizos, m, vox=.0125, suave=3)
 
 
 def mechon(color):
@@ -495,11 +527,11 @@ def mechon(color):
     mp.inputs['Scale'].default_value = (64, 64, 6)
     ru.inputs['Scale'].default_value = 1
     ru.inputs['Detail'].default_value = 3
-    bp.inputs['Strength'].default_value = .4
-    bp.inputs['Distance'].default_value = .008
+    bp.inputs['Strength'].default_value = .18
+    bp.inputs['Distance'].default_value = .006
     mx.data_type = 'RGBA'
     q = [i for i in mx.inputs if i.type == 'RGBA']
-    q[0].default_value, q[1].default_value = lin(tono(color, .7)), lin(tono(color, 1.1))
+    q[0].default_value, q[1].default_value = lin(tono(color, .86)), lin(tono(color, 1.07))
     nt.links.new(tc.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], ru.inputs['Vector']); nt.links.new(ru.outputs[0], bp.inputs['Height'])
     nt.links.new(ru.outputs[0], mx.inputs[0]); nt.links.new(next(o for o in mx.outputs if o.type == 'RGBA'), b.inputs['Base Color']); nt.links.new(bp.outputs[0], b.inputs['Normal'])
     return m

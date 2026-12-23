@@ -122,3 +122,11 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.
 - **El dossier y los protocolos (PDF) no se tocan aquí**: se escriben en `../Documentos/*.md` y `python ../Documentos/generar.py [dossier|seguridad|calidad]` deja
   el PDF, sus tres hojas (`documentos/*-1..3.webp`, `dossier/dossier-1..3.webp`) y el número de páginas (`<span data-doc="…">`) en su sitio.
+- **Cada página tiene su cielo** (23 dic. 2026): `--c1`, `--c2`, `--c3` y `--fondo` por `body.pagina-…` en `css/barrio.css`. Oscuro y liso donde se lee; el color, detrás de los
+  tejados. Al cambiar uno, medir el contraste de `.b-texto` y `.b-baja` con el fondo de verdad (axe no mide sobre degradados: los da por «incompletos»).
+- **Un sitio grande se lo gana quien explica algo**: el pie de Mantenimiento llevaba unos engranajes enormes que no decían nada (lo dijo el CEO) y ahora lleva un día de revisiones, hora a hora.
+- **La gente es de juguete** (`persona()` en `3d/piezas.py`): cabeza grande, ojos pequeños y nada de facetas. Para cambiar solo a la gente de una portada no hace falta rehacerla: se
+  renderiza su franja (`ZONA=x0,x1,z0,z1`, varias con «;») y se pega encima con el borde difuminado.
+- **Los botones de WhatsApp y del asistente nunca pisan el texto**: a 1366 px caben justo en el margen; por debajo de 1360 se apartan al bajar (`css/muelle.css`).
+- **El vídeo de Inicio** sale de `Recursos_ImpactWere/Marca/videos/presentacion-impactwere/` (HyperFrames) y usa los renders de esta web: si cambia la calle o la gente, `herramientas/preparar.py`,
+  `herramientas/escenas.py` y volver a grabarlo.

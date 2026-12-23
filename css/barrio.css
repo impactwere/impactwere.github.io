@@ -32,10 +32,19 @@ main{overflow:clip;font-size:17.5px}
 /* ---------- la portada de cada página: la pantalla entera, y nada más. Manda el titular, a todo lo ancho; abajo a la derecha, pequeño y en
    penumbra, su edificio; abajo a la izquierda, lo que viene al bajar (.b-baja) ----------
    La calle va en su propia ventana (.b-ventana), con el lado del texto y los bordes fundidos: nunca hay dibujo detrás de una letra. */
-.b-hero{--u:max(2.32vw,min(2.6vw,4.4svh));position:relative;min-height:100vh;min-height:100svh;padding-bottom:96px;overflow:hidden;background:linear-gradient(90deg,var(--fondo) 44%,transparent 76%),linear-gradient(var(--fondo) 44%,#1B1140 86%,var(--fondo) 99%)}
+.b-hero{--u:max(2.32vw,min(2.6vw,4.4svh));position:relative;min-height:100vh;min-height:100svh;padding-bottom:96px;overflow:hidden;background:linear-gradient(transparent 84%,var(--fondo) 99%),linear-gradient(90deg,var(--c1) 42%,transparent 74%),linear-gradient(var(--c1) 12%,var(--c2) 48%,var(--c3) 74%,var(--c1) 92%)}
+/* el cielo de cada página: el mismo atardecer, a otra hora. Liso y oscuro donde se lee; el color sale detrás de los tejados. --fondo, el del
+   resto de la página, es el mismo tono, más hondo: al bajar no se pasa del color al negro */
+body:not(.en-calle){--c1:#170F3D;--c2:#4C2A86;--c3:#C96A8E;--fondo:#0D0824}
+body.pagina-servicios{--c1:#1A0F40;--c2:#5E2B86;--c3:#EC8468;--fondo:#0F0826}
+body.pagina-mantenimiento{--c1:#0C1838;--c2:#1C4A78;--c3:#5DAFAE;--fondo:#070F26}
+body.pagina-seguridad{--c1:#0D1440;--c2:#263A93;--c3:#8C7BE0;--fondo:#080C28}
+body.pagina-calidad{--c1:#121240;--c2:#3A3496;--c3:#C284CE;--fondo:#0A0A28}
+body.pagina-contratar{--c1:#1D0F40;--c2:#702E84;--c3:#F2996F;--fondo:#110826}
+body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .b-ventana{position:absolute;inset:0;overflow:hidden;--orilla:linear-gradient(90deg,transparent 50%,#000 66%),linear-gradient(transparent 36%,#000 54% 84%,transparent 97%);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect;view-transition-name:calle}
-.b-hero .c-plano{--u:inherit;left:77%;bottom:calc(-.9*var(--u));width:calc(28*var(--u));opacity:.7}
-.b-hero .c-plano::before{opacity:.6}
+.b-hero .c-plano{--u:inherit;left:77%;bottom:calc(-.9*var(--u));width:calc(28*var(--u))}
+.b-hero .c-plano::before{opacity:.5}
 .b-texto{position:relative;z-index:4;width:100%;padding-top:clamp(112px,19svh,216px);view-transition-name:portada}
 .b-texto>*{max-width:min(560px,44vw)}
 .b-texto h1{max-width:13em;font-size:clamp(46px,min(6.2vw,11svh),98px);font-weight:800;line-height:1;letter-spacing:-.03em}
@@ -119,8 +128,8 @@ main{overflow:clip;font-size:17.5px}
 .menu-abierto .con-cajon .barra{border-radius:20px}
 /* fichas, una por fila: primero lo que hay que leer, en grande, y al final su escena, en pequeño */
 .b-fichas{list-style:none;max-width:var(--ancho);margin:clamp(36px,6vh,64px) auto 0;padding:0 22px;display:grid;gap:clamp(48px,8vh,84px)}
-.b-fichas>li{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,16vw,220px);gap:0 clamp(28px,4.4vw,68px);align-items:center;scroll-margin-top:96px}
-.b-fichas img{width:100%;height:auto;object-fit:cover;border-radius:16px;opacity:.78}
+.b-fichas>li{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,29vw,400px);gap:0 clamp(28px,4.4vw,68px);align-items:center;scroll-margin-top:96px}
+.b-fichas img{width:100%;height:auto;object-fit:cover;border-radius:20px}
 .b-sec .b-fichas h3{font-size:clamp(28px,2.9vw,42px);line-height:1.08}
 .b-fichas p{margin:14px 0 0;color:var(--suave);font-size:clamp(18px,1.4vw,20.5px);max-width:32em}
 .b-sec{position:relative;padding-top:var(--aire)}
@@ -139,7 +148,7 @@ main{overflow:clip;font-size:17.5px}
 .b-escena>img{width:100%;height:auto}
 /* ---------- la tarjeta del robot: cierra cada página pidiendo la demo ---------- */
 .cierre-pag{position:relative;z-index:1;padding-top:var(--aire)}
-.cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(190px,17.5vw,248px);border-radius:28px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
+.cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(208px,19.4vw,272px);border-radius:28px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
 .cierre-robot.obj3d{position:absolute;left:clamp(0px,1.2vw,22px);bottom:-10px;width:clamp(168px,16vw,224px);height:auto;aspect-ratio:1;margin:0;animation:none}
 .cierre-caja h2{font-size:clamp(30px,3.3vw,50px);line-height:1.06;letter-spacing:-.02em;max-width:17ch}
 .cierre-caja p{margin:14px 0 0;color:var(--tinta);font-size:clamp(18px,1.4vw,20px);max-width:44ch}
@@ -169,10 +178,10 @@ main{overflow:clip;font-size:17.5px}
 @media (max-width:760px),(max-width:1100px) and (orientation:portrait){
   /* el edificio ocupa justo lo que deja el texto (412px + 30vw: tres líneas de titular, tres de texto y dos botones) para que la portada quepa entera
      también con las barras del navegador puestas (un iPhone se queda en unos 660 px de alto). --pie: el sitio de .b-baja */
-  .b-hero{--pie:66px;--u:clamp(12px,calc((100svh - 412px - 30vw)/10.2),max(5vw,min(6.8vw,3.3svh)));padding-bottom:calc(10.2*var(--u) + var(--pie));background:linear-gradient(var(--fondo) 52%,#1B1140 88%,var(--fondo) 99%)}
-  .b-ventana{inset:auto 0 var(--pie);height:calc(11*var(--u));--orilla:linear-gradient(90deg,transparent calc(50% - 6.3*var(--u)),#000 calc(50% - 3.6*var(--u)) calc(50% + 3.6*var(--u)),transparent calc(50% + 6.3*var(--u))),linear-gradient(transparent,#000 22% 80%,transparent 99%)}
+  .b-hero{--pie:66px;--u:clamp(12px,calc((100svh - 412px - 30vw)/10.2),max(5vw,min(6.8vw,3.3svh)));padding-bottom:calc(10.2*var(--u) + var(--pie));background:linear-gradient(transparent 86%,var(--fondo) 99%),linear-gradient(var(--c1) 38%,var(--c2) 64%,var(--c3) 84%)}
+  .b-ventana{inset:auto 0 var(--pie);height:calc(11*var(--u));--orilla:linear-gradient(90deg,#0006,#000 calc(50% - 4.4*var(--u)) calc(50% + 4.4*var(--u)),#0006),linear-gradient(#000 82%,transparent 99%)}   /* la calle, de lado a lado; los vecinos, a media luz */
   .b-hero .c-plano{left:50%;bottom:calc(-1.1*var(--u))}
-  .b-hero .c-plano picture{left:41.07%;width:46.43%;right:auto}   /* la foto es el recorte de los 13 m del centro */
+  .b-hero .c-plano picture{left:7.143%;width:114.286%;right:auto}   /* la foto es el recorte de los 32 m del centro */
   .b-texto{padding-top:clamp(84px,14svh,150px)}
   .b-baja{bottom:14px}
   .b-baja{padding-right:132px}   /* a la derecha están los dos botones redondos */
@@ -184,12 +193,11 @@ main{overflow:clip;font-size:17.5px}
 @media (max-width:720px){
   /* la escena, pequeña, al lado del título; lo que se lee, a todo lo ancho */
   .b-fichas{gap:52px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
-  .b-nota .c-ir{margin-left:0}
-  .b-fichas>li{grid-template-columns:minmax(0,1fr) 92px;gap:0 18px}
+  .b-fichas>li{grid-template-columns:minmax(0,1fr) 116px;gap:0 18px}
   .b-fichas>li>div{display:contents}
   .b-fichas>li>*,.b-fichas>li>div>p{grid-column:1/-1}
   .b-fichas>li>div>h3{grid-area:1/1}
-  .b-fichas>li>img{grid-area:1/2;border-radius:12px}
+  .b-fichas>li>img{grid-area:1/2;border-radius:14px}
   .b-sec h2{font-size:clamp(34px,9.6vw,50px)}
   .c-astro{left:auto;right:9vw;top:44svh}
   .c-astro.luna{right:9vw;top:27svh}

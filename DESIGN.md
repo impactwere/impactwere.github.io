@@ -11,25 +11,29 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 | Inicio | el local del visitante | la noche entera (apartado siguiente) |
 | Servicios | el mercado | seis puestos, uno por servicio, y la carta de funciones |
 | Plantillas | diecisiete locales en fila, con el nombre de cada plantilla y tienda | el escaparate con la web de verdad detrás del cristal, su vídeo y su panel |
-| Mantenimiento | la relojería (el reloj da la hora de verdad) | el taller por dentro, con los engranajes en 3D |
+| Mantenimiento | la relojería (el reloj da la hora de verdad) | un día de vigilancia: cinco servicios y sus 24 comprobaciones, con el aviso de una caída |
 | Seguridad | el banco | la cámara acorazada: un cerrojo se cierra con cada apartado |
-| Calidad | la sastrería | la mesa de cortar y las medidas de cada web |
+| Calidad | la sastrería | el probador: una sastra y el robot miden una web en su caballete |
 | Contratar | un local en obras | el mismo local en cuatro fases, de vacío a abierto, y el recibo |
 | Nosotros y Aviso legal | la oficina de ImpactWere | el equipo y el formulario |
 | Webs por sector | el local de ese oficio, entre sus vecinos | |
 | Error 404 | el solar | |
 
 **Primero se lee, luego se mira** (el usuario lo pidió dos veces, el 22 y el 23 de diciembre de 2026). El texto y lo que se ofrece mandan en
-cada pantalla; los dibujos y los modelos acompañan, pequeños y en penumbra. En la práctica:
+cada pantalla; los dibujos y los modelos acompañan, pequeños y limpios. En la práctica:
 
 - El titular es siempre lo más grande de la pantalla, y ninguna escena ocupa más que el texto al que acompaña.
-- Los dibujos van a un lado o al final de su fila, con `opacity` entre .6 y .85. Se encienden del todo solo al ir a pulsarlos.
+- Los dibujos van a un lado o al final de su fila, en su propia ventana y a pleno color: lo que los calla es el tamaño y el fondo liso, no la penumbra.
+- **Cada escena de cerca enseña una sola cosa sobre un fondo de un color** (`plato()` en `3d/barrio.py`): nada de tenderetes, suelos ni atrezo que no
+  diga nada. Un puesto = un objeto que se entiende sin leer (dos mensajes, una bolsa y su caja, una web, un gráfico, un móvil, un pulso).
+- **Un sitio grande se lo gana quien explica algo.** Mantenimiento tenía unos engranajes en 3D con medio taller y no contaban nada (lo dijo el usuario el
+  23 de diciembre de 2026): ahora está `.p-dia`, que enseña qué se vigila, cada cuánto y qué pasa cuando algo falla. Se ve una vez y se puede repetir.
 - Lo que sí es contenido se queda a su tamaño y a plena luz: el móvil que contesta, las webs de ejemplo, el vídeo, el panel y los PDF.
 - Al añadir una escena, la prueba es entornar los ojos: si lo primero que se ve es el dibujo, es demasiado grande o demasiado claro.
 
 **Siempre igual, para no perderse.** Arriba, la portada: el titular a todo lo ancho, sobre liso, y debajo una frase, un botón y un enlace;
 abajo a la derecha, pequeño y a media luz, su edificio a la hora azul (centro al 77 % del ancho). **Ocupa la pantalla entera y no asoma nada
-más** (lo pidió el usuario el 23 de diciembre de 2026); abajo a la izquierda, una sola línea dice qué viene al bajar (`.b-baja`). En el teléfono y en la tableta de pie, el texto arriba y el edificio debajo. **Nunca hay dibujo detrás de una letra**:
+más** (lo pidió el usuario el 23 de diciembre de 2026); abajo a la izquierda, una sola línea dice qué viene al bajar (`.b-baja`). En el teléfono y en la tableta de pie, el texto arriba y debajo la calle, **de lado a lado** y con los vecinos a media luz (un edificio suelto con los bordes borrados parecía un recorte sucio). **Nunca hay dibujo detrás de una letra**:
 la imagen va en su ventana (`.b-ventana`), con los bordes fundidos a `--fondo`. Al bajar, las cosas en detalle: fichas a una por fila
 (`.b-fichas`: el texto y, al final, su escena en pequeño), la entrada con su escena al lado (`.p-entrada`) y, en las páginas con tres
 apartados o más, el cajón (`.b-indice`): sale de debajo de la cabecera al dejar atrás la portada, con el apartado que se lee subrayado, y se
@@ -61,7 +65,7 @@ local del centro. Al bajar se hace de noche, los demás cierran y el suyo sigue 
 | 3. El escaparate | páginas web | abrir la web de ejemplo del oficio elegido |
 | 4. El reparto | tienda online | (la furgoneta llega con su nombre) |
 | 5. La trastienda | panel y apps | ver la agenda del oficio elegido |
-| 6. El cine de verano | el vídeo de un minuto | verlo |
+| 6. El cine de verano | el vídeo: esta misma calle contada en 50 segundos con una sola clienta | verlo |
 | 7. La ronda | mantenimiento y seguridad | llevar el farol con el ratón |
 | 8. El amanecer | la petición de demo | pedirla (el nombre viaja al formulario) |
 
@@ -94,7 +98,8 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
 
 | Papel | Valor |
 |---|---|
-| fondo | `--fondo` #06040C |
+| fondo de Inicio | `--fondo` #06040C |
+| fondo de cada página | su propio azul o violeta oscuro (`body.pagina-x{--fondo;--c1;--c2;--c3}` en `css/barrio.css`); `--c1`-`--c3` son el cielo de su portada y `--fondo`, el mismo tono más hondo |
 | texto / texto suave | `--tinta` #F1EDFA · `--suave` #D9D0EB |
 | marca (botones, su local) | #8F45FF → #681DDD |
 | enlaces de noche | `--led2` #C59BFF |
@@ -142,7 +147,7 @@ de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen
 el robot. `3d/tiendas.py`, lo de los locales: toldo, escaparate, puerta, el interior y sus muebles (`surtido`, `mostrador`, `cuadro`, `globo`).
 `3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `calle.py` carga los tres.
 
-- **La gente** sale de `persona()`: ropa (`prenda()`: abierta, camisa, rayas, cuadros, jersey, sudadera…), trece posturas (`pose=`), oficio
+- **La gente** son muñecos de juguete: cabeza grande, cara de cuatro rasgos y el pelo en una o dos formas grandes, sin mechones. Sale de `persona()`: ropa (`prenda()`: abierta, camisa, rayas, cuadros, jersey, sudadera…), trece posturas (`pose=`), oficio
   (`oficio='delantal' | 'bata' | 'mono'`) y complementos a suertes. La misma persona sale igual andando que quieta.
 - **Los locales están habitados**: quien trabaja lleva la ropa de su oficio, hay género en las estanterías y, por la puerta, un rincón distinto
   en cada uno (`rincon=` planta, estante, perchero o espejo). Nada de eso puede tapar el rótulo ni la pieza que dice de qué es la tienda.
@@ -160,7 +165,8 @@ en WebP (en AVIF no ganaban nada).
 ```
 blender … -- salida/s-seguridad.png VISTA=sitio:seguridad ESTADO=noche2 ANCHO=2600 MUESTRAS=16         noche2 es la hora azul de las portadas
 blender … -- salida/t-taller.png VISTA=tienda:taller ESTADO=noche2 ANCHO=700 MUESTRAS=16
-blender … -- salida/p-web.png VISTA=puesto:web ESTADO=noche1 ANCHO=900      fase:0…3 (f-0) · camara:0…7 (c-0) · taller TREN=0 · sastre · vitrina
+blender … -- salida/p-web.png VISTA=puesto:web ESTADO=noche1 ANCHO=900      fase:0…3 (f-0) · camara:0…7 (c-0) · sastre · vitrina
+blender … -- salida/franja.png VISTA=sitio:servicios ESTADO=noche2 ANCHO=2600 ZONA=-18,18,-1.3,2.6      solo la franja de la gente
 python 3d/barrio-web.py salida
 ```
 

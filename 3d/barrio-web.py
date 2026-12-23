@@ -2,10 +2,10 @@
 
   python 3d/barrio-web.py <carpeta con los PNG>
 
-  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600, 2000 y 1200 px) y -m, los 13 m del centro, para el teléfono.
+  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600, 2000 y 1200 px) y -m y -m2, los 32 m del centro, para el teléfono (1240 y 1800 px).
                    En AVIF, y además en WebP la de 2000 y la del teléfono, para los navegadores que no lo abren
   t-<tienda>.png   los locales de la fila de Plantillas
-  p-*.png, f-*.png, c-*.png, taller, sastre, vitrina   las escenas de cerca
+  p-*.png, f-*.png, c-*.png, sastre, vitrina   las escenas de cerca
 Con ellos se monta además pie.webp (la calle del pie). Las medidas se escriben solas en css/barrio.css, entre las marcas «medidas»
 (no tocarlas a mano).
 """
@@ -23,7 +23,7 @@ WEB = pathlib.Path(__file__).parent.parent
 A, CALLE = WEB / 'render' / 'barrio', WEB / 'render' / 'calle'
 A.mkdir(parents=True, exist_ok=True)
 ANCHO, ALTO, BASE = 36, 12.9, -2.75      # los metros que abarca el encuadre de la calle y la altura de su borde de abajo
-PORTADA, MOVIL = (-18, 10), (-6.5, 6.5)  # lo que se ve en las portadas interiores, en metros desde el edificio (css/barrio.css)
+PORTADA, MOVIL = (-18, 10), (-16, 16)  # lo que se ve en las portadas interiores, en metros desde el edificio (css/barrio.css)
 
 
 def guarda(im, nombre, ancho, calidad=80):
@@ -41,8 +41,8 @@ def ligera(im, nombre, ancho):
 
 
 def grande(im, nombre, ancho, movil, calidad=80):
-    """la foto de una portada: en AVIF, que pesa la mitad, a sus cuatro medidas; y en WebP, la de 2000 y la del teléfono, para quien no lo abra"""
-    for sufijo, de, w in (('', im, ancho), ('-2000', im, 2000), ('-1200', im, 1200), ('-m', movil, 1240)):
+    """la foto de una portada: en AVIF, que pesa la mitad, a sus cinco medidas; y en WebP, la de 2000 y la del teléfono, para quien no lo abra"""
+    for sufijo, de, w in (('', im, ancho), ('-2000', im, 2000), ('-1200', im, 1200), ('-m', movil, 1240), ('-m2', movil, 1800)):
         w = min(w, de.width)
         chica = de.resize((w, round(de.height * w / de.width)), Image.LANCZOS)
         chica.save(A / f'{nombre}{sufijo}.avif', quality=60, speed=4)
@@ -109,7 +109,7 @@ def convierte(f):
         ligera(im, n, 700)
     else:
         im = Image.alpha_composite(Image.new('RGBA', im.size, '#100926'), im)      # donde se ve cielo, el de la noche de los apartados
-        guarda(im.convert('RGB'), n, {'p': 900, 'f': 1120, 'c': 1000}.get(n[0] if n[1] == '-' else '', 1920), 80)
+        guarda(im.convert('RGB'), n, {'p': 960, 'f': 1120, 'c': 800}.get(n[0] if n[1] == '-' else '', 1920), 80)
 
 
 with ThreadPoolExecutor(6) as varios:
@@ -125,6 +125,8 @@ def trozo(im, centro, ancho, x0, x1, ppm, z0=BASE, z1=BASE + ALTO):
 
 
 # ---------------------------------------------------------------- la calle del pie, de noche
+if not (DE / 's-mantenimiento.png').exists():
+    sys.exit('sin las portadas no se rehace la calle del pie: se queda como estaba')
 PPM, Z0, Z1 = 38, -.62, 7.7
 noche = Image.open(CALLE / 'noche1.avif').convert('RGBA')
 piezas = [('inicio', noche, 0, ANCHO, 0, 7.4), ('servicios', 's', 0, 0, 0, 16.2), ('plantillas', abre('t-gimnasio'), 0, 7, 0, 7)]

@@ -26,7 +26,7 @@
 .p-vitrina .cambia{opacity:0}
 .p-vitrina video:not(.puesto){opacity:0}
 .pl-movil{position:absolute;z-index:2;right:6.5%;bottom:7%;width:clamp(92px,12.4%,180px);aspect-ratio:9/19;border-radius:clamp(16px,1.9vw,28px);padding:clamp(4px,.45vw,7px);background:#15101F;box-shadow:0 0 0 1px #4A3B6B,0 26px 40px -18px #000}
-.pl-movil-pantalla{position:relative;height:100%;border-radius:clamp(12px,1.55vw,22px);overflow:hidden;background:#fff;container-type:size}
+.pl-movil-pantalla{position:relative;height:100%;border-radius:clamp(12px,1.55vw,22px);overflow:hidden;background:var(--fondo2);container-type:size}
 .pl-movil-pantalla img{width:100%;height:auto;max-width:none;animation:plBaja 26s cubic-bezier(.45,0,.55,1) 1.2s infinite alternate;transition:opacity .35s}
 @keyframes plBaja{0%,14%{transform:translateY(0)}86%,100%{transform:translateY(calc(-100% + 100cqh))}}
 .no-se-ve .pl-movil-pantalla img{animation-play-state:paused}

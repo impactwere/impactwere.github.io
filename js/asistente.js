@@ -1,4 +1,4 @@
-/* Muelle de contacto (abajo a la derecha): teléfono, WhatsApp con su diálogo y el asistente de la web.
+/* Muelle de contacto (abajo a la derecha): WhatsApp con su diálogo y el asistente de la web.
    El asistente es automático y contesta solo con lo que dice esta web (reglas de abajo, sin servidor ni IA externa).
    Lo que no sabe lo pasa a una persona: WhatsApp con la pregunta ya escrita, teléfono o formulario.
    Sin JavaScript quedan el teléfono y el enlace directo a WhatsApp. */

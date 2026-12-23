@@ -263,7 +263,7 @@ a.c-hueco:hover img{transform:scale(1.025)}
   .c-forma .boton{padding:14px 15px;font-size:15.5px}
   .c-forma input{font-size:16px;padding:0 10px}
   .c-astro{left:auto;right:9vw;top:44svh}
-  .c-astro.luna{right:9vw;top:27svh}
+  .c-astro.luna{right:9vw;top:max(34svh,calc(98px + min(34.8vw,162px)))}   /* debajo de las tres líneas del titular, sin tocarlas */
   .c-son br{display:none}
   /* en el recorrido de la calle no hay botones flotantes: salen al acabar */
   .en-calle .muelle{opacity:0;visibility:hidden}
