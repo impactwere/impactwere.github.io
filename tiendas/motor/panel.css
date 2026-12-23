@@ -365,6 +365,7 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .control.mal{background:color-mix(in srgb,#dc2626 10%,var(--fondo));border-color:color-mix(in srgb,#dc2626 45%,transparent)}
 .control.mal .c-ico{background:#dc2626;color:#fff}
 .vivo{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#bfe9cf;padding:6px 10px;border-radius:99px;background:#ffffff12;white-space:nowrap}
+.tono{border:0;cursor:pointer;font:inherit;min-width:32px;min-height:32px;justify-content:center;padding:6px;color:#bfe9cf}.tono svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tono[aria-pressed="false"]{color:#aeb8c9}.tono:hover{background:#ffffff24}.tono:focus-visible{outline:2px solid #1c9be8;outline-offset:2px}
 .vivo i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e80}
 @media (prefers-reduced-motion:no-preference){.vivo i{animation:latido 2s infinite}}
 @keyframes latido{0%{box-shadow:0 0 0 0 #22c55e80}70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
@@ -599,7 +600,8 @@ button.kpi:active{transform:scale(.98)}
   .barra>div:nth-child(2){order:0!important;flex:1 1 auto!important;min-width:0}
   .barra [data-a="reiniciar"]{display:none}
   .barra .vivo,.barra .bot-estado{font-size:0;padding:6px;gap:0}.barra .vivo i{margin:0}
-  .barra .vivo::after{content:"En directo";font-size:11px;margin-left:6px} /* el punto solo no se entendía */
+  .barra .vivo:not(.tono)::after{content:"En directo";font-size:11px;margin-left:6px} /* el punto solo no se entendía */
+  .barra .tono{display:none} /* en el móvil no cabe sin cortar el nombre: se silencia con los botones del teléfono */
   .barra a.p{padding:7px 10px}
   .pest{gap:4px;padding:8px 10px 0;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);padding-right:34px}
   .pest button{scroll-snap-align:center;padding:9px 11px 11px;font-size:13.5px}
@@ -975,3 +977,14 @@ fieldset[hidden]{display:none!important}
   .guia>summary,.cont-cab .guia>summary{min-height:44px;display:flex;align-items:center}
   button.enlace{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;margin-block:-13px}
 }
+
+/* ---- pagos sin terminar (no son pedidos) y avisos dentro del pedido ---- */
+.sin-fin{border:1px solid var(--linea);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.sin-fin summary{cursor:pointer;font-weight:700;font-size:14px;display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap}
+.sin-fin summary::after{content:"";width:7px;height:7px;margin:-3px 3px 0 auto;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}.sin-fin[open] summary::after{transform:rotate(225deg);margin-top:4px}.sin-fin summary:focus-visible{outline:2px solid #1c9be8;outline-offset:4px;border-radius:6px}
+.sin-fin summary small{font-weight:400;font-size:12.5px;color:var(--suave)}
+.sin-fin ul{list-style:none;margin:10px 0 0;padding:0}
+.sin-fin li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--linea);font-size:14px}
+.sin-fin li>div{flex:1 1 260px;min-width:0}.sin-fin li small{display:block;font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
+.sin-fin .nota{margin:8px 0 0;font-size:13px;color:var(--suave)}@media (max-width:600px){.sin-fin summary::after{order:1}.sin-fin summary small{order:2;flex-basis:100%}}
+.ped-notas .ped-ojo{color:color-mix(in srgb,#f59e0b 62%,var(--tinta));font-weight:600}

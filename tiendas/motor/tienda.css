@@ -251,6 +251,7 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 .opcion input{width:18px;height:18px;accent-color:var(--marca)}
 .opcion b{display:block;font-size:15px}.opcion small{display:block;color:var(--suave);font-size:13px;font-weight:400}
 .opcion em{font-style:normal;font-weight:800}
+#fPago .opcion{padding:10px 14px;margin-bottom:8px}/* con seis formas de pago, el botón de pagar no se va fuera de la pantalla */
 .check{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;margin-top:16px}
 .check input{width:18px;height:18px;margin-top:2px;accent-color:var(--marca)}
 .acciones{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
@@ -1206,3 +1207,9 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (max-width:600px){.aviso-demo .aviso-largo{display:none}.aviso-demo .aviso-corto{display:inline}.aviso-demo{padding:0 8px;font-size:12.5px}}
 /* la etiqueta del carrusel (TOP VENTAS…) sobre fondos claros de color: se oscurece hacia la tinta del hero para llegar a 4,5:1 */
 .hero:not(.portada-m) .car-cab .kicker{color:color-mix(in srgb,var(--hero-acento,var(--marca)) 72%,var(--hero-tinta))}
+
+/* ---- ida y vuelta del banco ---- */
+.gira{display:inline-block;width:38px;height:38px;border-radius:50%;border:3px solid var(--linea);border-top-color:var(--marca);animation:gira-b .8s linear infinite;margin-bottom:12px}
+@keyframes gira-b{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.gira{animation-duration:3s}}
+.tpv.movil header{background:#1f2937}.tpv .tpv-no{display:block;margin:-6px auto 16px;font-size:13px}
