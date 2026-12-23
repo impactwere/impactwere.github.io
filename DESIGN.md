@@ -28,11 +28,12 @@ cada pantalla; los dibujos y los modelos acompañan, pequeños y en penumbra. En
 - Al añadir una escena, la prueba es entornar los ojos: si lo primero que se ve es el dibujo, es demasiado grande o demasiado claro.
 
 **Siempre igual, para no perderse.** Arriba, la portada: el titular a todo lo ancho, sobre liso, y debajo una frase, un botón y un enlace;
-abajo a la derecha, pequeño y a media luz, su edificio a la hora azul (centro al 77 % del ancho). Mide unos tres cuartos de la pantalla, para
-que asome lo siguiente. En el teléfono y en la tableta de pie, el texto arriba y el edificio debajo. **Nunca hay dibujo detrás de una letra**:
+abajo a la derecha, pequeño y a media luz, su edificio a la hora azul (centro al 77 % del ancho). **Ocupa la pantalla entera y no asoma nada
+más** (lo pidió el usuario el 23 de diciembre de 2026); abajo a la izquierda, una sola línea dice qué viene al bajar (`.b-baja`). En el teléfono y en la tableta de pie, el texto arriba y el edificio debajo. **Nunca hay dibujo detrás de una letra**:
 la imagen va en su ventana (`.b-ventana`), con los bordes fundidos a `--fondo`. Al bajar, las cosas en detalle: fichas a una por fila
-(`.b-fichas`: el texto y, al final, su escena en pequeño), la entrada con su escena al lado (`.p-entrada`) y, en las páginas largas, «En
-esta página» (`.b-indice`). Al final, la tarjeta con el robot en 3D para pedir la demo y la calle entera como mapa,
+(`.b-fichas`: el texto y, al final, su escena en pequeño), la entrada con su escena al lado (`.p-entrada`) y, en las páginas con tres
+apartados o más, el cajón (`.b-indice`): sale de debajo de la cabecera al dejar atrás la portada, con el apartado que se lee subrayado, y se
+recoge en la tarjeta del final. Cabecera y cajón son una pieza (mismo ancho y borde); no volver a los botones sueltos debajo de la portada. Al final, la tarjeta con el robot en 3D para pedir la demo y la calle entera como mapa,
 apagada, con el edificio de la página marcado.
 
 **El paso de una página a otra** (`css/barrio.css`, «paso entre páginas»; no lleva JavaScript que dibuje nada). La cabecera no se mueve, el

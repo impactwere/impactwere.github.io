@@ -29,19 +29,25 @@ main{overflow:clip;font-size:17.5px}
 .c-velo{position:absolute;z-index:3;inset:auto 0 0;height:11svh;background:linear-gradient(transparent,var(--fondo));opacity:0;pointer-events:none}
 .c-ir{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:700;color:var(--led2);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--led2) 45%,transparent);transition:text-decoration-color .2s,color .2s}
 .c-ir:hover{color:var(--tinta);text-decoration-color:currentColor}
-/* ---------- la portada de cada página: manda el titular, a todo lo ancho; abajo a la derecha, pequeño y en penumbra, su edificio ----------
+/* ---------- la portada de cada página: la pantalla entera, y nada más. Manda el titular, a todo lo ancho; abajo a la derecha, pequeño y en
+   penumbra, su edificio; abajo a la izquierda, lo que viene al bajar (.b-baja) ----------
    La calle va en su propia ventana (.b-ventana), con el lado del texto y los bordes fundidos: nunca hay dibujo detrás de una letra. */
-.b-hero{--u:max(2.1vw,min(2.6vw,4.4svh));position:relative;min-height:max(500px,min(73vh,50vw));min-height:max(500px,min(73svh,50vw));padding-bottom:40px;overflow:hidden;background:linear-gradient(90deg,var(--fondo) 44%,transparent 76%),linear-gradient(var(--fondo) 44%,#1B1140 86%,var(--fondo) 99%)}
+.b-hero{--u:max(2.32vw,min(2.6vw,4.4svh));position:relative;min-height:100vh;min-height:100svh;padding-bottom:96px;overflow:hidden;background:linear-gradient(90deg,var(--fondo) 44%,transparent 76%),linear-gradient(var(--fondo) 44%,#1B1140 86%,var(--fondo) 99%)}
 .b-ventana{position:absolute;inset:0;overflow:hidden;--orilla:linear-gradient(90deg,transparent 50%,#000 66%),linear-gradient(transparent 36%,#000 54% 84%,transparent 97%);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect;view-transition-name:calle}
 .b-hero .c-plano{--u:inherit;left:77%;bottom:calc(-.9*var(--u));width:calc(28*var(--u));opacity:.7}
 .b-hero .c-plano::before{opacity:.6}
-.b-texto{position:relative;z-index:4;width:100%;padding-top:clamp(112px,16svh,156px);view-transition-name:portada}
+.b-texto{position:relative;z-index:4;width:100%;padding-top:clamp(112px,19svh,216px);view-transition-name:portada}
 .b-texto>*{max-width:min(560px,44vw)}
 .b-texto h1{max-width:13em;font-size:clamp(46px,min(6.2vw,11svh),98px);font-weight:800;line-height:1;letter-spacing:-.03em}
 .b-texto p{margin:clamp(20px,3.4svh,34px) 0 0;color:var(--tinta);font-size:clamp(20px,1.6vw,24px);line-height:1.45}
 .b-acc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:28px}
 .b-acc .boton{min-height:54px;font-size:18px}
 .b-acc .c-ir{margin:0;color:var(--tinta);font-size:18px}
+/* lo primero que hay al bajar, dicho por su nombre */
+.b-baja{position:absolute;z-index:4;inset:auto 0 clamp(20px,4.4svh,44px);pointer-events:none}
+.b-baja a{display:inline-flex;align-items:center;gap:12px;min-height:48px;color:var(--tinta);font-size:18px;font-weight:700;text-decoration:none;pointer-events:auto}
+.b-baja svg{flex:none;width:22px;height:22px;color:var(--led2);transition:translate .2s cubic-bezier(.2,0,0,1)}
+.b-baja a:hover svg{translate:0 5px}
 /* las tiendas, una al lado de otra: la fila de Plantillas y la llegada de las páginas de cada sector */
 .b-fila{position:absolute;inset:0;display:flex;justify-content:center}
 .b-fila>*{position:relative;flex:none;width:calc(7*var(--u));height:100%}
@@ -94,11 +100,23 @@ main{overflow:clip;font-size:17.5px}
 @keyframes sale{60%{opacity:0}to{opacity:0;transform:translateX(calc(-46vw*var(--lado)))}}
 @keyframes entra{from{opacity:0;transform:translateX(calc(46vw*var(--lado)))}45%{opacity:1}}
 /* ---------- los apartados ---------- */
-/* lo que hay en la página, a un toque */
-.b-indice{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,4vh,44px)}
-.b-indice a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:#17102E;color:#E6DEF6;font-size:17px;font-weight:700;text-decoration:none;transition:background .15s,color .15s}
-.b-indice a:hover{background:#2B1D52;color:#fff}
-.b-indice+.b-sec{padding-top:clamp(56px,9vh,100px)}
+/* los apartados de la página: un cajón que sale de la cabecera al dejar atrás la portada, con el que se está leyendo subrayado
+   (js/barrio.js). En la portada no está. Cabecera y cajón son una sola pieza: mismo ancho, mismo borde, sin hueco entre los dos */
+.b-indice{position:fixed;z-index:31;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 69px);overflow:hidden;visibility:hidden;pointer-events:none;transition:visibility 0s .22s}
+.b-indice div{display:flex;gap:4px;padding:0 10px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border:1px solid #30244F;border-radius:0 0 20px 20px;background:#0E0A1C;translate:0 -101%;transition:translate .22s cubic-bezier(.2,0,0,1);pointer-events:auto}
+.b-indice div::-webkit-scrollbar{display:none}
+.b-indice a{position:relative;flex:none;display:flex;align-items:center;min-height:46px;padding:0 14px;color:#BDB1D6;font-size:15.5px;font-weight:700;text-decoration:none;white-space:nowrap;transition:color .2s}
+.b-indice a[hidden]{display:none}
+.b-indice a::after{content:"";position:absolute;inset:auto 14px 0;height:3px;border-radius:3px 3px 0 0;background:var(--led2);scale:0 1;transition:scale .22s cubic-bezier(.2,0,0,1)}
+.b-indice a:hover,.b-indice a[aria-current]{color:#fff}
+.b-indice a[aria-current]::after{scale:1}
+.b-indice a:focus-visible{outline-offset:-4px}
+.b-indice.sale{visibility:visible;transition:none}
+.b-indice.sale div{translate:none;transition-duration:.3s}
+.con-cajon .barra{border-radius:20px 20px 0 0}
+.barra{transition:border-radius .22s}
+.menu-abierto .b-indice{visibility:hidden}
+.menu-abierto .con-cajon .barra{border-radius:20px}
 /* fichas, una por fila: primero lo que hay que leer, en grande, y al final su escena, en pequeño */
 .b-fichas{list-style:none;max-width:var(--ancho);margin:clamp(36px,6vh,64px) auto 0;padding:0 22px;display:grid;gap:clamp(48px,8vh,84px)}
 .b-fichas>li{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,16vw,220px);gap:0 clamp(28px,4.4vw,68px);align-items:center;scroll-margin-top:96px}
@@ -149,15 +167,19 @@ main{overflow:clip;font-size:17.5px}
 }
 /* ---------- teléfono y tableta de pie: el texto arriba, sobre liso, y el edificio debajo ---------- */
 @media (max-width:760px),(max-width:1100px) and (orientation:portrait){
-  .b-hero{--u:max(5vw,min(6.8vw,3.3svh));min-height:0;padding-bottom:calc(10.2*var(--u));background:linear-gradient(var(--fondo) 52%,#1B1140 88%,var(--fondo) 99%)}
-  .b-ventana{inset:auto 0 0;height:calc(11*var(--u));--orilla:linear-gradient(90deg,transparent calc(50% - 6.3*var(--u)),#000 calc(50% - 3.6*var(--u)) calc(50% + 3.6*var(--u)),transparent calc(50% + 6.3*var(--u))),linear-gradient(transparent,#000 22% 80%,transparent 99%)}
+  /* el edificio ocupa justo lo que deja el texto (412px + 30vw: tres líneas de titular, tres de texto y dos botones) para que la portada quepa entera
+     también con las barras del navegador puestas (un iPhone se queda en unos 660 px de alto). --pie: el sitio de .b-baja */
+  .b-hero{--pie:66px;--u:clamp(12px,calc((100svh - 412px - 30vw)/10.2),max(5vw,min(6.8vw,3.3svh)));padding-bottom:calc(10.2*var(--u) + var(--pie));background:linear-gradient(var(--fondo) 52%,#1B1140 88%,var(--fondo) 99%)}
+  .b-ventana{inset:auto 0 var(--pie);height:calc(11*var(--u));--orilla:linear-gradient(90deg,transparent calc(50% - 6.3*var(--u)),#000 calc(50% - 3.6*var(--u)) calc(50% + 3.6*var(--u)),transparent calc(50% + 6.3*var(--u))),linear-gradient(transparent,#000 22% 80%,transparent 99%)}
   .b-hero .c-plano{left:50%;bottom:calc(-1.1*var(--u))}
   .b-hero .c-plano picture{left:41.07%;width:46.43%;right:auto}   /* la foto es el recorte de los 13 m del centro */
-  .b-texto{padding-top:clamp(100px,14svh,150px)}
+  .b-texto{padding-top:clamp(84px,14svh,150px)}
+  .b-baja{bottom:14px}
+  .b-baja{padding-right:132px}   /* a la derecha están los dos botones redondos */
   .b-texto>*{max-width:640px}
-  .b-texto h1{max-width:12em;font-size:clamp(38px,11.4vw,82px);line-height:1.02}
-  .b-texto p{margin-top:18px;font-size:clamp(19px,2.8vw,23px)}
-  .b-acc{margin-top:22px}
+  .b-texto h1{max-width:12em;font-size:clamp(34px,min(11.4vw,6.8svh),82px);line-height:1.02}
+  .b-texto p{margin-top:clamp(11px,2.1svh,18px);font-size:clamp(19px,2.8vw,23px)}
+  .b-acc{margin-top:clamp(13px,2.6svh,22px)}
 }
 @media (max-width:720px){
   /* la escena, pequeña, al lado del título; lo que se lee, a todo lo ancho */
@@ -168,8 +190,6 @@ main{overflow:clip;font-size:17.5px}
   .b-fichas>li>*,.b-fichas>li>div>p{grid-column:1/-1}
   .b-fichas>li>div>h3{grid-area:1/1}
   .b-fichas>li>img{grid-area:1/2;border-radius:12px}
-  .b-indice{gap:8px}
-  .b-indice a{padding:0 14px;font-size:16px}
   .b-sec h2{font-size:clamp(34px,9.6vw,50px)}
   .c-astro{left:auto;right:9vw;top:44svh}
   .c-astro.luna{right:9vw;top:27svh}
@@ -192,7 +212,7 @@ main{overflow:clip;font-size:17.5px}
 }
 /* portátiles con la ventana baja (1366×650, 1280×640) */
 @media (min-width:761px) and (max-height:720px){
-  .b-hero{min-height:min(520px,100svh)}
+  .b-hero{padding-bottom:76px}
   .b-texto{padding-top:100px}
   .b-texto p{margin-top:16px}
   .b-acc{margin-top:20px}
@@ -200,10 +220,30 @@ main{overflow:clip;font-size:17.5px}
 /* móvil tumbado */
 @media (max-height:520px) and (min-width:560px){
   .b-hero{min-height:max(340px,100svh);padding-bottom:24px}
+  .b-baja,.b-indice{display:none}   /* no hay alto: la cabecera también se aparta al bajar */
+  .con-cajon .barra{border-radius:20px}
   .b-texto{padding-top:84px}
   .b-texto h1{font-size:clamp(30px,10svh,46px)}
   .b-texto p{margin-top:8px;font-size:17px;line-height:1.35}
   .b-acc{margin-top:10px}
   .b-acc .boton{min-height:46px}
 }
-@media print{.b-ventana{display:none}}
+@media (max-height:600px) and (orientation:portrait){
+  .b-hero{--pie:6px}   /* un teléfono pequeño con las barras puestas: el sitio, para el texto y el edificio */
+  .b-baja{display:none}
+}
+@media (max-width:999px){
+  .b-indice{top:calc(env(safe-area-inset-top,0px) + 63px)}
+  .b-indice div{padding:0 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),#0009);mask:linear-gradient(90deg,#000 calc(100% - 44px),#0009)}
+  .b-indice a{padding:0 12px;font-size:16px;-webkit-tap-highlight-color:transparent}
+  .b-indice a::after{inset-inline:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .b-indice div,.b-indice a::after,.b-baja svg{transition:none}
+}
+/* sin guion no hay cajón: los apartados, en su sitio, debajo de la portada */
+@media (scripting:none){
+  .b-indice{position:static;visibility:visible;pointer-events:auto;margin-top:28px}
+  .b-indice div{translate:none;flex-wrap:wrap;border-radius:20px;-webkit-mask:none;mask:none}
+}
+@media print{.b-ventana,.b-baja,.b-indice{display:none}}

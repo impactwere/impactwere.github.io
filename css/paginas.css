@@ -2,7 +2,7 @@
    La llegada, los apartados y el pie son de css/barrio.css. */
 /* ---------- preguntas frecuentes, tramo de tres locales y documento ---------- */
 .p-dudas,.p-casos{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px 64px;align-items:start}
-.p-dudas h2,.p-casos h2{position:sticky;top:112px}
+.p-dudas h2,.p-casos h2{position:sticky;top:140px}
 .b-dudas details{border-top:1px solid var(--linea2)}
 .b-dudas details:last-child{border-bottom:1px solid var(--linea2)}
 .b-dudas summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:16px 0;cursor:pointer;list-style:none;font:700 clamp(20px,1.75vw,25px)/1.25 var(--d)}

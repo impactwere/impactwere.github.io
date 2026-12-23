@@ -147,7 +147,7 @@ const PERSONAS = {
     await abre(p, 'contratar');
     ok(!/\d\s?€/.test(await texto(p, 'main')), 'en Contratar no aparece ningún precio');
     await toca(p, 'a[href="#pasos"]'); await espera(1300);
-    ok(await p.evaluate(() => { const r = document.querySelector('#pasos').getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.top > -200; }), '«Ver los pasos» baja a los pasos');
+    ok(await p.evaluate(() => { const r = document.querySelector('#pasos').getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.top > -200; }), '«Los cuatro pasos» baja a los pasos');
     await p.evaluate(() => scrollTo(0, 0)); await espera(500);
     await foto(p, '3-contratar');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.b-hero a.boton.p')]); await espera(900);
@@ -482,6 +482,34 @@ const PERSONAS = {
       await p.touchscreen.tap(ancho / 2, alto - 6); await espera(400);
       ok(!(await seVe(p, '#menu')) && /servicios/.test(p.url()), `en ${donde}, tocar fuera lo cierra sin cambiar de página`);
       sinErrores(p, `con el menú en ${donde}`); await p.close();
+    }
+  }],
+  // ---------------------------------------------------------------------------------------------
+  apartados: ['Rosa abre cada página, ve solo su portada y al bajar encuentra los apartados colgados de la cabecera', async (b) => {
+    const cajon = (p) => p.evaluate(() => { const c = document.querySelector('.b-indice'); return c && getComputedStyle(c).visibility === 'visible' && c.classList.contains('sale'); });
+    for (const [ancho, alto] of [[390, 844], [1366, 768]]) {
+      const p = await pestana(b, { ancho, alto }), asoma = [];
+      for (const pag of ['servicios', 'plantillas', 'mantenimiento', 'seguridad', 'calidad', 'contratar', 'nosotros', 'legal', 'web-peluquerias', 'asistente-whatsapp']) {
+        await p.goto(`${base}/${pag}.html`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await espera(350);
+        for (const [w, h] of ancho === 390 ? [[390, 844], [390, 664], [360, 640]] : [[ancho, alto]]) {   // 664: un iPhone con las barras de Safari puestas
+        await p.setViewport({ width: w, height: h, isMobile: ancho === 390, hasTouch: ancho === 390 }); await espera(150);
+        const r = await p.evaluate(() => { const h = document.querySelector('.b-hero'), c = document.querySelector('.b-indice'), v = document.querySelector('.b-baja a')?.getBoundingClientRect(); return { alto: h.getBoundingClientRect().bottom >= innerHeight - 1, cajon: !!c && getComputedStyle(c).visibility === 'visible', baja: !!v && v.bottom <= innerHeight && !!document.querySelector(document.querySelector('.b-baja a').hash) }; });
+        if (!r.alto || r.cajon || !r.baja) asoma.push(`${pag} ${w}×${h} ${JSON.stringify(r)}`); }
+      }
+      await p.setViewport({ width: ancho, height: alto, isMobile: ancho === 390, hasTouch: ancho === 390 });
+      ok(!asoma.length, `a ${ancho} px, al abrir cada página solo está su portada, con la señal de lo que viene al bajar`, asoma.join(' · '));
+      for (const [pag, sitio] of [['servicios', 'srv-panel'], ['seguridad', 'claves'], ['calidad', 'diseno'], ['contratar', 'dudas'], ['plantillas', 'guia'], ['legal', 'cookies']]) {
+        await abre(p, pag); await p.evaluate(() => document.querySelector('.b-baja a').click());
+        const sale = await llega(p, () => document.querySelector('.b-indice').classList.contains('sale')); await espera(700);
+        await p.evaluate((s) => document.querySelector(`.b-indice a[href="#${s}"]`).click(), sitio);
+        const bien = await p.waitForFunction((s) => { const a = document.querySelector('.b-indice [aria-current]'), c = document.querySelector('.b-indice').getBoundingClientRect(), t = document.querySelector(`#${s}`), h = (t.matches('h2,h3') ? t : t.querySelector('h2,h3')).getBoundingClientRect(), r = a?.getBoundingClientRect(); return a?.hash === `#${s}` && h.top >= c.bottom - 2 && h.top < innerHeight * .6 && r.left >= c.left - 1 && r.right <= c.right + 1; }, { timeout: 6000, polling: 100 }, sitio).then(() => true, () => false);
+        ok(sale && bien, `${pag} a ${ancho} px: el cajón sale al bajar, marca «${sitio}» y no tapa su título`, await p.evaluate((s) => { const h = document.querySelector(`#${s} h2, #${s} h3`)?.getBoundingClientRect(); return `marcado ${document.querySelector('.b-indice [aria-current]')?.hash} · título a ${Math.round(h?.top)} · cajón hasta ${Math.round(document.querySelector('.b-indice').getBoundingClientRect().bottom)}`; }, sitio));
+      }
+      await p.evaluate(() => document.querySelector('footer').scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
+      ok(!(await cajon(p)) || await p.evaluate(() => document.querySelector('footer').getBoundingClientRect().top > document.querySelector('.b-indice').getBoundingClientRect().bottom), 'en Legal, el cajón se recoge antes de quedar encima del pie');
+      await abre(p, 'servicios'); await p.evaluate(() => document.querySelector('.cierre-pag').scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
+      ok(!(await cajon(p)), 'y en Servicios, al llegar a la tarjeta del final, también');
+      sinErrores(p, 'mirando los apartados'); await p.close();
     }
   }],
   // ---------------------------------------------------------------------------------------------

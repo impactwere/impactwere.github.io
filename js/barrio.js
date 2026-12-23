@@ -18,7 +18,7 @@
     const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
     const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';
     const una = f[1] === '-' ? '' : dePie.matches ? '-m' : '-2000';      // la misma que elegirá la página: en AVIF si el navegador lo abre
-    s.type = 'image/avif'; s.srcset = una === '-2000' ? `${r}-1200.avif 1200w, ${r}-2000.avif 2000w, ${r}.avif 2600w` : `${r}${una}.avif`; if (una === '-2000') s.sizes = 'max(59vw, min(73vw, 124svh))';
+    s.type = 'image/avif'; s.srcset = una === '-2000' ? `${r}-1200.avif 1200w, ${r}-2000.avif 2000w, ${r}.avif 2600w` : `${r}${una}.avif`; if (una === '-2000') s.sizes = 'max(65vw, min(73vw, 124svh))';
     document.createElement('picture').append(s, i); i.src = `${r}${una}.webp`;
   };
   if (!navigator.connection?.saveData) {
@@ -34,13 +34,31 @@
     hora(); setInterval(hora, 10000);
   }
 
+  // una vez por fotograma como mucho, al bajar y al cambiar el tamaño
+  const alBajar = (f) => { let pend = false; const v = () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; f(); }); } }; addEventListener('scroll', v, { passive: true }); addEventListener('resize', v); f(); };
+
+  // ---------- los apartados de la página: salen de la cabecera al dejar atrás la portada y dicen por dónde vas ----------
+  const cajon = document.querySelector('.b-indice');
+  if (cajon && portada) {
+    const caja = cajon.firstElementChild, va = q('a', caja), sitios = va.map((a) => document.querySelector(a.hash)), final = document.querySelector('.cierre-pag, footer');
+    let fuera = false, cual = -1;
+    alBajar(() => {
+      const f = portada.getBoundingClientRect().bottom < innerHeight * .4 && !(final?.getBoundingClientRect().top < innerHeight * .55);
+      let n = -1; sitios.forEach((s, i) => { va[i].hidden = s.hidden; if (!s.hidden && s.getBoundingClientRect().top < innerHeight * .4) n = i; });
+      if (f !== fuera) { fuera = f; cajon.classList.toggle('sale', f); document.body.classList.toggle('con-cajon', f); }
+      if (n === cual) return;
+      va[cual]?.removeAttribute('aria-current'); cual = n; if (n < 0) return;
+      va[n].setAttribute('aria-current', 'location');
+      caja.scrollTo({ left: va[n].offsetLeft - (caja.clientWidth - va[n].offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+    });
+  }
+
   // ---------- las escenas que siguen a lo que se lee: los cerrojos de Seguridad y el local de Contratar ----------
   for (const fig of q('[data-sigue]')) {
     const pasos = q(fig.dataset.sigue); if (!pasos.length) continue;
     const fotos = q('img', fig), pon1 = (n) => fotos.forEach((f, i) => f.classList.toggle('puesta', i === Math.min(n, fotos.length - 1)));
     const mas = fotos.length > pasos.length ? 1 : 0;   // con una foto de más, la primera es «antes de empezar»
-    const mira = () => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas)); };
-    let pend = false; addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; mira(); }); } }, { passive: true }); mira();
+    alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas)); });
   }
 
   // ---------- el mapa del pie: en el teléfono se desliza y empieza por el edificio en el que estás ----------

@@ -90,6 +90,10 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   `<!-- calle:<sitio> -->` y sus metros en `DONDE` (`js/barrio.js`). `en-calle` en el `<body>` es solo de Inicio.
 - **El texto manda y los dibujos acompañan** (lo pidió el CEO dos veces, 22 y 23 dic. 2026): titular a todo lo ancho, escenas pequeñas y a media luz, y
   nunca dibujo detrás de una letra. La regla entera, en `DESIGN.md` («Primero se lee, luego se mira»). Antes de añadir o agrandar un dibujo, leerla.
+- **Al abrir una página interior solo se ve su portada** (100svh) y los apartados salen al bajar, en un cajón colgado de la cabecera (`.b-indice`, con
+  tres apartados o más; lo mueve `js/barrio.js`). En el móvil el
+  edificio mide lo que deja el texto (`--u` en `css/barrio.css`): mirar siempre 390×664 y 360×640, que es lo que queda con las barras del navegador puestas. Una página nueva lleva su `.b-baja` (qué viene debajo) después de `<!-- /calle -->`. Lo vigila
+  `recorridos.mjs --solo apartados`.
 - Si algo de la calle de Inicio va por detrás de las casas (el sol, la luna), tiene que apagarse antes de llegar a ellas: `.c-calle .c-plano` es algo
   transparente y se vería a través.
 - El paso entre páginas (`@view-transition`) va **escrito en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no

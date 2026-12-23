@@ -47,9 +47,9 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Seguridad y protección de datos · ImpactWere</title>
-<meta name="description" content="Cómo protegemos los mensajes, los pagos y el acceso al panel de gestión. Consulta qué revisamos antes de publicar y cómo vigilamos el servicio.">
+<meta name="description" content="Siete medidas de seguridad en cada web, tienda y asistente: pagos, panel, datos, claves y catorce ataques de prueba antes de entregar el proyecto.">
 <meta property="og:title" content="Seguridad y protección de datos · ImpactWere">
-<meta property="og:description" content="Cómo protegemos los mensajes, los pagos y el acceso al panel de gestión. Consulta qué revisamos antes de publicar y cómo vigilamos el servicio.">
+<meta property="og:description" content="Siete medidas de seguridad en cada web, tienda y asistente: pagos, panel, datos, claves y catorce ataques de prueba antes de entregar el proyecto.">
 <meta property="og:url" content="https://impactwere.com/seguridad.html">
 <link rel="canonical" href="https://impactwere.com/seguridad.html">
 <link rel="stylesheet" href="css/paginas.css">
@@ -90,15 +90,16 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
   <section class="b-hero" id="seguridad-inicio">
     <div class="env b-texto">
       <h1>Tu negocio y tus clientes, protegidos</h1>
-      <p>Siete medidas que lleva cada proyecto. Antes de entregarlo, intentamos romperlo nosotros.</p>
-      <div class="b-acc"><a class="boton p" href="#lista">Ver las siete medidas</a><a class="c-ir" href="nosotros.html#contacto">Pide una demo gratis</a></div>
+      <p>Cada proyecto lleva siete medidas de seguridad. Antes de entregarlo, intentamos romperlo nosotros.</p>
+      <div class="b-acc"><a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a></div>
     </div>
     <!-- calle:seguridad -->
 <div class="b-ventana" id="bCalle"><div class="c-plano">
-<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/seguridad-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/seguridad-m.webp"><source type="image/avif" srcset="render/barrio/seguridad-1200.avif 1200w, render/barrio/seguridad-2000.avif 2000w, render/barrio/seguridad.avif 2600w" sizes="max(59vw, min(73vw, 124svh))"><img src="render/barrio/seguridad-2000.webp" alt="Maqueta de una calle: un banco de piedra con columnas y la puerta de una cámara acorazada" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture></div></div>
+<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/seguridad-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/seguridad-m.webp"><source type="image/avif" srcset="render/barrio/seguridad-1200.avif 1200w, render/barrio/seguridad-2000.avif 2000w, render/barrio/seguridad.avif 2600w" sizes="max(65vw, min(73vw, 124svh))"><img src="render/barrio/seguridad-2000.webp" alt="Maqueta de una calle: un banco de piedra con columnas y la puerta de una cámara acorazada" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture></div></div>
 <!-- /calle -->
+    <div class="env b-baja"><a href="#lista">Las siete medidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><a href="#pagos">Pagos</a><a href="#panel">Panel y cuentas</a><a href="#datos">Datos de tus clientes</a><a href="#web">La web</a><a href="#asistente">El asistente</a><a href="#claves">Claves y código</a><a href="#entrega">Antes de entregar</a></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#pagos">Pagos</a><a href="#panel">Panel y cuentas</a><a href="#datos">Datos</a><a href="#web">La web</a><a href="#asistente">El asistente</a><a href="#claves">Claves y código</a><a href="#entrega">Antes de entregar</a><a href="#protocolo">El protocolo</a></div></nav>
 
   <div class="b-sec" id="lista">
     <div class="env p-camara">
@@ -110,15 +111,15 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <ul class="b-lista dos">
           <li><b>La tarjeta nunca pasa por nosotros</b>Se paga en la pasarela del banco (Redsys o Stripe). Ni la web ni nuestro servidor ven sus datos.</li>
           <li><b>El precio lo calcula el servidor</b>Si alguien lo cambia justo antes de pagar, el servidor vuelve a calcularlo con sus propios datos.</li>
-          <li><b>Solo pagos de verdad</b>Un pedido se confirma con el aviso firmado de la pasarela, nunca porque el navegador diga que está pagado.</li>
-          <li><b>Cantidades y descuentos con límite</b>Nada de −1 unidades ni 0,001. Cada código de descuento, un solo uso.</li>
+          <li><b>Solo pagos de verdad</b>Un pedido se confirma cuando llega el aviso firmado de la pasarela. Lo que diga el navegador no cuenta.</li>
+          <li><b>Cantidades y descuentos con límite</b>Nadie puede pedir −1 unidades ni 0,001. Cada código de descuento sirve una sola vez.</li>
         </ul>
         </section>
         <section class="p-grupo" id="panel">
           <h2>Panel y cuentas</h2>
           <ul class="b-lista dos">
           <li><b>Acceso protegido</b>Contraseña larga y única por negocio, captcha al tercer fallo y bloqueo al quinto.</li>
-          <li><b>Cada cuenta ve solo lo suyo</b>Lo probamos con dos cuentas: cambiar un número en la dirección no enseña el pedido de otro.</li>
+          <li><b>Cada cuenta ve solo lo suyo</b>Lo probamos con dos cuentas. Cambiar un número en la dirección no enseña el pedido de otra persona.</li>
           <li><b>Nadie se hace administrador</b>El papel de cada cuenta lo pone el servidor, no quien se registra.</li>
           <li><b>Registro de accesos</b>Quién entró y cuándo. Para quien solo tiene que mirar, un usuario de solo lectura.</li>
         </ul>
@@ -126,8 +127,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
         <section class="p-grupo" id="datos">
           <h2>Datos de tus clientes</h2>
           <ul class="b-lista dos">
-          <li><b>Tú decides, nosotros cuidamos</b>Tú eres el responsable. Nosotros tratamos los datos solo para dar el servicio, con contrato de encargo.</li>
-          <li><b>Buscar, descargar o borrar</b>Desde el panel, los datos de una persona en un momento, si te los pide.</li>
+          <li><b>Los datos son de tu negocio</b>Tú eres el responsable. Nosotros los tratamos solo para darte el servicio, con un contrato de encargo.</li>
+          <li><b>Buscar, descargar o borrar</b>Si alguien te pide sus datos, los encuentras, los descargas o los borras desde el panel.</li>
           <li><b>Copia diaria, servidores en Europa</b>Servidor en Frankfurt con disco propio: un reinicio no borra reservas, pedidos ni chats.</li>
           <li><b>Aviso en menos de 24 horas</b>Si hubiera un incidente de seguridad, te lo contamos y te ayudamos a avisar a la AEPD a tiempo.</li>
         </ul>
@@ -135,10 +136,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
         <section class="p-grupo" id="web">
           <h2>La web</h2>
           <ul class="b-lista dos">
-          <li><b>Solo se ejecuta nuestro código</b>Una política de seguridad en cada página: si alguien cuela código, el navegador no lo ejecuta.</li>
+          <li><b>Solo se ejecuta nuestro código</b>Cada página lleva una política de seguridad. Si alguien cuela código, el navegador no lo ejecuta.</li>
           <li><b>Nada de terceros al cargar</b>Letras, imágenes y scripts salen de tu web. Los mapas no se cargan hasta que el visitante lo pide.</li>
-          <li><b>Nadie la mete dentro de otra página</b>Así nadie puede hacerse pasar por ti con tu propia web.</li>
-          <li><b>Formularios a prueba de abusos</b>Campos trampa invisibles, límite de intentos y conexión cifrada en todo.</li>
+          <li><b>Nadie la mete dentro de otra página</b>Así nadie se hace pasar por ti usando tu propia web.</li>
+          <li><b>Formularios a prueba de abusos</b>Llevan campos trampa invisibles, límite de intentos y conexión cifrada.</li>
         </ul>
         </section>
         <section class="p-grupo" id="asistente">
@@ -146,14 +147,14 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <ul class="b-lista dos">
           <li><b>Dice que es automático</b>Desde el primer mensaje, y ofrece hablar con una persona.</li>
           <li><b>WhatsApp oficial de Meta</b>Comprueba la firma de Meta antes de aceptar un mensaje. Su clave se queda en el servidor.</li>
-          <li><b>No se deja engañar</b>No revela sus instrucciones, no da datos de otras personas y aguanta mensajes enormes.</li>
-          <li><b>No se inventa precios</b>Comparamos sus respuestas con tu carta o tu tarifa, precio a precio.</li>
+          <li><b>No se deja engañar</b>No revela sus instrucciones ni los datos de otras personas, y aguanta mensajes enormes.</li>
+          <li><b>No se inventa precios</b>Comparamos sus respuestas con tu carta o con tu tarifa, precio a precio.</li>
         </ul>
         </section>
         <section class="p-grupo" id="claves">
           <h2>Claves y código</h2>
           <ul class="b-lista dos">
-          <li><b>Ninguna clave en el código</b>Viven en el servidor. Antes de publicar buscamos las olvidadas, y si una llegara a verse, se cambia.</li>
+          <li><b>Ninguna clave en el código</b>Se guardan en el servidor. Antes de publicar buscamos si queda alguna olvidada y, si una llegara a verse, la cambiamos.</li>
           <li><b>Lo privado se protege en el servidor</b>Esconder un botón no protege nada: sin sesión, el servidor no entrega los datos.</li>
           <li><b>Lo que escribe la gente es solo texto</b>Un nombre o un comentario con código se ve tal cual; nunca se mezcla con una orden a la base de datos.</li>
           <li><b>Archivos que son lo que dicen</b>Solo fotos de verdad y del tamaño permitido. Configuración, pruebas y copias no se publican.</li>
@@ -163,17 +164,17 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <h2>Antes de entregar</h2>
           <ul class="b-lista dos">
           <li><b>Intentamos romperlo</b>Catorce ataques: precios cambiados, pagos falsos, accesos sin contraseña. Tienen que fallar todos.</li>
-          <li><b>Restauramos una copia</b>Para ver que de verdad sirve, antes de que haga falta.</li>
-          <li><b>Lo probamos desde fuera</b>En un móvil que no es nuestro y reiniciando el servidor, sin perder nada.</li>
+          <li><b>Restauramos una copia</b>Así sabemos que sirve antes de que haga falta.</li>
+          <li><b>Lo probamos desde fuera</b>Desde un móvil que no es nuestro y reiniciando el servidor, sin perder nada.</li>
           <li><b>Lo dejamos vigilado</b>Con el <a href="mantenimiento.html">mantenimiento</a>, una revisión automática cada hora.</li>
         </ul>
         </section>
       </div>
     </div>
-    <div class="env"><p class="b-nota">Ninguna revisión deja un sistema seguro al 100&nbsp;%, pero así cerramos los fallos más comunes antes de que nadie los encuentre. Lo legal, la accesibilidad y el diseño están en <a href="calidad.html">Calidad</a>.</p></div>
+    <div class="env"><p class="b-nota">Ninguna revisión deja un sistema seguro al 100&nbsp;%. Con esta cerramos los fallos más comunes antes de que alguien los encuentre. Lo legal, la accesibilidad y el diseño están en <a href="calidad.html">Calidad</a>.</p></div>
   </div>
 
-  <section class="b-sec p-doc" aria-labelledby="docT">
+  <section class="b-sec p-doc" id="protocolo" aria-labelledby="docT">
     <div class="env">
       <div>
         <h2 id="docT">Protocolo de seguridad y protección de datos</h2>
@@ -191,8 +192,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <!-- el robot mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
     <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
     <div>
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+      <h2 id="cierreT">¿Te enseñamos cómo quedaría en tu negocio?</h2>
+      <p>Cuéntanos cómo llevas hoy las citas o los pedidos. Te preparamos una demo gratis para que la pruebes.</p>
     </div>
     <div class="cierre-btn">
       <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>

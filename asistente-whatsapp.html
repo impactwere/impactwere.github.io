@@ -47,12 +47,12 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Asistente de WhatsApp para citas y reservas · ImpactWere</title>
-<meta name="description" content="Automatiza las reservas por WhatsApp. El asistente consulta huecos disponibles, responde sobre precios y horarios y deriva las consultas a tu equipo.">
+<meta name="description" content="Un asistente que contesta por WhatsApp a cualquier hora, ofrece los huecos libres de tu agenda y confirma la cita. Si hace falta, avisa a tu equipo.">
 <meta property="og:title" content="Asistente de WhatsApp para citas y reservas · ImpactWere">
-<meta property="og:description" content="Automatiza las reservas por WhatsApp. El asistente consulta huecos disponibles, responde sobre precios y horarios y deriva las consultas a tu equipo.">
+<meta property="og:description" content="Un asistente que contesta por WhatsApp a cualquier hora, ofrece los huecos libres de tu agenda y confirma la cita. Si hace falta, avisa a tu equipo.">
 <meta property="og:url" content="https://impactwere.com/asistente-whatsapp.html">
 <link rel="canonical" href="https://impactwere.com/asistente-whatsapp.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://impactwere.com/asistente-whatsapp.html#servicio","url":"https://impactwere.com/asistente-whatsapp.html","name":"Asistente de WhatsApp para citas y reservas","description":"Automatiza las reservas por WhatsApp. El asistente consulta huecos disponibles, responde sobre precios y horarios y deriva las consultas a tu equipo.","provider":{"@id":"https://impactwere.com/#empresa"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://impactwere.com/asistente-whatsapp.html#servicio","url":"https://impactwere.com/asistente-whatsapp.html","name":"Asistente de WhatsApp para citas y reservas","description":"Un asistente que contesta por WhatsApp a cualquier hora, ofrece los huecos libres de tu agenda y confirma la cita. Si hace falta, avisa a tu equipo.","provider":{"@id":"https://impactwere.com/#empresa"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"}}</script>
 <link rel="stylesheet" href="css/paginas.css">
 </head>
 <body class="pagina-detalle">
@@ -90,32 +90,33 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
   <section class="b-hero">
     <div class="env b-texto">
       <h1>Asistente de WhatsApp para citas y reservas</h1>
-      <p>Responde a cualquier hora con tus precios y tus horarios, y avisa a tu equipo cuando hace falta una persona.</p>
+      <p>Contesta a cualquier hora, ofrece los huecos libres y avisa a tu equipo cuando hace falta una persona.</p>
       <div class="b-acc"><a class="boton p" href="plantillas.html">Probar el asistente</a><a class="c-ir" href="nosotros.html#contacto">Pedir presupuesto</a></div>
     </div>
     <!-- calle:servicios -->
 <div class="b-ventana" id="bCalle"><div class="c-plano">
-<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/servicios-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/servicios-m.webp"><source type="image/avif" srcset="render/barrio/servicios-1200.avif 1200w, render/barrio/servicios-2000.avif 2000w, render/barrio/servicios.avif 2600w" sizes="max(59vw, min(73vw, 124svh))"><img src="render/barrio/servicios-2000.webp" alt="Maqueta de una calle: un mercado con seis puestos, uno por servicio, y las casas de al lado" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture></div></div>
+<picture><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" type="image/avif" srcset="render/barrio/servicios-m.avif"><source media="(max-width:760px),(max-width:1100px) and (orientation:portrait)" srcset="render/barrio/servicios-m.webp"><source type="image/avif" srcset="render/barrio/servicios-1200.avif 1200w, render/barrio/servicios-2000.avif 2000w, render/barrio/servicios.avif 2600w" sizes="max(65vw, min(73vw, 124svh))"><img src="render/barrio/servicios-2000.webp" alt="Maqueta de una calle: un mercado con seis puestos, uno por servicio, y las casas de al lado" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture></div></div>
 <!-- /calle -->
+    <div class="env b-baja"><a href="#ejemplo">Mira cómo da una cita<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
 
-  <section class="b-sec p-ejemplo" aria-labelledby="casosT">
+  <section class="b-sec p-ejemplo" id="ejemplo" aria-labelledby="casosT">
     <div class="env">
       <figure>
         <a href="plantillas.html"><img src="previa/peluqueria.webp" width="1440" height="756" alt="Ejemplo de una peluquería con cita por chat" loading="lazy" decoding="async"></a>
         <figcaption>Ejemplo de una peluquería con cita por chat · Datos ficticios</figcaption>
       </figure>
-      <p class="p-grande">«¿Me puedes dar cita para mañana a partir de las seis?» El asistente pregunta qué servicio quiere el cliente, consulta tu agenda y le ofrece las horas disponibles. Cuando elige una, confirma la cita en el chat.</p>
+      <p class="p-grande">«¿Me puedes dar cita para mañana a partir de las seis?» El asistente pregunta qué servicio quiere, mira tu agenda y ofrece las horas libres. Cuando el cliente elige una, la cita queda confirmada en el mismo chat.</p>
     </div>
     <div class="env p-casos">
       <h2 id="casosT">Así se confirma una cita</h2>
       <div>
         <h3>Una agenda que respeta tus tiempos</h3>
-        <p>Un corte y un tratamiento de color necesitan tiempos distintos. Definimos cuánto dura cada servicio, quién puede hacerlo y cuándo está disponible. Si una cita no cabe antes del cierre, el asistente busca otra opción.</p>
+        <p>Un corte y un color no duran lo mismo. Definimos cuánto dura cada servicio, quién lo hace y cuándo está. Si una cita no cabe antes del cierre, el asistente busca otra hora.</p>
         <h3>Si cambia el plan</h3>
-        <p>El cliente puede pedir un cambio o una cancelación en la conversación. Tú decides con qué antelación lo permites y cuándo prefieres que intervenga una persona. También podemos configurar recordatorios.</p>
+        <p>El cliente cambia o anula la cita desde la conversación. Tú decides con cuánta antelación puede hacerlo y cuándo prefieres que intervenga una persona. También podemos activar recordatorios.</p>
         <h3>Cuándo entra tu equipo</h3>
-        <p>Para las consultas habituales usamos tus horarios, precios y condiciones. Si alguien pide una excepción, el equipo recibe un aviso y puede leer la conversación, pausar el asistente y responder desde el panel.</p>
+        <p>El asistente contesta con tus horarios, tus precios y tus condiciones. Si alguien pide una excepción, tu equipo recibe un aviso, lee la conversación, pausa el asistente y responde desde el panel.</p>
       </div>
     </div>
   </section>
@@ -124,8 +125,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <div class="env p-dudas">
       <h2 id="dudasT">Preguntas frecuentes</h2>
       <div class="b-dudas">
-        <details name="dudas" open><summary>¿Necesito una página web para empezar?</summary><div><p>Puedes contratar el asistente por separado. Si ya tienes una web, estudiamos cómo añadir el acceso al chat y qué información conviene compartir entre ambos canales.</p></div></details>
-        <details name="dudas"><summary>¿Funciona con la agenda que ya utilizo?</summary><div><p>Depende de las conexiones que admita tu programa. Dinos cuál utilizas y qué necesitas sincronizar. Comprobaremos la compatibilidad antes de presupuestar esa parte.</p></div></details>
+        <details name="dudas" open><summary>¿Necesito una página web para empezar?</summary><div><p>No. Puedes contratar el asistente solo. Si ya tienes una web, vemos cómo añadirle el acceso al chat y qué información conviene que compartan.</p></div></details>
+        <details name="dudas"><summary>¿Funciona con la agenda que ya utilizo?</summary><div><p>Depende de las conexiones que admita tu programa. Dinos cuál usas y qué necesitas sincronizar, y lo comprobamos antes de presupuestar esa parte.</p></div></details>
       </div>
     </div>
   </section>
@@ -146,8 +147,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <!-- el robot mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
     <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
     <div>
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+      <h2 id="cierreT">¿Te enseñamos cómo quedaría en tu negocio?</h2>
+      <p>Cuéntanos cómo llevas hoy las citas o los pedidos. Te preparamos una demo gratis para que la pruebes.</p>
     </div>
     <div class="cierre-btn">
       <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>

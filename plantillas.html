@@ -47,9 +47,9 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Demos de webs, tiendas y asistentes por sector · ImpactWere</title>
-<meta name="description" content="Prueba una reserva, recorre una tienda o abre el panel. Explora trece tipos de negocio y cuatro tiendas con datos de demostración.">
+<meta name="description" content="Pide una cita, compra en una tienda o abre el panel. Trece oficios y cuatro tiendas online de ejemplo para probar antes de decidir.">
 <meta property="og:title" content="Demos de webs, tiendas y asistentes por sector · ImpactWere">
-<meta property="og:description" content="Prueba una reserva, recorre una tienda o abre el panel. Explora trece tipos de negocio y cuatro tiendas con datos de demostración.">
+<meta property="og:description" content="Pide una cita, compra en una tienda o abre el panel. Trece oficios y cuatro tiendas online de ejemplo para probar antes de decidir.">
 <meta property="og:url" content="https://impactwere.com/plantillas.html">
 <link rel="canonical" href="https://impactwere.com/plantillas.html">
 <link rel="stylesheet" href="css/paginas.css">
@@ -93,15 +93,17 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
   <section class="b-hero pl-hero" id="plantillas" aria-labelledby="plT">
     <div class="env b-texto">
       <h1 id="plT">Prueba una demo de tu sector</h1>
-      <p>Trece plantillas y cuatro tiendas online. Entra en la que más se parezca a tu negocio.</p>
+      <p>Trece oficios y cuatro tiendas online, cada uno con su web y su panel. Elige el que más se parezca a tu negocio y entra.</p>
       <div class="pl-elige"><button type="button" class="pl-fl pl-ant" id="plAnt" aria-label="Local anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pl-forma"><label class="oculto" for="plSel">Tipo de negocio</label><select id="plSel"></select><a class="boton p" id="plEntra" href="#escaparate">Entrar</a></div><button type="button" class="pl-fl pl-sig" id="plSig" aria-label="Local siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
     <!-- calle:fila -->
 <div class="b-ventana" id="bCalle"><div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio"><div aria-hidden="true"><picture><source type="image/avif" srcset="render/barrio/t-moda.avif"><img src="render/barrio/t-moda.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><span data-k="moda"></span></div><div aria-hidden="true"><picture><source type="image/avif" srcset="render/barrio/t-perfumeria.avif"><img src="render/barrio/t-perfumeria.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><span data-k="perfumeria"></span></div><div aria-hidden="true"><picture><source type="image/avif" srcset="render/barrio/t-alimentacion.avif"><img src="render/barrio/t-alimentacion.webp" alt="" width="700" height="1290"></picture><span data-k="alimentacion"></span></div><div><picture><source type="image/avif" srcset="render/barrio/t-gimnasio.avif"><img src="render/barrio/t-gimnasio.webp" alt="" width="700" height="1290" fetchpriority="high"></picture><button type="button" role="tab" id="pl-gym" data-k="gym" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Gimnasio"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-autoescuela.avif"><img src="render/barrio/t-autoescuela.webp" alt="" width="700" height="1290"></picture><button type="button" role="tab" id="pl-auto" data-k="auto" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Autoescuela"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-restaurante.avif"><img src="render/barrio/t-restaurante.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-rest" data-k="rest" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Restaurante"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-peluqueria.avif"><img src="render/barrio/t-peluqueria.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-pelu" data-k="pelu" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Peluquería"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-estetica.avif"><img src="render/barrio/t-estetica.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-este" data-k="este" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Estética"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-fisioterapia.avif"><img src="render/barrio/t-fisioterapia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-fisio" data-k="fisio" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Fisioterapia"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-dental.avif"><img src="render/barrio/t-dental.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-dental" data-k="dental" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Clínica dental"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-veterinaria.avif"><img src="render/barrio/t-veterinaria.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-vet" data-k="vet" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Veterinaria"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-clinica.avif"><img src="render/barrio/t-clinica.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-clin" data-k="clin" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Clínica"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-academia.avif"><img src="render/barrio/t-academia.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-acad" data-k="acad" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Academia"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-optica.avif"><img src="render/barrio/t-optica.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-opt" data-k="opt" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Óptica"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-taller.avif"><img src="render/barrio/t-taller.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-taller" data-k="taller" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Taller"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-escuela.avif"><img src="render/barrio/t-escuela.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-escuela" data-k="escuela" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Escuela infantil"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-suplementos.avif"><img src="render/barrio/t-suplementos.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-suplementos" data-k="suplementos" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Tienda de suplementos"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-moda.avif"><img src="render/barrio/t-moda.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-moda" data-k="moda" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Tienda de moda"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-perfumeria.avif"><img src="render/barrio/t-perfumeria.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-perfumeria" data-k="perfumeria" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Perfumería"></button></div><div><picture><source type="image/avif" srcset="render/barrio/t-alimentacion.avif"><img src="render/barrio/t-alimentacion.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><button type="button" role="tab" id="pl-alimentacion" data-k="alimentacion" aria-controls="escaparate" aria-selected="false" tabindex="-1" aria-label="Tienda de alimentación"></button></div><div aria-hidden="true"><picture><source type="image/avif" srcset="render/barrio/t-gimnasio.avif"><img src="render/barrio/t-gimnasio.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><span data-k="gym"></span></div><div aria-hidden="true"><picture><source type="image/avif" srcset="render/barrio/t-autoescuela.avif"><img src="render/barrio/t-autoescuela.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><span data-k="auto"></span></div><div aria-hidden="true"><picture><source type="image/avif" srcset="render/barrio/t-restaurante.avif"><img src="render/barrio/t-restaurante.webp" alt="" width="700" height="1290" loading="lazy" decoding="async"></picture><span data-k="rest"></span></div></div></div></div>
 <!-- /calle -->
+    <div class="env b-baja"><a href="#escaparate">Qué lleva esta web<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
     <img class="pl-robot" src="render/robot.webp" alt="" width="720" height="720" decoding="async">
   </section>
 
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#escaparate">La web</a><a href="#video">El vídeo</a><a href="#guia">El panel</a><a href="#nota">Antes de pedir la tuya</a></div></nav>
   <!-- el local elegido: primero qué lleva su web y, debajo, la web de escritorio detrás del cristal y la del móvil, delante -->
   <section class="b-sec pl-local" id="escaparate" role="tabpanel" aria-labelledby="pl-gym">
     <div class="env pl-ficha" id="plInfo" aria-live="polite"></div>
@@ -139,7 +141,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 
   <section class="b-sec" id="guia" aria-labelledby="guiaT">
     <div class="env">
-      <div class="b-cab"><h2 id="guiaT">Lo que pasa en el mostrador de <span id="plGuiaNombre">tu gimnasio</span></h2><p class="b-dice">Tu cliente escribe a cualquier hora, el asistente resuelve y tu equipo decide lo que necesita criterio. Pulsa tú los botones del panel.</p></div>
+      <div class="b-cab"><h2 id="guiaT">Lo que pasa en el mostrador de <span id="plGuiaNombre">tu gimnasio</span></h2><p class="b-dice">Tus clientes escriben a cualquier hora y el asistente contesta. Lo que necesita a una persona llega a este panel. Prueba sus botones.</p></div>
       <div class="pl-panel" id="panel">
         <div class="ventana" id="ventana">
           <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span id="vNombre">Panel de tu negocio</span><em><i class="ic" style="--i:url(/iconos/h01-03.png)"></i><b id="vHechos">0 resueltos</b></em></div>
@@ -151,22 +153,22 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <svg class="cursor" id="pCursor" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
         <ul class="b-lista">
-          <li><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien, huecos que se liberan. En orden.</li>
-          <li><b>Contestas por el mismo chat</b>Escribes desde el panel y al cliente le llega por WhatsApp. El bot se aparta mientras hablas tú.</li>
-          <li><b>Los imprevistos, con un botón</b>Una clase que no se da o un día que cierras: avisa a los apuntados y deja de ofrecerlo.</li>
+          <li><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien y huecos que se liberan, por orden.</li>
+          <li><b>Contestas por el mismo chat</b>Escribes desde el panel y al cliente le llega por WhatsApp. El asistente se aparta mientras hablas tú.</li>
+          <li><b>Los imprevistos, con un botón</b>Si una clase no se da o cierras un día, avisa a los apuntados y deja de ofrecerlo.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="b-sec" aria-labelledby="notaT">
+  <section class="b-sec" id="nota" aria-labelledby="notaT">
     <div class="env p-casos">
-      <h2 id="notaT">A tener en cuenta</h2>
+      <h2 id="notaT">Antes de pedir la tuya</h2>
       <ul class="b-lista">
-        <li><b>Lo que necesitamos de ti</b>Tus servicios o productos, horarios, precios y cómo sueles contestar a tus clientes. Los pasos están en <a href="contratar.html#pasos">Contratar</a>.</li>
-        <li><b>Tu equipo sigue mandando</b>El asistente se queda con lo repetitivo y deja a las personas lo que necesita criterio. Se puede pausar cuando quieras.</li>
-        <li><b>Tus datos, tuyos</b>Nunca los vendemos ni los usamos para otra cosa que darte el servicio. <a href="seguridad.html">Cómo los protegemos</a>.</li>
-        <li><b>Todo lo de esta página es de ejemplo</b>Los negocios, las personas y las conversaciones son inventados; lo que hacen la web, el asistente y el panel, no. Más sobre webs para <a href="web-peluquerias.html">peluquerías</a>, <a href="web-clinicas.html">clínicas</a> y <a href="web-gimnasios.html">gimnasios</a>.</li>
+        <li><b>Lo que necesitamos de ti</b>Tus servicios o productos, los horarios, los precios y cómo sueles contestar a tus clientes. Los pasos están en <a href="contratar.html#pasos">Contratar</a>.</li>
+        <li><b>Tu equipo sigue mandando</b>El asistente se ocupa de lo repetitivo y pasa lo demás a una persona. Puedes pausarlo cuando quieras.</li>
+        <li><b>Tus datos, tuyos</b>No los vendemos. Los usamos solo para darte el servicio. <a href="seguridad.html">Cómo los protegemos</a>.</li>
+        <li><b>Todo lo de esta página es de ejemplo</b>Los negocios, las personas y las conversaciones son inventados. La web, el asistente y el panel los puedes usar. Más sobre webs para <a href="web-peluquerias.html">peluquerías</a>, <a href="web-clinicas.html">clínicas</a> y <a href="web-gimnasios.html">gimnasios</a>.</li>
       </ul>
     </div>
   </section>
@@ -178,8 +180,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <!-- el robot mira al ratón y saluda si se le pulsa (js/objeto3d.js) -->
     <div class="obj3d cierre-robot" data-3d="3d/robot.glb" data-mira="Cabeza" data-clic="saludo" data-alto="0.05" data-zoom="1.12" aria-hidden="true"><img class="obj-reserva" src="render/robot.webp" alt="" width="720" height="720" loading="lazy" decoding="async"></div>
     <div>
-      <h2 id="cierreT">¿Qué quieres que puedan hacer tus clientes?</h2>
-      <p>Cuéntanos cómo gestionas las citas o los pedidos. Te enseñaremos una demo gratuita con un ejemplo de tu negocio.</p>
+      <h2 id="cierreT">¿Te enseñamos cómo quedaría en tu negocio?</h2>
+      <p>Cuéntanos cómo llevas hoy las citas o los pedidos. Te preparamos una demo gratis para que la pruebes.</p>
     </div>
     <div class="cierre-btn">
       <a class="boton p" href="nosotros.html#contacto">Pide una demo gratis</a>
