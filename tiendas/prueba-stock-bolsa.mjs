@@ -23,4 +23,4 @@ ok(await p.evaluate((n0) => window.TO.crearPedido({ origen: 'web', cliente: { no
 // barra de envío gratis con cupón
 await p.evaluate(() => { localStorage.setItem('carro-aj7', JSON.stringify([{ id: 'p396', cant: 1 }])); }); await p.reload({ waitUntil: 'networkidle0' }); await e(300);
 ok(await p.evaluate(() => { document.getElementById('carroBtn').click(); return /envío gratis/i.test(document.querySelector('.envio-barra').textContent); }), 'barra de envío correcta sin cupón');
-ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await b.close();
+ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

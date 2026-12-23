@@ -43,4 +43,4 @@ const q = await b.newPage(); await q.setViewport({ width: 1366, height: 860 }); 
 await q.goto('http://localhost:8766/propuestas/aj7-gestion/#p=usuarios', { waitUntil: 'networkidle0' }); await e(800);
 ok(await q.evaluate(() => /lucia.martin@gmail.com/.test(document.getElementById('cont').innerText) && /Usuarios/.test(document.getElementById('pest').innerText)), 'el portal tiene «Usuarios» con quien se registra');
 await q.screenshot({ path: O + '/u4.jpg', type: 'jpeg', quality: 80 });
-ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await b.close();
+ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

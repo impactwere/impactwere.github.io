@@ -36,4 +36,4 @@ await t.evaluate(() => window.TO.recibir({ texto: 'creatina' }, undefined, 'web'
 ok(!(await t.evaluate(() => window.__pwn)), 'asistente: al nombrar ese producto en el chat tampoco se ejecuta');
 ok(!dialogos.length, `no se ha abierto ninguna ventana inesperada ${dialogos.join(' | ')}`);
 console.log(`${bien + mal} comprobaciones · ${mal} mal`);
-await b.close(); process.exit(mal ? 1 : 0);
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

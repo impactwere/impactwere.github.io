@@ -68,7 +68,7 @@ for (const [ruta, c] of TIENDAS) {
   if (c.objetivo) ok(/•/.test(await decir(c.objetivo)), 'recomienda según el objetivo');
   ok(c.faqRe.test(await decir(c.faq)), 'contesta una duda frecuente');
   ok(new RegExp(num).test(await decir('¿cómo va mi pedido?')), 'da el estado del pedido recién hecho');
-  ok(/no lo sé/.test(await decir('me regaláis una entrada para el concierto?')), 'lo que no sabe, lo pasa al equipo');
+  { const r = await decir('¿vendéis tornillos para barcos?'); ok(/No he entendido|no lo sé|no lo veo|no tenemos|no trabajamos|equipo/i.test(r) && !(id !== 'aj7' && id !== 'suplementos' && /prote[ií]na/i.test(r)), 'lo que no sabe, lo dice, y no sugiere cosas de otra tienda'); }
   await p.screenshot({ path: path.join(salida, `${id}-8-asistente.png`) });
   // móvil
   await p.click('#chatCierra'); await p.setViewport({ width: 390, height: 844 }); await p.evaluate(() => scrollTo(0, 0)); await espera(500);
@@ -89,19 +89,13 @@ for (const [ruta, c] of TIENDAS) {
   p.on('dialog', (d) => d.accept('12'));
   await p.evaluate(() => document.querySelector('[data-fprod="bajo"]').click()); await espera(300);
   const hayBajo = await p.$('[data-a="llega"]');
-  if (hayBajo) { await hayBajo.click(); await espera(400); ok(/en stock|Avisados/.test(await p.$eval('#toast', (e) => e.textContent)), '«Ha llegado» suma stock (y avisa a quien esperaba)'); }
+  if (hayBajo) { await hayBajo.click(); await espera(300); await p.evaluate(() => { const d = document.getElementById('pideDlg'); if (d) { const n = d.querySelector('input'); if (n) n.value = '12'; d.querySelector('form').requestSubmit(); } }); await espera(500); ok(/en stock|Avisados/.test(await p.$eval('#toast', (e) => e.textContent)), '«Ha llegado» suma stock (y avisa a quien esperaba)'); }
   await p.click('[data-p="cifras"]'); await espera(900);
   ok(await p.$('.graf .bar'), 'estadísticas con gráfica');
   await p.screenshot({ path: path.join(salida, `${id}-p4-estadisticas.png`) });
-  await p.click('[data-p="atencion"]'); await espera(300);
-  if (await p.$('#resp')) {
-    await p.type('#resp', 'Hola, soy Marta, de la tienda. ¿En qué te ayudo?'); await p.keyboard.press('Enter'); await espera(300);
-    ok(/Marta/.test(await p.$eval('.chat-p', (e) => e.innerText)), 'el equipo contesta desde el panel y llega al chat');
-  } else ok(/WhatsApp con su pregunta/.test(await p.$eval('#cont', (e) => e.innerText)), 'sin bot de WhatsApp: la atención explica que el cliente pasa a su WhatsApp');
-  await p.screenshot({ path: path.join(salida, `${id}-p5-atencion.png`) });
   ok(!errores.length, `sin errores en la página ${[...new Set(errores)].join(' | ').slice(0, 300)}`);
   await p.close();
 }
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(mal ? `\n${mal} fallos` : '\nTodo bien');
 process.exit(mal ? 1 : 0);

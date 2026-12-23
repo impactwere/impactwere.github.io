@@ -57,4 +57,4 @@ await g.evaluate((id) => document.querySelector(`[data-verped="${id}"]`).click()
 ok(await g.evaluate(() => location.hash.includes('pedidos') && !!document.querySelector('#cont .ped details.ped-res[open]')), '«ver AJ-…» en Logs abre el pedido con su resumen');
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
 console.log(`${bien + mal} comprobaciones · ${mal} mal`);
-await b.close(); process.exit(mal ? 1 : 0);
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

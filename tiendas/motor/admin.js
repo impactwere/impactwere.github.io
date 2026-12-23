@@ -20,7 +20,7 @@
     const caducado = (x) => x.caduca && Date.now() > new Date(`${x.caduca}T23:59:59`).getTime();
     return `<div class="bloque adm-cup"><div class="cup-cab"><div><h3>Cupones de descuento</h3><p class="intro">Códigos que el cliente escribe en el carrito. Solo vale uno por pedido y, salvo que lo marques, no se suma a productos que ya están de oferta.</p></div></div>
       <form id="fCuponAdm" class="cup-form" novalidate>
-        <label>Código<input name="codigo" value="${esc(c.codigo || '')}" maxlength="24" autocomplete="off" placeholder="AJ7-10" required></label>
+        <label>Código<input name="codigo" value="${esc(c.codigo || '')}" maxlength="24" autocomplete="off" placeholder="VERANO10" required></label>
         <label>Descuento<span class="con-ud"><input name="pct" type="number" min="1" max="90" step="1" value="${esc(c.pct ?? 10)}" inputmode="numeric"><span>%</span></span></label>
         <label>Solo para <small>(correo o teléfono, opcional)</small><input name="para" value="${esc(c.para || '')}" autocomplete="off" placeholder="Cualquier cliente"></label>
         <label>Usos máximos<input name="max" type="number" min="1" step="1" value="${esc(c.max || '')}" placeholder="Sin límite" inputmode="numeric"></label>

@@ -38,7 +38,7 @@ ok(/Descargó una copia/.test(await p.$eval('#cont', (x) => x.textContent)) && /
 const t = await b.newPage(); await t.goto(`${base}/propuestas/aj7/`, { waitUntil: 'networkidle2' });
 ok(!(await t.evaluate(() => document.documentElement.innerHTML.match(/autocomplete="cc-number"|name="(tarjeta|card|cvv|cvc)"/i))), 'la tienda no tiene campos de tarjeta (el pago va por la pasarela)');
 ok(!errores.length, `sin errores en la página${errores.length ? `: ${errores[0]}` : ''}`);
-await b.close(); fs.rmSync(D, { recursive: true, force: true });
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ fs.rmSync(D, { recursive: true, force: true });
 // la web publicada va siempre cifrada (HTTPS)
 try {
   const r = await fetch('https://impactwere.com/propuestas/aj7/', { method: 'HEAD' });
@@ -48,4 +48,4 @@ try {
   const h = await fetch('http://impactwere.com/propuestas/aj7/', { method: 'HEAD', redirect: 'manual' });
   ok([301, 308].includes(h.status) && /^https:/.test(h.headers.get('location') || ''), 'si se entra por http, redirige a https');
 } catch { console.log('· sin conexión: no se comprueba HTTPS'); }
-console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);
+console.log(`${n} comprobaciones · ${mal} mal`); process.exitCode = mal ? 1 : 0; /* sin exit(): en Windows, Node se cierra mal si queda una conexión a medias */

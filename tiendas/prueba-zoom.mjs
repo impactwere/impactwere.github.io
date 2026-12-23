@@ -16,4 +16,4 @@ await p.mouse.move(r[0] - 40, r[1] - 40); await p.mouse.move(r[0], r[1], { steps
 console.log('zoom:', await p.evaluate(() => ({ panel: !!document.querySelector('.zoom-panel'), lente: !!document.querySelector('.zoom-lente') })));
 await p.screenshot({ path: O + '/z2.jpg', type: 'jpeg', quality: 80 });
 await p.mouse.move(5, 5); await e(200); console.log('fuera:', await p.evaluate(() => !document.querySelector('.zoom-panel')), 'lupa abierta:', await p.evaluate(() => !!document.getElementById('lupa')), errs);
-await b.close();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(0);

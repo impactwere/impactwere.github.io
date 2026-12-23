@@ -35,4 +35,4 @@ await q.screenshot({ path: O + '/pl1.jpg', type: 'jpeg', quality: 80 });
 await q.evaluate(() => document.querySelector('[data-plan-e="contacto"]').click()); await e(300);
 await q.evaluate(() => { const t = document.querySelector('[data-nota-plan]'); t.value = 'Ganar músculo, 4 días'; t.dispatchEvent(new Event('change', { bubbles: true })); }); await e(300);
 ok(await q.evaluate(() => { const pl = window.TO.E().planes[0]; return pl.estado === 'contacto' && pl.notas === 'Ganar músculo, 4 días'; }), 'se marca «hablando» y se guardan los apuntes');
-ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await b.close();
+ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

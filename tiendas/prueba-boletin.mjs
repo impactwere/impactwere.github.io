@@ -16,4 +16,4 @@ ok(correos.includes('si.ofertas@example.com') && !correos.includes('no.ofertas@e
 ok(await p.$('[data-a="baja-ofertas"][data-email="si.ofertas@example.com"]') !== null && await p.$('[data-a="baja-ofertas"][data-email="no.ofertas@example.com"]') === null, '«Dar de baja» solo aparece en quien recibe ofertas');
 await p.$eval('[data-a="baja-ofertas"][data-email="si.ofertas@example.com"]', (x) => x.click()); await e(600);
 ok(await p.evaluate(() => (window.TO.E().clientes || []).find((c) => c.email === 'si.ofertas@example.com')?.marketing === false), 'tras «Dar de baja», ya no recibe ofertas');
-ok(!errs.length, `sin errores ${errs.join(' | ').slice(0, 200)}`); console.log(`${n} comprobaciones · ${mal} mal`); await b.close(); process.exit(mal ? 1 : 0);
+ok(!errs.length, `sin errores ${errs.join(' | ').slice(0, 200)}`); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

@@ -63,4 +63,4 @@ ok(sinPuntos === null, 'sin puntos, el canje no deja crear el pedido');
   await p.evaluate(() => { window.TO.E().fidelidad.activo = false; window.TO.cambio(); });
   ok(/no (tenemos|hay) un programa de puntos activo/.test(await pregunta('teneis puntos?')), 'con el programa apagado, el asistente lo dice'); }
 ok(errs.length === 0, `sin errores ${errs.join(' | ').slice(0, 200)}`);
-await b.close(); console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

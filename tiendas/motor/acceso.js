@@ -181,38 +181,64 @@
   // ---------------------------------------------------------------- derechos de los clientes (RGPD)
   let qRgpd = '';
   const normT = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '');
+  // todo lo que la tienda sabe de una persona, esté donde esté: cuenta, pedidos, planes, avisos de stock, devoluciones y chats
+  const solTel = (x) => String(x || '').replace(/\D/g, '').replace(/^(00)?34(?=\d{9}$)/, '');
   function clientes(q) {
     const T = window.TO; if (!T || normT(q).length < 3) return [];
-    const k = normT(q); const grupos = new Map();
-    for (const p of T.E().pedidos) {
-      const c = p.cliente; if (c.bloqueado) continue;
-      if (![c.nombre, c.tel, c.email].some((x) => normT(x).includes(k))) continue;
-      const clave = c.email || c.tel || c.nombre; const g = grupos.get(clave) || { cliente: c, pedidos: [] }; g.pedidos.push(p); grupos.set(clave, g);
+    const k = normT(q); const E = T.E(); const fichas = [];
+    const pon = (tipo, x, c) => { if (!c || c.bloqueado) return; fichas.push({ tipo, x, nombre: c.nombre || '', tel: solTel(c.tel || c.datos?.tel), correos: [c.email, c.correo, ...(c.alias || []), c.datos?.email].filter(Boolean).map((m) => String(m).toLowerCase()), dir: c.dir || c.datos?.dir || '', canal: c.canal || '' }); };
+    for (const x of E.clientes || []) pon('cuentas', x, x); for (const x of E.pedidos || []) pon('pedidos', x, x.cliente); for (const x of E.planes || []) pon('planes', x, x.cliente);
+    for (const x of E.espera || []) pon('espera', x, x); for (const x of E.desistimientos || []) if (x.correo) pon('desistimientos', x, x);
+    const grupos = []; const visto = new Set();
+    for (const f of fichas) {
+      if (visto.has(f) || ![f.nombre, f.tel, ...f.correos].some((v) => normT(v).includes(k))) continue;
+      const g = { cuentas: [], pedidos: [], planes: [], espera: [], desistimientos: [], tels: new Set(), correos: new Set(), canales: new Set(), cliente: { nombre: f.nombre, tel: '', email: '', dir: '' } };
+      for (let crece = true; crece;) { // junta lo que comparte correo o teléfono (o, si no hay ninguno, el mismo nombre)
+        crece = false;
+        for (const o of fichas) { if (visto.has(o)) continue; const suyo = o === f || (o.tel && g.tels.has(o.tel)) || o.correos.some((m) => g.correos.has(m)) || (!o.tel && !o.correos.length && !f.tel && !f.correos.length && normT(o.nombre) === normT(f.nombre)); if (!suyo) continue;
+          visto.add(o); crece = true; g[o.tipo].push(o.x); if (o.tel) g.tels.add(o.tel); o.correos.forEach((m) => g.correos.add(m)); if (o.canal && !['web', 'app'].includes(o.canal)) g.canales.add(o.canal); g.cliente.dir ||= o.dir; }
+      }
+      g.cliente.tel = [...g.tels].join(' · '); g.cliente.email = [...g.correos].join(' · ');
+      for (const canal of Object.keys(E.chats || {})) if (g.tels.has(solTel(canal)) && solTel(canal).length === 9) g.canales.add(canal);
+      grupos.push(g);
     }
-    return [...grupos.values()];
+    return grupos;
   }
+  const enMarcha = (g) => g.pedidos.filter((p) => !['entregado', 'anulado'].includes(p.estado)).length;
+  const nombraSuyo = (g, t) => { const s = String(t || '').toLowerCase(); return [...g.correos].some((m) => s.includes(m)) || [...g.tels].some((n) => n && s.replace(/[\s.-]/g, '').includes(n)); };
   function exporta(g) {
-    const T = window.TO; const c = g.cliente;
+    const T = window.TO; const E = T.E(); const c = g.cliente; const f = (ts) => (ts ? new Date(ts).toISOString() : null); const prod = (id) => T.prodCfg(id)?.nombre || id;
     const datos = { responsable: C.nombre, generado: new Date().toISOString(), cliente: { nombre: c.nombre, telefono: c.tel || null, correo: c.email || null, direccion: c.dir || null },
-      pedidos: g.pedidos.map((p) => ({ pedido: p.id, fecha: new Date(p.ts).toISOString(), productos: p.lineas.map((l) => ({ producto: T.prodCfg(l.id)?.nombre || l.id, unidades: l.cant, precio: l.precio })), total: p.total, pago: p.pago, estado: p.estado })),
-      avisos_de_stock: T.E().espera.filter((e) => c.tel && e.tel === c.tel).map((e) => T.prodCfg(e.producto)?.nombre) };
+      cuentas: g.cuentas.map(({ clave, idc, ...x }) => x), // la contraseña no sale nunca, ni protegida
+      pedidos: g.pedidos.map((p) => ({ pedido: p.id, fecha: f(p.ts), datos_de_entrega: { nombre: p.cliente.nombre, telefono: p.cliente.tel || null, correo: p.cliente.email || null, direccion: p.cliente.dir || null }, productos: p.lineas.map((l) => ({ producto: prod(l.id), unidades: l.cant, precio: l.precio })), envio: p.envio, gastos: p.gastos, total: p.total, pago: p.pago, estado: p.estado, seguimiento: p.seguimiento || null })),
+      planes: g.planes.map((p) => ({ plan: p.nombre, pedido: p.pedido, fecha: f(p.ts), estado: p.estado, apuntes: p.notas || null })),
+      avisos_de_stock: g.espera.map((e) => ({ producto: prod(e.producto), fecha: f(e.ts) })),
+      desistimientos: g.desistimientos.map((x) => ({ referencia: x.ref, fecha: f(x.ts), pedido: x.pedido, productos: x.productos, correo: x.correo })),
+      conversaciones: [...g.canales].flatMap((k) => (E.chats?.[k] || []).map((m) => ({ fecha: f(m.ts), de: m.dir === 'in' ? 'cliente' : 'tienda', texto: m.txt }))),
+      actividad: (E.mov || []).filter((m) => nombraSuyo(g, m.txt)).map((m) => ({ fecha: f(m.ts), que: m.txt })) };
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));
     a.download = `datos-${normT(c.nombre).slice(0, 20) || 'cliente'}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    registra(ses?.correo || ses?.nombre || '—', 'rgpd-exporta'); aviso(`Datos de ${c.nombre} descargados para enviárselos.`);
+    registra(ses?.correo || ses?.nombre || '—', 'rgpd-exporta'); aviso(`Datos de ${c.nombre || 'este cliente'} descargados para enviárselos.`);
   }
   function bloqueaDatos(g) {
-    const T = window.TO; const c = g.cliente; const nombre = c.nombre;
-    for (const p of g.pedidos) p.cliente = { nombre: p.cliente.nombre, bloqueado: true, canal: p.cliente.canal }; // se borra el contacto; nombre e importes quedan bloqueados para la contabilidad
-    T.E().espera = T.E().espera.filter((e) => !(c.tel && e.tel === c.tel));
-    T.E().mov.unshift({ ts: Date.now(), txt: `Datos de un cliente borrados a petición suya (RGPD): ${g.pedidos.length} pedidos con el contacto eliminado` });
+    const T = window.TO; const E = T.E(); const nombre = g.cliente.nombre || 'este cliente';
+    const tapa = (t) => { let s = String(t || ''); for (const v of [...g.correos, ...g.tels].filter(Boolean)) s = s.split(v).join('(borrado)'); return s; };
+    E.mov = (E.mov || []).map((m) => (nombraSuyo(g, m.txt) ? { ...m, txt: tapa(m.txt) } : m));
+    for (const p of g.pedidos) { p.cliente = { nombre: p.cliente.nombre, bloqueado: true, canal: p.cliente.canal }; delete p.notas; } // se borra el contacto; nombre e importes quedan bloqueados para la contabilidad
+    for (const p of g.planes) { p.cliente = { nombre: p.cliente.nombre, bloqueado: true }; delete p.notas; delete p.respuestas; }
+    for (const x of g.desistimientos) for (const k of ['correo', 'direccion', 'productos']) delete x[k]; // queda la referencia, la fecha y el pedido: es la prueba de que se atendió
+    E.clientes = (E.clientes || []).filter((x) => !g.cuentas.includes(x)); E.espera = (E.espera || []).filter((x) => !g.espera.includes(x));
+    E.avisos = (E.avisos || []).filter((a) => !nombraSuyo(g, a.txt) && !(a.canal && g.canales.has(a.canal)));
+    for (const k of g.canales) { delete E.chats?.[k]; delete E.sesion?.[k]; }
+    E.mov.unshift({ ts: Date.now(), txt: `Datos de un cliente borrados a petición suya (RGPD): ${g.pedidos.length} pedidos con el contacto eliminado` });
     registra(ses?.correo || ses?.nombre || '—', 'rgpd-borra'); T.cambio(); aviso(`Datos de ${nombre} borrados. Sus pedidos quedan sin datos de contacto, solo para la contabilidad.`);
   }
   function bloqueRgpd() {
     const l = clientes(qRgpd);
     return `<div class="bloque"><h3>Derechos de los clientes <span class="sec">tienes un mes para responder</span></h3>
-      <p class="intro">Si un cliente pide sus datos o que los borréis, búscalo aquí. «Descargar» genera el archivo para enviárselo; «Borrar» quita su teléfono, correo y dirección de todos sus pedidos (los importes se conservan bloqueados porque Hacienda obliga a guardar la facturación).</p>
+      <p class="intro">Si un cliente pide sus datos o que los borréis, búscalo aquí. «Descargar» genera el archivo para enviárselo; «Borrar» elimina su cuenta, sus conversaciones, sus avisos y los apuntes de sus planes, y quita su teléfono, correo y dirección de todos sus pedidos (los importes se conservan bloqueados porque Hacienda obliga a guardar la facturación).</p>
       <input class="buscar" id="qRgpd" placeholder="Nombre, teléfono o correo del cliente" value="${esc(qRgpd)}" aria-label="Buscar cliente" autocomplete="off">
-      ${qRgpd.trim().length < 3 ? '' : l.length ? `<div class="tabla" style="margin-top:10px"><table><thead><tr><th>Cliente</th><th class="n">Pedidos</th><th></th></tr></thead><tbody>${l.slice(0, 10).map((g, i) => `<tr><td><b>${esc(g.cliente.nombre)}</b><small>${esc([g.cliente.tel, g.cliente.email].filter(Boolean).join(' · '))}</small></td><td class="n">${g.pedidos.length}</td><td class="acc"><button data-rgpd="exporta" data-i="${i}">Descargar sus datos</button><button data-rgpd="borra" data-i="${i}">Borrar sus datos</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio" style="margin-top:10px">No hay ningún cliente con esos datos.</p>'}</div>`;
+      ${qRgpd.trim().length < 3 ? '' : l.length ? `<div class="tabla" style="margin-top:10px"><table><thead><tr><th>Cliente</th><th class="n">Pedidos</th><th></th></tr></thead><tbody>${l.slice(0, 10).map((g, i) => `<tr><td><b>${esc(g.cliente.nombre || 'Sin nombre')}</b><small>${g.cuentas.length ? 'Con cuenta · ' : ''}${esc([g.cliente.tel, g.cliente.email].filter(Boolean).join(' · '))}</small></td><td class="n">${g.pedidos.length}</td><td class="acc"><button data-rgpd="exporta" data-i="${i}">Descargar sus datos</button><button data-rgpd="borra" data-i="${i}">Borrar sus datos</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio" style="margin-top:10px">No hay ningún cliente con esos datos.</p>'}</div>`;
   }
   document.addEventListener('input', (e) => { if (e.target.id !== 'qRgpd') return; qRgpd = e.target.value; window.SEGURIDAD.repinta(); const i = document.getElementById('qRgpd'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
   document.addEventListener('click', (e) => {
@@ -220,7 +246,7 @@
     if (ses?.rol !== 'admin') { e.preventDefault(); pideAcceso(); return; }
     const g = clientes(qRgpd)[Number(b.dataset.i)]; if (!g) return;
     if (b.dataset.rgpd === 'exporta') exporta(g);
-    else if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? No se puede deshacer'; }
+    else if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = enMarcha(g) ? `¿Seguro? Tiene ${enMarcha(g)} pedido${enMarcha(g) > 1 ? 's' : ''} sin entregar y te quedas sin su dirección` : '¿Seguro? No se puede deshacer'; }
     else bloqueaDatos(g);
   });
 
