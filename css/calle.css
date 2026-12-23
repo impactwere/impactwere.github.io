@@ -52,20 +52,20 @@
 .lista .c-gente .tarde{background-image:url(../render/calle/gente-tarde.webp);background-image:image-set(url(../render/calle/gente-tarde.avif) type("image/avif"),url(../render/calle/gente-tarde.webp) type("image/webp"))}
 /* medidas de las tiras: las escribe 3d/calle-web.py */
 .f-coche .dia{--w:643;--h:315;--px:284.0;--py:235.3;--y:0}
-.f-ana .dia{--w:282;--h:242;--px:44.0;--py:215.2;--y:317}
-.f-leo .dia{--w:283;--h:244;--px:40.0;--py:217.2;--y:804}
-.f-abuela .dia{--w:265;--h:218;--px:28.0;--py:212.2;--y:1288}
-.f-vecino .dia{--w:298;--h:248;--px:49.0;--py:214.2;--y:1732}
-.f-madre .dia{--w:295;--h:247;--px:58.0;--py:214.2;--y:2221}
-.f-nino .dia{--w:204;--h:175;--px:29.0;--py:156.2;--y:2710}
+.f-ana .dia{--w:278;--h:234;--px:44.0;--py:208.2;--y:317}
+.f-leo .dia{--w:278;--h:247;--px:41.0;--py:217.2;--y:789}
+.f-abuela .dia{--w:268;--h:218;--px:35.0;--py:210.2;--y:1279}
+.f-vecino .dia{--w:297;--h:246;--px:51.0;--py:212.2;--y:1722}
+.f-madre .dia{--w:303;--h:239;--px:62.0;--py:207.2;--y:2208}
+.f-nino .dia{--w:206;--h:165;--px:34.0;--py:146.2;--y:2685}
 .c-gente .dia{--hoja:643}
 .f-coche .tarde{--w:1143;--h:350;--px:300.0;--py:235.3;--y:0}
-.f-ana .tarde{--w:777;--h:261;--px:65.0;--py:215.2;--y:352}
-.f-leo .tarde{--w:774;--h:272;--px:63.0;--py:217.2;--y:874}
-.f-abuela .tarde{--w:743;--h:238;--px:41.0;--py:212.2;--y:1413}
-.f-vecino .tarde{--w:791;--h:280;--px:72.0;--py:214.2;--y:1894}
-.f-madre .tarde{--w:786;--h:282;--px:72.0;--py:214.2;--y:2443}
-.f-nino .tarde{--w:617;--h:190;--px:42.0;--py:156.2;--y:2994}
+.f-ana .tarde{--w:775;--h:250;--px:61.0;--py:208.2;--y:352}
+.f-leo .tarde{--w:785;--h:273;--px:67.0;--py:217.2;--y:855}
+.f-abuela .tarde{--w:734;--h:233;--px:41.0;--py:210.2;--y:1397}
+.f-vecino .tarde{--w:804;--h:279;--px:73.0;--py:212.2;--y:1870}
+.f-madre .tarde{--w:788;--h:271;--px:73.0;--py:207.2;--y:2417}
+.f-nino .tarde{--w:598;--h:180;--px:48.0;--py:146.2;--y:2949}
 .c-gente .tarde{--hoja:1143}
 .c-persianas{--a:0.55256;--l:0.23628}
 .c-persianas i:nth-child(1){--x:-0.13472;--y:0.01706;--w:0.10833;--h:0.96784}
@@ -85,18 +85,18 @@
 .alba{--a:0.57767;--l:0.20558}
 .alba i:nth-child(1){--x:0.41389;--y:0.04828;--w:0.08611;--h:0.81068}
 .alba i:nth-child(2){--x:0.52778;--y:0.01812;--w:0.04166;--h:0.96152}
-.f-ana.anda .dia{--w:298;--h:241;--px:60.0;--py:215.2;--y:561}
-.f-leo.anda .dia{--w:286;--h:236;--px:43.0;--py:217.2;--y:1050}
-.f-abuela.anda .dia{--w:277;--h:222;--px:40.0;--py:212.2;--y:1508}
-.f-vecino.anda .dia{--w:303;--h:237;--px:54.0;--py:214.2;--y:1982}
-.f-madre.anda .dia{--w:297;--h:238;--px:60.0;--py:214.2;--y:2470}
-.f-nino.anda .dia{--w:204;--h:169;--px:29.0;--py:156.2;--y:2887}
-.f-ana.anda .tarde{--w:781;--h:257;--px:69.0;--py:215.2;--y:615}
-.f-leo.anda .tarde{--w:781;--h:263;--px:69.0;--py:217.2;--y:1148}
-.f-abuela.anda .tarde{--w:748;--h:239;--px:46.0;--py:212.2;--y:1653}
-.f-vecino.anda .tarde{--w:792;--h:265;--px:73.0;--py:214.2;--y:2176}
-.f-madre.anda .tarde{--w:787;--h:265;--px:73.0;--py:214.2;--y:2727}
-.f-nino.anda .tarde{--w:616;--h:181;--px:41.0;--py:156.2;--y:3186}
+.f-ana.anda .dia{--w:294;--h:234;--px:60.0;--py:208.2;--y:553}
+.f-leo.anda .dia{--w:285;--h:239;--px:48.0;--py:217.2;--y:1038}
+.f-abuela.anda .dia{--w:273;--h:221;--px:40.0;--py:210.2;--y:1499}
+.f-vecino.anda .dia{--w:300;--h:236;--px:54.0;--py:212.2;--y:1970}
+.f-madre.anda .dia{--w:303;--h:234;--px:62.0;--py:207.2;--y:2449}
+.f-nino.anda .dia{--w:206;--h:160;--px:34.0;--py:146.2;--y:2852}
+.f-ana.anda .tarde{--w:786;--h:249;--px:72.0;--py:208.2;--y:604}
+.f-leo.anda .tarde{--w:791;--h:265;--px:72.0;--py:217.2;--y:1130}
+.f-abuela.anda .tarde{--w:741;--h:236;--px:48.0;--py:210.2;--y:1632}
+.f-vecino.anda .tarde{--w:803;--h:264;--px:72.0;--py:212.2;--y:2151}
+.f-madre.anda .tarde{--w:788;--h:257;--px:73.0;--py:207.2;--y:2690}
+.f-nino.anda .tarde{--w:597;--h:173;--px:47.0;--py:146.2;--y:3131}
 /* fin medidas */
 /* las luces se encienden local a local; el del visitante, el último y con un parpadeo de tubo */
 .c-noche1{-webkit-mask:var(--luces);mask:var(--luces);--luces:linear-gradient(90deg,rgb(0 0 0/var(--l1)) 5%,rgb(0 0 0/var(--l2)) 7% 23%,rgb(0 0 0/var(--l3)) 25% 39.4%,rgb(0 0 0/var(--l4)) 40.6% 59.4%,rgb(0 0 0/var(--l5)) 60.6% 76.6%,rgb(0 0 0/var(--l6)) 78.4% 95.8%,rgb(0 0 0/var(--l7)) 97.6%);

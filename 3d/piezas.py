@@ -493,7 +493,8 @@ def pelos(tipo, S, P, color, cab, r, gorro=False):
     elif tipo in ('melena', 'largo'):
         baja, abre = (-.115, .165) if tipo == 'melena' else (-.25, .16)
         q = [B(((l * .13, .02, .09), .06), ((l * abre, .005, -.02), .05), ((l * (abre - .008), -.012, baja), .042), ((l * .1, .09, baja), .05), ((l * .1, .1, .05), .07)) for l in (-1, 1)]
-        q.append(B(((-.1, .1, .05), .07), ((.1, .1, .05), .07), ((-.09, .1, baja), .05), ((.09, .1, baja), .05)))
+        # por detrás, un volumen redondo que se recoge abajo: con cuatro esquinas parecía una caja
+        q.append(B(((-.085, .08, .07), .078), ((.085, .08, .07), .078), ((0, .1, .075), .092), ((0, .135, -.03), .07), ((-.085, .085, baja + .01), .046), ((.085, .085, baja + .01), .046), ((0, .115, baja - .012), .05)))
         if tipo == 'melena':
             flequillo = [B(((x0 * .6, -.06, .16), .05), ((x1 * .6, -.06, .16), .05), ((x0, FRENTE(x0, .1) + .012, .098), .026), ((x1, FRENTE(x1, .1) + .012, .098), .026)) for x0, x1 in ((-.118, -.052), (-.03, .032), (.054, .118))]       # recto
         else:
