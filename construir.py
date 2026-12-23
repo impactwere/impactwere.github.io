@@ -69,7 +69,7 @@ NOMBRE = {'gym': 'Gimnasio', 'auto': 'Autoescuela', 'rest': 'Restaurante', 'pelu
 
 def calle(que):
     nombre, _, cuales = que.partition(' ')
-    foto = lambda k, alt='', prisa='': f'<img src="render/barrio/t-{TIENDAS[k]}.webp" alt="{alt}" width="700" height="1290"{prisa}>'
+    foto = lambda k, alt='', prisa='': f'<picture><source type="image/avif" srcset="render/barrio/t-{TIENDAS[k]}.avif"><img src="render/barrio/t-{TIENDAS[k]}.webp" alt="{alt}" width="700" height="1290"{prisa}></picture>'
     if nombre == 'fila':       # los 17 locales de Plantillas; a los lados, tres más de adorno para que la calle no se acabe
         claves = list(TIENDAS)
         # los tres que se ven al llegar se piden ya, y el del centro el primero
@@ -85,7 +85,7 @@ def calle(que):
     else:                      # 28 m de calle, con el edificio a 18 m del borde izquierdo: ahí va el texto
         r = f'render/barrio/{nombre}'
         plano = f'''<div class="c-plano">
-<picture><source media="{DE_PIE}" srcset="{r}-m.webp"><img src="{r}-2000.webp" srcset="{r}-2000.webp 2000w, {r}.webp 2600w" sizes="max(108vw, 171svh)" alt="{SITIOS[nombre]}" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture>
+<picture><source media="{DE_PIE}" type="image/avif" srcset="{r}-m.avif"><source media="{DE_PIE}" srcset="{r}-m.webp"><source type="image/avif" srcset="{r}-2000.avif 2000w, {r}.avif 2600w" sizes="max(108vw, 171svh)"><img src="{r}-2000.webp" alt="{SITIOS[nombre]}" width="2600" height="1198" fetchpriority="high" decoding="sync"></picture>
 {RELOJ if nombre == 'mantenimiento' else ''}</div>'''.replace('\n</div>', '</div>')
     return f'<div class="b-ventana" id="bCalle">{plano}</div>'
 

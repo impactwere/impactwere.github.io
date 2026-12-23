@@ -2,7 +2,8 @@
 
   python 3d/barrio-web.py <carpeta con los PNG>
 
-  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600 y 2000 px) y -m, los 13 m del centro, para el teléfono
+  s-<sitio>.png    la calle de cada página, a la hora azul: los 28 m de su portada (2600 y 2000 px) y -m, los 13 m del centro, para el teléfono.
+                   En AVIF, y además en WebP las dos últimas, para los navegadores que no lo abren
   t-<tienda>.png   los locales de la fila de Plantillas
   p-*.png, f-*.png, c-*.png, taller, sastre, vitrina   las escenas de cerca
 Con ellos se monta además pie.webp (la calle del pie). Las medidas se escriben solas en css/barrio.css, entre las marcas «medidas»
@@ -30,6 +31,24 @@ def guarda(im, nombre, ancho, calidad=80):
         im = im.resize((ancho, round(im.height * ancho / im.width)), Image.LANCZOS)
     im.save(A / f'{nombre}.webp', quality=calidad, method=6, alpha_quality=90)
     print(nombre, im.size, f'{(A / f"{nombre}.webp").stat().st_size // 1024} KB')
+
+
+def ligera(im, nombre, ancho):
+    """la misma, en AVIF"""
+    if im.width > ancho:
+        im = im.resize((ancho, round(im.height * ancho / im.width)), Image.LANCZOS)
+    im.save(A / f'{nombre}.avif', quality=57, speed=4)
+
+
+def grande(im, nombre, ancho, movil, calidad=80):
+    """la foto de una portada: en AVIF, que pesa la mitad, a sus tres medidas; y en WebP, la mediana y la del teléfono, para quien no lo abra"""
+    for sufijo, de, w in (('', im, ancho), ('-2000', im, 2000), ('-m', movil, 1240)):
+        w = min(w, de.width)
+        chica = de.resize((w, round(de.height * w / de.width)), Image.LANCZOS)
+        chica.save(A / f'{nombre}{sufijo}.avif', quality=60, speed=4)
+        print(nombre + sufijo, chica.size, f'{(A / f"{nombre}{sufijo}.avif").stat().st_size // 1024} KB (avif)')
+        if sufijo:
+            guarda(chica, nombre + sufijo, w, calidad)
 
 
 def abre(nombre):
@@ -76,17 +95,18 @@ SUELO = np.mean([b for f in TIENDAS for b in bordes(Image.open(f))], 0) if TIEND
 
 def convierte(f):
     n = f.stem
-    if (A / f'{n[2:] if n.startswith("s-") else n}.webp').exists() and (A / f'{n[2:] if n.startswith("s-") else n}.webp').stat().st_mtime > f.stat().st_mtime:
+    hecha = A / (f'{n[2:]}.avif' if n.startswith('s-') else f'{n}.webp')
+    if hecha.exists() and hecha.stat().st_mtime > f.stat().st_mtime:
         return      # ya está al día
     im = brilla(Image.open(f).convert('RGBA'))
     if n.startswith('s-'):
         k = im.width / ANCHO
         corta = lambda x: im.crop((round((x[0] + ANCHO / 2) * k), 0, round((x[1] + ANCHO / 2) * k), im.height))
-        guarda(corta(PORTADA), n[2:], 2600, 80)
-        guarda(corta(PORTADA), f'{n[2:]}-2000', 2000, 80)
-        guarda(corta(MOVIL), f'{n[2:]}-m', 1240, 78)
+        grande(corta(PORTADA), n[2:], 2600, corta(MOVIL))
     elif n.startswith('t-'):
-        guarda(casa_suelo(im, SUELO), n, 700, 80)
+        im = casa_suelo(im, SUELO)
+        guarda(im, n, 700, 80)
+        ligera(im, n, 700)
     else:
         im = Image.alpha_composite(Image.new('RGBA', im.size, '#100926'), im)      # donde se ve cielo, el de la noche de los apartados
         guarda(im.convert('RGB'), n, {'p': 900, 'f': 1120, 'c': 1000}.get(n[0] if n[1] == '-' else '', 1920), 80)
@@ -106,7 +126,7 @@ def trozo(im, centro, ancho, x0, x1, ppm, z0=BASE, z1=BASE + ALTO):
 
 # ---------------------------------------------------------------- la calle del pie, de noche
 PPM, Z0, Z1 = 38, -.62, 7.7
-noche = Image.open(CALLE / 'noche1.webp').convert('RGBA')
+noche = Image.open(CALLE / 'noche1.avif').convert('RGBA')
 piezas = [('inicio', noche, 0, ANCHO, 0, 7.4), ('servicios', 's', 0, 0, 0, 16.2), ('plantillas', abre('t-gimnasio'), 0, 7, 0, 7)]
 piezas += [(k, 's', 0, 0, 0, w) for k, w in (('mantenimiento', 9.6), ('seguridad', 12.0), ('calidad', 9.6), ('contratar', 7.4), ('nosotros', 10.4))]
 pie, x, css = Image.new('RGBA', (round(sum(p[5] for p in piezas) * PPM), round((Z1 - Z0) * PPM))), 0, []
@@ -117,6 +137,7 @@ for nombre, im, centro, ancho, _, w in piezas:
     css.append(f'.m-{nombre}{{--x:{x:.1f};--w:{w}}}')
     x += w
 guarda(pie, 'pie', pie.width, 74)
+ligera(pie, 'pie', pie.width)
 
 # ---------------------------------------------------------------- las medidas
 r = json.loads((DE / 's-mantenimiento.json').read_text())['reloj']

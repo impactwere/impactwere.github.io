@@ -102,6 +102,12 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   modelos 3D, `js/entorno3d.js` y `compileAsync`. Si se añade otra capa o efecto a la calle, va también en `.ensayo` (`css/calle.css`).
   Los degradados más caros de estrenar (0,3-0,4 s cada uno con el equipo cargado): los de más de cuatro colores, contando los de los extremos
   (se parten en dos capas, como el cielo de `.c-amanecer`), y los que llevan `color-mix()` (mejor el color ya mezclado, como en `.cab`).
+- **Imágenes en AVIF** (23 dic. 2026): las portadas, las horas de Inicio, las tiendas, la gente y la calle del pie van en AVIF con su WebP para quien no
+  lo abra; las dos las escriben `3d/calle-web.py` y `3d/barrio-web.py`. Al añadir una, `<picture>` con el `<source type="image/avif">` delante.
+- **Lo que no se ve al abrir no se pide al abrir**: el atributo `poster` de un vídeo se descarga siempre, aunque esté al final. La portada del vídeo de
+  Inicio es una `<img loading="lazy">` encima (`.presenta-foto`).
+- **Para medir la velocidad**, servir comprimido: `pruebas/servidor.py` no comprime y GitHub Pages sí. Comparar siempre parejas seguidas (antes, ahora) y
+  mirar cuándo sale la **foto** de portada, no solo el LCP: la silueta de la ciudad es más grande y el LCP se queda con ella.
 - Lo que se mueve en la calle (gente, persianas, oficios) son recortes del mismo render: cómo rehacerlos, en `DESIGN.md`. Las medidas entre las marcas
   «medidas» de `css/calle.css` y `js/movil.js` las escribe `3d/calle-web.py`: no tocarlas a mano.
 - El lienzo 3D del móvil es más grande que el móvil: lo que se ponga cerca y se pulse necesita `z-index` por encima (lo vigila Jorge en `recorridos`).

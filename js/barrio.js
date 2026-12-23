@@ -16,10 +16,10 @@
   const dePie = matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)'), pedidas = new Set();
   const pide = (a) => {
     const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
-    const i = new Image(); i.fetchPriority = 'low';
-    if (f[1] === '-') i.src = `/render/barrio/${f}.webp`;
-    else if (dePie.matches) i.src = `/render/barrio/${f}-m.webp`;
-    else { i.sizes = 'max(108vw, 171svh)'; i.srcset = `/render/barrio/${f}-2000.webp 2000w, /render/barrio/${f}.webp 2600w`; }
+    const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';
+    const una = f[1] === '-' ? '' : dePie.matches ? '-m' : '-2000';      // la misma que elegirá la página: en AVIF si el navegador lo abre
+    s.type = 'image/avif'; s.srcset = una === '-2000' ? `${r}-2000.avif 2000w, ${r}.avif 2600w` : `${r}${una}.avif`; if (una === '-2000') s.sizes = 'max(108vw, 171svh)';
+    document.createElement('picture').append(s, i); i.src = `${r}${una}.webp`;
   };
   if (!navigator.connection?.saveData) {
     for (const s of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(s, (e) => pide(e.target.closest?.('a[data-p]')), { passive: true });

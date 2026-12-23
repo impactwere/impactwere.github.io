@@ -101,7 +101,7 @@ Comfortaa, Anton, Saira Stencil One, Federo, Bungee y las de cada plantilla; tod
 
 ## Los renders
 
-`3d/calle.py` monta la escena entera con código (Blender 5.2, Cycles) y `3d/calle-web.py` la pasa a WebP en `render/calle/`.
+`3d/calle.py` monta la escena entera con código (Blender 5.2, Cycles) y `3d/calle-web.py` la pasa a AVIF y WebP en `render/calle/`.
 Cada imagen trae un `.json` con el rectángulo donde va el texto o la pantalla, en tanto por uno: si se mueve algo en la escena, hay que
 copiar esos números a los `style="--x…"` de `index.html`.
 
@@ -128,7 +128,22 @@ de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen
 ### El resto de la calle
 
 `3d/piezas.py` tiene lo que se repite en toda la calle: las casas (balcones, contraventanas, tejas, canalones), los árboles, las personas y
-el robot. `3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `calle.py` carga los dos.
+el robot. `3d/tiendas.py`, lo de los locales: toldo, escaparate, puerta, el interior y sus muebles (`surtido`, `mostrador`, `cuadro`, `globo`).
+`3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `calle.py` carga los tres.
+
+- **La gente** sale de `persona()`: ropa (`prenda()`: abierta, camisa, rayas, cuadros, jersey, sudadera…), trece posturas (`pose=`), oficio
+  (`oficio='delantal' | 'bata' | 'mono'`) y complementos a suertes. La misma persona sale igual andando que quieta.
+- **Los locales están habitados**: quien trabaja lleva la ropa de su oficio, hay género en las estanterías y, por la puerta, un rincón distinto
+  en cada uno (`rincon=` planta, estante, perchero o espejo). Nada de eso puede tapar el rótulo ni la pieza que dice de qué es la tienda.
+- **La ciudad a lo lejos** (3 KB, escrita dentro de `css/barrio.css`, detrás de `.c-plano`): cerros y tejados de una sola tinta. Vale de día y de noche.
+  En Inicio nada pasa de 7 m, para no meterse detrás del titular. La dibuja `python 3d/lejos.py`.
+  No va como archivo aparte: suelta llegaba la última y retrasaba la portada en el móvil.
+- **Dos piezas nunca comparten cara.** Donde se cruzan dos listones del mismo grueso, Blender deja cuadraditos negros: el horizontal va
+  `CRUCE` (8 mm) más grueso. Pasa en ventanas, contraventanas, portales, escaparates y puertas.
+
+**Las fotos grandes van en AVIF**, que pesa un tercio menos, a tres medidas (`foto`, `foto-2000` y `foto-m`), y en WebP las dos últimas para los
+navegadores que no lo abren. Las tiendas, la gente que pasa y la calle del pie van en los dos formatos; las escenas y las tiras que se mueven, solo
+en WebP (en AVIF no ganaban nada).
 `3d/barrio-web.py` lo pasa a `render/barrio/`, monta la calle del pie y escribe las medidas en `css/barrio.css`; lo que ya está al día se lo salta.
 
 ```

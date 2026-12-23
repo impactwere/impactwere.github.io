@@ -46,25 +46,25 @@
   transform:translate3d(calc((18 + var(--x)*var(--k))*var(--u)),calc((var(--k)*(9.5 - var(--z)) - 12.25 - var(--salto,0))*var(--u)),0) scale(calc(var(--k)/var(--k0,1.0732)))}
 .c-gente .f-coche{--k0:1.121}
 .c-gente i{position:absolute;left:calc(var(--px)*-1*var(--e));top:calc(var(--py)*-1*var(--e));width:calc(var(--w)*var(--e));height:calc(var(--h)*var(--e));background-repeat:no-repeat;background-size:calc(var(--hoja)*var(--e)) auto;background-position:0 calc(var(--y)*-1*var(--e))}
-.c-gente .dia{background-image:url(../render/calle/gente-dia.webp)}
+.c-gente .dia{background-image:url(../render/calle/gente-dia.webp);background-image:image-set(url(../render/calle/gente-dia.avif) type("image/avif"),url(../render/calle/gente-dia.webp) type("image/webp"))}
 .c-gente .tarde{opacity:0}
-.lista .c-gente .tarde{background-image:url(../render/calle/gente-tarde.webp)}
+.lista .c-gente .tarde{background-image:url(../render/calle/gente-tarde.webp);background-image:image-set(url(../render/calle/gente-tarde.avif) type("image/avif"),url(../render/calle/gente-tarde.webp) type("image/webp"))}
 /* medidas de las tiras: las escribe 3d/calle-web.py */
-.f-coche .dia{--w:644;--h:314;--px:285.0;--py:235.3;--y:0}
-.f-ana .dia{--w:284;--h:245;--px:45.0;--py:215.2;--y:316}
-.f-leo .dia{--w:287;--h:248;--px:44.0;--py:215.2;--y:808}
-.f-abuela .dia{--w:266;--h:233;--px:32.0;--py:212.2;--y:1298}
-.f-vecino .dia{--w:302;--h:249;--px:53.0;--py:215.2;--y:1766}
-.f-madre .dia{--w:305;--h:255;--px:62.0;--py:215.2;--y:2261}
-.f-nino .dia{--w:196;--h:170;--px:28.0;--py:150.2;--y:2768}
-.c-gente .dia{--hoja:644}
-.f-coche .tarde{--w:1143;--h:350;--px:299.0;--py:235.3;--y:0}
-.f-ana .tarde{--w:776;--h:266;--px:63.0;--py:215.2;--y:352}
-.f-leo .tarde{--w:777;--h:271;--px:68.0;--py:215.2;--y:885}
-.f-abuela .tarde{--w:745;--h:251;--px:49.0;--py:212.2;--y:1418}
-.f-vecino .tarde{--w:785;--h:280;--px:73.0;--py:215.2;--y:1920}
-.f-madre .tarde{--w:788;--h:284;--px:74.0;--py:215.2;--y:2476}
-.f-nino .tarde{--w:601;--h:188;--px:47.0;--py:150.2;--y:3042}
+.f-coche .dia{--w:643;--h:315;--px:284.0;--py:235.3;--y:0}
+.f-ana .dia{--w:282;--h:242;--px:44.0;--py:215.2;--y:317}
+.f-leo .dia{--w:283;--h:244;--px:40.0;--py:217.2;--y:804}
+.f-abuela .dia{--w:265;--h:218;--px:28.0;--py:212.2;--y:1288}
+.f-vecino .dia{--w:298;--h:248;--px:49.0;--py:214.2;--y:1732}
+.f-madre .dia{--w:295;--h:247;--px:58.0;--py:214.2;--y:2221}
+.f-nino .dia{--w:204;--h:175;--px:29.0;--py:156.2;--y:2710}
+.c-gente .dia{--hoja:643}
+.f-coche .tarde{--w:1143;--h:350;--px:300.0;--py:235.3;--y:0}
+.f-ana .tarde{--w:777;--h:261;--px:65.0;--py:215.2;--y:352}
+.f-leo .tarde{--w:774;--h:272;--px:63.0;--py:217.2;--y:874}
+.f-abuela .tarde{--w:743;--h:238;--px:41.0;--py:212.2;--y:1413}
+.f-vecino .tarde{--w:791;--h:280;--px:72.0;--py:214.2;--y:1894}
+.f-madre .tarde{--w:786;--h:282;--px:72.0;--py:214.2;--y:2443}
+.f-nino .tarde{--w:617;--h:190;--px:42.0;--py:156.2;--y:2994}
 .c-gente .tarde{--hoja:1143}
 .c-persianas{--a:0.55256;--l:0.23628}
 .c-persianas i:nth-child(1){--x:-0.13472;--y:0.01706;--w:0.10833;--h:0.96784}
@@ -84,18 +84,18 @@
 .alba{--a:0.57767;--l:0.20558}
 .alba i:nth-child(1){--x:0.41389;--y:0.04828;--w:0.08611;--h:0.81068}
 .alba i:nth-child(2){--x:0.52778;--y:0.01812;--w:0.04166;--h:0.96152}
-.f-ana.anda .dia{--w:295;--h:243;--px:56.0;--py:215.2;--y:563}
-.f-leo.anda .dia{--w:291;--h:238;--px:48.0;--py:215.2;--y:1058}
-.f-abuela.anda .dia{--w:281;--h:231;--px:47.0;--py:212.2;--y:1533}
-.f-vecino.anda .dia{--w:299;--h:242;--px:50.0;--py:215.2;--y:2017}
-.f-madre.anda .dia{--w:305;--h:248;--px:62.0;--py:215.2;--y:2518}
-.f-nino.anda .dia{--w:200;--h:166;--px:32.0;--py:150.2;--y:2940}
-.f-ana.anda .tarde{--w:782;--h:263;--px:69.0;--py:215.2;--y:620}
-.f-leo.anda .tarde{--w:770;--h:258;--px:61.0;--py:215.2;--y:1158}
-.f-abuela.anda .tarde{--w:753;--h:247;--px:57.0;--py:212.2;--y:1671}
-.f-vecino.anda .tarde{--w:784;--h:272;--px:72.0;--py:215.2;--y:2202}
-.f-madre.anda .tarde{--w:787;--h:278;--px:73.0;--py:215.2;--y:2762}
-.f-nino.anda .tarde{--w:604;--h:184;--px:50.0;--py:150.2;--y:3232}
+.f-ana.anda .dia{--w:298;--h:241;--px:60.0;--py:215.2;--y:561}
+.f-leo.anda .dia{--w:286;--h:236;--px:43.0;--py:217.2;--y:1050}
+.f-abuela.anda .dia{--w:277;--h:222;--px:40.0;--py:212.2;--y:1508}
+.f-vecino.anda .dia{--w:303;--h:237;--px:54.0;--py:214.2;--y:1982}
+.f-madre.anda .dia{--w:297;--h:238;--px:60.0;--py:214.2;--y:2470}
+.f-nino.anda .dia{--w:204;--h:169;--px:29.0;--py:156.2;--y:2887}
+.f-ana.anda .tarde{--w:781;--h:257;--px:69.0;--py:215.2;--y:615}
+.f-leo.anda .tarde{--w:781;--h:263;--px:69.0;--py:217.2;--y:1148}
+.f-abuela.anda .tarde{--w:748;--h:239;--px:46.0;--py:212.2;--y:1653}
+.f-vecino.anda .tarde{--w:792;--h:265;--px:73.0;--py:214.2;--y:2176}
+.f-madre.anda .tarde{--w:787;--h:265;--px:73.0;--py:214.2;--y:2727}
+.f-nino.anda .tarde{--w:616;--h:181;--px:41.0;--py:156.2;--y:3186}
 /* fin medidas */
 /* las luces se encienden local a local; el del visitante, el último y con un parpadeo de tubo */
 .c-noche1{-webkit-mask:var(--luces);mask:var(--luces);--luces:linear-gradient(90deg,rgb(0 0 0/var(--l1)) 5%,rgb(0 0 0/var(--l2)) 7% 23%,rgb(0 0 0/var(--l3)) 25% 39.4%,rgb(0 0 0/var(--l4)) 40.6% 59.4%,rgb(0 0 0/var(--l5)) 60.6% 76.6%,rgb(0 0 0/var(--l6)) 78.4% 95.8%,rgb(0 0 0/var(--l7)) 97.6%);

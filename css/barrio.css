@@ -9,6 +9,10 @@ main{overflow:clip}
 .c-plano{--u:max(2.778vw,min(max(3.846vw,min(8.93vw,4.2svh)),5.75svh))}
 .c-plano{position:absolute;left:50%;bottom:0;width:calc(36*var(--u));height:calc(12.9*var(--u));margin-left:calc(-18*var(--u))}
 .c-plano picture,.c-plano picture img{position:absolute;inset:0;width:100%;height:100%}
+/* la ciudad a lo lejos: cerros y tejados de una sola tinta, detrás de las casas; da fondo a la calle y no llega al titular */
+.c-plano::before{content:"";position:absolute;inset:0;background:50% 0/calc(36*var(--u)) 100% repeat-x}
+/* lejos: la escribe 3d/lejos.py */
+.c-plano::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 129' preserveAspectRatio='none'%3E%3ClinearGradient id='a' x1='0' x2='0' y1='42' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%238A8ED6'/%3E%3Cstop offset='1' stop-color='%238A8ED6' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cg fill='url(%23a)'%3E%3Cpath opacity='.2' d='M0 129V35.5C20 35.5 20 35.3 40 35.3C60 35.3 60 35.6 80 35.6C100 35.6 100 40.5 120 40.5C140 40.5 140 37.4 160 37.4C180 37.4 180 38.5 200 38.5C220 38.5 220 37.8 240 37.8C260 37.8 260 40.2 280 40.2C300 40.2 300 39.8 320 39.8C340 39.8 340 35.5 360 35.5V129Z'/%3E%3Cpath opacity='.3' d='M0 129V45.5V46.9l3.6 -1.4L7.2 46.9V44.4l2.7 -1.9L12.7 44.4V46.2l4.3 -2.2L21.3 46.2V44.7h2.4v-1.6h1.2v1.6H29.3V44.2l3.4 -2L36.1 44.2V46.4l4.2 -1.9L44.4 46.4V45l4.3 -2L53 45V47.1l3 -2.2L58.9 47.1V35.5h-.6v-1h.8l2.6 -7l2.6 7h.8v1h-.6V48H63.9V47.4l3 -1.4L69.9 47.4V45.1l1.6 -1.7h3.2l1.6 1.7V46.6l3.4 -2.2L83.1 46.6V46.7l3.9 -2.2L90.8 46.7V43.9l4.3 -1.9L99.4 43.9V45l1.6 -1.6h6.4l1.6 1.6V47.7l4.9 -1.4L118.8 47.7V44.6l1.6 -2.2h5.8l1.6 2.2V45.3l1.6 -2.1h6.5l1.6 2.1V43.1l3.4 -1.6L144.4 43.1V45.7l2.7 -2.3L149.7 45.7V46.9l4.9 -1.9L159.5 46.9V45.3l1.6 -1.7h2.6l1.6 1.7V43.5l3.6 -1.7L172.4 43.5V43.9l1.6 -2.1h6.3l1.6 2.1V44.5l1.6 -2h3.9l1.6 2V46.5l3.1 -2.2L195.2 46.5V45.3l1.6 -1.5h4.6l1.6 1.5V38h-.6v-1h.8l2.6 -7l2.6 7h.8v1h-.6V48H208V46.3h2.4v-1.6h1.2v1.6H216.1V43.2l3.1 -2L222.4 43.2V46.8h2.3v-1.6h1.2v1.6H230.1V44.4l3.6 -1.8L237.3 44.4V47.3l1.6 -1.6h5.7l1.6 1.6V47.1l4.2 -1.8L254.6 47.1V44.5l2.7 -2.1L260 44.5V45.2l3.8 -1.7L267.7 45.2V47.6l1.6 -2.3h6.3l1.6 2.3V44.1h2.2v-1.6h1.2v1.6H284.7V46.4l3.2 -1.7L291.2 46.4V46.3l4.9 -1.8L301 46.3V38.5h1c0 -5 3 -7 5 -7.4v-2.4h1.4v2.4c2 .4 5 2.4 5 7.4h1V48H314.4V45.6h2.7v-1.6h1.2v1.6H323.5V47.6l3.2 -1.7L329.9 47.6V45.5l4.6 -1.9L339.1 45.5V45.2l2.8 -2.3L344.7 45.2V43.7l3.1 -2.4L351 43.7V47.8l1.6 -1.7h5l1.6 1.7V47.3l1.6 -1.5h-2.4l1.6 1.5V129Z'/%3E%3Cpath opacity='.34' d='M0 129V51.8V52.3h3.7v-1.6h1.2v1.6H12.2V49.5h2.3v-1.6h1.2v1.6H19.7V49.5l6.9 -1.4L33.5 49.5V53.7h3.4v-1.6h1.2v1.6H44.8V51.4h3.6v-1.6h1.2v1.6H56.8V51.2l5.6 -1.5L68 51.2V49.8l3.8 -1.8L75.7 49.8V51.1l4.6 -2.3L84.9 51.1V52.5h3v-1.6h1.2v1.6H94.9V52.8l1.6 -2.4h10.3l1.6 2.4V53.8l6.9 -2.2L122.3 53.8V54.3l6.4 -2.1L135.1 54.3V51.6l6.2 -1.8L147.4 51.6V52.8l3.7 -2.2L154.8 52.8V52.2l5.6 -1.7L165.9 52.2V52l5.8 -2.2L177.6 52V49.2l5.5 -2L188.7 49.2V51.2l1.6 -2.4h6.8l1.6 2.4V52.1l5.8 -2.2L210.3 52.1V52.4l4.9 -1.4L220 52.4V49.1h2.9v-1.6h1.2v1.6H229.8V53l5.8 -2L241.4 53V51.3l3.7 -1.9L248.9 51.3V54.1l3.9 -1.5L256.7 54.1V52.8h3.4v-1.6h1.2v1.6H268.2V51.6l5.6 -1.7L279.5 51.6V53l6.9 -1.9L293.3 53V50.2l5.4 -2.4L304.1 50.2V50.2h2.1v-1.6h1.2v1.6H311.3V50.7l1.6 -2.1h4.9l1.6 2.1V49.4l1.6 -1.5h4.6l1.6 1.5V54.1l6.4 -2.2L339.9 54.1V49.2h3.6v-1.6h1.2v1.6H352V51.3l1.6 -2h4.8l1.6 2V129Z'/%3E%3C/g%3E%3C/svg%3E")}
 /* en el teléfono la imagen es el recorte de los 16 m del centro */
 @media (max-width:600px) and (orientation:portrait){
   .c-plano picture{left:27.78%;width:44.44%;right:auto}
@@ -30,6 +34,7 @@ main{overflow:clip}
 .b-hero{--u:max(3.85vw,6.1svh);position:relative;display:grid;align-items:center;height:min(94vh,66vw);height:min(94svh,66vw);min-height:560px;overflow:hidden;background:linear-gradient(90deg,var(--fondo) 34%,transparent 66%),linear-gradient(#0B0719,#1B1140 74%,var(--fondo) 98%)}
 .b-ventana{position:absolute;inset:0;overflow:hidden;--orilla:linear-gradient(90deg,transparent 45%,#000 64%),linear-gradient(#000 78%,transparent 96%);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect;view-transition-name:calle}
 .b-hero .c-plano{--u:inherit;left:70%;bottom:calc(-.9*var(--u));width:calc(28*var(--u))}
+.b-hero .c-plano::before{background-size:calc(36*var(--u)) 124%;background-position:50% 100%;opacity:.8}   /* aquí no hay titular encima: asoma más */
 .b-texto{position:relative;z-index:4;width:100%;padding-top:76px;view-transition-name:portada}
 .b-texto>*{max-width:min(560px,43vw)}
 .b-texto h1{font-size:clamp(40px,4.5vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.022em}
@@ -40,6 +45,7 @@ main{overflow:clip}
 /* las tiendas, una al lado de otra: la fila de Plantillas y la llegada de las páginas de cada sector */
 .b-fila{position:absolute;inset:0;display:flex;justify-content:center}
 .b-fila>*{position:relative;flex:none;width:calc(7*var(--u));height:100%}
+.b-fila picture{display:contents}
 .b-fila img{position:absolute;inset:0;width:100%;height:100%}
 .b-hero .c-plano:has(.b-fila){width:calc(36*var(--u))}
 /* las agujas de la relojería, con la hora de verdad */
@@ -127,7 +133,7 @@ main{overflow:clip}
 .b-mapa::-webkit-scrollbar{display:none}
 .b-mapa ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;width:max-content;min-width:100%;background:linear-gradient(#0000 calc(var(--alto)*var(--v)),#2A2140 0 calc(100% - 2px),transparent 0)}
 .b-mapa a{position:relative;display:block;width:calc(var(--w)*var(--v));padding-top:calc(var(--alto)*var(--v));text-align:center;text-decoration:none;color:#D9CFEE}
-.b-mapa i{position:absolute;inset:0 0 auto;height:calc(var(--alto)*var(--v));background:url(../render/barrio/pie.webp) calc(var(--x)*-1*var(--v)) 0/auto 100% no-repeat;opacity:.36;transition:opacity .3s}
+.b-mapa i{position:absolute;inset:0 0 auto;height:calc(var(--alto)*var(--v));background:url(../render/barrio/pie.webp) calc(var(--x)*-1*var(--v)) 0/auto 100% no-repeat;background-image:image-set(url(../render/barrio/pie.avif) type("image/avif"),url(../render/barrio/pie.webp) type("image/webp"));opacity:.36;transition:opacity .3s}
 .b-mapa a:hover i,.b-mapa a:focus-visible i,.b-mapa a[aria-current] i{opacity:1}
 .b-mapa b{display:block;padding:11px 4px 16px;font:700 clamp(15px,1.15vw,17px)/1.2 var(--t);white-space:nowrap}
 .b-mapa a:hover b,.b-mapa a[aria-current] b{color:#fff}

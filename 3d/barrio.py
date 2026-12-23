@@ -135,15 +135,6 @@ def letrero(txt, x, y, z, w, h, fondo, tinta, fuente='Bricolage', alto=None):
 CESTAS = ['#C25E3A', '#7C9A55', '#E9A13B', '#B93A32', '#5E8450']
 
 
-def cajon(x, y, z, a, color):
-    caja((a, .42, .2), (x, y, z), MADERA(), .012)
-    m = mat('fruta' + color, color, rug=.5, grano=.05)
-    n = max(3, int(a / .13))
-    for i in range(n):
-        for j in range(2):
-            esfera(.07, (x - a / 2 + a * (i + .5) / n, y - .1 + j * .17, z + .22 + .015 * ((i + j) % 2)), m, sub=2)
-
-
 def mercado(bx):
     w = 16.0
     ld = ladrillo('ladrillo_m', '#C98A62', '#B97750', '#E3CFB4')
@@ -154,14 +145,19 @@ def mercado(bx):
         cuerpo(X, F, 4.9, 4.7, 5, ld)
         cornisa(X, F, 4.55, 5.0, CAL(), .3, .24)
         caja((4.9, .08, .16), (X, F - .04, 3.62), CAL(), .015)
-        interior(X, F, 4.9, 3.1, 3.4, '#EADFCB', '#A98A68', 90, '#FFDFB0')
+        interior(X, F, 4.9, 3.1, 3.4, '#EAD9BC', '#A98A68', 110, '#FFDFB0', cuadros_=0, lamparas=0, planta=0)
         for k, c in ((-1, c1), (1, c2)):
             m = mat('told' + c, c, rug=.7, grano=.06)
             toldo(X, F - .02, k * 1.08, 3.32, 2.1, m, VIOLETA2(), 1.05, .4, 7)
             caja((1.86, .75, .92), (X + k * 1.08, F - .12, ACERA), MADERA(), .025)
             caja((1.94, .83, .06), (X + k * 1.08, F - .12, ACERA + .92), CAL(), .015)
             for q in range(2):
-                cajon(X + k * 1.08 - .42 + q * .84, F - .74, ACERA + .02, .74, CESTAS[(q + (k > 0) * 2 + (l > 0)) % 5])
+                for alto, dy in ((.02, 0), (.3, .16)):       # dos alturas, en grada
+                    caja((.7, .36, alto + .02), (X + k * 1.08 - .42 + q * .84, F - .74 + dy, ACERA - .02), MADERA(), .004)
+                    cajon(X + k * 1.08 - .42 + q * .84, F - .74 + dy, ACERA + alto, .74, CESTAS[(q + (k > 0) * 2 + (l > 0) + (alto > .1)) % 5], alto > .1)
+            lampara(X + k * 1.08, F + .5, 2.0, m, .19)
+        surtido(X, F + 3.1, .95, 4.2, 3, .42, ['#E2CDA8', '#D8BE94', '#EADCC2', '#CDB48C'], 11 + l, mat('estante_c', '#C9A67A', rug=.7, grano=.1))      # del color de la pared: lo que manda es la pieza del mostrador
+        persona(X - .05, F + 1.05, '#F3EDE1' if l < 0 else '#7FA9A3', pelo='#2A1B12' if l < 0 else '#5B3A22', falda=c1, oficio='delantal', giro=-l * .2)
     for x, glb, nodo, a in ((-6.63, 'mensaje', 'GloboRaiz', .92), (-4.47, 'servicios', 'Flota1', .98), (4.47, 'servicios', 'Flota2', .84), (6.63, 'servicios', 'Flota3', 1.02)):
         modelo(glb, nodo, a, (bx + x, F - .15, ACERA + .98))
     # nave central de hierro y cristal
@@ -182,16 +178,19 @@ def mercado(bx):
     o = prisma([(x - bx, z) for x, z in elip(3.2, 2.45)], 6, (bx, F + 3.5, 0), mat('zinc', '#8FA3A6', rug=.5, metal=.4, grano=.05), eje='y', bisel=0)
     torno([(0, 0), (.09, 0), (.05, .12), (.02, .2), (.02, .62), (.07, .68), (0, .78)], (bx, F + .05, 6.78), vm, 16)
     rotulo_sitio(bx, 3.3, 4.75, .82, 'SERVICIOS', focos=0)
-    interior(bx, F + .3, 5.6, 3.2, 5, '#E3D3B8', '#B59B7C', 120, '#FFE0B0')
+    interior(bx, F + .3, 5.6, 3.2, 5, '#EBD6B2', '#B59B7C', 150, '#FFE0B0', cuadros_=0, lamparas=0, planta=0, losa=True)
+    surtido(bx, F + 5.0, .95, 4.6, 3, .42, ['#D9A86C', '#A9B58A', '#F3EDE1', '#D08A74', '#E7CFA6'], 21)
     for x in (-1.3, 1.3):
         lampara(bx + x, F + 1.6, 2.35, vm, .26)
         caja((1.5, .7, .95), (bx + x, F + 3.2, .16), MADERA(), .02)
-        cajon(bx + x, F + 3.0, 1.12, 1.3, CESTAS[1 if x < 0 else 2])
+        for q in range(2):
+            cajon(bx + x - .36 + q * .72, F + 3.05, 1.11, .7, CESTAS[(q * 2 + (x > 0)) % 5])
     if GENTE:
         persona(bx - 1.35, F - 1.9, '#D99A55', pelo='#7A3B1E', falda='#2F5A86')
         persona(bx + 2.2, F - 1.5, '#7FB7BE', pelo='#2A1B12', falda='#3A3550')
         persona(bx + 2.75, F - 1.62, '#F2C14B', pelo='#7A3B1E', alto=1.08, falda='#B93A32')
-    persona(bx + .5, F + 2.3, '#2B6A58', pelo='#20160F', falda='#F3EDE1')
+    persona(bx + .1, F + 3.3, '#2B6A58', pelo='#20160F', falda='#F3EDE1', oficio='delantal')
+    bici(bx + 9.5, F - .75, '#C8566E')
 
 
 # ---------------------------------------------------------------- MANTENIMIENTO: la relojería
@@ -258,7 +257,11 @@ def relojeria(bx):
     esc_c = mat('verdeosc', '#23463F', rug=.5, grano=.03)
     escaparate(bx, F, -1.75, 4.6, 2.35, .4, esc_c, divisiones=2)
     puerta(bx, F, 2.75, 1.45, 2.6, esc_c)
-    interior(bx, F, w, 3.0, 3.2, '#F0E2C6', '#8A6446', 110, '#FFDFAE')
+    interior(bx, F, w, 3.0, 3.2, '#F0E2C6', '#8A6446', 120, '#FFDFAE', cuadros_=0)
+    surtido(bx + 2.9, F + 3.0, .95, 1.7, 3, .42, ['#C8873A', '#23463F', '#F3EDE1', '#B93A32'], 4)
+    caja((4.2, .8, .5), (bx - 1.75, F + 2.3, .16), MADERA(), .02)
+    for i, c in enumerate(('#B93A32', '#2F5A86', '#E9A13B', '#2B6A58')):       # despertadores sobre la mesa
+        esfera_reloj(bx - 3.3 + i * .95, F + 2.2, .9, .16, mat('cjb%d' % i, c, rug=.4, grano=0), (10, 0))
     rotulo_sitio(bx, 3.02, 7.3, .78, 'MANTENIMIENTO', focos=0)
     # las ruedas del escaparate, y relojes de pared detrás
     tren(bx - 2.0, F + .75, 1.5, .86)
@@ -266,7 +269,7 @@ def relojeria(bx):
         esfera_reloj(bx + x, F + .8, z, r, mat('cja%d' % i, ['#B93A32', '#2F5A86'][i], rug=.4, grano=0), hh)
     for x in (1.3, 1.75):
         esfera_reloj(bx + x, F + 3.1, 2.1, .2, MADERA(), (10, 0))
-    persona(bx + 1.15, F + 2.0, '#F3EDE1', pelo='#8C8790', falda='#23463F')
+    persona(bx + 2.75, F + 1.7, '#F3EDE1', pelo='#8C8790', falda='#23463F', oficio='delantal', giro=-.15)
     # el reloj de la torre: las agujas las pone la web, con la hora de verdad
     caja((2.9, .8, .9), (bx, F + .35, h + .1), CAL(), .03)
     placa([(bx + 1.45 * math.cos(t), h + 1.0 + 1.45 * math.sin(t)) for t in [math.pi * i / 24 for i in range(25)]], F + .35, CAL(), .8, .03)
@@ -278,7 +281,7 @@ def relojeria(bx):
     for i in range(10):
         t = (i + .6) / 10.4
         curva([(X - .95 + .67 * t - .2, F - 2.57, ACERA + 3.39 * t), (X - .95 + .67 * t + .2, F - 2.57, ACERA + 3.39 * t)], .022, MADERA())
-    persona(X - .52, F - 2.7, '#E8772E', pelo='#2A1B12', falda='#2F5A86', z=2.0)
+    persona(X - .52, F - 2.7, '#E8772E', pelo='#2A1B12', falda='#2F5A86', z=2.0, oficio='mono', pose='saluda', peinado='coleta', giro=.35)
     caja((.62, .34, .32), (X + .75, F - 2.5, ACERA), ROJO(), .03)
     caja((.3, .05, .05), (X + .75, F - 2.5, ACERA + .38), HIERRO(), .01)
     maceta(bx + 4.2, F - .5, ACERA, .24, HOJA2)
@@ -289,7 +292,8 @@ def escudo_dorado(x, y, z, k):
     c = lambda e: [(x + e * a * k, z + e * b * k) for a, b in ((-.5, .5), (-.25, .52), (0, .62), (.25, .52), (.5, .5), (.5, .05), (.4, -.28), (.2, -.5), (0, -.64), (-.2, -.5), (-.4, -.28), (-.5, .05))]
     placa(c(1), y, mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .12, .02)
     placa(c(.82), y - .07, mat('esc_v', '#1F7A4C', rug=.4, grano=.03), .06, .015)
-    curva([(x - .22 * k, y - .13, z - .02 * k), (x - .05 * k, y - .13, z - .2 * k), (x + .26 * k, y - .13, z + .2 * k)], .05 * k, lucido('#FFF6E0', 1.4)).data.splines[0].type = 'POLY'
+    for a, b in (((-.21, -.01), (-.05, -.18)), ((-.05, -.18), (.24, .19))):       # la marca de «correcto»
+        curva([(x + a[0] * k, y - .13, z + a[1] * k), (x + b[0] * k, y - .13, z + b[1] * k)], .048 * k, lucido('#FFF6E0', 1.4))
 
 
 def puerta_acorazada(x, y, z, r, n=0, bul=8, giro=0):
@@ -346,7 +350,7 @@ def banco(bx):
     interior(bx, Y, 6.5, 3.5, 3.6, '#D9CDB6', '#8D8078', 130, '#FFE8C6')
     puerta_acorazada(bx, Y + 1.7, 1.86, 1.42)
     # el sereno
-    persona(bx + 1.55, F - 1.9, '#2F4A6B', pelo='#20160F', falda='#1F2E45')
+    persona(bx + 1.55, F - 1.9, '#2F4A6B', pelo='#20160F', falda='#1F2E45', peinado='corto', pose='quieta', giro=.1, mira=-.25)
     torno([(0, 0), (.24, 0), (.2, .05), (.2, .12), (.02, .16), (0, .16)], (bx + 1.55, F - 1.9, 1.75), mat('gorra', '#1F2E45', rug=.6, grano=0), 24)
     fx, fy, fz = bx + 1.98, F - 2.05, .82
     torno([(0, 0), (.09, 0), (.1, .02), (.08, .24), (.1, .26), (.02, .33), (0, .33)], (fx, fy, fz), lucido('#FFD48A', 7) if LUCES else mat('farol_off', '#E9E3D4', rug=.2, grano=0), 16)
@@ -410,7 +414,7 @@ def sastreria(bx):
         caja((1.3, .03, .28), (bx + x, F - .14, .12), mat('tinta_s2', '#315579', rug=.45, grano=.04), .02)
     escaparate(bx, F, -1.75, 4.6, 2.3, .5, tinta, divisiones=3)
     puerta(bx, F, 2.75, 1.5, 2.6, tinta)
-    interior(bx, F, w, 3.0, 3.2, '#F3E6CF', '#A47C56', 110, '#FFE2B4')
+    interior(bx, F, w, 3.0, 3.2, '#F3E0C2', '#A47C56', 120, '#FFE2B4', cuadros_=0)
     rotulo_sitio(bx, 3.05, 7.6, .8, 'CALIDAD', fondo='#24405E', tinta='#FFE3A6', focos=0)
     cinta(bx - 4.5, bx + 4.5, F - .22, 2.82)
     tijeras(bx - .15, F - .16, 4.62, 1.15, mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0))
@@ -422,9 +426,10 @@ def sastreria(bx):
         carrete(bx - .35 + (i - .5) * .36, F + .6, .5, .15, .34 + .06 * (i % 2), c)
     for i, c in enumerate(('#7A2E3A', '#2F6257', '#D99A55', '#2F5A86', '#B9A3D6', '#C25E3A')):
         torno([(0, 0), (.13, 0), (.13, 1.7), (0, 1.7)], (bx - 3.6 + i * .34, F + 3.0, 1.0), mat('rollo' + c, c, rug=.85, grano=.1), 18)
-    persona(bx + .9, F + 1.9, '#24405E', pelo='#5B3A22', falda='#F3EDE1')
+    persona(bx + 2.8, F + 1.7, '#24405E', pelo='#8C8790', falda='#F3EDE1', oficio='delantal', giro=-.2)
+    balda(bx - .2, F + 2.95, 1.0, 1.5, [doblada(c) for c in ('#7A2E3A', '#2F6257', '#D99A55')])
+    balda(bx - .2, F + 2.95, 1.5, 1.5, [doblada(c) for c in ('#2F5A86', '#E7CFA6', '#C25E3A')])
     # la rampa y su barandilla: se entra sin escalón
-    prisma([(-1.0, 0), (1.0, 0), (1.0, .17)], 1.05, (bx + 4.55, F - .55, ACERA), PIEDRA(), eje='y', bisel=.008) if False else None
     prisma([(-1.1, 0), (.95, .14), (.95, 0)], 1.1, (bx + 1.05, F - .6, ACERA), PIEDRA2(), eje='y', bisel=.006)
     caja((1.9, 1.1, .14), (bx + 2.95, F - .6, ACERA), PIEDRA2(), .01)
     curva([(bx + .0, F - 1.12, ACERA + .82), (bx + 1.95, F - 1.12, ACERA + .98), (bx + 2.6, F - 1.12, ACERA + .98)], .026, HIERRO())
@@ -473,8 +478,6 @@ def local_fase(bx, fase, txt=None):
     pared = gris if fase < 2 else CAL()
     muro(w, h, [(-1.55, .42, 3.1, 2.15), (1.75, .1, 1.5, 2.55)], (bx, F, 0), pared)
     cuerpo(bx, F, w, h, 6, pared)
-    if fase == 2:       # media fachada pintada
-        prisma([(0, 0), (3.62, 0), (3.62, h - .5), (.6, h - .5), (.25, 3.0), (.5, 2.0), (.1, 1.0)], .012, (bx, F - .008, 0), gris, eje='y', bisel=0) if False else None
     caja((w + .02, .12, .42), (bx, F - .04, 0), PIEDRA2(), .015)
     cornisa(bx, F, h - .12, w + .1, PIEDRA(), .34, .3)
     caja((w - .3, .3, .35), (bx, F + .25, h + .2), pared, .02)
@@ -498,7 +501,10 @@ def local_fase(bx, fase, txt=None):
         caja((1.3, .01, 2.3), (bx + 1.75, F + .22, .2), pap, 0)
         letrero('LIBRE', bx - 1.55, F + .1, 1.25, 1.3, .56, '#F7F4EE', '#B93A32')
     else:
-        interior(bx, F, w, 3.1, 3.4, '#EADFF9' if fase == 3 else '#D9D0C2', '#B48D66', 90 if fase > 1 else 30)
+        if fase == 3:
+            tu_tienda(bx, F)
+        else:
+            interior(bx, F, w, 3.1, 3.4, '#D9D0C2', '#B48D66', 90 if fase > 1 else 30, cuadros_=0, lamparas=0, planta=0)
     if fase == 1:       # la demo: dibujada a tiza sobre la fachada, y en la mesa, la maqueta
         ti = lucido('#FFFFFF', .85)
         def trazo(pts):
@@ -526,13 +532,14 @@ def local_fase(bx, fase, txt=None):
         modelo('mensaje', 'GloboRaiz', .8, (bx - .1, F - 1.95, 2.02))
     if fase == 2:
         andamio(bx, -3.0, .3, 1.5)
+        surtido(bx - 1.2, F + 3.0, .16, 2.8, 4, .45, ['#C9B79C', '#B9A78C', '#D8CDBB'], 9)
         robot(bx - .55, F - .85, z=1.56, k=1.0)
         # las letras o la lona, según quién mire: en la página, el rótulo con su nombre
         for x, c in ((-2.5, '#8A1FF0'), (-2.15, '#F3EDE1')):
             torno([(0, 0), (.13, 0), (.14, .26), (.12, .26), (.12, .22), (0, .22)], (bx + x, F - .8, 1.56), mat('cubo' + c, '#C9CBD2', rug=.4, metal=.6, grano=0), 20)
             disco_ = torno([(0, 0), (.12, 0), (0, .001)], (bx + x, F - .8, 1.79), mat('pint' + c, c, rug=.3, grano=0), 20)
         persona(bx + 1.35, F - 2.0, '#D99A55', pelo='#2A1B12', falda='#3A3550')
-        persona(bx + 2.5, F - 1.95, '#2E9C98', pelo='#20160F', falda='#2A2233')
+        persona(bx + 2.5, F - 1.95, '#2E9C98', pelo='#20160F', falda='#2A2233', pose='saluda', giro=-.3)
         modelo('contratar', 'Flota1', .86, (bx + 1.92, F - 2.25, .72))
         for i in range(4):
             caja((.9 - i * .06, .4, .07), (bx + 3.35, F - .7, ACERA + i * .075), MADERA(), .006)
@@ -540,21 +547,13 @@ def local_fase(bx, fase, txt=None):
         toldo(bx, F - .02, 0, 3.2, 5.9, VIOLETA(), VIOLETA2(), 1.15, .42, 15)
         for i in (-1.9, 0, 1.9):
             foco_rotulo(bx + i, F - .05, 4.42)
-        caja((2.3, .6, .95), (bx - 1.5, F + 1.7, .16), MADERA(), .03)
-        caja((2.45, .7, .06), (bx - 1.5, F + 1.7, 1.11), BLANCO(), .015)
-        persona(bx - 1.1, F + 2.35, '#8A1FF0', alto=1.72)
-        for i in range(3):
-            caja((2.6, .3, .04), (bx - 1.6, F + 3.15, 1.35 + i * .45), MADERA(), .008)
-            for q in range(7):
-                hh = random.uniform(.16, .3)
-                caja((random.uniform(.12, .26), .16, hh), (bx - 2.7 + q * .37, F + 3.12, 1.39 + i * .45), mat(f'bote{(q + i) % 4}', ['#E7CFA6', '#8A1FF0', '#DDA08D', '#F3EDE1'][(q + i) % 4], rug=.5, grano=0), .015)
         cs = ['#B93A32', '#F2C14B', '#2E9C98', '#8A1FF0', '#E07B3A']
         for i in range(15):
             x, z = -3.5 + i * .5, 5.35 - .42 * math.sin(math.pi * i / 14)
             prisma([(-.15, 0), (.15, 0), (0, -.34)], .02, (bx + x, F - .5, z), mat('band%d' % (i % 5), cs[i % 5], rug=.7, grano=.03), eje='y', bisel=0)
         curva([(bx - 3.6, F - .5, 5.38), (bx, F - .5, 4.94), (bx + 3.6, F - .5, 5.38)], .012, HIERRO())
-        robot(bx + .55, F - 1.75, k=1.12)
-        persona(bx - 1.0, F - 2.0, '#D99A55', pelo='#2A1B12', falda='#3A3550')
+        robot(bx + .85, F - 1.75, k=1.12)
+        persona(bx - .42, F - 2.0, '#D99A55', pelo='#2A1B12', falda='#3A3550')      # entre el escaparate y la puerta: no tapa a quien atiende
         persona(bx + 2.35, F - 1.9, '#B93A32', pelo='#D9A24A', falda='#2F5A86')
         persona(bx + 2.95, F - 2.05, '#7FB7BE', pelo='#D9A24A', alto=1.1, falda='#3A3550')
         maceta(bx - 3.35, F - .5, ACERA, .24, HOJA2)
@@ -585,18 +584,20 @@ def oficina(bx):
     osc = mat('marco_o', '#241B3A', rug=.4, grano=.02)
     escaparate(bx, F, -3.0, 3.3, 2.4, .4, osc, divisiones=2)
     escaparate(bx, F, 3.1, 3.1, 2.4, .4, osc, divisiones=2)
-    puerta(bx, F, .15, 1.7, 2.7, VIOLETA())
-    interior(bx, F, w, 3.05, 3.6, '#F1EAFB', '#B08A63', 130, '#FFE9CC')
+    puerta(bx, F, .15, 1.7, 2.7, VIOLETA(), cartel=False)      # delante va el robot
+    interior(bx, F, w, 3.05, 3.6, '#ECE2FA', '#B08A63', 140, '#FFE9CC', planta=0)
     # planta de arriba: el equipo trabajando
     caja((w - .5, .05, 1.9), (bx, F + 2.6, 3.95), mat('int_o', '#EFE7FA', grano=.03), 0)
     caja((w - .5, 2.8, .06), (bx, F + 1.4, 3.95), mat('suelo_o', '#B08A63', rug=.5, grano=.04), 0)
     luz_area((bx, F + 1.2, 5.75), w * .7, 1.6, 70 if ESTADO == 'dia' else 150, '#FFE4C0')
     for i, (x, z, a, b) in enumerate(vs):
         for (tx, tz, px, pz) in ((a, .06, 0, 0), (a, .06, 0, b - .06), (.06, b, -a / 2 + .03, 0), (.06, b, a / 2 - .03, 0), (.05, b, 0, 0)):
-            caja((tx, .08, tz), (bx + x + px, F + .16, z + pz), osc, .008)
+            caja((tx, .08 + CRUCE * (tx > tz), tz), (bx + x + px, F + .16, z + pz), osc, .008)
         caja((a, .015, b), (bx + x, F + .17, z), cristal(), 0)
         caja((a + .3, .2, .08), (bx + x, F - .05, z - .08), PIEDRA(), .015)
-        persona(bx + x - .45, F + 1.5, ['#E8772E', '#2E9C98', '#7C4DFF'][i], pelo=['#2A1B12', '#7A3B1E', '#20160F'][i], z=3.72)
+        persona(bx + x - .45, F + 1.5, ['#E8772E', '#2E9C98', '#7C4DFF'][i], pelo=['#2A1B12', '#7A3B1E', '#20160F'][i], z=3.72, pose=['habla', 'quieta', 'cafe'][i], giro=.3, oficio='dentro')
+        planta_alta(bx + x + 1.05, F + 2.2, 3.98, 1.1)
+        cuadro(bx + x + .3, F + 2.55, 4.95, .5, .5, Random(i + 3))
         caja((.62, .05, .42), (bx + x + .45, F + 1.0, 4.62), osc, .01)
         caja((.56, .01, .36), (bx + x + .45, F + .97, 4.65), lucido('#B99BFF', 2.2), 0)
         caja((1.9, .5, .05), (bx + x, F + 1.05, 4.52), MADERA(), .01)
@@ -723,7 +724,7 @@ def of_autoescuela():   # Rotonda: azul de señal y asfalto
 def of_restaurante():   # Casa Encina: el mantel de cuadros
     ve, cr = PLANO('encina', '#1F5540'), C('mantel', '#FAF5E8')
     local(C('verde_f', '#3C7A5F'), 6.3, ('Casa Encina', 'Caprasimo', .5, mat('crema_e', '#FFF3D6', rug=.45, grano=0), 5), (1.2, 3.7, .75, 1.9), (-2.1, 1.5, 2.55), [(x, 4.25, 1.05, 1.5) for x in (-2.1, 0, 2.1)],
-          marco=cr, marco_v=cr, fondo_rot=ve, pared='#F2E3C2', suelo='#8A5A3A', remate='tejado', zocalo=(ve, .7), tol=(ve, VIOLETA2()), tono='#FFC98A')
+          marco=cr, marco_v=cr, fondo_rot=ve, pared='#F2E3C2', suelo='#8A5A3A', remate='tejado', zocalo=(ve, .7), tol=(ve, VIOLETA2()), tono='#FFC98A', luz=120, dentro=dict(cuadros_=0, lamparas=0, rincon=''))
     q = cuadros('cuadros_e', '#1F5540', '#FAF5E8', 5.5)
     for x in (-.1, 1.2, 2.5):
         lampara(x, F + 1.4, 1.95, ve, .2)
@@ -747,18 +748,18 @@ def of_restaurante():   # Casa Encina: el mantel de cuadros
         for sx in (-1, 1):
             for sy in (-1, 1):
                 caja((.035, .035, .46), (X + l * .95 + sx * .16, Y + sy * .16, .16), MADERA(), .004)
-    caja((.72, .05, 1.0), (-.72, F - 1.3, .22), MADERA(), .02, rot=(-.16, 0, 0))
-    caja((.6, .03, .84), (-.72, F - 1.36, .3), mat('pizarra', '#20302C', rug=.8), .01, rot=(-.16, 0, 0))
-    letras('MENÚ', (-.72, F - 1.42, 1.0), .15, BLANCO(), 'Caprasimo', .01)
-    for i in range(4):
-        caja((.4 - (i % 2) * .12, .01, .022), (-.72, F - 1.42, .5 + i * .1), BLANCO(), 0)
+    pizarra_acera(-.72, F - 1.3, 'MENÚ', 'Caprasimo')
+    mostrador(1.6, F + 2.55, 2.6, ve, MADERA(), h=1.0)
+    for q in range(2):
+        balda(1.2, F + 3.12, 1.4 + q * .42, 3.4, [botella(['#1F5540', '#9A3B24', '#D9A24A'][(i + q) % 3]) for i in range(13)])
+    persona(-2.12, F + 1.5, '#F3EDE1', pelo='#7A3B1E', falda='#1F5540', oficio='delantal', giro=.2)
     maceta(3.0, F - .55, ACERA, .22, HOJA)
 
 
 def of_peluqueria():    # Malva: una melena
     ci = PLANO('ciruela', '#3A0D26')
     local(C('malva', '#E3B0CB'), 6.3, ('MALVA', 'SixCaps', .8, mat('rosado', '#FBE3EF', rug=.45, grano=0), 5), (-.8, 3.6, .45, 2.2), (2.35, 1.3, 2.5), [(-1.7, 4.2, 1.1, 1.6), (1.7, 4.2, 1.1, 1.6)],
-          marco=ci, fondo_rot=ci, pared='#F9E6EF', suelo='#8D7080', remate='tejado', tipo='balcon', h_rot=.74)
+          marco=ci, fondo_rot=ci, pared='#F9E6EF', suelo='#8D7080', remate='tejado', tipo='balcon', h_rot=.74, dentro=dict(cuadros_=0, rincon=''))
     # la melena de cobre, colgada en el escaparate
     r = random.Random(3)
     cob = [mat('pelo%d' % i, c, rug=.35, grano=0) for i, c in enumerate(('#A83D0C', '#C2551A', '#8C2F08', '#D26A2A'))]
@@ -775,7 +776,10 @@ def of_peluqueria():    # Malva: una melena
         caja((.54, .15, .68), (px, F + 1.68, .72), ci, .06)
         torno([(0, -.02), (.44, -.02), (.44, .02), (0, .02)], (px, F + 3.0, 1.75), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), 48, rot=(math.pi / 2, 0, 0))
         torno([(0, -.02), (.4, -.02), (.4, .02), (0, .02)], (px, F + 2.96, 1.75), mat('espejo', '#DDE6EA', rug=.05, metal=1, grano=0), 48, rot=(math.pi / 2, 0, 0))
-    persona(.55, F + 1.7, '#A83D0C', pelo='#3A0D26', falda='#2A2233')
+    persona(.62, F + 1.75, '#F3EDE1', pelo='#A83D0C', falda='#3A0D26', oficio='delantal', peinado='melena')
+    persona(-.15, F + 1.42, '#E9A13B', pelo='#2A1B12', falda='#3A3550', z=.17, giro=.2, pose='sentado')      # en el sillón
+    balda(-.95, F + 3.05, 1.2, 1.0, [bote(c, .05, .2) for c in ('#A83D0C', '#F3EDE1', '#C2551A', '#E3B0CB')], ci)
+    surtido(2.35, F + 3.0, .95, 1.2, 3, .42, ['#A83D0C', '#F3EDE1', '#E3B0CB', '#3A0D26'], 6, ci)
     X = 3.22
     GRUPOS['aros'] = []
     torno([(0, 0), (.1, 0), (.12, .06), (.08, .1), (.08, .82), (.12, .86), (.1, .92), (0, 1.0)], (X, F - .2, 1.35), CROMO(), 20)
@@ -817,7 +821,7 @@ def lirio(x, y, z, k=1.0):
         o = pon(me, 'petalo', (x, y, z), pet[i % 2], liso=True)
         sd = o.modifiers.new('s', 'SOLIDIFY')
         sd.thickness = .012 * k
-        o.rotation_mode = 'ZXY' if False else 'XYZ'
+        o.rotation_mode = 'XYZ'
         ejes.append((o, a))
     def abre(v):
         from mathutils import Matrix
@@ -835,14 +839,14 @@ def lirio(x, y, z, k=1.0):
 
 def of_estetica():      # Lirio: un lirio que se abre
     ho = PLANO('hoja_l', '#1F3D30')
-    local(C('celadon', '#AECBA8'), 5.0, ('Lirio', 'TenorSans', .56, PLANO('hojal', '#1F3D30'), 4), (-1.0, 3.8, .4, 2.3), (2.4, 1.35, 2.5), marco=ho,
+    local(C('celadon', '#AECBA8'), 6.3, ('Lirio', 'TenorSans', .56, PLANO('hojal', '#1F3D30'), 4), (-1.0, 3.8, .4, 2.3), (2.4, 1.35, 2.5), [(x, 4.2, 1.1, 1.6) for x in (-1.8, 1.8)], tipo='balcon', marco=ho,
           fondo_rot=mat('petalof', '#FDFAF5', rug=.5, grano=.03), pared='#E6EEE2', suelo='#CDB9AC', remate='peto', focos=2, tono='#FFF1DC')
     caja((3.4, .9, .1), (-1.1, F + .9, .4), BLANCO(), .02)
     torno([(0, 0), (.2, 0), (.27, .16), (.24, .4), (.14, .5), (.16, .56), (.12, .56), (.1, .5), (0, .3)], (-1.62, F + .9, .5), mat('jarron', '#B83C0C', rug=.25, grano=0), 36)
     ABRE['lirio'] = lirio(-1.75, F + .85, 1.62, .92)
     for i, (x, c, hh) in enumerate(((-.55, '#F3E4D8', .3), (-.2, '#B83C0C', .22), (.12, '#CBD9C7', .34), (.42, '#1F3D30', .26))):
         torno([(0, 0), (.11, 0), (.11, hh * .8), (.07, hh), (.07, hh + .1), (0, hh + .1)], (x, F + .8, .5), mat('fras' + c, c, rug=.2, grano=0), 24)
-    persona(.45, F + 2.3, '#FDFAF5', pelo='#2A1B12', falda='#1F3D30')
+    persona(.45, F + 2.3, '#FDFAF5', pelo='#2A1B12', falda='#1F3D30', oficio='bata')
     balda(.0, F + 3.1, 1.75, 1.6, [bote('#FDFAF5'), frasco('#F3C9B4'), bote('#CBD9C7'), frasco('#FDFAF5')])
     maceta(-3.05, F - .5, ACERA, .22, HOJA)
 
@@ -852,7 +856,7 @@ ABRE = {}
 
 def of_fisioterapia():  # Henares: el vendaje
     ne, fu = PLANO('negra_f', '#0C2230'), PLANO('fucsia', '#D62A63')
-    local(C('azul_h', '#2AA5DF'), 5.4, ('Henares', 'Bricolage', .5, mat('blanco_h', '#FFFFFF', rug=.45, grano=0), 4.8), (-.9, 4.0, .35, 2.35), (2.45, 1.3, 2.5), marco=ne, fondo_rot=ne, pared='#DDEDF5', suelo='#C2A27E', divs=3, zocalo=(ne, .34))
+    local(C('azul_h', '#2AA5DF'), 6.3, ('Henares', 'Bricolage', .5, mat('blanco_h', '#FFFFFF', rug=.45, grano=0), 4.8), (-.9, 4.0, .35, 2.35), (2.45, 1.3, 2.5), [(x, 4.2, 1.15, 1.45) for x in (-2.1, 0, 2.1)], marco=ne, fondo_rot=ne, remate='peto', pared='#DDEDF5', suelo='#C2A27E', divs=3, zocalo=(ne, .34))
     # la escultura, con las vendas puestas
     es = mat('escayola', '#EFECE7', rug=.8, grano=.12)
     X, Y, Z = -2.0, F + 1.0, .5
@@ -875,7 +879,7 @@ def of_fisioterapia():  # Henares: el vendaje
     esfera(.27, (.75, F + 1.0, .43), PLANO('pel_a', '#0C2230'), sub=5)
     for i, c in enumerate(('#D62A63', '#2AA5DF', '#0C2230', '#F2C14B')):       # rollos de venda
         torno([(.05, 0), (.12, 0), (.12, .1), (.05, .1), (.05, 0)], (-1.1 + i * .27, F + .7, .37), PLANO('venda' + c, c), 28)
-    persona(-.7, F + 2.9, '#FFFFFF', pelo='#5B3A22', falda='#1476B2')
+    persona(-.7, F + 2.9, '#FFFFFF', pelo='#5B3A22', falda='#1476B2', oficio='bata')
     maceta(-3.05, F - .5, ACERA, .22, HOJA)
 
 
@@ -897,7 +901,7 @@ def of_dental():        # Sonrisa Alcarria: la arcada de cerámica
     caja((1.1, .8, .16), (-2.1, F + 1.0, .36), vi, .03)
     caja((1.9, .6, 1.05), (-.1, F + 1.9, .16), BLANCO(), .05)
     caja((1.9, .02, .16), (-.1, F + 1.59, .9), co, .01)
-    persona(-.1, F + 2.5, '#FFFFFF', pelo='#2A1B12', falda='#3B0B12')
+    persona(-.1, F + 2.5, '#FFFFFF', pelo='#2A1B12', falda='#3B0B12', oficio='bata')
 
 
 def of_veterinaria():   # Huellas: el césped y la pelota
@@ -906,7 +910,7 @@ def of_veterinaria():   # Huellas: el césped y la pelota
     local(C('cesped', '#3F8F50'), 6.3, ('Huellas', 'Gabarito', .54, PLANO('bosql', '#0F3A1D'), 4.6), (-1.0, 3.8, .4, 2.3), (2.4, 1.35, 2.5), [(-1.7, 4.2, 1.1, 1.5), (1.7, 4.2, 1.1, 1.5)],
           marco=BLANCO(), fondo_rot=am, pared='#EEF3DE', suelo='#B79F86', remate='peto', zocalo=(bo, .34))
     caja((2.0, .7, .9), (-1.2, F + 1.9, .16), MADERA(), .04)
-    persona(-1.2, F + 2.5, '#2F7A3F', pelo='#8C5A2B', falda='#FFFFFF')
+    persona(-1.2, F + 2.5, '#2F7A3F', pelo='#8C5A2B', falda='#FFFFFF', oficio='bata')
     torno([(0, 0), (.42, 0), (.46, .08), (.38, .15), (0, .13)], (-2.35, F + .8, .42), am, 32)
     g = mat('gaton', '#33323A', rug=.75, grano=.12)
     esfera(.22, (-2.35, F + .8, .78), g, (.95, .85, 1.15), 4)
@@ -948,9 +952,9 @@ def of_clinica():       # Alcarria: una sola línea
         caja((.5, .5, .08), (x, F + 1.9, .58), ne, .04)
         caja((.5, .08, .6), (x, F + 2.15, .66), ne, .04)
         caja((.05, .4, .42), (x, F + 1.9, .16), CROMO(), .01)
-    persona(.35, F + 1.75, '#E8391D', pelo='#8C8790', falda='#5C5768', z=.3)
+    persona(.35, F + 1.98, '#E8391D', pelo='#8C8790', falda='#5C5768', z=.09, pose='sentado', giro=.12)
     caja((1.5, .55, 1.0), (-1.5, F + 2.4, .16), BLANCO(), .04)
-    persona(-1.5, F + 2.9, '#FFFFFF', pelo='#5B3A22', falda='#1B1B1B')
+    persona(-1.5, F + 2.9, '#FFFFFF', pelo='#5B3A22', falda='#1B1B1B', oficio='bata')
     maceta(-3.05, F - .5, ACERA, .22, HOJA)
 
 
@@ -977,7 +981,7 @@ def of_academia():      # Alcázar: las comillas de cada idioma
         caja((.42 - i * .03, .3, .08), (-2.35 + (i % 2) * .03, F + 1.45, .86 + i * .08), mat('lib' + c, c, rug=.6, grano=.03), .01)
     esfera(.2, (-.55, F + 1.45, 1.2), PLANO('globo_a', '#1F3FAE'), sub=4)
     torno([(0, 0), (.13, 0), (.03, .05), (.02, .14), (0, .14)], (-.55, F + 1.45, .86), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), 20)
-    persona(.45, F + 2.2, '#1F3FAE', pelo='#20160F')
+    persona(.45, F + 2.2, '#1F3FAE', pelo='#20160F', oficio='dentro')
 
 
 def of_optica():        # Mirada Clara: el optotipo y el test de rojo y verde
@@ -1003,7 +1007,7 @@ def of_optica():        # Mirada Clara: el optotipo y el test de rojo y verde
     cs = ['#141414', ro, '#9A6238', ve, '#2F5A86']
     for k in range(4):
         balda(-.1, F + 1.3, .62 + k * .5, 1.7, [gafa(cs[(i + k * 2) % 5]) for i in range(4)], BLANCO())
-    persona(2.42, F + 1.6, '#FFFFFF', pelo='#5B3A22', falda='#0F6B39')
+    persona(2.42, F + 1.6, '#FFFFFF', pelo='#5B3A22', falda='#0F6B39', oficio='bata')
     maceta(-3.05, F - .5, ACERA, .22, HOJA2)
 
 
@@ -1030,7 +1034,7 @@ def of_taller():        # Motor Henares: hormigón y naranja de seguridad
         caja((.2, .3, 2.5), (x, F + 2.3, .16), na, .03)
     with grupo('elevador'):
         caja((3.7, .2, .1), (-1.1, F + 2.2, .74), na, .02)
-    persona(-1.2, F + 1.0, '#FF5A00', pelo='#2A1B12', falda='#2F3A45')
+    persona(-1.2, F + 1.0, '#FF5A00', pelo='#2A1B12', falda='#2F3A45', oficio='mono', peinado='corto')
     for i in range(3):
         torno([(.14, -.09), (.3, -.09), (.33, -.05), (.33, .05), (.3, .09), (.14, .09), (.14, -.09)], (1.45, F - .55, .27 + i * .19), mat('goma', '#24212A', rug=.85, grano=0), 32)
     # el motor, sacado a la acera en su caballete
@@ -1082,26 +1086,26 @@ def of_escuela():       # Pequeñines: bloques de madera
 # las cuatro tiendas online
 def of_suplementos():   # Forja Nutrición
     na = PLANO('forja', '#F0561D')
-    local(C('forja_f', '#2A2D2E'), 5.4, ('FORJA NUTRICIÓN', 'SofiaExtra', .42, mat('blanco_h', '#FFFFFF', rug=.45, grano=0), 5.2), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=HIERRO(), fondo_rot=na, pared='#3A3E40', suelo='#55504C', divs=3, remate='peto', zocalo=(na, .3), entre=4.6)
+    local(C('forja_f', '#2A2D2E'), 6.1, ('FORJA NUTRICIÓN', 'SofiaExtra', .42, mat('blanco_h', '#FFFFFF', rug=.45, grano=0), 5.2), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), [(-1.75, 4.15, 2.5, 1.25), (1.75, 4.15, 2.5, 1.25)], marco=HIERRO(), marco_v=HIERRO(), fondo_rot=na, pared='#4A4F52', suelo='#55504C', divs=3, remate='peto', zocalo=(na, .3), entre=4.6, luz=130, dentro=dict(cuadros_=0, rincon='estante', tonos=['#E8A412', '#F2F0EA', '#F0561D', '#8A6238']))
     for k in range(3):
         balda(-1.0, F + 1.1, .5 + k * .72, 3.6, [bote(c, .19, .5, '#141616') for c in ('#E8A412', '#5C2A1C', '#F2F0EA', '#F0561D', '#8A6238', '#E8A412', '#3A3E40')[k:k + 6]], HIERRO())
-    persona(2.42, F + 1.7, '#F0561D', pelo='#2A1B12', falda='#141616')
+    persona(2.42, F + 1.7, '#F0561D', pelo='#2A1B12', falda='#141616', oficio='dentro')
 
 
 def of_moda():          # Lona & Hilo
     ve = PLANO('lona', '#22402F')
-    local(C('lino', '#E7DFCF'), 5.4, ('Lona & Hilo', 'TenorSans', .48, mat('lino_l', '#FBF7EE', rug=.45, grano=0), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=ve, fondo_rot=ve, pared='#F6F0E3', suelo='#B99B76', remate='peto', zocalo=(ve, .34), tol=(ve, C('lino2', '#F4EEDF')))
+    local(C('lino', '#E7DFCF'), 6.9, ('Lona & Hilo', 'TenorSans', .48, mat('lino_l', '#FBF7EE', rug=.45, grano=0), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), [(x, 4.2, 1.1, 1.75) for x in (-1.9, 1.9)], tipo='balcon', marco=ve, fondo_rot=ve, pared='#F3E6CE', suelo='#B99B76', remate='peto', zocalo=(ve, .34), tol=(ve, C('lino2', '#F4EEDF')), dentro=dict(cuadros_=0, rincon=''))
     for x, c in ((-2.3, '#D6A114'), (-1.15, '#22402F'), (0, '#8E8B84')):
         maniqui(x, F + .9, .42, c, 1.0, '#FBF7EE')
     curva([(-2.8, F + 2.6, 1.9), (.8, F + 2.6, 1.9)], .02, HIERRO())
     for i, c in enumerate(('#B93A32', '#D6A114', '#22402F', '#E7DFCF', '#2F5A86', '#8E8B84', '#D99A55', '#22402F')):
         caja((.1, .42, .85), (-2.6 + i * .44, F + 2.6, 1.02), mat('percha' + c, c, rug=.9, grano=.1), .02)
-    persona(2.42, F + 1.7, '#22402F', pelo='#7A3B1E', falda='#E7DFCF')
+    persona(2.42, F + 1.7, '#22402F', pelo='#7A3B1E', falda='#E7DFCF', oficio='dentro')
 
 
 def of_perfumeria():    # Ámbar y Lirio
     gr = C('vino_p', '#4A1626')
-    local(gr, 5.4, ('Ámbar y Lirio', 'TenorSans', .39, PLANO('vinopl', '#4A1626'), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), fondo_rot=mat('marfil', '#FBF1E3', rug=.5, grano=.03), pared='#6B2438', suelo='#3A1420', remate='peto', tono='#FFDDB0', entre=4.6)
+    local(gr, 6.6, ('Ámbar y Lirio', 'TenorSans', .39, PLANO('vinopl', '#4A1626'), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), [(x, 4.2, 1.1, 1.6) for x in (-2.1, 0, 2.1)], marco_v=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), marco=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), fondo_rot=mat('marfil', '#FBF1E3', rug=.5, grano=.03), pared='#7E3046', suelo='#3A1420', remate='peto', tono='#FFDDB0', entre=4.6, luz=150, dentro=dict(cuadros_=0, rincon='estante', tonos=['#F0C68A', '#E98BA9', '#EBDD6E', '#F3EDE1']))
     for x, c, k in ((-2.3, '#F0C68A', 1.0), (-1.3, '#EBDD6E', 1.25), (-.3, '#8E6BC4', 1.0)):
         caja((.62 * k, .3 * k, .8 * k), (x, F + .85, .52), mat('perf' + c, c, rug=.06, grano=0), .08)
         torno([(0, 0), (.13 * k, 0), (.13 * k, .1 * k), (.09 * k, .12 * k), (.09 * k, .3 * k), (0, .3 * k)], (x, F + .85, .52 + .8 * k), NEGRO(), 24)
@@ -1109,12 +1113,13 @@ def of_perfumeria():    # Ámbar y Lirio
     caja((3.5, .8, .12), (-1.1, F + .85, .4), BLANCO(), .02)
     for k in range(2):
         balda(-.9, F + 3.0, 1.5 + k * .55, 2.8, [frasco(c) for c in ('#F0C68A', '#E98BA9', '#EBDD6E', '#B9A3D6', '#F3EDE1', '#C97B4A')])
-    persona(.75, F + 2.2, '#FBF1E3', pelo='#2A1B12', falda='#4A1626')
+    persona(.75, F + 2.2, '#FBF1E3', pelo='#2A1B12', falda='#4A1626', oficio='dentro')
 
 
 def of_alimentacion():  # La Despensa de Olmo
     ve, ro = PLANO('olmo', '#26603A'), PLANO('rojo_o', '#CF4327')
-    local(C('trigo', '#F3D98B'), 5.4, ('La Despensa de Olmo', 'Hanken', .38, mat('crema_e', '#FFF3D6', rug=.45, grano=0), 5.4), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=ve, fondo_rot=ve, pared='#FBEFC9', suelo='#A97B4F', remate='peto', zocalo=(ve, .34), tol=(ro, VIOLETA2()))
+    local(C('trigo', '#F3D98B'), 6.4, ('La Despensa de Olmo', 'Hanken', .38, mat('crema_e', '#FFF3D6', rug=.45, grano=0), 5.4), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), [(x, 4.2, 1.0, 1.45) for x in (-1.9, 1.9)], tipo='contra', marco=ve, fondo_rot=ve, pared='#F6E3AE', suelo='#A97B4F', remate='tejado', zocalo=(ve, .34), tol=(ro, VIOLETA2()), dentro=dict(cuadros_=0, rincon='estante', tonos=['#E8A412', '#CF4327', '#F2E0A8', '#5E8450']))
+    pizarra_acera(.95, F - 1.25, 'HOY', 'Hanken')
     for k in range(3):
         balda(-1.0, F + 2.9, .8 + k * .6, 3.6, [bote(c, .13, .36, '#CF4327') for c in ('#E8A412', '#8A5A2B', '#CF4327', '#F2E0A8', '#5E8450', '#E8A412', '#7A2E22')])
     for x in (-2.4, -1.55, -.7):
@@ -1122,13 +1127,13 @@ def of_alimentacion():  # La Despensa de Olmo
             torno([(0, 0), (.3 - i * .05, 0), (.32 - i * .05, .06), (.3 - i * .05, .16), (0, .16)], (x, F + .9, .42 + i * .165), mat('queso%d' % (i % 2), ['#E9B84A', '#F4E3B0'][i % 2], rug=.6, grano=.08), 30)
     for i, (x, c) in enumerate(((-2.9, '#CF4327'), (-2.1, '#7C9A55'))):
         cajon(x, F - .62, ACERA, .72, c)
-    persona(.7, F + 1.9, '#26603A', pelo='#8C8790', falda='#FFF3D6')
+    persona(.62, F + 1.9, '#26603A', pelo='#8C8790', falda='#FFF3D6', oficio='delantal')
 
 
 TIENDAS = ['gimnasio', 'autoescuela', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'dental', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela',
            'suplementos', 'moda', 'perfumeria', 'alimentacion']
 
-# lo que se mueve cambia en dos oficios: el lirio se abre y el pie se dibuja
+# lo que se mueve en los dos oficios que faltan en calle.py: el lirio se abre y el pie se dibuja
 _mueve = mueve
 
 

@@ -135,7 +135,8 @@
   // página quieta y tan transparente que no se ve (.ensayo en css/calle.css); si ya se está bajando, no hace falta
   async function ensaya() {
     // las dos que van de fondo (persianas y gente de tarde) no son <img>: se esperan con una suelta
-    const fondos = ['persianas', 'gente-tarde'].map((n) => { const i = new Image(); i.src = `render/calle/${n}.webp`; return i; });
+    const avif = primera.currentSrc.endsWith('.avif');      // si la foto ha llegado en AVIF, la gente también
+    const fondos = ['persianas.webp', `gente-tarde.${avif ? 'avif' : 'webp'}`].map((n) => { const i = new Image(); i.src = `render/calle/${n}`; return i; });
     await Promise.all([...q('.c-plano img', escena), ...fondos].map((i) => i.decode().catch(() => {})));
     if (reducido || p > 0) return;
     calle.classList.add('ensayo');   // seis fotogramas y no un tiempo: con el equipo cargado, un tiempo puede pasar sin que se dibuje nada
@@ -146,7 +147,7 @@
   // agobiado ese momento puede no llegar. Si se empieza a bajar antes, en el acto
   let pedida = false;
   const pide = () => { if (pedida) return; pedida = true; calle.classList.add('lista'); q('.c-plano img[data-src]', escena).forEach((i) => {
-    const s = i.previousElementSibling; if (s) s.srcset = s.dataset.srcset; i.sizes = i.dataset.sizes; i.srcset = i.dataset.srcset; i.src = i.dataset.src; i.removeAttribute('data-src');
+    q('source', i.parentNode).forEach((s) => { s.srcset = s.dataset.srcset; }); i.src = i.dataset.src; i.removeAttribute('data-src');
   }); ensaya(); };
   const primera = escena.querySelector('.c-dia img');
   Promise.race([primera.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(() => trasIntro(() => (self.requestIdleCallback || setTimeout)(pide, { timeout: 1500 })));
