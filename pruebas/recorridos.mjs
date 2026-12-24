@@ -587,7 +587,7 @@ const PERSONAS = {
     await p.waitForFunction(() => { const b = document.querySelector('#pl-fisio').getBoundingClientRect().left, igual = b === window.antesFisio; window.antesFisio = b; return igual; }, { timeout: 6000, polling: 250 }).catch(() => {});
     ok(await p.evaluate(() => { const r = document.querySelector('#pl-fisio').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'y la calle está parada delante de ella');
     ok(await p.$eval('#plMovil', (i) => /previa\/fisioterapia-m\.webp/.test(i.src) && i.complete && i.naturalWidth > 0), 'el móvil enseña la web de una clínica de fisio (su captura carga)');
-    ok(await p.$eval('#plWeb', (i) => /previa\/fisioterapia\.webp/.test(i.src) && i.naturalWidth > 0), 'y el escaparate también');
+    ok(await p.evaluate(() => { const c = document.querySelector('#plCristal').getBoundingClientRect(), m = document.querySelector('#plMovil').getBoundingClientRect(); return c.width > innerWidth * .6 && c.height > 300 && Math.abs(c.left - m.left) < 3 && m.height > c.height && getComputedStyle(document.querySelector('#plWeb')).display === 'none'; }), 'la ve a buen tamaño detrás del cristal del escaparate alto, y la de ordenador ni se descarga');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= screen.width), 'la escena cabe a lo ancho');
     await foto(p, 'escena');
     ok(/negocio=Fisioterapia/.test(await p.$eval('#plInfo .b-nota a', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio al formulario');

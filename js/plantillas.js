@@ -74,7 +74,7 @@
     info.innerHTML = `<div><h2>${esc(n.marca)}, ${n.tienda ? 'una tienda' : esc(una(n))} de ejemplo</h2><p class="b-dice">${esc(n.quien)}.</p>
       <div class="b-acc"><a class="boton p" href="${n.web}" target="_blank" rel="noopener">${n.tienda ? 'Abrir la tienda' : 'Abrir su web'}</a><a class="c-ir" href="${n.panelUrl}" target="_blank" rel="noopener">Ver su panel</a></div></div>
       <ul class="b-lista">${n.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="b-nota">Negocio y datos de demostración. <a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a> <a class="c-ir" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
+      <p class="b-nota"><span>Negocio y datos de demostración.</span><a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a><a class="c-ir" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
   }
   // el paseo grabado por la web se pide cuando el escaparate está a la vista; mientras, y si no se puede, queda la captura
   let aLaVista = false;

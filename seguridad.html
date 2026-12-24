@@ -113,9 +113,9 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <div><input type="radio" name="truco" id="truco3"><label for="truco3">Decir que ya has pagado</label>
             <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>pago = pendiente</s><b>pago = hecho</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>El pedido sigue sin pagar hasta que llega el aviso firmado del banco.</p></div></div>
           <div><input type="radio" name="truco" id="truco4"><label for="truco4">Mirar el pedido de otra persona</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>/pedido/1042</s><b>/pedido/1043</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>No lo enseña. Cada cuenta abre solo sus pedidos.</p></div></div>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>/pedido/1042</s><b>/pedido/1043</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>No lo enseña. Cada cuenta abre solo sus pedidos, y lo probamos con dos.</p></div></div>
           <div><input type="radio" name="truco" id="truco5"><label for="truco5">Colar código en un comentario</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>Muy bueno</s><b>&lt;script&gt;roba()&lt;/script&gt;</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Se queda en texto. El navegador lo enseña tal cual y no ejecuta nada.</p></div></div>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>Muy bueno</s><b>&lt;script&gt;roba()&lt;/script&gt;</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Se queda en texto. El navegador lo enseña tal cual, no ejecuta nada y nunca llega a la base de datos como una orden.</p></div></div>
       </fieldset>
       <p class="p-trampa-n">Es una simulación para explicarlo: aquí no se manda nada.</p>
     </div>
@@ -130,18 +130,16 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <h2>Pagos</h2>
           <ul class="b-lista dos">
           <li><b>La tarjeta nunca pasa por nosotros</b>Se paga en la pasarela del banco (Redsys o Stripe). Ni la web ni nuestro servidor ven sus datos.</li>
-          <li><b>El precio lo calcula el servidor</b>Si alguien lo cambia justo antes de pagar, el servidor vuelve a calcularlo con sus propios datos.</li>
-          <li><b>Solo pagos de verdad</b>Un pedido se confirma cuando llega el aviso firmado de la pasarela. Lo que diga el navegador no cuenta.</li>
-          <li><b>Cantidades y descuentos con límite</b>Nadie puede pedir −1 unidades ni 0,001. Cada código de descuento sirve una sola vez.</li>
+          <li><b>Un descuento, una vez</b>Cada código sirve una sola vez, y el total lo calcula siempre el servidor.</li>
         </ul>
         </section>
         <section class="p-grupo" id="panel">
           <h2>Panel y cuentas</h2>
           <ul class="b-lista dos">
           <li><b>Acceso protegido</b>Contraseña larga y única por negocio, captcha al tercer fallo y bloqueo al quinto.</li>
-          <li><b>Cada cuenta ve solo lo suyo</b>Lo probamos con dos cuentas. Cambiar un número en la dirección no enseña el pedido de otra persona.</li>
           <li><b>Nadie se hace administrador</b>El papel de cada cuenta lo pone el servidor, no quien se registra.</li>
-          <li><b>Registro de accesos</b>Quién entró y cuándo. Para quien solo tiene que mirar, un usuario de solo lectura.</li>
+          <li><b>Registro de accesos</b>Quién entró y cuándo.</li>
+          <li><b>Usuario de solo lectura</b>Para quien tiene que mirar el panel, pero no cambiar nada.</li>
         </ul>
         </section>
         <section class="p-grupo" id="datos">
@@ -176,8 +174,8 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <ul class="b-lista dos">
           <li><b>Ninguna clave en el código</b>Se guardan en el servidor. Antes de publicar buscamos si queda alguna olvidada y, si una llegara a verse, la cambiamos.</li>
           <li><b>Lo privado se protege en el servidor</b>Esconder un botón no protege nada: sin sesión, el servidor no entrega los datos.</li>
-          <li><b>Lo que escribe la gente es solo texto</b>Un nombre o un comentario con código se ve tal cual; nunca se mezcla con una orden a la base de datos.</li>
-          <li><b>Archivos que son lo que dicen</b>Solo fotos de verdad y del tamaño permitido. Configuración, pruebas y copias no se publican.</li>
+          <li><b>Archivos que son lo que dicen</b>Solo se aceptan fotos de verdad y del tamaño permitido.</li>
+          <li><b>Nada interno a la vista</b>La configuración, las pruebas y las copias no se publican.</li>
         </ul>
         </section>
         <section class="p-grupo" id="entrega">
