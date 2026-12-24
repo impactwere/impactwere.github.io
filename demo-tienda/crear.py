@@ -8,6 +8,7 @@ ESQ = """<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{nombre} · demo de WhatsApp con stock</title>
 <meta name="description" content="{desc}">
@@ -36,7 +37,7 @@ ESQ = """<!doctype html>
     <form id="form"><input id="texto" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje"><button aria-label="Enviar">➤</button></form>
   </section>
   <section class="col" aria-label="Panel de la tienda">
-    <div class="pest" id="pest" role="tablist"></div>
+    <div class="pest" id="pest" role="group" aria-label="Apartados del panel"></div>
     <div class="cont" id="cont"></div>
   </section>
 </main>
@@ -79,7 +80,7 @@ TIENDAS = {
  },
  "suplementacion": {
   "id": "suplementacion", "nombre": "NutriFuerza Suplementos", "sub": "Tienda de suplementación deportiva · asistente de WhatsApp y panel con stock", "icono": "NF",
-  "color": "#d1491f", "color2": "#8f2d10", "apartadoHoras": 48, "direccion": "Avenida del Ejército 8, Guadalajara",
+  "color": "#cc451c", "color2": "#8f2d10", "apartadoHoras": 48, "direccion": "Avenida del Ejército 8, Guadalajara",
   "desc": "Demo de ImpactWere para tiendas de suplementación: el asistente de WhatsApp dice precio y stock de proteínas, creatina y más, aparta para recoger y avisa cuando llega lo agotado. Panel con control de stock.",
   "info": "🕒 *Horario*: de lunes a sábado de 10:00 a 14:00 y de 17:00 a 21:00.\n📍 Avenida del Ejército 8, Guadalajara (al lado del gimnasio).",
   "categorias": [

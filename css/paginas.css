@@ -205,7 +205,7 @@
 .bueno .r-bot{left:5cqw;bottom:9%}
 .bueno u{padding:17px 26px;border-radius:14px;background:#24160B;color:#FBF1DF;font-size:18px}
 .malo{clip-path:inset(0 calc(100% - var(--corte)) 0 0);background:linear-gradient(120deg,#FFE14D,#FF8A3D 45%,#FF4FA0);font-family:Verdana,Tahoma,sans-serif}
-.malo .r-cab{left:0;right:0;top:0;height:62px;padding:0 3cqw;gap:1.8cqw;background:#D91E1E;color:#FFE14D;font-size:12.5px;font-weight:700}
+.malo .r-cab{left:0;right:0;top:0;height:62px;padding:0 3cqw;gap:1.8cqw;background:#C41616;color:#FFE98A;font-size:12.5px;font-weight:700}
 .malo .r-cab b{font:900 20px/1 Verdana,Tahoma,sans-serif;letter-spacing:0;color:#fff;text-shadow:2px 2px 0 #0008}
 .r-cinta{left:0;right:0;top:62px;padding:8px 0 9px 3cqw;background:#111;color:#3DFF6E;font-size:15px;font-weight:700;white-space:nowrap}
 .malo .r-pan{opacity:.75;bottom:14%}
@@ -219,8 +219,8 @@
 .r-oferta{position:absolute;right:7cqw;top:23%;display:grid;place-items:center;width:112px;height:112px;background:#E3001B;color:#fff;font-weight:900;font-size:27px;rotate:14deg;clip-path:polygon(50% 0,61% 14%,78% 7%,81% 24%,98% 29%,90% 45%,100% 60%,85% 69%,84% 87%,66% 84%,50% 100%,34% 84%,16% 87%,15% 69%,0 60%,10% 45%,2% 29%,19% 24%,22% 7%,39% 14%)}
 .r-emerge{position:absolute;left:36cqw;top:33%;width:min(300px,46cqw);padding:20px;text-align:center;background:#fff;color:#222;font-size:15px;line-height:1.35;border:3px solid #7B2BFF;box-shadow:0 0 0 999px #0005,0 20px 50px #0009}
 .r-emerge b{display:block;font-size:24px;color:#7B2BFF}
-.r-emerge u{display:block;margin:12px 0 8px;padding:12px;background:#FF3D71;color:#fff}
-.r-emerge small{color:#9A9A9A;font-size:12px}
+.r-emerge u{display:block;margin:12px 0 8px;padding:12px;background:#D81B52;color:#fff}
+.r-emerge small{color:#737373;font-size:12px}
 .r-galletas{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:12px 3cqw;background:#222;color:#bbb;font-size:13px}
 .r-galletas u{padding:10px 14px;background:#25D366;color:#042;font-size:13px}
 .r-linea{position:absolute;top:0;bottom:0;left:var(--corte);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #1a123026}
