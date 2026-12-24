@@ -256,7 +256,7 @@ a.c-hueco:hover img{transform:scale(1.025)}
   #escenario .aviso-panel{left:auto;right:4px;bottom:22%}
   #prueba{left:0;right:0;bottom:0;transform:none;width:auto;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:0 22px 4px;scrollbar-width:none}
   #prueba button{flex:none}
-  .c-ronda{height:auto;min-height:0;padding-bottom:calc(9.4*7.6vw)}
+  .c-ronda{height:auto;min-height:0;padding-bottom:calc(11.6*7.6vw)}
 }
 @media (max-width:720px){
   .pagina-inicio h2{font-size:clamp(35px,10vw,50px)}

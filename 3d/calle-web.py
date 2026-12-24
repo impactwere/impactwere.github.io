@@ -85,6 +85,13 @@ def rampa(v, a, b):
     return np.clip((v - a) / (b - a), 0, 1)
 
 
+def aclara(im):
+    """la fachada negra de Atalaya, de noche, era más oscura que el cielo y parecía un agujero: lo más oscuro sube a un gris pizarra"""
+    a = np.asarray(im.convert('RGBA'), dtype=np.float32).copy()
+    a[..., :3] += (1 - rampa(a[..., :3].max(2), 0, 56))[..., None] * np.array([25, 23, 38], dtype=np.float32)
+    return Image.fromarray(np.round(a.clip(0, 255)).astype(np.uint8))
+
+
 def franja(im, f):
     """pega encima la franja renderizada aparte, con el borde de arriba difuminado"""
     if not f.exists():
@@ -112,6 +119,8 @@ for escena in ('escaparate', 'reparto', 'furgo', 'trastienda', 'cine'):
         guarda(im, escena, im.width, 80)
 for f in DE.glob('o-*.png'):
     im = Image.open(f).convert('RGBA')
+    if f.stem == 'o-gimnasio':
+        im = aclara(im)
     guarda(im, {'escuela': 'escuela-infantil'}.get(f.stem[2:], f.stem[2:]), im.width, 80)
 
 # ---------------------------------------------------------------- lo que se mueve
@@ -185,6 +194,8 @@ for f in sorted(DE.glob('m-*.json')):
         t = a.copy()
         t[..., 3] *= np.asarray(m, dtype=np.float32) / 255 * rampa(x, -1, orilla)[None, :] * rampa(y, -1, orilla)[:, None]
         hoja.paste(Image.fromarray(np.round(t).astype(np.uint8)), (0, i * (y1 - y0)))
+    if n == 'gimnasio':
+        hoja = aclara(hoja)
     n = {'escuela': 'escuela-infantil'}.get(n, n)
     hoja.save(A / f'm-{n}.webp', quality=80 if hoja.width * hoja.height < 400_000 else 58, method=6, alpha_quality=70)
     W, H = d['imagen']

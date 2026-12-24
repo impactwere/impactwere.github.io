@@ -16,8 +16,10 @@
     const l = [...monta.querySelectorAll('input:checked')].map((x) => x.dataset.b);
     $('montaTxt').innerHTML = `Tu web lleva <b>${lista.format(['lo básico', ...l.map((x) => NOMBRE[x])])}</b>`;
     $('montaVa').href = `nosotros.html#contacto${l.length ? `?monta=${l.join(',')}` : ''}`;
-    const trozo = e?.target.checked && pan.querySelector(`[data-b="${e.target.dataset.b}"]`);
-    if (trozo) setTimeout(() => pan.scrollTo({ top: trozo.offsetTop - pan.clientHeight * .4, behavior: reducido ? 'instant' : 'smooth' }), 180);
+    $('montaAviso').textContent = l.includes('reservas') ? 'Dos citas nuevas para mañana' : l.includes('tienda') ? 'Pedido nuevo: un lote grande' : 'Una consulta nueva desde la web';
+    // lo recién encendido queda justo debajo del toldo; el asistente, que flota, se enseña al final, donde no tapa nada
+    const cual = e?.target.checked && e.target.dataset.b, trozo = cual && pan.querySelector(`[data-b="${cual}"]`), alFinal = pan.scrollTop > 0 && pan.scrollHeight - pan.clientHeight - pan.scrollTop < 8;
+    if (trozo || cual === 'asistente' || alFinal) setTimeout(() => pan.scrollTo({ top: trozo ? trozo.offsetTop - pan.querySelector('.tel-cab').offsetHeight - 14 : pan.scrollHeight, behavior: reducido ? 'instant' : 'smooth' }), trozo ? 320 : 440);
   }
   monta.addEventListener('change', cuenta); cuenta();   // al volver atrás, el navegador recuerda lo encendido
 })();

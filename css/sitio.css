@@ -357,6 +357,7 @@ main{min-height:calc(100svh - 160px)}
 .capa-css3d{position:absolute!important;inset:0;pointer-events:none}
 .en3d .movil{visibility:hidden}
 .en3d .pantalla{visibility:visible;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:none}
+.en3d .wa-cab{padding-top:44px}   /* la pantalla ya no está dentro de .movil: sin --tel, el margen se quedaba en nada y el nombre, pegado al borde */
 @media (max-width:980px){
   .lienzo3d{width:150%}
 }
@@ -651,6 +652,7 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 /* la portada del vídeo: una foto encima y no el atributo poster, que se descarga nada más abrir la página y le quita sitio a la foto de la calle */
 .presenta-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .presenta-v.suena:not(.cargando) .presenta-foto{visibility:hidden}
+@media (scripting:enabled){.presenta-v:not(.suena) video{visibility:hidden}}   /* si la foto tarda, que no asome el primer fotograma debajo */
 .presenta-play{position:absolute;inset:0;display:grid;place-items:end center;border:0;padding:0 0 clamp(10px,3.2%,28px);cursor:pointer;color:var(--tinta);background:linear-gradient(180deg,transparent 60%,#05080Fcc);transition:opacity .3s}
 .presenta-play>span{display:flex;align-items:center;gap:12px;background:#05080Fd9;border:1px solid var(--linea2);border-radius:99px;padding:10px 20px 10px 10px;font-weight:700;font-size:17px;transition:transform .2s}
 .presenta-play i{width:48px;height:48px;border-radius:50%;background:var(--led2);display:grid;place-items:center}
@@ -671,13 +673,13 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 }
 /* Privacidad y control del borrador de contacto */
 form.sol[hidden],.sol .resultado[hidden]{display:none!important}
-.iw-privacidad{font-size:.875rem;line-height:1.52;color:var(--tenue);padding:10px 14px;border:1px solid var(--linea2);border-radius:16px;overflow-wrap:anywhere}
+.iw-privacidad{font-size:15px;line-height:1.5;color:var(--suave);padding:10px 14px;border:1px solid var(--linea2);border-radius:16px;overflow-wrap:anywhere}
 .iw-privacidad p{margin:0}
 .iw-privacidad a,.iw-borrador button{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .iw-borrador{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-top:4px}
 .iw-borrador label,.iw-borrador button{display:inline-flex;gap:7px;align-items:center;min-height:44px;font:inherit;cursor:pointer}
 .iw-borrador button{background:none;border:0;padding:0}
-.iw-borrador input{width:17px;height:17px;accent-color:var(--led);flex:none}
+.iw-borrador input{width:18px;height:18px;margin:0;color-scheme:dark;accent-color:var(--led);flex:none}
 .sol .resultado{scroll-margin:90px 0 120px;overflow-wrap:anywhere;outline-offset:3px}
 .sol .resultado-b{gap:10px}
 .sol .resultado-b .boton{white-space:normal;text-align:center}

@@ -203,7 +203,7 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
   .c-astro.luna{right:9vw;top:27svh}
   .b-lista.dos{grid-template-columns:minmax(0,1fr)}
   .b-pie{--v:21px}
-  .b-mapa ul{padding-inline:16px;justify-content:flex-start}
+  .b-mapa ul{justify-content:flex-start}
 }
 @media (max-width:620px){
   .cierre-pag{padding-top:calc(var(--aire) + 70px)}

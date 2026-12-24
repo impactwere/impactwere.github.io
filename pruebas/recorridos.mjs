@@ -46,6 +46,10 @@ async function tocaPiezas(b, ancho, alto) {
   ok(/lo básico, reservas y tienda$/.test(await texto(p, '#montaTxt')), 'el resumen dice lo que lleva', await texto(p, '#montaTxt'));
   await toca(p, '#monta label:has([data-b=reservas])'); await espera(600);
   ok(await p.$eval('.tel-b[data-b=reservas]', (e) => e.getBoundingClientRect().height < 2) && /lo básico y tienda$/.test(await texto(p, '#montaTxt')), 'al apagar las reservas, desaparecen de la muestra y del resumen');
+  // con todo encendido: el aviso del panel tapaba el nombre del negocio y el globo del asistente, el pie
+  for (const x of ['asistente', 'panel']) await toca(p, `#monta label:has([data-b=${x}])`);
+  ok(await llega(p, () => { const c = (s) => document.querySelector(s).getBoundingClientRect(), a = c('.tel-aviso'), m = c('.tel-pan'), l = c('.tel-pie'), g = c('.tel-chat span'), t = document.querySelector('.tel-pie'), fin = l.bottom - parseFloat(getComputedStyle(t).paddingBottom); return a.height > 30 && a.bottom <= m.top + 1 && a.left >= m.left - 1 && a.right <= m.right + 1 && fin <= g.top + 1; }) && /Pedido nuevo/.test(await texto(p, '#montaAviso')), `${donde}, con el panel y el asistente, ni el aviso ni el globo tapan la web, y el aviso habla de lo que ha elegido`, await texto(p, '#montaAviso'));
+  for (const x of ['asistente', 'panel']) await toca(p, `#monta label:has([data-b=${x}])`);
   await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#montaVa')]); await espera(1200);
   ok(await p.evaluate(() => [...document.querySelectorAll('[name=servicios]:checked')].map((x) => x.value).sort().join() === 'Página web,Tienda online' && document.querySelector('#fMensaje').value === 'Quiero una web con tienda online.' && !/monta/.test(location.href)), 'y el formulario ya sabe lo que ha elegido', await p.evaluate(() => `${location.href} ${document.querySelector('#fMensaje').value}`));
   await abre(p, 'nosotros', '#contacto?monta=<b>x</b>,constructor,tienda');
@@ -125,6 +129,9 @@ const PERSONAS = {
     ok(await p.evaluate(() => { const r = document.querySelector('.acciones-cab .boton').getBoundingClientRect(); return r.right <= innerWidth && r.width > 60; }), 'el botón de solicitar se ve entero en la cabecera');
     // la calle de los oficios: las flechas pasan al siguiente local y todo lo demás cambia con él
     await p.$eval('#escena', (e) => e.scrollIntoView({ behavior: 'instant', block: 'center' })); await espera(1200);
+    // al pasar a 3D la pantalla sale de su marco: el nombre del negocio se quedaba pegado al borde de arriba
+    await llega(p, () => document.querySelector('#escenario').classList.contains('en3d'));
+    ok(await p.$eval('.wa-cab', (e) => parseFloat(getComputedStyle(e).paddingTop) >= 30), 'en el móvil del asistente, el nombre del negocio tiene su aire por arriba, también en 3D', await p.$eval('.wa-cab', (e) => getComputedStyle(e).paddingTop));
     await toca(p, '#ofLuego'); await espera(1500);
     ok(await p.$eval('#selector [data-k="auto"]', (e) => { const r = e.getBoundingClientRect(); return e.getAttribute('aria-selected') === 'true' && r.left >= 0 && r.right <= innerWidth; }), 'la flecha pasa a la autoescuela y su local queda a la vista');
     ok(await p.evaluate(() => /autoescuela/.test(document.querySelector('#escEnlace').href) && /previa\/autoescuela\.webp/.test(document.querySelector('#escFoto').src) && !!document.querySelector('#semana .nueva').textContent), 'el escaparate enseña la web de ese oficio y la trastienda, su agenda');

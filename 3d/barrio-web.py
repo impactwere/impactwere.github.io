@@ -16,7 +16,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 DE = pathlib.Path(sys.argv[1])
 WEB = pathlib.Path(__file__).parent.parent
@@ -124,6 +124,12 @@ def trozo(im, centro, ancho, x0, x1, ppm, z0=BASE, z1=BASE + ALTO):
     return im.resize((round((x1 - x0) * ppm), round((z1 - z0) * ppm)), Image.LANCZOS, box=caja)
 
 
+# la foto de la web de muestra («Monta tu web», en Servicios): el escaparate del último dibujo de Contratar
+if (DE / 'f-3.png').exists():
+    im = abre('f-3'); k = im.width / 1120
+    guarda(Image.alpha_composite(Image.new('RGBA', im.size, '#100926'), im).convert('RGB').crop(tuple(round(v * k) for v in (124, 354, 560, 602))), 'tu-negocio', 596)
+
+
 # ---------------------------------------------------------------- la calle del pie, de noche
 if not (DE / 's-mantenimiento.png').exists():
     sys.exit('sin las portadas no se rehace la calle del pie: se queda como estaba')
@@ -138,6 +144,20 @@ for nombre, im, centro, ancho, _, w in piezas:
     pie.paste(trozo(im, centro, ancho, -w / 2, w / 2, PPM, Z0, Z1), (round(x * PPM), 0))
     css.append(f'.m-{nombre}{{--x:{x:.1f};--w:{w}}}')
     x += w
+# encendido, un edificio enseñaba lo que asoma de sus vecinos (chimeneas, un poste, media torre): por encima de su propio tejado, cielo.
+# Por edificio, en metros: (de, a, altura del tejado al empezar, al acabar), con el 0 en su borde izquierdo y la altura desde la acera
+CIELO = {'inicio': [(0, .26, 4.9, 4.9), (.26, 7.1, 5.33, 5.33), (7.1, 7.4, 4.9, 4.9)], 'servicios': [(0, .06, 4.86, 4.86), (15.92, 16.2, 4.86, 4.86)],
+         'mantenimiento': [(0, .5, 5.16, 5.16), (9.02, 9.6, 5.16, 5.16)], 'seguridad': [(0, .76, 5.05, 5.36), (11.28, 12, 5.36, 5.05)],
+         'calidad': [(0, .26, 5.79, 5.79), (.26, .56, 6.03, 6.03), (9.04, 9.32, 6.03, 6.03), (9.32, 9.6, 5.79, 5.79)],
+         'contratar': [(0, .29, 4.94, 4.94), (.29, .45, 5.31, 5.31), (6.98, 7.14, 5.31, 5.31), (7.14, 7.4, 4.94, 4.94)],
+         'nosotros': [(0, .29, 6.48, 6.48), (.29, .62, 6.71, 6.71), (9.8, 10.1, 6.71, 6.71), (10.1, 10.4, 6.48, 6.48)]}
+hueco, x = ImageDraw.Draw(tapa := Image.new('L', pie.size, 255)), 0
+for nombre, *_, w in piezas:
+    for a, b, za, zb in CIELO.get(nombre, []):
+        a, b = round((x + a) * PPM), round((x + b) * PPM) - 1
+        hueco.polygon([(a, 0), (b, 0), (b, (Z1 - zb) * PPM), (a, (Z1 - za) * PPM)], fill=0)
+    x += w
+pie.putalpha(ImageChops.multiply(pie.getchannel('A'), tapa))
 guarda(pie, 'pie', pie.width, 74)
 ligera(pie, 'pie', pie.width)
 

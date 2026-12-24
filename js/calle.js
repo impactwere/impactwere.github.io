@@ -54,7 +54,7 @@
     calle.classList.toggle('encendida', si); habla(si);
   }
   // hora de cada punto del recorrido (en minutos): la mañana y la tarde pasan deprisa y la noche se para a las 23:40
-  const HORAS = [[0, 600], [.3, 1200], [.52, 1330], [.64, 1420], [1, 1420]];
+  const HORAS = [[0, 600], [.3, 1200], [.44, 1335], [.54, 1420], [1, 1420]];
   function hora(p) {
     const i = HORAS.findIndex(([x]) => x >= p) || 1, [x0, y0] = HORAS[Math.max(0, i - 1)], [x1, y1] = HORAS[Math.max(1, i)];
     const m = Math.round((y0 + (y1 - y0) * entre(p, x0, x1)) / 5) * 5; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -82,7 +82,7 @@
     if (Math.abs(p - pintado) < .0004) return; pintado = p;
     const tarde = suave(entre(p, .07, .3)), noche = suave(entre(p, .34, .54));
     cierra(p);
-    const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .3, .4), nocheT = entre(p, .52, .62);
+    const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .33, .42), nocheT = entre(p, .45, .54);   // un titular entra casi cuando sale el otro: en medio solo había cielo
     pon(cieloT, 'opacity', T); pon(capaT, 'opacity', T); pon(cieloN, 'opacity', N); pon(capaN, 'opacity', N); pon(velo, 'opacity', N);
     for (const e of genteD) pon(e, 'opacity', Math.min(1, 2 - tarde * 2).toFixed(3)); for (const e of genteT) pon(e, 'opacity', Math.min(1, tarde * 2).toFixed(3));
     pon(sol, 'opacity', 1 - entre(p, .12, .24));   // se apaga al llegar a los tejados: la calle es algo transparente y se vería a través de las casas

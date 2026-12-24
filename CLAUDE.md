@@ -149,3 +149,6 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Las capturas que se recorren solas al bajar** (`.p-ejemplo` en el móvil) se quedan quietas hasta pasar el centro de la pantalla: si empiezan antes, la web de ejemplo se ve cortada por arriba.
 - **El móvil tumbado también cuenta** (844×340, 932×430, 667×331): en Inicio los tejados se funden con el cielo (`mask` en `.c-plano`) para que el titular no caiga encima de las casas; en las
   tiendas de ejemplo la cabecera se aparta al bajar y el aviso de cookies va en una fila. Lo vigila `recorridos.mjs --solo apretado`.
+- **Lo que está en `#escenario` cambia de sitio al pasar a 3D**: `js/movil3d.js` saca `.pantalla` de `.movil`, así que dentro no valen las variables de `.movil` (`--tel`). El nombre del negocio se
+  quedaba pegado al borde de arriba solo en el ordenador; por eso `.en3d .wa-cab` lleva su medida (dic. 2026). Lo vigila `recorridos.mjs --solo jorge`.
+- **Para mirar una pantalla suelta en el ordenador**, bajar con `behavior: 'instant'`: la página se desplaza con suavidad y la captura sale a medio camino.
