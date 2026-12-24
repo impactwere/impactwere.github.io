@@ -158,3 +158,6 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **El motor de las tiendas lo comparten las cuatro de ejemplo y la de AJ7** (24 dic. 2026): un texto que solo vale para una (su Instagram, los suplementos, las cuentas de cliente) va condicionado o en su ficha de
   `tiendas/crear.py`. Cada ficha necesita `email` y `bot.ayuda`; los correos inventados acaban en `.example`, que no puede ser de nadie. Lo vigila `node tiendas/prueba-otras-tiendas.cjs`. Las pruebas de las tiendas, con
   `python pruebas/servidor.py . 8766` (con `python -m http.server` se atascan) y las del asistente, con `node -r ./tiendas/rapido.cjs tiendas/prueba-….cjs`.
+- **Arte 3D con acabado** (24 dic. 2026): materiales, telas, metales y pantallas viven en `3d/detalle.py`; qué hace cada cosa, en `DESIGN.md` («El resto de la calle»). Un engranaje, un volante o un
+  móvil se hace con piezas de verdad (dientes, tornillos, juntas, botones), no con un cilindro liso: el CEO lo pidió expresamente. Rehacer todas las imágenes son unas cinco horas de
+  procesador (un solo Blender a la vez): conviene probar antes la pieza suelta. Las tiras `m-*` solo encajan si se rehacen con la misma versión del código que su foto quieta (`o-*`).

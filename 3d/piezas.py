@@ -292,6 +292,7 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
                 PP([((fx, fy, .105 + sube), (fx, fy, .13 + sube), .078, .078)], tela(tono(ropa if oficio == 'mono' else abajo, 1.18)), vox=.012, suave=2, aplana=(1, 1, 1))
         PP([[((fx, fy + .03, .07 + sube), .06), ((fx * 1.1, fy - .085, .06 + sube), .06), ((fx, fy + .015, .1 + sube), .05)]], mat('zap' + zap[0], zap[0], rug=.5, grano=0), vox=.013)
         PP([[((fx + a * .046, fy + b, .017 + sube), .017) for a in (-1, 1) for b in (.05, -.085)] + [((fx * 1.1, fy - .125, .017 + sube), .019)]], mat('sue' + zap[1], zap[1], rug=.6, grano=0), vox=.011, suave=1)
+        PP([((fx * 1.05 - .024, fy - .034 - .024 * j, .1335 - .0085 * j + sube), (fx * 1.05 + .024, fy - .034 - .024 * j, .1335 - .0085 * j + sube), .0068, .0068) for j in range(3)], mat('cordonz' + zap[0], '#EFE8DC' if zap[0] != '#F1ECE4' else '#A89C94', rug=.8, grano=0), vox=.0042, suave=0)
     # ---- brazos: hombro, codo y muñeca según la pose
     codo, mu, mano_vista = {}, {}, {}
     for l in (-1, 1):
@@ -331,8 +332,18 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
         dd = (b - a).normalized()
         P([(tuple(b - dd * .004), tuple(b + dd * .02), .052, .051)], prenda(tono('#FFFFFF' if oficio == 'bata' else abajo if oficio == 'mono' else ropa, .78), 'lisa', otro, k), vox=.011, suave=2)
         if mano_vista[l]:
-            pm = b + dd * .068
-            P([(tuple(b + dd * .03), tuple(pm + dd * .018), .043, .05), (tuple(pm - dd * .01), (pm.x - l * .036, pm.y - .026, pm.z + .018), .024, .02)], carne, vox=.011, suave=4)
+            # la palma mira al cuerpo (o a quien saluda), con sus cuatro dedos algo recogidos y el pulgar
+            saluda = pose == 'saluda' and l == lado
+            pm, nor = b + dd * .05, Vector((0, -1, 0) if saluda else (-l, -.25, 0))
+            nor = (nor - dd * nor.dot(dd)).normalized()
+            de_lado = dd.cross(nor) * (-1 if dd.cross(nor).y > 0 or (saluda and dd.cross(nor).x * l > 0) else 1)       # hacia el pulgar
+            dedos = [(tuple(b + dd * .02), tuple(pm + dd * .012), .036, .04)]
+            for i_, (e_, lar) in enumerate(((.03, .05), (.0105, .058), (-.0095, .054), (-.0285, .043))):
+                n0 = pm + dd * .026 + de_lado * e_
+                n1 = n0 + dd * lar * .62 + de_lado * e_ * (.42 if saluda else .05) + nor * (0 if saluda else .008)
+                dedos += [(tuple(n0), tuple(n1), .0148, .0142), (tuple(n1), tuple(n1 + dd * lar * (.42 if saluda else .22) + nor * (.004 if saluda else .02)), .0142, .0128)]
+            dedos += [(tuple(pm + de_lado * .026 - dd * .012), tuple(pm + de_lado * (.062 if saluda else .05) + dd * .024 + nor * .012), .0185, .0148)]
+            P(dedos, carne, vox=.0068, suave=2)
         mu[l] = b + dd * .06
     # ---- lo que cae desde la cintura
     if corte == 'vestido':
@@ -345,6 +356,9 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
         caida([(.15, .8), (.178, .7), (.196, .56), (.212, .42)], L, prenda(c, 'camisa', otro, k), k, g, 5, .05)
     elif not desnuda:
         P([((-.05, 0, .67), (.05, 0, .67), .113, .113)], bajo, aplana=(ancho, .9, 1))
+        if oficio != 'mono':        # el bajo de la prenda, vuelto por encima del pantalón
+            el = [((.045 + cin * .99) * math.cos(a), cin * .99 * math.sin(a), .668) for a in [2 * math.pi * i / 14 for i in range(14)]]
+            P([(q_, el[(i + 1) % 14], .0175, .0175) for i, q_ in enumerate(el)], prenda(tono('#FFFFFF' if oficio == 'bata' else ropa, .84), 'lisa', otro, k), aplana=(ancho, .87, 1), vox=.0105, suave=3)
     # ---- botones, cuello, capucha, delantal
     if corte in ('camisa', 'abrigo') and oficio != 'delantal':
         bo = mat('boton', '#F3EDE1' if corte == 'camisa' else '#3A2A22', rug=.4, grano=0)
@@ -407,18 +421,31 @@ def persona(x, y, ropa, piel='#E7B48F', pelo='#4A2F22', alto=1.68, z=.16, movil=
     P([[(S((0, .008, .03)), .163 * cab), (S((0, .004, .0)), .163 * cab)] + [(S((l * .05, -.012, -.05)), .118 * cab) for l in (-1, 1)]], piel_c, vox=.0145, suave=8)
     for l in (-1, 1):
         P([(S((l * .163, .016, -.03)), S((l * .167, .02, .0)), .024 * cab, .027 * cab)], carne, vox=.01, suave=2)
+        P([(S((l * .1765, .003, -.024)), S((l * .1785, .006, -.001)), .0105 * cab, .0125 * cab)], mat('oreja_d' + piel, mezcla(tono(piel, .8), '#B5574A', .4), rug=.55, grano=0), vox=.006, suave=1)
     P([(S((0, FRENTE(0, -.03) - .003, -.03)), S((0, FRENTE(0, -.03) - .008, -.033)), .0145 * cab, .0165 * cab)], cara_de(piel, [tuple(Vector(S((0, -.19, -.03))) * k)], .045 * cab * k), vox=.0065, suave=2)
     ojo, brillo = mat('ojo', '#2A1D24', rug=.18, grano=0), mat('brillo', '#FFFFFF', grano=0, luz=.9)
+    parpado = mat('parpado', '#33202A', rug=.5, grano=0)
+    c_iris = Random(pelo + ropa + 'iris').choice(['#7A4A26', '#8A5A2E', '#5E7F46', '#4A7DA8'] if pelo in ('#D9A24A', '#7A3B1E', '#8C8790') else ['#6B3F22', '#7A4A26', '#5A3A22'])
+    iris = mat('iris' + c_iris, c_iris, rug=.15, grano=0, luz=.12, luzcolor=c_iris)
     ceja = mat('pelo2' + pelo, tono(pelo, .82), rug=.8, grano=0)
     en = lambda a, c_, fuera_=0: S((a, FRENTE(a, c_) - fuera_, c_))
     for l in (-1, 1):
-        P([(en(l * .06, -.004, -.004), en(l * .06, .016, -.004), .0165 * cab, .0165 * cab)], ojo, vox=.005, suave=1)
-        P([(en(l * .06 + .006, .02, .0095), en(l * .06 + .0062, .0205, .0095), .0052 * cab, .0052 * cab)], brillo, vox=.0026, suave=0)
+        P([(en(l * .06, -.005, -.004), en(l * .06, .018, -.004), .018 * cab, .018 * cab)], ojo, vox=.005, suave=1)
+        P([(en(l * .06, -.0035, .0032), en(l * .06, .004, .0036), .0112 * cab, .0125 * cab)], iris, vox=.004, suave=1)
+        P([(en(l * .06, .0025, .0098), en(l * .06, .0075, .0098), .0068 * cab, .0068 * cab)], ojo, vox=.003, suave=0)
+        P([(en(l * .06 + .0065, .0215, .011), en(l * .06 + .0067, .022, .011), .0056 * cab, .0056 * cab)], brillo, vox=.0026, suave=0)
+        P([(en(l * .06 - .0065, -.006, .0125), en(l * .06 - .0066, -.0062, .0125), .0028 * cab, .0028 * cab)], brillo, vox=.0018, suave=0)
+        curva([W(en(l * .06 + .0245 * math.cos(q_), .0115 + .0245 * math.sin(q_), .002)) for q_ in [math.radians(18 + 24 * i) for i in range(7)]], .0046 * cab * k * (1.15 if mujer else .8), parpado)
         P([(en(l * .042, .075), en(l * .062, .08), .0052 * cab, .006 * cab), (en(l * .062, .08), en(l * .082, .073), .006 * cab, .0046 * cab)], ceja, vox=.005, suave=1)
         if mujer:       # pestañas
             P([(en(l * .072, .022, .004), en(l * .087, .032, .004), .0046 * cab, .003 * cab)], ojo, vox=.0035, suave=0)
     boca = [en(-.034 + .068 * i / 8, -.07 - .019 * math.sin(math.pi * i / 8), .0035) for i in range(9)]
-    P([(a, b, .0062 * cab, .0062 * cab) for a, b in zip(boca, boca[1:])], mat('boca', '#9A3B35', rug=.5, grano=0), vox=.0045, suave=0)
+    if pose in ('saluda', 'habla') or (pose != 'cafe' and Random(ropa + pelo + 'boca').random() < .4):
+        sonrisa(en, W, k, piel)
+    else:
+        P([(a, b, .0062 * cab, .0062 * cab) for a, b in zip(boca, boca[1:])], mat('boca', '#9A3B35', rug=.5, grano=0), vox=.0045, suave=0)
+        for l in (-1, 1):       # las comisuras
+            P([(en(l * .0355, -.0655, .001), en(l * .0385, -.0605, .001), .0066 * cab, .005 * cab)], mat('comisura' + piel, mezcla(tono(piel, .8), '#9A3B35', .35), rug=.5, grano=0), vox=.004, suave=0)
     con_gorro = .3 < extra < .42 and not oficio and peinado not in ('mono', 'tupe', 'rizado')
     pelos(peinado, S, P, pelo, cab, Random(pelo + ropa), con_gorro)
     # ---- gorro, gafas, bufanda
@@ -625,6 +652,14 @@ def arbol(x, y, alto=3.6, r=1.15, m=HOJA):
     for (tx, ty, px, py) in ((1.0, .08, 0, -.46), (1.0, .08, 0, .46), (.08, 1.0, -.46, 0), (.08, 1.0, .46, 0)):
         caja((tx, ty, .05), (x + px, y + py, .14), PIEDRA2(), .01)
     caja((.86, .86, .02), (x, y, .15), mat('tierra', '#4B3A2E', rug=1, grano=.6, esc_grano=30), 0)
+    for i in range(11):         # la rejilla de fundición del alcorque, en dos mitades alrededor del tronco
+        X = -.4 + i * .08
+        for l in (-1, 1):
+            a = max(.0, .2 ** 2 - X * X) ** .5
+            caja((.034, .43 - a, .022), (x + X, y + l * (a + .43) / 2, .168), HIERRO(), .004)
+    torno([(.185, 0), (.225, 0), (.225, .026), (.185, .026), (.185, 0)], (x, y, .168), HIERRO(), 28)
+    caja((.86, .03, .026), (x, y - .415, .168), HIERRO(), .004)
+    caja((.86, .03, .026), (x, y + .415, .168), HIERRO(), .004)
 
 
 def maceta(x, y, z, r=.16, planta=HOJA, flor=None):
@@ -899,10 +934,10 @@ def robot(x, y, z=.16, k=1.0, giro=0):
 
 # ---------------------------------------------------------------- el suelo
 def suelo():
-    """losas de piedra una a una, bordillo, asfalto (húmedo en la hora azul), paso de peatones y alcantarilla"""
+    """losas de piedra una a una, bordillo, rigola, asfalto (húmedo en la hora azul), paso de peatones, sumidero y tapa de registro"""
     q = Random(11)
-    caja((90, 3.6, ACERA - .02), (0, F - 1.8 + .3, 0), PIEDRA2(), .0, 'acera')
-    tonos = [mat('losa%d' % i, c, rug=.5 if VIVA else .85, grano=.22, varia=.1) for i, c in enumerate(['#CFC3B0', '#C4B7A3', '#D8CDBB', '#BDB09C'])]
+    caja((90, 3.6, ACERA - .02), (0, F - 1.8 + .3, 0), mat('llaga', '#7D7265', rug=.95, grano=.3), .0, 'acera')
+    tonos = [mat('losa%d' % i, c, rug=.46 if VIVA else .85, grano=.3, varia=.12, esc_grano=14) for i, c in enumerate(['#CFC3B0', '#C4B7A3', '#D8CDBB', '#BDB09C', '#C9BCAD', '#B8AC9B'])]
     base = {}
     for j in range(5):
         for i in range(-60, 61):
@@ -913,18 +948,48 @@ def suelo():
                 bpy.data.objects.remove(o)
             o = bpy.data.objects.new('losa', base[m.name])
             col.objects.link(o)
-            o.location = (i * .75 + (.375 if j % 2 else 0), F + .02 - .34 - j * .68, ACERA - .03 + q.uniform(-.002, .002))
+            o.location = (i * .75 + (.375 if j % 2 else 0), F + .02 - .34 - j * .68, ACERA - .03 + q.uniform(-.003, .003))
+            o.rotation_euler = (q.uniform(-.004, .004), q.uniform(-.004, .004), 0)
             b = o.modifiers.new('b', 'BEVEL'); b.width = .01; b.segments = 2
+    bord = [mat('bord%d' % i, c, rug=.8, grano=.35, varia=.1, esc_grano=20) for i, c in enumerate(('#B9AE9E', '#AFA494', '#C2B7A6'))]
     for i in range(-46, 47):
-        caja((.97, .3, ACERA + .015), (i * .985, F - 3.42, 0), PIEDRA2(), .035)
+        caja((.97, .3, ACERA + .015), (i * .985, F - 3.42, 0), q.choice(bord), .035)
+    # la rigola: una hilera de adoquín por donde corre el agua, y su sumidero
+    rig = [mat('rig%d' % i, c, rug=.5 if VIVA else .8, grano=.3, esc_grano=24) for i, c in enumerate(('#6E6872', '#625C68', '#79727C'))]
+    for i in range(-150, 151):
+        caja((.285, .24, .03), (i * .3, F - 3.7, -.01), q.choice(rig), .012)
     asf = mat('asfalto', '#4C4858', rug=.95, grano=.5, esc_grano=60, varia=.1)
-    if VIVA:            # húmeda y lisa: los escaparates se reflejan en vertical, sin manchas ni charcos que distraigan
-        nt = asf.node_tree
-        next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .36
-        next(n for n in nt.nodes if n.type == 'BUMP').inputs['Strength'].default_value = .05
+    if VIVA and not asf.get('mojado'):       # húmedo: los escaparates se reflejan en vertical; el agua, repartida a manchas muy suaves, sin charcos
+        asf['mojado'] = 1
+        nt, b = asf.node_tree, _principal(asf)
+        P = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']
+        nt.links.new(_rampa(nt, _ruido(nt, P, .22, 4, (1, 2.2, 1)), .36, .66, .27, .46, True), b.inputs['Roughness'])
+        next(n for n in nt.nodes if n.type == 'BUMP').inputs['Strength'].default_value = .07
     caja((90, 14, .1), (0, F - 10.5, -.1), asf, 0, 'asfalto')
     pi = mat('pintura', '#E6E0D5', rug=.6, grano=.3)
+    if not pi.get('gastada'):         # la pintura, comida por las ruedas: asoma el asfalto en motas
+        pi['gastada'] = 1
+        nt, b = pi.node_tree, _principal(pi)
+        P = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']
+        mx = nt.nodes.new('ShaderNodeMix')
+        mx.data_type = 'RGBA'
+        e = [i for i in mx.inputs if i.type == 'RGBA']
+        nt.links.new(b.inputs['Base Color'].links[0].from_socket, e[0])
+        e[1].default_value = lin('#5B5666')
+        nt.links.new(_rampa(nt, _ruido(nt, P, 7, 9, rug=.72), .56, .66, 0, .85), mx.inputs[0])
+        nt.links.new(next(o for o in mx.outputs if o.type == 'RGBA'), b.inputs['Base Color'])
     for i in range(-3, 4) if not OFICIO and SITIO not in ('solar',) else ():
         caja((.5, 3.6, .012), (i * .98, F - 6.6, 0), pi, .002)
     caja((90, .1, .012), (0, F - 3.9, 0), pi, 0)
-    torno([(0, 0), (.36, 0), (.36, .012), (.31, .016), (0, .016)], (5.6, F - 5.6, 0), HIERRO(), 32)
+    hi, os_ = mat('fundicion', '#4A4650', rug=.5, metal=.6, grano=.12, esc_grano=40), mat('hueco_n', '#0B0A12', rug=.9, grano=0)
+    X, Y = 5.6, F - 5.6         # la tapa de registro, con su dibujo
+    torno([(0, 0), (.4, 0), (.4, .01), (.375, .014), (.37, .004), (.36, .004), (.355, .014), (0, .014)], (X, Y, 0), hi, 48)
+    for r_ in (.29, .2, .11):
+        torno([(r_ - .012, .012), (r_ - .008, .02), (r_ + .008, .02), (r_ + .012, .012)], (X, Y, 0), hi, 40)
+    for i in range(16):
+        a = 2 * math.pi * i / 16
+        caja((.05, .022, .02), (X + math.cos(a) * .245, Y + math.sin(a) * .245, 0), hi, .004, rot=(0, 0, a))
+    for x in (-7.4, 7.9):       # sumideros, pegados al bordillo
+        caja((.72, .3, .018), (x, F - 3.72, 0), hi, .006)
+        for i in range(9):
+            caja((.035, .22, .004), (x - .28 + i * .07, F - 3.72, .017), os_, 0)

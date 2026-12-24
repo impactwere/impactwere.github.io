@@ -86,43 +86,75 @@ def foco_rotulo(x, y, z):
         q.rotation_euler = (math.radians(52), 0, 0)
 
 
+def recerco(x, y, z, w, h, m, umbral=False, ancho=.085):
+    """la moldura que rodea un hueco por fuera, con su goterón encima. x, z: centro y base del hueco"""
+    fuera = .03
+    for (a, b, px, pz) in ((ancho, h + ancho, -w / 2 - ancho / 2, 0), (ancho, h + ancho, w / 2 + ancho / 2, 0), (w + ancho * 2 + .04, ancho * .9, 0, h)):
+        caja((a, .05 + CRUCE * (a > b), b), (x + px, y - fuera + .012, z + pz), m, .012)
+    for l in (-1, 1):
+        curva([(x + l * (w / 2 + .006), y - fuera - .012, z + .02), (x + l * (w / 2 + .006), y - fuera - .012, z + h)], .011, m)
+    curva([(x - w / 2, y - fuera - .012, z + h + .006), (x + w / 2, y - fuera - .012, z + h + .006)], .011, m)
+    prisma([(0, 0), (-.085, 0), (-.095, .02), (-.05, .05), (0, .06)], w + ancho * 2 + .1, (x, y, z + h + ancho * .9), m, bisel=.004)
+
+
 def escaparate(bx, y, x, w, h, z=.42, marco=None, divisiones=2, tarima=True):
     X, g = bx + x, .07
     for (tx, tz, px, pz) in [(w, g, 0, 0), (w, g, 0, h - g), (g, h, -w / 2 + g / 2, 0), (g, h, w / 2 - g / 2, 0)] + [(g * .7, h, -w / 2 + w * i / divisiones, 0) for i in range(1, divisiones)]:
         caja((tx, .1 + CRUCE * (tx > tz), tz), (X + px, y + .14, z + pz), marco, .01)
+    for i in range(divisiones):       # el junquillo de cada luna
+        a, b = X - w / 2 + w * i / divisiones + (g if i == 0 else g * .35), X - w / 2 + w * (i + 1) / divisiones - (g if i == divisiones - 1 else g * .35)
+        c = mat('goma_v', '#1D1A22', rug=.6, grano=0)
+        for (tx, tz, px, pz) in ((b - a, .012, (a + b) / 2, z + g), (b - a, .012, (a + b) / 2, z + h - g - .012), (.012, h - 2 * g, a + .006, z + g), (.012, h - 2 * g, b - .006, z + g)):
+            caja((tx, .03, tz), (px, y + .125, pz), c, 0)
     caja((w, .015, h), (X, y + .15, z), cristal(), 0)
-    caja((w + .1, .2, .05), (X, y - .05, z - .05), PIEDRA(), .012)        # la repisa de fuera
+    if CLASE != 'escaparate':
+        recerco(X, y, z, w, h, marco)
+    # la repisa de fuera, con su goterón y sus ménsulas
+    prisma([(.1, 0), (-.13, 0), (-.13, .012), (-.15, .018), (-.15, .046), (-.13, .055), (.1, .065)], w + .2, (X, y - .02, z - .062), PIEDRA(), bisel=.006)
     if tarima:
         caja((w - .1, .72, .06), (X, y + .56, z - .04), MADERA(), .012)
     n = max(2, round(w / 1.3))
-    for i in range(n):      # focos del escaparate, sobre lo expuesto
+    if n:                   # carril de focos, con cada foco vuelto hacia lo expuesto
+        caja((w * .86, .03, .025), (X, y + .42, z + h - .085), HIERRO(), .005)
+    for i in range(n):
         px = X - w / 2 + w * (i + .5) / n
-        torno([(0, 0), (.045, 0), (.05, .1), (0, .1)], (px, y + .42, z + h - .2), HIERRO(), 14)
+        curva([(px, y + .42, z + h - .07), (px, y + .42, z + h - .12)], .01, HIERRO())
+        torno([(0, 0), (.04, 0), (.044, .012), (.044, .02), (.052, .1), (.047, .1), (.04, .03), (0, .03)], (px, y + .42, z + h - .1), HIERRO(), 18, rot=(math.pi + .3, 0, 0))
         if LUCES or not NOCHE:
-            esfera(.034, (px, y + .42, z + h - .2), mat('dicro', '#FFF0D2', grano=0, luz=9, luzcolor='#FFE2B4'), (1, 1, .5), 2)
+            esfera(.034, (px, y + .435, z + h - .175), mat('dicro', '#FFF0D2', grano=0, luz=9, luzcolor='#FFE2B4'), (1, 1, .5), 2)
     if LUCES:
         luz_area((X, y + .4, z + h - .24), w * .8, .12, 16 * w / 3.6, '#FFE2B4', abajo=True)
 
 
 def puerta(bx, y, x, w, h, m, vidrio=True, cartel=True):
     X, g = bx + x, .1       # el hueco del muro empieza a 10 cm y mide h: el marco lo llena hasta arriba
+    la = mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0)
     for (tx, tz, px, pz) in [(w, g * 1.6, 0, .1), (w, g, 0, h), (g, h, -w / 2 + g / 2, .1), (g, h, w / 2 - g / 2, .1)]:
         caja((tx, .07 + CRUCE * (tx > tz), tz), (X + px, y + .16, pz), m, .01)
+    recerco(X, y, .1, w, h, m)
+    caja((w + .12, .3, .05), (X, y - .02, .1), PIEDRA(), .012)        # el umbral
     if vidrio:
         caja((w, .015, h), (X, y + .16, .1), cristal(), 0)
         caja((w, .06, .34), (X, y + .16, .1), m, .01)
         caja((w - .3, .02, .16), (X, y + .125, .19), m, .012)
+        caja((w - .22, .008, .07), (X, y + .127, .115), la, .004)       # la chapa de abajo, para los pies
         if cartel and not CERRADO:       # colgado de su cordón, por dentro del cristal
             curva([(X - .19, y + .12, 1.2), (X, y + .12, 1.36), (X + .19, y + .12, 1.2)], .006, HIERRO())
-            caja((.58, .02, .22), (X, y + .12, .99), mat('cartel_a', '#F7EFDD', rug=.6, grano=0, luz=.42 if LUCES else 0, luzcolor='#F7EFDD'), .02)
-            letras('ABIERTO', (X, y + .104, 1.1), .1, mat('tinta_c', '#2A2233', rug=.6, grano=0), 'Bricolage', .002, 1.04, .48)
+            caja((.6, .016, .24), (X, y + .122, .98), mat('cartel_c', '#2A2233', rug=.6, grano=0), .02)
+            caja((.56, .02, .2), (X, y + .12, 1.0), mat('cartel_a', '#F7EFDD', rug=.6, grano=0, luz=.42 if LUCES else 0, luzcolor='#F7EFDD'), .015)
+            letras('ABIERTO', (X, y + .106, 1.1), .1, mat('tinta_c', '#2A2233', rug=.6, grano=0), 'Bricolage', .002, 1.06, .46)
     else:
         caja((w, .06, h), (X, y + .17, .1), m, .01)
         for zz in (.35, 1.25):
             caja((w * .62, .03, .72), (X, y + .13, zz), m, .02)
-    lat = mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0)
-    curva([(X + w / 2 - .17, y + .11, .98), (X + w / 2 - .17, y + .05, 1.02), (X + w / 2 - .17, y + .05, 1.36), (X + w / 2 - .17, y + .11, 1.4)], .016, lat)
+            caja((w * .5, .02, .58), (X, y + .115, zz + .07), m, .02)
+    for zz in (.5, h - .3):         # bisagras
+        torno([(0, 0), (.014, 0), (.014, .1), (0, .1)], (X - w / 2 + g - .004, y + .118, zz), la, 12)
+    caja((.05, .012, .5), (X + w / 2 - .17, y + .118, .94), la, .006)
+    curva([(X + w / 2 - .17, y + .11, .98), (X + w / 2 - .17, y + .045, 1.02), (X + w / 2 - .17, y + .045, 1.36), (X + w / 2 - .17, y + .11, 1.4)], .016, la)
+    disco(X + w / 2 - .17, y + .108, .9, .018, la, .02, 16, .003)
     caja((w * .86, .46, .016), (X, y - .36, ACERA), con_juntas('felpudo', '#5E4634', .05, 'X', .3, .8, .95), .006)
+    caja((w * .86 + .05, .51, .01), (X, y - .36, ACERA), mat('goma', '#24212A', rug=.85, grano=0), .003)
 
 
 # ---------------------------------------------------------------- interiores
@@ -197,18 +229,28 @@ def planta_alta(x, y, z, h=1.3):
 
 
 def mostrador(x, y, a, m, tapa=None, caja_=True, h=.95):
-    """con su frente de cuarterones, la tapa y la caja registradora"""
-    caja((a, .6, h), (x, y, .16), m, .02)
+    """con su frente de cuarterones moldurados, el zócalo remetido, la tapa y la caja registradora"""
+    os_ = mat(m.name + '_moz', tono(COLOR.get(m.name, '#6A4A34'), .72), rug=.5, grano=.05)
+    caja((a - .04, .54, .1), (x, y, .16), NEGRO(), .006)
+    caja((a, .6, h - .09), (x, y, .25), m, .014)
     n = max(2, round(a / .6))
     for i in range(n):
-        caja((a / n - .12, .03, h - .3), (x - a / 2 + a * (i + .5) / n, y - .3, .31), m, .02)
-    caja((a + .14, .72, .06), (x, y, .16 + h), tapa or BLANCO(), .015)
+        X, A, Z, H = x - a / 2 + a * (i + .5) / n, a / n - .12, .35, h - .3
+        caja((A, .016, H), (X, y - .305, Z), os_, .004)
+        caja((A - .07, .03, H - .07), (X, y - .306, Z + .035), m, .012)
+    prisma([(0, 0), (-.035, .012), (-.05, .035), (0, .035)], a + .06, (x, y - .3, .125 + h), m, bisel=.003)
+    caja((a + .14, .74, .05), (x, y, .16 + h), tapa or BLANCO(), .014)
     if caja_:
-        X = x + a * .3
-        caja((.3, .22, .1), (X, y - .02, .22 + h), NEGRO(), .02)
-        caja((.28, .03, .2), (X, y + .02, .31 + h), NEGRO(), .012, rot=(-.25, 0, 0))
-        torno([(0, 0), (.055, 0), (.075, .13), (0, .13)], (x - a * .36, y, .22 + h), mat('tiesto', '#E9DFCF', rug=.6, grano=.1), 18)
-        copa('boj', (x - a * .36, y, .44 + h), .12, 170, .055, (1, .9, 1), 1, nucleo=False)
+        X, Z = x + a * .3, .21 + h
+        ne, pa = NEGRO(), mat('pantallita', '#BFE3FF', grano=0, luz=1.1, luzcolor='#CFE8FF')
+        caja((.32, .26, .07), (X, y, Z), ne, .012)
+        caja((.26, .004, .012), (X, y - .131, Z + .03), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), 0)
+        caja((.04, .03, .12), (X, y + .03, Z + .06), ne, .006)
+        caja((.3, .02, .2), (X, y + .02, Z + .13), ne, .01, rot=(-.22, 0, 0))
+        caja((.09, .05, .13), (X - .27, y - .12, Z), ne, .012, rot=(-.5, 0, 0))        # el datáfono
+        caja((.066, .006, .04), (X - .27, y - .135, Z + .075), pa, .002, rot=(-.5, 0, 0))
+        torno([(0, 0), (.055, 0), (.075, .13), (.082, .135), (.082, .15), (.068, .15), (0, .13)], (x - a * .36, y, .21 + h), mat('tiesto', '#E9DFCF', rug=.6, grano=.1), 24)
+        copa('boj', (x - a * .36, y, .45 + h), .13, 210, .055, (1, .9, 1), 1, nucleo=False)
 
 
 def surtido(x, y, z, a, filas=3, alto=.45, colores=None, semilla=1, m=None):
@@ -244,27 +286,63 @@ def surtido(x, y, z, a, filas=3, alto=.45, colores=None, semilla=1, m=None):
 
 
 # ---------------------------------------------------------------- género
+def silla(x, y, giro=0, z=.16, m=None):
+    """de madera curvada: patas finas, asiento con su aro y el respaldo de tres barrotes"""
+    m = m or MADERA()
+    antes = set(col.objects)
+    torno([(0, 0), (.2, 0), (.215, .012), (.215, .034), (.2, .045), (.17, .036), (0, .032)], (0, 0, .44), m, 32)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b = sy > 0
+            curva([(sx * .185, sy * .185, 0), (sx * .15, sy * .15, .44)] + ([(sx * .16, .2, .72), (sx * .13, .235, .95)] if b else []), .017, m)
+        curva([(sx * .172, -.172, .17), (sx * .172, .172, .17)], .01, m)
+    curva([(-.13, .235, .95), (0, .25, .985), (.13, .235, .95)], .02, m)
+    for k in (-1, 0, 1):
+        curva([(k * .065, .19, .47), (k * .07, .245, .965)], .0105, m)
+    e = bpy.data.objects.new('silla', None)
+    col.objects.link(e)
+    for o in [o for o in col.objects if o not in antes and o is not e and o.parent is None]:
+        o.parent = e
+    e.location, e.rotation_euler = (x, y, z), (0, 0, giro)
+
+
 def bote(color, r=.1, h=.26, tapa='#2A2233'):
     def f(x, y, z):
-        torno([(0, 0), (r * .95, 0), (r, r * .1), (r, h * .74), (r * .86, h * .82), (0, h * .82)], (x, y, z), mat('bote' + color, color, rug=.3, grano=0), 22)
-        torno([(r * 1.012, h * .2), (r * 1.012, h * .58)], (x, y, z), mat('etiq', '#F7F1E4', rug=.7, grano=0), 22)
-        torno([(0, h * .81), (r * .9, h * .81), (r * .9, h * .98), (r * .84, h), (0, h)], (x, y, z), mat('tapa' + tapa, tapa, rug=.4, grano=0), 22)
+        torno([(0, 0), (r * .9, 0), (r, r * .1), (r, h * .72), (r * .97, h * .77), (r * .84, h * .82), (0, h * .82)], (x, y, z), mat('bote' + color, color, rug=.26, grano=0), 28)
+        torno([(r * 1.012, h * .16), (r * 1.012, h * .6)], (x, y, z), mat('etiq', '#F7F1E4', rug=.6, grano=0), 28)
+        c = tono(color, .7) if color.upper() not in ('#F3EDE1', '#F7F1E4', '#FDFAF5', '#F2F0EA', '#F2E0A8') else '#8A6A4A'
+        ti = mat('etc' + c, c, rug=.5, grano=0)
+        for a, b in ((.17, .21), (.55, .59)):       # filetes de la etiqueta y su texto
+            torno([(r * 1.018, h * a), (r * 1.018, h * b)], (x, y, z), ti, 28)
+        for i, (b, g) in enumerate(((.95, .07), (.6, .035), (.72, .035))):
+            caja((r * b, .006, h * g), (x, y - r * (1.016 if b < .9 else .99), z + h * (.42 - i * .07)), ti, 0)
+        ta = mat('tapa' + tapa, tapa, rug=.32, grano=0)
+        torno([(0, h * .81), (r * .9, h * .81), (r * .92, h * .83), (r * .92, h * .96), (r * .86, h), (0, h)], (x, y, z), ta, 28)
+        if r > .11:         # el moleteado de la tapa
+            for i in range(9):
+                a = -math.pi / 2 + (i - 4) * .3
+                caja((r * .05, r * .05, h * .11), (x + r * .92 * math.cos(a), y + r * .92 * math.sin(a), z + h * .84), ta, .002, rot=(0, 0, a))
     return f
 
 
 def doblada(color):
-    """un montón de prendas dobladas"""
+    """un montón de prendas dobladas: cada una con su canto vuelto y su etiqueta"""
     def f(x, y, z):
         for i, t in enumerate((1, .84, 1.25)):
             c = tono(color, t)
-            caja((.3, .24, .06), (x, y, z + i * .062), mat('dob' + c, c, rug=.9, grano=.1, esc_grano=40), .024)
+            m = mat('dob' + c, c, rug=.9, grano=.14, esc_grano=60)
+            caja((.3 - i * .006, .24, .032), (x + (i - 1) * .004, y, z + i * .062), m, .015)
+            caja((.296 - i * .006, .235, .03), (x + (i - 1) * .004, y + .003, z + i * .062 + .03), m, .014)
+        caja((.05, .004, .022), (x + .07, y - .122, z + .035), mat('etiq', '#F7F1E4', rug=.6, grano=0), 0)
     return f
 
 
 def botella(color):
     def f(x, y, z):
-        torno([(0, 0), (.042, 0), (.042, .17), (.017, .24), (.017, .31), (0, .31)], (x, y, z), mat('bt' + color, color, rug=.1, grano=0), 14)
-        torno([(.0432, .05), (.0432, .13)], (x, y, z), mat('etiq', '#F7F1E4', rug=.7, grano=0), 14)
+        torno([(0, 0), (.038, 0), (.043, .008), (.043, .165), (.038, .195), (.02, .225), (.0165, .24), (.0165, .285), (.021, .287), (.021, .297), (.016, .3), (0, .3)], (x, y, z), mat('bt' + color, color, rug=.08, grano=0), 20)
+        torno([(.0442, .045), (.0442, .135)], (x, y, z), mat('etiq', '#F7F1E4', rug=.6, grano=0), 20)
+        caja((.05, .004, .02), (x, y - .0445, z + .085), mat('etc' + color, tono(color, .7), rug=.5, grano=0), 0)
+        torno([(.0205, .245), (.0205, .31), (.017, .314), (0, .314)], (x, y, z), mat('capsula', '#B8923E', rug=.3, metal=.7, grano=0), 16)
     return f
 
 
