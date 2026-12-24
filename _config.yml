@@ -63,6 +63,7 @@ exclude:
   - tiendas/prueba-legal.mjs
   - tiendas/prueba-lenguaje.cjs
   - tiendas/prueba-logs.mjs
+  - tiendas/prueba-movil.mjs
   - tiendas/prueba-mezcla.cjs
   - tiendas/prueba-objetivos.cjs
   - tiendas/prueba-otras-tiendas.cjs
