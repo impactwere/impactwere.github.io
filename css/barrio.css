@@ -242,7 +242,9 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 }
 @media (max-width:999px){
   .b-indice{top:calc(env(safe-area-inset-top,0px) + 63px)}
-  .b-indice div{padding:0 4px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),#0009);mask:linear-gradient(90deg,#000 calc(100% - 44px),#0009)}
+  .b-indice div{padding:0 4px}
+  /* la orilla que se apaga avisa de que hay más; va encima y no como máscara, que dejaba ver la página por detrás */
+  .b-indice div::after{content:"";position:sticky;right:-4px;flex:none;width:44px;margin-left:-48px;background:linear-gradient(90deg,#0E0A1C00,#0E0A1C99);pointer-events:none}
   .b-indice a{padding:0 12px;font-size:16px;-webkit-tap-highlight-color:transparent}
   .b-indice a::after{inset-inline:12px}
 }
@@ -252,6 +254,7 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 /* sin guion no hay cajón: los apartados, en su sitio, debajo de la portada */
 @media (scripting:none){
   .b-indice{position:static;visibility:visible;pointer-events:auto;margin-top:28px}
-  .b-indice div{translate:none;flex-wrap:wrap;border-radius:20px;-webkit-mask:none;mask:none}
+  .b-indice div{translate:none;flex-wrap:wrap;border-radius:20px}
+  .b-indice div::after{content:none}
 }
 @media print{.b-ventana,.b-baja,.b-indice{display:none}}
