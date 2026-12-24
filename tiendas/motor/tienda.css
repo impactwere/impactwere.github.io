@@ -207,7 +207,7 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 .cant output{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .cant.peq{margin-top:7px}.cant.peq button{width:30px;height:30px;font-size:16px}.cant.peq output{min-width:26px;font-size:14px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;padding:3px 0}
-.tot b{font-variant-numeric:tabular-nums}
+.tot b{padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tot.fin{font-size:19px;border-top:1px solid var(--linea);margin-top:8px;padding-top:10px}
 .nota{font-size:13px;color:var(--suave);margin:6px 0 12px}
 .carro-vacio{text-align:center;padding:50px 10px}.carro-vacio p{color:var(--suave);margin:8px 0 18px}
@@ -1239,6 +1239,8 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .con-escap #ubiBtn{background:var(--fondo);color:var(--tinta);box-shadow:0 0 0 1.5px var(--linea),0 12px 26px -14px rgb(0 0 0/.5)}.con-escap #ubiBtn svg{color:var(--marca)}
 .con-escap #avisoCookies{background:var(--tinta);color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 20px 50px -20px rgb(0 0 0/.6)}.con-escap #avisoCookies a{color:inherit}
 /* el aviso, en el ordenador, es una tira de una línea: como tarjeta tapaba los botones de la portada */
+/* con el carrito o una ficha abiertos, el aviso espera detrás: si no, tapaba el botón de pagar */
+.con-escap #avisoCookies{z-index:38}.con-escap .lineas b{text-wrap:balance}
 @media (min-width:1101px){.con-escap #avisoCookies{left:0;right:0;bottom:0;max-width:none;margin:0;padding:9px 28px;border-radius:0;flex-wrap:nowrap;justify-content:center;gap:24px;font-size:13.5px}.con-escap #avisoCookies p{flex:0 1 auto}.con-escap #avisoCookies .ck-bt{flex:none;flex-wrap:nowrap}}
 .con-escap [data-ofertas]{white-space:nowrap}
 .con-escap .promo{display:none}   /* lo dicen los datos de la portada, con más sitio */
