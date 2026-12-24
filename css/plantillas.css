@@ -1,7 +1,7 @@
 /* Plantillas: la fila de locales, el escaparate del que se elige, su vídeo y su panel (js/plantillas.js). Lo común, en css/barrio.css. */
 .pl-forma{display:flex;padding:6px;border-radius:16px;background:#fff;box-shadow:0 16px 34px -20px #1a123080}
 .pl-forma select{appearance:none;-webkit-appearance:none;min-width:270px;border:0;border-radius:12px;padding:0 44px 0 16px;color:var(--noche-tinta);font:700 17.5px/1.2 var(--t);cursor:pointer;color-scheme:light;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9.5 6 6 6-6' fill='none' stroke='%238A2BFF' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center/22px no-repeat}
-.pl-forma:focus-within{outline:3px solid var(--violeta);outline-offset:3px}
+.pl-forma:focus-within{outline:3px solid var(--led2);outline-offset:3px}
 .pl-forma select:focus-visible{outline:0}
 .pl-hero{--u:max(2.6vw,min(3vw,5svh))}
 .b-hero .pl-calle.c-plano{left:40%;width:60%;margin-left:0}
