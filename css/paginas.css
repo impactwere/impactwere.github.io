@@ -279,10 +279,10 @@
 @media (max-width:720px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
     .p-ejemplo figure a{view-timeline:--muestra block}
-    .p-ejemplo figure a img{animation:p-recorre linear both;animation-timeline:--muestra;animation-range:contain 0% exit 45%}
+    .p-ejemplo figure a img{animation:p-recorre linear both;animation-timeline:--muestra;animation-range:contain 55% exit 70%}   /* quieta hasta pasar el centro: se ve entera por arriba, y luego enseña lo de abajo */
   }
 }
-@keyframes p-recorre{to{transform:translateY(-44%)}}
+@keyframes p-recorre{to{transform:translateY(-32%)}}
 @media (max-width:980px){
   .p-monta{grid-template-columns:minmax(0,1fr) 300px;column-gap:36px}
   .p-tel{width:300px}

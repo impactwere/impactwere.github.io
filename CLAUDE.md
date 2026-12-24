@@ -144,3 +144,6 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   fechas y huellas: `git checkout -- propuestas tiendas/__pycache__` si no se quería tocar. Lo de las tiendas de ejemplo va con `.con-escap` delante: el motor lo comparte la tienda del cliente.
 - **La portada de esas tiendas es su bodegón** (`escaparate()` en `tiendas/crear.py`): la foto se pulsa por zonas (`portada.json`) y debajo van nombre y precio. Mientras se ve, los botones flotantes se esconden (tapaban un precio).
 - **`tiendas/index.html` es una página más de esta web** (menú, calle y pie de `partes/`), aunque viva en una carpeta: lleva `<base href="/">`, como `404.html`. Las pruebas la incluyen por esa marca.
+- **Las letras de reserva van a medida** (`iw titular` e `iw texto` en `css/sitio.css`): Arial o Roboto estirados a lo que miden Bricolage y Atkinson, para que nada salte cuando llega la letra
+  buena (el salto pasó de 0,047 a 0). Si algún día cambia una letra, hay que volver a calcular `size-adjust`, `ascent-override` y `descent-override`.
+- **Las capturas que se recorren solas al bajar** (`.p-ejemplo` en el móvil) se quedan quietas hasta pasar el centro de la pantalla: si empiezan antes, la web de ejemplo se ve cortada por arriba.
