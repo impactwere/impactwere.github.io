@@ -148,13 +148,22 @@ de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen
 
 `3d/piezas.py` tiene lo que se repite en toda la calle: las casas (balcones, contraventanas, tejas, canalones), los árboles, las personas y
 el robot. `3d/tiendas.py`, lo de los locales: toldo, escaparate, puerta, el interior y sus muebles (`surtido`, `mostrador`, `cuadro`, `globo`).
-`3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `calle.py` carga los tres.
+`3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `3d/detalle.py`, el acabado: materiales
+con grano, manchas y rincones oscuros, telas, piel, metales, y los objetos con pantalla (móvil, monitor, bolsa, paquete). `calle.py` carga los cuatro.
+
+- **El acabado sale solo** (24 dic. 2026): cualquier `mat()` lleva grano, brillo desigual y sombra en los rincones; `veta()` pone la madera en su sentido,
+  `revoca()` envejece las fachadas y `cepillado()` hace el acero. Quien necesite un color plano, `grano=0`. Ojo: el brillo va por nodos, así que cambiar
+  `Roughness.default_value` después no hace nada.
+- **Las pantallas de los renders enseñan nuestras webs de verdad**: `pantalla()` usa las capturas de `previa/` y las cuatro de `3d/pantallas/` (el chat, la app,
+  el panel y la vigilancia), que son HTML con datos inventados y se rehacen con `python 3d/pantallas.py`. La letra va grande: la escena mide unos 500 px en la página.
+- **Para mirar una pieza de cerca** antes de hacer la calle entera: `VISTA=muestra:gente` o `VISTA=muestra:coche`.
+- **El reflejo de los metales y del asfalto** no es el color del cielo de la escena, sino un degradado aparte (`REFLEJO` en `calle.py`): suelo, luces del horizonte y cielo.
 
 - **La gente** son muñecos de juguete: cabeza grande, cara de cuatro rasgos y el pelo en una o dos formas grandes, sin mechones. Sale de `persona()`: ropa (`prenda()`: abierta, camisa, rayas, cuadros, jersey, sudadera…), trece posturas (`pose=`), oficio
   (`oficio='delantal' | 'bata' | 'mono'`) y complementos a suertes. La misma persona sale igual andando que quieta.
 - **Los locales están habitados**: quien trabaja lleva la ropa de su oficio, hay género en las estanterías y, por la puerta, un rincón distinto
   en cada uno (`rincon=` planta, estante, perchero o espejo). Nada de eso puede tapar el rótulo ni la pieza que dice de qué es la tienda.
-- **La ciudad a lo lejos** (3 KB, escrita dentro de `css/barrio.css`, detrás de `.c-plano`): cerros y tejados de una sola tinta. Vale de día y de noche.
+- **La ciudad a lo lejos** (6 KB, escrita dentro de `css/barrio.css`, detrás de `.c-plano`): cerros, dos filas de tejados y unas pocas ventanas encendidas, muy tenues. Vale de día y de noche.
   En Inicio nada pasa de 7 m, para no meterse detrás del titular. La dibuja `python 3d/lejos.py`.
   No va como archivo aparte: suelta llegaba la última y retrasaba la portada en el móvil.
 - **Dos piezas nunca comparten cara.** Donde se cruzan dos listones del mismo grueso, Blender deja cuadraditos negros: el horizontal va

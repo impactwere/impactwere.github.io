@@ -16,8 +16,9 @@ VISTAS_BARRIO = {
     'camara': (4.9, 4.9, 0, .25),
     'sastre': (6.4, 4.8, 0, -.12),
     'vitrina': (11.2, 6.9, 0, -.95),
+    'muestra': (5.4, 2.7, 0, -.35),
 }
-CAMARAS_BARRIO = {'puesto': (18, 2.0), 'fase': (32, 5.2), 'camara': (16, 2.7), 'sastre': (15, 2.5), 'vitrina': (26, 2.6)}
+CAMARAS_BARRIO = {'puesto': (18, 2.0), 'fase': (32, 5.2), 'camara': (16, 2.7), 'sastre': (15, 2.5), 'vitrina': (26, 2.6), 'muestra': (16, 1.6)}
 
 
 # ---------------------------------------------------------------- utilidades
@@ -157,8 +158,8 @@ def mercado(bx):
             lampara(X + k * 1.08, F + .5, 2.0, m, .19)
         surtido(X, F + 3.1, .95, 4.2, 3, .42, ['#E2CDA8', '#D8BE94', '#EADCC2', '#CDB48C'], 11 + l, mat('estante_c', '#C9A67A', rug=.7, grano=.1))      # del color de la pared: lo que manda es la pieza del mostrador
         persona(X - .05, F + 1.05, '#F3EDE1' if l < 0 else '#7FA9A3', pelo='#2A1B12' if l < 0 else '#5B3A22', falda=c1, oficio='delantal', giro=-l * .2)
-    for x, glb, nodo, a in ((-6.63, 'mensaje', 'GloboRaiz', .92), (-4.47, 'servicios', 'Flota1', .98), (4.47, 'servicios', 'Flota2', .84), (6.63, 'servicios', 'Flota3', 1.02)):
-        modelo(glb, nodo, a, (bx + x, F - .15, ACERA + .98))
+    for x, nodo, a in ((-6.63, 'Flota0', .98), (-4.47, 'Flota1', .98), (4.47, 'Flota2', .92), (6.63, 'Flota3', 1.02)):
+        flota(nodo, a, (bx + x, F - .15, ACERA + .98))
     # nave central de hierro y cristal
     for l in (-1, 1):
         caja((.62, .8, 4.3), (bx + l * 2.78, F + .1, 0), ld, .02)
@@ -196,21 +197,137 @@ def mercado(bx):
 PASO_MAQ = 0      # de 0 a 1: un diente entero (al llegar a 1, la imagen es la misma que en 0)
 
 
+def girada(perfil, x, y, z, m, seg=64, bisel=0):
+    """pieza torneada que mira al frente: perfil = [(radio, lo que sobresale hacia la calle)]"""
+    return torno(perfil, (x, y, z), m, seg, rot=(math.pi / 2, 0, 0), bisel=bisel)
+
+
+def tornillo(x, y, z, r, m=None, giro=0, tipo='hexagonal'):
+    """de cabeza hexagonal con su arandela, o de los de llave Allen (cabeza redonda con el hueco)"""
+    m = m or CROMO()
+    if tipo == 'allen':
+        girada([(0, r * .3), (r * .42, r * .3), (r * .5, r * .62), (r * .86, r * .62), (r, r * .48), (r, 0), (0, 0)], x, y, z, m, 20)
+        return
+    girada([(0, 0), (r * 1.38, 0), (r * 1.34, r * .16), (0, r * .16)], x, y, z, m, 20)
+    o = prisma([(r * math.cos(giro + math.pi / 3 * i), r * math.sin(giro + math.pi / 3 * i)) for i in range(6)], r * .7, (x, y - r * .5, z), m, eje='y', bisel=r * .13)
+    girada([(0, r * .9), (r * .42, r * .9), (r * .5, r * .82), (0, r * .7)], x, y, z, m, 16)
+    return o
+
+
+def corona(r, n, dentro, g, x, y, z, m, giro=0, bisel=.01):
+    """anillo dentado: dientes con el flanco curvo, para que engranen sin pisarse, y el canto matado"""
+    paso, h = 2 * math.pi / n, r * 2.1 / n
+    q = [(-.3, -1.05), (-.25, -.62), (-.215, 0), (-.17, .48), (-.115, .8)]
+    ang = [(i + s_ * d) * paso + giro for i in range(n) for s_, fila in ((1, q), (-1, q[::-1])) for d, _ in fila]
+    rad = [r + h * k for _ in range(n) for fila in (q, q[::-1]) for _, k in fila]
+    N, V, C = len(ang), [], []
+    for zz in (0, g):
+        V += [(b * math.cos(a), b * math.sin(a), zz) for a, b in zip(ang, rad)] + [(dentro * math.cos(a), dentro * math.sin(a), zz) for a in ang]
+    for i in range(N):
+        j = (i + 1) % N
+        C += [(2 * N + i, 2 * N + j, 3 * N + j, 3 * N + i), (j, i, N + i, N + j), (i, j, 2 * N + j, 2 * N + i), (N + j, N + i, 3 * N + i, 3 * N + j)]
+    me = bpy.data.meshes.new('corona')
+    me.from_pydata(V, [], C)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    return pon(me, 'corona', (x, y, z), m, bisel, rot=(math.pi / 2, 0, 0))
+
+
+def radio(x, y, z, a, r0, r1, a0, a1, g, m, bisel=.012):
+    """un brazo de la rueda, más ancho en el buje que en la llanta, con su nervio"""
+    c, s_ = math.cos(a), math.sin(a)
+    p = lambda d, e: (d * c - e * s_, d * s_ + e * c)
+    medio = (r0 + r1) / 2
+    prisma([p(r0, -a0), p(medio, -(a0 + a1) * .44), p(r1, -a1), p(r1 + .01, -a1 * 1.7), p(r1 + .01, a1 * 1.7), p(r1, a1), p(medio, (a0 + a1) * .44), p(r0, a0)], g, (x, y, z), m, eje='y', bisel=bisel)
+    prisma([p(r0, -a0 * .3), p(r1, -a1 * .3), p(r1, a1 * .3), p(r0, a0 * .3)], g * 1.55, (x, y, z), m, eje='y', bisel=bisel * .7)
+
+
+def volante(x, y, z, r, giro, saca):
+    """de barco: aro, seis brazos torneados que lo cruzan y acaban en empuñadura, y el buje con su tuerca. saca: lo que sobresale de la puerta"""
+    la, Y = LATON(), y - saca
+    girada([(r * (.33 + .03 * math.cos(t)), r * .034 * math.sin(t)) for t in [2 * math.pi * i / 16 for i in range(17)]], x, Y, z, la, 96)
+    for e in (.296, .364):       # dos filetes finos a cada lado del aro
+        girada([(r * e + r * .009 * math.cos(t), r * .009 * math.sin(t)) for t in [2 * math.pi * i / 8 for i in range(9)]], x, Y, z, la, 96)
+    q = [(0, .1), (.026, .1), (.026, .13), (.034, .14), (.034, .155), (.022, .17), (.019, .25), (.026, .275), (.036, .283), (.036, .377), (.026, .385), (.02, .395), (.03, .41), (.036, .44), (.033, .475), (.022, .497), (.016, .503), (.022, .515), (.02, .53), (0, .537)]
+    for i in range(6):
+        a = giro + i * math.pi / 3
+        torno([(u * r, v * r) for u, v in q], (x, Y, z), la, 20).rotation_euler = Vector((math.cos(a), 0, math.sin(a))).to_track_quat('Z', 'Y').to_euler()
+        tornillo(x + math.cos(a) * r * .33, Y - r * .032, z + math.sin(a) * r * .33, r * .011, PULIDO(), 0, 'allen')
+    girada([(r * .13, -saca), (r * .13, -saca * .72), (r * .1, -saca * .6), (r * .085, -saca * .3), (r * .1, -r * .05), (r * .135, -r * .03), (r * .14, r * .02), (r * .125, r * .045), (r * .085, r * .05), (r * .08, r * .07), (0, r * .07)], x, Y, z, la, 56)
+    girada([(0, r * .13), (r * .03, r * .13), (r * .055, r * .118), (r * .066, r * .09), (r * .066, r * .06), (0, r * .06)], x, Y, z, PULIDO(), 40)
+    for i in range(6):
+        a = giro + math.pi / 3 * (i + .5)
+        tornillo(x + math.cos(a) * r * .112, Y - r * .047, z + math.sin(a) * r * .112, r * .013, PULIDO(), a)
+
+
+def cerrojo(x, y, z, r, a, echado, pared):
+    """la barra que cierra: sale de su guía, en la hoja, y entra en su caja, en la pared. a: hacia dónde; y: la cara de la hoja"""
+    c, s_ = math.cos(a), math.sin(a)
+    rot = Vector((c, 0, s_)).to_track_quat('Z', 'Y').to_euler()
+    os_, ac, ne = ACERO2(), ACERO(), ACERO3()
+    B = lambda pts, m, seg=36: setattr(torno([(q, d * r) for q, d in pts], (x, y, z), m, seg), 'rotation_euler', rot)
+    P = lambda d, e, f=0: (x + c * d * r - s_ * e, y + f, z + s_ * d * r + c * e)
+    fin = 1.3 if echado else 1.025
+    B([(0, .8), (.088, .8), (.088, fin - .025), (.07, fin), (0, fin)], PULIDO())
+    for d in (.86, .955):       # las dos abrazaderas de la guía
+        B([(.09, d - .022), (.128, d - .022), (.134, d - .015), (.134, d + .015), (.128, d + .022), (.09, d + .022)], os_)
+        for e in (-1, 1):
+            caja((.044 * r, .09, .07), P(d, e * .165, .055), os_, .012).rotation_euler = (0, -a, 0)
+            tornillo(*P(d, e * .172, .008), .021, ac, a, 'allen')
+    # la caja de la pared: placa atornillada, cuerpo torneado y la boca donde entra la barra
+    q = P(1.36, 0, pared + .12)
+    o = caja((.3 * r, .1, .4), (0, 0, 0), os_, .03)
+    for v in o.data.vertices:
+        v.co.z -= .2
+    o.location, o.rotation_euler = (q[0], q[1] - .06, q[2]), (0, -a, 0)
+    for d, e in ((1.24, -.16), (1.24, .16), (1.48, -.16), (1.48, .16)):
+        tornillo(*P(d, e, pared + .01), .023, ac, a)
+    B([(.1, 1.215), (.15, 1.215), (.165, 1.225), (.165, 1.26), (.15, 1.27), (.142, 1.28), (.142, 1.44), (.155, 1.45), (.155, 1.475), (.14, 1.49), (0, 1.49)], ne)
+    B([(.1, 1.212), (.125, 1.207), (.128, 1.22), (.1, 1.225)], LATON())
+    B([(0, 1.24), (.101, 1.24), (.101, 1.214)], mat('hueco_n', '#0B0A12', rug=.9, grano=0))
+    # el piloto, en su aro
+    X, Y, Z = P(1.36, 0, -.13)
+    girada([(.05, -.03), (.05, .02), (.056, .035), (.075, .035), (.08, .02), (.08, -.03)], X, Y, Z, LATON(), 28)
+    col_ = '#4CF08A' if echado else '#5A4A33'
+    esfera(.056, (X, Y - .012, Z), mat('piloto%d' % echado, col_, rug=.12, grano=0, luz=2.6 if echado else .15, luzcolor=col_), (1, .75, 1), 4)
+    if echado:
+        luz_punto((X, Y - .2, Z), 3.0, '#4CF08A', .05)
+
+
+def pared_blindada(y, z, R):
+    """la pared de la cámara: planchas pintadas del color de la página, con su junta y sus pernos"""
+    m = mat('blinda', '#3D2587', rug=.45, grano=.05, esc_grano=30, varia=.05)
+    caja((14, .3, 14), (0, y + .32, z - 7), mat('junta_b', '#1B1040', rug=.9, grano=0), 0)
+    for i in (-1, 1):
+        for j in (-1, 1):
+            o = caja((3.6, .2, 3.6), (i * 1.812, y + .1, z + j * 1.812 - 1.8), m, .02)
+            o.modifiers['b'].segments = 3
+            for a, b in ((.17, 1.98), (.17, 2.28), (1.98, .17), (2.28, .17), (2.28, 2.28), (1.98, 2.28), (2.28, 1.98)):
+                tornillo(i * a, y, z + j * b, .034, m, .3 + a, 'hexagonal')
+
+
 def engrane(x, y, z, r, n, color, giro=0, g=.16, metal=.75):
-    """rueda dentada de pie; se repite cada diente porque el centro es liso"""
-    m = mat('eng' + color, color, rug=.32, metal=metal, grano=0)
-    paso = 2 * math.pi / n
+    """rueda dentada de pie: corona, seis brazos con su nervio, buje de acero atornillado y eje con su chaveta. giro no cambia el dibujo cada seis dientes"""
+    m = mat('eng' + color, color, rug=.3, grano=0)       # esmaltada; el buje y los tornillos, de metal
+    ac = mat('acero_c', '#C9CDD8', rug=.34, metal=.6, grano=0)
     h = r * 2.1 / n
-    pts = []
-    for i in range(n):
-        for da, rr in ((-.5, r - h), (-.27, r - h), (-.15, r + h * .8), (.15, r + h * .8), (.27, r - h)):
-            t = (i + da) * paso + giro
-            pts.append((rr * math.cos(t), rr * math.sin(t)))
-    prisma(pts, g, (x, y, z), m, eje='y', bisel=.012)
-    disco(x, y - g * .52, z, r * .74, mat('engd', '#241B3A', rug=.4, metal=.5, grano=0), .04)
-    aro(x, y - g * .6, z, r * .56, r * .035, m)
-    disco(x, y - g * .62, z, r * .26, mat('buje', '#E7E3F5', rug=.2, metal=1, grano=0), .1)
-    disco(x, y - g * .9, z, r * .1, mat('engd', '#241B3A'), .06)
+    dentro = r - h * 1.05 - r * .13
+    y0 = y + g * .5          # la espalda de la rueda; todo crece desde ahí hacia la calle
+    corona(r, n, dentro, g, x, y0, z, m, giro, .009)
+    girada([(dentro + r * .012, g * .9), (dentro + r * .03, g + .02), (dentro + r * .075, g + .02), (dentro + r * .095, g * .9)], x, y0, z, m, 72)        # la llanta lleva un cordón
+    for i in range(6):
+        radio(x, y, z, giro + math.pi / 3 * i, r * .2, dentro + r * .01, r * .092, r * .062, g * .5, m)
+    girada([(0, 0), (r * .3, 0), (r * .3, g * .85), (r * .285, g * .95), (r * .21, g * .95), (r * .2, g * 1.02), (0, g * 1.02)], x, y0, z, m, 56)
+    girada([(r * .07, g * .9), (r * .185, g * .9), (r * .185, g * 1.18), (r * .172, g * 1.26), (r * .07, g * 1.26)], x, y0, z, ac, 48)
+    for i in range(6):
+        a = giro + math.pi / 3 * (i + .5)
+        tornillo(x + math.cos(a) * r * .245, y0 - g * .95, z + math.sin(a) * r * .245, r * .026, LATON(), a, 'allen')
+    girada([(0, g * 1.5), (r * .02, g * 1.5), (r * .03, g * 1.62), (r * .082, g * 1.62), (r * .095, g * 1.54), (r * .095, 0), (0, 0)], x, y0, z, ac, 40)
+    c, s_ = math.cos(giro), math.sin(giro)
+    prisma([(c * a - s_ * b, s_ * a + c * b) for a, b in ((r * .085, -r * .022), (r * .125, -r * .022), (r * .125, r * .022), (r * .085, r * .022))], g * .5, (x, y0 - g * 1.18, z), LATON(), eje='y', bisel=.004)
 
 
 def tren(x, y, z, k=1.0, paso=0):
@@ -227,19 +344,37 @@ def tren(x, y, z, k=1.0, paso=0):
         engrane(x + (r1 + r) * math.cos(ph), y, z + (r1 + r) * math.sin(ph), r, n, c, giro)
 
 
+def despertador(x, y, z, r, m):
+    """de los de campanas: dos timbres, el martillo entre ellos y dos patas"""
+    Z = z + r * 1.32
+    esfera_reloj(x, y, Z, r, m, (10, 10))
+    la = mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0)
+    for l in (-1, 1):
+        o = torno([(0, r * .3), (r * .06, r * .3), (r * .22, r * .22), (r * .36, .02), (r * .37, 0), (0, 0)], (x + l * r * .72, y, Z + r * .98), la, 28)
+        o.rotation_euler = (0, l * .62, 0)
+        curva([(x + l * r * .6, y, Z - r * .95), (x + l * r * .82, y, z + .01)], r * .07, m)
+    curva([(x, y, Z + r * 1.1), (x, y, Z + r * 1.52)], r * .035, la)
+    esfera(r * .1, (x, y, Z + r * 1.52), la, sub=2)
+
+
 def esfera_reloj(x, y, z, r, caja_m=None, hora=None, nombre=None):
-    aro(x, y, z, r * 1.06, r * .1, caja_m or mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0))
+    """reloj de pared o de torre: caja con su bisel, minutero marcado, agujas en punta y cristal"""
+    la, ne = caja_m or mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), HIERRO()
+    girada([(r * 1.0, -.03), (r * 1.17, -.03), (r * 1.17, .02), (r * 1.13, r * .09), (r * 1.08, r * .1), (r * 1.03, r * .06), (r * 1.0, r * .02)], x, y, z, la, 72)
+    girada([(r * 1.1, r * .1), (r * 1.115, r * .125), (r * 1.09, r * .125)], x, y, z, la, 72)
     disco(x, y + .02, z, r * 1.02, lucido('#FFF1D2', .82), .05)
-    for i in range(12):
-        a = i * math.pi / 6
-        largo = r * (.16 if i % 3 == 0 else .09)
-        caja((r * (.055 if i % 3 == 0 else .03), .02, largo), (x + math.sin(a) * r * .8, y - .03, z + math.cos(a) * r * .8 - largo / 2 * 1), HIERRO(), 0, rot=(0, a, 0)) if i % 6 == 0 else \
-            curva([(x + math.sin(a) * r * .74, y - .03, z + math.cos(a) * r * .74), (x + math.sin(a) * (r * .74 + largo), y - .03, z + math.cos(a) * (r * .74 + largo))], r * .022, HIERRO())
+    aro(x, y - .012, z, r * .9, r * .006, ne, 72)
+    for i in range(60 if r > .5 else 12):
+        paso = i / 5 if r > .5 else i
+        a, grande, hora_ = paso * math.pi / 6, abs(paso % 3) < .01, abs(paso - round(paso)) < .01
+        l_ = r * (.17 if grande else .11 if hora_ else .04)
+        prisma([(-r * (.028 if grande else .017 if hora_ else .007), 0), (r * (.028 if grande else .017 if hora_ else .007), 0), (r * (.02 if grande else .012 if hora_ else .007), -l_), (-r * (.02 if grande else .012 if hora_ else .007), -l_)], .02,
+               (x + math.sin(a) * r * .88, y - .02, z + math.cos(a) * r * .88), ne, eje='y', bisel=0).rotation_euler = (0, a, 0)
     if hora:
         h, mi = hora
-        for ang, l, g in ((2 * math.pi * (h + mi / 60) / 12, .5, .05), (2 * math.pi * mi / 60, .76, .034)):
-            curva([(x, y - .05, z), (x + math.sin(ang) * r * l, y - .05, z + math.cos(ang) * r * l)], r * g, HIERRO())
-        disco(x, y - .06, z, r * .08, HIERRO(), .03, 20, .005)
+        for ang, l, g, yy in ((2 * math.pi * (h + mi / 60) / 12, .52, .06, .045), (2 * math.pi * mi / 60, .8, .042, .058)):
+            prisma([(-r * g * .5, -r * .14), (r * g * .5, -r * .14), (r * g, r * l * .62), (0, r * l), (-r * g, r * l * .62)], .012, (x, y - yy, z), ne, eje='y', bisel=.003).rotation_euler = (0, ang, 0)
+        disco(x, y - .066, z, r * .075, la, .03, 20, .005)
     if nombre:
         RECTOS[nombre] = (x - r, x + r, z - r, z + r, y - .05)
 
@@ -258,9 +393,9 @@ def relojeria(bx):
     puerta(bx, F, 2.75, 1.45, 2.6, esc_c)
     interior(bx, F, w, 3.0, 3.2, '#F0E2C6', '#8A6446', 120, '#FFDFAE', cuadros_=0)
     surtido(bx + 2.9, F + 3.0, .95, 1.7, 3, .42, ['#C8873A', '#23463F', '#F3EDE1', '#B93A32'], 4)
-    caja((4.2, .8, .5), (bx - 1.75, F + 2.3, .16), MADERA(), .02)
+    mostrador(bx - 1.75, F + 2.3, 4.2, MADERA(), MADERA(), False, .5)
     for i, c in enumerate(('#B93A32', '#2F5A86', '#E9A13B', '#2B6A58')):       # despertadores sobre la mesa
-        esfera_reloj(bx - 3.3 + i * .95, F + 2.2, .9, .16, mat('cjb%d' % i, c, rug=.4, grano=0), (10, 0))
+        despertador(bx - 3.3 + i * .95, F + 2.2, .72, .17, mat('cjb%d' % i, c, rug=.35, grano=0))
     rotulo_sitio(bx, 3.02, 7.3, .78, 'MANTENIMIENTO', focos=0)
     # las ruedas del escaparate, y relojes de pared detrás
     tren(bx - 2.0, F + .75, 1.5, .86)
@@ -295,21 +430,48 @@ def escudo_dorado(x, y, z, k):
         curva([(x + a[0] * k, y - .13, z + a[1] * k), (x + b[0] * k, y - .13, z + b[1] * k)], .048 * k, lucido('#FFF6E0', 1.4))
 
 
-def puerta_acorazada(x, y, z, r, n=0, bul=8, giro=0):
-    ac, os_ = mat('acero', '#B9BEC9', rug=.28, metal=1, grano=.03), mat('acero_o', '#5B6070', rug=.4, metal=.9, grano=.05)
-    aro(x, y + .1, z, r * 1.12, r * .12, os_)
-    disco(x, y, z, r * 1.02, ac, .3, 72, .05)
-    disco(x, y - .16, z, r * .8, os_, .08, 72, .02)
-    disco(x, y - .2, z, r * .7, ac, .08, 72, .02)
+def puerta_acorazada(x, y, z, r, n=0, bul=8, giro=0, pared=.35):
+    """redonda, de acero torneado. Se ve cómo funciona: el volante mueve la corona de latón, la corona los piñones y cada piñón, su cerrojo"""
+    ac, os_, ne, la, pu = ACERO(), ACERO2(), ACERO3(), LATON(), PULIDO()
+    G = lambda pts, m, seg=128: girada([(a * r, b) for a, b in pts], x, y, z, m, seg)
+    sitio = lambda a, d: (x + math.cos(a) * d * r, z + math.sin(a) * d * r)
+    # el marco, metido en la pared, en tres escalones y con sus pernos
+    G([(1.24, -pared), (1.24, .04), (1.225, .07), (1.17, .07), (1.165, .12), (1.15, .135), (1.075, .135), (1.06, .12), (1.055, .03), (1.03, 0), (1.03, -pared)], os_, 160)
+    for i in range(28):
+        a = 2 * math.pi * (i + .5) / 28
+        X, Z = sitio(a, 1.112)
+        tornillo(X, y - .135, Z, r * .021, ac, a)
+    # la hoja: el canto con dos ranuras, y el aro ancho de acero cepillado
+    G([(1.018, -.1), (1.018, .11), (1.0, .15), (.985, .15), (.982, .135), (.972, .135), (.969, .16), (.955, .175), (.835, .175), (.822, .16), (.815, .05)], ac, 160)
+    for i in range(bul * 4):
+        a = 2 * math.pi * (i + .5) / (bul * 4) + math.pi / 2
+        X, Z = sitio(a, .895)
+        tornillo(X, y - .17, Z, r * .0145, ac, 0, 'allen')
+    # el foso del mecanismo: fondo oscuro, corona y piñones
+    G([(.83, .05), (.5, .05)], ne, 96)
+    G([(.8, .05), (.806, .075), (.815, .05)], la, 96)
+    dien = 7 * bul
+    rc, giro_c = .592, -giro * .5
+    corona(rc * r, dien, .53 * r, .07, x, y - .055, z, la, giro_c, .004)
+    np = 10
+    rp = rc * np / dien
     for i in range(bul):
-        a = 2 * math.pi * i / bul + .2
-        disco(x + math.cos(a) * r * .9, y - .17, z + math.sin(a) * r * .9, r * .055, os_, .08, 20, .01)
-    # el volante
-    aro(x, y - .5, z, r * .34, r * .035, mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0))
-    for i in range(3):
-        a = giro + i * math.pi / 3
-        curva([(x - math.cos(a) * r * .46, y - .5, z - math.sin(a) * r * .46), (x + math.cos(a) * r * .46, y - .5, z + math.sin(a) * r * .46)], r * .03, mat('laton', '#C9A24E'))
-    torno([(0, 0), (r * .09, 0), (r * .07, .38), (0, .38)], (x, y - .56, z), ac, 24, rot=(-math.pi / 2, 0, 0))
+        a = math.pi / 2 - 2 * math.pi * i / bul
+        X, Z = sitio(a, rc + rp)
+        gp = -(dien / np) * giro_c + a * (1 + dien / np) + math.pi + math.pi / np       # su hueco, donde la corona tiene el diente
+        corona(rp * r, np, rp * r * .3, .06, X, y - .06, Z, ac, gp, .004)
+        girada([(0, .1), (rp * r * .28, .1), (rp * r * .4, .085), (rp * r * .4, 0), (0, 0)], X, y - .06, Z, la, 24)
+        girada([(0, .13), (rp * r * .12, .13), (rp * r * .17, .12), (rp * r * .17, .08), (0, .08)], X, y - .06, Z, pu, 16)
+    # el centro: plato de acero con cerco de latón, marcas de giro y el volante
+    G([(.545, .05), (.545, .15), (.535, .168), (.505, .168), (.495, .155)], la, 128)
+    G([(.5, .1), (.5, .16), (.49, .17), (.425, .176)], ac, 128)
+    G([(.426, .15), (.426, .176), (.415, .18), (.41, .165), (.2, .165), (.19, .18), (0, .18)], ne, 128)       # el fondo del volante, oscuro: sobre él se recorta el latón
+    for i in range(60):
+        a = 2 * math.pi * i / 60
+        l_ = .034 if i % 5 == 0 else .017
+        X, Z = sitio(a, .478 - l_ / 2)
+        caja((l_ * r, .006, r * (.0055 if i % 5 == 0 else .0032)), (X, y - .172, Z), ne, 0, rot=(0, -a, 0))
+    volante(x, y, z, r, giro, .2 + r * .19)
 
 
 def banco(bx):
@@ -362,36 +524,148 @@ def banco(bx):
 
 # ---------------------------------------------------------------- CALIDAD: la sastrería
 def carrete(x, y, z, r, h, color):
-    torno([(0, 0), (r, 0), (r, h * .1), (r * .62, h * .14), (r * .62, h * .86), (r, h * .9), (r, h), (0, h)], (x, y, z), MADERA(), 24)
-    torno([(r * .6, h * .15), (r * .86, h * .2), (r * .9, h * .5), (r * .86, h * .8), (r * .6, h * .85)], (x, y, z), mat('hilo' + color, color, rug=.8, grano=.3, esc_grano=30), 28)
+    torno([(0, 0), (r, 0), (r * 1.02, h * .03), (r, h * .09), (r * .62, h * .14), (r * .62, h * .86), (r, h * .91), (r * 1.02, h * .97), (r, h), (r * .3, h), (r * .28, h * .97), (0, h * .97)], (x, y, z), veta(MADERA(), 'x'), 28)
+    n = 13        # las vueltas del hilo
+    pr = [(r * .6, h * .15)]
+    for i in range(n):
+        a, b = h * (.16 + .68 * i / n), h * (.16 + .68 * (i + .5) / n)
+        R = r * (.8 + .1 * math.sin(math.pi * (i + .5) / n))
+        pr += [(R - r * .035, a), (R, b)]
+    torno(pr + [(r * .6, h * .85)], (x, y, z), mat('hilo' + color, color, rug=.6, grano=.12, esc_grano=60), 32)
+
+
+def pesa(x, y, z, r, m, kilos, tinta='#17181A'):
+    """un disco olímpico: reborde, cara rehundida, el peso en relieve y el buje de acero"""
+    osc = mat(m.name + '_o', tono(COLOR.get(m.name, '#8A8A8A'), .74), rug=.5, grano=.05)
+    girada([(0, 0), (r * .97, 0), (r, .02), (r, .12), (r * .97, .145), (r * .86, .145), (r * .82, .1), (r * .42, .1), (r * .38, .13), (r * .3, .13), (r * .3, 0)], x, y, z, m, 72)
+    girada([(r * .425, .1025), (r * .815, .1025)], x, y, z, osc, 72)
+    girada([(0, .13), (r * .29, .13), (r * .3, .14), (r * .29, .155), (r * .2, .16), (r * .17, .2), (0, .2)], x, y, z, CROMO(), 48)
+    ti = mat('tinta_p' + tinta, tinta, rug=.5, grano=0)
+    for s in (1, -1):
+        letras(kilos, (x, y - .1, z + s * r * .62), r * .3, ti, 'SofiaExtra', .018, 1.04)
+    letras('KG', (x + r * .62, y - .1, z), r * .16, ti, 'SofiaExtra', .014, 1.04)
+    letras('KG', (x - r * .62, y - .1, z), r * .16, ti, 'SofiaExtra', .014, 1.04)
+
+
+def mancuerna(x, y, z, r, m, kilos=''):
+    """hexagonal, de goma, vista por la punta: el canto, la tapa y su peso"""
+    h = [(r * math.cos(math.pi / 3 * i), r * math.sin(math.pi / 3 * i)) for i in range(6)]
+    prisma(h, .2, (x, y, z), HIERRO(), eje='y', bisel=r * .09)
+    prisma([(a * .74, b * .74) for a, b in h], .02, (x, y - .105, z), m, eje='y', bisel=.006)
+    if kilos:
+        letras(kilos, (x, y - .118, z), r * .62, mat('tinta_p', '#17181A' if m.name != 'hierro' else '#F2F0EA', rug=.5, grano=0), 'SofiaExtra', .008, 1.04)
+
+
+def colgada(x, y, z, c, giro=1.0):
+    """una camisa en su percha, medio de lado, como cuelgan en la barra"""
+    antes = set(col.objects)
+    te = mat('percha' + c, c, rug=.88, grano=.12, esc_grano=70)
+    os_ = mat('perchao' + c, tono(c, .72), rug=.88, grano=.12, esc_grano=70)
+    curva([(0, 0, .0), (.03, 0, .03), (0, 0, .06), (-.03, 0, .035)], .007, HIERRO())
+    curva([(0, 0, 0), (0, 0, -.05)], .007, HIERRO())
+    prisma([(-.075, -.05), (-.24, -.11), (-.35, -.5), (-.255, -.53), (-.2, -.3), (-.205, -.86), (0, -.88), (.205, -.86), (.2, -.3), (.255, -.53), (.35, -.5), (.24, -.11), (.075, -.05), (0, -.1)], .075, (0, 0, 0), te, eje='y', bisel=.022, liso=True)
+    for l in (-1, 1):       # cuello y puños
+        prisma([(0, -.1), (l * .075, -.05), (l * .1, -.09), (l * .035, -.18)], .02, (0, -.045, 0), os_, eje='y', bisel=.005)
+        prisma([(l * .345, -.455), (l * .355, -.505), (l * .25, -.54), (l * .243, -.49)], .085, (0, 0, 0), os_, eje='y', bisel=.006)
+    caja((.012, .008, .7), (0, -.04, -.85), os_, 0)
+    for i in range(5):
+        esfera(.0095, (0, -.047, -.24 - i * .13), mat('boton_c', '#F7F1E4', rug=.3, grano=0), sub=2)
+    prisma([(.05, -.3), (.15, -.3), (.15, -.4), (.1, -.425), (.05, -.4)], .012, (0, -.041, 0), os_, eje='y', bisel=.003)
+    e = bpy.data.objects.new('prenda', None)
+    col.objects.link(e)
+    for o in [o for o in col.objects if o not in antes and o is not e and o.parent is None]:
+        o.parent = e
+    e.location, e.rotation_euler = (x, y, z), (0, 0, giro)
+
+
+def frasco_grande(x, y, z, c, k, nombre):
+    """un perfume en grande: vidrio con hombros, el líquido dentro, collarín dorado, tapón tallado y su etiqueta"""
+    vi = mat('vidrio_p' + c, tono(c, 1.35), rug=.05, grano=0)
+    li = mat('perf' + c, c, rug=.06, grano=0)
+    la = mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0)
+    a, h = .31 * k, .8 * k
+    prisma([(-a, .03), (-a + .03, 0), (a - .03, 0), (a, .03), (a, h * .82), (a * .62, h), (-a * .62, h), (-a, h * .82)], .3 * k, (x, y, z), vi, eje='y', bisel=.035 * k)
+    prisma([(-a * .86, .07), (a * .86, .07), (a * .86, h * .72), (-a * .86, h * .72)], .31 * k, (x, y, z), li, eje='y', bisel=.02 * k)
+    torno([(0, 0), (.135 * k, 0), (.135 * k, .035 * k), (.1 * k, .045 * k), (.1 * k, .1 * k), (0, .1 * k)], (x, y, z + h), la, 32)
+    q = [(.11 * k * math.cos(math.pi / 8 + i * math.pi / 4), .11 * k * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)]
+    o = prisma(q, .22 * k, (x, y, z + h + .21 * k), NEGRO(), eje='y', bisel=.012 * k)
+    o.rotation_euler = (math.pi / 2, 0, 0)
+    fr = y - .158 * k
+    caja((.36 * k, .012, .27 * k), (x, fr, z + h * .24), la, .004)
+    caja((.34 * k, .014, .25 * k), (x, fr - .002, z + h * .24 + .01 * k), mat('marfil', '#FBF1E3', rug=.5, grano=0), .003)
+    letras(nombre, (x, fr - .01, z + h * .24 + .155 * k), .085 * k, mat('vinopl', '#4A1626', rug=.5, grano=0), 'TenorSans', .003, 1.0, .3 * k)
+    caja((.16 * k, .004, .008 * k), (x, fr - .01, z + h * .24 + .075 * k), la, 0)
+
+
+def queso(x, y, z, r, h, c, corte=False):
+    """una rueda de queso con su corteza, sus ojos y, si está empezada, la cuña abierta"""
+    co, pa = mat('corteza_q' + c, tono(c, .78), rug=.55, grano=.1), mat('pasta_q' + c, tono(c, 1.35), rug=.6, grano=.08)
+    if not corte:
+        torno([(0, 0), (r * .96, 0), (r, h * .18), (r * 1.01, h * .5), (r, h * .82), (r * .96, h), (0, h)], (x, y, z), co, 40)
+        torno([(0, h + .001), (r * .3, h + .001), (r * .3, h + .004), (0, h + .004)], (x, y, z), mat('marfil', '#FBF1E3', rug=.5, grano=0), 28)
+        return
+    a0, a1 = -math.pi / 2 + .42, 1.5 * math.pi - .42
+    n = 36
+    pts = [(0, 0)] + [(r * math.cos(a0 + (a1 - a0) * i / n), r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+    o = prisma(pts, h, (x, y, z + h / 2), co, eje='y', bisel=.006)
+    o.rotation_euler = (math.pi / 2, 0, 0)
+    for a in (a0, a1):      # las dos caras del corte
+        X, Y = math.cos(a), math.sin(a)
+        caja((r * .95, .008, h * .86), (x + X * r * .49, y + Y * r * .49, z + h * .07), pa, .002, rot=(0, 0, a))
+        for s, t, q in ((.3, .35, .014), (.6, .62, .018), (.78, .3, .012)):
+            esfera(q, (x + X * r * s, y + Y * r * s, z + h * t), co, sub=2)
 
 
 def maniqui(x, y, z, color, k=1.0, solapa='#F3EDE1'):
-    torno([(0, 0), (.22 * k, 0), (.2 * k, .03), (.03 * k, .06), (.025 * k, .55 * k), (0, .55 * k)], (x, y, z), HIERRO(), 20)
-    torno([(0, .52 * k), (.2 * k, .54 * k), (.23 * k, .75 * k), (.18 * k, 1.02 * k), (.25 * k, 1.3 * k), (.22 * k, 1.45 * k), (.08 * k, 1.54 * k), (.07 * k, 1.64 * k), (0, 1.66 * k)], (x, y, z), mat('chaq' + color, color, rug=.85, grano=.15, esc_grano=40), 28)
+    """el busto del escaparate: pie torneado, cuello de madera y la chaqueta con sus solapas, bolsillos, pespunte y botones"""
+    ch, so = mat('chaq' + color, color, rug=.86, grano=.13, esc_grano=70), mat('sol' + solapa, solapa, rug=.8, grano=.05)
+    os_ = mat('chaqo' + color, tono(color, .68), rug=.86, grano=.13, esc_grano=70)
+    la, ma = mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), veta(MADERA(), 'z')
+    torno([(0, 0), (.22 * k, 0), (.225 * k, .015), (.2 * k, .035), (.05 * k, .05), (.032 * k, .08), (.026 * k, .3 * k), (.034 * k, .32 * k), (.026 * k, .34 * k), (.025 * k, .55 * k), (0, .55 * k)], (x, y, z), HIERRO(), 32)
+    torno([(0, .52 * k), (.2 * k, .52 * k), (.215 * k, .54 * k), (.232 * k, .75 * k), (.205 * k, .92 * k), (.182 * k, 1.03 * k), (.215 * k, 1.18 * k), (.25 * k, 1.31 * k), (.243 * k, 1.4 * k), (.19 * k, 1.48 * k), (.09 * k, 1.535 * k), (.078 * k, 1.56 * k)], (x, y, z), ch, 40)
+    torno([(.079 * k, 1.53 * k), (.074 * k, 1.64 * k), (.082 * k, 1.65 * k), (.082 * k, 1.67 * k), (.03 * k, 1.69 * k), (.026 * k, 1.72 * k), (0, 1.735 * k)], (x, y, z), ma, 28)
     for l in (-1, 1):
-        placa([(x + l * .02 * k, z + 1.05 * k), (x + l * .1 * k, z + 1.42 * k), (x + l * .16 * k, z + 1.28 * k)], y - .235 * k, mat('sol' + solapa, solapa, rug=.8, grano=.03), .03, .005)
+        placa([(x + l * .012 * k, z + 1.05 * k), (x + l * .075 * k, z + 1.5 * k), (x + l * .125 * k, z + 1.46 * k), (x + l * .172 * k, z + 1.33 * k), (x + l * .135 * k, z + 1.3 * k), (x + l * .15 * k, z + 1.265 * k)], y - .228 * k, so, .03, .005)
+        placa([(x + l * .07 * k, z + .72 * k), (x + l * .17 * k, z + .73 * k), (x + l * .168 * k, z + .76 * k), (x + l * .07 * k, z + .75 * k)], y - .214 * k, os_, .02, .004)
+    curva([(x, y - .236 * k, z + .55 * k), (x, y - .243 * k, z + .75 * k), (x, y - .2 * k, z + 1.03 * k)], .0035 * k, os_)
     for i in range(3):
-        esfera(.016 * k, (x, y - .235 * k, z + (.72 + i * .14) * k), mat('laton', '#C9A24E'), sub=2)
+        disco(x + .018 * k, y - (.245 - .012 * i) * k, z + (.72 + i * .13) * k, .017 * k, la, .012, 18, .003)
 
 
 def cinta(x0, x1, y, z, alto=.13):
-    """cinta métrica: la medida de verdad, con marcas cada 10 cm y más largas cada medio metro"""
-    caja((x1 - x0, .02, alto), ((x0 + x1) / 2, y, z), mat('cintam', '#F2C230', rug=.5, grano=.02), .004)
-    n = int(round((x1 - x0) / .1))
-    for i in range(n + 1):
-        caja((.012, .01, alto * (.62 if i % 5 == 0 else .34)), (x0 + i * .1, y - .013, z + alto * (.38 if i % 5 == 0 else .66)), HIERRO(), 0)
+    """cinta métrica: marcas cada 5 y 10 cm, los números de cada medio metro y los remates de latón cosidos"""
+    ama, ti = mat('cintam', '#F2C230', rug=.5, grano=.05, esc_grano=60), HIERRO()
+    caja((x1 - x0, .02, alto), ((x0 + x1) / 2, y, z), ama, .004)
+    for s in (.045, .93):
+        caja((x1 - x0, .004, alto * .025), ((x0 + x1) / 2, y - .011, z + alto * s), ti, 0)
+    n = int(round((x1 - x0) / .05))
+    for i in range(1, n):
+        g = i % 10 == 0
+        caja((.013 if g else .008, .006, alto * (.5 if g else .32 if i % 2 == 0 else .18)), (x0 + i * .05, y - .0125, z + alto * (.46 if g else .64 if i % 2 == 0 else .78)), ti, 0)
+        if g:
+            letras(str(i * 5), (x0 + i * .05 - (.012 if i < 20 else .02) - alto * .42, y - .0125, z + alto * .3), alto * .36, ti, 'Hanken', .003, 1.0)
+    for x, l in ((x0, 1), (x1, -1)):
+        caja((alto * .5, .03, alto * 1.12), (x + l * alto * .2, y, z - alto * .06), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .006)
+        for k in (.25, .75):
+            esfera(alto * .07, (x + l * alto * .2, y - .017, z + alto * k), mat('laton_o', '#8A6A28', rug=.4, metal=.9, grano=0), sub=2)
 
 
 def tijeras(x, y, z, k, m, rot=0):
+    """de sastre: hojas con su bisel afilado, ojos de esmalte y el tornillo con su ranura"""
     pivote = bpy.data.objects.new('tij', None)
     antes = set(col.objects)
+    filo, esm = mat('filo_t', '#F4F1EC', rug=.12, metal=1, grano=0), mat('esmalte_t', '#1D2B45', rug=.25, grano=0)
     for l in (-1, 1):
-        aro(-.72 * k, 0, l * .24 * k, .2 * k, .05 * k, m)
-        curva([(-.52 * k, 0, l * .18 * k), (-.2 * k, 0, l * .05 * k), (.1 * k, 0, -l * .03 * k)], .045 * k, m)
-        prisma([(.02 * k, -l * .05 * k), (.1 * k, -l * .1 * k), (1.1 * k, -l * .13 * k), (.95 * k, -l * .05 * k), (.1 * k, l * .03 * k)], .04 * k, (0, l * .025 * k, 0), m, eje='y', bisel=.006)
-    disco(0, -.05 * k, 0, .05 * k, HIERRO(), .05 * k, 20, .005)
-    nuevos = [o for o in col.objects if o not in antes]
+        aro(-.72 * k, 0, l * .24 * k, .2 * k, .055 * k, esm)
+        aro(-.72 * k, -.045 * k, l * .24 * k, .2 * k, .018 * k, m)
+        curva([(-.52 * k, 0, l * .18 * k), (-.2 * k, 0, l * .05 * k), (.1 * k, 0, -l * .03 * k)], .05 * k, esm)
+        y_ = l * .025 * k
+        prisma([(.02 * k, -l * .05 * k), (.1 * k, -l * .1 * k), (1.1 * k, -l * .13 * k), (.95 * k, -l * .05 * k), (.1 * k, l * .03 * k)], .04 * k, (0, y_, 0), m, eje='y', bisel=.006)
+        prisma([(.16 * k, -l * .087 * k), (1.08 * k, -l * .126 * k), (.9 * k, -l * .095 * k), (.16 * k, -l * .062 * k)], .008 * k, (0, y_ - .021 * k, 0), filo, eje='y', bisel=0)
+    disco(0, -.05 * k, 0, .065 * k, m, .05 * k, 24, .006)
+    disco(0, -.078 * k, 0, .042 * k, HIERRO(), .012 * k, 20, .003)
+    caja((.07 * k, .006 * k, .012 * k), (0, -.086 * k, -.006 * k), filo, 0, rot=(0, .6, 0))
+    nuevos = [o for o in col.objects if o not in antes and o.parent is None]
     col.objects.link(pivote)
     for o in nuevos:
         o.parent = pivote
@@ -618,8 +892,8 @@ def oficina(bx):
     # dentro, abajo: mesa de trabajo con una maqueta y estantería
     maqueta(bx - 3.0, F + .75, .95, .27)
     caja((2.6, .9, .06), (bx - 3.0, F + .95, .9), MADERA(), .01)
-    modelo('servicios', 'Flota2', .95, (bx + 2.6, F + .9, 1.02))
-    modelo('servicios', 'Flota3', .95, (bx + 3.85, F + .9, 1.02))
+    flota('Flota2', .95, (bx + 2.5, F + .9, 1.02))
+    flota('Flota3', .95, (bx + 3.85, F + .9, 1.02))
     caja((2.7, .8, .6), (bx + 3.1, F + .95, .42), BLANCO(), .03)
     robot(bx - .35, F - 1.75, k=1.3)
     persona(bx + 1.0, F - 1.45, '#7C4DFF', pelo='#2A1B12', falda='#241B3A')
@@ -684,15 +958,18 @@ def of_gimnasio():      # Atalaya: la barra y los discos
     for k in range(3):
         caja((3.0, .35, .06), (-1.3, F + 2.4, .4 + k * .62), HIERRO(), .01)
         for q in range(5):
-            disco(-2.5 + q * .6, F + 2.3, .66 + k * .62, .19, [am, ro, HIERRO()][(q + k) % 3], .08, 28)
+            mancuerna(-2.5 + q * .6, F + 2.3, .62 + k * .62, .17, [am, ro, mat('hueso', '#F2F0EA', rug=.5, grano=0)][(q + k) % 3], str((q + 1) * 2 + k * 10))
     # la barra cargada, de cara a la calle
     for x, z, r, m in ((-2.15, 1.2, .74, am), (-.35, 1.1, .64, ro)):
-        disco(x, F + .75, z, r, m, .16, 56, .03)
-        aro(x, F + .67, z, r * .8, .025, HIERRO())
-        disco(x, F + .66, z, r * .26, CROMO(), .1, 32)
-        torno([(0, 0), (.055, 0), (.055, .4), (0, .4)], (x, F + .62, z), CROMO(), 20, rot=(math.pi / 2, 0, 0))
+        pesa(x, F + .75, z, r, m, '20' if m is am else '15', '#17181A' if m is am else '#F2F0EA')
+        girada([(0, .19), (.062, .19), (.062, .24), (.05, .25), (.05, .52), (.044, .53), (0, .53)], x, F + .75, z, CROMO(), 28)
+        girada([(.05, .3), (.085, .3), (.09, .31), (.09, .37), (.085, .38), (.05, .38)], x, F + .75, z, HIERRO(), 28)      # el collarín
+        curva([(x + .08, F + .41, z + .02), (x + .19, F + .41, z + .08)], .016, HIERRO())
     with grupo('saco'):
-        torno([(0, 0), (.2, 0), (.22, .1), (.22, .95), (.16, 1.05), (.02, 1.1), (.02, 1.6), (0, 1.6)], (2.35, F + 1.6, 1.05), ro, 28)
+        torno([(0, 0), (.2, 0), (.22, .1), (.22, .95), (.16, 1.05), (.02, 1.1), (.02, 1.6), (0, 1.6)], (2.35, F + 1.6, 1.05), ro, 36)
+        for z in (.12, .5, .92):         # las costuras y las correas del saco
+            torno([(.205 if z < .2 else .222, z), (.228, z + .006), (.228, z + .05), (.205 if z < .2 else .222, z + .056)], (2.35, F + 1.6, 1.05), NEGRO(), 36)
+        letras('ATALAYA', (2.35, F + 1.375, 1.76), .1, mat('hueso', '#F2F0EA', rug=.5, grano=0), 'SofiaExtra', .006, 1.02, .3)
 
 
 def of_autoescuela():   # Rotonda: azul de señal y asfalto
@@ -733,7 +1010,7 @@ def of_restaurante():   # Casa Encina: el mantel de cuadros
         torno([(0, 0), (.04, 0), (.04, .72), (.5, .73), (.5, .78), (0, .78)], (x, F + 1.5, .16), BLANCO(), 36)
         caja((1.0, 1.0, .34), (x, F + 1.5, .62), q, .02)
         for l in (-1, 1):
-            caja((.34, .34, .9), (x + l * .72, F + 1.7, .16), MADERA(), .04)
+            silla(x + l * .74, F + 1.62, -l * 1.2)
         torno([(0, 0), (.05, 0), (.06, .2), (.02, .28), (.02, .36), (0, .36)], (x, F + 1.4, .97), mat('bot1', '#7A2E22', rug=.15, grano=0), 14)
     # la mesa de fuera, puesta
     X, Y = 1.4, F - 1.95
@@ -744,11 +1021,7 @@ def of_restaurante():   # Casa Encina: el mantel de cuadros
         esfera(.055, (X + .12 * math.cos(i * 1.26), Y - .1 + .1 * math.sin(i * 1.26), .97), mat('croq', '#B8722E', rug=.8, grano=.2), (1.35, .9, .9), 3)
     torno([(0, 0), (.06, 0), (.012, .02), (.012, .12), (.07, .2), (.06, .3), (.055, .3), (0, .16)], (X + .42, Y - .15, .92), mat('copa', '#7A1F33', rug=.1, grano=0), 20)
     for l in (-1, 1):
-        caja((.4, .4, .05), (X + l * .95, Y, .16 + .45), MADERA(), .015)
-        caja((.04, .38, .5), (X + l * 1.13, Y, .16 + .5), MADERA(), .015)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                caja((.035, .035, .46), (X + l * .95 + sx * .16, Y + sy * .16, .16), MADERA(), .004)
+        silla(X + l * .95, Y, -l * 1.35)
     pizarra_acera(-.72, F - 1.3, 'MENÚ', 'Caprasimo')
     mostrador(1.6, F + 2.55, 2.6, ve, MADERA(), h=1.0)
     for q in range(2):
@@ -785,7 +1058,7 @@ def of_peluqueria():    # Malva: una melena
     GRUPOS['aros'] = []
     torno([(0, 0), (.1, 0), (.12, .06), (.08, .1), (.08, .82), (.12, .86), (.1, .92), (0, 1.0)], (X, F - .2, 1.35), CROMO(), 20)
     for i in range(9):
-        o = torno([(.086, 0), (.092, .02), (.092, .06), (.086, .08)], (X, F - .2, 1.46 + i * .082), [cob[0], BLANCO(), ci][i % 3], 20, rot=(0, .32, 0))
+        o = torno([(.082, -.001), (.091, .003), (.091, .08), (.082, .084)], (X, F - .2, 1.46 + i * .082), [cob[0], BLANCO(), ci][i % 3], 20, rot=(0, .32, 0))
         GRUPOS['aros'].append(o)
 
 
@@ -975,7 +1248,8 @@ def of_academia():      # Alcázar: las comillas de cada idioma
     caja((2.12, .04, .98), (-1.3, F + 3.05, 1.285), mat('pizarra', '#20302C', rug=.8), .01)
     letras('ABC', (-1.75, F + 3.0, 1.8), .3, BLANCO(), 'Limelight', .01)
     for x in (-2.2, -.6):
-        caja((1.1, .5, .06), (x, F + 1.5, .8), MADERA(), .015)
+        caja((1.1, .5, .06), (x, F + 1.5, .8), veta(MADERA(), 'x'), .015)
+        silla(x, F + 2.0, 0)
         for l in (-.45, .45):
             caja((.05, .4, .64), (x + l, F + 1.5, .16), HIERRO(), .005)
     for i, c in enumerate(('#C8102E', '#1F3FAE', '#0E6B4F', '#FFC61A')):
@@ -1100,7 +1374,7 @@ def of_moda():          # Lona & Hilo
         maniqui(x, F + .9, .42, c, 1.0, '#FBF7EE')
     curva([(-2.8, F + 2.6, 1.9), (.8, F + 2.6, 1.9)], .02, HIERRO())
     for i, c in enumerate(('#B93A32', '#D6A114', '#22402F', '#E7DFCF', '#2F5A86', '#8E8B84', '#D99A55', '#22402F')):
-        caja((.1, .42, .85), (-2.6 + i * .44, F + 2.6, 1.02), mat('percha' + c, c, rug=.9, grano=.1), .02)
+        colgada(-2.6 + i * .46, F + 2.6, 1.86, c, .75)
     persona(2.42, F + 1.7, '#22402F', pelo='#7A3B1E', falda='#E7DFCF', oficio='dentro')
 
 
@@ -1108,9 +1382,7 @@ def of_perfumeria():    # Ámbar y Lirio
     gr = C('vino_p', '#4A1626')
     local(gr, 6.6, ('Ámbar y Lirio', 'TenorSans', .39, PLANO('vinopl', '#4A1626'), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), [(x, 4.2, 1.1, 1.6) for x in (-2.1, 0, 2.1)], marco_v=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), marco=mat('laton2', '#B98F52', rug=.4, metal=.6, grano=0), fondo_rot=mat('marfil', '#FBF1E3', rug=.5, grano=.03), pared='#7E3046', suelo='#3A1420', remate='peto', tono='#FFDDB0', entre=4.6, luz=150, dentro=dict(cuadros_=0, rincon='estante', tonos=['#F0C68A', '#E98BA9', '#EBDD6E', '#F3EDE1']))
     for x, c, k in ((-2.3, '#F0C68A', 1.0), (-1.3, '#EBDD6E', 1.25), (-.3, '#8E6BC4', 1.0)):
-        caja((.62 * k, .3 * k, .8 * k), (x, F + .85, .52), mat('perf' + c, c, rug=.06, grano=0), .08)
-        torno([(0, 0), (.13 * k, 0), (.13 * k, .1 * k), (.09 * k, .12 * k), (.09 * k, .3 * k), (0, .3 * k)], (x, F + .85, .52 + .8 * k), NEGRO(), 24)
-        caja((.3 * k, .02, .22 * k), (x, F + .85 - .16 * k, .75), mat('marfil', '#FBF1E3'), .005)
+        frasco_grande(x, F + .85, .52, c, k, {'#F0C68A': 'Ámbar', '#EBDD6E': 'Lirio'}.get(c, 'Violeta'))
     caja((3.5, .8, .12), (-1.1, F + .85, .4), BLANCO(), .02)
     for k in range(2):
         balda(-.9, F + 3.0, 1.5 + k * .55, 2.8, [frasco(c) for c in ('#F0C68A', '#E98BA9', '#EBDD6E', '#B9A3D6', '#F3EDE1', '#C97B4A')])
@@ -1125,7 +1397,7 @@ def of_alimentacion():  # La Despensa de Olmo
         balda(-1.0, F + 2.9, .8 + k * .6, 3.6, [bote(c, .13, .36, '#CF4327') for c in ('#E8A412', '#8A5A2B', '#CF4327', '#F2E0A8', '#5E8450', '#E8A412', '#7A2E22')])
     for x in (-2.4, -1.55, -.7):
         for i in range(3):
-            torno([(0, 0), (.3 - i * .05, 0), (.32 - i * .05, .06), (.3 - i * .05, .16), (0, .16)], (x, F + .9, .42 + i * .165), mat('queso%d' % (i % 2), ['#E9B84A', '#F4E3B0'][i % 2], rug=.6, grano=.08), 30)
+            queso(x, F + .9, .42 + i * .165, .32 - i * .05, .16, ['#E9B84A', '#EBD49A'][i % 2], i == 2 or (i == 0 and x > -1))
     for i, (x, c) in enumerate(((-2.9, '#CF4327'), (-2.1, '#7C9A55'))):
         cajon(x, F - .62, ACERA, .72, c)
     persona(.62, F + 1.9, '#26603A', pelo='#8C8790', falda='#FFF3D6', oficio='delantal')
@@ -1211,8 +1483,22 @@ def monta_sitio(nombre):
 
 
 # ---------------------------------------------------------------- escenas de cerca
-def plato(color, y=1.5, z=1.0, suelo=None):
-    """un fondo de estudio: suelo y pared de un solo color, unidos por una curva. Nada detrás de la pieza que distraiga"""
+def plato(color, y=1.5, z=1.0, listones=.0):
+    """un fondo de estudio de un solo color: suelo y pared unidos por una curva. Con listones, la pared es un panel de media caña del mismo
+    color: da fondo y sombra a la pieza sin poner nada detrás que distraiga"""
+    if listones:
+        n, paso, P = int(14 / listones), listones, []
+        for i in range(-n // 2, n // 2):
+            P += [((i + k / 8) * paso, y - paso * .15 * math.sin(math.pi * k / 8) ** .7) for k in range(8)]
+        me = bpy.data.meshes.new('panel')
+        me.from_pydata([(a, b, c) for a, b in P for c in (z, 12)], [], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(P) - 1)])
+        pon(me, 'panel', (0, 0, 0), mat('panel' + color, color, rug=.68, grano=.04, varia=.02), liso=True)
+        me = bpy.data.meshes.new('suelo_p')
+        me.from_pydata([(-14, -9, z), (14, -9, z), (14, y, z), (-14, y, z)], [], [(0, 1, 2, 3)])
+        pon(me, 'suelo_p', (0, 0, 0), mat('suelop' + color, tono(color, .9), rug=.5, grano=.03, varia=.01))
+        if z < .1:
+            caja((28, .07, .2), (0, y - paso * .2 - .03, z), mat('rodap' + color, tono(color, .8), rug=.4, grano=.03), .018)
+        return
     q = [(-9, z)] + [(y - 1.1 + 1.1 * math.sin(a), z + 1.1 - 1.1 * math.cos(a)) for a in [math.pi / 2 * i / 14 for i in range(15)]] + [(y, 12)]
     me = bpy.data.meshes.new('plato')
     me.from_pydata([(l * 14, b, c) for b, c in q for l in (-1, 1)], [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(q) - 1)])
@@ -1220,9 +1506,11 @@ def plato(color, y=1.5, z=1.0, suelo=None):
 
 
 def visto(x, y, z, r, color='#22B15A'):
-    """la marca de «hecho»: un disco verde con su visto blanco"""
-    disco(x, y, z, r, mat('visto' + color, color, rug=.32, grano=0, luz=.5, luzcolor=color), r * .3, 48, r * .08)
-    curva([(x - r * .46, y - r * .32, z + r * .02), (x - r * .1, y - r * .32, z - r * .32), (x + r * .5, y - r * .32, z + r * .36)], r * .115, mat('blancov', '#FFFFFF', rug=.35, grano=0, luz=.6, luzcolor='#FFFFFF'))
+    """la marca de «hecho»: un sello verde con su canto, su aro y el visto blanco"""
+    disco(x, y, z, r, mat('vistoc' + color, tono(color, .72), rug=.3, grano=0), r * .3, 48, r * .08)
+    disco(x, y - r * .13, z, r * .86, mat('visto' + color, color, rug=.28, grano=0, luz=.42, luzcolor=color), r * .1, 48, r * .04)
+    aro(x, y - r * .17, z, r * .92, r * .045, mat('vistoa' + color, tono(color, 1.35), rug=.25, grano=0), 48)
+    curva([(x - r * .42, y - r * .22, z + r * .02), (x - r * .1, y - r * .22, z - r * .29), (x + r * .45, y - r * .22, z + r * .32)], r * .1, mat('blancov', '#FFFFFF', rug=.35, grano=0, luz=.6, luzcolor='#FFFFFF'))
 
 
 def bocadillo(x, y, z, w, h, color, pico=1):
@@ -1232,59 +1520,54 @@ def bocadillo(x, y, z, w, h, color, pico=1):
     return blando([esq, [((pico * (w / 2 - r * 1.5), 0, r), r * .8), ((pico * (w / 2 - r * .7), 0, r), r * .8), ((pico * (w / 2 + r * .1), 0, -r * .85), r * .16)]], (x, y, z), mat('boc' + color, color, rug=.32, grano=0), vox=.018, suave=6, sub=5)
 
 
+def frase(txt, x, y, z, alto, color='#17301F', fuente='Hanken'):
+    """texto de un mensaje, en una o dos líneas, apoyado en la cara del bocadillo"""
+    for i, l in enumerate(txt.split('\n')):
+        letras(l, (x, y, z - i * alto * 1.5), alto, mat('txt' + color, color, rug=.5, grano=0, luz=.05, luzcolor=color), fuente, .003, 1.0)
+
+
 def puesto_whatsapp():
-    bocadillo(-.42, .1, 1.5, 2.3, 1.26, '#2FC268', -1)
-    for i in range(3):
-        esfera(.125, (-.92 + i * .5, -.32, 2.13), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), sub=4)
-    bocadillo(1.02, -.45, 1.2, 1.24, .66, '#F7F4FF')
-    for l in (0, .2):          # leído
-        curva([(.74 + l, -.7, 1.55), (.84 + l, -.7, 1.44), (1.06 + l, -.7, 1.68)], .032, mat('leido', '#2F8FE8', rug=.4, grano=0, luz=.4, luzcolor='#2F8FE8'))
+    """el asistente contestando: el móvil con la conversación y los dos últimos mensajes, que saltan de la pantalla"""
+    movil((-.98, .15, 1.0), 2.0, '3d/pantallas/chat.png', '#1B3B2B', .2)
+    bocadillo(.62, -.2, 1.98, 2.0, .78, '#2FC268', 1)
+    frase('¿Hora mañana\npara cortar?', .62, -.51, 2.5, .15, '#06301A')
+    bocadillo(.5, -.42, 1.1, 1.9, .66, '#F7F4FF', -1)
+    frase('Sí, a las 17:30', .32, -.68, 1.45, .15, '#1F2B24')
+    for l in (0, .1):          # leído
+        curva([(1.05 + l, -.682, 1.45), (1.095 + l, -.682, 1.4), (1.19 + l, -.682, 1.51)], .014, mat('leido', '#2F8FE8', rug=.4, grano=0, luz=.4, luzcolor='#2F8FE8'))
 
 
 def puesto_tienda():
-    modelo('servicios', 'Flota1', 1.72, (-.42, .1, 1.0), .2)
-    for x, z, a, h in ((.86, 1.0, .86, .6), (.8, 1.6, .56, .4)):
-        ca = mat('carton', '#D9AE74', rug=.85, grano=.1)
-        caja((a, .62, h), (x, -.1, z), ca, .02)
-        caja((.13, .63, h + .006), (x, -.1, z), mat('cinta', '#8A1FF0', rug=.3, grano=0), .012)
+    bolsa((-.5, .1, 1.0), 1.72, '#E8772E', .22)
+    paquete((.88, .05, 1.0), .98, .66, .66, -.1)
+    paquete((.8, .02, 1.66), .62, .5, .42, .14, False)
 
 
 def puesto_web():
-    modelo('servicios', 'Flota2', 1.62, (-.08, .15, 1.04), -.12)
-    # la flecha del ratón, encima del botón
-    m = mat('raton', '#FFFFFF', rug=.3, grano=0, luz=.25, luzcolor='#FFFFFF')
-    o = prisma([(0, 0), (0, -.62), (.15, -.49), (.25, -.72), (.36, -.67), (.26, -.45), (.45, -.45)], .1, (.42, -.6, 1.78), m, eje='y', bisel=.03)
+    """la misma web en el ordenador y en el móvil"""
+    monitor((-.18, .3, 1.0), 2.5, 'previa/peluqueria.webp', '#C9D6EA', .06, prop=.545)
+    movil((1.12, -.35, 1.0), 1.22, 'previa/peluqueria-m.webp', '#24344F', -.2)
 
 
 def puesto_panel():
-    b = mat('pan_b', '#8E63FF', rug=.3, grano=0)
-    o = caja((2.5, .24, 1.62), (0, .1, 1.03), b, .14); o.modifiers['b'].segments = 6
-    caja((2.26, .05, 1.38), (0, -.04, 1.15), mat('pan_o', '#150E27', rug=.3, grano=0), .06)
-    for i, (h, c) in enumerate(((.42, '#25D366'), (.7, '#60A5FA'), (.54, '#C4B5FD'), (.94, '#FB923C'))):
-        caja((.3, .1, h), (-.72 + i * .48, -.1, 1.27), mat('barra' + c, c, rug=.3, grano=0, luz=.7, luzcolor=c), .05)
-    caja((.7, .06, .09), (-.68, -.08, 2.32), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), .03)
+    monitor((0, .2, 1.0), 2.28, '3d/pantallas/panel.png', '#B9A6F2', -.05, prop=.655)
 
 
 def puesto_app():
-    modelo('servicios', 'Flota3', 2.25, (-.5, .1, 1.02), .16)
-    bocadillo(.72, -.4, 2.12, 1.36, .7, '#F7F4FF', -1)
-    caja((.78, .04, .1), (.8, -.57, 2.5), mat('linea1', '#C24F8C', rug=.5, grano=0), .02)
-    caja((.54, .04, .1), (.68, -.57, 2.3), mat('linea2', '#CFC4DC', rug=.5, grano=0), .02)
-    disco(1.37, -.5, 2.82, .16, mat('aviso', '#F0433A', rug=.35, grano=0, luz=.5, luzcolor='#F0433A'), .12, 32, .02)
+    movil((-.62, .1, 1.0), 2.2, '3d/pantallas/app.png', '#C8568E', .2)
+    # el aviso, que llega solo
+    _placa_redonda(1.72, .62, .1, .16, (.72, -.42, 1.92), mat('aviso_f', '#FFF7FB', rug=.35, grano=0), .03)
+    _placa_redonda(.36, .36, .05, .1, (.09, -.49, 2.05), mat('aviso_i', '#3A0D26', rug=.3, grano=0), .012)
+    letras('M', (.09, -.525, 2.23), .2, mat('aviso_m', '#FBE3EF', rug=.4, grano=0, luz=.3, luzcolor='#FBE3EF'), 'Bricolage', .012)
+    letras('Tu cita, mañana', (.92, -.4715, 2.33), .125, mat('txt#2B0A1C', '#2B0A1C', rug=.5, grano=0), 'Bricolage', .002, 1.02, 1.12)
+    letras('a las 17:30', (.72, -.4715, 2.11), .11, mat('txt#8E5A74', '#8E5A74', rug=.5, grano=0), 'Hanken', .002, 1.0)
+    disco(1.55, -.5, 2.52, .13, mat('aviso', '#F0433A', rug=.3, grano=0, luz=.5, luzcolor='#F0433A'), .1, 32, .02)
 
 
 def puesto_mantenimiento():
     """la web, con su pulso y su visto: está vigilada"""
-    b = mat('man_b', '#2FA898', rug=.3, grano=0)
-    o = caja((2.4, .24, 1.62), (-.1, .1, 1.03), b, .14); o.modifiers['b'].segments = 6
-    caja((2.16, .05, 1.3), (-.1, -.04, 1.13), mat('pan_o', '#0C1A1C', rug=.3, grano=0), .06)
-    for i in range(3):
-        esfera(.045, (-1.1 + i * .15, -.05, 2.54), mat('blancop', '#F5F3FF', rug=.4, grano=0, luz=.5, luzcolor='#FFFFFF'), sub=3)
-    p = [(-1.0, 0), (-.62, 0), (-.5, .12), (-.4, 0), (-.28, 0), (-.16, .46), (.0, -.34), (.12, 0), (.32, 0), (.42, .12), (.52, 0), (.86, 0)]
-    o = curva([(a - .1, -.12, 1.76 + h) for a, h in p], .036, mat('pulso', '#4CF08A', rug=.4, grano=0, luz=2.2, luzcolor='#4CF08A'))
-    for q in o.data.splines[0].bezier_points:      # en picos, como en un monitor
-        q.handle_left_type = q.handle_right_type = 'VECTOR'
-    visto(1.06, -.42, 1.32, .36)
+    monitor((-.12, .2, 1.0), 2.28, '3d/pantallas/vigila.png', '#9FD3C9', .05, prop=.655)
+    visto(1.12, -.35, 1.4, .3)
 
 
 # escenas de cerca
@@ -1299,14 +1582,18 @@ PUESTOS = {      # color del puesto (el mismo que lleva en el mercado de la port
 
 
 def esc_puesto(k):
-    """un puesto del mercado visto de cerca: el toldo de su color y la pieza, sola, sobre un fondo liso"""
+    """un puesto del mercado visto de cerca: el toldo de su color, el mostrador de madera y la pieza, sola, sobre un fondo liso"""
     fondo, lona, pieza = PUESTOS[k]
-    plato(fondo)
-    toldo(0, 1.2, 0, 4.3, 5.4, mat('lon' + k, lona, rug=.7, grano=.04), VIOLETA2(), 1.6, .5, 11)
+    plato(fondo, 1.9, .2, .26)
+    # el mostrador: tablero grueso con su canto y el frente de tablas
+    caja((6, 1.5, .09), (0, .05, .91), veta(MADERA(), 'x'), .02)
+    caja((6, .06, .6), (0, -.62, .3), con_juntas('frente_p', '#7A4A2A', .24), 0)
+    toldo(0, 1.2, 0, 4.3, 5.4, mat('lon' + k, lona, rug=.7, grano=.12, esc_grano=50), VIOLETA2(), 1.6, .5, 11)
     pieza()
-    luz_area((-2.4, -4.2, 4.6), 2.6, 1.8, 165, '#FFF1DE', rot=Vector((2.4, 4.2, -3.0)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
-    luz_area((3.4, -2.4, 2.4), 1.4, 1.8, 60, '#E9DCFF', rot=Vector((-3.4, 2.6, -.8)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
-    luz_area((0, .3, 3.4), 3.6, .5, 46, '#FFFFFF', abajo=True)
+    luz_area((-2.6, -4.0, 4.8), 2.4, 1.6, 170, '#FFEBD2', rot=Vector((2.6, 4.2, -3.2)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((3.6, -2.2, 2.6), 1.0, 2.0, 62, '#DDD0FF', rot=Vector((-3.6, 2.4, -.8)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((0, .5, 3.5), 3.8, .4, 54, '#FFFFFF', abajo=True)
+    luz_area((0, 1.5, .6), 3.6, .3, 26, lona, rot=(math.radians(125), 0, 0))        # sube por el fondo y separa la pieza
 
 
 def esc_fase(n):
@@ -1322,44 +1609,43 @@ def esc_fase(n):
 def esc_camara(n):
     """la puerta de la cámara: siete cerrojos, uno por apartado de la página; el volante gira al echarlos"""
     n = int(n)
-    plato('#4B2F9A', 1.15, -4)
-    z, r = 2.7, 1.5
-    puerta_acorazada(0, .7, z, r, giro=.4 + n * math.radians(33))
-    os_, ac = mat('acero_o', '#5B6070', rug=.4, metal=.9, grano=.05), mat('acero', '#B9BEC9', rug=.28, metal=1, grano=.03)
+    z, r, y, pared = 2.7, 1.5, .7, .42
+    pared_blindada(y + pared, z, r)
+    puerta_acorazada(0, y, z, r, bul=7, giro=.4 + n * math.radians(33), pared=pared)
     for i in range(7):
-        a = math.pi / 2 - i * 2 * math.pi / 7
-        c, s_ = math.cos(a), math.sin(a)
-        echado = i < n
-        # el cerrojo: una barra que sale de la puerta hacia su alojamiento
-        for d0, d1, g, m in ((r * .84, r * (1.3 if echado else 1.02), .1, ac), (r * 1.2, r * 1.46, .15, os_)):
-            curva([(c * d0, .42, z + s_ * d0), (c * d1, .42, z + s_ * d1)], g, m)
-        col_ = '#4CF08A' if echado else '#5A4A33'
-        esfera(.075, (c * r * 1.36, .22, z + s_ * r * 1.36), mat('piloto%d' % echado, col_, rug=.3, grano=0, luz=2.4 if echado else .2, luzcolor=col_), sub=3)
-        if echado:
-            luz_punto((c * r * 1.36, .05, z + s_ * r * 1.36), 3.2, '#4CF08A', .05)
-    luz_area((-3.0, -4.6, 6.2), 4.5, 3.0, 400, '#FFE8CC', rot=(math.radians(52), 0, math.radians(-30))).visible_glossy = True
-    luz_area((4.0, -4.0, 2.4), 2.4, 3.6, 260, '#C9B2FF', rot=(math.radians(82), 0, math.radians(46))).visible_glossy = True
-    luz_area((0, -7.0, 2.7), 6, .7, 120, '#FFFFFF', rot=(math.radians(90), 0, 0)).visible_glossy = True
+        cerrojo(0, y - .27, z, r, math.pi / 2 - i * 2 * math.pi / 7, i < n, pared + .27 - .1)
+    luz_area((-3.4, -4.6, 6.4), 3.4, 1.8, 330, '#FFE8CC', rot=(math.radians(52), 0, math.radians(-34))).visible_glossy = True
+    luz_area((4.2, -3.6, 2.2), 1.2, 3.6, 170, '#C9B2FF', rot=(math.radians(82), 0, math.radians(49))).visible_glossy = True
+    luz_area((-.6, -7.0, 3.4), 5, .5, 90, '#FFFFFF', rot=(math.radians(86), 0, 0)).visible_glossy = True
+    luz_area((-2.9, .1, 5.6), 3.2, .4, 60, '#FFD9B0', rot=(math.radians(20), 0, math.radians(40)))        # rasante: saca el relieve
 
 
 def esc_sastre():
     """la prueba: una web en su caballete, con la cinta métrica, quien la mide y los seis vistos buenos, uno por apartado de la página"""
-    plato('#33409E', 2.0, 0)
+    plato('#33409E', 2.0, 0, .3)
+    la = mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0)
+    ro = veta(mat('roble_c', '#A8713F', rug=.42, grano=.1, varia=.08), 'z')
+    # el caballete: dos patas delante, la de atrás, travesaños, la repisa con su canto y los tornillos de mariposa
     for l in (-1, 1):
-        curva([(l * 1.12, .75, .0), (l * .5, 1.0, 4.2)], .06, MADERA())
-    caja((3.5, .34, .12), (-.2, .55, .92), MADERA(), .02)
-    modelo('servicios', 'Flota2', 2.3, (-.2, .62, 1.04))
-    cinta(-1.95, 1.55, .12, 3.5, .24)
-    for x in (-1.95, 1.55):
-        caja((.07, .06, .4), (x, .1, 3.42), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .012)
+        prisma([(l * 1.17, 0), (l * 1.05, 0), (l * .5, 4.25), (l * .6, 4.25)], .1, (-.2, .78, 0), ro, eje='y', bisel=.014)
+        disco(l * 1.12 - .2, .78, .03, .07, HIERRO(), .13, 20, .01)
+        esfera(.05, (l * .86 - .2, .7, 1.0), la, sub=3)
+    prisma([(-.06, 0), (.06, 0), (.05, 4.0), (-.05, 4.0)], .09, (-.2, 1.5, 0), ro, eje='y', bisel=.012).rotation_euler = (.16, 0, 0)
+    for z, a in ((.62, 2.0), (3.95, 1.1)):
+        caja((a, .07, .12), (-.2, .75, z), veta(mat('roble_c', '#A8713F', rug=.42, grano=.1, varia=.08), 'x'), .014)
+    caja((3.6, .36, .1), (-.2, .55, .92), veta(mat('roble_c', '#A8713F', rug=.42, grano=.1, varia=.08), 'x'), .02)
+    caja((3.6, .04, .16), (-.2, .36, .94), veta(mat('roble_c', '#A8713F', rug=.42, grano=.1, varia=.08), 'x'), .012)
+    monitor((-.2, .62, 1.04), 3.15, 'previa/restaurante.webp', '#D9D2C4', pie=False, prop=.555)
+    cinta(-1.95, 1.55, .7, 3.08, .24)
     for i in range(6):
         visto(-1.6 + i * .56, .3, .5, .2)
     persona(2.25, -.35, '#B93A32', pelo='#8C8790', falda='#F3EDE1', alto=2.5, z=0, oficio='delantal', pose='saluda', giro=-.3, mira=-.3, peinado='mono')
-    curva([(1.98, -.72, 1.6), (2.02, -.78, 1.2), (2.05, -.74, .82)], .045, mat('cintam', '#F2C230', rug=.5, grano=.02))
-    curva([(2.4, -.8, 1.6), (2.42, -.84, 1.2), (2.42, -.8, .95)], .045, mat('cintam', '#F2C230', rug=.5, grano=.02))
+    for pts in ([(1.98, -.72, 1.6), (2.02, -.78, 1.2), (2.05, -.74, .82)], [(2.4, -.8, 1.6), (2.42, -.84, 1.2), (2.42, -.8, .95)]):
+        curva(pts, .045, mat('cintam', '#F2C230', rug=.5, grano=.05, esc_grano=60))
     robot(-2.45, -.5, z=0, k=1.3)
     luz_area((-3.0, -5.0, 5.8), 4, 2.4, 520, '#FFF0DC', rot=Vector((3.0, 5.4, -4.0)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
     luz_area((4.6, -3.0, 3.6), 2, 2.4, 130, '#DCD2FF', rot=Vector((-4.0, 3.6, -1.6)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((-4.6, .6, 3.2), .5, 3.0, 70, '#FFD9A8', rot=Vector((5, .9, -1.4)).to_track_quat('-Z', 'Y').to_euler())      # recorta la escena y saca la media caña
 
 
 def esc_vitrina():
@@ -1379,3 +1665,16 @@ def esc_vitrina():
         foco_rotulo(x, F - .05, 5.62)
     for l in (-1, 1):
         maceta(l * 4.95, F - .7, ACERA, .3, HOJA if l < 0 else HOJA2)
+def esc_muestra(que):
+    """para mirar las piezas de cerca mientras se hacen (no sale en la web): muestra:gente · muestra:coche · muestra:furgo · muestra:cosas"""
+    plato('#5B4FA8', 2.0, 0)
+    if que == 'gente':
+        for i, (c, p, o) in enumerate((('#D99A55', '#2A1B12', dict(pose='saluda')), ('#B93A32', '#8C8790', dict(pose='cafe')), ('#2E9C98', '#D9A24A', dict(pose='habla', peinado='largo')), ('#2F5A86', '#20160F', dict(pose='quieta')), ('#7FB7BE', '#7A3B1E', dict(alto=1.12, pose='quieta')))):
+            persona(-2.1 + i * 1.02, 0, c, pelo=p, z=0, falda='#3A3550', giro=.0, **o)
+    elif que == 'coche':
+        coche(0, 0, '#C2453A', 4.2)
+    luz_area((-3.4, -5.0, 5.2), 3.4, 2.0, 420, '#FFF0DC', rot=Vector((3.4, 5.4, -4.0)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((4.6, -3.0, 3.0), 1.6, 2.4, 130, '#DCD2FF', rot=Vector((-4.6, 3.4, -1.8)).to_track_quat('-Z', 'Y').to_euler()).visible_glossy = True
+    luz_area((0, 1.6, 4.2), 5, .5, 110, '#BFD0FF', rot=Vector((0, -1.8, -3.2)).to_track_quat('-Z', 'Y').to_euler())
+
+

@@ -10,6 +10,9 @@ exclude:
   - 3d/calle.py
   - 3d/barrio-web.py
   - 3d/barrio.py
+  - 3d/detalle.py
+  - 3d/pantallas
+  - 3d/pantallas.py
   - 3d/calle-web.py
   - 3d/lejos.py
   - 3d/letras
