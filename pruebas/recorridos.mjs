@@ -167,7 +167,7 @@ const PERSONAS = {
     ok(cajaV.dentro && Math.abs(cajaV.forma - 16 / 9) < 0.03, 'el vídeo se ve entero y mantiene su forma', JSON.stringify(cajaV));
     const v = await p.$eval('#plVideo', (e) => ({ src: e.currentSrc || e.src, estado: e.readyState, t: e.currentTime, error: e.error?.code || 0 })).catch(() => null);
     ok(v && v.src && !v.error && v.estado >= 2, 'el vídeo de la plantilla carga', JSON.stringify(v));
-    ok(v && v.t > 0.2, 'y se reproduce al darle a reproducir', JSON.stringify(v));
+    ok(await llega(p, () => document.querySelector('#plVideo').currentTime > .2, 10000), 'y se reproduce al darle a reproducir', JSON.stringify(v));   // con el equipo cargado tarda más de 3,5 s
     await p.$eval('#guia', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
     ok(/tu taller/.test(await texto(p, '#guiaT')) && await p.$$eval('#pLista button', (x) => x.length) > 0, 'la guía habla del taller y su panel tiene avisos que se pueden pulsar');
     await p.evaluate(() => { location.hash = '#tienda-moda'; }); await espera(1800);
