@@ -9,7 +9,7 @@ Las del servidor de AJ7 están en `Proyectos/AJ7 Fitness/Servidor/pruebas/` y ar
 |---|---|
 | `prueba-afiliacion.mjs` | La cuenta de cliente de principio a fin: regalo según importe, puntos que suman y se canjean, anulación, estados del pedido, favoritos, avisos, y que una cuenta no ve nada de otra |
 | `prueba-cuenta`, `-puntos`, `-perfil`, `-usuarios`, `-registro` | Partes sueltas de la cuenta |
-| `prueba-pagos.mjs` | 20 compras: cada forma de pago con envío y con recogida (total, gastos, estado, stock, portal) |
+| `prueba-pagos.mjs` | 24 compras: cada forma de pago (también Google Pay / Apple Pay y PayPal) con envío y con recogida (total, gastos, estado, stock, portal) |
 | `prueba-portal`, `-admin`, `-acceso`, `-logs`, `-seguridad`, `-cupones`, `-legal`, `-planes`, `-estres` | El portal de gestión |
 | `prueba-asistente.cjs` y demás `.cjs` | Conversaciones del asistente; cada fallo encontrado deja un `caso(...)` de regresión |
 | `simular.cjs` | Hablar con el asistente desde la consola (lo usan los clientes simulados) |

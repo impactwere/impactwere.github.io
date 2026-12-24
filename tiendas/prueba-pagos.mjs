@@ -35,7 +35,7 @@ for (const c of casos) {
   const boton = await p.$eval('#fPago .btn', (e) => e.textContent);
   ok(boton.includes(esperado.toFixed(2).replace('.', ',')), `${nombre}: el botón dice el total correcto (${boton} / esperado ${esperado.toFixed(2)})`);
   await p.evaluate(() => { document.querySelector('#fPago [name=legal]').checked = true; document.querySelector('#fPago .btn').click(); }); await espera(350);
-  const conPasarela = ['tarjeta', 'bizum', 'paypal'].includes(c.pago);
+  const conPasarela = ['tarjeta', 'bizum', 'movil', 'paypal'].includes(c.pago);
   ok(!!(await p.$('.tpv')) === conPasarela, `${nombre}: ${conPasarela ? 'abre su pasarela' : 'no pide pasarela'}`);
   if (conPasarela) {
     ok((await p.$eval('.tpv .imp-t', (e) => e.textContent)).includes(esperado.toFixed(2).replace('.', ',')), `${nombre}: la pasarela cobra el mismo total`);

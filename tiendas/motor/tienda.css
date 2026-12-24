@@ -251,6 +251,7 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 .opcion input{width:18px;height:18px;accent-color:var(--marca)}
 .opcion b{display:block;font-size:15px}.opcion small{display:block;color:var(--suave);font-size:13px;font-weight:400}
 .opcion em{font-style:normal;font-weight:800}
+#fPago .opcion{padding:10px 14px;margin-bottom:8px}/* con seis formas de pago, el botón de pagar no se va fuera de la pantalla */
 .check{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;margin-top:16px}
 .check input{width:18px;height:18px;margin-top:2px;accent-color:var(--marca)}
 .acciones{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
@@ -332,6 +333,10 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 
 /* ---- aviso de cookies y mapa con consentimiento ---- */
 #avisoCookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:760px;margin-inline:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:#0b1220;color:#e8eef7;box-shadow:0 20px 50px -20px rgb(0 0 0/.6);font-size:14px;line-height:1.45}
+/* el aviso no tapa los botones flotantes: en ordenador va a su lado, en tableta encima y en el móvil los botones esperan a que se cierre */
+@media (min-width:1001px){#avisoCookies{left:20px;margin-inline:0 auto;max-width:min(760px,calc(100vw - 468px))}}
+@media (min-width:641px) and (max-width:1000px){#avisoCookies{bottom:84px}}
+@media (max-width:640px){body:has(#avisoCookies) #flot{visibility:hidden}}
 #avisoCookies p{margin:0;flex:1 1 320px}#avisoCookies b{margin-right:6px}#avisoCookies a{color:#7cc4f5}
 .ck-bt{display:flex;gap:8px;flex-wrap:wrap}
 .ck-bt button{border:1.5px solid #ffffff40;background:transparent;color:inherit;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
@@ -1206,3 +1211,9 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (max-width:600px){.aviso-demo .aviso-largo{display:none}.aviso-demo .aviso-corto{display:inline}.aviso-demo{padding:0 8px;font-size:12.5px}}
 /* la etiqueta del carrusel (TOP VENTAS…) sobre fondos claros de color: se oscurece hacia la tinta del hero para llegar a 4,5:1 */
 .hero:not(.portada-m) .car-cab .kicker{color:color-mix(in srgb,var(--hero-acento,var(--marca)) 72%,var(--hero-tinta))}
+
+/* ---- ida y vuelta del banco ---- */
+.gira{display:inline-block;width:38px;height:38px;border-radius:50%;border:3px solid var(--linea);border-top-color:var(--marca);animation:gira-b .8s linear infinite;margin-bottom:12px}
+@keyframes gira-b{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.gira{animation-duration:3s}}
+.tpv.movil header{background:#1f2937}.tpv .tpv-no{display:block;margin:-6px auto 16px;font-size:13px}

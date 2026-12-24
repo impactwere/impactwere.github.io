@@ -1,6 +1,7 @@
 /* Recursos de marca opcionales para las tiendas (los usa la propuesta de AJ7 Fitness): rótulo en mono, palabra gigante
    de fondo, etiquetas en barra, cinta, tarjetas de guía y de objetivos, y entradas al hacer scroll. */
 .kicker{font:700 12px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.32em;text-transform:uppercase;color:var(--marca-tx,var(--marca));margin:0 0 14px;display:block}
+@media (max-width:640px){.hero .kicker{letter-spacing:.06em;text-wrap:balance}} /* en el móvil cabe en una línea, sin dejar el punto suelto */
 .bloque,.hero{position:relative;isolation:isolate;overflow:hidden}
 .eco{position:relative}
 .eco::before{content:attr(data-eco);position:absolute;left:-.03em;top:-.34em;z-index:-1;font-size:2.3em;line-height:1;white-space:nowrap;pointer-events:none;color:color-mix(in srgb,var(--marca) 13%,transparent)}

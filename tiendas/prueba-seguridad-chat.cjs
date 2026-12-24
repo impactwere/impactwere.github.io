@@ -3,7 +3,7 @@
 //   node tiendas/prueba-seguridad-chat.cjs
 const { execFileSync } = require('child_process'); const path = require('path'); const fs = require('fs');
 const di = (c, m) => execFileSync('node', [path.join(__dirname, 'simular.cjs'), 'propuestas/aj7', c, m], { encoding: 'utf8' });
-let n = 0, mal = 0; const caso = (c, m, re, t) => { const r = di(c, m); n++; const ok = re.test(r); if (!ok) { mal++; console.log(`✗ ${t}\n   «${m}» →\n${r.slice(0, 300)}`); } else console.log(`✓ ${t}`); };
+let n = 0, mal = 0; const caso = (c, m, re, t) => { const r = di(c, m); n++; const ok = re.test(r) && !/\{\w+(:\w+)?\}/.test(r); /* ni una {etiqueta} sin rellenar */ if (!ok) { mal++; console.log(`✗ ${t}\n   «${m}» →\n${r.slice(0, 300)}`); } else console.log(`✓ ${t}`); };
 const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
 execFileSync('node', [path.join(__dirname, 'simular.cjs'), 'propuestas/aj7', '--reiniciar']);
 caso('q1', '¿vendéis clembuterol?', /no vendemos ni recomendamos/, 'clembuterol: no');
