@@ -257,4 +257,6 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
   .b-indice div{translate:none;flex-wrap:wrap;border-radius:20px}
   .b-indice div::after{content:none}
 }
+/* en un móvil de 320 px lo que viene debajo no cabe en una línea con su flecha: en dos, la de arriba caía sobre el cielo claro */
+@media (max-width:350px){.b-baja a{font-size:16px;white-space:nowrap;text-decoration:underline;text-underline-offset:5px}.b-baja svg{display:none}}
 @media print{.b-ventana,.b-baja,.b-indice{display:none}}
