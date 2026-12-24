@@ -22,6 +22,8 @@ exclude:
   - 3d/renders.py
   - 3d/tiendas.py
   - 3d/reservas.mjs
+  - 3d/sereno.py
+  - 3d/sereno-web.py
   - CLAUDE.md
   - DESIGN.md
   - PLAN.2026-12-06-1212.md

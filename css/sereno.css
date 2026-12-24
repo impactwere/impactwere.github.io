@@ -1,0 +1,96 @@
+/* Sereno, al final de Seguridad y de Calidad: el robot de la casa recorre de noche cinco puertas y cada una es una comprobación. La que está
+   bien se enciende; la que falla se queda en ámbar hasta que, por la mañana, se arregla.
+   Lo que se ve sin guion, con movimiento reducido o al acabar es lo mismo: la mañana, con todo hecho. js/sereno.js solo pone los estados:
+   .espera (aún no ha empezado) · .ronda (de noche) · --en (en qué puerta está) · .hecha y .mal en cada puerta.
+   --u son los píxeles de un metro; el plano mide 36 × 9 m y las puertas van cada 5,6 (3d/sereno.py). */
+.s-ronda{--ambar:#FFB23E;--paso:5.6;--anda:.95s;padding-bottom:clamp(20px,4vh,48px)}
+.s-calle{--u:max(2.78vw,min(3.5vw,62px));position:relative;height:calc(10.2*var(--u));margin-top:clamp(6px,1.4vh,16px);overflow:hidden;scroll-margin:100px 0 110px;background:linear-gradient(transparent,var(--c1) 30%,var(--c2) 88%)}
+.s-calle::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#7A5FB8 8%,#D98FA6 15%,#FFB98C 24%);transition:opacity 1.4s linear}
+.s-calle::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,var(--fondo) 92%);pointer-events:none}
+.s-plano{position:absolute;left:50%;bottom:0;width:calc(36*var(--u));height:calc(9*var(--u));margin-left:calc(-18*var(--u))}
+.s-plano picture,.s-plano picture img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.s-plano ul{list-style:none;margin:0;padding:0}
+.s-dia{transition:opacity 1.4s linear}
+/* cada puerta: un trozo de la calle encendida, con los lados fundidos para que la luz no acabe en una raya */
+.s-puerta{--x:calc((18 + (var(--n) - 2)*var(--paso))*var(--u))}
+.s-puerta:nth-child(1){--n:0}.s-puerta:nth-child(2){--n:1}.s-puerta:nth-child(3){--n:2}.s-puerta:nth-child(4){--n:3}.s-puerta:nth-child(5){--n:4}
+.s-luz{position:absolute;inset-block:0;left:calc(var(--x) - 3.3*var(--u));width:calc(6.6*var(--u));overflow:hidden;opacity:0;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.s-luz picture{inset:0 auto auto calc(3.3*var(--u) - var(--x));width:calc(36*var(--u));height:100%}
+/* las escribe 3d/sereno-web.py: dónde caen la placa y los pies de Sereno en el render */
+/* medidas */.s-calle{--placa-y:38.92%;--robot-h:3.013;--robot-y:calc(-0.063*var(--u));--robot-x:-15.04%}/* fin */
+.s-placa{position:absolute;z-index:3;left:calc(var(--x) - 1.9*var(--u));top:var(--placa-y);width:calc(3.8*var(--u));height:calc(.7*var(--u));display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:4px;background:#1B1636;color:#fff;font:700 clamp(15px,calc(.33*var(--u)),21px)/1 var(--d);letter-spacing:-.01em;white-space:nowrap;transition:background .25s,color .25s}
+.s-placa svg{flex:none;width:1.25em;height:1.25em;color:#5CE59A;transition:opacity .2s,scale .3s var(--sale)}
+.s-placa span{transition:translate .25s var(--sale)}
+.s-placa::after{content:"!";display:none;width:1.25em;font-weight:800;text-align:center}
+/* Sereno: pisa la acera, por delante de las casas */
+.s-robot{position:absolute;z-index:4;left:0;bottom:0;width:0;height:0;translate:calc((18 + (var(--en,2) - 2)*var(--paso) + var(--al-lado,-1.15))*var(--u)) 0}
+.s-robot img{position:absolute;bottom:var(--robot-y);left:0;height:calc(var(--robot-h)*var(--u)*1.32);width:auto;max-width:none;translate:var(--robot-x) 0;opacity:0;transform-origin:50% 86%}
+.s-robot .frente{opacity:1}
+.s-farol{display:none}
+/* ---------- la ronda ---------- */
+.s-calle.espera,.s-calle.ronda{--al-lado:-1.15}
+.s-calle:is(.espera,.ronda)::before,.s-calle:is(.espera,.ronda) .s-dia{opacity:0}
+.s-calle.espera::before,.s-calle.espera .s-dia{transition:none}
+.s-calle:is(.espera,.ronda) .s-puerta:not(.hecha,.mal) .s-placa{background:#12102A;color:#B4ABD6}
+.s-calle:is(.espera,.ronda) .s-puerta:not(.hecha,.mal) span{translate:.8em 0}
+.s-calle:is(.espera,.ronda) .s-puerta:not(.hecha) svg{opacity:0;scale:.4}
+.s-calle .s-puerta.mal .s-placa{background:var(--ambar);color:#241300}
+.s-puerta.mal svg{display:none}
+.s-puerta.mal .s-placa::after{display:block}
+.s-puerta.hecha .s-luz{opacity:1;animation:s-enciende .5s linear}
+.s-puerta.mal .s-luz{animation:s-no-prende .9s linear}
+@keyframes s-enciende{0%{opacity:0}18%{opacity:.75}30%{opacity:.25}52%{opacity:1}}
+@keyframes s-no-prende{0%,100%{opacity:0}16%{opacity:.6}26%{opacity:.1}44%{opacity:.45}60%{opacity:0}}
+.s-calle:is(.espera,.ronda) .s-robot{transition:translate var(--anda) cubic-bezier(.45,0,.4,1)}
+.s-calle.espera .s-robot{transition:none}
+.s-calle:is(.espera,.ronda) .s-robot .frente{opacity:0}
+.s-calle.anda-ya .s-robot .anda,.s-calle.mira-ya .s-robot .mira{opacity:1}
+.s-calle.anda-ya .s-robot .anda{animation:s-paso .48s ease-in-out infinite alternate}
+@keyframes s-paso{from{rotate:-1.4deg}to{rotate:1.6deg}}
+/* la luz del farol: un círculo de la calle encendida que va con él. Se mueven dos capas a la vez, una para allá y otra para acá: sin repintar */
+.s-calle:is(.espera,.ronda) .s-farol{display:block;position:absolute;z-index:1;left:0;top:calc(9*var(--u) - 7.6*var(--u));width:calc(8*var(--u));height:calc(8*var(--u));overflow:hidden;opacity:.85;translate:calc((14 + (var(--en,2) - 2)*var(--paso) - .7)*var(--u)) 0;transition:translate var(--anda) cubic-bezier(.45,0,.4,1),opacity .8s;-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent)}
+.s-farol picture{inset:auto;left:0;top:calc(-1.4*var(--u));width:calc(36*var(--u));height:calc(9*var(--u));translate:calc((14 + (var(--en,2) - 2)*var(--paso) - .7)*-1*var(--u)) 0;transition:translate var(--anda) cubic-bezier(.45,0,.4,1)}
+.s-calle.espera .s-farol,.s-calle.espera .s-farol picture{transition:none}
+.s-calle.amanece::before,.s-calle.amanece .s-dia{opacity:1!important}
+.ronda.amanece .s-farol{opacity:0}
+/* ---------- lo que está pasando, en una línea, y el botón de repetir ---------- */
+.s-pie{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;min-height:64px;margin-top:clamp(12px,2vh,20px)}
+.s-dice{margin:0;color:var(--tinta);font-size:clamp(19px,1.5vw,22px);line-height:1.35;text-wrap:balance}
+.s-dice b{font-family:var(--d)}
+.s-dice time{color:var(--suave);font-variant-numeric:tabular-nums}
+.s-dice.cambia{animation:enciende .25s linear}
+/* ---------- el informe, en papel, y lo que hay que saber ---------- */
+.s-abajo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);align-items:start;margin-top:clamp(24px,4vh,44px)}
+.s-parte{padding:clamp(22px,2.6vw,38px);border-radius:12px;background:var(--papel);color:var(--noche-tinta)}
+.b-sec .s-parte h3{margin:0 0 8px;font-size:clamp(25px,2.1vw,31px)}
+.s-parte ol{list-style:none;margin:0;padding:0}
+.s-parte li{padding:14px 0;border-top:1px solid #E2D5C1}
+.s-parte li:first-child{border-top:0}
+.s-parte p{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:0 12px;align-items:baseline;margin:0;font-size:17.5px;line-height:1.4}
+.s-parte time{color:#5A5070;font-size:16px;font-variant-numeric:tabular-nums}
+.s-parte b{display:block;font:700 19.5px/1.25 var(--d);letter-spacing:-.01em}
+.s-parte em{font-style:normal;font-weight:700;color:#1E6B3A}
+.s-parte em.mal{color:#8F4A00}
+.s-parte .s-arreglo{margin-top:8px}
+.s-parte .s-total{display:block;padding-top:16px;border-top:2px solid var(--noche-tinta);font-weight:700}
+.s-lado .b-lista{grid-template-columns:minmax(0,1fr);gap:26px}
+.s-otra{margin:26px 0 0;color:var(--suave);max-width:34em}
+.s-otra+.s-otra{padding-top:22px;margin-top:22px;border-top:1px solid var(--linea2);font-size:16.5px}
+.s-otra a{color:var(--tinta);text-underline-offset:4px}
+.s-ya{flex:none;min-height:44px;padding:0 16px;border:1.5px solid var(--linea2);border-radius:12px;background:none;color:var(--tinta);font:700 15.5px/1 var(--t);cursor:pointer;transition:background .2s,border-color .2s}
+.s-ya:hover{border-color:var(--tinta)}
+/* ---------- en el teléfono la cámara va con él: se ve una casa y media, y la calle pasa por detrás ---------- */
+@media (max-width:820px){
+  .s-calle{--u:clamp(48px,13.6vw,70px);height:calc(8.9*var(--u))}
+  .s-plano{bottom:calc(-.8*var(--u));margin-left:0;translate:calc((18 + (var(--en,2) - 2)*var(--paso))*-1*var(--u)) 0}
+  .s-calle:is(.espera,.ronda) .s-plano{transition:translate var(--anda) cubic-bezier(.45,0,.4,1)}
+  .s-calle.espera .s-plano{transition:none}
+  .s-abajo{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .s-pie{flex-direction:column;align-items:flex-start}
+  .s-dice{min-height:2.7em}
+  .s-parte{padding:22px 16px}
+  .s-parte p{grid-template-columns:46px minmax(0,1fr) auto;gap:0 8px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){.s-calle *,.s-calle::before,.s-dice{transition:none!important;animation:none!important}}
