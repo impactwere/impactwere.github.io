@@ -152,12 +152,12 @@ async function graba(O) {
   rotulo(G.hecho || ['Cita guardada', 'Cambiarla o anularla es igual de fácil']); await corre(2300);
 
   // ==================== el panel, dos veces: en el móvil y en el ordenador
-  await p.evaluate((ks) => { for (const k of ks) localStorage.setItem(`${k}:soloPanel`, '1'); localStorage.setItem('soloPanel', '1'); }, [O, O.replace('-infantil', '')]);
   const suDia = (r.t.match(/\d{1,2}\/\d{1,2}/) || [])[0]; let esta = false;
   const panel = async (k) => {
     await abre(`${U}panel/`); await sin(600);
     if (await p.$('form button[type=submit]')) { await p.evaluate(() => document.querySelector('form button[type=submit]').click()); await espera(500); await sin(1200); }   // la puerta de entrada no se graba: no cuenta nada
     await p.evaluate(() => [...document.querySelectorAll('#pestanas button')].find((x) => x.getClientRects().length)?.click()); await sin(500);   // siempre desde la primera pestaña: el panel recuerda la última
+    await p.evaluate(() => { if (!document.body.classList.contains('solo-panel')) document.getElementById('vistaPanel')?.click(); }); await sin(400);   // sin el simulador de chat al lado: aquí se enseña el panel
     tramo(k); await corre(250); rotulo(['Todo llega a tu panel', 'Desde el ordenador o desde el móvil']); await corre(1500);
     for (const id of G.panel || ['agenda', 'sala', 'clientes']) {
       const hay = await p.evaluate((x) => { const e = [...document.querySelectorAll(`#pestanas [data-g="${x}"], #pestanas [data-p="${x}"]`)].find((y) => y.getClientRects().length); e?.setAttribute('data-vp', x); return !!e; }, id);
