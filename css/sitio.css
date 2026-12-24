@@ -1,13 +1,17 @@
 /* Noche en el mostrador: casi negro azulado, un rojo cálido de marca y un color por plantilla.
    Secciones: portada con el móvil en órbita · servicios · plantillas con sus vídeos · el panel · trabajos · cómo trabajamos · seguridad · mantenimiento · quiénes somos · contacto.
    Fondo: rejilla de puntos y burbujas de chat. Iconos propios (iconos/*.png) en la órbita, la cinta y las tarjetas, teñidos con CSS. */
+/* mientras llegan las letras: la del teléfono, estirada a la medida de las nuestras, para que nada salte al cambiarlas */
+@font-face{font-family:"iw titular";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");font-weight:500 800;size-adjust:92.8%;ascent-override:100.2%;descent-override:29.1%;line-gap-override:0%}
+@font-face{font-family:"iw texto";src:local("Arial"),local("ArialMT"),local("Roboto");font-weight:400;size-adjust:98.9%;ascent-override:96.1%;descent-override:29.3%;line-gap-override:0%}
+@font-face{font-family:"iw texto";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");font-weight:700;size-adjust:99.5%;ascent-override:95.5%;descent-override:29.1%;line-gap-override:0%}
 :root{--fondo:#06040C; --fondo2:#0B0716; --capa:#120C22; --capa2:#19112E; --linea:#251A3F; --linea2:#36265C;
   --tinta:#F1EDFA; --suave:#A99CC4; --tenue:#8C80B0;
   --led:#9D4DFF; --led2:#C59BFF; --wa:#25D366;
   --gym:#A07BE0; --auto:#5B9BF2; --rest:#52BE7E; --pelu:#E07CC0;
   --este:#F4A38C; --fisio:#3CC6C0; --dental:#8ED8F8; --vet:#E5B567; --clin:#F07070; --acad:#C9E26A; --opt:#9C8CFF; --taller:#FF8A3D; --escuela:#FFD84D; --t-suple:#FF7A3D; --t-moda:#5FBF8A; --t-perfu:#E07FA8; --t-alim:#F0B93A;
   --wa-fondo:#0B141A; --wa-capa:#1F2C34; --wa-yo:#005C4B; --wa-txt:#E9EDEF; --wa-gris:#8696A0; --wa-link:#53BDEB;
-  --d:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif; --t:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --d:"Bricolage Grotesque","iw titular",ui-sans-serif,system-ui,sans-serif; --t:"Atkinson Hyperlegible","iw texto",ui-sans-serif,system-ui,sans-serif;
   --ancho:1180px; --c:var(--gym); --mx:50vw; --my:30vh;
   color-scheme:dark;}
 *{box-sizing:border-box}

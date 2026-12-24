@@ -304,7 +304,8 @@
   .p-entrada{grid-template-columns:minmax(0,1fr)}
   /* la muestra se queda arriba mientras se eligen las piezas, así se ve cada cambio; lo que incluye cada una se lee al encenderla */
   .p-monta{display:block}
-  .p-tel{z-index:2;top:112px;margin:26px auto 24px;width:min(100%,340px);height:clamp(236px,42svh,350px)}
+  .p-tel{z-index:2;top:112px;margin:26px auto 184px;width:min(100%,340px);height:clamp(236px,42svh,350px)}   /* 24 px y otros 160: así se suelta antes de llegar al botón y no lo tapa */
+  .p-monta .p-piezas{margin-top:-160px}
   .p-tel::before{content:"";position:absolute;inset:-24px -50vw -14px;z-index:-1;background:linear-gradient(var(--fondo) 92%,transparent)}
   .tel-base{padding-top:34px}
   .p-tel .tel-base{padding-bottom:18px}
@@ -338,11 +339,13 @@
 }
 @media (max-width:620px){
   /* en el teléfono: el nombre y su estado arriba, y debajo las barras a todo lo ancho */
-  .p-dia{margin-inline:-8px;padding:22px 18px;border-radius:20px}
+  .p-dia{display:flex;flex-direction:column;margin-inline:-8px;padding:22px 18px;border-radius:20px}
+  .mon-cab{display:contents}   /* primero el día y debajo el botón de repetirlo */
+  .b-sec .mon-cab h3{margin-bottom:14px}
   .mon-lista li{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;padding:9px 0}
   .mon-horas{grid-area:2/1/auto/span 2;height:22px}
   .mon-ejes{margin-inline:0}
-  .mon-ya{width:100%}
+  .mon-ya{order:1;margin-top:20px}
   .b-lista.tres{grid-template-columns:minmax(0,1fr)}
   .p-mercado>li{grid-template-columns:minmax(0,1fr) 116px;gap:0 18px}
   .p-mercado ul{margin-top:14px}
