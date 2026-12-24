@@ -970,9 +970,10 @@ def esc_escaparate():
     for x in (-1.9, 0, 1.9):
         foco_rotulo(x, F - .05, 3.98)
     luz_area((0, F - .1, Z + H / 2), W * .9, H * .9, 70, '#EADFFF', rot=(math.radians(90), 0, 0))
-    persona(-1.05, F - 1.7, '#D99A55', pelo='#2A1B12', falda='#3A3550', giro=math.pi - .3)      # miran al escaparate, de espaldas a nosotros
-    persona(-.35, F - 1.55, '#B93A32', pelo='#D9A24A', falda='#2F5A86', alto=1.6, giro=math.pi - .1)
-    persona(2.05, F - 1.75, '#7FB7BE', pelo='#7A3B1E', falda='#5C5768', alto=1.74, giro=math.pi + .35)
+    # miran al escaparate, de espaldas a nosotros. Son bajitos y van a la derecha: así no tapan el titular de la web de detrás
+    robot(1.3, F - 1.6, k=.8, giro=math.pi - .12)
+    persona(2.05, F - 1.55, '#D99A55', pelo='#4A2F22', falda='#2F5A86', alto=1.12, giro=math.pi + .22)
+    perro(-2.75, F - 1.7, k=.95)
     for x in (-3.75, 3.75):
         farola(x, F - 2.75)
 

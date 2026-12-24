@@ -862,7 +862,7 @@ def casa(bx, w, h, m, cols=2, pta=0, remate='tejado', tipo='balcon', carp=None, 
 
 
 # ---------------------------------------------------------------- el robot de la web, el mismo modelo que en la tarjeta
-def robot(x, y, z=.16, k=1.0):
+def robot(x, y, z=.16, k=1.0, giro=0):
     antes = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(AQUI, 'robot.glb'))
     nuevos = [o for o in bpy.data.objects if o not in antes]
@@ -889,7 +889,7 @@ def robot(x, y, z=.16, k=1.0):
             bpy.data.objects.remove(o)
     pts = [mundo[o] @ Vector(v) for o in mallas if o not in brazo for v in o.bound_box]
     lo, hi = [min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]
-    M = Matrix.Translation((x, y, z)) @ Matrix.Scale(1.46 * k / (hi[2] - lo[2]), 4) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(giro, 4, 'Z') @ Matrix.Scale(1.46 * k / (hi[2] - lo[2]), 4) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
     for o in mallas:
         o.matrix_world = M @ mundo[o]
         if o.name not in col.objects:
