@@ -46,15 +46,16 @@ async function arranca() {
   const cajaP = new THREE.Box3().setFromObject(malla || modelo);
   const anchoP = cajaP.max.x - cajaP.min.x, altoP = cajaP.max.y - cajaP.min.y;
   const ANCHO_PX = 300, ALTO_PX = Math.round(ANCHO_PX * altoP / anchoP);
+  const ALTO_MOVIL = caja.max.y - caja.min.y;
+
+  await gl.compileAsync(escena, camara);   // sin parar la página, como en js/entorno3d.js
+  // la pantalla cambia de medida y de sitio aquí, ya con el modelo listo: antes de la espera se veía descolocada sobre el móvil de CSS
   pantalla.style.width = ANCHO_PX + 'px'; pantalla.style.height = ALTO_PX + 'px';
   pantalla.style.borderRadius = Math.round(ANCHO_PX * 0.112) + 'px';
   const obj = new CSS3DObject(pantalla);
   obj.position.set((cajaP.min.x + cajaP.max.x) / 2, (cajaP.min.y + cajaP.max.y) / 2, cajaP.max.z + 0.01);
   obj.scale.setScalar(anchoP / ANCHO_PX);
   raiz.add(obj);
-  const ALTO_MOVIL = caja.max.y - caja.min.y;
-
-  await gl.compileAsync(escena, camara);   // sin parar la página, como en js/entorno3d.js
   escenario.prepend(lienzo); escenario.classList.add('en3d');
 
   // ---------- tamaño: el móvil ocupa lo mismo que ocupaba el de CSS ----------
