@@ -1,4 +1,4 @@
-/* Vídeo de presentación de la portada (index.html #video): 1080p en el ordenador y 720p en el móvil (dos <source>).
+/* Vídeo de presentación de la portada (index.html #video): 1080p en el ordenador, 720p en la tableta y el vertical en el móvil de pie (tres <source>).
    No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, al enfocarlo o pulsarlo,
    empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js). */
 (() => {

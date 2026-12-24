@@ -86,6 +86,9 @@
   paseo.addEventListener('playing', () => paseo.classList.add('puesto'));
   new IntersectionObserver((es) => { aLaVista = es[0].isIntersecting; pasea(); }, { threshold: .35 }).observe($('plVitrina'));
   function cambiaFoto(im, src) { im.classList.add('cambia'); const fin = () => im.classList.remove('cambia'); im.onload = fin; im.onerror = fin; im.src = src; if (im.complete) fin(); }
+  // con el móvil de pie se enseña el vertical; si se gira sin estar viéndolo, se cambia
+  const dePie = matchMedia('(max-width: 720px) and (orientation: portrait)');
+  dePie.addEventListener('change', () => { if (v.paused && actual) pintaVideo(N[actual]); });
   function pintaVideo(n) {
     $('video').hidden = !!n.tienda;
     const avisos = { tareas: n.tareas, nombre: `Panel · ${n.marca}` };
@@ -93,15 +96,16 @@
     $('plGuiaNombre').textContent = n.tienda ? 'tu tienda' : `tu ${n.palabra}`;
     if (n.tienda) { v.pause(); return; }
     $('plVidNombre').textContent = una(n);
-    $('plVidTxt').textContent = `En el vídeo: ${n.que}. Grabación de pantalla con datos de demostración (${n.dur}).`;
+    $('plVidTxt').textContent = `En el vídeo: ${n.que}. Son grabaciones de esta misma plantilla, con datos inventados.`;
     $('plPlayTxt').textContent = 'Ver el vídeo';
     $('plPlay').setAttribute('aria-label', `Ver el vídeo de ${n.nombre.toLowerCase()}`);
-    v.setAttribute('aria-label', `Vídeo de la plantilla de ${n.nombre.toLowerCase()}, ${n.dur}`);
+    v.setAttribute('aria-label', `Vídeo de la plantilla de ${n.nombre.toLowerCase()}`);
     $('tPreviaImg').style.backgroundImage = `url(video/miniaturas/${n.video}.jpg)`;
-    if (v.getAttribute('src') === `video/${n.video}.mp4` || v.dataset.memoria === `video/${n.video}.mp4`) return;
+    const cual = `video/${n.video}${dePie.matches ? '-m' : ''}`;
+    if (v.getAttribute('src') === `${cual}.mp4` || v.dataset.memoria === `${cual}.mp4`) return;
     v.pause(); panel.classList.remove('suena', 'en-marcha'); $('plAviso').hidden = true;
     panel.classList.add('cambia');
-    setTimeout(() => { delete v.dataset.memoria; v.poster = `video/${n.video}.jpg`; v.src = `video/${n.video}.mp4`; v.load(); panel.classList.remove('cambia'); pintaTiempo(); }, 220);
+    setTimeout(() => { delete v.dataset.memoria; v.poster = `${cual}.jpg`; v.src = `${cual}.mp4`; v.load(); panel.classList.remove('cambia'); pintaTiempo(); }, 220);
   }
   function elige(k, { foco = false, marca = true, mueve = true, salto = false } = {}) {
     if (!N[k]) return;

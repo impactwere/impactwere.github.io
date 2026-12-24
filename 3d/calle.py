@@ -957,8 +957,8 @@ def esc_trastienda():
     luz_area((3.2, .2, 2.6), 1.6, 1.6, 11, '#C77BFF', rot=(math.radians(64), 0, math.radians(58)))
 
 
-def esc_escaparate():
-    W, H, Z = 5.6, 2.94, .62      # 960 x 504, como las capturas de las webs de ejemplo
+def esc_escaparate(alto=''):
+    W, H, Z = (2.7, 4.8, .62) if alto else (5.6, 2.94, .62)      # como las capturas de las webs de ejemplo: 9:16 (el vídeo vertical) o 960 x 504
     m = mat('fach_e', '#6E4672', varia=.05)
     muro(16, 7, [(0, Z, W, H)], (0, F, 0), m, .35)
     caja((16, .1, .4), (0, F - .04, 0), mat('zoc_e', '#4A2D52'), .015)
@@ -967,14 +967,14 @@ def esc_escaparate():
     caja((W + .5, .34, .08), (0, F - .08, Z - .2), PIEDRA(), .015)
     caja((W, .01, H), (0, F + .02, Z), hueco_transparente(), 0)
     marca_rect('escaparate', -W / 2, W / 2, Z, Z + H, F + .02)
-    for x in (-1.9, 0, 1.9):
-        foco_rotulo(x, F - .05, 3.98)
+    for x in (-.75, .75) if alto else (-1.9, 0, 1.9):
+        foco_rotulo(x, F - .05, Z + H + .42)
     luz_area((0, F - .1, Z + H / 2), W * .9, H * .9, 70, '#EADFFF', rot=(math.radians(90), 0, 0))
     # miran al escaparate, de espaldas a nosotros. Son bajitos y van a la derecha: así no tapan el titular de la web de detrás
-    robot(1.3, F - 1.6, k=.8, giro=math.pi - .12)
-    persona(2.05, F - 1.55, '#D99A55', pelo='#4A2F22', falda='#2F5A86', alto=1.12, giro=math.pi + .22)
-    perro(-2.75, F - 1.7, k=.95)
-    for x in (-3.75, 3.75):
+    robot(.72 if alto else 1.3, F - 1.6, k=.8, giro=math.pi - .12)
+    persona(1.42 if alto else 2.05, F - 1.55, '#D99A55', pelo='#4A2F22', falda='#2F5A86', alto=1.12, giro=math.pi + .22)
+    perro(-1.2 if alto else -2.75, F - 1.7, k=.95)
+    for x in () if alto else (-3.75, 3.75):
         farola(x, F - 2.75)
 
 
@@ -1240,13 +1240,14 @@ VISTAS = {  # ancho del encuadre en metros sobre la fachada, alto, centro x, bas
     'oficio': (7.0, 9.0, 0, -1.05),       # justo el ancho del local: puestos en fila forman una calle
     'trastienda': (4.2, 2.7, 0, .32),
     'escaparate': (9.6, 5.6, 0, -.95),
+    'escaparate:alto': (4.05, 7.2, 0, -.62),      # para el vídeo vertical
     'reparto': (10.4, 5.2, 0, -1.5),
     'cine': (10.0, 5.6, 0, -.95),
     'sitio': (36.0, 12.9, 0, -2.75),
     'tienda': (7.0, 12.9, 0, -2.75),
     **VISTAS_BARRIO,
 }
-AW, AH, CX, BZ = VISTAS[CLASE]
+AW, AH, CX, BZ = VISTAS.get(VISTA) or VISTAS[CLASE]
 D, HC = (44, 9.5) if CALLE else (30, 3.2) if OFICIO else (9, 1.75) if VISTA == 'trastienda' else CAMARAS_BARRIO.get(CLASE, (26, 2.6))
 cam = bpy.data.cameras.new('cam')
 co = bpy.data.objects.new('cam', cam)

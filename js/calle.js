@@ -162,7 +162,7 @@
   q('.c-luz').forEach((e) => io.observe(e));
 
   // ---------- el escaparate y la trastienda siguen al oficio que se está viendo ----------
-  const enlaceE = document.getElementById('escEnlace'), fotoE = document.getElementById('escFoto'), pieE = document.getElementById('escPie');
+  const enlaceE = document.getElementById('escEnlace'), fotoE = document.getElementById('escFoto'), pieE = document.getElementById('escPie'), altaE = document.getElementById('escAlta');
   const semana = document.getElementById('semana'), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   let puesta = fotoE.getAttribute('src');
   function escaparate(k) {
@@ -170,8 +170,8 @@
     enlaceE.href = pieE.href = o.web; enlaceE.setAttribute('aria-label', `Abrir la web de ejemplo: ${o.nombre.toLowerCase()}`);
     pieE.textContent = `Abre esta web de ejemplo: ${o.nombre.toLowerCase()}`;
     if (ruta === puesta) return; puesta = ruta;
-    const n = new Image(); n.src = ruta;   // si mientras carga se elige otro oficio, esta ya no se pone
-    n.decode().then(() => { if (ruta !== puesta) return; fotoE.classList.add('fuera'); setTimeout(() => { if (ruta !== puesta) return; fotoE.src = ruta; fotoE.classList.remove('fuera'); }, reducido ? 0 : 420); }).catch(() => {});
+    const n = new Image(), alta = `previa/${o.video}-m.webp`; n.src = matchMedia(altaE.media).matches ? alta : ruta;   // si mientras carga se elige otro oficio, esta ya no se pone
+    n.decode().then(() => { if (ruta !== puesta) return; fotoE.classList.add('fuera'); setTimeout(() => { if (ruta !== puesta) return; altaE.srcset = alta; fotoE.src = ruta; fotoE.classList.remove('fuera'); }, reducido ? 0 : 420); }).catch(() => {});
   }
   function agenda(k) {
     const [, linea] = DEMOS[k].panel, texto = linea.toLowerCase();
@@ -185,10 +185,6 @@
   }
   addEventListener('iw-oficio', (e) => { escaparate(e.detail); agenda(e.detail); });
   if (typeof DEMOS === 'object') { escaparate(plantillaActiva); agenda(plantillaActiva); }
-
-  // ---------- el cine: al darle al vídeo, baja la luz de la plaza ----------
-  const video = document.getElementById('presentaVideo'), publico = document.querySelector('.c-publico');
-  if (video && publico) { video.addEventListener('playing', () => { publico.style.opacity = .35; }); for (const t of ['pause', 'ended']) video.addEventListener(t, () => { publico.style.opacity = ''; }); }
 
   // ---------- el amanecer: al llegar, sube la persiana del visitante y el robot saluda ----------
   const alba = document.querySelector('.c-amanecer');
