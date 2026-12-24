@@ -518,6 +518,21 @@ const PERSONAS = {
   piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web, intenta hacer trampa y compara la web con ruido y sin él', (b) => tocaPiezas(b, 390, 664)],
   piezaspc: ['Y Tomás hace lo mismo en el ordenador', (b) => tocaPiezas(b, 1366, 768)],
   // ---------------------------------------------------------------------------------------------
+  cita: ['Sara llega de Google a la página del asistente y mira, en el móvil, cómo da una cita', async (b) => {
+    const V = 'video[data-sola]', va = (p, y) => p.evaluate((s, sitio) => sitio ? document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }) : scrollTo({ top: 0, behavior: 'instant' }), V, y);
+    const p = await pestana(b, { ancho: 390, alto: 664 }); await abre(p, 'asistente-whatsapp');
+    ok(await p.$eval(V, (v) => v.paused && v.readyState === 0), 'al abrir, el vídeo no se descarga');
+    await va(p, 1); ok(await p.waitForFunction((s) => document.querySelector(s).currentTime > .2, { timeout: 15000 }, V).then(() => true, () => false), 'al llegar a él empieza solo');
+    ok(await p.$eval(V, (v) => v.muted && v.controls && v.getBoundingClientRect().height < innerHeight), 'sin sonido, con sus botones y entero en la pantalla');
+    await va(p, 0); await espera(700); ok(await p.$eval(V, (v) => v.paused), 'si se va, el vídeo le espera');
+    await va(p, 1); await espera(900); ok(await p.$eval(V, (v) => !v.paused), 'al volver, sigue');
+    await p.$eval(V, (v) => v.pause()); await espera(300); await va(p, 0); await espera(500); await va(p, 1); await espera(900);
+    ok(await p.$eval(V, (v) => v.paused), 'si lo para, se queda parado');
+    sinErrores(p, 'con el vídeo de la cita'); await p.close();
+    const q = await pestana(b, { ancho: 390, alto: 664, movimientoReducido: true }); await abre(q, 'asistente-whatsapp'); await va(q, 1); await espera(1500);
+    ok(await q.$eval(V, (v) => v.paused), 'con «reducir movimiento» no empieza solo'); await q.close();
+  }],
+  // ---------------------------------------------------------------------------------------------
   apartados: ['Rosa abre cada página, ve solo su portada y al bajar encuentra los apartados colgados de la cabecera', async (b) => {
     const cajon = (p) => p.evaluate(() => { const c = document.querySelector('.b-indice'); return c && getComputedStyle(c).visibility === 'visible' && c.classList.contains('sale'); });
     for (const [ancho, alto] of [[390, 844], [1366, 768]]) {
