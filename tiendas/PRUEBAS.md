@@ -1,7 +1,7 @@
 # Pruebas de una tienda (AJ7 y plantillas)
 
 `bash tiendas/bateria.sh` lanza todo en serie: 21 pruebas de navegador (tienda y portal) y 9 del asistente. Necesita el
-servidor estático en `http://localhost:8766` (`python -m http.server 8766` desde la raíz del repositorio) y Chrome.
+servidor estático en `http://localhost:8766` (`python pruebas/servidor.py . 8766` desde la raíz del repositorio; con `python -m http.server` se atasca y las páginas no llegan a abrirse) y Chrome.
 Las del servidor de AJ7 están en `Proyectos/AJ7 Fitness/Servidor/pruebas/` y arrancan su propio servidor.
 
 ## Qué cubre cada una
@@ -12,6 +12,7 @@ Las del servidor de AJ7 están en `Proyectos/AJ7 Fitness/Servidor/pruebas/` y ar
 | `prueba-pagos.mjs` | 24 compras: cada forma de pago (también Google Pay / Apple Pay y PayPal) con envío y con recogida (total, gastos, estado, stock, portal) |
 | `prueba-portal`, `-admin`, `-acceso`, `-logs`, `-seguridad`, `-cupones`, `-legal`, `-planes`, `-estres` | El portal de gestión |
 | `prueba-asistente.cjs` y demás `.cjs` | Conversaciones del asistente; cada fallo encontrado deja un `caso(...)` de regresión |
+| `prueba-otras-tiendas.cjs` | Las cuatro tiendas de ejemplo: que ningún asistente diga «undefined», nombre a AJ7 ni hable de suplementos sin venderlos (`--ver` enseña las respuestas). Usa su propia memoria: puede ir a la vez que las demás |
 | `simular.cjs` | Hablar con el asistente desde la consola (lo usan los clientes simulados) |
 
 Las pruebas con servidor (portal en dos pasos, pagos de la web al portal, datos que no se pierden, portal en vivo) están en `Proyectos/AJ7 Fitness/Servidor/pruebas/`; la lista, en su `README.md`.

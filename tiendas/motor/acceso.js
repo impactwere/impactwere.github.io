@@ -30,7 +30,7 @@
     return (window.TO.E().mov || []).filter((m) => /^Portal:/.test(m.txt || '')).sort((a, b) => b.ts - a.ts).map((m) => ({ ts: m.ts, correo: m.correo || m.quien || '—', disp: m.disp || '', resultado: /fallido/.test(m.txt) ? 'fallo' : /bloquead/i.test(m.txt) ? 'bloqueado' : /invitado/.test(m.txt) ? 'invitado' : /^Portal: entra/.test(m.txt) ? 'ok' : m.txt.replace(/^Portal:\s*/, '').replace(/^./, (c) => c.toUpperCase()) }));
   }
   function semillaLog() { // accesos de ejemplo de los últimos días
-    const h = Date.now(); const d = 864e5; const c = (C.email || 'info@tienda.com').replace(/^[^@]+/, 'chechu');
+    const h = Date.now(); const d = 864e5; const c = C.email || 'gestion@tienda.example'; // «.example» no puede ser de nadie
     return [{ ts: h - 3 * 36e5, correo: c, resultado: 'ok', disp: 'Ordenador · Chrome' }, { ts: h - d - 2 * 36e5, correo: c, resultado: 'ok', disp: 'Móvil · Safari' },
       { ts: h - d - 5 * 36e5, correo: 'admin@admin.com', resultado: 'bloqueado', disp: 'Bot automático · bloqueado por exceso de intentos' }, { ts: h - 2 * d, correo: c, resultado: 'fallo', disp: 'Móvil · Safari' }, { ts: h - 2 * d + 6e4, correo: c, resultado: 'ok', disp: 'Móvil · Safari' }];
   }
