@@ -180,9 +180,9 @@ async function graba(O) {
   }
 
   // ==================== el panel, dos veces: en el móvil y en el ordenador
-  const acerca = async (caja) => {
+  const acerca = async (caja, entera) => {      // entera: que quepa todo lo señalado, no solo su principio
     if (caja && !movil) {      // en el ordenador, la cámara se acerca a su fila
-      const { width: W, height: H } = p.viewport(), ancho = Math.min(W, Math.max(820, Math.min(caja[2] * .8, 900))), alto = ancho * H / W, x = Math.max(0, Math.min(W - ancho, caja[0] - 40)), y = Math.max(0, Math.min(H - alto, caja[1] + caja[3] / 2 - alto * .42)), N = Math.round(.8 * FPS);
+      const { width: W, height: H } = p.viewport(), ancho = Math.min(W, Math.max(820, entera ? caja[2] + 90 : Math.min(caja[2] * .8, 900))), alto = ancho * H / W, x = Math.max(0, Math.min(W - ancho, caja[0] - 40)), y = Math.max(0, Math.min(H - alto, caja[1] + caja[3] / 2 - alto * .42)), N = Math.round(.8 * FPS);
       hoja.rotulos.at(-1).arriba = (caja[1] + caja[3] - y) / alto > .72;   // que el rótulo no tape su fila
       for (let i = 1; i <= N; i++) { const k2 = suave(i / N), w = W + (ancho - W) * k2; camara = { x: x * k2, y: y * k2, width: w, height: w * H / W, scale: W / w }; await paso(); }
     }
@@ -212,17 +212,17 @@ async function graba(O) {
     await acerca(caja); await corre(2300); camara = null;
   };
   // lo mismo en las tiendas: su pedido y el producto, con una unidad menos
-  const senala = (sel, x) => p.evaluate(([s, x]) => {
-    const f = s ? document.querySelector(s) : (() => { let e = [...document.querySelectorAll('#cont *')].filter((y) => y.getClientRects().length && y.textContent.includes(x)).at(-1); while (e && e.offsetHeight < 60 && e.parentElement?.id !== 'cont') e = e.parentElement; return e; })();
-    if (!f) return null; f.scrollIntoView({ block: 'center' });
+  const senala = (sel, hasta) => p.evaluate(([s, x, h]) => {      // hasta: lo que tiene que verse a la derecha (el número de stock)
+    const f = [...document.querySelectorAll(s)].find((y) => y.getClientRects().length && (h || y.textContent.includes(x))); if (!f) return null;
+    f.style.scrollMarginTop = '96px'; f.scrollIntoView({ block: f.offsetHeight > innerHeight * .55 ? 'start' : 'center', behavior: 'instant' });
     f.animate([{ boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF33' }, { boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF1f' }], { duration: 900, iterations: 4, direction: 'alternate', easing: 'ease-in-out' });
-    const q = f.getBoundingClientRect(); return [q.left, q.top, q.width, q.height];
-  }, [sel, x]);
+    const q = f.getBoundingClientRect(), d = h && f.querySelector(h); return [q.left, q.top, d ? d.getBoundingClientRect().right - q.left : q.width, q.height];
+  }, [sel, NOMBRE, hasta]);
   const panelTienda = async (k) => {
     await abre(`${U}gestion/`); await sin(900); await p.evaluate(() => document.querySelector('[data-p="hoy"]')?.click()); await sin(400);
     tramo(k); await corre(250); rotulo(['Todo llega a tu panel', 'Desde el ordenador o desde el móvil']); await corre(1500);
-    await clic('[data-p="pedidos"]', 700); let caja = await senala(null, NOMBRE); if (caja) { esta = true; suena('dato'); rotulo(['Aquí está Rocío', 'Pagado y por preparar']); } await acerca(caja); await corre(1900); camara = null;
-    await p.evaluate(() => scrollTo(0, 0)); await clic('[data-p="productos"]', 600); caja = await senala(`#cont tr:has([data-uds="${G.tienda}"])`); if (seco) console.log('  en el panel:', esta, caja); if (caja) { suena('dato'); rotulo(['El stock ya ha bajado', 'Sin apuntar nada a mano']); } await acerca(caja); await corre(2200); camara = null;
+    await clic('[data-p="pedidos"]', 700); let caja = await senala('#cont .ped'); if (caja) { esta = true; suena('dato'); rotulo(['Aquí está Rocío', 'Pagado y por preparar']); } await acerca(caja); await corre(1900); camara = null;
+    await p.evaluate(() => scrollTo(0, 0)); await clic('[data-p="productos"]', 600); caja = await senala(`#cont tr:has([data-uds="${G.tienda}"])`, '.uds-c'); if (seco) console.log('  en el panel:', esta, caja); if (caja) { suena('dato'); rotulo(['El stock ya ha bajado', 'Sin apuntar nada a mano']); } await acerca(caja, 1); await corre(2200); camara = null;
   };
   await (G.tienda ? panelTienda : panel)('mpanel'); hoja.tramos.mfin = ['m', n]; await p.close();
   const ORDENADOR = { width: 1440, height: 810, deviceScaleFactor: 4 / 3 };

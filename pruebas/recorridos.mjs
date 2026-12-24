@@ -173,6 +173,7 @@ const PERSONAS = {
     ok(/tu taller/.test(await texto(p, '#guiaT')) && await p.$$eval('#pLista button', (x) => x.length) > 0, 'la guía habla del taller y su panel tiene avisos que se pueden pulsar');
     await p.evaluate(() => { location.hash = '#tienda-moda'; }); await espera(1800);
     ok(await p.$eval('#plVideo', (e) => e.paused && /video\/tienda-moda(-m)?\.mp4$/.test(e.src)) && /tienda de moda/.test(await texto(p, '#plVideoT')) && /Lona & Hilo/.test(await texto(p, '#plInfo h2')), 'al pasar a una tienda, el vídeo se para y se cambia por el de su compra, y la ficha es la suya', await p.$eval('#plVideo', (e) => e.src));
+    ok(await p.evaluate(() => { const t = document.querySelector('#guia').innerText; return /Pedidos por preparar/.test(t) && !/huecos|clase|Agenda/.test(t) && /camiseta|sudadera|talla/i.test(document.querySelector('#pLista').innerText); }), 'y su panel habla de pedidos y tallas, no de citas');
     await foto(p, '2-plantillas');
     await abre(p, 'contratar');
     ok(!/\d\s?€/.test(await texto(p, 'main')), 'en Contratar no aparece ningún precio');

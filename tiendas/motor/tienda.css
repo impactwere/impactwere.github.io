@@ -1240,6 +1240,7 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .con-escap #avisoCookies{background:var(--tinta);color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 20px 50px -20px rgb(0 0 0/.6)}.con-escap #avisoCookies a{color:inherit}
 /* el aviso, en el ordenador, es una tira de una línea: como tarjeta tapaba los botones de la portada */
 @media (min-width:1101px){.con-escap #avisoCookies{left:0;right:0;bottom:0;max-width:none;margin:0;padding:9px 28px;border-radius:0;flex-wrap:nowrap;justify-content:center;gap:24px;font-size:13.5px}.con-escap #avisoCookies p{flex:0 1 auto}.con-escap #avisoCookies .ck-bt{flex:none;flex-wrap:nowrap}}
+.con-escap [data-ofertas]{white-space:nowrap}
 .con-escap .promo{display:none}   /* lo dicen los datos de la portada, con más sitio */
 @media (prefers-reduced-motion:no-preference){.escap-f img{animation:escap .6s cubic-bezier(.2,0,0,1) both}@keyframes escap{from{opacity:0;transform:translateY(14px)}}}
 @media (max-width:900px){

@@ -146,16 +146,18 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
         <div class="ventana" id="ventana">
           <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span id="vNombre">Panel de tu negocio</span><em><i class="ic" style="--i:url(/iconos/h01-03.png)"></i><b id="vHechos">0 resueltos</b></em></div>
           <div class="v-cuerpo">
-            <div class="v-menu" aria-hidden="true"><b><i class="ic" style="--i:url(/iconos/h02-10.png)"></i>Hoy <em id="pCuenta">0</em></b><span><i class="ic" style="--i:url(/iconos/h02-01.png)"></i>Agenda</span><span><i class="ic" style="--i:url(/iconos/h01-02.png)"></i>Conversaciones</span><span><i class="ic" style="--i:url(/iconos/h01-07.png)"></i>Avisos</span><span><i class="ic" style="--i:url(/iconos/h02-12.png)"></i>Quién hizo qué</span></div>
+            <div class="v-menu" aria-hidden="true"><b><i class="ic" style="--i:url(/iconos/h02-10.png)"></i>Hoy <em id="pCuenta">0</em></b><span data-para="oficio"><i class="ic" style="--i:url(/iconos/h02-01.png)"></i>Agenda</span><span data-para="tienda" hidden><i class="ic" style="--i:url(/iconos/h03-11.png)"></i>Pedidos</span><span><i class="ic" style="--i:url(/iconos/h01-02.png)"></i>Conversaciones</span><span><i class="ic" style="--i:url(/iconos/h01-07.png)"></i>Avisos</span><span><i class="ic" style="--i:url(/iconos/h02-12.png)"></i>Quién hizo qué</span></div>
             <div class="v-lista" id="pLista" aria-label="Avisos de ejemplo del panel"></div>
           </div>
           <div class="v-toast" id="pToast" aria-live="polite"></div>
           <svg class="cursor" id="pCursor" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
         <ul class="b-lista">
-          <li><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien y huecos que se liberan, por orden.</li>
+          <li data-para="oficio"><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien y huecos que se liberan, por orden.</li>
+          <li data-para="tienda" hidden><b>Primero, lo de hoy</b>Pedidos por preparar, productos que se acaban y dudas que esperan respuesta, por orden.</li>
           <li><b>Contestas por el mismo chat</b>Escribes desde el panel y al cliente le llega por WhatsApp. El asistente se aparta mientras hablas tú.</li>
-          <li><b>Los imprevistos, con un botón</b>Si una clase no se da o cierras un día, avisa a los apuntados y deja de ofrecerlo.</li>
+          <li data-para="oficio"><b>Los imprevistos, con un botón</b>Si una clase no se da o cierras un día, avisa a los apuntados y deja de ofrecerlo.</li>
+          <li data-para="tienda" hidden><b>El stock, siempre al día</b>Cada venta lo descuenta. Lo que se agota deja de venderse, y quien lo esperaba recibe un aviso cuando vuelve.</li>
         </ul>
       </div>
     </div>
