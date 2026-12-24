@@ -53,6 +53,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <meta property="og:url" content="https://impactwere.com/servicios.html">
 <link rel="canonical" href="https://impactwere.com/servicios.html">
 <link rel="stylesheet" href="css/paginas.css">
+<script src="js/extras.js" defer></script>
 </head>
 <body class="pagina-servicios">
 <!-- comun:cabecera -->
@@ -99,7 +100,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#servicios">Los seis servicios<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#srv-whatsapp">WhatsApp</a><a href="#srv-tienda">Tienda online</a><a href="#srv-web">Página web</a><a href="#srv-panel">Panel</a><a href="#srv-app">Apps</a><a href="#srv-mant">Mantenimiento</a><a href="#modulos">Funciones</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#srv-whatsapp">WhatsApp</a><a href="#srv-tienda">Tienda online</a><a href="#srv-web">Página web</a><a href="#srv-panel">Panel</a><a href="#srv-app">Apps</a><a href="#srv-mant">Mantenimiento</a><a href="#modulos">Monta tu web</a></div></nav>
 
   <section class="b-sec" id="servicios" aria-labelledby="serviciosT">
     <div class="env b-cab"><h2 id="serviciosT">Qué incluye cada servicio</h2><p class="b-dice">Puedes empezar por uno solo. Si vendes en la web y por WhatsApp, tu equipo ve los pedidos y el stock en el mismo panel.</p></div>
@@ -145,16 +146,32 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 
   <section class="b-sec" id="modulos" aria-labelledby="modulosT">
     <div class="env">
-      <div class="b-cab"><h2 id="modulosT">Lo que puedes añadir a tu web</h2><p class="b-dice">Empieza con lo básico y suma una agenda, un catálogo o una zona de clientes cuando te hagan falta.</p></div>
-      <dl class="p-indice">
-        <div><dt>Para que te encuentren</dt><dd>Datos preparados para Google, horario, mapa y cómo llegar, carta o servicios con precios, fotos de tu negocio y botones para llamar y escribir por WhatsApp.</dd></div>
-        <div><dt>Para reservar</dt><dd>Citas con los huecos libres de verdad, clases con plazas, lista de espera, recordatorios y cambios o anulaciones.</dd></div>
-        <div><dt>Para vender</dt><dd>Catálogo con buscador y filtros, carrito, envío o recogida, tarjeta, Bizum y transferencia, cupones, rebajas y lotes, stock que se descuenta solo y seguimiento del pedido.</dd></div>
-        <div><dt>Cuentas de cliente</dt><dd>Registro, historial de pedidos, puntos y regalos, favoritos, avisos y datos guardados para la próxima compra.</dd></div>
-        <div><dt>Para atender</dt><dd>Asistente dentro de la web, asistente de WhatsApp, formulario con filtro contra el spam, preguntas frecuentes y boletín de novedades.</dd></div>
-        <div><dt>Para tu equipo</dt><dd>Panel de gestión, un usuario por persona con sus permisos, registro de quién hizo qué, estadísticas e invitado de solo lectura.</dd></div>
-        <div><dt>Legal y seguridad</dt><dd>Aviso legal, privacidad y cookies, condiciones de venta y desistimiento, conexión cifrada (HTTPS), copia de seguridad diaria y vigilancia cada hora.</dd></div>
-      </dl>
+      <div class="p-monta" id="monta">
+        <div class="p-monta-cab"><h2 id="modulosT">Monta tu web</h2><p class="b-dice">Enciende lo que te haría falta y mira cómo queda. Puedes empezar con poco y añadir el resto más adelante.</p></div>
+        <!-- la web que se va montando: cada pieza encendida añade su trozo (css/paginas.css; js/extras.js) -->
+        <div class="p-tel" aria-hidden="true">
+          <div class="tel-aviso" data-b="panel"><b>Panel</b>Dos citas nuevas para mañana</div>
+          <div class="tel-pan" id="montaPan">
+            <p class="tel-cab"><b>Tu negocio</b><i></i></p>
+            <div class="tel-base"><strong>Abierto hasta las 20:00</strong><span>Qué hacemos, cuánto cuesta y cómo llegar</span><p><u>Llamar</u><u>Cómo llegar</u></p></div>
+            <div class="tel-b" data-b="reservas"><div><b>Pide tu cita</b><p class="tel-horas"><u>10:00</u><u>11:30</u><u>17:00</u></p></div></div>
+            <div class="tel-b" data-b="tienda"><div><b>Lo más pedido</b><p class="tel-prods"><span><i></i>Lote pequeño<em>18 €</em></span><span><i></i>Lote grande<em>32 €</em></span></p></div></div>
+            <div class="tel-b" data-b="cuentas"><div><b>Hola, Lucía</b><span>120 puntos. Con 150 tienes un regalo</span><i class="tel-puntos"></i></div></div>
+            <p class="tel-pie">Aviso legal · Privacidad · Cookies</p>
+          </div>
+          <div class="tel-chat" data-b="asistente"><span>¿En qué te ayudo?</span><i></i></div>
+        </div>
+        <ul class="p-piezas">
+          <li><label><input type="checkbox" role="switch" data-b="reservas" checked><b>Para reservar</b></label><p>Citas con los huecos libres de verdad, clases con plazas, lista de espera, recordatorios y cambios o anulaciones.</p></li>
+          <li><label><input type="checkbox" role="switch" data-b="tienda"><b>Para vender</b></label><p>Catálogo con buscador y filtros, carrito, envío o recogida, tarjeta, Bizum y transferencia, cupones, rebajas y lotes, stock que se descuenta solo y seguimiento del pedido.</p></li>
+          <li><label><input type="checkbox" role="switch" data-b="cuentas"><b>Cuentas de cliente</b></label><p>Registro, historial de pedidos, puntos y regalos, favoritos, avisos y datos guardados para la próxima compra.</p></li>
+          <li><label><input type="checkbox" role="switch" data-b="asistente"><b>Para atender</b></label><p>Asistente dentro de la web, asistente de WhatsApp, formulario con filtro contra el spam, preguntas frecuentes y boletín de novedades.</p></li>
+          <li><label><input type="checkbox" role="switch" data-b="panel"><b>Para tu equipo</b></label><p>Panel de gestión, un usuario por persona con sus permisos, registro de quién hizo qué, estadísticas e invitado de solo lectura.</p></li>
+          <li class="fija"><p class="p-fija"><b>Para que te encuentren</b><small>Va incluido</small></p><p>Datos preparados para Google, horario, mapa y cómo llegar, carta o servicios con precios, fotos de tu negocio y botones para llamar y escribir por WhatsApp.</p></li>
+          <li class="fija"><p class="p-fija"><b>Legal y seguridad</b><small>Va incluido</small></p><p>Aviso legal, privacidad y cookies, condiciones de venta y desistimiento, conexión cifrada (HTTPS), copia de seguridad diaria y vigilancia cada hora.</p></li>
+        </ul>
+        <div class="p-monta-r"><p id="montaTxt" aria-live="polite">Tu web lleva <b>lo básico y reservas</b></p><a class="boton p" id="montaVa" href="nosotros.html#contacto?monta=reservas">Pedir presupuesto con esto</a></div>
+      </div>
       <p class="b-nota"><b>¿No ves lo tuyo?</b> Dinos qué tarea te quita tiempo y te diremos si podemos resolverla. <a class="c-ir" href="nosotros.html#contacto">Cuéntanos tu idea</a></p>
     </div>
   </section>

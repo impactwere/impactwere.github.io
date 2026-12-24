@@ -38,6 +38,36 @@ async function rellena(p, { nombre = 'Marta Ruiz', negocio = 'Peluquería', serv
   if (mensaje) await p.type('#fMensaje', mensaje);
 }
 
+// las piezas que se tocan (Servicios, Seguridad y Calidad), en un tamaño de pantalla
+async function tocaPiezas(b, ancho, alto) {
+  const p = await pestana(b, { ancho, alto }), donde = `a ${ancho} px`;
+  await abre(p, 'servicios'); await toca(p, '#monta label:has([data-b=tienda])');
+  ok(await llega(p, () => { const t = document.querySelector('.tel-b[data-b=tienda]').getBoundingClientRect(), m = document.querySelector('.p-tel').getBoundingClientRect(), c = document.querySelector('.cab,header').getBoundingClientRect(); return t.height > 80 && m.top >= c.top && m.bottom <= innerHeight + 1 && t.top < m.bottom - 60; }), `${donde}, enciende la tienda y la ve aparecer en la muestra, sin moverse de sitio`);
+  ok(/lo básico, reservas y tienda$/.test(await texto(p, '#montaTxt')), 'el resumen dice lo que lleva', await texto(p, '#montaTxt'));
+  await toca(p, '#monta label:has([data-b=reservas])'); await espera(600);
+  ok(await p.$eval('.tel-b[data-b=reservas]', (e) => e.getBoundingClientRect().height < 2) && /lo básico y tienda$/.test(await texto(p, '#montaTxt')), 'al apagar las reservas, desaparecen de la muestra y del resumen');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#montaVa')]); await espera(1200);
+  ok(await p.evaluate(() => [...document.querySelectorAll('[name=servicios]:checked')].map((x) => x.value).sort().join() === 'Página web,Tienda online' && document.querySelector('#fMensaje').value === 'Quiero una web con tienda online.' && !/monta/.test(location.href)), 'y el formulario ya sabe lo que ha elegido', await p.evaluate(() => `${location.href} ${document.querySelector('#fMensaje').value}`));
+  await abre(p, 'nosotros', '#contacto?monta=<b>x</b>,constructor,tienda');
+  ok(await p.$eval('#fMensaje', (e) => e.value === 'Quiero una web con tienda online.'), 'si alguien cambia el enlace a mano, solo entran las piezas que existen', await p.$eval('#fMensaje', (e) => e.value));
+  await abre(p, 'seguridad');
+  for (const [n, dice] of [[1, /89,00/], [2, /de 1 en adelante/], [3, /aviso firmado/], [4, /solo sus pedidos/], [5, /no ejecuta nada/]]) {
+    await toca(p, `label[for=truco${n}]`); await espera(900);
+    const r = await p.evaluate(() => [...document.querySelectorAll('.p-papel')].filter((e) => getComputedStyle(e).visibility === 'visible' && e.offsetHeight).map((e) => e.innerText));
+    ok(r.length === 1 && dice.test(r[0]) && /No cuela/.test(r[0]), `${donde}, truco ${n}: sale solo su papel, con lo que hace el servidor`, r.join(' | '));
+  }
+  await abre(p, 'calidad'); await p.$eval('#compara', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(2700);
+  const mitad = () => p.evaluate(() => { const c = document.querySelector('#compara').getBoundingClientRect(), l = document.querySelector('.r-linea').getBoundingClientRect(); return Math.round(100 * (l.left + l.width / 2 - c.left) / c.width); });
+  ok(await mitad() === 50, `${donde}, la línea se pasea una vez y se queda en el centro`, await mitad());
+  const c = await p.$eval('#compara', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width * .5, r.top + r.height / 2, r.width]; });
+  await p.mouse.move(c[0], c[1]); await p.mouse.down(); await p.mouse.move(c[0] - c[2] * .3, c[1], { steps: 6 }); await p.mouse.up();
+  ok(Math.abs(await mitad() - 20) < 5, 'la arrastra y la línea va detrás', await mitad());
+  await p.focus('#compara input'); await p.keyboard.press('End');
+  ok(await mitad() === 100 && /100 %/.test(await p.$eval('#compara input', (e) => e.getAttribute('aria-valuetext'))), 'y con el teclado llega hasta el final');
+  ok(await p.evaluate((w) => document.documentElement.scrollWidth <= w, ancho), 'nada se sale a lo ancho');
+  sinErrores(p, 'tocándolo todo'); await p.close();
+}
+
 const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   marta: ['Marta, peluquera, entra desde el móvil y quiere pedir la demo', async (b) => {
@@ -246,7 +276,7 @@ const PERSONAS = {
     ok(!(await p.$('#webs')) && !(await p.$('#probada')), 'en Servicios ya no están los ejemplos (ahora en Plantillas) ni el bloque de pruebas');
     ok(!(await p.$('a[href*="trabajos.html"]')), 'ya no queda ningún enlace a la página de trabajos');
     await p.$eval('#modulos', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(400);
-    ok((await p.$$eval('#modulos dt', (l) => l.length)) === 7 && /Cuéntanos tu idea/.test(await texto(p, '#modulos')), 've las funciones que se pueden añadir y cómo pedir otra cosa');
+    ok((await p.$$eval('#modulos .p-piezas>li', (l) => l.length)) === 7 && /Cuéntanos tu idea/.test(await texto(p, '#modulos')), 've las funciones que se pueden añadir y cómo pedir otra cosa');
     // el asistente de la web (abajo a la derecha): contesta, no inventa y deja el WhatsApp preparado; nunca se abre WhatsApp de verdad
     await p.evaluate(() => scrollBy({ top: -80, behavior: 'instant' }));   // al bajar se apartan para dejar leer; al subir un poco, vuelven
     await llega(p, () => getComputedStyle(document.querySelector('#muelle')).opacity === '1');
@@ -484,6 +514,9 @@ const PERSONAS = {
       sinErrores(p, `con el menú en ${donde}`); await p.close();
     }
   }],
+  // ---------------------------------------------------------------------------------------------
+  piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web, intenta hacer trampa y compara la web con ruido y sin él', (b) => tocaPiezas(b, 390, 664)],
+  piezaspc: ['Y Tomás hace lo mismo en el ordenador', (b) => tocaPiezas(b, 1366, 768)],
   // ---------------------------------------------------------------------------------------------
   apartados: ['Rosa abre cada página, ve solo su portada y al bajar encuentra los apartados colgados de la cabecera', async (b) => {
     const cajon = (p) => p.evaluate(() => { const c = document.querySelector('.b-indice'); return c && getComputedStyle(c).visibility === 'visible' && c.classList.contains('sale'); });

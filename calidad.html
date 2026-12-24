@@ -53,6 +53,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <meta property="og:url" content="https://impactwere.com/calidad.html">
 <link rel="canonical" href="https://impactwere.com/calidad.html">
 <link rel="stylesheet" href="css/paginas.css">
+<script src="js/extras.js" defer></script>
 </head>
 <body class="pagina-calidad">
 <!-- comun:cabecera -->
@@ -99,7 +100,22 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#lista">Los seis apartados<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#legal">Legal</a><a href="#negocio">Según tu negocio</a><a href="#accesible">Accesible</a><a href="#privada">Privada y rápida</a><a href="#diseno">Diseño sin ruido</a><a href="#demos">Demos honestas</a><a href="#protocolo">El protocolo</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#ruido">Un ejemplo</a><a href="#legal">Legal</a><a href="#negocio">Según tu negocio</a><a href="#accesible">Accesible</a><a href="#privada">Privada y rápida</a><a href="#diseno">Diseño sin ruido</a><a href="#demos">Demos honestas</a><a href="#protocolo">El protocolo</a></div></nav>
+
+  <!-- la misma web dos veces, una encima de otra; la línea decide cuánto se ve de cada una (js/extras.js) -->
+  <section class="b-sec" id="ruido" aria-labelledby="ruidoT">
+    <div class="env">
+      <div class="b-cab"><h2 id="ruidoT">La misma web, con ruido y sin él</h2><p class="b-dice">Arrastra la línea. Las dos venden el mismo pan; solo una deja verlo.</p></div>
+      <div class="p-ruido" id="compara">
+        <div class="lado bueno" aria-hidden="true"><p class="r-cab"><b>Tu panadería</b><span>Panes</span><span>Encargos</span><span>Dónde estamos</span></p><svg class="r-pan" viewBox="0 0 400 220"><ellipse cx="200" cy="196" rx="176" ry="16" fill="#0002"/><path d="M28 150C28 74 104 30 200 30s172 44 172 120c0 34-26 44-60 44H88c-34 0-60-10-60-44Z" fill="#C97B33"/><path d="M40 140C44 78 112 42 200 42s156 36 160 98c-14-34-78-62-160-62S54 106 40 140Z" fill="#E5A457"/><path d="M96 124c6-30 24-52 48-64M172 118c4-32 18-56 40-70M250 120c2-26 12-46 30-58" fill="none" stroke="#F8DFB4" stroke-width="15" stroke-linecap="round"/></svg><strong>Pan del día, hasta que se acaba</strong><p class="r-txt">Abrimos a las 7:30</p><p class="r-bot"><u>Encargar pan</u></p></div>
+        <div class="lado malo" aria-hidden="true"><p class="r-cab"><b>★ TU PANADERÍA ★</b><span>INICIO</span><span>PRODUCTOS</span><span>NOVEDADES</span><span>BLOG</span><span>CLUB VIP</span></p><p class="r-cinta">¡¡SOLO HOY!! TERMINA EN 00:14:59 · ENVÍO GRATIS · ¡¡SOLO HOY!!</p><svg class="r-pan" viewBox="0 0 400 220"><ellipse cx="200" cy="196" rx="176" ry="16" fill="#0002"/><path d="M28 150C28 74 104 30 200 30s172 44 172 120c0 34-26 44-60 44H88c-34 0-60-10-60-44Z" fill="#C97B33"/><path d="M40 140C44 78 112 42 200 42s156 36 160 98c-14-34-78-62-160-62S54 106 40 140Z" fill="#E5A457"/><path d="M96 124c6-30 24-52 48-64M172 118c4-32 18-56 40-70M250 120c2-26 12-46 30-58" fill="none" stroke="#F8DFB4" stroke-width="15" stroke-linecap="round"/></svg><strong>¡¡EL MEJOR PAN DEL MUNDO!!</strong><p class="r-txt">Líderes en soluciones panaderas integrales para clientes exigentes que buscan la máxima calidad</p><p class="r-bot"><u>COMPRAR YA</u><u>VER MÁS</u><u>¡LLAMA!</u></p><span class="r-oferta">−50 %</span><span class="r-emerge"><b>¡Espera!</b>Suscríbete y no te pierdas nada<u>¡SÍ, QUIERO!</u><small>No, no me gusta el pan</small></span><span class="r-galletas">Usamos 214 cookies para mejorar tu experiencia<u>ACEPTAR TODO</u></span></div>
+        <span class="r-linea" aria-hidden="true"></span>
+        <input type="range" min="0" max="100" value="50" aria-label="Cuánto se ve de la web con ruido" aria-valuetext="50 % con ruido">
+      </div>
+      <p class="p-ruido-n" aria-hidden="true"><span>Con ruido</span><span>Sin ruido</span></p>
+      <p class="oculto">A un lado, una panadería con cuenta atrás, ventana emergente, aviso de cookies y tres botones a la vez. Al otro, la misma con un pan, el horario y un botón para encargar.</p>
+    </div>
+  </section>
 
   <div class="b-sec" id="lista">
     <div class="env p-entrada">

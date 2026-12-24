@@ -99,7 +99,27 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#lista">Las siete medidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#pagos">Pagos</a><a href="#panel">Panel y cuentas</a><a href="#datos">Datos</a><a href="#web">La web</a><a href="#asistente">El asistente</a><a href="#claves">Claves y código</a><a href="#entrega">Antes de entregar</a><a href="#protocolo">El protocolo</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#trampa">Haz trampa</a><a href="#pagos">Pagos</a><a href="#panel">Panel y cuentas</a><a href="#datos">Datos</a><a href="#web">La web</a><a href="#asistente">El asistente</a><a href="#claves">Claves y código</a><a href="#entrega">Antes de entregar</a><a href="#protocolo">El protocolo</a></div></nav>
+
+  <!-- cinco de los ataques que se prueban antes de entregar: solo HTML y CSS, no se manda nada -->
+  <section class="b-sec" id="trampa" aria-labelledby="trampaT">
+    <div class="env">
+      <div class="b-cab"><h2 id="trampaT">Intenta hacer trampa</h2><p class="b-dice">Son cinco de los trucos que probamos antes de entregar. Elige uno y mira qué hace el servidor.</p></div>
+      <fieldset class="p-trucos"><legend class="oculto">Elige un truco</legend>
+          <div><input type="radio" name="truco" id="truco1" checked><label for="truco1">Pagar 1&nbsp;€ por algo de 89&nbsp;€</label>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>precio = 89,00 €</s><b>precio = 1,00 €</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Cobra 89,00&nbsp;€. El precio sale de la base de datos, no de lo que diga el navegador.</p></div></div>
+          <div><input type="radio" name="truco" id="truco2"><label for="truco2">Pedir −1 unidades</label>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>cantidad = 1</s><b>cantidad = −1</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Rechaza el pedido. La cantidad va de 1 en adelante, sin decimales.</p></div></div>
+          <div><input type="radio" name="truco" id="truco3"><label for="truco3">Decir que ya has pagado</label>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>pago = pendiente</s><b>pago = hecho</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>El pedido sigue sin pagar hasta que llega el aviso firmado del banco.</p></div></div>
+          <div><input type="radio" name="truco" id="truco4"><label for="truco4">Mirar el pedido de otra persona</label>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>/pedido/1042</s><b>/pedido/1043</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>No lo enseña. Cada cuenta abre solo sus pedidos.</p></div></div>
+          <div><input type="radio" name="truco" id="truco5"><label for="truco5">Colar código en un comentario</label>
+            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>Muy bueno</s><b>&lt;script&gt;roba()&lt;/script&gt;</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Se queda en texto. El navegador lo enseña tal cual y no ejecuta nada.</p></div></div>
+      </fieldset>
+      <p class="p-trampa-n">Es una simulación para explicarlo: aquí no se manda nada.</p>
+    </div>
+  </section>
 
   <div class="b-sec" id="lista">
     <div class="env p-camara">
