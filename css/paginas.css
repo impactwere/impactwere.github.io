@@ -370,3 +370,7 @@
   .p-tramo b{padding:0}
   .p-recibo{padding-inline:22px}
 }
+
+/* el vídeo de Seguridad y el de Calidad: el reproductor de la portada (css/sitio.css), a lo ancho de la página y de pie en el móvil */
+.b-video{max-width:min(100%,calc((100svh - 150px)*16/9));margin-top:clamp(28px,3.4vw,52px)}
+@media (max-width:720px) and (orientation:portrait){.b-video{aspect-ratio:9/16;max-width:min(100%,calc((100svh - 170px)*9/16))}}

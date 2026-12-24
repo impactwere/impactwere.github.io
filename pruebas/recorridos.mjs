@@ -343,6 +343,23 @@ const PERSONAS = {
   }],
 
   // ---------------------------------------------------------------------------------------------
+  videos: ['Rosa, de una clínica, prefiere ver un vídeo a leer: Seguridad y Calidad, en el portátil, en la tableta y en el móvil de pie', async (b) => {
+    for (const [ancho, alto, cual] of [[1366, 768, ''], [768, 1024, '-720'], [390, 844, '-m']]) for (const pag of ['seguridad', 'calidad']) {
+      const p = await pestana(b, { ancho, alto }), pedidos = [];
+      p.on('request', (r) => { if (/\.mp4/.test(r.url())) pedidos.push(r.url()); });
+      await abre(p, pag); const antes = pedidos.length;
+      await p.$eval('#video', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await llega(p, () => document.querySelector('.presenta-foto').naturalWidth > 0);
+      const foto = await p.$eval('.presenta-foto', (e) => ({ src: e.currentSrc.split('/').pop(), w: e.naturalWidth }));
+      ok(!antes && foto.w > 0 && foto.src === pag + (cual === '-m' ? '-m' : '') + '.webp', `${pag}, ${ancho} px: sale su portada y el vídeo no se descarga al abrir la página`, JSON.stringify({ antes, foto }));
+      await toca(p, '#presentaPlay');
+      const anda = await llega(p, () => document.querySelector('#presentaVideo').currentTime > .5, 15000), v = await p.$eval('#presentaVideo', (e) => ({ src: e.currentSrc.split('/').pop(), dura: e.duration, controles: e.controls, w: e.videoWidth, h: e.videoHeight, caja: e.clientWidth / e.clientHeight }));
+      ok(anda && v.src === `${pag}${cual}.mp4` && v.controles && Math.abs(v.dura - 50.4) < .2, `${pag}, ${ancho} px: al pulsar suena el vídeo que toca, con sus controles`, JSON.stringify(v));
+      ok(Math.abs(v.caja - v.w / v.h) < .02 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${pag}, ${ancho} px: se ve entero, sin recortes`, JSON.stringify(v));
+      sinErrores(p, `en ${pag} con el vídeo`); await p.close();
+    }
+  }],
+
+  // ---------------------------------------------------------------------------------------------
   sin3d: ['Un aparato sin 3D (three.js no llega o no hay WebGL): la web se ve con sus imágenes de reserva', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768, corta: /\/vendor\/three\// });
     for (const pag of ['index', 'servicios', 'seguridad', 'contratar', 'nosotros']) {
