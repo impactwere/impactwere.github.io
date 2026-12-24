@@ -531,7 +531,6 @@ P("straps", "snacks", "Straps de agarre · par", 9.9, "caja", "#e8501a", marca="
                      faq(["como se toma la creatina", "cuanta creatina"], "Como orientación: 3–5 g de creatina al día, todos los días. Manda la etiqueta y, si tienes alguna condición de salud, tu médico."),
                      faq(["horario", "donde estais", "direccion"], "📍 Calle del Deporte, 14. De lunes a sábado, de 10:00 a 14:00 y de 17:00 a 21:00.")]},
     "bloques": [
-        {"tipo": "cinta", "palabras": ["Entrena", "·", "Come bien", "·", "Descansa", "·", "Repite", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Compras con cabeza", "items": [["Te decimos qué te hace falta (y qué no)", "El asistente te orienta según tu objetivo y, si quieres, te atiende una persona."], ["Stock real", "Lo que ves disponible, lo hay. Si se agota, te avisamos cuando vuelve."], ["En casa en 24 h", "Gratis desde 35 €, o lo recoges en tienda."], ["Paga como quieras", "Tarjeta, Bizum, PayPal o contra reembolso."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cuánto tarda el envío?", "24 h en península. Gratis desde 35 €."], ["¿Cómo puedo pagar?", "Tarjeta, Bizum, PayPal o contra reembolso."], ["¿Puedo devolverlo?", "Sí, tienes 14 días si no lo has abierto."]]}],
 }
@@ -586,7 +585,6 @@ P("mochila", "complementos", "Mochila de lona encerada", 89, "bolsa", "#4b5a3a",
                      faq(["pago", "pagar", "tarjeta", "bizum", "paypal"], "💳 Tarjeta, Bizum o PayPal."),
                      faq(["lavar", "lavado", "encoge", "secadora"], "Lava a 30 °C y tiende a la sombra. El algodón viene prelavado: no encoge. La lana merina, mejor a mano o en programa de lana.")]},
     "bloques": [
-        {"tipo": "cinta", "palabras": ["Algodón orgánico", "·", "Hecho cerca", "·", "Hecho para durar", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Menos ropa, mejor hecha", "items": [["Tejidos que duran", "Algodón orgánico de 180 g, felpa perchada, lino europeo y lana merina."], ["Hecho cerca", "Talleres pequeños en España y Portugal que conocemos por su nombre."], ["Cambios de talla gratis", "Durante 30 días. Te mandamos la nueva antes de recoger la otra."], ["Reparamos lo nuestro", "Si se descose, nos lo mandas y lo arreglamos."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cómo sé mi talla?", "Cada prenda tiene sus medidas. Si dudas, pregunta al asistente con tu altura y lo que sueles llevar."], ["¿Puedo cambiar la talla?", "Sí, gratis, durante 30 días."], ["¿Cuánto tarda el envío?", "24-48 h. Gratis desde 60 €."]]}],
 }
@@ -645,7 +643,6 @@ P("estuche", "hogar", "Estuche regalo con 3 miniaturas de 10 ml", 59, "caja", "#
                      faq(["devolucion", "devolver", "cambio"], "↩️ 14 días si el perfume no se ha abierto. Por eso recomendamos empezar por las muestras."),
                      faq(["dura", "duracion", "fijacion"], "Depende de la concentración: un *extracto* dura 8-10 h, un *eau de parfum* 6-8 h y un *eau de toilette* 3-4 h. En piel hidratada dura más.")]},
     "bloques": [
-        {"tipo": "cinta", "palabras": ["Perfumería de autor", "·", "Muestras para probar", "·", "Envuelto para regalo", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Elegir perfume sin oler, bien hecho", "items": [["Te ayudamos a acertar", "Cuéntale al asistente qué te gusta y para cuándo lo quieres. Si prefieres, te atiende una persona."], ["Prueba antes", "Seis muestras por 18 €, que te descontamos si compras."], ["Para regalar", "Envuelto y con una nota a mano, sin coste."], ["Casas pequeñas", "Perfumistas independientes que no verás en todas partes."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Puedo probar antes de comprar?", "Sí, con el set de 6 muestras de 2 ml. Te descontamos su precio si luego compras un perfume."], ["¿Lo envolvéis para regalo?", "Sí, sin coste, con nota a mano si quieres."], ["¿Cuánto tarda?", "24-48 h. Gratis desde 70 €."]]}],
 }
@@ -657,7 +654,7 @@ ALIMENTACION = {
     "tema": {"--marca": "#2f5d3a", "--marca2": "#214429", "--tinta": "#22201b", "--suave": "#69645a", "--fondo": "#fffaf0", "--capa": "#f6eddb", "--linea": "#eadfc8", "--radio": "16px", "--oferta": "#c8432b",
              "--f-titulo": "'Bricolage Grotesque',system-ui,sans-serif", "--f-texto": "'Bricolage Grotesque',system-ui,sans-serif", "--t-peso": "800", "--t-caja": "none", "--t-espacio": "-.03em", "--prod-fondo": "#f6eddb",
              "--cab-fondo": "#fffaf0", "--cab-tinta": "#22201b", "--hero-fondo": "#f3d98b", "--hero-tinta": "#22201b", "--hero-acento": "#c8432b"},
-    "hero": {"h1": "De quien lo hace, <em>a tu cocina</em>", "p": "Aceite, quesos, conservas y miel de productores pequeños. Lo pides hoy y mañana lo tienes, con la cadena de frío que haga falta.", "cta": ["Llenar la despensa", "#catalogo"], "cta2": "¿Qué me recomiendas?", "datos": ["Envío refrigerado", "Gratis desde 49 €", "Lotes para regalar"]},
+    "hero": {"h1": "De quien lo hace, <em>a tu cocina</em>", "p": "Aceite, quesos, conservas y miel de productores pequeños. Lo pides hoy y mañana lo tienes, con la cadena de frío que haga falta.", "cta": ["Llenar la despensa", "#catalogo"], "cta2": "¿Qué me recomiendas?", "datos": ["Envío refrigerado", "Gratis desde 49 €", "Lotes para regalar"]},
     "textos": {"todo": "Toda la despensa"}, "direccion": "Plaza del Mercado, 5 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
     "envio": {"empresa": "mensajería refrigerada", "plazo": "24 h", "coste": 5.9, "gratisDesde": 49, "nota": "Los frescos viajan en caja isotérmica."}, "pagos": ["tarjeta", "bizum", "paypal", "reembolso"],
     "categorias": [
@@ -709,7 +706,6 @@ P("lote-desayuno", "lotes", "Lote Desayuno · 5 productos", 35, "caja", "#c8432b
                      faq(["caduca", "caducidad", "conservar", "cuanto dura"], "Las conservas duran años; el aceite, mejor en 18 meses y lejos de la luz; los quesos, envasados al vacío aguantan 3 meses en nevera."),
                      faq(["pago", "pagar", "tarjeta", "bizum"], "💳 Tarjeta, Bizum, PayPal o contra reembolso.")]},
     "bloques": [
-        {"tipo": "cinta", "palabras": ["Del productor", "·", "A tu mesa", "·", "Sin intermediarios", "·"]},
         {"tipo": "cols", "clase": "tinte", "h2": "Sabemos quién lo hace", "items": [["Productores con nombre", "Cada producto viene de una finca, una quesería o un obrador que hemos visitado."], ["Llega como sale", "Frescos en caja isotérmica, en 24 h."], ["Lotes a tu gusto", "Para regalar o para empresa, con nota escrita a mano."], ["Lo que hay, lo hay", "Stock real: si se acaba la añada, te avisamos cuando llega la nueva."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cómo enviáis los frescos?", "En caja isotérmica con frío, en 24 h."], ["¿Hacéis lotes para empresas?", "Sí, a partir de 10 unidades, con precio especial y nota personalizada."], ["¿Cuánto cuesta el envío?", "Gratis desde 49 €; por debajo, 5,90 €."]]}],
 }
@@ -858,6 +854,19 @@ def cfg_js(c):
     d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.com/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
+def escaparate(c):
+    """El bodegón de la portada (fotos/portada.webp, de 3d/productos.py) con sus tres productos estrella: se pulsan en la foto o en su nombre."""
+    f = os.path.join(RAIZ, *c["carpeta"].split("/"), "fotos", "portada.json")
+    if not os.path.exists(f): return ""
+    d = json.load(open(f, encoding="utf8")); P = {p["id"]: p for p in c["productos"]}; ids = [i for i in d["donde"] if i in P]
+    precio = lambda x: ("%.2f" % x).replace(".", ",").replace(",00", "") + "\u00a0€"
+    zonas = "".join(f'<button class="escap-z" data-ver="{e(i)}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%"></button>' for i, (x, y, w, h) in ((i, d["donde"][i]) for i in ids))
+    def fila(p):
+        a, _, b = p["nombre"].partition(" · ")
+        return f'<li data-escap><button data-ver="{e(p["id"])}"><b>{e(a)}</b>' + (f'<small>{e(b)}</small>' if b else "") + f'<span data-precio-de="{e(p["id"])}">{precio(p["precio"])}' + (f'<s>{precio(p["antes"])}</s>' if p.get("antes") else "") + "</span></button></li>"
+    return (f'<div id="heroVisual" class="escap" role="group" aria-label="Los más vendidos"><div class="escap-f"><img src="fotos/portada.webp" srcset="fotos/portada-m.webp {d["m"]}w, fotos/portada.webp {d["w"]}w" sizes="(max-width: 900px) 100vw, 54vw" width="{d["w"]}" height="{d["h"]}" alt="" fetchpriority="high">{zonas}</div>'
+            f'<ul class="escap-p">{"".join(fila(P[i]) for i in ids)}</ul></div>')
+
 def pagina_tienda(c, prof):
     h = c["hero"]; logo = f'<img src="{e(c["logo"])}" alt="" width="46" height="46">' if c.get("logo") else ""
     if c.get("menu"):
@@ -875,7 +884,7 @@ def pagina_tienda(c, prof):
             for o in c["objetivos"]) + "</div></div></section>")
     else:
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
-    datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"])
+    datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"]); escap = escaparate(c)
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
     pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p><p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
     from urllib.parse import quote as _q
@@ -935,7 +944,7 @@ def pagina_tienda(c, prof):
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
 {f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css{V("marca.css")}">' if c.get("marca") else ""}
 </head>
-<body>
+<body{' class="con-escap"' if escap else ''}>
 {aviso(c)}
 <div class="promo">Envío gratis a partir de {gratis} € · {e(c["envio"]["plazo"])} · Pago seguro</div>
 <header class="cab">
@@ -951,7 +960,7 @@ def pagina_tienda(c, prof):
   <div>{f'<span class="kicker">{e(h["kicker"])}</span>' if h.get("kicker") else ''}<h1{f' class="eco" data-eco="{e(h["eco"])}"' if h.get("eco") else ''}>{h["h1"]}</h1><p>{e(h["p"])}</p>
     <div class="botones">{f'<button class="btn grande" data-cat="">{e(h["cta"][0])}</button>' if c.get("pestanas") else f'<a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a>'}<button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
     {'<ul class="barras">' + "".join(f"<li>{e(x)}</li>" for x in h["barras"]) + '</ul>' if h.get("barras") else f'<ul class="hero-datos">{datos}</ul>'}</div>
-  <div id="heroVisual" aria-label="Productos destacados"></div>
+  {escap or '<div id="heroVisual" aria-label="Productos destacados"></div>'}
 </div></section>
 {cinta_arriba}
 {objs}
@@ -1041,7 +1050,7 @@ def pagina_demo(c, prof):
 </head>
 <body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{'<span class="chip-demo">Propuesta de ImpactWere · demostración con datos inventados</span>' if c.get("propuesta") else '<span class="chip-demo">Datos de demostración</span>'}<span class="hueco"></span>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{'<span class="chip-demo">Propuesta de ImpactWere · demostración con datos inventados</span>' if c.get("propuesta") else '<span class="chip-demo corto">Datos de demostración</span>'}<span class="hueco"></span>
   <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button>{'' if c.get("propuesta") else '<button data-a="reiniciar">Reiniciar demo</button>'}</header>
 <main class="area-demo">
   <section class="col" aria-label="Chats"><h2>Chats</h2><p class="nota">Conversaciones de WhatsApp. El asistente contesta solo; si escribes tú, se pausa en ese chat.</p><div class="contactos" id="contactos"></div></section>
@@ -1090,6 +1099,7 @@ _dilu = os.path.join(RAIZ, "propuestas", "aj7", "arte", "guia"); AJ7["ilus"] = s
 _dnut = os.path.join(AQUI, "datos", "aj7-nutricion.json"); AJ7["nutricion"] = {"p" + k: v for k, v in json.load(open(_dnut, encoding="utf-8")).items()} if os.path.exists(_dnut) else {}
 if AJ7["nutricion"]: AJ7["nutricion"]["pack-def"] = {"tipo": "pack", "partes": ["p174", "p387"]}  # el pack enseña la tabla de cada producto que lleva  # tabla nutricional normalizada (datos/nutricion/datos.py)
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
+for c in (SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION): fotos_mejoradas(c["productos"], c["carpeta"])  # tiendas/<tienda>/fotos/<id>.webp: salen de 3d/productos.py
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
 for c in TODAS:
     destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)

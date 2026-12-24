@@ -2,7 +2,7 @@
    y el del centro es el elegido. Todo lo de abajo se adapta a él:
    - el escaparate: su web detrás del cristal (una captura y, si se puede, un paseo grabado) y su versión de móvil delante;
    - la ficha: qué resuelve, la web y el panel de ejemplo y el enlace para pedirla;
-   - el vídeo de su plantilla (las tiendas no tienen) y los avisos del panel de la guía.
+   - el vídeo de su plantilla (una cita en los oficios y una compra en las tiendas) y los avisos del panel de la guía.
    Los locales los escribe construir.py (<!-- calle:fila -->), en el orden de LISTA.
    Enlaces: plantillas.html#taller, #veterinaria… (el nombre del vídeo o la clave), #tienda-moda o #tiendas (la primera).
    Miniaturas de la barra de avance: video/miniaturas/<vídeo>.jpg, una cada 3 s en mosaico de 10 columnas de 192×108 (ver README). */
@@ -14,7 +14,7 @@
   // ---------- los negocios: los 13 oficios (PLANTILLAS, en js/comun.js) y las 4 tiendas de ejemplo ----------
   const MARCA = { gym: 'Atalaya', auto: 'Rotonda', rest: 'Casa Encina', pelu: 'Malva', este: 'Lirio', fisio: 'Henares', dental: 'Sonrisa Alcarria', vet: 'Huellas', clin: 'Alcarria', acad: 'Alcázar', opt: 'Mirada Clara', taller: 'Motor Henares', escuela: 'Pequeñines' };
   const PUNTOS_TIENDA = ['Catálogo con buscador y categorías', 'Carrito y pago de prueba: no se cobra nada', 'Un asistente que recomienda y resuelve dudas', 'Panel de gestión con pedidos y stock'];
-  const TIENDA = (ruta, nombre, marca, color) => ({ nombre, marca, color, tienda: true, clave: `tienda-${ruta}`, quien: 'Vende por la web y por WhatsApp del mismo almacén', palabra: 'tu tienda',
+  const TIENDA = (ruta, nombre, marca, color) => ({ nombre, marca, color, tienda: true, clave: `tienda-${ruta}`, video: `tienda-${ruta}`, que: 'el escaparate, una compra pagada desde el móvil y el pedido en su panel, con el stock ya descontado', quien: 'Vende por la web y por WhatsApp del mismo almacén', palabra: 'tu tienda',
     web: `tiendas/${ruta}/`, panelUrl: `tiendas/${ruta}/gestion/`, captura: `previa/tienda-${ruta}`, puntos: PUNTOS_TIENDA });
   const N = {};
   for (const k of ORDEN) { const p = PLANTILLAS[k]; N[k] = { ...p, marca: MARCA[k], clave: p.video, panelUrl: `${p.web}panel/`, captura: `previa/${p.video}`, puntos: p.puntos.map(([, x]) => x) }; }
@@ -90,11 +90,9 @@
   const dePie = matchMedia('(max-width: 720px) and (orientation: portrait)');
   dePie.addEventListener('change', () => { if (v.paused && actual) pintaVideo(N[actual]); });
   function pintaVideo(n) {
-    $('video').hidden = !!n.tienda;
     const avisos = { tareas: n.tareas, nombre: `Panel · ${n.marca}` };
     if (window.iwPanel) window.iwPanel(avisos); else window.iwPanelPendiente = avisos;
     $('plGuiaNombre').textContent = n.tienda ? 'tu tienda' : `tu ${n.palabra}`;
-    if (n.tienda) { v.pause(); return; }
     $('plVidNombre').textContent = una(n);
     $('plVidTxt').textContent = `En el vídeo: ${n.que}. Son grabaciones de esta misma plantilla, con datos inventados.`;
     $('plPlayTxt').textContent = 'Ver el vídeo';

@@ -1,6 +1,7 @@
 // Los vídeos de cada plantilla, apaisado (video/<oficio>.mp4) y vertical para el móvil (video/<oficio>-m.mp4): su local de la calle, su web,
 // una cita con el asistente de verdad y la cita en el panel. Aquí se graban las pantallas; las monta previa-video.py.
 //   node previa-video.mjs <base de las webs por oficio> <oficio…> [--seco] [--conserva]     (--seco: solo la conversación, sin grabar; para probar el guion)
+// Las tiendas (tienda-moda…) cuentan una compra en vez de una cita, y viven en esta web: su base es el servidor de esta carpeta.
 // La página se graba con el reloj parado: se adelanta 1/30 s, se fotografía y se repite. Así sale fluido aunque el equipo vaya cargado.
 // Necesita Chrome, ffmpeg, python con numpy, scipy y Pillow y la banda de ../../Plantillas/BASE_plantilla-citas. No envía nada: todo pasa en el navegador.
 import fs from 'node:fs';
@@ -27,7 +28,15 @@ const GUIONES = {
   autoescuela: { marca: 'Rotonda', tu: 'tu autoescuela', baja: ['#tarifas', '#calculadora', '#practicas'], frase: 'quiero matricularme en el carnet de coche', chat: ['La matrícula, sin papeleo', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Matrícula apuntada', 'La oficina la recibe al momento'], cierre: 'listos para matricular',
     dice: [[/fecha de nacimiento/i, '14/03/2004']], elige: '^coche|^10 pr|^\\d+ pr', panel: ['atencion'], revisa: ['Solo cuatro preguntas', 'Nombre, fecha, carnet y prácticas'], ahi: ['Aquí está Rocío', 'La ha apuntado el asistente, no la oficina'] },
 };
-const RUTA = { dental: '/dental-web/', autoescuela: '/autoescuela-web/' };
+// las tiendas de ejemplo: lo que se compra (uno de los tres productos del escaparate) y con qué opción
+const TIENDA = (marca, tu, ver, opcion) => ({ tienda: ver, marca, tu, opcion, baja: ['#inicio', '#inicio 52%'], cierra: 'Tu tienda y tu panel,', cierre: 'listos para vender', rotulo2: ['Cada producto, con su stock', 'Lo que se agota deja de venderse'] });
+Object.assign(GUIONES, {
+  'tienda-suplementos': TIENDA('Forja Nutrición', 'tu tienda deportiva', 'isolate'),
+  'tienda-moda': TIENDA('Lona & Hilo', 'tu tienda de ropa', 'cam-verde', 'M'),
+  'tienda-perfumeria': TIENDA('Ámbar y Lirio', 'tu perfumería', 'rosa'),
+  'tienda-alimentacion': TIENDA('La Despensa de Olmo', 'tu tienda gourmet', 'manchego'),
+});
+const RUTA = { ...Object.fromEntries(['suplementos', 'moda', 'perfumeria', 'alimentacion'].map((t) => [`tienda-${t}`, `/tiendas/${t}/`])), dental: '/dental-web/', autoescuela: '/autoescuela-web/' };
 const NOMBRE = 'Rocío Blanco', FPS = 30;
 const chrome = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find((x) => fs.existsSync(x));
 
@@ -75,12 +84,14 @@ async function graba(O) {
   const G = GUIONES[O]; if (!G) throw new Error(`No hay guion de ${O}`);
   const U = `${BASE}${RUTA[O] || `/oficios-web/${O}/`}`, tmp = fs.mkdtempSync(path.join(os.tmpdir(), `video-${O}-`)), t0 = Date.now();
   const nav = await requiere('puppeteer-core').launch({ executablePath: chrome, headless: 'new', userDataDir: path.join(tmp, 'perfil'), args: ['--no-sandbox', '--hide-scrollbars', '--use-angle=d3d11', '--ignore-gpu-blocklist'], protocolTimeout: 180000 });
-  const fallos = [], hoja = { oficio: O, marca: G.marca, tu: G.tu, cierre: G.cierre || 'listos para dar citas', fps: FPS, tramos: {}, rotulos: [], sonidos: [] };
+  const fallos = [], hoja = { oficio: O, marca: G.marca, tu: G.tu, cierra: G.cierra || 'Tu web y tu asistente,', cierre: G.cierre || 'listos para dar citas', fps: FPS, tramos: {}, rotulos: [], sonidos: [] };
   // cada pista es una pantalla que se graba: w (la web en el ordenador), m (el móvil, de principio a fin) y p (el panel en el ordenador)
   let p, pista, n, movil;
   const abrePista = async (k, vista) => {
     pista = k; n = 0; movil = !!vista.isMobile; fs.mkdirSync(path.join(tmp, k), { recursive: true });
-    p = await nav.newPage(); await p.setViewport(vista); await p.setBypassCSP(true); p.on('pageerror', (e) => fallos.push(e.message)); await p.evaluateOnNewDocument(reloj, '2026-11-25T10:20:00'); await p.bringToFront();
+    p = await nav.newPage(); await p.setViewport(vista); await p.setBypassCSP(true); p.on('pageerror', (e) => fallos.push(e.message)); await p.evaluateOnNewDocument(reloj, '2026-11-25T10:20:00');
+    if (G.tienda) await p.evaluateOnNewDocument((t) => { sessionStorage.setItem(`acceso-panel-${t}`, JSON.stringify({ nombre: 'Equipo', rol: 'admin' })); localStorage.setItem(`cookies-${t}`, JSON.stringify({ mapas: false, ts: Date.now(), aviso: 1 })); }, O.slice(7));   // la puerta del panel y el aviso de cookies no cuentan nada
+    await p.bringToFront();
   };
   const suena = (k) => hoja.sonidos.push({ pista, f: n, k }), rotulo = (t, d) => hoja.rotulos.push({ pista, f: n, t, d }), tramo = (k) => { hoja.tramos[k] = [pista, n]; }, v = (f, ...a) => p.evaluate((g, b) => { self.__v[g](...b); }, f, a);
   // un fotograma: corre el reloj 1/30 s y se guarda la pantalla (camara: el trozo que se ve, para acercarse sin perder nitidez)
@@ -125,18 +136,34 @@ async function graba(O) {
   };
   const web = async () => {      // lo que recorre la cámara: igual en el ordenador y en el móvil
     await corre(movil ? 1100 : 1500);
-    for (const [i, d] of G.baja.slice(0, 2).entries()) { await baja(d); if (i === 0) rotulo(['Todo lo que preguntan, a la vista', 'Servicios, precios y horario'], movil ? null : 2.6); await corre(i === 0 ? 1300 : 1100); }
+    for (const [i, d] of G.baja.slice(0, 2).entries()) { await baja(d); if (i === 0) rotulo(G.rotulo2 || ['Todo lo que preguntan, a la vista', 'Servicios, precios y horario'], movil ? null : 2.6); await corre(i === 0 ? 1300 : 1100); }
+  };
+
+  // ---------- la compra: del escaparate al pago de prueba, tocando lo mismo que tocaría una clienta
+  const pon = (campo, t) => p.evaluate(([c, x]) => { const e = document.querySelector(`#fDatos [name="${c}"]`); e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }, [campo, t]);
+  const compra = async () => {
+    tramo('chat'); rotulo(['Elegir y pagar, sin rodeos', 'Con tarjeta o con Bizum']);
+    await clic(`.escap-p [data-ver="${G.tienda}"]`, 900); if (G.opcion) await clic(`.ficha .vars label:has(input[value="${G.opcion}"])`, 420);
+    await clic('.ficha [data-add]', 1100); await clic('[data-comprar]', 700);
+    await clic('#fDatos [name=nombre]', 80); for (const c of NOMBRE) { await p.keyboard.type(c); suena('tecla'); await corre(34); } await corre(120);
+    for (const [c, t] of [['email', 'rocio@ejemplo.es'], ['tel', '600 000 000'], ['dir', 'Calle Mayor 14'], ['cp', '19001'], ['ciudad', 'Guadalajara']]) { await pon(c, t); await corre(70); }   // como los rellena el móvil, de golpe
+    await corre(350); await clic('#fDatos .btn', 700); await clic('#fEnvio .btn', 800); await clic('#fPago label:has([name=legal]) input', 260); await clic('#fPago .btn', 500);
+    rotulo(['Se paga en la página del banco', 'Aquí es de prueba: no se cobra nada']); await corre(1500); await clic('[data-pagar]', 200);
+    for (let i = 0; i < 60 && !(await p.$('.gracias .num')); i++) await corre(100);
+    const num = await p.$eval('.gracias .num', (e) => e.textContent).catch(() => null); if (!num) throw new Error(`${O}: el pedido no se ha confirmado`);
+    if (seco) console.log('  pedido', num); suena('recibe'); rotulo(['Pedido confirmado', 'Con su número y su fecha de entrega']); await corre(2300);
   };
 
   // ==================== el móvil: la web, la cita con el asistente y el panel
   await abrePista('m', { width: 360, height: 640, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true });
   await p.goto(U, { waitUntil: 'domcontentloaded' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-  await abre(U); await sin(1500); tramo('mweb'); rotulo(['Su web, hecha para el móvil', 'Se lee sin ampliar y se usa con un dedo']); await web(); await baja(0, 900);
+  await abre(U); await sin(1500); tramo('mweb'); rotulo([G.tienda ? 'Su tienda, hecha para el móvil' : 'Su web, hecha para el móvil', 'Se lee sin ampliar y se usa con un dedo']); await web(); await baja(0, 900);
+  let r = { t: '' }; if (G.tienda) await compra(); else {
   await p.evaluate(() => { const e = [...document.querySelectorAll('main [data-chat], header [data-chat], [data-chat]')].find((x) => { const r = x.getBoundingClientRect(); return r.width && r.top > 40 && r.bottom < innerHeight; }) || document.querySelector('.chat-flotante, .chat-flota, .wa-flota'); e?.setAttribute('data-vabre', ''); if (e?.dataset.texto) e.dataset.texto = ''; });   // sin la frase preparada del botón: la escribe la clienta
   await clic('[data-vabre]', 100); tramo('chat'); for (let i = 0; i < 60 && !(await p.evaluate(() => !!window.BOT && !document.getElementById('chat').hidden)); i++) { await espera(150); if (i % 3 === 0) await corre(34); }
   if (!(await p.evaluate(() => !!window.BOT && !document.getElementById('chat').hidden))) throw new Error(`${O}: el chat no se ha abierto`);
   await corre(250); rotulo(G.chat || ['Pide cita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp']);
-  let r = await escribe(G.frase, 700), dicho = 1; const HECHO = /¡Hecho!|✅[^\n]*(confirmad|matr[ií]cula|apuntad|hecho|visita)/i;
+  r = await escribe(G.frase, 700); let dicho = 1; const HECHO = /¡Hecho!|✅[^\n]*(confirmad|matr[ií]cula|apuntad|hecho|visita)/i;
   for (let k = 0; k < 14 && !HECHO.test(r.t); k++) {
     const t = r.t;
     if (dicho === 1 && k > 0) { rotulo(G.revisa || ['Solo ofrece huecos libres', 'Mira la agenda antes de contestar']); dicho = 2; }
@@ -150,8 +177,16 @@ async function graba(O) {
   }
   if (!HECHO.test(r.t)) throw new Error(`${O}: la cita no se cerró. Última respuesta: ${r.t.slice(0, 200)}`);
   rotulo(G.hecho || ['Cita guardada', 'Cambiarla o anularla es igual de fácil']); await corre(2300);
+  }
 
   // ==================== el panel, dos veces: en el móvil y en el ordenador
+  const acerca = async (caja) => {
+    if (caja && !movil) {      // en el ordenador, la cámara se acerca a su fila
+      const { width: W, height: H } = p.viewport(), ancho = Math.min(W, Math.max(820, Math.min(caja[2] * .8, 900))), alto = ancho * H / W, x = Math.max(0, Math.min(W - ancho, caja[0] - 40)), y = Math.max(0, Math.min(H - alto, caja[1] + caja[3] / 2 - alto * .42)), N = Math.round(.8 * FPS);
+      hoja.rotulos.at(-1).arriba = (caja[1] + caja[3] - y) / alto > .72;   // que el rótulo no tape su fila
+      for (let i = 1; i <= N; i++) { const k2 = suave(i / N), w = W + (ancho - W) * k2; camara = { x: x * k2, y: y * k2, width: w, height: w * H / W, scale: W / w }; await paso(); }
+    }
+  };
   const suDia = (r.t.match(/\d{1,2}\/\d{1,2}/) || [])[0]; let esta = false;
   const panel = async (k) => {
     await abre(`${U}panel/`); await sin(600);
@@ -174,16 +209,24 @@ async function graba(O) {
     }, NOMBRE);
     if (seco) console.log('  en el panel:', caja, await p.evaluate(() => [...document.querySelectorAll('#pestanas button, #pestanas a')].filter((x) => x.getClientRects().length).map((x) => `${x.dataset.g || x.dataset.p}:${x.textContent.trim()}`).join(' · ')));
     if (caja) { esta = true; suena('dato'); rotulo(G.ahi || ['Aquí está Rocío', 'La ha apuntado el asistente, no tú']); }
-    if (caja && !movil) {      // en el ordenador, la cámara se acerca a su fila
-      const { width: W, height: H } = p.viewport(), ancho = Math.min(W, Math.max(820, Math.min(caja[2] * .8, 900))), alto = ancho * H / W, x = Math.max(0, Math.min(W - ancho, caja[0] - 40)), y = Math.max(0, Math.min(H - alto, caja[1] + caja[3] / 2 - alto * .42)), N = Math.round(.8 * FPS);
-      hoja.rotulos.at(-1).arriba = (caja[1] + caja[3] - y) / alto > .72;   // que el rótulo no tape su fila
-      for (let i = 1; i <= N; i++) { const k2 = suave(i / N), w = W + (ancho - W) * k2; camara = { x: x * k2, y: y * k2, width: w, height: w * H / W, scale: W / w }; await paso(); }
-    }
-    await corre(2300); camara = null;
+    await acerca(caja); await corre(2300); camara = null;
   };
-  await panel('mpanel'); hoja.tramos.mfin = ['m', n]; await p.close();
+  // lo mismo en las tiendas: su pedido y el producto, con una unidad menos
+  const senala = (sel, x) => p.evaluate(([s, x]) => {
+    const f = s ? document.querySelector(s) : (() => { let e = [...document.querySelectorAll('#cont *')].filter((y) => y.getClientRects().length && y.textContent.includes(x)).at(-1); while (e && e.offsetHeight < 60 && e.parentElement?.id !== 'cont') e = e.parentElement; return e; })();
+    if (!f) return null; f.scrollIntoView({ block: 'center' });
+    f.animate([{ boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF33' }, { boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF1f' }], { duration: 900, iterations: 4, direction: 'alternate', easing: 'ease-in-out' });
+    const q = f.getBoundingClientRect(); return [q.left, q.top, q.width, q.height];
+  }, [sel, x]);
+  const panelTienda = async (k) => {
+    await abre(`${U}gestion/`); await sin(900); await p.evaluate(() => document.querySelector('[data-p="hoy"]')?.click()); await sin(400);
+    tramo(k); await corre(250); rotulo(['Todo llega a tu panel', 'Desde el ordenador o desde el móvil']); await corre(1500);
+    await clic('[data-p="pedidos"]', 700); let caja = await senala(null, NOMBRE); if (caja) { esta = true; suena('dato'); rotulo(['Aquí está Rocío', 'Pagado y por preparar']); } await acerca(caja); await corre(1900); camara = null;
+    await p.evaluate(() => scrollTo(0, 0)); await clic('[data-p="productos"]', 600); caja = await senala(`#cont tr:has([data-uds="${G.tienda}"])`); if (seco) console.log('  en el panel:', esta, caja); if (caja) { suena('dato'); rotulo(['El stock ya ha bajado', 'Sin apuntar nada a mano']); } await acerca(caja); await corre(2200); camara = null;
+  };
+  await (G.tienda ? panelTienda : panel)('mpanel'); hoja.tramos.mfin = ['m', n]; await p.close();
   const ORDENADOR = { width: 1440, height: 810, deviceScaleFactor: 4 / 3 };
-  await abrePista('p', ORDENADOR); await panel('panel'); hoja.tramos.pfin = ['p', n]; await p.close();
+  await abrePista('p', ORDENADOR); await (G.tienda ? panelTienda : panel)('panel'); hoja.tramos.pfin = ['p', n]; await p.close();
   await abrePista('w', ORDENADOR); await abre(U); await sin(1500); tramo('web'); await web(); hoja.tramos.wfin = ['w', n];
   await Promise.race([nav.close(), espera(4000)]);
   console.log(`${O}: grabado en ${Math.round((Date.now() - t0) / 1000)} s · panel ${esta ? 'con la cita' : 'SIN la cita'}${fallos.length ? ` · errores: ${[...new Set(fallos)].join(' | ')}` : ''}`);

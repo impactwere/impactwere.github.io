@@ -1217,3 +1217,40 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @keyframes gira-b{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.gira{animation-duration:3s}}
 .tpv.movil header{background:#1f2937}.tpv .tpv-no{display:block;margin:-6px auto 16px;font-size:13px}
+
+/* ---------- escaparate: el bodegón de la portada en las tiendas de ejemplo (3d/productos.py). La foto manda; debajo, nombre y precio de sus tres productos */
+.con-escap .hero .env{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(20px,3vw,48px);padding-block:clamp(28px,3.4vw,52px)}
+.con-escap .hero h1{font-size:clamp(38px,5.2vw,76px);text-wrap:balance}
+#heroVisual.escap{display:block;min-height:0;width:100%;margin:0;padding:0}
+.escap-f{position:relative;max-width:max(420px,calc((100svh - 365px) * 1.55));margin-inline:auto}
+#heroVisual .escap-f img{display:block;width:100%;height:auto;max-width:none;aspect-ratio:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;object-fit:contain}
+#heroVisual .escap-z{position:absolute;max-width:none;padding:0;margin:0;background:none;border:0;border-radius:18px;cursor:pointer;transform:none;filter:none}
+.escap-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:clamp(6px,1vw,14px) 0 0;padding:0;list-style:none}
+#heroVisual .escap-p button{display:grid;justify-items:center;align-content:start;gap:3px;width:100%;height:100%;max-width:none;padding:8px 6px;text-align:center;color:var(--hero-tinta,var(--tinta));background:none;border:0;border-radius:var(--radio);cursor:pointer;transform:none;filter:none}
+.escap-p b{font:700 16px/1.25 var(--f-texto);text-wrap:balance}
+.escap-p small{font-size:13.5px;line-height:1.3;color:color-mix(in srgb,var(--hero-tinta,var(--tinta)) 78%,transparent)}
+.escap-p span{font:700 20px/1.15 var(--f-texto);margin-top:2px;white-space:nowrap;font-variant-numeric:lining-nums}
+.escap-p s{margin-left:7px;font-size:.68em;font-weight:500;color:color-mix(in srgb,var(--hero-tinta,var(--tinta)) 74%,transparent)}
+@media (hover:hover){.escap-p b{text-decoration:underline transparent;text-underline-offset:4px;transition:text-decoration-color .15s ease-out}
+  .escap-p button:hover b,.escap-f:has(.escap-z:nth-of-type(1):hover)+.escap-p li:nth-child(1) b,.escap-f:has(.escap-z:nth-of-type(2):hover)+.escap-p li:nth-child(2) b,.escap-f:has(.escap-z:nth-of-type(3):hover)+.escap-p li:nth-child(3) b{text-decoration-color:currentColor}}
+#flot{transition:opacity .2s ease-out,visibility .2s}
+.en-portada:not(:has(#chat.abierto)):not(:has(.pop:not([hidden]))) #flot{opacity:0;visibility:hidden}
+/* los colores que mandan son los de la tienda: ni el rojo del mapa ni el azul del aviso */
+.con-escap #ubiBtn{background:var(--fondo);color:var(--tinta);box-shadow:0 0 0 1.5px var(--linea),0 12px 26px -14px rgb(0 0 0/.5)}.con-escap #ubiBtn svg{color:var(--marca)}
+.con-escap #avisoCookies{background:var(--tinta);color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 20px 50px -20px rgb(0 0 0/.6)}.con-escap #avisoCookies a{color:inherit}
+/* el aviso, en el ordenador, es una tira de una línea: como tarjeta tapaba los botones de la portada */
+@media (min-width:1101px){.con-escap #avisoCookies{left:0;right:0;bottom:0;max-width:none;margin:0;padding:9px 28px;border-radius:0;flex-wrap:nowrap;justify-content:center;gap:24px;font-size:13.5px}.con-escap #avisoCookies p{flex:0 1 auto}.con-escap #avisoCookies .ck-bt{flex:none;flex-wrap:nowrap}}
+.con-escap .promo{display:none}   /* lo dicen los datos de la portada, con más sitio */
+@media (prefers-reduced-motion:no-preference){.escap-f img{animation:escap .6s cubic-bezier(.2,0,0,1) both}@keyframes escap{from{opacity:0;transform:translateY(14px)}}}
+@media (max-width:900px){
+  /* en el móvil: titular, foto y botones; las categorías, en una fila que se desliza (abajo está «Categorías») */
+  .con-escap .hero .env{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-block:22px 26px}
+  .con-escap .hero .env>div:first-child{display:contents}
+  .con-escap .hero h1{order:1;font-size:clamp(33px,9.6vw,54px)}.con-escap #heroVisual.escap{order:2;width:auto;margin:6px -16px 0}.con-escap .hero p{order:3;margin-top:16px;max-width:56ch}.con-escap .hero .botones{order:4;margin-top:18px}.con-escap .hero-datos{order:5;margin-top:18px}
+  .escap-p{gap:4px;padding-inline:8px}.escap-p b{font-size:14px}.escap-p small{display:none}.escap-p span{font-size:18px}.escap-f{max-width:none}
+}
+@media (max-width:640px){
+  .con-escap #avisoCookies{gap:10px;padding:12px;font-size:13px;line-height:1.4}.con-escap #avisoCookies .ck-bt{display:grid;grid-template-columns:auto auto auto;gap:6px;width:100%}.con-escap #avisoCookies .ck-bt button{min-height:44px;padding:6px;font-size:12.5px;line-height:1.2}
+  .con-escap .cats.compacto .env{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:4px;overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+  .con-escap .cats.compacto button{flex:none;white-space:nowrap;font-size:14px;padding:8px 13px;border-radius:99px;box-shadow:none}
+}

@@ -139,3 +139,8 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   `js/barrio.js`, prueba `recorridos.mjs --solo cita`) y las demás, la web de su oficio en el móvil (`previa/<oficio>-m.webp`, `.p-ejemplo` en `css/paginas.css`).
 - **Las portadas de las plantillas se miran a 390×664 y 360×640** (el móvil con las barras puestas): ahí es donde el dibujo pisaba el titular o el botón se quedaba fuera. Si cambia una,
   repetir `previa-capturas.mjs … --movil <oficio>` y `previa-video.mjs <base> <oficio>`: las fotos y los vídeos de Plantillas salen de ellas.
+- **Los productos de las cuatro tiendas de ejemplo son renders nuestros** (24 dic. 2026): `3d/etiquetas.py` escribe las etiquetas, `3d/productos.py` (Blender) hace cada producto y el
+  bodegón de portada, y `3d/productos-web.py` los deja en `tiendas/<tienda>/fotos/`. Después, `python -X utf8 tiendas/crear.py`, que los encuentra solos. Al regenerar, AJ7 cambia solo en
+  fechas y huellas: `git checkout -- propuestas tiendas/__pycache__` si no se quería tocar. Lo de las tiendas de ejemplo va con `.con-escap` delante: el motor lo comparte la tienda del cliente.
+- **La portada de esas tiendas es su bodegón** (`escaparate()` en `tiendas/crear.py`): la foto se pulsa por zonas (`portada.json`) y debajo van nombre y precio. Mientras se ve, los botones flotantes se esconden (tapaban un precio).
+- **`tiendas/index.html` es una página más de esta web** (menú, calle y pie de `partes/`), aunque viva en una carpeta: lleva `<base href="/">`, como `404.html`. Las pruebas la incluyen por esa marca.

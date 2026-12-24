@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 TMP = pathlib.Path(sys.argv[1]); H = json.loads((TMP / 'hoja.json').read_text(encoding='utf8')); O, FPS = H['oficio'], H['fps']
 BANDA = pathlib.Path(os.environ.get('BANDA', '../../Plantillas/BASE_plantilla-citas'))
 FILA = ['suplementos', 'moda', 'gimnasio', 'autoescuela', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'dental', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela', 'alimentacion', 'perfumeria']
-LOCAL = {'escuela-infantil': 'escuela'}.get(O, O)
+LOCAL = {'escuela-infantil': 'escuela'}.get(O, O).removeprefix('tienda-')
 TITULO, NORMAL, NEGRITA = 'fonts/bfdc8b35737e.woff2', 'fonts/320109902245.woff2', 'fonts/05dadf003f27.woff2'
 CREMA, TINTA, CLARO, LILA = (255, 248, 239), (26, 18, 48), (246, 243, 255), (217, 207, 240)
 
@@ -228,7 +228,7 @@ def monta(vertical):
     if vertical: fin0 = oscuro.copy(); movil.pinta(fin0, pantalla('m', H['tramos']['mfin'][1] - 1)); pon(fin0, rs, (tramo('mpanel', 'mfin')[2] - tramo('mpanel', 'mfin')[1]) / FPS)
     else: fin0 = ult[0]
     z = .86 if vertical else .62; baja = 330 if vertical else 330; som = np.linspace(1, 0, A)[:, None] ; noche = Image.fromarray((np.clip((1.25 - np.linspace(0, 1.55, A)), 0, 1) * 235).astype(np.uint8)[:, None].repeat(W, 1))
-    r = Rotulo([f'Tu web y tu asistente,{"" if vertical else "|"}{" " if vertical else ""}{H["cierre"]}'], (70 if vertical else 160), (200 if vertical else 84), W - (140 if vertical else 320), 112 if vertical else 116, 40, centro=True)
+    r = Rotulo([f'{H.get("cierra", "Tu web y tu asistente,")}{"" if vertical else "|"}{" " if vertical else ""}{H["cierre"]}'], (70 if vertical else 160), (200 if vertical else 84), W - (140 if vertical else 320), 112 if vertical else 116, 40, centro=True)
     bw, bh = (760, 124) if vertical else (700, 112); boton = tarjeta(bw, bh, (122, 40, 236), 34, .5); rb = Rotulo(['Pide tu demo gratis'], W / 2 - bw / 2, 0, bw, 62 if vertical else 56, 30, centro=True); by = 640 if vertical else 372
     for j, q in enumerate(rb.ps): rb.ps[j] = (q[0], q[1], by + (bh - (62 if vertical else 56) * 1.3) / 2 - 4, 0)
     ru = Rotulo(['', 'impactwere.com'], 0, by + bh - (50 if vertical else 42), W, 40, 48 if vertical else 44, centro=True, color2=CLARO); sonidos.append({'k': 'escena', 't': round(nf * 1000 / FPS) + 60})

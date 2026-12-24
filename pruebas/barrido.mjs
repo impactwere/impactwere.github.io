@@ -180,7 +180,7 @@ export async function navegador() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), opcion = (n) => { const i = a.indexOf(`--${n}`); return i < 0 ? null : a[i + 1]; };
   const base = (a.find((x) => /^https?:/.test(x)) || 'http://127.0.0.1:8792').replace(/\/$/, '');
-  const paginas = (opcion('paginas') || fs.readdirSync('.').filter((f) => f.endsWith('.html')).map((f) => f.replace('.html', '')).join(',')).split(',');
+  const paginas = (opcion('paginas') || [...fs.readdirSync('.').filter((f) => f.endsWith('.html')).map((f) => f.replace('.html', '')), ...fs.readdirSync('.').filter((d) => fs.existsSync(`${d}/index.html`) && fs.readFileSync(`${d}/index.html`, 'utf8').includes('<base href="/">')).map((d) => `${d}/index`)].join(',')).split(',');
   const anchos = (opcion('anchos') || '360,390,768,1366,1920').split(',').map(Number);
   const fotos = opcion('fotos'); if (fotos) fs.mkdirSync(fotos, { recursive: true });
   const b = await navegador(); let total = 0; const resumen = new Map();

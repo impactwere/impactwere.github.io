@@ -172,7 +172,7 @@ const PERSONAS = {
     await p.$eval('#guia', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
     ok(/tu taller/.test(await texto(p, '#guiaT')) && await p.$$eval('#pLista button', (x) => x.length) > 0, 'la guía habla del taller y su panel tiene avisos que se pueden pulsar');
     await p.evaluate(() => { location.hash = '#tienda-moda'; }); await espera(1800);
-    ok(await p.$eval('#video', (e) => e.hidden) && await p.$eval('#plVideo', (e) => e.paused) && /Lona & Hilo/.test(await texto(p, '#plInfo h2')), 'al pasar a una tienda, el vídeo se para, su apartado se quita y la ficha es la suya');
+    ok(await p.$eval('#plVideo', (e) => e.paused && /video\/tienda-moda(-m)?\.mp4$/.test(e.src)) && /tienda de moda/.test(await texto(p, '#plVideoT')) && /Lona & Hilo/.test(await texto(p, '#plInfo h2')), 'al pasar a una tienda, el vídeo se para y se cambia por el de su compra, y la ficha es la suya', await p.$eval('#plVideo', (e) => e.src));
     await foto(p, '2-plantillas');
     await abre(p, 'contratar');
     ok(!/\d\s?€/.test(await texto(p, 'main')), 'en Contratar no aparece ningún precio');

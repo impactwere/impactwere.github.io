@@ -15,7 +15,8 @@ const TODO = args.includes('--todo');
 const PROHIBIDO = [/lorem ipsum/i, /\bTODO\b/, /\bWAF\b/, /\b2FA\b/, /doble factor/i, /PayPal/i, /inicia sesión con Google/i, /undefined|NaN(?![a-z])/];
 const PESO_MAX = { html: 60e3, img: 260e3, js: 200e3, css: 140e3, glb: 1200e3 };
 
-const paginas = fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html')).sort();
+// las de la raíz y las de una carpeta que comparten cabeza y pie con ellas (llevan <base href="/">, como tiendas/)
+const paginas = [...fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html')), ...fs.readdirSync(RAIZ).map((d) => `${d}/index.html`).filter((f) => { const x = path.join(RAIZ, f); return fs.existsSync(x) && fs.readFileSync(x, 'utf8').includes('<base href="/">'); })].sort();
 const cache = new Map();
 const lee = (f) => { if (!cache.has(f)) cache.set(f, fs.readFileSync(path.join(RAIZ, f), 'utf8')); return cache.get(f); };
 const sinComentarios = (h) => h.replace(/<!--[\s\S]*?-->/g, '');
@@ -161,7 +162,7 @@ if (fs.existsSync(mapa)) {
   const x = fs.readFileSync(mapa, 'utf8');
   for (const pag of paginas) {
     if (pag === '404.html' || /noindex/i.test(lee(pag))) continue;
-    const nombre = pag === 'index.html' ? '/<' : `/${pag}<`;
+    const nombre = `/${pag.replace(/(^|\/)index\.html$/, '$1')}<`;
     if (!x.includes(nombre)) ojo(pag, 'no está en sitemap.xml');
   }
 } else ojo('sitemap.xml', 'no existe');

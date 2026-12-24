@@ -240,6 +240,31 @@
 .p-ejemplo video{display:block;width:auto;max-width:100%;height:min(76svh,680px);aspect-ratio:9/16;border-radius:20px;background:var(--fondo2)}
 .p-ejemplo>.env:first-child:has(video){grid-template-columns:auto minmax(0,1fr)}
 .p-ejemplo figcaption{margin-top:10px;color:var(--suave);font-size:14px}
+/* ---------- las tiendas de ejemplo: cuatro paños, cada uno con el color y los productos de su tienda (tiendas/index.html y, en pequeño, tienda-online.html) ---------- */
+.t-supl{--p:#17191c;--t:#fff;--a:#ff7a45;--at:#17191c}
+.t-moda{--p:#e6dfd2;--t:#1d1b18;--a:#23392d;--at:#fff}
+.t-perf{--p:#3a1322;--t:#fbeee6;--a:#e9b98f;--at:#2a0d18}
+.t-alim{--p:#f3d98b;--t:#22201b;--a:#8f2413;--at:#fff}
+.tds,.tds-m{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tds{margin-top:clamp(28px,5vh,56px)}
+.tds li{position:relative;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(20px,2.4vw,44px);align-items:center;min-height:clamp(384px,50svh,600px);padding:clamp(28px,3vw,56px);background:var(--p);color:var(--t);overflow:hidden}
+.tds li>img{order:2;width:100%;height:auto;transition:transform .35s var(--pasa)}
+.tds h3{margin:0;font-size:clamp(28px,2.6vw,42px);line-height:1.05}
+.tds p{margin:14px 0 0;font-size:17px;line-height:1.5}
+.tds-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:22px}
+.tds-b a{display:inline-flex;align-items:center;min-height:48px;color:var(--t);font-weight:700;text-underline-offset:4px}
+.tds-b .tds-ir{padding:0 22px;border-radius:12px;background:var(--a);color:var(--at);text-decoration:none}
+.tds-ir::after{content:"";position:absolute;inset:0}   /* el paño entero lleva a la tienda; el panel, por encima, a lo suyo */
+.tds-ir+a{position:relative;z-index:1}
+.tds :focus-visible,.tds-m :focus-visible{outline-color:var(--t)}
+.tds-m{gap:clamp(8px,1vw,14px)}
+.tds-m a{display:block;height:100%;padding:clamp(12px,1.6vw,24px);border-radius:16px;background:var(--p);color:var(--t);text-decoration:none}
+.tds-m img{display:block;width:100%;height:auto;transition:transform .35s var(--pasa)}
+.tds-m b{display:block;margin-top:10px;font:800 clamp(17px,1.6vw,24px)/1.12 var(--d);letter-spacing:-.015em}
+.tds-m span{display:block;margin-top:3px;font-size:15px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.tds li:hover>img,.tds-m a:hover img{transform:scale(1.03)}}
+@media (max-width:1100px){.tds li{grid-template-columns:minmax(0,1fr);align-content:center}.tds li>img{order:0;max-width:440px;margin:0 auto}}
+@media (max-width:760px){.tds{grid-template-columns:minmax(0,1fr)}.tds li{min-height:0;padding:26px 20px 34px;gap:14px}}
 .p-grande{margin:0;font-size:clamp(20px,1.7vw,24px);line-height:1.5}
 .p-casos{margin-top:var(--aire)}
 .p-casos h3+p{margin:10px 0 0;color:var(--suave);max-width:60ch}

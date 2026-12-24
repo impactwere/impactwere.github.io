@@ -96,15 +96,17 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <!-- calle:tiendas escuela,suplementos,moda,perfumeria,alimentacion -->
 <div class="b-ventana" id="bCalle"><div class="c-plano"><div class="b-fila"><div><picture><source type="image/avif" srcset="render/barrio/t-escuela.avif"><img src="render/barrio/t-escuela.webp" alt="" width="700" height="1290"></picture></div><div><picture><source type="image/avif" srcset="render/barrio/t-suplementos.avif"><img src="render/barrio/t-suplementos.webp" alt="" width="700" height="1290"></picture></div><div><picture><source type="image/avif" srcset="render/barrio/t-moda.avif"><img src="render/barrio/t-moda.webp" alt="Maqueta de una tienda de ropa" width="700" height="1290"></picture></div><div><picture><source type="image/avif" srcset="render/barrio/t-perfumeria.avif"><img src="render/barrio/t-perfumeria.webp" alt="" width="700" height="1290"></picture></div><div><picture><source type="image/avif" srcset="render/barrio/t-alimentacion.avif"><img src="render/barrio/t-alimentacion.webp" alt="" width="700" height="1290"></picture></div></div></div></div>
 <!-- /calle -->
-    <div class="env b-baja"><a href="#ejemplo">Mira un ejemplo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    <div class="env b-baja"><a href="#ejemplo">Mira los ejemplos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
 
   <section class="b-sec p-ejemplo" id="ejemplo" aria-labelledby="casosT">
     <div class="env">
-      <figure>
-        <a href="tiendas/"><picture><source media="(max-width: 720px) and (orientation: portrait)" srcset="previa/tienda-moda-m.webp" width="780" height="3800"><img src="tiendas/capturas/moda.jpg" width="900" height="563" alt="Tienda de ropa de demostración" loading="lazy" decoding="async"></picture></a>
-        <figcaption>Tienda de ropa de demostración · Datos ficticios</figcaption>
-      </figure>
+      <ul class="tds-m" aria-label="Tiendas de ejemplo">
+          <li class="t-supl"><a href="tiendas/suplementos/"><img src="tiendas/suplementos/fotos/portada-m.webp" srcset="tiendas/suplementos/fotos/portada-m.webp 780w, tiendas/suplementos/fotos/portada.webp 1200w" sizes="(max-width:760px) 44vw, 26vw" alt="" width="1200" height="960" loading="lazy" decoding="async"><b>Forja Nutrición</b><span>Suplementación deportiva</span></a></li>
+          <li class="t-moda"><a href="tiendas/moda/"><img src="tiendas/moda/fotos/portada-m.webp" srcset="tiendas/moda/fotos/portada-m.webp 780w, tiendas/moda/fotos/portada.webp 1200w" sizes="(max-width:760px) 44vw, 26vw" alt="" width="1200" height="960" loading="lazy" decoding="async"><b>Lona &amp; Hilo</b><span>Ropa</span></a></li>
+          <li class="t-perf"><a href="tiendas/perfumeria/"><img src="tiendas/perfumeria/fotos/portada-m.webp" srcset="tiendas/perfumeria/fotos/portada-m.webp 780w, tiendas/perfumeria/fotos/portada.webp 1200w" sizes="(max-width:760px) 44vw, 26vw" alt="" width="1200" height="960" loading="lazy" decoding="async"><b>Ámbar y Lirio</b><span>Perfumería</span></a></li>
+          <li class="t-alim"><a href="tiendas/alimentacion/"><img src="tiendas/alimentacion/fotos/portada-m.webp" srcset="tiendas/alimentacion/fotos/portada-m.webp 780w, tiendas/alimentacion/fotos/portada.webp 1200w" sizes="(max-width:760px) 44vw, 26vw" alt="" width="1200" height="960" loading="lazy" decoding="async"><b>La Despensa de Olmo</b><span>Alimentación</span></a></li>
+      </ul>
       <p class="p-grande">Si alguien compra la última sudadera de la talla M en tu web, quien atiende el WhatsApp necesita saberlo al momento. Conectamos los dos canales para que todo tu equipo vea el mismo stock.</p>
     </div>
     <div class="env p-casos">
@@ -176,7 +178,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
     <nav class="enlaces-pie" aria-label="Pie de página">
-      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/" target="_blank" rel="noopener">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>
