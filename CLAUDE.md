@@ -135,3 +135,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Vídeos de pie para el móvil**: cada `video/<oficio>.mp4` tiene su `video/<oficio>-m.mp4` y su `-m.jpg`, y el de Inicio su `presentacion-m`. Los graba `previa-video.mjs <base> <oficio>`
   (los dos a la vez; `BANDA` es la carpeta de la que sale la música). Un oficio sin su `-m` deja el visor de Plantillas en blanco en el móvil: lo pilla `recorridos.mjs --solo lucia`.
 - **El escaparate alto** (`render/calle/escaparate-alto.webp`) lo usan Inicio y Plantillas con el móvil de pie: detrás va `previa/<oficio>-m.webp` y se recorre al bajar (`animation-timeline`; sin él, quieta).
+- **Las páginas por sector enseñan el producto, no un dibujo**: `asistente-whatsapp.html` lleva la cita grabada (`<video data-sola>`: empieza al verse, para al irse y respeta a quien lo para;
+  `js/barrio.js`, prueba `recorridos.mjs --solo cita`) y las demás, la web de su oficio en el móvil (`previa/<oficio>-m.webp`, `.p-ejemplo` en `css/paginas.css`).
+- **Las portadas de las plantillas se miran a 390×664 y 360×640** (el móvil con las barras puestas): ahí es donde el dibujo pisaba el titular o el botón se quedaba fuera. Si cambia una,
+  repetir `previa-capturas.mjs … --movil <oficio>` y `previa-video.mjs <base> <oficio>`: las fotos y los vídeos de Plantillas salen de ellas.

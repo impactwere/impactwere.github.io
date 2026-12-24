@@ -43,7 +43,7 @@ const PLANTILLAS = {
   clin: { nombre: 'Clínica', palabra: 'consulta', color: '--clin', icono: 'h09-09', quien: 'Podología, psicología, nutrición, logopedia', video: 'clinica', web: 'https://impactwere.com/oficios-web/clinica/', que: 'su web, una cita por el chat y el panel',
     orbita: ['h09-09', 'h09-10', 'h01-01', 'h02-01', 'h02-06', 'h02-13', 'h01-10', 'h01-15'],
     puntos: [['h02-13', 'Cada especialista con su agenda'], ['h02-06', 'Nada de datos clínicos por el chat'], ['h01-04', 'Sesiones online cuando se pueda'], ['h01-13', 'Lo delicado, siempre a una persona']] },
-  acad: { nombre: 'Academia', palabra: 'academia', color: '--acad', icono: 'h09-11', quien: 'Pruebas de nivel, grupos y precios', video: 'academia', web: 'https://impactwere.com/oficios-web/academia/', que: 'su web, una cita por el chat y el panel',
+  acad: { nombre: 'Academia', palabra: 'academia', color: '--acad', icono: 'h09-11', quien: 'Pruebas de nivel, grupos y precios', video: 'academia', web: 'https://impactwere.com/oficios-web/academia/', que: 'su web, una prueba de nivel pedida por el chat y el panel',
     orbita: ['h09-11', 'h09-12', 'h01-01', 'h02-01', 'h02-14', 'h03-13', 'h01-10', 'h01-16'],
     puntos: [['h09-11', 'Pruebas de nivel y clases de prueba'], ['h02-14', 'Grupos, horarios y precios sin repetirlos'], ['h03-13', 'Exámenes oficiales que preparáis'], ['h02-10', 'Bajas y devoluciones, a secretaría']] },
   opt: { nombre: 'Óptica', palabra: 'óptica', color: '--opt', icono: 'h09-13', quien: 'Graduación, lentillas y audición', video: 'optica', web: 'https://impactwere.com/oficios-web/optica/', que: 'su web, una cita por el chat y el panel',
