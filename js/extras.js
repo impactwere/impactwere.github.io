@@ -23,12 +23,3 @@
   }
   monta.addEventListener('change', cuenta); cuenta();   // al volver atrás, el navegador recuerda lo encendido
 })();
-
-/* Calidad, «con ruido y sin él»: la línea sigue al dedo; al llegar se pasea una vez, para que se vea que se mueve. */
-(() => {
-  const caja = $('compara'); if (!caja) return;
-  const r = caja.querySelector('input');
-  const pon = () => { caja.classList.remove('saluda'); caja.style.setProperty('--corte', `${r.value}%`); r.setAttribute('aria-valuetext', `${r.value} % con ruido`); };
-  r.addEventListener('input', pon); if (r.value !== '50') pon();
-  if (!reducido) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); caja.classList.add('saluda'); } }, { threshold: .6 }).observe(caja);
-})();

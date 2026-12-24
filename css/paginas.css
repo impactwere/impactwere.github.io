@@ -1,4 +1,4 @@
-/* Lo propio de cada página interior, por orden: comunes, Servicios, Mantenimiento, Contratar, Seguridad, Calidad, las tres piezas que se tocan (monta tu web, haz trampa y con ruido o sin él), Nosotros y detalle.
+/* Lo propio de cada página interior, por orden: comunes, Servicios, Mantenimiento, Contratar, Seguridad, Calidad, las dos piezas que se tocan (monta tu web y haz trampa), Nosotros y detalle.
    La llegada, los apartados y el pie son de css/barrio.css. */
 /* ---------- preguntas frecuentes, tramo de tres locales y documento ---------- */
 .p-dudas,.p-casos{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px 64px;align-items:start}
@@ -199,45 +199,6 @@
 }
 @keyframes p-llega{from{opacity:0;transform:translateY(26px)}}
 @keyframes p-sella{from{opacity:0;scale:1.7}}
-/* ---------- Calidad: la misma web con ruido y sin él ---------- */
-.p-ruido{--corte:50%;position:relative;container-type:inline-size;height:clamp(420px,44vw,620px);margin-top:clamp(32px,6vh,60px);border-radius:20px;overflow:hidden;color:#24160B;background:#FBF1DF}
-.p-ruido .lado{position:absolute;inset:0;overflow:hidden}
-.p-ruido p,.p-ruido strong{margin:0;position:absolute}
-.p-ruido u{text-decoration:none;display:inline-block;font-weight:700;white-space:nowrap}
-.r-cab{left:5cqw;right:5cqw;top:30px;display:flex;align-items:center;gap:3cqw;font-size:18px}
-.r-cab b{margin-right:auto;font:800 24px/1 var(--d);letter-spacing:-.02em}
-.r-pan{position:absolute;right:4cqw;bottom:9%;width:45cqw;height:auto}
-.bueno strong{left:5cqw;top:26%;width:46cqw;font:800 clamp(38px,6.1cqw,76px)/.98 var(--d);letter-spacing:-.035em}
-.bueno .r-txt{left:5cqw;bottom:25%;font-size:22px}
-.bueno .r-bot{left:5cqw;bottom:9%}
-.bueno u{padding:17px 26px;border-radius:12px;background:#24160B;color:#FBF1DF;font-size:18px}
-.malo{clip-path:inset(0 calc(100% - var(--corte)) 0 0);background:linear-gradient(120deg,#FFE14D,#FF8A3D 45%,#FF4FA0);font-family:Verdana,Tahoma,sans-serif}
-.malo .r-cab{left:0;right:0;top:0;height:62px;padding:0 3cqw;gap:1.8cqw;background:#C41616;color:#FFE98A;font-size:13px;font-weight:700}
-.malo .r-cab b{font:900 18px/1 Verdana,Tahoma,sans-serif;letter-spacing:0;color:#fff;text-shadow:2px 2px 0 #0008}
-.r-cinta{left:0;right:0;top:62px;padding:8px 0 9px 3cqw;background:#111;color:#3DFF6E;font-size:15px;font-weight:700;white-space:nowrap}
-.malo .r-pan{opacity:.75;bottom:14%}
-.malo strong{left:3cqw;top:25%;width:52cqw;font:900 clamp(27px,4.6cqw,56px)/1 Verdana,Tahoma,sans-serif;color:#fff;-webkit-text-stroke:1.5px #C4002F;text-shadow:3px 3px 0 #C4002F}
-.malo .r-txt{left:3cqw;top:56%;width:44cqw;font-size:15px;line-height:1.35;color:#fff;font-style:italic}
-.malo .r-bot{left:3cqw;top:71%;display:flex;gap:8px}
-.malo .r-bot u{padding:11px 13px;border:2px solid #fff;border-radius:99px;background:linear-gradient(#4FD0FF,#0A64E8);color:#fff;font-size:13px;box-shadow:0 4px 0 #003C99}
-.malo .r-bot u:nth-child(2){background:linear-gradient(#7BFF6B,#139A20);box-shadow:0 4px 0 #0A5A12}
-.malo .r-bot u:nth-child(3){background:linear-gradient(#FF9DEB,#C012A0);box-shadow:0 4px 0 #6C005A}
-.p-ruido span{white-space:normal}
-.r-oferta{position:absolute;right:7cqw;top:23%;display:grid;place-items:center;width:112px;height:112px;background:#E3001B;color:#fff;font-weight:900;font-size:24px;rotate:14deg;clip-path:polygon(50% 0,61% 14%,78% 7%,81% 24%,98% 29%,90% 45%,100% 60%,85% 69%,84% 87%,66% 84%,50% 100%,34% 84%,16% 87%,15% 69%,0 60%,10% 45%,2% 29%,19% 24%,22% 7%,39% 14%)}
-.r-emerge{position:absolute;left:36cqw;top:33%;width:min(300px,46cqw);padding:20px;text-align:center;background:#fff;color:#222;font-size:15px;line-height:1.35;border:3px solid #7B2BFF;box-shadow:0 0 0 999px #0005,0 20px 50px #0009}
-.r-emerge b{display:block;font-size:24px;color:#7B2BFF}
-.r-emerge u{display:block;margin:12px 0 8px;padding:12px;background:#D81B52;color:#fff}
-.r-emerge small{color:#737373;font-size:13px}
-.r-galletas{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:12px 3cqw;background:#222;color:#bbb;font-size:13px}
-.r-galletas u{padding:10px 14px;background:#25D366;color:#042;font-size:13px}
-.r-linea{position:absolute;top:0;bottom:0;left:var(--corte);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #1a123026}
-.r-linea::after{content:"";position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1230' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 7-5 5 5 5m8-10 5 5-5 5'/%3E%3C/svg%3E") 50%/30px no-repeat;box-shadow:0 8px 24px -6px #1a1230a0}
-.p-ruido input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
-.p-ruido:has(input:focus-visible){outline:3px solid var(--led2);outline-offset:4px}
-.p-ruido-n{display:flex;justify-content:space-between;margin:14px 4px 0;color:var(--suave);font-weight:700;font-size:18px}
-@property --corte{syntax:"<percentage>";inherits:true;initial-value:50%}
-@media (prefers-reduced-motion:no-preference){.p-ruido.saluda{animation:p-corre 2.2s cubic-bezier(.45,0,.2,1) both}}
-@keyframes p-corre{0%{--corte:50%}38%{--corte:84%}78%{--corte:22%}100%{--corte:50%}}
 /* ---------- páginas de detalle: la web de ejemplo y cómo funciona ---------- */
 .p-ejemplo>.env:first-child{display:grid;grid-template-columns:1.35fr .65fr;gap:28px 56px;align-items:center}
 .p-ejemplo figure{margin:0}
@@ -336,19 +297,6 @@
   .p-trucos label{min-height:62px;padding:12px 16px}
   .p-papel{display:none;margin:12px 4px 20px}
   .p-trucos input:checked~.p-papel{display:block}
-  .p-ruido{height:clamp(420px,70svh,560px)}
-  .r-cab span:not(:first-of-type){display:none}
-  .r-pan{width:78cqw;right:11cqw;bottom:21%}
-  .bueno strong{top:17%;width:auto;right:5cqw;font-size:clamp(38px,11.4cqw,64px)}
-  .bueno .r-txt{bottom:auto;top:44%}
-  .bueno .r-bot{right:5cqw}
-  .bueno u{display:block;text-align:center}
-  .malo strong{top:24%;width:90cqw;font-size:clamp(27px,8.6cqw,50px)}
-  .malo .r-txt{top:48%;width:84cqw}
-  .malo .r-bot{top:62%}
-  .malo .r-pan{bottom:19%}
-  .r-oferta{width:92px;height:92px;top:39%}
-  .r-emerge{left:13cqw;top:36%;width:74cqw}
   .p-indice div{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:620px){
@@ -372,5 +320,20 @@
 }
 
 /* el vídeo de Seguridad y el de Calidad: el reproductor de la portada (css/sitio.css), a lo ancho de la página y de pie en el móvil */
-.b-video{max-width:min(100%,calc((100svh - 150px)*16/9));margin-top:clamp(28px,3.4vw,52px)}
-@media (max-width:720px) and (orientation:portrait){.b-video{aspect-ratio:9/16;max-width:min(100%,calc((100svh - 170px)*9/16))}}
+.b-cine{position:relative;max-width:min(100%,calc((100svh - 150px)*16/9));margin:clamp(28px,3.4vw,52px) auto 0}
+.b-cine .b-video{max-width:none}
+/* las siete secciones del vídeo: con el dedo, debajo y con la misma raya que se llena; con ratón, encima de la barra que lleva grabada */
+.b-caps{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 14px;margin-top:14px}
+.b-caps button{min-width:0;min-height:48px;padding:10px 0 8px;border:0;border-bottom:4px solid var(--linea2);background:none;color:var(--suave);font:700 17px/1.2 var(--t,inherit);text-align:left;cursor:pointer}
+.b-caps .vista{border-color:var(--led2)}
+.b-caps [aria-current]{border-color:var(--led2);color:var(--tinta)}
+.b-caps button:focus-visible{outline:3px solid var(--led2);outline-offset:2px}
+@media (max-width:620px){.b-caps{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:720px) and (orientation:portrait){.b-cine{max-width:none}.b-cine .b-video{aspect-ratio:9/16;max-width:min(100%,calc((100svh - 170px)*9/16))}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .b-caps{position:absolute;left:5%;right:5%;top:1px;margin:0;aspect-ratio:1728/112;gap:0 1.389%}
+  .b-caps button{min-height:0;padding:0;border:0;border-radius:0 0 8px 8px;transition:background .2s}
+  .b-caps span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .b-caps button:hover{background:#8B5CF62e}
+  .b-caps button:focus-visible{outline:3px solid #6A2BD9;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff}
+}

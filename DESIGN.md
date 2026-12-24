@@ -86,9 +86,8 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
     mucho, y vuelve a su foto. Con ratón, se repite al pasar por encima.
   - *El amanecer*: sube la persiana del visitante y el robot saluda, una vez.
 - **El morado es del visitante y de ImpactWere.** En la calle solo lo llevan su local, su furgoneta, el local en obras de Contratar y nuestra oficina; en la página, los botones.
-- **Lo que se puede explicar tocando, se toca.** Cuatro piezas, una por página: el día de revisiones (Mantenimiento), «Monta tu web» (Servicios: la muestra
-  se construye al encender cada pieza y lo elegido llega al formulario; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final), «Intenta hacer trampa» (Seguridad: el truco, el sello y lo que hace el servidor) y «con ruido y sin él»
-  (Calidad: la misma panadería dos veces y una línea que se arrastra). Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
+- **Lo que se puede explicar tocando, se toca.** Tres piezas, una por página: el día de revisiones (Mantenimiento), «Monta tu web» (Servicios: la muestra
+  se construye al encender cada pieza y lo elegido llega al formulario; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final) e «Intenta hacer trampa» (Seguridad: el truco, el sello y lo que hace el servidor). Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
   enseñan es un ejemplo y lo dicen. HTML en cada página, estilos en `css/paginas.css`, lo poco de JavaScript en `js/extras.js` y su prueba en `recorridos.mjs --solo piezas`.
 - **Una acción principal por pantalla.** En la primera, encender el rótulo; al final, pedir la demo. «Pide una demo» está siempre en la cabecera.
 - Titular, una frase y un enlace por escena. Sin antetítulos, sin tarjetas, sin rejillas de iconos.
