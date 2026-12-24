@@ -234,12 +234,30 @@
 /* ---------- páginas de detalle: la web de ejemplo y cómo funciona ---------- */
 .p-ejemplo>.env:first-child{display:grid;grid-template-columns:1.35fr .65fr;gap:28px 56px;align-items:center}
 .p-ejemplo figure{margin:0}
-.p-ejemplo figure img{width:100%;height:auto;border-radius:12px}
+.p-ejemplo figure a{display:block;overflow:hidden;border-radius:12px}
+.p-ejemplo figure img{width:100%;height:auto}
+/* la cita grabada: el vídeo es de pie, así que la columna ancha es la del texto */
+.p-ejemplo video{display:block;width:auto;max-width:100%;height:min(76svh,680px);aspect-ratio:9/16;border-radius:20px;background:var(--fondo2)}
+.p-ejemplo>.env:first-child:has(video){grid-template-columns:auto minmax(0,1fr)}
 .p-ejemplo figcaption{margin-top:10px;color:var(--suave);font-size:14px}
 .p-grande{margin:0;font-size:clamp(20px,1.7vw,24px);line-height:1.5}
 .p-casos{margin-top:var(--aire)}
 .p-casos h3+p{margin:10px 0 0;color:var(--suave);max-width:60ch}
 .p-casos p+h3{margin-top:34px}
+/* con el móvil de pie, la web de ejemplo se ve como en el teléfono y se recorre sola al bajar */
+@media (max-width:720px) and (orientation:portrait){
+  .p-ejemplo figure a{aspect-ratio:4/5;max-height:68svh;width:100%;border-radius:20px}
+  .p-ejemplo>.env:first-child:has(video){grid-template-columns:minmax(0,1fr)}
+  .p-ejemplo video{width:auto;height:auto;max-height:76svh;margin:0 auto}
+  .p-ejemplo:has(video) figcaption{text-align:center}
+}
+@media (max-width:720px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .p-ejemplo figure a{view-timeline:--muestra block}
+    .p-ejemplo figure a img{animation:p-recorre linear both;animation-timeline:--muestra;animation-range:contain 0% exit 45%}
+  }
+}
+@keyframes p-recorre{to{transform:translateY(-44%)}}
 @media (max-width:980px){
   .p-monta{grid-template-columns:minmax(0,1fr) 300px;column-gap:36px}
   .p-tel{width:300px}

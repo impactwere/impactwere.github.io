@@ -3,6 +3,15 @@
 (() => {
   const q = (s, d = document) => [...d.querySelectorAll(s)];
 
+  // ---------- vídeos sin sonido que se enseñan solos ----------
+  // empiezan al verse y paran al irse; si alguien los para, se quedan parados. Con menos movimiento o ahorro de datos, solo con su botón
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) for (const v of q('video[data-sola]')) {
+    let mio = false;
+    v.addEventListener('pause', () => { if (!mio && !v.ended) ojo.disconnect(); });
+    const ojo = new IntersectionObserver(([e]) => { mio = !e.isIntersecting; if (mio) v.pause(); else if (!v.ended) v.play().catch(() => {}); }, { threshold: .55 });
+    ojo.observe(v);
+  }
+
   // ---------- de una página a otra ----------
   // la calle solo corre de lado si se está viendo: quien se va habiendo bajado pasa directo a la portada nueva
   const portada = document.querySelector('.b-hero, #inicio');
