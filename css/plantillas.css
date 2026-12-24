@@ -81,7 +81,7 @@
 /* con el móvil de pie, el vídeo es el vertical (video/<oficio>-m.mp4) */
 @media (max-width:720px) and (orientation:portrait){
   .pl-visor{max-width:calc((100svh - 150px)*.5625);min-width:0}
-  .pl-visor .pantalla-v:not(:fullscreen){aspect-ratio:9/16;height:auto;border-radius:28px}
+  .pl-visor .pantalla-v:not(:fullscreen){aspect-ratio:9/16;height:auto;border-radius:20px}
   .pl-visor .previa .img{display:none}
 }
 @media (max-height:520px) and (min-width:560px){

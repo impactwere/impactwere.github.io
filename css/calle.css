@@ -302,7 +302,7 @@ a.c-hueco:hover img{transform:scale(1.025)}
 /* con el móvil de pie, el vídeo es el vertical y ocupa la pantalla: el cine con su público lo dejaba en un sello */
 @media (max-width:720px) and (orientation:portrait){
   .c-cine .c-cuadro{--p:9/16;width:min(100%,calc((100svh - 150px)*.5625));margin:18px auto 0;-webkit-mask:none;mask:none}
-  .c-cine .presenta-v,.c-cine .presenta-v.suena{left:0;top:0;width:100%;height:100%;border-radius:28px;transition:none;box-shadow:0 0 0 1px var(--linea2)}
+  .c-cine .presenta-v,.c-cine .presenta-v.suena{left:0;top:0;width:100%;height:100%;border-radius:20px;transition:none;box-shadow:0 0 0 1px var(--linea2)}
   .c-cine .c-publico{display:none}
   .c-cine .presenta-nota{margin-top:14px}
 }

@@ -148,7 +148,7 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .b-escena>img{width:100%;height:auto}
 /* ---------- la tarjeta del robot: cierra cada página pidiendo la demo ---------- */
 .cierre-pag{position:relative;z-index:1;padding-top:var(--aire)}
-.cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(208px,19.4vw,272px);border-radius:28px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
+.cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(208px,19.4vw,272px);border-radius:20px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
 .cierre-robot.obj3d{position:absolute;left:clamp(0px,1.2vw,22px);bottom:-10px;width:clamp(168px,16vw,224px);height:auto;aspect-ratio:1;margin:0;animation:none}
 .cierre-caja h2{font-size:clamp(30px,3.3vw,50px);line-height:1.06;letter-spacing:-.02em;max-width:17ch}
 .cierre-caja p{margin:14px 0 0;color:var(--tinta);font-size:clamp(18px,1.4vw,20px);max-width:44ch}

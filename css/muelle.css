@@ -1,6 +1,6 @@
 /* ---------- muelle de contacto (abajo a la derecha, en fila): WhatsApp y asistente. El teléfono está en el menú, en Nosotros y en el pie ---------- */
 .muelle{position:fixed;z-index:34;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row;align-items:center;gap:10px;pointer-events:none}
-.mu-b{pointer-events:auto;display:inline-flex;align-items:center;gap:0;height:50px;min-width:50px;padding:0;border-radius:25px;border:1px solid var(--linea2);background:color-mix(in srgb,var(--capa2) 92%,transparent);color:var(--tinta);font:700 15px/1 var(--t);text-decoration:none;cursor:pointer;box-shadow:0 14px 30px -14px #000;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .25s,background .2s}
+.mu-b{pointer-events:auto;display:inline-flex;align-items:center;gap:0;height:50px;min-width:50px;padding:0;border-radius:99px;border:1px solid var(--linea2);background:color-mix(in srgb,var(--capa2) 92%,transparent);color:var(--tinta);font:700 15px/1 var(--t);text-decoration:none;cursor:pointer;box-shadow:0 14px 30px -14px #000;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s cubic-bezier(.3,1.5,.5,1),border-color .2s,box-shadow .25s,background .2s}
 .mu-b svg{width:22px;height:22px;margin:0 13px;flex:none}
 .mu-b span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s,padding .35s}
 .mu-b:hover,.mu-b:focus-visible{transform:translateY(-2px)}
@@ -8,7 +8,7 @@
 .mu-b:active{transform:scale(.96)}
 .mu-wa{color:#fff;background:#1FAF55;border-color:#25D366}
 .mu-wa:hover{box-shadow:0 16px 34px -12px #25D366aa}
-.mu-as{height:58px;min-width:58px;border-radius:29px;color:#fff;border-color:var(--led2);background:linear-gradient(140deg,#8235DE,#5921BE);box-shadow:0 16px 36px -12px var(--led)}
+.mu-as{height:58px;min-width:58px;border-radius:99px;color:#fff;border-color:var(--led2);background:linear-gradient(140deg,#8235DE,#5921BE);box-shadow:0 16px 36px -12px var(--led)}
 .mu-as svg{width:26px;height:26px;margin:0 15px}
 .mu-as[aria-expanded="true"] .ic-abre,.mu-as:not([aria-expanded="true"]) .ic-cierra{display:none}
 .mu-as::after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--wa);border:2px solid var(--fondo)}
