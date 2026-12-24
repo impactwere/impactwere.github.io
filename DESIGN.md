@@ -86,6 +86,10 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
     mucho, y vuelve a su foto. Con ratón, se repite al pasar por encima.
   - *El amanecer*: sube la persiana del visitante y el robot saluda, una vez.
 - **El morado es del visitante y de ImpactWere.** En la calle solo lo llevan su local, su furgoneta, el local en obras de Contratar y nuestra oficina; en la página, los botones.
+- **Lo que se puede explicar tocando, se toca.** Cuatro piezas, una por página: el día de revisiones (Mantenimiento), «Monta tu web» (Servicios: la muestra
+  se construye al encender cada pieza y lo elegido llega al formulario; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final), «Intenta hacer trampa» (Seguridad: el truco, el sello y lo que hace el servidor) y «con ruido y sin él»
+  (Calidad: la misma panadería dos veces y una línea que se arrastra). Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
+  enseñan es un ejemplo y lo dicen. HTML en cada página, estilos en `css/paginas.css`, lo poco de JavaScript en `js/extras.js` y su prueba en `recorridos.mjs --solo piezas`.
 - **Una acción principal por pantalla.** En la primera, encender el rótulo; al final, pedir la demo. «Pide una demo» está siempre en la cabecera.
 - Titular, una frase y un enlace por escena. Sin antetítulos, sin tarjetas, sin rejillas de iconos.
 - Los rótulos son HTML puesto encima del render: por eso la cámara mira de frente, con las verticales rectas.
@@ -161,6 +165,8 @@ el robot. `3d/tiendas.py`, lo de los locales: toldo, escaparate, puerta, el inte
 navegadores que no lo abren. Las tiendas, la gente que pasa y la calle del pie van en los dos formatos; las escenas y las tiras que se mueven, solo
 en WebP (en AVIF no ganaban nada).
 `3d/barrio-web.py` lo pasa a `render/barrio/`, monta la calle del pie y escribe las medidas en `css/barrio.css`; lo que ya está al día se lo salta.
+En la calle del pie, cada edificio se recorta por su propio tejado (`CIELO`): si no, al encenderse uno se encendían también las chimeneas y las torres de sus vecinos.
+De noche, una fachada negra tiene que ser algo más clara que el cielo (`aclara()` en `3d/calle-web.py`, para Atalaya): más oscura, parece un agujero.
 
 ```
 blender … -- salida/s-seguridad.png VISTA=sitio:seguridad ESTADO=noche2 ANCHO=2600 MUESTRAS=16         noche2 es la hora azul de las portadas

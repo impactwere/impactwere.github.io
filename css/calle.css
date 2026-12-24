@@ -164,7 +164,7 @@
 .c-flechas svg{width:20px;height:20px}
 /* ---------- las escenas con hueco: el render va encima y la web, detrás, en el agujero ---------- */
 .c-cuadro{--izq:transparent;--der:transparent;--orilla:linear-gradient(90deg,var(--izq),#000 14% 86%,var(--der)),linear-gradient(transparent,#000 16% 88%,transparent);position:relative;aspect-ratio:var(--p);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
-.c-cuadro>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.c-cuadro>img,.c-cuadro>picture img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .c-hueco{position:absolute;left:calc(var(--x) - .15%);top:calc(var(--y) - .15%);width:calc(var(--w) + .3%);height:calc(var(--h) + .3%);overflow:hidden;background:#0B0716}
 /* 3 · el escaparate */
 .c-escaparate{padding-top:clamp(90px,15vh,170px)}
@@ -211,7 +211,12 @@ a.c-hueco:hover img{transform:scale(1.025)}
 .c-cine h2{max-width:none;text-align:center}
 .c-cine .c-cuadro{--p:10/5.6;width:min(1180px,100%,calc((100svh - 160px)*1.786));margin:10px auto 0}
 .c-cine .presenta-v{position:absolute;max-width:none;min-width:0;margin:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
-.c-cine .c-publico{transition:opacity .5s}
+.c-cine .c-publico{transition:opacity .4s}
+/* al darle a ver, la pantalla crece hasta llenar la escena y el público se aparta: lo que se mira es el vídeo */
+.c-cine .presenta-v{transition:left .5s var(--sale),top .5s var(--sale),width .5s var(--sale),height .5s var(--sale),border-radius .5s}
+.c-cine .c-cuadro:has(.suena){-webkit-mask:none;mask:none}
+.c-cine .c-cuadro:has(.suena) .c-publico{opacity:0}
+.c-cine .presenta-v.suena{left:0;top:0;width:100%;height:100%;border-radius:20px}
 .c-cine .presenta-nota{margin-top:4px}
 /* 7 · la ronda: la calle apagada y la luz del farol, que sigue al cursor o al scroll */
 .c-ronda{position:relative;height:100svh;min-height:760px;margin-top:clamp(70px,12vh,140px);overflow:hidden;--lx:30%;--ly:60%}
@@ -251,7 +256,7 @@ a.c-hueco:hover img{transform:scale(1.025)}
   #escenario .aviso-panel{left:auto;right:4px;bottom:22%}
   #prueba{left:0;right:0;bottom:0;transform:none;width:auto;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:0 22px 4px;scrollbar-width:none}
   #prueba button{flex:none}
-  .c-ronda{height:auto;min-height:0;padding-bottom:calc(9.4*7.6vw)}
+  .c-ronda{height:auto;min-height:0;padding-bottom:calc(11.6*7.6vw)}
 }
 @media (max-width:720px){
   .pagina-inicio h2{font-size:clamp(35px,10vw,50px)}
@@ -280,6 +285,27 @@ a.c-hueco:hover img{transform:scale(1.025)}
   .c-pedido b{font-size:16px}
   .c-amanecer{height:auto;min-height:0;padding-bottom:calc(7.6*7.6vw + 60px)}
 }
+/* con el móvil de pie, el escaparate es alto y enseña la web como se ve en el móvil; al bajar, la página se recorre sola detrás del cristal */
+@media (max-width:720px) and (orientation:portrait){
+  .c-escaparate .c-cuadro{--p:9/16;width:min(118vw,calc((100svh - 110px)*.844));margin:-34px 0 -22px 50%;transform:translateX(-50%)}
+  .c-escaparate .c-hueco{--x:16.692%!important;--y:16.141%!important;--w:66.616%!important;--h:66.616%!important}
+  .c-escaparate .c-hueco img{height:auto;object-fit:fill}
+  a.c-hueco:hover img{transform:none}
+}
+@media (max-width:720px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .c-escaparate .c-cuadro{view-timeline:--cristal block}
+    .c-escaparate .c-hueco img{animation:cRecorre linear both;animation-timeline:--cristal;animation-range:contain 0% exit 45%;will-change:transform}
+  }
+}
+@keyframes cRecorre{to{transform:translateY(-46%)}}
+/* con el móvil de pie, el vídeo es el vertical y ocupa la pantalla: el cine con su público lo dejaba en un sello */
+@media (max-width:720px) and (orientation:portrait){
+  .c-cine .c-cuadro{--p:9/16;width:min(100%,calc((100svh - 150px)*.5625));margin:18px auto 0;-webkit-mask:none;mask:none}
+  .c-cine .presenta-v,.c-cine .presenta-v.suena{left:0;top:0;width:100%;height:100%;border-radius:20px;transition:none;box-shadow:0 0 0 1px var(--linea2)}
+  .c-cine .c-publico{display:none}
+  .c-cine .presenta-nota{margin-top:14px}
+}
 @media (max-width:384px){
   .c-forma .c-ancho{display:none}
   .c-forma .boton{padding-inline:13px}
@@ -304,6 +330,10 @@ a.c-hueco:hover img{transform:scale(1.025)}
 /* móvil tumbado y portátiles muy bajos: titular en una línea y un solo mensaje */
 @media (max-height:520px) and (min-width:560px){
   .c-texto{inset-block-start:88px}
+  .c-astro{left:4vw;top:84px;width:44px}
+  .c-astro.luna{left:auto;right:4vw;top:84px}
+  .c-reloj{left:max(16px,env(safe-area-inset-left,0px));bottom:14px;padding:6px 10px 7px;border-radius:12px;background:var(--papel);color:var(--noche-tinta);font-size:19px}
+  .c-calle .c-plano{bottom:calc(-1.4*var(--u));-webkit-mask:linear-gradient(transparent 20%,#000 46%);mask:linear-gradient(transparent 20%,#000 46%)}   /* los tejados se funden con el cielo: aquí el titular les caía encima */
   .c-calle h1 b,.c-son b{font-size:clamp(22px,min(7.6svh,4.4vw),34px);max-width:none}
   .c-calle h1 span{font-size:15px;margin-top:4px}
   .c-son br{display:none}

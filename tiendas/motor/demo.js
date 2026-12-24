@@ -61,6 +61,8 @@
     if (escribe === 'equipo') { if (invitado()) return; $('texto').value = ''; window.TO.responderDesdePanel(t, canal, yo()); if (!window.TO.botEnPausa(canal)) window.TO.pausaBot(canal, PAUSA); return; }
     $('texto').value = ''; dice({ texto: t });
   });
+  // en el ordenador se abre solo el panel, que es lo que se viene a ver: con los chats al lado, la lista de productos se quedaba sin sitio para los nombres
+  if (innerWidth > 1100 && !document.body.classList.contains('solo-panel')) $('soloPanel')?.click();
   alCambiar(pinta);
   setInterval(() => { if (!document.hidden && chatDe(canal).some((m) => m.dir === 'out' && Date.now() - m.ts < 5000)) pinta(); }, 1500); // los ticks avanzan
   pinta();

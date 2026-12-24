@@ -862,9 +862,9 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 @media (max-width:900px){.cont .kpis>.kpi:not(button) b{font-size:clamp(19px,5.6vw,26px);white-space:nowrap}}
 @media (max-width:700px){.saltos{gap:6px}.saltos button{flex:none;font-size:14px;padding:8px 13px;min-height:40px}} /* en el móvil los atajos bajan de línea: ninguno se corta a media palabra */
 .cont-cab .guia{margin-top:8px}
-.cont-cab .guia summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font:700 14px/1 inherit;color:var(--sec,var(--marca));padding:6px 0;min-height:32px}
+.cont-cab .guia summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font:700 14px/1 inherit;color:var(--tinta);padding:6px 0;min-height:32px}
 .cont-cab .guia summary::-webkit-details-marker{display:none}
-.cont-cab .guia summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.cont-cab .guia summary::after{content:"";width:8px;height:8px;border:solid var(--sec,var(--marca));border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .cont-cab .guia[open] summary::after{transform:rotate(225deg) translateY(-2px)}
 .cont-cab .guia ol{margin:6px 0 2px;padding:12px 16px 12px 34px;border-radius:12px;background:color-mix(in srgb,var(--sec,var(--marca)) 8%,transparent);max-width:78ch;display:grid;gap:7px;font-size:14.5px;line-height:1.5;color:color-mix(in srgb,var(--tinta) 85%,var(--suave))}
 .cont-cab .guia li::marker{color:var(--sec,var(--marca));font-weight:800}
@@ -988,3 +988,8 @@ fieldset[hidden]{display:none!important}
 .sin-fin li>div{flex:1 1 260px;min-width:0}.sin-fin li small{display:block;font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
 .sin-fin .nota{margin:8px 0 0;font-size:13px;color:var(--suave)}@media (max-width:600px){.sin-fin summary::after{order:1}.sin-fin summary small{order:2;flex-basis:100%}}
 .ped-notas .ped-ojo{color:color-mix(in srgb,#f59e0b 62%,var(--tinta));font-weight:600}
+@media (max-width:560px),(min-width:1000px) and (max-width:1500px){.barra .chip-demo.corto{display:none}} /* dejaba el nombre de la tienda en una letra; la tira de arriba ya dice que es un ejemplo */
+@media (min-width:1000px){body:not(.sin-wa) .barra :is(a,button,p){white-space:nowrap}}
+/* con el WhatsApp al lado, el panel se queda en la mitad: la fila de producto va en dos pisos para que el nombre se lea */
+@media (min-width:1101px) and (max-width:1700px){body:not(.solo-panel) .adm-t tr{grid-template-columns:minmax(0,1fr) 96px 176px;row-gap:8px}body:not(.solo-panel) .adm-t tr>:nth-child(4){grid-column:1;grid-row:2}body:not(.solo-panel) .adm-t tr>:nth-child(5){grid-column:2 / 4;grid-row:2}body:not(.solo-panel) .adm-t thead th:nth-child(n+4){display:none}}
+@media (min-width:701px){body:not(.sin-wa) .adm-t .sin-st{display:block;margin-left:auto}}

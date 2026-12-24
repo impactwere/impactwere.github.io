@@ -15,6 +15,9 @@ exclude:
   - 3d/letras
   - 3d/movil.py
   - 3d/objetos.py
+  - 3d/etiquetas.py
+  - 3d/productos.py
+  - 3d/productos-web.py
   - 3d/piezas.py
   - 3d/renders.py
   - 3d/tiendas.py
@@ -32,6 +35,7 @@ exclude:
   - iconos.mjs
   - previa-capturas.mjs
   - previa-video.mjs
+  - previa-video.py
   - propuestas/aj7/arte/cortar.py
   - tiendas/PRUEBAS.md
   - tiendas/bateria.sh

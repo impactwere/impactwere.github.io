@@ -22,6 +22,7 @@ PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.ht
 DETALLES = (
     'diseno-web-guadalajara.html',
     'tienda-online.html',
+    'tiendas/index.html',       # lleva <base href="/">, como 404.html
     'asistente-whatsapp.html',
     'web-peluquerias.html',
     'web-clinicas.html',
@@ -78,7 +79,7 @@ def calle(que):
         adorno = lambda k: f'<div aria-hidden="true">{foto(k, "", prisa(k, k == claves[-1]))}<span data-k="{k}"></span></div>'
         plano = f'<div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio">{"".join(map(adorno, claves[-3:]))}{"".join(map(local, claves))}{"".join(map(adorno, claves[:3]))}</div></div>'
     elif nombre == 'tiendas':
-        alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'rest': 'un restaurante'}
+        alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'perfumeria': 'una perfumería', 'rest': 'un restaurante'}
         fila = cuales.split(',')
         medio = fila[len(fila) // 2]
         plano = f'<div class="c-plano"><div class="b-fila">{"".join("<div>" + foto(k, "Maqueta de " + alt[k] if k == medio else "") + "</div>" for k in fila)}</div></div>'
@@ -116,7 +117,7 @@ for archivo, id_pagina in PAGINAS.items():
             texto = texto.replace('data-p="servicios"', 'data-p="servicios" aria-current="location"')
         elif marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
-        foto = f'compartir-{"calle" if id_pagina == "inicio" else archivo.removesuffix(".html")}.jpg'
+        foto = f'compartir-{"calle" if id_pagina == "inicio" else "tienda-online" if archivo == "tiendas/index.html" else archivo.removesuffix(".html")}.jpg'
         if marca == 'cabeza' and (AQUI / 'marca' / foto).exists():   # al compartir una página sale su edificio (previa-capturas.mjs --compartir), no el logotipo
             que = ('Una calle de noche: todos han cerrado menos un local con el rótulo encendido, que está dando una cita' if id_pagina == 'inicio'
                    else f'{SE_VE.get(id_pagina, SE_VE["detalle"])}, en la calle de ImpactWere')
@@ -159,7 +160,7 @@ DOMINIO = 'https://impactwere.com'
 # El catálogo de oficios se publica desde otro repositorio bajo el mismo dominio.
 # No estimamos lastmod con la fecha de compilación o el commit anterior.
 urls = [a.removesuffix('index.html') for a in PAGINAS if a not in ('404.html', 'legal.html')]  # legal.html lleva noindex
-urls.extend(['tiendas/', 'oficios-web/'])
+urls.append('oficios-web/')
 NL = chr(10)
 lineas = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 lineas += [f'  <url><loc>{DOMINIO}/{u}</loc></url>' for u in urls]

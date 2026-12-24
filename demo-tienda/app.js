@@ -181,7 +181,7 @@
   function pintar() {
     pintarChat();
     const n = { hoy: E.avisos.filter((a) => !a.hecho).length, pedidos: E.pedidos.filter((x) => x.estado === 'apartado').length, stock: E.productos.filter((p) => libres(p) <= p.minimo).length };
-    $('pest').innerHTML = [['hoy', 'Hoy'], ['stock', 'Stock'], ['pedidos', 'Pedidos'], ['mov', 'Movimientos']].map(([k, t]) => `<button class="${k === pest ? 'sel' : ''}" data-p="${k}">${t}${n[k] ? `<span class="n${k === 'stock' ? ' mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
+    $('pest').innerHTML = [['hoy', 'Hoy'], ['stock', 'Stock'], ['pedidos', 'Pedidos'], ['mov', 'Movimientos']].map(([k, t]) => `<button class="${k === pest ? 'sel' : ''}" aria-pressed="${k === pest}" data-p="${k}">${t}${n[k] ? `<span class="n${k === 'stock' ? ' mal' : ''}">${n[k]}</span>` : ''}</button>`).join('');
     $('cont').innerHTML = vista();
   }
 

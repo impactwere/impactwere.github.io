@@ -1,7 +1,7 @@
 /* Plantillas: la fila de locales, el escaparate del que se elige, su vídeo y su panel (js/plantillas.js). Lo común, en css/barrio.css. */
 .pl-forma{display:flex;padding:6px;border-radius:16px;background:#fff;box-shadow:0 16px 34px -20px #1a123080}
 .pl-forma select{appearance:none;-webkit-appearance:none;min-width:270px;border:0;border-radius:12px;padding:0 44px 0 16px;color:var(--noche-tinta);font:700 17.5px/1.2 var(--t);cursor:pointer;color-scheme:light;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9.5 6 6 6-6' fill='none' stroke='%238A2BFF' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center/22px no-repeat}
-.pl-forma:focus-within{outline:3px solid var(--violeta);outline-offset:3px}
+.pl-forma:focus-within{outline:3px solid var(--led2);outline-offset:3px}
 .pl-forma select:focus-visible{outline:0}
 .pl-hero{--u:max(2.6vw,min(3vw,5svh))}
 .b-hero .pl-calle.c-plano{left:40%;width:60%;margin-left:0}
@@ -20,7 +20,7 @@
 @media (min-width:721px) and (min-height:521px){
 }
 .p-vitrina{position:relative;max-width:min(1040px,116svh);margin:clamp(28px,5vh,52px) auto 0;scroll-margin-top:70px}
-.p-vitrina .v-foto{width:100%;height:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(#000 82%,transparent);mask-composite:intersect}
+.p-vitrina .v-foto{--orilla:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 9% 82%,transparent);width:100%;height:auto;-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
 .p-vitrina .cristal{position:absolute;overflow:hidden;background:#120C22}
 .p-vitrina .cristal>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:opacity .35s}
 .p-vitrina .cambia{opacity:0}
@@ -36,7 +36,9 @@
 .pl-ficha .b-acc .c-ir{color:var(--tinta)}
 .pl-ficha .b-lista{gap:0}
 .pl-ficha .b-lista li{padding:14px 0;border-top:1px solid var(--linea2);color:var(--tinta);font-size:18px}
-.pl-ficha .b-nota{grid-column:1/-1;margin:0;max-width:none}
+.pl-ficha .b-nota{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 40px;margin:0;max-width:none}
+.pl-ficha .b-nota span{margin-right:auto}
+.pl-ficha .b-nota .c-ir{margin:0}
 .pl-visor{max-width:min(1060px,calc((100svh - 200px)*16/9));min-width:min(100%,320px);margin:clamp(24px,4vh,44px) auto 0}
 .pl-visor .pantalla-v{max-width:none;border-color:var(--linea2)}
 .pl-visor .pantalla-v video{transition:opacity .3s}
@@ -58,7 +60,29 @@
   .pl-forma select{flex:1;min-width:0;font-size:16.5px}
   .p-vitrina{width:118vw;margin-left:-9vw}
   .pl-movil{right:10%;bottom:-4%}
-  .pl-ficha .b-nota .c-ir{display:flex;width:fit-content;margin-left:0}
+  .pl-ficha .b-nota span{width:100%}
+}
+/* con el móvil de pie, el escaparate es el alto de Inicio: detrás del cristal, la web como se ve en el teléfono, y al bajar se recorre sola */
+@media (max-width:720px) and (orientation:portrait){
+  .p-vitrina{width:min(118vw,calc((100svh - 110px)*.844));max-width:none;aspect-ratio:9/16;margin:-6px 0 -22px 50%;transform:translateX(-50%)}
+  .p-vitrina .v-foto{position:relative;z-index:2;pointer-events:none}
+  .p-vitrina .cristal,.pl-movil{inset:16% auto auto 16.55%;width:66.9%;height:66.9%}
+  .p-vitrina .cristal{z-index:3;background:none}
+  .p-vitrina .cristal>*{display:none}
+  .pl-movil{z-index:1;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none;background:#120C22}
+  .pl-movil-pantalla{border-radius:0}
+  .pl-movil-pantalla img{animation:none}
+  @supports (animation-timeline:view()){
+    .p-vitrina{view-timeline:--vitrina block}
+    .pl-movil-pantalla img{animation:plRecorre linear both;animation-timeline:--vitrina;animation-range:contain 0% exit 45%;will-change:transform}
+  }
+}
+@keyframes plRecorre{to{transform:translateY(-46%)}}
+/* con el móvil de pie, el vídeo es el vertical (video/<oficio>-m.mp4) */
+@media (max-width:720px) and (orientation:portrait){
+  .pl-visor{max-width:calc((100svh - 150px)*.5625);min-width:0}
+  .pl-visor .pantalla-v:not(:fullscreen){aspect-ratio:9/16;height:auto;border-radius:20px}
+  .pl-visor .previa .img{display:none}
 }
 @media (max-height:520px) and (min-width:560px){
   .pl-elige{gap:8px;max-width:44vw;margin-top:8px}

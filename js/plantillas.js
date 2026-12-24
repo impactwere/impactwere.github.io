@@ -2,7 +2,7 @@
    y el del centro es el elegido. Todo lo de abajo se adapta a él:
    - el escaparate: su web detrás del cristal (una captura y, si se puede, un paseo grabado) y su versión de móvil delante;
    - la ficha: qué resuelve, la web y el panel de ejemplo y el enlace para pedirla;
-   - el vídeo de su plantilla (las tiendas no tienen) y los avisos del panel de la guía.
+   - el vídeo de su plantilla (una cita en los oficios y una compra en las tiendas) y los avisos del panel de la guía.
    Los locales los escribe construir.py (<!-- calle:fila -->), en el orden de LISTA.
    Enlaces: plantillas.html#taller, #veterinaria… (el nombre del vídeo o la clave), #tienda-moda o #tiendas (la primera).
    Miniaturas de la barra de avance: video/miniaturas/<vídeo>.jpg, una cada 3 s en mosaico de 10 columnas de 192×108 (ver README). */
@@ -14,7 +14,7 @@
   // ---------- los negocios: los 13 oficios (PLANTILLAS, en js/comun.js) y las 4 tiendas de ejemplo ----------
   const MARCA = { gym: 'Atalaya', auto: 'Rotonda', rest: 'Casa Encina', pelu: 'Malva', este: 'Lirio', fisio: 'Henares', dental: 'Sonrisa Alcarria', vet: 'Huellas', clin: 'Alcarria', acad: 'Alcázar', opt: 'Mirada Clara', taller: 'Motor Henares', escuela: 'Pequeñines' };
   const PUNTOS_TIENDA = ['Catálogo con buscador y categorías', 'Carrito y pago de prueba: no se cobra nada', 'Un asistente que recomienda y resuelve dudas', 'Panel de gestión con pedidos y stock'];
-  const TIENDA = (ruta, nombre, marca, color) => ({ nombre, marca, color, tienda: true, clave: `tienda-${ruta}`, quien: 'Vende por la web y por WhatsApp del mismo almacén', palabra: 'tu tienda',
+  const TIENDA = (ruta, nombre, marca, color) => ({ nombre, marca, color, tienda: true, clave: `tienda-${ruta}`, video: `tienda-${ruta}`, que: 'el escaparate, una compra pagada desde el móvil y el pedido en su panel, con el stock ya descontado', quien: 'Vende por la web y por WhatsApp del mismo almacén', palabra: 'tu tienda',
     web: `tiendas/${ruta}/`, panelUrl: `tiendas/${ruta}/gestion/`, captura: `previa/tienda-${ruta}`, puntos: PUNTOS_TIENDA });
   const N = {};
   for (const k of ORDEN) { const p = PLANTILLAS[k]; N[k] = { ...p, marca: MARCA[k], clave: p.video, panelUrl: `${p.web}panel/`, captura: `previa/${p.video}`, puntos: p.puntos.map(([, x]) => x) }; }
@@ -42,9 +42,14 @@
     taller: [['h01-02', '¿Está mi coche?', 'Óscar · dejó el coche ayer para la revisión', 'Contestar', 'Le contestas tú: lo tiene listo a las 13:00'], ['h03-01', 'Presupuesto por aprobar', 'Seat Ibiza · pastillas y discos delanteros', 'Enviar presupuesto', 'El cliente lo recibe y lo acepta por el chat'], ['h01-11', 'Cita anulada', 'Martes 8:00 · cambio de aceite', 'Ofrecer el hueco', 'Ofrecido a quien lo esperaba'], ['h01-16', 'Pregunta que el bot no supo', '«¿me dejáis coche de sustitución?»', 'Enseñar respuesta', 'Hecho: la próxima vez contesta él solo']],
     escuela: [['h01-02', 'Ausencia', 'Familia de Lola · hoy no viene, tiene fiebre', 'Apuntar', 'Apuntado en el aula de Lola'], ['h02-15', 'Visita a la escuela', 'Familia de Leo · quiere verla el viernes', 'Darle hora', 'La familia recibe su visita confirmada'], ['h03-01', 'Duda del cheque guardería', 'Familia de Nora · pregunta cómo pedirlo', 'Contestar', 'Le contestas tú desde aquí'], ['h01-11', 'Plaza libre', 'Aula de 1 a 2 años · 1 plaza desde enero', 'Avisar a la lista', 'Aviso enviado a la primera familia de la lista']],
   };
-  const AVISOS_TIENDA = [['h03-11', 'Pedido nuevo', 'Pedido de prueba · 2 artículos · pago simulado', 'Preparar', 'El cliente recibe: «Tu pedido está en camino»'], ['h03-10', 'Queda poco stock', 'Un artículo con 2 unidades', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Duda de una clienta', '¿Qué talla o tamaño le va mejor?', 'Contestar', 'Le contestas desde aquí y le llega por el mismo chat'], ['h03-01', 'Devolución pedida', 'Pedido de prueba · quiere cambiarlo', 'Aceptar', 'El cliente recibe cómo devolverlo']];
+  const AVISOS_TIENDA = {
+    suplementos: [['h03-11', 'Pedido nuevo', 'Marcos · Isolate Zero y creatina · pagado con Bizum', 'Preparar', 'Marcos recibe: «Estamos preparando tu pedido»'], ['h03-10', 'Queda poco stock', 'Barritas, caja de 12 · quedan 2', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Duda de salud', 'Irene · toma medicación y pregunta por la cafeína', 'Contestar', 'Le contestas tú: lo de salud lo lleva una persona'], ['h03-01', 'Cambio pedido', 'Raúl · quiere chocolate en vez de vainilla', 'Aceptar', 'Raúl recibe cómo hacer el cambio']],
+    moda: [['h03-11', 'Pedido nuevo', 'Elena · camiseta verde, talla M · recoge en la tienda', 'Preparar', 'Elena recibe: «Ya puedes pasar a recogerlo»'], ['h03-10', 'Queda poco stock', 'Sudadera teja, talla M · quedan 2', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Duda de talla', 'Nuria · mide 1,70 y duda entre la M y la L', 'Contestar', 'Le contestas desde aquí y le llega por el mismo chat'], ['h03-01', 'Cambio pedido', 'Pablo · pantalón chino, de la 42 a la 44', 'Aceptar', 'Pablo recibe cómo hacer el cambio']],
+    perfumeria: [['h03-11', 'Pedido nuevo', 'Laura · Rosa de Damasco, para regalo · pagado con tarjeta', 'Preparar', 'Laura recibe: «Estamos envolviendo tu pedido»'], ['h03-10', 'Queda poco stock', 'Neroli de Sevilla, 50 ml · quedan 2', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Alergia en una consulta', 'Carmen · alérgica a la lavanda, duda entre dos perfumes', 'Contestar', 'Le contestas tú: lo de salud lo lleva una persona'], ['h01-07', 'Han llegado las muestras', 'Estuche de seis · 3 clientas lo esperaban', 'Avisar a las 3', '3 avisos enviados']],
+    alimentacion: [['h03-11', 'Pedido nuevo', 'Jorge · lote Picoteo y miel · envío refrigerado', 'Preparar', 'Jorge recibe: «Estamos preparando tu pedido»'], ['h03-10', 'Queda poco stock', 'Queso de cabra con pimentón · quedan 3', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Alergia en una consulta', 'Marta · celíaca, pregunta por los embutidos', 'Contestar', 'Le contestas tú: lo de salud lo lleva una persona'], ['h02-15', 'Pedido grande', '12 lotes para una empresa · pide factura', 'Contestar', 'Le contestas desde aquí y le llega por el mismo chat']],
+  };
   for (const k of ORDEN) N[k].tareas = T(k, AVISOS[k]);
-  for (const k of Object.keys(TIENDAS)) N[k].tareas = T(k, AVISOS_TIENDA);
+  for (const k of Object.keys(TIENDAS)) N[k].tareas = T(k, AVISOS_TIENDA[k]);
   const LISTA = [...ORDEN, ...Object.keys(TIENDAS)];
   const t2s = (t) => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const una = (n) => `${/^(clínica|academia|autoescuela|peluquería|perfumería|óptica|escuela|tienda|estética|fisioterapia|veterinaria)/i.test(n.nombre) ? 'una' : 'un'} ${n.nombre.toLowerCase()}`;
@@ -74,7 +79,7 @@
     info.innerHTML = `<div><h2>${esc(n.marca)}, ${n.tienda ? 'una tienda' : esc(una(n))} de ejemplo</h2><p class="b-dice">${esc(n.quien)}.</p>
       <div class="b-acc"><a class="boton p" href="${n.web}" target="_blank" rel="noopener">${n.tienda ? 'Abrir la tienda' : 'Abrir su web'}</a><a class="c-ir" href="${n.panelUrl}" target="_blank" rel="noopener">Ver su panel</a></div></div>
       <ul class="b-lista">${n.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="b-nota">Negocio y datos de demostración. <a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a> <a class="c-ir" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
+      <p class="b-nota"><span>Negocio y datos de demostración.</span><a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a><a class="c-ir" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
   }
   // el paseo grabado por la web se pide cuando el escaparate está a la vista; mientras, y si no se puede, queda la captura
   let aLaVista = false;
@@ -86,22 +91,25 @@
   paseo.addEventListener('playing', () => paseo.classList.add('puesto'));
   new IntersectionObserver((es) => { aLaVista = es[0].isIntersecting; pasea(); }, { threshold: .35 }).observe($('plVitrina'));
   function cambiaFoto(im, src) { im.classList.add('cambia'); const fin = () => im.classList.remove('cambia'); im.onload = fin; im.onerror = fin; im.src = src; if (im.complete) fin(); }
+  // con el móvil de pie se enseña el vertical; si se gira sin estar viéndolo, se cambia
+  const dePie = matchMedia('(max-width: 720px) and (orientation: portrait)');
+  dePie.addEventListener('change', () => { if (v.paused && actual) pintaVideo(N[actual]); });
   function pintaVideo(n) {
-    $('video').hidden = !!n.tienda;
+    for (const e of document.querySelectorAll('#guia [data-para]')) e.hidden = (e.dataset.para === 'tienda') !== !!n.tienda;   // en una tienda no hay citas ni huecos: hay pedidos y stock
     const avisos = { tareas: n.tareas, nombre: `Panel · ${n.marca}` };
     if (window.iwPanel) window.iwPanel(avisos); else window.iwPanelPendiente = avisos;
     $('plGuiaNombre').textContent = n.tienda ? 'tu tienda' : `tu ${n.palabra}`;
-    if (n.tienda) { v.pause(); return; }
     $('plVidNombre').textContent = una(n);
-    $('plVidTxt').textContent = `En el vídeo: ${n.que}. Grabación de pantalla con datos de demostración (${n.dur}).`;
+    $('plVidTxt').textContent = `En el vídeo: ${n.que}. Son grabaciones de esta misma plantilla, con datos inventados.`;
     $('plPlayTxt').textContent = 'Ver el vídeo';
     $('plPlay').setAttribute('aria-label', `Ver el vídeo de ${n.nombre.toLowerCase()}`);
-    v.setAttribute('aria-label', `Vídeo de la plantilla de ${n.nombre.toLowerCase()}, ${n.dur}`);
+    v.setAttribute('aria-label', `Vídeo de la plantilla de ${n.nombre.toLowerCase()}`);
     $('tPreviaImg').style.backgroundImage = `url(video/miniaturas/${n.video}.jpg)`;
-    if (v.getAttribute('src') === `video/${n.video}.mp4` || v.dataset.memoria === `video/${n.video}.mp4`) return;
+    const cual = `video/${n.video}${dePie.matches ? '-m' : ''}`;
+    if (v.getAttribute('src') === `${cual}.mp4` || v.dataset.memoria === `${cual}.mp4`) return;
     v.pause(); panel.classList.remove('suena', 'en-marcha'); $('plAviso').hidden = true;
     panel.classList.add('cambia');
-    setTimeout(() => { delete v.dataset.memoria; v.poster = `video/${n.video}.jpg`; v.src = `video/${n.video}.mp4`; v.load(); panel.classList.remove('cambia'); pintaTiempo(); }, 220);
+    setTimeout(() => { delete v.dataset.memoria; v.poster = `${cual}.jpg`; v.src = `${cual}.mp4`; v.load(); panel.classList.remove('cambia'); pintaTiempo(); }, 220);
   }
   function elige(k, { foco = false, marca = true, mueve = true, salto = false } = {}) {
     if (!N[k]) return;

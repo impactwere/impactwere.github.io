@@ -51,7 +51,7 @@
   function tarjeta(p) {
     const [c, tx] = estadoStock(p.id); const dto = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
     return `<article class="prod ${c}" data-p="${esc(p.id)}">${C.cuentas ? botonFav(p.id) : ''}
-      <button class="prod-img" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}${dto ? `<span class="sello oferta">−${dto} %</span>` : p.nuevo ? '<span class="sello">Nuevo</span>' : ''}</button>
+      <button class="prod-img" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}${dto ? `, −${dto} %` : p.nuevo ? ', Nuevo' : ''}">${imagen(p).replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true"')}${dto ? `<span class="sello oferta">−${dto} %</span>` : p.nuevo ? '<span class="sello">Nuevo</span>' : ''}</button>
       <div class="prod-txt">${p.marca ? `<span class="marca">${esc(p.marca)}</span>` : ''}<h3><button data-ver="${esc(p.id)}">${esc(p.nombre).replace(/ · /g, ' · ')}</button></h3>
         <div class="prod-pie"><span class="precio">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</span><span class="st ${c}">${tx}</span></div>
         <div class="prod-acc">${accion(p)}</div>
@@ -1017,7 +1017,7 @@
   document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
-  function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); if (!p || p.oculto) { el.closest('section')?.setAttribute('hidden', ''); return; } el.closest('section')?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
+  function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); const caja = el.closest('[data-escap],section'); if (!p || p.oculto) { caja?.setAttribute('hidden', ''); return; } caja?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
   let firmaCat = '';
   const firmaCatalogo = () => { const S = window.TO.E(); return JSON.stringify([C.productos.length, S.productos, S.cat || null]); };
   firmaCat = firmaCatalogo();
@@ -1029,7 +1029,10 @@
   $('carroBtn').insertAdjacentHTML('afterbegin', ICO.carro); $('chatBtn').insertAdjacentHTML('afterbegin', C.contactoWhatsapp ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M11 2.5l1.9 5.1 5.1 1.9-5.1 1.9L11 16.5l-1.9-5.1L4 9.5l5.1-1.9z"/><path d="M18.5 14l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" opacity=".8"/></svg>' : ICO.wa); if (C.contactoWhatsapp) document.documentElement.classList.add('asis');
   document.querySelector('#fBusca button').innerHTML = ICO.lupa;
   const visual = $('heroVisual'); if (visual && !visual.children.length) visual.innerHTML = C.productos.filter((p) => p.destacado).slice(0, 3).map((p) => `<button class="hv" data-ver="${esc(p.id)}">${imagen(p, true)}<span class="hv-pie"><b>${esc(p.nombre)}</b><em>${euro(p.precio)}</em></span></button>`).join('');
-  if (PEST && visual && montaCarrusel(visual)) preciosFijos();
+  if (visual?.classList.contains('escap')) {
+    pintaGuia.hecho = true; pintaGuia(); /* los botones flotantes esperan a que pase el escaparate: tapaban un precio, y la portada ya tiene su botón para preguntar */
+    if ('IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-portada', x.isIntersecting || x.boundingClientRect.top > 0)).observe(visual.querySelector('.escap-p'));
+  } else if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
   // móvil: barra de abajo con lo que más se usa (inicio, categorías, buscar, carrito y cuenta), siempre al alcance del pulgar
@@ -1044,7 +1047,7 @@
       else if (k === 'carro') $('carroBtn')?.click();
       else if (k === 'cuenta') $('cuentaBtn')?.click(); }); }
   // móvil: la cabecera se esconde al bajar y vuelve al subir un poco (así la pantalla es para los productos)
-  { let ya = scrollY, pend = false; const mv = matchMedia('(max-width:700px)'); addEventListener('scroll', () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; const y = scrollY; if (!mv.matches || y < 140 || document.querySelector('#modal.ver, body.sin-scroll')) document.body.classList.remove('cab-min'); else if (y > ya + 6) document.body.classList.add('cab-min'); else if (y < ya - 6) document.body.classList.remove('cab-min'); ya = y; }); }, { passive: true }); }
+  { let ya = scrollY, pend = false; const mv = matchMedia('(max-width:700px),(max-height:520px)'); addEventListener('scroll', () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; const y = scrollY; if (!mv.matches || y < 140 || document.querySelector('#modal.ver, body.sin-scroll')) document.body.classList.remove('cab-min'); else if (y > ya + 6) document.body.classList.add('cab-min'); else if (y < ya - 6) document.body.classList.remove('cab-min'); ya = y; }); }, { passive: true }); }
   // móvil: cada suplemento de la guía enseña lo esencial; «para quién es» y «los que más se llevan», al tocar
   { const gl = document.querySelector('.gs-lista'); const n = gl?.querySelectorAll('.gs').length || 0; if (gl && n > 4) { const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'btn sec gs-todos'; vb.textContent = `Ver los ${n} suplementos`; vb.addEventListener('click', () => { gl.classList.add('todos'); vb.remove(); gl.querySelectorAll('.gs')[4]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); gl.after(vb); } } /* móvil: la guía enseña 4 y el resto al tocar */
   document.querySelectorAll('.gs').forEach((g) => { const p = g.querySelector('.gs-p'); if (!p || g.querySelector('.gs-mas')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'gs-mas'; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Para quién es y los más vendidos'; b.addEventListener('click', () => { const ab = g.classList.toggle('abierto'); b.setAttribute('aria-expanded', String(ab)); }); p.after(b); });

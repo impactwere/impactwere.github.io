@@ -17,7 +17,7 @@ const fallos = []; const mal = (m) => fallos.push(m);
 const HOSTS_PERMITIDOS = /^$/;   // ninguno: ni Google Fonts (enviaba la IP del visitante a Google; ahora van en fonts/)
 
 // ---------- 1. páginas: CSP, marcos y recursos de fuera ----------
-const paginas = fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html'));
+const paginas = [...fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html')), ...fs.readdirSync(RAIZ).map((d) => `${d}/index.html`).filter((f) => { const x = path.join(RAIZ, f); return fs.existsSync(x) && fs.readFileSync(x, 'utf8').includes('<base href="/">'); })];   // también las de carpeta que comparten cabeza (tiendas/)
 for (const f of paginas) {
   const h = fs.readFileSync(path.join(RAIZ, f), 'utf8');
   if (/http-equiv="refresh"/i.test(h) && h.length < 3000) continue;           // contacto.html: solo redirige

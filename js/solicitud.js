@@ -10,7 +10,14 @@
   $('negocios').innerHTML = SUGERENCIAS.map((s) => `<option value="${esc(s)}">`).join('');
   // desde la portada el nombre llega tras la almohadilla (#contacto?negocio=…), que no sale del navegador; se lee y se deja el ancla limpia
   const [ancla, datos] = location.hash.split('?'); if (datos) location.replace(ancla);
-  const pide = new URLSearchParams(datos || location.search).get('negocio'); if (pide) $('fNegocio').value = pide.slice(0, 80);
+  const trae = new URLSearchParams(datos || location.search), pide = trae.get('negocio'); if (pide) $('fNegocio').value = pide.slice(0, 80);
+  // y desde «Monta tu web» (Servicios), las piezas elegidas: se marcan sus servicios y se escriben en el mensaje, que se puede cambiar
+  const PIEZAS = { reservas: ['reservas'], tienda: ['tienda online', 'Tienda online'], cuentas: ['cuentas de cliente'], asistente: ['asistente que contesta', 'Asistente de WhatsApp'], panel: ['panel del equipo', 'App o panel de gestión'] };
+  const piezas = (trae.get('monta') || '').split(',').filter((x) => Object.hasOwn(PIEZAS, x)).map((x) => PIEZAS[x]);
+  if (piezas.length) {
+    for (const s of ['Página web', ...piezas.map((x) => x[1])]) { const c = form.querySelector(`[name=servicios][value="${s}"]`); if (c) c.checked = true; }
+    $('fMensaje').value = `Quiero una web con ${new Intl.ListFormat('es').format(piezas.map((x) => x[0]))}.`;
+  }
 
   // lo que sale del formulario se limpia aquí aunque alguien quite el maxlength o escriba HTML: sin < > ni caracteres de
   // control, y como mucho el largo de su campo (lo que no tiene maxlength, 200)

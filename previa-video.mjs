@@ -1,35 +1,43 @@
-// El vídeo de un minuto de cada plantilla (video/<oficio>.mp4): la web, una cita con el asistente de verdad y la cita en el panel.
-//   node previa-video.mjs <base de las webs por oficio> <oficio…> [--seco]      (--seco: solo la conversación, sin grabar; para probar el guion)
+// Los vídeos de cada plantilla, apaisado (video/<oficio>.mp4) y vertical para el móvil (video/<oficio>-m.mp4): su local de la calle, su web,
+// una cita con el asistente de verdad y la cita en el panel. Aquí se graban las pantallas; las monta previa-video.py.
+//   node previa-video.mjs <base de las webs por oficio> <oficio…> [--seco] [--conserva]     (--seco: solo la conversación, sin grabar; para probar el guion)
+// Las tiendas (tienda-moda…) cuentan una compra en vez de una cita, y viven en esta web: su base es el servidor de esta carpeta.
 // La página se graba con el reloj parado: se adelanta 1/30 s, se fotografía y se repite. Así sale fluido aunque el equipo vaya cargado.
-// Necesita Chrome, ffmpeg, python con numpy y scipy y la banda de ../../Plantillas/BASE_plantilla-citas. No envía nada: todo pasa en el navegador.
+// Necesita Chrome, ffmpeg, python con numpy, scipy y Pillow y la banda de ../../Plantillas/BASE_plantilla-citas. No envía nada: todo pasa en el navegador.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { requiere, espera } from './pruebas/barrido.mjs';
 
-const [BASE, ...resto] = process.argv.slice(2), seco = resto.includes('--seco'), pedidos = resto.filter((x) => !x.startsWith('--'));
-const PLANTILLA = path.resolve('../../Plantillas/BASE_plantilla-citas');
+const [BASE, ...resto] = process.argv.slice(2), seco = resto.includes('--seco'), conserva = resto.includes('--conserva'), pedidos = resto.filter((x) => !x.startsWith('--'));
 // baja: por dónde pasa la cámara (selector o píxeles) · dice: lo que escribe la clienta, y con qué contesta si le preguntan · rotulos: web, chat y panel
 const GUIONES = {
-  taller: { marca: 'Motor Henares', que: 'Web de ejemplo para talleres', baja: ['#obra 50%', '#equipo', '#visita'], frase: 'cita para la revisión el martes a primera hora' },
-  peluqueria: { marca: 'Malva', que: 'Web de ejemplo para peluquerías', baja: ['#servicios', '#equipo', '#visita'], frase: 'corte y barba con rubén el sábado' },
-  estetica: { marca: 'Lirio', que: 'Web de ejemplo para centros de estética', baja: ['#flor 60%', '#bonos', '#equipo'], frase: 'manicura semipermanente el jueves por la tarde' },
-  fisioterapia: { marca: 'Henares', que: 'Web de ejemplo para fisioterapeutas', baja: ['#cuerpo 50%', '#equipo', '#deporte'], frase: 'me duele la espalda, cita el lunes' },
-  veterinaria: { marca: 'Huellas', que: 'Web de ejemplo para veterinarios', baja: ['#servicios', '#etapas', '#equipo'], frase: 'vacuna para mi perro el viernes' },
-  clinica: { marca: 'Alcarria', que: 'Web de ejemplo para clínicas', baja: ['#consultas', '#primera', '#visita'], frase: 'quiero cita con la psicóloga el martes' },
-  academia: { marca: 'Alcázar', que: 'Web de ejemplo para academias', baja: ['#nivel', '#clases', '#equipo'], frase: 'quiero hacer la prueba de nivel el martes por la tarde' },
-  optica: { marca: 'Mirada Clara', que: 'Web de ejemplo para ópticas', baja: ['#revisiones', '#gafas', '#equipo'], frase: 'quiero graduarme el sábado por la mañana' },
-  'escuela-infantil': { marca: 'Pequeñines', que: 'Web de ejemplo para escuelas infantiles', baja: ['#dia 55%', '#cuotas', '#aulas'], frase: 'quiero visitar la escuela el jueves por la mañana', chat: ['Pide la visita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Visita guardada', 'Cambiarla o anularla es igual de fácil'] },
-  dental: { marca: 'Sonrisa Alcarria', que: 'Web de ejemplo para clínicas dentales', baja: ['#tratamientos', '#tono', '#equipo'], frase: 'quiero cita para revisión el martes por la tarde' },
-  gimnasio: { marca: 'Atalaya', que: 'Web de ejemplo para gimnasios', baja: ['#barra 55%', '#clases', '#sueltos'], frase: 'quiero ir a ver el gimnasio', panel: ['agenda', 'visitas'], revisa: ['Solo ofrece huecos libres', 'Mira la agenda antes de contestar'], chat: ['Pide la visita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Visita guardada', 'Cambiarla o anularla es igual de fácil'] },
-  restaurante: { marca: 'Casa Encina', que: 'Web de ejemplo para restaurantes', baja: ['#carta', '#menu-del-dia', '#reservar'], frase: 'mesa para 4 el sábado a las 21:30', chat: ['Reserva mesa en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Mesa guardada', 'Cambiarla o anularla es igual de fácil'], cierre: 'listos para llenar mesas' },
-  autoescuela: { marca: 'Rotonda', que: 'Web de ejemplo para autoescuelas', baja: ['#tarifas', '#calculadora', '#practicas'], frase: 'quiero matricularme en el carnet de coche', chat: ['La matrícula, sin papeleo', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Matrícula apuntada', 'La oficina la recibe al momento'], cierre: 'listos para dar de alta alumnos',
+  taller: { marca: 'Motor Henares', tu: 'tu taller', baja: ['#obra 50%', '#equipo', '#visita'], frase: 'cita para la revisión el martes a primera hora' },
+  peluqueria: { marca: 'Malva', tu: 'tu peluquería', baja: ['#servicios', '#equipo', '#visita'], frase: 'corte y barba con rubén el sábado' },
+  estetica: { marca: 'Lirio', tu: 'tu centro de estética', baja: ['#flor 60%', '#bonos', '#equipo'], frase: 'manicura semipermanente el jueves por la tarde' },
+  fisioterapia: { marca: 'Henares', tu: 'tu clínica de fisio', baja: ['#cuerpo 50%', '#equipo', '#deporte'], frase: 'me duele la espalda, cita el lunes' },
+  veterinaria: { marca: 'Huellas', tu: 'tu clínica veterinaria', baja: ['#servicios', '#etapas', '#equipo'], frase: 'vacuna para mi perro el viernes' },
+  clinica: { marca: 'Alcarria', tu: 'tu consulta', baja: ['#consultas', '#primera', '#visita'], frase: 'quiero cita con la psicóloga el martes' },
+  academia: { marca: 'Alcázar', tu: 'tu academia', baja: ['#nivel', '#clases', '#equipo'], frase: 'quiero hacer la prueba de nivel el martes por la tarde' },
+  optica: { marca: 'Mirada Clara', tu: 'tu óptica', baja: ['#revisiones', '#gafas', '#equipo'], frase: 'quiero graduarme el sábado por la mañana' },
+  'escuela-infantil': { marca: 'Pequeñines', tu: 'tu escuela infantil', baja: ['#dia 55%', '#cuotas', '#aulas'], frase: 'quiero visitar la escuela el jueves por la mañana', chat: ['Pide la visita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Visita guardada', 'Cambiarla o anularla es igual de fácil'] },
+  dental: { marca: 'Sonrisa Alcarria', tu: 'tu clínica dental', baja: ['#tratamientos', '#tono', '#equipo'], frase: 'quiero cita para revisión el martes por la tarde' },
+  gimnasio: { marca: 'Atalaya', tu: 'tu gimnasio', baja: ['#barra 55%', '#clases', '#sueltos'], frase: 'quiero ir a ver el gimnasio', panel: ['agenda', 'visitas'], revisa: ['Solo ofrece huecos libres', 'Mira la agenda antes de contestar'], chat: ['Pide la visita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Visita guardada', 'Cambiarla o anularla es igual de fácil'] },
+  restaurante: { marca: 'Casa Encina', tu: 'tu restaurante', baja: ['#carta', '#menu-del-dia', '#reservar'], frase: 'mesa para 4 el sábado a las 21:30', chat: ['Reserva mesa en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Mesa guardada', 'Cambiarla o anularla es igual de fácil'], cierre: 'listos para llenar mesas' },
+  autoescuela: { marca: 'Rotonda', tu: 'tu autoescuela', baja: ['#tarifas', '#calculadora', '#practicas'], frase: 'quiero matricularme en el carnet de coche', chat: ['La matrícula, sin papeleo', 'Contesta el mismo asistente que usarías en WhatsApp'], hecho: ['Matrícula apuntada', 'La oficina la recibe al momento'], cierre: 'listos para matricular',
     dice: [[/fecha de nacimiento/i, '14/03/2004']], elige: '^coche|^10 pr|^\\d+ pr', panel: ['atencion'], revisa: ['Solo cuatro preguntas', 'Nombre, fecha, carnet y prácticas'], ahi: ['Aquí está Rocío', 'La ha apuntado el asistente, no la oficina'] },
 };
-const RUTA = { dental: '/dental-web/', autoescuela: '/autoescuela-web/' };
+// las tiendas de ejemplo: lo que se compra (uno de los tres productos del escaparate) y con qué opción
+const TIENDA = (marca, tu, ver, opcion) => ({ tienda: ver, marca, tu, opcion, baja: ['#inicio', '#inicio 52%'], cierra: 'Tu tienda y tu panel,', cierre: 'listos para vender', rotulo2: ['Cada producto, con su stock', 'Lo que se agota deja de venderse'] });
+Object.assign(GUIONES, {
+  'tienda-suplementos': TIENDA('Forja Nutrición', 'tu tienda deportiva', 'isolate'),
+  'tienda-moda': TIENDA('Lona & Hilo', 'tu tienda de ropa', 'cam-verde', 'M'),
+  'tienda-perfumeria': TIENDA('Ámbar y Lirio', 'tu perfumería', 'rosa'),
+  'tienda-alimentacion': TIENDA('La Despensa de Olmo', 'tu tienda gourmet', 'manchego'),
+});
+const RUTA = { ...Object.fromEntries(['suplementos', 'moda', 'perfumeria', 'alimentacion'].map((t) => [`tienda-${t}`, `/tiendas/${t}/`])), dental: '/dental-web/', autoescuela: '/autoescuela-web/' };
 const NOMBRE = 'Rocío Blanco', FPS = 30;
-const LETRA = `data:font/woff2;base64,${fs.readFileSync('fonts/bfdc8b35737e.woff2').toString('base64')}`, LOGO = `data:image/png;base64,${fs.readFileSync('marca/icono-192.png').toString('base64')}`;
 const chrome = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find((x) => fs.existsSync(x));
 
 // ---------- el reloj de la página: solo corre cuando se le dice
@@ -59,140 +67,173 @@ function reloj(inicio) {
   };
 }
 
-// ---------- los rótulos, el cursor y el cierre, en su propia capa para no mezclarse con los estilos de la web
-function capa(letra, logo) {
+// ---------- el cursor (en el ordenador) o la huella del dedo (en el móvil), en su propia capa para no mezclarse con los estilos de la web
+function capa(movil) {
   const caja = document.createElement('div'); caja.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none'; document.body.append(caja);
   const r = caja.attachShadow({ mode: 'open' });
-  new FontFace('Brico', `url(${letra})`, { weight: '200 800' }).load().then((f) => document.fonts.add(f));
   r.innerHTML = `<style>
-    .rot{position:absolute;left:44px;bottom:44px;max-width:560px;padding:20px 26px 22px;border-radius:14px;background:#FFF8EF;color:#1A1230;box-shadow:0 18px 50px #0000004d;opacity:0;transform:translateY(14px);transition:opacity .28s,transform .28s cubic-bezier(.2,.8,.3,1)}
-    .rot.on{opacity:1;transform:none}.rot.der{left:auto;right:44px}
-    .rot b{display:block;font:800 36px/1.06 Brico,sans-serif;letter-spacing:-.02em}.rot span{display:block;margin-top:8px;font:400 20px/1.35 system-ui,sans-serif;color:#4a3f63}
-    .rot.gran{left:76px;bottom:auto;top:50%;max-width:660px;padding:0;background:none;box-shadow:none;color:#F1EDFA;translate:0 -50%}.rot.gran b{font-size:66px;line-height:1}.rot.gran span{margin-top:18px;font-size:25px;color:#D9CFF0}
-    .cur{position:absolute;left:0;top:0;width:32px;height:32px;transform:translate(900px,900px);transition:transform .55s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 2px 4px #0009)}
-    .cur i{position:absolute;left:-10px;top:-10px;width:40px;height:40px;border-radius:50%;border:3px solid #8F45FF;opacity:0}.cur.clic i{animation:c .42s ease-out both}@keyframes c{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
-    .fin{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:#06040C;color:#F1EDFA;text-align:center;opacity:0;transition:opacity .45s}.fin.on{opacity:1}
-    .fin img{width:104px;border-radius:24px}.fin h1{margin:0;font:800 84px/1.02 Brico,sans-serif;letter-spacing:-.03em}.fin p{margin:0;font:400 27px/1.4 system-ui,sans-serif;color:#C59BFF}
-    .corte{position:absolute;inset:0;background:#06040C;opacity:0;transition:opacity .26s}.corte.on{opacity:1}
-  </style><div class="rot"></div><div class="corte"></div><div class="fin"></div><div class="cur"><i></i><svg viewBox="0 0 24 24" width="32" height="32"><path d="M4 2l15 9-6.5 1.6L9.6 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg></div>`;
-  const $ = (s) => r.querySelector(s);
-  self.__v = {
-    rotulo(t, lado) { const c = $('.rot'); c.classList.toggle('on', !!t); if (t) { c.classList.toggle('der', lado === 'der'); c.classList.toggle('gran', lado === 'gran'); c.innerHTML = '<b></b><span></span>'; c.children[0].textContent = t[0]; c.children[1].textContent = t[1] || ''; } },
-    cursor(x, y) { $('.cur').style.transform = `translate(${x}px,${y}px)`; }, clic() { const c = $('.cur'); c.classList.remove('clic'); void c.offsetWidth; c.classList.add('clic'); },
-    corte(on, ya) { const c = $('.corte'); c.style.transition = ya ? 'none' : ''; c.classList.toggle('on', on); void c.offsetWidth; c.style.transition = ''; },
-    velo(on) { let d = document.getElementById('__velo'); if (!d) { d = document.createElement('div'); d.id = '__velo'; d.style.cssText = 'position:fixed;inset:0;z-index:89;background:#06040CEB;opacity:0;transition:opacity .4s;pointer-events:none'; document.body.append(d); void d.offsetWidth; } d.style.opacity = on ? 1 : 0; },
-    portada(a, b) { const c = $('.fin'); if (!a) { c.classList.remove('on'); $('.cur').style.display = ''; return; } c.style.transition = 'none'; c.innerHTML = `<h1></h1><p></p>`; c.children[0].textContent = a; c.children[1].textContent = b; c.classList.add('on'); $('.cur').style.display = 'none'; void c.offsetWidth; c.style.transition = ''; },
-    fin(a, b) { const c = $('.fin'); c.innerHTML = `<img src="${logo}" alt=""><h1></h1><p>impactwere.com</p>`; c.querySelector('h1').innerHTML = `${a}<br>${b}`; c.classList.add('on'); $('.cur').style.display = 'none'; },
-  };
+    .cur{position:absolute;left:0;top:0;width:34px;height:34px;transform:translate(900px,900px);transition:transform .5s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 2px 4px #0009)}
+    .cur i{position:absolute;left:-10px;top:-10px;width:42px;height:42px;border-radius:50%;border:3px solid #8F45FF;opacity:0}.cur.clic i{animation:c .42s ease-out both}@keyframes c{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+    .movil{transition:none;filter:none}.movil svg{display:none}.movil i{left:-26px;top:-26px;width:52px;height:52px;border:0;background:#8F45FF99}
+  </style><div class="cur${movil ? ' movil' : ''}"><i></i><svg viewBox="0 0 24 24" width="34" height="34"><path d="M4 2l15 9-6.5 1.6L9.6 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg></div>`;
+  const c = r.querySelector('.cur');
+  self.__v = { cursor(x, y) { c.style.transform = `translate(${x}px,${y}px)`; }, clic() { c.classList.remove('clic'); void c.offsetWidth; c.classList.add('clic'); } };
 }
 
 async function graba(O) {
   const G = GUIONES[O]; if (!G) throw new Error(`No hay guion de ${O}`);
-  const U = `${BASE}${RUTA[O] || `/oficios-web/${O}/`}`, tmp = fs.mkdtempSync(path.join(os.tmpdir(), `video-${O}-`));
+  const U = `${BASE}${RUTA[O] || `/oficios-web/${O}/`}`, tmp = fs.mkdtempSync(path.join(os.tmpdir(), `video-${O}-`)), t0 = Date.now();
   const nav = await requiere('puppeteer-core').launch({ executablePath: chrome, headless: 'new', userDataDir: path.join(tmp, 'perfil'), args: ['--no-sandbox', '--hide-scrollbars', '--use-angle=d3d11', '--ignore-gpu-blocklist'], protocolTimeout: 180000 });
-  const p = await nav.newPage(); await p.setViewport({ width: 1440, height: 810, deviceScaleFactor: 4 / 3 }); await p.setBypassCSP(true);
-  const fallos = []; p.on('pageerror', (e) => fallos.push(e.message));
-  await p.evaluateOnNewDocument(reloj, '2026-11-25T10:20:00');
-  let n = 0; const sonidos = [], suena = (k, dt = 0) => sonidos.push({ k, t: Math.round(n * 1000 / FPS) + dt }), v = (f, ...a) => p.evaluate((g, b) => { self.__v[g](...b); }, f, a);
-  // un fotograma: corre el reloj 1/30 s y se guarda la pantalla
+  const fallos = [], hoja = { oficio: O, marca: G.marca, tu: G.tu, cierra: G.cierra || 'Tu web y tu asistente,', cierre: G.cierre || 'listos para dar citas', fps: FPS, tramos: {}, rotulos: [], sonidos: [] };
+  // cada pista es una pantalla que se graba: w (la web en el ordenador), m (el móvil, de principio a fin) y p (el panel en el ordenador)
+  let p, pista, n, movil;
+  const abrePista = async (k, vista) => {
+    pista = k; n = 0; movil = !!vista.isMobile; fs.mkdirSync(path.join(tmp, k), { recursive: true });
+    p = await nav.newPage(); await p.setViewport(vista); await p.setBypassCSP(true); p.on('pageerror', (e) => fallos.push(e.message)); await p.evaluateOnNewDocument(reloj, '2026-11-25T10:20:00');
+    if (G.tienda) await p.evaluateOnNewDocument((t) => { sessionStorage.setItem(`acceso-panel-${t}`, JSON.stringify({ nombre: 'Equipo', rol: 'admin' })); localStorage.setItem(`cookies-${t}`, JSON.stringify({ mapas: false, ts: Date.now(), aviso: 1 })); }, O.slice(7));   // la puerta del panel y el aviso de cookies no cuentan nada
+    await p.bringToFront();
+  };
+  const suena = (k) => hoja.sonidos.push({ pista, f: n, k }), rotulo = (t, d) => hoja.rotulos.push({ pista, f: n, t, d }), tramo = (k) => { hoja.tramos[k] = [pista, n]; }, v = (f, ...a) => p.evaluate((g, b) => { self.__v[g](...b); }, f, a);
+  // un fotograma: corre el reloj 1/30 s y se guarda la pantalla (camara: el trozo que se ve, para acercarse sin perder nitidez)
+  let camara = null;
   const paso = async (y) => {
     await p.evaluate((dt, y) => { if (y !== null) scrollTo(0, y); self.__paso(dt); }, 1000 / FPS, y ?? null);
-    if (!seco) fs.writeFileSync(path.join(tmp, `${String(n).padStart(5, '0')}.jpg`), await p.screenshot({ type: 'jpeg', quality: 92, optimizeForSpeed: true }));
+    if (!seco) fs.writeFileSync(path.join(tmp, pista, `${String(n).padStart(5, '0')}.jpg`), await p.screenshot({ type: 'jpeg', quality: 92, optimizeForSpeed: true, ...(camara ? { clip: camara, captureBeyondViewport: false } : {}) }));
     n++;
   };
   const corre = async (ms) => { for (let i = Math.round(ms * FPS / 1000); i > 0; i--) await paso(); };
   const sin = async (ms) => { for (let i = 0; i < ms / 50; i++) await p.evaluate(() => self.__paso(50)); };   // adelanta sin grabar
-  const abre = async (url) => { await p.goto(url, { waitUntil: 'networkidle0', timeout: 60000 }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await p.evaluate(capa, LETRA, LOGO); await p.evaluate(() => { document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'); }); await espera(300); };
+  const abre = async (url) => { await p.goto(url, { waitUntil: 'networkidle0', timeout: 60000 }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await p.evaluate(capa, movil); await p.evaluate(() => { document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'); }); await espera(300); };
+  const suave = (k) => (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
   const baja = async (destino, ms) => {
-    const [a, b] = await p.evaluate((d) => { if (typeof d === 'number') return [scrollY, d]; const [s, k] = d.split(' '), e = document.querySelector(s); if (!e) return [scrollY, null]; const q = e.getBoundingClientRect(); return [scrollY, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(q.top + scrollY + (k ? parseFloat(k) / 100 * q.height : -40)))]; }, destino);
+    const [a, b] = await p.evaluate((d) => { if (typeof d === 'number') return [scrollY, d]; const [s, k] = d.split(' '), e = document.querySelector(s); if (!e) return [scrollY, null]; const q = e.getBoundingClientRect(); return [scrollY, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(q.top + scrollY + (k ? parseFloat(k) / 100 * q.height : -20)))]; }, destino);
     if (b === null) throw new Error(`${O}: no encuentro ${destino}`);
-    const N = Math.round((ms ?? Math.min(3400, 1200 + Math.abs(b - a) * .55)) * FPS / 1000);
-    for (let i = 1; i <= N; i++) { const k = i / N, e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; await paso(a + (b - a) * e); }
+    const N = Math.round((ms ?? Math.min(1900, 800 + Math.abs(b - a) * .4)) * FPS / 1000);
+    for (let i = 1; i <= N; i++) await paso(a + (b - a) * suave(i / N));
   };
   const donde = (sel) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
-  const clic = async (sel, luego = 300) => {
+  const clic = async (sel, luego = 240) => {
+    await p.evaluate((s) => { [...document.querySelectorAll(s)].find((x) => x.getClientRects().length)?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, sel);
     let q = await donde(sel); if (!q) throw new Error(`${O}: no encuentro ${sel}`);
-    await v('cursor', q.x, q.y); await corre(620);
-    for (let i = 0; i < 4; i++) { const z = await donde(sel); if (!z || Math.abs(z.x - q.x) + Math.abs(z.y - q.y) < 4) break; q = z; await v('cursor', q.x, q.y); await corre(330); }   // el chat se ha movido mientras iba el cursor
-    await v('clic'); suena('envio'); await p.mouse.click(q.x, q.y); await corre(luego);
+    await v('cursor', q.x, q.y); await corre(movil ? 200 : 540);
+    for (let i = 0; i < 4; i++) { const z = await donde(sel); if (!z || Math.abs(z.x - q.x) + Math.abs(z.y - q.y) < 4) break; q = z; await v('cursor', q.x, q.y); await corre(movil ? 100 : 300); }   // se ha movido mientras iba el cursor
+    await v('clic'); suena('envio'); await corre(70);
+    // si justo ahí hay otra cosa encima (algo que aún se está moviendo), se pulsa el propio botón: que no toque lo de al lado
+    const suyo = await p.evaluate(([s, x, y]) => { const e = [...document.querySelectorAll(s)].find((k) => k.getClientRects().length), t = document.elementFromPoint(x, y); if (e && t && (e === t || e.contains(t))) return true; e?.focus({ preventScroll: true }); e?.click(); return false; }, [sel, q.x, q.y]);
+    if (suyo) await p.mouse.click(q.x, q.y); await corre(luego);
   };
   // ---------- el chat: es el asistente de verdad; aquí solo se le contesta
   const leido = () => p.evaluate(() => { const l = [...document.querySelectorAll('#chatMsgs .cm.el')], u = l.at(-1); return { n: l.length, t: u?.innerText || '', b: [...document.querySelectorAll('#chatMsgs .cm-acc button:not([disabled])')].map((x) => x.textContent.trim()), lista: !!document.querySelector('#chatMsgs [data-lista]:not([disabled])') }; });
-  const contesta = async (antes) => { let r; for (let i = 0; i < 60; i++) { await corre(130); r = await leido(); if (r.n > antes) break; } for (let i = 0; i < 6; i++) { await corre(200); const m = await leido(); if (m.n === r.n) break; r = m; } suena('recibe'); let u = await leido(); if (!u.b.length) { await corre(450); u = await leido(); } return u; };
+  const contesta = async (antes) => { let r; for (let i = 0; i < 90; i++) { await corre(100); r = await leido(); if (r.n > antes.n || (r.t && r.t !== antes.t)) break; } for (let i = 0; i < 6; i++) { await corre(170); const m = await leido(); if (m.n === r.n) break; r = m; } suena('recibe'); let u = await leido(); if (!u.b.length) { await corre(330); u = await leido(); } return u; };
   const escribe = async (t, leer) => {
-    const { n: antes } = await leido(); await p.focus('#chatTexto');
-    for (const c of t) { await p.keyboard.type(c); suena('tecla'); await corre(40); }
-    await corre(240); await p.keyboard.press('Enter'); suena('envio'); const r = await contesta(antes); if (seco) console.log(`  yo> ${t}\n  el> ${r.t.replace(/\n+/g, ' / ').slice(0, 260)}\n      [${r.b.join(' | ')}]`); await corre(leer); return r;
+    const antes = await leido(); await p.focus('#chatTexto');
+    for (const c of t) { await p.keyboard.type(c); suena('tecla'); await corre(34); }
+    await corre(160); await p.keyboard.press('Enter'); suena('envio'); const r = await contesta(antes); if (seco) console.log(`  yo> ${t}\n  el> ${r.t.replace(/\n+/g, ' / ').slice(0, 260)}\n      [${r.b.join(' | ')}]`); await corre(leer); return r;
   };
   const pulsa = async (re, leer) => {
-    const hay = await p.evaluate((x) => { const hoja = document.querySelector('#chat .hoja'), e = [...(hoja ? hoja.querySelectorAll('button') : document.querySelectorAll('#chat button:not([disabled])'))].find((y) => y.getClientRects().length && new RegExp(x, 'i').test(y.textContent.trim())); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); document.querySelectorAll('[data-vc]').forEach((y) => y.removeAttribute('data-vc')); e.setAttribute('data-vc', ''); return e.textContent.trim(); }, re);
-    if (!hay) return null; const { n: antes } = await leido(); await corre(120); await clic('[data-vc]', 60); const r = await contesta(antes); if (seco) console.log(`  yo> [${hay}]\n  el> ${r.t.replace(/\n+/g, ' / ').slice(0, 260)}\n      [${r.b.join(' | ')}]`); await corre(leer); return r;
+    const hay = await p.evaluate((x) => { const h = document.querySelector('#chat .hoja'), e = [...(h ? h.querySelectorAll('button') : document.querySelectorAll('#chat button:not([disabled])'))].find((y) => y.getClientRects().length && new RegExp(x, 'i').test(y.textContent.trim())); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); document.querySelectorAll('[data-vc]').forEach((y) => y.removeAttribute('data-vc')); e.setAttribute('data-vc', ''); return e.textContent.trim(); }, re);
+    if (!hay) return null; const antes = await leido(); await corre(120); await clic('[data-vc]', 60); const r = await contesta(antes); if (seco) console.log(`  yo> [${hay}]\n  el> ${r.t.replace(/\n+/g, ' / ').slice(0, 260)}\n      [${r.b.join(' | ')}]`); await corre(leer); return r;
+  };
+  const web = async () => {      // lo que recorre la cámara: igual en el ordenador y en el móvil
+    await corre(movil ? 1100 : 1500);
+    for (const [i, d] of G.baja.slice(0, 2).entries()) { await baja(d); if (i === 0) rotulo(G.rotulo2 || ['Todo lo que preguntan, a la vista', 'Servicios, precios y horario'], movil ? null : 2.6); await corre(i === 0 ? 1300 : 1100); }
   };
 
-  // ==================== 1 · la web
-  await p.goto(U, { waitUntil: 'domcontentloaded' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-  await abre(U); await v('portada', G.marca, G.que); await sin(900); suena('escena', 150);
-  await corre(1500); await v('portada', null); await corre(2600);
-  for (const [i, d] of G.baja.entries()) { await baja(d); if (i === 0) await v('rotulo', ['Todo lo que preguntan, a la vista', 'Servicios, precios y horario salen de la misma ficha que usa el asistente'], 'der'); await corre(i === 0 ? 2300 : 1300); if (i === 0) await v('rotulo', null); }
-  await baja(0, 1300); await corre(200);
+  // ---------- la compra: del escaparate al pago de prueba, tocando lo mismo que tocaría una clienta
+  const pon = (campo, t) => p.evaluate(([c, x]) => { const e = document.querySelector(`#fDatos [name="${c}"]`); e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }, [campo, t]);
+  const compra = async () => {
+    tramo('chat'); rotulo(['Elegir y pagar, sin rodeos', 'Con tarjeta o con Bizum']);
+    await clic(`.escap-p [data-ver="${G.tienda}"]`, 900); if (G.opcion) await clic(`.ficha .vars label:has(input[value="${G.opcion}"])`, 420);
+    await clic('.ficha [data-add]', 1100); await clic('[data-comprar]', 700);
+    await clic('#fDatos [name=nombre]', 80); for (const c of NOMBRE) { await p.keyboard.type(c); suena('tecla'); await corre(34); } await corre(120);
+    for (const [c, t] of [['email', 'rocio@ejemplo.es'], ['tel', '600 000 000'], ['dir', 'Calle Mayor 14'], ['cp', '19001'], ['ciudad', 'Guadalajara']]) { await pon(c, t); await corre(70); }   // como los rellena el móvil, de golpe
+    await corre(350); await clic('#fDatos .btn', 700); await clic('#fEnvio .btn', 800); await clic('#fPago label:has([name=legal]) input', 260); await clic('#fPago .btn', 500);
+    rotulo(['Se paga en la página del banco', 'Aquí es de prueba: no se cobra nada']); await corre(1500); await clic('[data-pagar]', 200);
+    for (let i = 0; i < 60 && !(await p.$('.gracias .num')); i++) await corre(100);
+    const num = await p.$eval('.gracias .num', (e) => e.textContent).catch(() => null); if (!num) throw new Error(`${O}: el pedido no se ha confirmado`);
+    if (seco) console.log('  pedido', num); suena('recibe'); rotulo(['Pedido confirmado', 'Con su número y su fecha de entrega']); await corre(2300);
+  };
 
-  // ==================== 2 · la cita con el asistente
-  await p.evaluate(() => { const e = [...document.querySelectorAll('main [data-chat], header [data-chat], [data-chat]')].find((x) => { const r = x.getBoundingClientRect(); return r.width && r.top > 60 && r.bottom < innerHeight; }) || document.querySelector('.chat-flotante, .chat-flota, .wa-flota'); e?.setAttribute('data-vabre', ''); if (e?.dataset.texto) e.dataset.texto = ''; });   // sin la frase preparada del botón: la escribe la clienta
-  await clic('[data-vabre]', 300); for (let i = 0; i < 40 && !(await p.evaluate(() => !!window.BOT && !document.getElementById('chat').hidden)); i++) { await espera(150); await corre(34); }
-  if (process.env.FOTO) { await p.screenshot({ path: process.env.FOTO }); console.log(await p.evaluate(() => `chat oculto ${document.getElementById('chat').hidden} · BOT ${typeof window.BOT} · y ${scrollY}`)); }
-  await p.evaluate(() => { const c = document.getElementById('chat'); c.style.zoom = '1.32'; c.style.zIndex = '90'; c.style.height = '580px'; c.style.right = '24px'; c.style.bottom = '16px'; });
-  await v('velo', true); await v('rotulo', G.chat || ['Pide cita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp'], 'gran'); await corre(700);
-  let r = await escribe(G.frase, 1200), dicho = 1; const HECHO = /¡Hecho!|✅[^\n]*(confirmad|matr[ií]cula|apuntad|hecho|visita)/i;
+  // ==================== el móvil: la web, la cita con el asistente y el panel
+  await abrePista('m', { width: 360, height: 640, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true });
+  await p.goto(U, { waitUntil: 'domcontentloaded' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await abre(U); await sin(1500); tramo('mweb'); rotulo([G.tienda ? 'Su tienda, hecha para el móvil' : 'Su web, hecha para el móvil', 'Se lee sin ampliar y se usa con un dedo']); await web(); await baja(0, 900);
+  let r = { t: '' }; if (G.tienda) await compra(); else {
+  await p.evaluate(() => { const e = [...document.querySelectorAll('main [data-chat], header [data-chat], [data-chat]')].find((x) => { const r = x.getBoundingClientRect(); return r.width && r.top > 40 && r.bottom < innerHeight; }) || document.querySelector('.chat-flotante, .chat-flota, .wa-flota'); e?.setAttribute('data-vabre', ''); if (e?.dataset.texto) e.dataset.texto = ''; });   // sin la frase preparada del botón: la escribe la clienta
+  await clic('[data-vabre]', 100); tramo('chat'); for (let i = 0; i < 60 && !(await p.evaluate(() => !!window.BOT && !document.getElementById('chat').hidden)); i++) { await espera(150); if (i % 3 === 0) await corre(34); }
+  if (!(await p.evaluate(() => !!window.BOT && !document.getElementById('chat').hidden))) throw new Error(`${O}: el chat no se ha abierto`);
+  await corre(250); rotulo(G.chat || ['Pide cita en una frase', 'Contesta el mismo asistente que usarías en WhatsApp']);
+  r = await escribe(G.frase, 700); let dicho = 1; const HECHO = /¡Hecho!|✅[^\n]*(confirmad|matr[ií]cula|apuntad|hecho|visita)/i;
   for (let k = 0; k < 14 && !HECHO.test(r.t); k++) {
     const t = r.t;
-    if (dicho === 1 && k > 0) { await v('rotulo', G.revisa || ['Solo ofrece huecos libres', 'Mira la agenda antes de contestar'], 'gran'); dicho = 2; }
+    if (dicho === 1 && k > 0) { rotulo(G.revisa || ['Solo ofrece huecos libres', 'Mira la agenda antes de contestar']); dicho = 2; }
     let otra = null; for (const [re, x] of G.dice || []) if (re.test(t)) { otra = x; break; }
-    if (otra) { r = await escribe(otra, 900); continue; }
-    if (/revisa|confirm|correcto|todo bien/i.test(t) && r.b.some((x) => /confirm|^s[ií]/i.test(x))) { r = await pulsa('^(sí|si|confirm)', 1000); continue; }
-    if (/nombre/i.test(t) && !r.lista) { r = await escribe(NOMBRE, 1000); continue; }
-    if (r.lista) { await p.evaluate(() => { document.querySelectorAll('[data-vl]').forEach((x) => x.removeAttribute('data-vl')); [...document.querySelectorAll('#chatMsgs [data-lista]:not([disabled])')].at(-1).setAttribute('data-vl', ''); }); await clic('[data-vl]', 500); r = (G.elige && await pulsa(G.elige, 900)) || await pulsa('^\\d{1,2}:\\d{2}', 900) || await pulsa('igual|cualquiera|sin preferencia', 900) || await pulsa('.', 900); continue; }
-    if (r.b.length) { r = (G.elige && await pulsa(G.elige, 900)) || await pulsa('^\\d{1,2}:\\d{2}', 900) || await pulsa('^por la tarde', 900) || await pulsa('igual|cualquiera|sin preferencia', 900) || await pulsa(`^${r.b[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 900); continue; }
-    r = await escribe(/mañana o por la tarde/i.test(t) ? 'por la tarde' : /qué día|cuándo/i.test(t) ? 'el viernes' : 'sí', 900);
+    if (otra) { r = await escribe(otra, 500); continue; }
+    if (/revisa|confirm|correcto|todo bien/i.test(t) && r.b.some((x) => /confirm|^s[ií]/i.test(x))) { await corre(500); r = await pulsa('^(sí|si|confirm)', 500); continue; }
+    if (/nombre/i.test(t) && !r.lista) { r = await escribe(NOMBRE, 500); continue; }
+    if (r.lista) { await p.evaluate(() => { document.querySelectorAll('[data-vl]').forEach((x) => x.removeAttribute('data-vl')); [...document.querySelectorAll('#chatMsgs [data-lista]:not([disabled])')].at(-1).setAttribute('data-vl', ''); }); await clic('[data-vl]', 420); r = (G.elige && await pulsa(G.elige, 450)) || await pulsa('^\\d{1,2}:\\d{2}', 450) || await pulsa('igual|cualquiera|sin preferencia', 450) || await pulsa('.', 450); continue; }
+    if (r.b.length) { r = (G.elige && await pulsa(G.elige, 450)) || await pulsa('^\\d{1,2}:\\d{2}', 450) || await pulsa('^por la tarde', 450) || await pulsa('igual|cualquiera|sin preferencia', 450) || await pulsa(`^${r.b[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 450); continue; }
+    r = await escribe(/mañana o por la tarde/i.test(t) ? 'por la tarde' : /qué día|cuándo/i.test(t) ? 'el viernes' : 'sí', 500);
   }
   if (!HECHO.test(r.t)) throw new Error(`${O}: la cita no se cerró. Última respuesta: ${r.t.slice(0, 200)}`);
-  await v('rotulo', G.hecho || ['Cita guardada', 'Cambiarla o anularla es igual de fácil'], 'gran'); await corre(2600);
-
-  // ==================== 3 · el panel
-  await v('rotulo', null); await v('corte', true); await corre(330);
-  await p.evaluate((ks) => { for (const k of ks) localStorage.setItem(`${k}:soloPanel`, '1'); localStorage.setItem('soloPanel', '1'); }, [O, O.replace('-infantil', '')]);
-  await abre(`${U}panel/`); await v('corte', true, true); await sin(700); await v('corte', false); await corre(500);
-  await v('rotulo', ['Todo llega a tu panel', 'Desde el ordenador o el móvil, para todo el equipo'], 'der');
-  if (await p.$('form button[type=submit]')) await clic('form button[type=submit]', 700);
-  await corre(2300);
-  for (const id of G.panel || ['agenda', 'sala', 'clientes']) {
-    const hay = await p.evaluate((k) => { const e = [...document.querySelectorAll(`#pestanas [data-g="${k}"], #pestanas [data-p="${k}"]`)].find((x) => x.getClientRects().length); e?.setAttribute('data-vp', k); return !!e; }, id);
-    if (hay) { await clic(`[data-vp="${id}"]`, 900); if (!/clientes|alumnos/.test(id)) await corre(700); }
+  rotulo(G.hecho || ['Cita guardada', 'Cambiarla o anularla es igual de fácil']); await corre(2300);
   }
-  // la reserva puede ser de otro día: si el panel va por días, se pulsa el suyo
-  const suDia = (r.t.match(/\d{1,2}\/\d{1,2}/) || [])[0];
-  if (suDia && !(await p.$('#buscar')) && await p.evaluate(([d, x]) => { const c = document.querySelector('#cont'); if (c.textContent.includes(x)) return false; const e = [...c.querySelectorAll('button')].find((y) => y.getClientRects().length && y.textContent.includes(d)); e?.setAttribute('data-vd', ''); return !!e; }, [suDia, NOMBRE])) await clic('[data-vd]', 900);
-  const enPanel = async () => p.evaluate((x) => { const f = [...document.querySelectorAll('#cont tbody tr:not(.dia), #cont .hueco-p, #cont .caja, #cont .lin, #cont li')].find((y) => y.textContent.includes(x)) || (() => { let e = [...document.querySelectorAll('#cont *')].filter((y) => y.getClientRects().length && y.textContent.includes(x)).at(-1); while (e && e.offsetHeight < 44 && e.parentElement?.id !== 'cont') e = e.parentElement; return e; })(); if (!f) return false; f.scrollIntoView({ block: 'center' }); f.animate([{ boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF33' }, { boxShadow: 'inset 0 0 0 3px #8F45FF00', backgroundColor: '#8F45FF00' }], { duration: 1500, iterations: 2, easing: 'ease-out' }); return true; }, NOMBRE);
-  if (await p.$('#buscar')) { await clic('#buscar', 200); for (let i = 1; i <= NOMBRE.length; i++) { await p.evaluate((t) => { const e = document.querySelector('#buscar'); e.focus(); e.value = t; e.dispatchEvent(new Event('input', { bubbles: true })); }, NOMBRE.slice(0, i)); suena('tecla'); await corre(66); } await corre(400); }
-  const esta = await enPanel(); if (seco) console.log('  en el panel:', esta, await p.evaluate(() => [...document.querySelectorAll('#pestanas button, #pestanas a')].filter((x) => x.getClientRects().length).map((x) => `${x.dataset.g || x.dataset.p}:${x.textContent.trim()}`).join(' · ')));
-  if (esta) { suena('dato'); await v('rotulo', G.ahi || ['Aquí está Rocío', 'La ha apuntado el asistente, no tú'], 'der'); }
-  await corre(3000);
 
-  // ==================== 4 · el cierre
-  await v('rotulo', null); await v('fin', 'Tu web y tu asistente,', G.cierre || 'listos para dar citas'); suena('escena', 100); await corre(4000);
+  // ==================== el panel, dos veces: en el móvil y en el ordenador
+  const acerca = async (caja, entera) => {      // entera: que quepa todo lo señalado, no solo su principio
+    if (caja && !movil) {      // en el ordenador, la cámara se acerca a su fila
+      const { width: W, height: H } = p.viewport(), ancho = Math.min(W, Math.max(820, entera ? caja[2] + 90 : Math.min(caja[2] * .8, 900))), alto = ancho * H / W, x = Math.max(0, Math.min(W - ancho, caja[0] - 40)), y = Math.max(0, Math.min(H - alto, caja[1] + caja[3] / 2 - alto * .42)), N = Math.round(.8 * FPS);
+      hoja.rotulos.at(-1).arriba = (caja[1] + caja[3] - y) / alto > .72;   // que el rótulo no tape su fila
+      for (let i = 1; i <= N; i++) { const k2 = suave(i / N), w = W + (ancho - W) * k2; camara = { x: x * k2, y: y * k2, width: w, height: w * H / W, scale: W / w }; await paso(); }
+    }
+  };
+  const suDia = (r.t.match(/\d{1,2}\/\d{1,2}/) || [])[0]; let esta = false;
+  const panel = async (k) => {
+    await abre(`${U}panel/`); await sin(600);
+    if (await p.$('form button[type=submit]')) { await p.evaluate(() => document.querySelector('form button[type=submit]').click()); await espera(500); await sin(1200); }   // la puerta de entrada no se graba: no cuenta nada
+    await p.evaluate(() => [...document.querySelectorAll('#pestanas button')].find((x) => x.getClientRects().length)?.click()); await sin(500);   // siempre desde la primera pestaña: el panel recuerda la última
+    await p.evaluate(() => { if (!document.body.classList.contains('solo-panel')) document.getElementById('vistaPanel')?.click(); }); await sin(400);   // sin el simulador de chat al lado: aquí se enseña el panel
+    tramo(k); await corre(250); rotulo(['Todo llega a tu panel', 'Desde el ordenador o desde el móvil']); await corre(1500);
+    for (const id of G.panel || ['agenda', 'sala', 'clientes']) {
+      const hay = await p.evaluate((x) => { const e = [...document.querySelectorAll(`#pestanas [data-g="${x}"], #pestanas [data-p="${x}"]`)].find((y) => y.getClientRects().length); e?.setAttribute('data-vp', x); return !!e; }, id);
+      if (hay) await clic(`[data-vp="${id}"]`, /clientes|alumnos/.test(id) ? 500 : 900);
+    }
+    // la reserva puede ser de otro día: si el panel va por días, se pulsa el suyo
+    if (suDia && !(await p.$('#buscar')) && await p.evaluate(([d, x]) => { const c = document.querySelector('#cont'); if (c.textContent.includes(x)) return false; const e = [...c.querySelectorAll('button')].find((y) => y.getClientRects().length && y.textContent.includes(d)); e?.setAttribute('data-vd', ''); return !!e; }, [suDia, NOMBRE])) await clic('[data-vd]', 600);
+    if (await p.$('#buscar')) { await clic('#buscar', 120); for (let i = 1; i <= 5; i++) { await p.evaluate((t) => { const e = document.querySelector('#buscar'); e.focus({ preventScroll: true }); e.value = t; e.dispatchEvent(new Event('input', { bubbles: true })); }, NOMBRE.slice(0, i)); suena('tecla'); await corre(66); } await corre(250); }
+    const caja = await p.evaluate((x) => {
+      const f = [...document.querySelectorAll('#cont tbody tr:not(.dia), #cont .hueco-p, #cont .caja, #cont .lin, #cont li')].find((y) => y.getClientRects().length && y.textContent.includes(x)) || (() => { let e = [...document.querySelectorAll('#cont *')].filter((y) => y.getClientRects().length && y.textContent.includes(x)).at(-1); while (e && e.offsetHeight < 44 && e.parentElement?.id !== 'cont') e = e.parentElement; return e; })();
+      if (!f) return null; f.scrollIntoView({ block: 'center' });
+      f.animate([{ boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF33' }, { boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF1f' }], { duration: 900, iterations: 4, direction: 'alternate', easing: 'ease-in-out' });
+      const q = f.getBoundingClientRect(); return [q.left, q.top, q.width, q.height];
+    }, NOMBRE);
+    if (seco) console.log('  en el panel:', caja, await p.evaluate(() => [...document.querySelectorAll('#pestanas button, #pestanas a')].filter((x) => x.getClientRects().length).map((x) => `${x.dataset.g || x.dataset.p}:${x.textContent.trim()}`).join(' · ')));
+    if (caja) { esta = true; suena('dato'); rotulo(G.ahi || ['Aquí está Rocío', 'La ha apuntado el asistente, no tú']); }
+    await acerca(caja); await corre(2300); camara = null;
+  };
+  // lo mismo en las tiendas: su pedido y el producto, con una unidad menos
+  const senala = (sel, hasta) => p.evaluate(([s, x, h]) => {      // hasta: lo que tiene que verse a la derecha (el número de stock)
+    const f = [...document.querySelectorAll(s)].find((y) => y.getClientRects().length && (h || y.textContent.includes(x))); if (!f) return null;
+    f.style.scrollMarginTop = '96px'; f.scrollIntoView({ block: f.offsetHeight > innerHeight * .55 ? 'start' : 'center', behavior: 'instant' });
+    f.animate([{ boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF33' }, { boxShadow: 'inset 0 0 0 3px #8F45FF', backgroundColor: '#8F45FF1f' }], { duration: 900, iterations: 4, direction: 'alternate', easing: 'ease-in-out' });
+    const q = f.getBoundingClientRect(), d = h && f.querySelector(h); return [q.left, q.top, d ? d.getBoundingClientRect().right - q.left : q.width, q.height];
+  }, [sel, NOMBRE, hasta]);
+  const panelTienda = async (k) => {
+    await abre(`${U}gestion/`); await sin(900); await p.evaluate(() => document.querySelector('[data-p="hoy"]')?.click()); await sin(400);
+    tramo(k); await corre(250); rotulo(['Todo llega a tu panel', 'Desde el ordenador o desde el móvil']); await corre(1500);
+    await clic('[data-p="pedidos"]', 700); let caja = await senala('#cont .ped'); if (caja) { esta = true; suena('dato'); rotulo(['Aquí está Rocío', 'Pagado y por preparar']); } await acerca(caja); await corre(1900); camara = null;
+    await p.evaluate(() => scrollTo(0, 0)); await clic('[data-p="productos"]', 600); caja = await senala(`#cont tr:has([data-uds="${G.tienda}"])`, '.uds-c'); if (seco) console.log('  en el panel:', esta, caja); if (caja) { suena('dato'); rotulo(['El stock ya ha bajado', 'Sin apuntar nada a mano']); } await acerca(caja, 1); await corre(2200); camara = null;
+  };
+  await (G.tienda ? panelTienda : panel)('mpanel'); hoja.tramos.mfin = ['m', n]; await p.close();
+  const ORDENADOR = { width: 1440, height: 810, deviceScaleFactor: 4 / 3 };
+  await abrePista('p', ORDENADOR); await (G.tienda ? panelTienda : panel)('panel'); hoja.tramos.pfin = ['p', n]; await p.close();
+  await abrePista('w', ORDENADOR); await abre(U); await sin(1500); tramo('web'); await web(); hoja.tramos.wfin = ['w', n];
   await Promise.race([nav.close(), espera(4000)]);
-  const seg = n / FPS; console.log(`${O}: ${seg.toFixed(1)} s · panel ${esta ? 'con la cita' : 'SIN la cita'}${fallos.length ? ` · errores: ${[...new Set(fallos)].join(' | ')}` : ''}`);
-  if (!seco) {
-    sonidos.sort((a, b) => a.t - b.t); fs.writeFileSync(path.join(tmp, 'sonidos.json'), JSON.stringify({ duracion: Math.round(seg * 1000), sonidos }));
-    execFileSync('python', [path.join(PLANTILLA, 'scripts/video/audio4.py'), path.join(tmp, 'sonidos.json'), path.join(PLANTILLA, 'video/sfx'), path.join(tmp, 'banda.wav')], { stdio: 'ignore' });
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, '%05d.jpg'), '-i', path.join(tmp, 'banda.wav'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p',
-      '-af', 'loudnorm=I=-21:TP=-3:LRA=9', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-shortest', '-movflags', '+faststart', `video/${O}.mp4`]);
-    // la portada (la web, sin letreros) y las miniaturas de la barra de avance: una cada 3 s, en mosaico de 10 columnas
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '3.4', '-i', `video/${O}.mp4`, '-frames:v', '1', '-vf', 'scale=960:540', '-q:v', '4', `video/${O}.jpg`]);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `video/${O}.mp4`, '-vf', `fps=1/3,scale=192:108,tile=10x${Math.ceil(seg / 30)}`, '-frames:v', '1', '-q:v', '5', `video/miniaturas/${O}.jpg`]);
-    console.log(`  dur: '${seg >= 60 ? '1 min ' : ''}${Math.round(seg % 60)} s'`);
-    console.log(`  video/${O}.mp4 ${fs.statSync(`video/${O}.mp4`).size >> 10} KB`);
-  }
-  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 6, retryDelay: 500 }); } catch { /* Chrome aún lo suelta: Windows lo limpia */ }
+  console.log(`${O}: grabado en ${Math.round((Date.now() - t0) / 1000)} s · panel ${esta ? 'con la cita' : 'SIN la cita'}${fallos.length ? ` · errores: ${[...new Set(fallos)].join(' | ')}` : ''}`);
+  if (seco) { console.log('  segundos:', JSON.stringify(hoja.tramos)); return; }
+  fs.writeFileSync(path.join(tmp, 'hoja.json'), JSON.stringify(hoja));
+  console.log(execFileSync('python', ['previa-video.py', tmp], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf8' } }).trimEnd());
+  if (conserva) console.log(`  pantallas en ${tmp}`); else try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 6, retryDelay: 500 }); } catch { /* Chrome aún lo suelta: Windows lo limpia */ }
 }
 for (const O of pedidos) await graba(O).catch((e) => console.log(`FALLO ${e.message}`));
 process.exit(0);

@@ -3,6 +3,15 @@
 (() => {
   const q = (s, d = document) => [...d.querySelectorAll(s)];
 
+  // ---------- vídeos sin sonido que se enseñan solos ----------
+  // empiezan al verse y paran al irse; si alguien los para, se quedan parados. Con menos movimiento o ahorro de datos, solo con su botón
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) for (const v of q('video[data-sola]')) {
+    let mio = false;
+    v.addEventListener('pause', () => { if (!mio && !v.ended) ojo.disconnect(); });
+    const ojo = new IntersectionObserver(([e]) => { mio = !e.isIntersecting; if (mio) v.pause(); else if (!v.ended) v.play().catch(() => {}); }, { threshold: .55 });
+    ojo.observe(v);
+  }
+
   // ---------- de una página a otra ----------
   // la calle solo corre de lado si se está viendo: quien se va habiendo bajado pasa directo a la portada nueva
   const portada = document.querySelector('.b-hero, #inicio');
@@ -61,7 +70,8 @@
     const mas = fotos.length > pasos.length ? 1 : 0;   // con una foto de más, la primera es «antes de empezar»
     const [cuenta, dice] = q('figcaption > *', fig);
     alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas));
-      if (cuenta && n >= 0) { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2').textContent; }
+      // donde la cámara no acompaña (en el móvil se queda arriba), «1 de 7» no diría nada: se deja su rótulo
+      if (cuenta && n >= 0 && getComputedStyle(fig).position === 'sticky') { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2').textContent; }
     });
   }
 

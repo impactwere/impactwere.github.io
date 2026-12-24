@@ -54,7 +54,7 @@
     calle.classList.toggle('encendida', si); habla(si);
   }
   // hora de cada punto del recorrido (en minutos): la mañana y la tarde pasan deprisa y la noche se para a las 23:40
-  const HORAS = [[0, 600], [.3, 1200], [.52, 1330], [.64, 1420], [1, 1420]];
+  const HORAS = [[0, 600], [.3, 1200], [.44, 1335], [.54, 1420], [1, 1420]];
   function hora(p) {
     const i = HORAS.findIndex(([x]) => x >= p) || 1, [x0, y0] = HORAS[Math.max(0, i - 1)], [x1, y1] = HORAS[Math.max(1, i)];
     const m = Math.round((y0 + (y1 - y0) * entre(p, x0, x1)) / 5) * 5; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -82,7 +82,7 @@
     if (Math.abs(p - pintado) < .0004) return; pintado = p;
     const tarde = suave(entre(p, .07, .3)), noche = suave(entre(p, .34, .54));
     cierra(p);
-    const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .3, .4), nocheT = entre(p, .52, .62);
+    const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .33, .42), nocheT = entre(p, .45, .54);   // un titular entra casi cuando sale el otro: en medio solo había cielo
     pon(cieloT, 'opacity', T); pon(capaT, 'opacity', T); pon(cieloN, 'opacity', N); pon(capaN, 'opacity', N); pon(velo, 'opacity', N);
     for (const e of genteD) pon(e, 'opacity', Math.min(1, 2 - tarde * 2).toFixed(3)); for (const e of genteT) pon(e, 'opacity', Math.min(1, tarde * 2).toFixed(3));
     pon(sol, 'opacity', 1 - entre(p, .12, .24));   // se apaga al llegar a los tejados: la calle es algo transparente y se vería a través de las casas
@@ -162,7 +162,7 @@
   q('.c-luz').forEach((e) => io.observe(e));
 
   // ---------- el escaparate y la trastienda siguen al oficio que se está viendo ----------
-  const enlaceE = document.getElementById('escEnlace'), fotoE = document.getElementById('escFoto'), pieE = document.getElementById('escPie');
+  const enlaceE = document.getElementById('escEnlace'), fotoE = document.getElementById('escFoto'), pieE = document.getElementById('escPie'), altaE = document.getElementById('escAlta');
   const semana = document.getElementById('semana'), DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   let puesta = fotoE.getAttribute('src');
   function escaparate(k) {
@@ -170,8 +170,8 @@
     enlaceE.href = pieE.href = o.web; enlaceE.setAttribute('aria-label', `Abrir la web de ejemplo: ${o.nombre.toLowerCase()}`);
     pieE.textContent = `Abre esta web de ejemplo: ${o.nombre.toLowerCase()}`;
     if (ruta === puesta) return; puesta = ruta;
-    const n = new Image(); n.src = ruta;   // si mientras carga se elige otro oficio, esta ya no se pone
-    n.decode().then(() => { if (ruta !== puesta) return; fotoE.classList.add('fuera'); setTimeout(() => { if (ruta !== puesta) return; fotoE.src = ruta; fotoE.classList.remove('fuera'); }, reducido ? 0 : 420); }).catch(() => {});
+    const n = new Image(), alta = `previa/${o.video}-m.webp`; n.src = matchMedia(altaE.media).matches ? alta : ruta;   // si mientras carga se elige otro oficio, esta ya no se pone
+    n.decode().then(() => { if (ruta !== puesta) return; fotoE.classList.add('fuera'); setTimeout(() => { if (ruta !== puesta) return; altaE.srcset = alta; fotoE.src = ruta; fotoE.classList.remove('fuera'); }, reducido ? 0 : 420); }).catch(() => {});
   }
   function agenda(k) {
     const [, linea] = DEMOS[k].panel, texto = linea.toLowerCase();
@@ -185,10 +185,6 @@
   }
   addEventListener('iw-oficio', (e) => { escaparate(e.detail); agenda(e.detail); });
   if (typeof DEMOS === 'object') { escaparate(plantillaActiva); agenda(plantillaActiva); }
-
-  // ---------- el cine: al darle al vídeo, baja la luz de la plaza ----------
-  const video = document.getElementById('presentaVideo'), publico = document.querySelector('.c-publico');
-  if (video && publico) { video.addEventListener('playing', () => { publico.style.opacity = .35; }); for (const t of ['pause', 'ended']) video.addEventListener(t, () => { publico.style.opacity = ''; }); }
 
   // ---------- el amanecer: al llegar, sube la persiana del visitante y el robot saluda ----------
   const alba = document.querySelector('.c-amanecer');

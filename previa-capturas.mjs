@@ -47,7 +47,8 @@ for (const [n, url] of WEBS) {
     p = await abre(url, 390, 844, true); const trozos = [];
     for (const y of [0, 844, 1688]) {
       await p.evaluate((alto) => scrollTo({ top: alto, behavior: 'instant' }), y); await espera(y ? 1300 : 300);
-      if (y) await p.evaluate(() => { for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e); if (c.position === 'fixed' || (c.position === 'sticky' && e.matches('header, nav, [class*=cab], [class*=barra]'))) e.style.visibility = 'hidden'; } });
+      // lo fijo sale una vez, arriba; las barras de abajo, nunca: en la imagen larga quedarían en medio
+      await p.evaluate((baja) => { for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e); if (c.position === 'fixed' && (baja || e.getBoundingClientRect().top > innerHeight * .6)) e.style.visibility = 'hidden'; else if (baja && c.position === 'sticky' && e.matches('header, nav, [class*=cab], [class*=barra]')) e.style.visibility = 'hidden'; } }, y);
       trozos.push(path.join(tmp, `${n}-${y}.png`)); await p.screenshot({ path: trozos.at(-1) });
     }
     execFileSync('python', ['-c', "import sys;from PIL import Image;o=Image.new('RGB',(780,3800))\nfor i,f in enumerate(sys.argv[2:]): o.paste(Image.open(f).convert('RGB'),(0,i*1688))\no.save(sys.argv[1],quality=80,method=6)", `previa/${n}-m.webp`, ...trozos]); await p.close();

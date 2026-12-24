@@ -1,11 +1,11 @@
 // Prueba de las tiendas en un navegador de verdad: catálogo, compra completa con pasarela de prueba, asistente y panel.
-//   CHROME=<ruta a chrome> node tiendas/prueba.mjs http://localhost:8766 <carpeta de capturas>
+//   CHROME=<ruta a chrome> node tiendas/prueba.mjs http://localhost:8766 <carpeta de capturas> [tienda…]
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 const require = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json'));
 const puppeteer = require('puppeteer-core');
-const [base, salida] = process.argv.slice(2);
+const [base, salida, ...solo] = process.argv.slice(2);
 const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let mal = 0; const ok = (c, n) => { if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${n}`); };
@@ -16,7 +16,7 @@ const TIENDAS = [
   ['tiendas/perfumeria', { busca: 'rosa', pregunta: '¿tenéis algo de rosa?', re: /Rosa/, objetivo: 'Busco un regalo para mi madre', faq: '¿Tenéis muestras?', faqRe: /muestras/ }],
   ['tiendas/alimentacion', { busca: 'queso', pregunta: '¿Tenéis queso manchego?', re: /manchego/i, objetivo: 'algo para un picoteo', faq: '¿Cómo enviáis los quesos?', faqRe: /isotérmica/ }],
 ];
-for (const [ruta, c] of TIENDAS) {
+for (const [ruta, c] of TIENDAS.filter(([r]) => !solo.length || solo.some((s) => r.endsWith(s)))) {
   const id = ruta.split('/').pop(); console.log(`\n== ${ruta}`);
   const p = await b.newPage(); const errores = []; p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|maps|google/i.test(m.text())) errores.push(m.text()); });
   await p.setViewport({ width: 1440, height: 900 });
@@ -25,7 +25,7 @@ for (const [ruta, c] of TIENDAS) {
   const n = await p.$$eval('#grid .prod', (l) => l.length);
   ok(n >= 12, `catálogo con ${n} productos a la vista`);
   if (await p.$('[data-mas]')) { await p.evaluate(() => document.querySelector('[data-mas]').click()); await espera(300); const n2 = await p.$$eval('#grid .prod', (l) => l.length); ok(n2 > n, `«Ver más productos» carga más (${n2})`); }
-  ok(await p.evaluate(() => document.querySelectorAll('#inicio .tile').length >= 4 || document.querySelectorAll('#heroVisual [data-car]').length >= 3), 'portada con categorías o carrusel');
+  ok(await p.$eval('.escap', (e) => e.querySelectorAll('.escap-p [data-ver]').length === 3 && e.querySelector('img').naturalWidth > 0).catch(() => false) || await p.evaluate(() => document.querySelectorAll('#inicio .tile').length >= 4 || document.querySelectorAll('#heroVisual [data-car]').length >= 3), 'portada con categorías, carrusel o escaparate');
   await p.screenshot({ path: path.join(salida, `${id}-1-portada.png`) });
   await p.evaluate(() => document.getElementById('catalogo').scrollIntoView()); await espera(900);
   await p.screenshot({ path: path.join(salida, `${id}-2-catalogo.png`) });
@@ -62,7 +62,7 @@ for (const [ruta, c] of TIENDAS) {
   ok(despues.chat >= 1, 'el asistente confirma el pedido por el chat');
   await p.evaluate(() => document.querySelector('[data-cierra-modal]').click()); await espera(200);
   // asistente
-  await p.click('#chatBtn'); await espera(300);
+  await p.evaluate(() => scrollTo(0, 0)); await espera(300); await p.click(await p.$('.en-portada') ? '.hero [data-abre-chat]' : '#chatBtn'); await espera(300);
   const decir = async (t) => { await p.type('#chatTexto', t); await p.keyboard.press('Enter'); await espera(300); return p.$eval('#chatCuerpo', (e) => [...e.querySelectorAll('.m.out')].at(-1).innerText); };
   ok(c.re.test(await decir(c.pregunta)), 'el asistente contesta por un producto con precio y stock');
   if (c.objetivo) ok(/•/.test(await decir(c.objetivo)), 'recomienda según el objetivo');
@@ -81,16 +81,16 @@ for (const [ruta, c] of TIENDAS) {
   ok((await p.$eval('#cont', (e) => e.innerText)).includes(num), 'el pedido aparece en «Hoy» del panel');
   await p.screenshot({ path: path.join(salida, `${id}-p1-hoy.png`) });
   await p.evaluate((n2) => document.querySelector(`[data-a="estado"][data-id="${n2}"]`).click(), num); await espera(300);
-  await p.click('[data-p="pedidos"]'); await espera(300);
+  await p.evaluate((s) => document.querySelector(s).click(), '[data-p="pedidos"]'); await espera(300);
   ok((await p.$eval('#cont', (e) => e.innerText)).includes('Preparado'), 'se marca como preparado');
   await p.screenshot({ path: path.join(salida, `${id}-p2-pedidos.png`) });
-  await p.click('[data-p="productos"]'); await espera(300);
+  await p.evaluate((s) => document.querySelector(s).click(), '[data-p="productos"]'); await espera(300);
   await p.screenshot({ path: path.join(salida, `${id}-p3-stock.png`) });
   p.on('dialog', (d) => d.accept('12'));
   await p.evaluate(() => document.querySelector('[data-fprod="bajo"]').click()); await espera(300);
   const hayBajo = await p.$('[data-a="llega"]');
-  if (hayBajo) { await hayBajo.click(); await espera(300); await p.evaluate(() => { const d = document.getElementById('pideDlg'); if (d) { const n = d.querySelector('input'); if (n) n.value = '12'; d.querySelector('form').requestSubmit(); } }); await espera(500); ok(/en stock|Avisados/.test(await p.$eval('#toast', (e) => e.textContent)), '«Ha llegado» suma stock (y avisa a quien esperaba)'); }
-  await p.click('[data-p="cifras"]'); await espera(900);
+  if (hayBajo) { await p.evaluate(() => document.querySelector('[data-a="llega"]').click()); await espera(300); await p.evaluate(() => { const d = document.getElementById('pideDlg'); if (d) { const n = d.querySelector('input'); if (n) n.value = '12'; d.querySelector('form').requestSubmit(); } }); await espera(500); ok(/en stock|Avisados/.test(await p.$eval('#toast', (e) => e.textContent)), '«Ha llegado» suma stock (y avisa a quien esperaba)'); }
+  await p.evaluate((s) => document.querySelector(s).click(), '[data-p="cifras"]'); await espera(900);
   ok(await p.$('.graf .bar'), 'estadísticas con gráfica');
   await p.screenshot({ path: path.join(salida, `${id}-p4-estadisticas.png`) });
   ok(!errores.length, `sin errores en la página ${[...new Set(errores)].join(' | ').slice(0, 300)}`);
