@@ -11,10 +11,13 @@ exclude:
   - 3d/barrio-web.py
   - 3d/barrio.py
   - 3d/calle-web.py
+  - 3d/lejos.py
   - 3d/letras
   - 3d/movil.py
   - 3d/objetos.py
+  - 3d/piezas.py
   - 3d/renders.py
+  - 3d/tiendas.py
   - 3d/reservas.mjs
   - CLAUDE.md
   - DESIGN.md

@@ -94,7 +94,6 @@
     if (n.tienda) { v.pause(); return; }
     $('plVidNombre').textContent = una(n);
     $('plVidTxt').textContent = `En el vídeo: ${n.que}. Grabación de pantalla con datos de demostración (${n.dur}).`;
-    $('plSello').textContent = `${n.nombre} · ${n.dur}`;
     $('plPlayTxt').textContent = 'Ver el vídeo';
     $('plPlay').setAttribute('aria-label', `Ver el vídeo de ${n.nombre.toLowerCase()}`);
     v.setAttribute('aria-label', `Vídeo de la plantilla de ${n.nombre.toLowerCase()}, ${n.dur}`);

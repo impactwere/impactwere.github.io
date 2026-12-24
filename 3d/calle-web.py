@@ -2,8 +2,8 @@
 
   python 3d/calle-web.py <carpeta con los PNG>
 
-De cada hora de la calle salen tres medidas: <hora>.webp (3000 px), <hora>-2000.webp y <hora>-m.webp (los 16 m del centro, para el
-teléfono). Los locales de oficio llevan el nombre de su plantilla (PLANTILLAS[…].video en js/comun.js).
+De cada hora de la calle salen tres medidas en AVIF: <hora> (3000 px), <hora>-2000 y <hora>-m (los 16 m del centro, para el teléfono);
+las dos últimas, también en WebP para los navegadores que no lo abren. Los locales de oficio llevan el nombre de su plantilla (PLANTILLAS[…].video en js/comun.js).
 
 Lo que se mueve (si están sus PNG en la carpeta):
   fig-dia-*.png, fig-tarde-*.png   la gente y el coche (FIGURA=todas) → gente-dia.webp y gente-tarde.webp
@@ -11,6 +11,7 @@ Lo que se mueve (si están sus PNG en la carpeta):
   f-cerrada.png                    las persianas bajadas con la luz de la tarde (CERRADO=1) → persianas.webp
   m-<oficio>-NN.png                los fotogramas de cada oficio (MOVER=1) → m-<oficio>.webp
 Las medidas de cada tira se escriben solas en css/calle.css y js/movil.js, entre las marcas «medidas» (no tocarlas a mano).
+Lo que no esté en la carpeta se queda como estaba: se pueden rehacer solo unas piezas.
 """
 import json
 import pathlib
@@ -54,12 +55,29 @@ def guarda(im, nombre, ancho, calidad=80):
     print(nombre, im.size, f'{(A / f"{nombre}.webp").stat().st_size // 1024} KB')
 
 
-def entre_marcas(archivo, texto):
+def grande(im, nombre, ancho, movil, calidad=78):
+    """una hora de la calle: en AVIF, que pesa la mitad, a sus tres medidas; y en WebP, la mediana y la del teléfono, para quien no lo abra"""
+    for sufijo, de, w in (('', im, ancho), ('-2000', im, 2000), ('-m', movil, 1240)):
+        w = min(w, de.width)
+        chica = de.resize((w, round(de.height * w / de.width)), Image.LANCZOS)
+        chica.save(A / f'{nombre}{sufijo}.avif', quality=60, speed=4)
+        print(nombre + sufijo, chica.size, f'{(A / f"{nombre}{sufijo}.avif").stat().st_size // 1024} KB (avif)')
+        if sufijo:
+            guarda(chica, nombre + sufijo, w, calidad)
+
+
+def entre_marcas(archivo, nuevas):
+    """cambia las líneas que empiezan igual y deja las demás"""
     f = WEB / archivo
     t = f.read_bytes().decode('utf-8')
     fin = '\r\n' if '\r\n' in t else '\n'
-    nuevo, n = re.subn(r'(/\* medidas[^\n]*\n).*?(/\* fin medidas \*/)', lambda m: m[1] + texto.replace('\n', fin) + m[2], t, flags=re.S)
-    assert n == 1, archivo
+    dentro = re.search(r'/\* medidas[^\n]*\n(.*?)/\* fin medidas \*/', t, flags=re.S)
+    clave = lambda x: re.match(r"\s*('[^']+'|[^{]+)", x)[1].strip()
+    lineas = {clave(x): x for x in dentro[1].splitlines() if x.strip()}
+    lineas.update((clave(x), x) for x in nuevas)
+    if '};' in lineas:      # el cierre de TIRAS, siempre al final
+        lineas['};'] = lineas.pop('};')
+    nuevo = t[:dentro.start(1)] + ''.join(x + fin for x in lineas.values()) + t[dentro.end(1):]
     f.write_bytes(nuevo.encode('utf-8'))
 
 
@@ -85,10 +103,8 @@ for hora in ('dia', 'tarde', 'noche0', 'noche1', 'amanecer'):
         if hora in ('tarde', 'noche0', 'amanecer'):
             im = violeta(im, hora)
         w = im.width
-        guarda(im, hora, w, 78)
-        guarda(im, f'{hora}-2000', min(2000, w), 78)
         medio = round(w * 16 / 36 / 2)
-        guarda(im.crop((w // 2 - medio, 0, w // 2 + medio, im.height)), f'{hora}-m', min(1240, 2 * medio), 76)
+        grande(im, hora, w, im.crop((w // 2 - medio, 0, w // 2 + medio, im.height)))
 for escena in ('escaparate', 'reparto', 'furgo', 'trastienda', 'cine'):
     f = DE / f'f-{escena}.png'
     if f.exists():
@@ -125,8 +141,10 @@ for hora in ('dia', 'tarde'):
     hoja = Image.new('RGBA', (ancho, y))
     for n, im, px, py, y0 in piezas:
         hoja.paste(im, (0, y0))
-        css.append(f'.f-{n} .{hora}{{--w:{im.width};--h:{im.height};--px:{px:.1f};--py:{py:.1f};--y:{y0}}}')
+        quien = f'.f-{n[:-1]}.anda' if n.endswith('2') else f'.f-{n}'      # nombre2: a media zancada
+        css.append(f'{quien} .{hora}{{--w:{im.width};--h:{im.height};--px:{px:.1f};--py:{py:.1f};--y:{y0}}}')
     hoja.save(A / f'gente-{hora}.webp', quality=82, method=6, alpha_quality=80)
+    hoja.save(A / f'gente-{hora}.avif', quality=62, speed=4)
     css.append(f'.c-gente .{hora}{{--hoja:{ancho}}}')
     print('gente', hora, hoja.size, f"{(A / f'gente-{hora}.webp').stat().st_size // 1024} KB")
 
@@ -159,6 +177,9 @@ for f in sorted(DE.glob('m-*.json')):
     for i, a in enumerate(fs):   # solo lo que cambia respecto al primero, que es la imagen quieta
         dif = np.abs(a - fs[0]).max(axis=2)
         m = Image.fromarray(np.round(rampa(dif, 5, 13) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6))
+        if n == 'restaurante':      # detrás hay muchas cosas pequeñas y cada fotograma las dibuja un pelo distinto: solo cuenta lo que cambia en bloque
+            bulto = Image.fromarray(((dif > 9) * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(6)).point(lambda v: 255 if v > 105 else 0).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(2))
+            m = Image.fromarray((np.asarray(m, dtype=np.float32) * np.asarray(bulto, dtype=np.float32) / 255).astype(np.uint8))
         h, w = dif.shape
         x, y = np.minimum(np.arange(w), w - 1 - np.arange(w)), np.minimum(np.arange(h), h - 1 - np.arange(h))
         t = a.copy()
@@ -171,6 +192,6 @@ for f in sorted(DE.glob('m-*.json')):
     print('tira', n, hoja.size, f"{(A / f'm-{n}.webp').stat().st_size // 1024} KB")
 
 if css:
-    entre_marcas('css/calle.css', '\n'.join(css) + '\n')
+    entre_marcas('css/calle.css', css)
 if tiras:
-    entre_marcas('js/movil.js', 'const TIRAS = {\n' + ''.join(f"  '{n}': {json.dumps(t)},\n" for n, t in tiras.items()) + '};\n')
+    entre_marcas('js/movil.js', [f"  '{n}': {json.dumps(t)}," for n, t in tiras.items()])

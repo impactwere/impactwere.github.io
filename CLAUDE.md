@@ -85,13 +85,23 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   consentimiento previo y actualizar el apartado de cookies; si cambia el proveedor del formulario, actualizar privacidad.
 - En Windows, cerrar Chrome (`b.close()`) a veces no responde nunca: `barrido.mjs` y `recorridos.mjs` esperan 4 s y siguen (antes la
   lista de hallazgos del barrido no llegaba a salir). No pasar dos pruebas con navegador a la vez: se quedan sin tiempo y dan fallos falsos.
-- **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y al cambiar de página se viaja hasta él. Reglas, tabla de
-  edificios, viaje y cómo rehacer los renders, en `DESIGN.md`. Una página nueva necesita: su `<section class="b-hero">` con
-  `<!-- calle:<sitio> -->`, `<body class="… en-calle">` y sus metros en `DONDE` (`js/barrio.js`).
-- La transición entre páginas (`@view-transition`) va **escrita en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no
-  llegaba a tiempo y salía un fotograma negro (medido: 2 de cada 5 llegadas a la portada; dentro de la página, 7 de 7 bien).
+- **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y, al cambiar de página, la calle corre hasta él. Reglas, tabla de
+  edificios, paso entre páginas, menú y cómo rehacer los renders, en `DESIGN.md`. Una página nueva necesita: su `<section class="b-hero">` con
+  `<!-- calle:<sitio> -->` y sus metros en `DONDE` (`js/barrio.js`). `en-calle` en el `<body>` es solo de Inicio.
+- **El texto manda y los dibujos acompañan** (lo pidió el CEO dos veces, 22 y 23 dic. 2026): titular a todo lo ancho, escenas pequeñas y a media luz, y
+  nunca dibujo detrás de una letra. La regla entera, en `DESIGN.md` («Primero se lee, luego se mira»). Antes de añadir o agrandar un dibujo, leerla.
+- **Al abrir una página interior solo se ve su portada** (100svh) y los apartados salen al bajar, en un cajón colgado de la cabecera (`.b-indice`, con
+  tres apartados o más; lo mueve `js/barrio.js`). En el móvil el
+  edificio mide lo que deja el texto (`--u` en `css/barrio.css`): mirar siempre 390×664 y 360×640, que es lo que queda con las barras del navegador puestas. Una página nueva lleva su `.b-baja` (qué viene debajo) después de `<!-- /calle -->`. Lo vigila
+  `recorridos.mjs --solo apartados`.
+- Si algo de la calle de Inicio va por detrás de las casas (el sol, la luna), tiene que apagarse antes de llegar a ellas: `.c-calle .c-plano` es algo
+  transparente y se vería a través.
+- El paso entre páginas (`@view-transition`) va **escrito en `partes/cabeza.html`**, no en una hoja de estilos: desde la hoja, a veces no
+  llegaba a tiempo y salía un fotograma negro. Allí también está `<link rel="expect">`: sin él, a Inicio se llegaba antes de haber leído su portada.
+  Para verlo parado en un punto: `document.getAnimations()` en `pagereveal`, con `pause()` y `currentTime`.
 - En la calle, `--u` son los píxeles que mide un metro y depende del ancho **y del alto**: si se toca, mirar 1366×768, 1280×640, 1920×1080 y 390×844,
-  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes llevan la misma cuenta (36 × 5,75svh = 207svh).
+  que es donde los tejados o la conversación llegan a pisar el titular. Los `sizes` de las imágenes de Inicio llevan la misma cuenta (36 × 4,5svh = 162svh) y los de
+  las portadas interiores, la suya (28 × `--u`; en `calle()` de `construir.py` y en `pide()` de `js/barrio.js`).
 - **Nunca escribir variables CSS en `<html>` (ni en una sección entera) al bajar o al mover el ratón**: el navegador rehace el estilo de todo lo que hay
   dentro. `--leido` y `--mx` lo hacían en todas las páginas y costaban 15-20 ms por fotograma; puestas en su elemento, menos de 1 ms (dic. 2026).
 - **La primera vez que algo se dibuja, la tarjeta gráfica se prepara y la página se para.** Medir siempre con el navegador recién abierto: ya
@@ -99,8 +109,24 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   modelos 3D, `js/entorno3d.js` y `compileAsync`. Si se añade otra capa o efecto a la calle, va también en `.ensayo` (`css/calle.css`).
   Los degradados más caros de estrenar (0,3-0,4 s cada uno con el equipo cargado): los de más de cuatro colores, contando los de los extremos
   (se parten en dos capas, como el cielo de `.c-amanecer`), y los que llevan `color-mix()` (mejor el color ya mezclado, como en `.cab`).
+- **Imágenes en AVIF** (23 dic. 2026): las portadas, las horas de Inicio, las tiendas, la gente y la calle del pie van en AVIF con su WebP para quien no
+  lo abra; las dos las escriben `3d/calle-web.py` y `3d/barrio-web.py`. Al añadir una, `<picture>` con el `<source type="image/avif">` delante.
+- **Lo que no se ve al abrir no se pide al abrir**: el atributo `poster` de un vídeo se descarga siempre, aunque esté al final. La portada del vídeo de
+  Inicio es una `<img loading="lazy">` encima (`.presenta-foto`).
+- **Para medir la velocidad**, servir comprimido: `pruebas/servidor.py` no comprime y GitHub Pages sí. Comparar siempre parejas seguidas (antes, ahora) y
+  mirar cuándo sale la **foto** de portada, no solo el LCP: la silueta de la ciudad es más grande y el LCP se queda con ella.
 - Lo que se mueve en la calle (gente, persianas, oficios) son recortes del mismo render: cómo rehacerlos, en `DESIGN.md`. Las medidas entre las marcas
   «medidas» de `css/calle.css` y `js/movil.js` las escribe `3d/calle-web.py`: no tocarlas a mano.
 - El lienzo 3D del móvil es más grande que el móvil: lo que se ponga cerca y se pulse necesita `z-index` por encima (lo vigila Jorge en `recorridos`).
 - El nombre que escribe el visitante solo vive en la página y pasa al formulario tras la almohadilla (`nosotros.html#contacto?negocio=…`), que el
   navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.
+- **El dossier y los protocolos (PDF) no se tocan aquí**: se escriben en `../Documentos/*.md` y `python ../Documentos/generar.py [dossier|seguridad|calidad]` deja
+  el PDF, sus tres hojas (`documentos/*-1..3.webp`, `dossier/dossier-1..3.webp`) y el número de páginas (`<span data-doc="…">`) en su sitio.
+- **Cada página tiene su cielo** (23 dic. 2026): `--c1`, `--c2`, `--c3` y `--fondo` por `body.pagina-…` en `css/barrio.css`. Oscuro y liso donde se lee; el color, detrás de los
+  tejados. Al cambiar uno, medir el contraste de `.b-texto` y `.b-baja` con el fondo de verdad (axe no mide sobre degradados: los da por «incompletos»).
+- **Un sitio grande se lo gana quien explica algo**: el pie de Mantenimiento llevaba unos engranajes enormes que no decían nada (lo dijo el CEO) y ahora lleva un día de revisiones, hora a hora.
+- **La gente es de juguete** (`persona()` en `3d/piezas.py`): cabeza grande, ojos pequeños y nada de facetas. Para cambiar solo a la gente de una portada no hace falta rehacerla: se
+  renderiza su franja (`ZONA=x0,x1,z0,z1`, varias con «;») y se pega encima con el borde difuminado.
+- **Los botones de WhatsApp y del asistente nunca pisan el texto**: a 1366 px caben justo en el margen; por debajo de 1360 se apartan al bajar (`css/muelle.css`).
+- **El vídeo de Inicio** sale de `Recursos_ImpactWere/Marca/videos/presentacion-impactwere/` (HyperFrames) y usa los renders de esta web: si cambia la calle o la gente, `herramientas/preparar.py`,
+  `herramientas/escenas.py` y volver a grabarlo.

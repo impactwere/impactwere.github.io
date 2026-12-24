@@ -98,44 +98,34 @@ window.ritmo = ritmo;
 // ---------- bajar suave a los apartados, pero solo dentro de la página: al llegar desde otra («Hablemos») se cae directo en el sitio ----------
 addEventListener('load', () => setTimeout(() => raiz.classList.add('suave'), 400));
 
-// ---------- menú: la píldora marca la página actual y se desliza a la que pulsas; en el móvil la barra se desliza ----------
+// ---------- menú: la píldora marca la página y va a la que pulsas; en teléfono y tableta, el botón «Menú» abre la hoja ----------
 (() => {
-  const menu = $('menu'); if (!menu) return;
-  const pild = $('pildora');
-  const visible = (a) => a && getComputedStyle(a).display !== 'none';
-  const pon = (a, sinTransicion) => {
-    if (!visible(a)) { pild.style.opacity = 0; return; }
-    if (sinTransicion) pild.style.transition = 'none';
-    pild.style.opacity = 1; pild.style.left = a.offsetLeft + 'px'; pild.style.width = a.offsetWidth + 'px';
-    if (sinTransicion) requestAnimationFrame(() => { pild.style.transition = ''; });
+  const cab = $('cab'), menu = $('menu'), pild = $('pildora'), boton = $('bMenu'); if (!menu) return;
+  const pon = (a, seco) => {
+    if (!a || !pild.offsetParent) return;
+    if (seco) pild.style.transition = 'none';
+    pild.style.opacity = 1; pild.style.left = `${a.offsetLeft}px`; pild.style.width = `${a.offsetWidth}px`;
+    if (seco) requestAnimationFrame(() => { pild.style.transition = ''; });
   };
-  const actual = () => menu.querySelector('a[aria-current]');
-  // en el móvil la barra se desliza: la página actual queda centrada y a la vista
-  const centra = (a, suave) => { if (!a || menu.scrollWidth <= menu.clientWidth + 2) return; const x = a.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2; menu.scrollTo({ left: Math.max(0, x), behavior: suave ? 'smooth' : 'auto' }); };
-  const coloca = () => { pon(actual(), true); centra(actual()); };
-  coloca();
-  addEventListener('resize', coloca);
-  document.fonts?.ready.then(coloca);
-  menu.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !e.metaKey && !e.ctrlKey) { pon(a); centra(a, true); } });
-  document.querySelector('.acciones-cab .boton')?.classList.toggle('marcado', !!document.querySelector('.acciones-cab a[aria-current="page"]'));
-  // sombra en el borde hacia donde quedan más páginas
-  const bordes = () => { menu.classList.toggle('hay-izq', menu.scrollLeft > 6); menu.classList.toggle('hay-der', menu.scrollLeft < menu.scrollWidth - menu.clientWidth - 6); };
-  // la primera vez en el móvil la barra se asoma un poco para que se vea que sigue
-  try { if (!reducido && menu.scrollWidth > menu.clientWidth + 2 && menu.scrollLeft < 4 && !sessionStorage.getItem('iw-menu')) { sessionStorage.setItem('iw-menu', '1'); setTimeout(() => { menu.scrollTo({ left: 70, behavior: 'smooth' }); setTimeout(() => menu.scrollTo({ left: 0, behavior: 'smooth' }), 650); }, 1400); } } catch {}
-  menu.addEventListener('scroll', bordes, { passive: true }); addEventListener('resize', bordes); bordes();
-})();
+  const coloca = () => pon(menu.querySelector('a[aria-current]'), true);
+  coloca(); addEventListener('resize', coloca); document.fonts?.ready.then(coloca);
 
-// ---------- móvil: la cabecera se aparta al bajar y vuelve al subir (deja más pantalla para leer) ----------
-(() => {
-  const cab = $('cab'); if (!cab) return;
+  const abierto = () => boton.getAttribute('aria-expanded') === 'true';
+  const abre = (si) => { boton.setAttribute('aria-expanded', si); raiz.classList.toggle('menu-abierto', si); };
+  boton.addEventListener('click', (e) => { abre(!abierto()); if (!e.detail && abierto()) menu.querySelector('a').focus(); });   // con teclado, al primer enlace
+  menu.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (!a || e.metaKey || e.ctrlKey) return; if (a.dataset.p) pon(a); if (abierto()) abre(false); });
+  document.addEventListener('pointerdown', (e) => { if (abierto() && (e.target === cab || !cab.contains(e.target))) { e.preventDefault(); abre(false); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto()) { abre(false); boton.focus(); } });
+  menu.addEventListener('focusout', (e) => { if (abierto() && e.relatedTarget && !cab.contains(e.relatedTarget)) abre(false); });
+  matchMedia('(min-width:1000px)').addEventListener('change', () => { abre(false); coloca(); });
+  addEventListener('pageshow', () => abre(false));   // al volver atrás, cerrado
+
+  // al bajar se apartan los botones flotantes (y la cabecera, con el teléfono tumbado); vuelven al subir: css/muelle.css y css/cabecera.css
+  const muelle = $('muelle');
   let antes = scrollY, pend = false;
   addEventListener('scroll', () => {
     if (pend) return; pend = true;
-    requestAnimationFrame(() => {
-      pend = false; const y = scrollY, d = y - antes;
-      if (Math.abs(d) < 6) return;
-      cab.classList.toggle('aparte', d > 0 && y > 140 && (innerWidth <= 720 || innerHeight <= 520)); antes = y;
-    });
+    requestAnimationFrame(() => { pend = false; const y = scrollY, d = y - antes; if (Math.abs(d) < 6) return; const baja = d > 0 && y > 140; cab.classList.toggle('aparte', baja); muelle?.classList.toggle('aparte', baja); antes = y; });
   }, { passive: true });
 })();
 

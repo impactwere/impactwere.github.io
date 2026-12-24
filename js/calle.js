@@ -71,10 +71,11 @@
       const t = entre(p, a, b), acera = d0 > -5 || !zancada, cruza = acera ? 1 : entre(t, 0, .2);
       const andado = !zancada ? m * t * t * (1.6 - .6 * t) : acera ? m * t : cruza * 1.2 + m * entre(t, .16, 1);
       const d = acera ? d0 : d0 + cruza * 2.8, z = d > -3.4 && zancada ? .16 : z0, k = 44 / (44 + d);
-      const salto = zancada ? Math.abs(Math.sin(Math.PI * (Math.abs(andado) + cruza * 2) / zancada)) * .075 : 0;
+      const salto = zancada ? Math.abs(Math.sin(Math.PI * (Math.abs(andado) + cruza * 2) / zancada)) * .05 : 0;
       // la misma cuenta que .c-gente div en css/calle.css (ahí, para la calle quieta)
       pon(e, 'transform', `translate3d(calc(${(18 + (x0 + andado) * k).toFixed(3)}*var(--u)),calc(${(k * (9.5 - z) - 12.25 - salto).toFixed(3)}*var(--u)),0) scale(${(k / (zancada ? 1.0732 : 1.121)).toFixed(4)})`);
       pon(e, 'visibility', t === 1 ? 'hidden' : '');
+      if (zancada) e.classList.toggle('anda', t > 0 && salto < .03);      // al pisar, piernas abiertas; en el aire, juntas
     }
   }
   function pinta(p) {
@@ -82,8 +83,10 @@
     const tarde = suave(entre(p, .07, .3)), noche = suave(entre(p, .34, .54));
     cierra(p);
     const T = tarde.toFixed(3), N = noche.toFixed(3), diaT = 1 - entre(p, .3, .4), nocheT = entre(p, .52, .62);
-    pon(cieloT, 'opacity', T); pon(capaT, 'opacity', T); pon(cieloN, 'opacity', N); pon(capaN, 'opacity', N); pon(luna, 'opacity', N); pon(velo, 'opacity', N);
+    pon(cieloT, 'opacity', T); pon(capaT, 'opacity', T); pon(cieloN, 'opacity', N); pon(capaN, 'opacity', N); pon(velo, 'opacity', N);
     for (const e of genteD) pon(e, 'opacity', Math.min(1, 2 - tarde * 2).toFixed(3)); for (const e of genteT) pon(e, 'opacity', Math.min(1, tarde * 2).toFixed(3));
+    pon(sol, 'opacity', 1 - entre(p, .12, .24));   // se apaga al llegar a los tejados: la calle es algo transparente y se vería a través de las casas
+    pon(luna, 'opacity', entre(p, .575, .64));      // y la luna se enciende cuando ya ha salido por encima de ellos
     pon(sol, 'transform', `translateY(${(entre(p, .04, .36) * 62).toFixed(2)}vh)`); pon(luna, 'transform', `translateY(${((1 - suave(entre(p, .42, .66))) * 66).toFixed(2)}vh)`);
     pon(plano, 'transform', `scale(${(1 + suave(entre(p, .4, 1)) * .09).toFixed(4)})`);
     pon(deDia, 'opacity', diaT.toFixed(3)); pon(deDia, 'transform', `translateY(${((diaT - 1) * 18).toFixed(1)}px)`);
@@ -134,7 +137,8 @@
   // página quieta y tan transparente que no se ve (.ensayo en css/calle.css); si ya se está bajando, no hace falta
   async function ensaya() {
     // las dos que van de fondo (persianas y gente de tarde) no son <img>: se esperan con una suelta
-    const fondos = ['persianas', 'gente-tarde'].map((n) => { const i = new Image(); i.src = `render/calle/${n}.webp`; return i; });
+    const avif = primera.currentSrc.endsWith('.avif');      // si la foto ha llegado en AVIF, la gente también
+    const fondos = ['persianas.webp', `gente-tarde.${avif ? 'avif' : 'webp'}`].map((n) => { const i = new Image(); i.src = `render/calle/${n}`; return i; });
     await Promise.all([...q('.c-plano img', escena), ...fondos].map((i) => i.decode().catch(() => {})));
     if (reducido || p > 0) return;
     calle.classList.add('ensayo');   // seis fotogramas y no un tiempo: con el equipo cargado, un tiempo puede pasar sin que se dibuje nada
@@ -145,14 +149,16 @@
   // agobiado ese momento puede no llegar. Si se empieza a bajar antes, en el acto
   let pedida = false;
   const pide = () => { if (pedida) return; pedida = true; calle.classList.add('lista'); q('.c-plano img[data-src]', escena).forEach((i) => {
-    const s = i.previousElementSibling; if (s) s.srcset = s.dataset.srcset; i.sizes = i.dataset.sizes; i.srcset = i.dataset.srcset; i.src = i.dataset.src; i.removeAttribute('data-src');
+    q('source', i.parentNode).forEach((s) => { s.srcset = s.dataset.srcset; }); i.src = i.dataset.src; i.removeAttribute('data-src');
   }); ensaya(); };
   const primera = escena.querySelector('.c-dia img');
   Promise.race([primera.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]).then(() => trasIntro(() => (self.requestIdleCallback || setTimeout)(pide, { timeout: 1500 })));
   for (const t of ['scroll', 'submit']) addEventListener(t, pide, { once: true, passive: true });
 
   // ---------- cada escena se enciende al llegar ----------
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); ajusta(); } }), { threshold: .3 });
+  // una escena se enciende cuando sus dibujos han llegado (o a los 2,5 s): si no, el nombre salía solo en la pared, sin la furgoneta
+  const dibujada = (e) => Promise.race([Promise.all([...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })), new Promise((r) => { setTimeout(r, 2500); })]);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); dibujada(e.target).then(() => { e.target.classList.add('vista'); ajusta(); }); } }), { threshold: .3 });
   q('.c-luz').forEach((e) => io.observe(e));
 
   // ---------- el escaparate y la trastienda siguen al oficio que se está viendo ----------

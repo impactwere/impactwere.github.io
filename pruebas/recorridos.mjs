@@ -20,6 +20,10 @@ const toca = async (p, sel) => { const e = await p.$(sel); if (!e) return false;
 // espera a que algo pase (hasta `ms`) y dice si ha pasado: con el equipo cargado, mirar a los 400 ms da fallos que no son de la web
 const llega = (p, f, ms = 5000) => p.waitForFunction(f, { timeout: ms, polling: 100 }).then(() => true, () => false);
 const foto = async (p, nombre) => { if (fotos) await p.screenshot({ path: path.join(fotos, `${actual.id}-${nombre}.jpg`), type: 'jpeg', quality: 72 }); };
+// el menú del teléfono abierto: cuántas opciones hay y cuáles son pequeñas para el dedo, se salen o tienen algo encima
+const mideMenu = (p) => p.evaluate(() => { const l = [...document.querySelectorAll('#menu a')].map((e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { e: e.textContent.trim(), bien: r.height >= 44 && r.width >= 80 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && e.contains(t) && e.scrollWidth <= e.clientWidth + 1 }; }); return { n: l.length, malas: l.filter((x) => !x.bien).map((x) => x.e) }; });
+// la portada de la página, entera: el titular se lee, la calle está puesta y no queda ninguna transición a medias
+const portada = (p) => llega(p, () => { const c = document.querySelector('.b-ventana, .c-calle'), h = document.querySelector('h1').getBoundingClientRect(), fotos = [...document.querySelectorAll('.b-ventana img, .c-calle img')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < innerWidth && r.right > 0 && r.top < innerHeight && r.bottom > 0; }); return c && getComputedStyle(c).opacity === '1' && h.top > 0 && h.bottom < innerHeight && fotos.length && fotos.every((e) => e.complete && e.naturalWidth > 0) && !document.getAnimations().some((x) => x.effect?.pseudoElement?.startsWith('::view-transition')); });
 const sinErrores = (p, cuando) => ok(!p.errores.length, `sin errores ${cuando}`, p.errores.join(' | '));
 
 async function rellena(p, { nombre = 'Marta Ruiz', negocio = 'Peluquería', servicio = 0, donde = 'Peluquería Marta, Azuqueca', contacto = '600 11 22 33', mensaje = '' } = {}, conTeclado = false) {
@@ -41,7 +45,7 @@ const PERSONAS = {
     await abre(p, 'index');
     for (let i = 0; i < 6 && !(await seVe(p, 'h1')); i++) await espera(500);   // la primera página paga el arranque del navegador
     ok(await seVe(p, 'h1'), 'el titular se ve en la primera pantalla');
-    ok(await p.evaluate(() => { const r = document.querySelector('.c-calle .c-rotulo').getBoundingClientRect(), b = document.querySelector('#menu').getBoundingClientRect(); return r.top > 0 && r.bottom < Math.min(innerHeight, b.top) && r.left >= 0 && r.right <= innerWidth && r.width > innerWidth * .4; }), 'el rótulo de la calle se ve entero en la primera pantalla');
+    ok(await p.evaluate(() => { const r = document.querySelector('.c-calle .c-rotulo').getBoundingClientRect(); return r.top > document.querySelector('.barra').getBoundingClientRect().bottom && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth && r.width > innerWidth * .4; }), 'el rótulo de la calle se ve entero en la primera pantalla');
     await p.type('#miNombre', 'Peluquería Marta'); await espera(300);
     ok(await p.evaluate(() => { const r = document.querySelector('.c-calle .c-rotulo'), s = r.firstElementChild; return s.textContent === 'Peluquería Marta' && s.offsetWidth <= r.clientWidth && s.offsetHeight <= r.clientHeight; }), 'al escribir su negocio, sale en el rótulo y cabe entero');
     await toca(p, '#miForma button'); await espera(6800);
@@ -50,7 +54,6 @@ const PERSONAS = {
     await foto(p, '0-calle');
     await p.$eval('#miNombre', (e) => { e.value = ''; e.dispatchEvent(new Event('input')); });
     await p.$eval('#escena', (e) => e.scrollIntoView({ behavior: 'instant', block: 'start' })); await espera(700);
-    ok(await seVe(p, '#menu a[aria-current="page"]'), 'la barra de abajo marca dónde está');
     await toca(p, '#selector [data-k="pelu"]'); await espera(900);
     ok(/peluquer/i.test(await texto(p, '#negocio')), 'al tocar «Peluquería» la conversación pasa a ser la de una peluquería', await texto(p, '#negocio'));
     const antes = await p.$$eval('#chat .burbuja', (x) => x.length);
@@ -58,13 +61,18 @@ const PERSONAS = {
     ok(await p.$$eval('#chat .burbuja', (x) => x.length) > antes || (await p.$$eval('#chat .burbuja', (x) => x.length)) >= 2, 'al tocar una pregunta el asistente contesta');
     await foto(p, '1-portada');
     await p.evaluate(() => scrollTo({ top: 900, behavior: 'instant' })); await espera(700); await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await espera(700);
-    ok(await p.evaluate(() => document.querySelector('#cab').getBoundingClientRect().bottom < 30 || document.querySelector('.barra').getBoundingClientRect().bottom < 10), 'al bajar, la barra de arriba se aparta');
-    ok(await seVe(p, '#menu'), 'la barra de abajo sigue a mano al bajar');
+    ok(await p.evaluate(() => document.querySelector('.barra').getBoundingClientRect().top >= 0) && await seVe(p, '#bMenu'), 'al bajar, el botón del menú sigue a mano');
+    ok(await llega(p, () => document.querySelector('#muelle').classList.contains('aparte')), 'y los botones de abajo se apartan para dejar leer');
     await p.evaluate(() => scrollTo({ top: 1300, behavior: 'instant' })); await espera(700); await p.evaluate(() => scrollTo({ top: 1100, behavior: 'instant' })); 
-    ok(await llega(p, () => document.querySelector('.barra').getBoundingClientRect().top >= 0), 'al subir un poco, la barra de arriba vuelve');
-    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, 'a.demo-m')]); await espera(1200);
-    ok(/nosotros\.html#contacto/.test(p.url()), '«Hablemos» de la barra lleva al formulario de Nosotros', p.url());
-    ok(await seVe(p, '#contacto h2'), 'al llegar se ve el titular del formulario');
+    ok(await llega(p, () => !document.querySelector('#muelle').classList.contains('aparte')), 'al subir un poco, los botones de abajo vuelven');
+    await toca(p, '#bMenu'); await espera(300);
+    const menu = await mideMenu(p);
+    ok(menu.n === 11 && !menu.malas.length, 'el menú se abre con las ocho páginas y los tres contactos a la vista, grandes para el dedo y sin nada encima', JSON.stringify(menu));
+    ok(await seVe(p, '#menu a[aria-current="page"]'), 'y marca dónde está');
+    await foto(p, '1-menu');
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.menu-pie .demo')]); await espera(1200);
+    ok(/nosotros\.html#contacto/.test(p.url()), '«Pide una demo gratis» del menú lleva al formulario de Nosotros', p.url());
+    ok(await seVe(p, '#contacto h2') && !(await seVe(p, '#menu')), 'al llegar se ve el titular del formulario, con el menú cerrado');
     await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(400);
     ok(await p.evaluate(() => { const aviso = document.querySelector('#avisoContacto'); return aviso.getBoundingClientRect().height > 0 && aviso.getBoundingClientRect().top < document.querySelector('#fNombre').getBoundingClientRect().top && !!aviso.querySelector('a[href*="legal"]'); }), 'privacidad y enlace accesibles antes del primer campo');
     await rellena(p, { mensaje: 'Somos tres y cogemos las citas por teléfono.' });
@@ -72,8 +80,8 @@ const PERSONAS = {
     await toca(p, '#fEnviar'); await espera(1500);
     const fin = await texto(p, '#mensaje');
     ok(/Marta Ruiz/.test(fin) && /600 11 22 33/.test(fin) && /Falta enviarlo/.test(await texto(p, '#listoT')), 'prepara el borrador con los datos y aclara que falta enviarlo', fin.slice(-160));
-    const caja = await p.evaluate(() => { const e = document.querySelector('#listoT'); if (!e) return null; const r = e.getBoundingClientRect(), barra = document.querySelector('#menu').getBoundingClientRect(); return { ancho: r.width, arriba: r.top, abajo: r.bottom, alto: innerHeight, barra: barra.top }; });
-    ok(caja && caja.ancho > 120 && caja.arriba >= 0 && caja.abajo <= Math.min(caja.alto, caja.barra) + 2, 'el aviso de envío pendiente se ve en pantalla sin buscarlo (no queda fuera ni tapado por la barra)', JSON.stringify(caja));
+    const caja = await p.evaluate(() => { const e = document.querySelector('#listoT'); if (!e) return null; const r = e.getBoundingClientRect(); return { ancho: r.width, arriba: r.top, abajo: r.bottom, alto: innerHeight, barra: document.querySelector('.barra').getBoundingClientRect().bottom }; });
+    ok(caja && caja.ancho > 120 && caja.arriba >= caja.barra - 2 && caja.abajo <= caja.alto + 2, 'el aviso de envío pendiente se ve en pantalla sin buscarlo (no queda fuera ni tapado por la barra)', JSON.stringify(caja));
     ok(!p.fuera.some(u => /formsubmit|Marta|600.11.22/.test(u)) && await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'no transmite la solicitud ni guarda sin permiso');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda a lo ancho');
     await foto(p, '3-borrador'); sinErrores(p, 'en todo el recorrido'); await p.close();
@@ -103,14 +111,14 @@ const PERSONAS = {
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#menu a[data-p="servicios"]')]); await espera(2500);
     ok(/servicios\.html/.test(p.url()) && await seVe(p, 'h1'), 'Servicios abre y se ve el titular');
     ok(await p.$eval('#menu a[aria-current="page"]', (e) => e.dataset.p === 'servicios').catch(() => false), 'el menú marca Servicios');
-    ok(await llega(p, () => !document.documentElement.classList.contains('viajando') && !document.querySelector('.viaje') && getComputedStyle(document.querySelector('.b-hero .c-plano')).opacity === '1'), 'la calle ha llegado hasta el mercado de Servicios y no queda nada del viaje encima');
+    ok(await portada(p), 'la calle ha llegado hasta el mercado de Servicios y el titular se lee encima');
     await toca(p, '#srv-tienda a'); await espera(1200);
     ok(/tienda-online|#/.test(p.url()), 'cada puesto del mercado lleva a su servicio', p.url());
     await foto(p, '1-servicios');
     await abre(p, 'plantillas'); await espera(1500);
     ok(await seVe(p, 'h1'), 'Plantillas tiene su titular');
     ok(await p.$$eval('#plFila [role=tab]', (x) => x.length) === 17 && await p.$$eval('#plSel option', (x) => x.length) === 17, 'la calle tiene diecisiete locales (trece oficios y cuatro tiendas) y el desplegable, los mismos');
-    const centrado = (k) => p.evaluate((x) => { const r = document.querySelector(`#pl-${x}`).getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2) < 6; }, k);
+    const centrado = (k) => p.evaluate((x) => { const r = document.querySelector(`#pl-${x}`).getBoundingClientRect(); const v = document.querySelector('#plFila').closest('.c-plano').getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - (v.left + v.width / 2)) < 6; }, k);
     ok(await centrado('gym') && await p.$eval('#pl-gym', (e) => e.getAttribute('aria-selected') === 'true'), 'empieza delante del gimnasio');
     await toca(p, '#plSig'); await espera(1600);
     ok(await centrado('auto') && await p.$eval('#plSel', (e) => e.value === 'auto'), 'la flecha lleva al local de al lado y el desplegable lo sigue');
@@ -121,6 +129,7 @@ const PERSONAS = {
     await toca(p, '#plEntra'); await espera(1500);
     ok(await p.evaluate(() => { const r = document.querySelector('#escaparate').getBoundingClientRect(); return Math.abs(r.top) < 120; }), '«Entrar» baja a su escaparate');
     ok(await llega(p, () => { const w = document.querySelector('#plWeb'), m = document.querySelector('#plMovil'); return /previa\/taller\.webp/.test(w.src) && w.naturalWidth > 0 && /previa\/taller-m\.webp/.test(m.src) && m.naturalWidth > 0; }), 'el escaparate y el móvil enseñan la web del taller');
+    ok(await p.evaluate(() => { const w = document.querySelector('#plWeb').getBoundingClientRect(), e = document.querySelector('.p-vitrina').getBoundingClientRect(); return w.width > e.width * .6 && w.height > e.height * .4; }), 'y la web llena el cristal del escaparate');
     ok(/oficios-web\/taller\/$/.test(await p.$eval('#plInfo a.boton.p', (a) => a.href)) && /oficios-web\/taller\/panel\/$/.test(await p.$eval('#plInfo .b-acc .c-ir', (a) => a.href)) && /taller\/$/.test(await p.$eval('#plCristal', (a) => a.href)), 'la ficha y el cristal llevan a su web, y la ficha también a su panel');
     ok(/video\/taller\.mp4$/.test(await p.$eval('#plVideo', (e) => e.getAttribute('src'))) && /taller/.test(await texto(p, '#plVideoT')), 'el vídeo de abajo pasa a ser el del taller');
     ok(await p.evaluate(() => document.getElementById('plVidNombre').textContent === 'un taller'), 'y el titular lo dice');
@@ -138,13 +147,13 @@ const PERSONAS = {
     await abre(p, 'contratar');
     ok(!/\d\s?€/.test(await texto(p, 'main')), 'en Contratar no aparece ningún precio');
     await toca(p, 'a[href="#pasos"]'); await espera(1300);
-    ok(await p.evaluate(() => { const r = document.querySelector('#pasos').getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.top > -200; }), '«Ver los pasos» baja a los pasos');
+    ok(await p.evaluate(() => { const r = document.querySelector('#pasos').getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.top > -200; }), '«Los cuatro pasos» baja a los pasos');
     await p.evaluate(() => scrollTo(0, 0)); await espera(500);
     await foto(p, '3-contratar');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.b-hero a.boton.p')]); await espera(900);
     ok(/nosotros\.html/.test(p.url()), '«Pide tu demo gratuita» lleva al formulario', p.url());
     await p.goBack({ waitUntil: 'load' }); await espera(1500);
-    ok(/contratar\.html/.test(p.url()) && await seVe(p, 'h1') && await llega(p, () => !document.querySelector('.viaje') && getComputedStyle(document.querySelector('.b-hero .c-plano')).opacity === '1'), 'al volver atrás la página sigue entera, con su calle');
+    ok(/contratar\.html/.test(p.url()) && await seVe(p, 'h1') && await portada(p), 'al volver atrás la página sigue entera, con su calle');
     sinErrores(p, 'en todo el recorrido'); await p.close();
   }],
 
@@ -239,6 +248,8 @@ const PERSONAS = {
     await p.$eval('#modulos', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(400);
     ok((await p.$$eval('#modulos dt', (l) => l.length)) === 7 && /Cuéntanos tu idea/.test(await texto(p, '#modulos')), 've las funciones que se pueden añadir y cómo pedir otra cosa');
     // el asistente de la web (abajo a la derecha): contesta, no inventa y deja el WhatsApp preparado; nunca se abre WhatsApp de verdad
+    await p.evaluate(() => scrollBy({ top: -80, behavior: 'instant' }));   // al bajar se apartan para dejar leer; al subir un poco, vuelven
+    await llega(p, () => getComputedStyle(document.querySelector('#muelle')).opacity === '1');
     ok(await seVe(p, '#muAs') && await seVe(p, '#muWa'), 've el asistente y el WhatsApp abajo a la derecha');
     await toca(p, '#muAs'); await llega(p, () => { const m = document.querySelector('#muPanel'); return m && !m.hidden && +getComputedStyle(m).opacity > .9 && /asistente/i.test(document.querySelector('#muMsgs')?.innerText || ''); });
     ok(await seVe(p, '#muPanel') && /asistente/i.test(await texto(p, '#muMsgs')), 'al tocarlo se abre el asistente y saluda');
@@ -266,8 +277,8 @@ const PERSONAS = {
     ok(new Set(tiendas).size === 8 && tiendas.every((x) => x.startsWith('tiendas/')), 'pasando de local en local, cada una de las cuatro tiendas tiene su enlace a la tienda y a su panel', JSON.stringify(tiendas));
     for (const u of tiendas) { const r = await q.evaluate((x) => fetch(x).then((y) => y.ok).catch(() => false), u); ok(r, `el ejemplo ${u} abre`); }
     const muelle = await q.evaluate(() => { const r = [...document.querySelectorAll('#muelle .mu-b')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getBoundingClientRect()); return r.length >= 2 && r.every((x) => Math.abs(x.top + x.height / 2 - (r[0].top + r[0].height / 2)) < 3); });
-    ok(muelle, 'los botones de llamar, WhatsApp y asistente van en fila, no en columna');
-    ok(await seVe(q, '.mu-tel') && /699 41 63 66/.test(await q.$eval('.mu-tel', (e) => e.textContent)), 'abajo a la derecha tiene también el teléfono');
+    ok(muelle, 'los botones de WhatsApp y del asistente van en fila, no en columna');
+    ok(await q.$eval('footer a[href^="tel:"]', (e) => /699 41 63 66/.test(e.textContent)), 'el teléfono está en el pie');
     await q.click('#muAs'); await espera(400); await q.keyboard.press('Escape'); await espera(300);
     ok(!(await seVe(q, '#muPanel')), 'el asistente se cierra con Escape');
     sinErrores(q, 'al mirar las tiendas'); foto(q, 'tiendas');
@@ -368,7 +379,7 @@ const PERSONAS = {
     await p.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true }); await espera(900);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'al girar el móvil la página se recoloca sin desbordarse');
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await espera(900);
-    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1) && await seVe(p, '#menu'), 'y al volver a ponerlo de pie, también');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1) && await seVe(p, '#bMenu'), 'y al volver a ponerlo de pie, también');
     sinErrores(p, 'con enlaces viejos y giros'); await p.close();
   }],
 
@@ -409,6 +420,9 @@ const PERSONAS = {
     });
     let r = await mira(); ok(r.total === 14 && r.subidas === 14 && r.gente >= 5, 'a las diez está todo abierto y hay gente en la calle', JSON.stringify(r));
     await va(.215); r = await mira(); ok(r.bajadas > 0 && r.subidas > 0, 'a media tarde unos han cerrado y otros no', JSON.stringify(r));
+    // cada persona alterna las dos posturas al andar: su recorte no es siempre el mismo
+    const posturas = new Set(); for (const k of [.1, .104, .108, .112, .116, .12, .124, .128]) { await va(k); posturas.add(await p.evaluate(() => getComputedStyle(document.querySelector('.c-gente .f-leo .dia')).getPropertyValue('--y').trim())); }
+    ok(posturas.size === 2, 'la gente anda dando pasos, no resbala', [...posturas].join(' · '));
     await va(.37); r = await mira(); ok(r.bajadas === 14 && r.gente === 0, 'al anochecer han cerrado todos y no queda nadie', JSON.stringify(r));
     await va(0); r = await mira(); ok(r.subidas === 14 && r.gente >= 5, 'si vuelve arriba, vuelve a ser de día con todos en su sitio', JSON.stringify(r));
     // los oficios: se mueve solo el elegido, y para
@@ -432,25 +446,84 @@ const PERSONAS = {
   // ---------------------------------------------------------------------------------------------
   paseante: ['Un paseante cambia de página una y otra vez: la calle le lleva de un edificio a otro sin hacerle esperar', async (b) => {
     const p = await pestana(b, { ancho: 1366, alto: 768 });
-    await p.evaluateOnNewDocument(() => {   // apunta si hubo viaje y cuánto tardó en acabar
-      window.viajes = 0; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.className === 'viaje') window.viajes++; }).observe(document, { childList: true, subtree: true });
-      addEventListener('iw-llega', () => { window.llegada = Math.round(performance.now()); });
-    });
-    await abre(p, 'servicios'); await espera(2600);   // la tira de la calle se pide con la página ya quieta
-    const fin = () => { const d = document.documentElement, c = document.querySelector('.c-plano'); return !d.classList.contains('viajando') && !document.querySelector('.viaje') && getComputedStyle(c).opacity === '1' && !c.style.transform; };
-    for (const [va, h1] of [['mantenimiento', /Mantenimiento/], ['nosotros', /equipo/], ['plantillas', /demo de tu sector/], ['inicio', /Tu negocio/]]) {
+    // apunta cómo ha llegado cada página: con paso o sin él, hacia dónde y qué se movía
+    const apunta = () => addEventListener('pagereveal', (e) => { const t = e.viewTransition; window.paso = t ? 'sí' : 'no'; t?.ready.then(() => { window.paso = [...t.types].join() || 'adelante'; window.mueve = document.getAnimations().filter((x) => x.effect?.pseudoElement?.startsWith('::view-transition')).map((x) => x.effect.pseudoElement + x.animationName).join(' '); }, () => { window.paso = 'cortado'; }); });
+    await p.evaluateOnNewDocument(apunta);
+    await abre(p, 'servicios');
+    for (const [va, h1, hacia] of [['mantenimiento', /Mantenimiento/, 'adelante'], ['nosotros', /equipo/, 'adelante'], ['plantillas', /demo de tu sector/, 'atras'], ['inicio', /Tu negocio/, 'atras']]) {
       await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.click(`#menu a[data-p="${va}"]`)]);
-      ok(await llega(p, fin, 6000) && h1.test(await texto(p, 'h1')), `${va}: el viaje termina y la calle queda en su sitio`, await p.evaluate(() => `${document.documentElement.className} · ${window.llegada} ms`));
-      ok(await p.evaluate(() => window.viajes === 1), `${va}: se ha viajado por la calle, una sola vez`, await p.evaluate(() => window.viajes));
-      await espera(2200);
+      ok(await portada(p) && h1.test(await texto(p, 'h1')), `${va}: el paso termina y la portada queda en su sitio`);
+      ok(await p.evaluate((h) => window.paso === h, hacia), `${va}: la calle corre hacia ${hacia === 'atras' ? 'atrás' : 'delante'}`, await p.evaluate(() => window.paso));
+      await espera(500);
     }
-    await abre(p, 'servicios'); await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('.acciones-cab .boton')]); await espera(900);
-    ok(await p.evaluate(() => window.viajes === 0 && !document.documentElement.classList.contains('viajando') && document.querySelector('#contacto').getBoundingClientRect().top < innerHeight / 2), 'quien va directo al formulario llega a él, sin paseo');
+    // quien ha bajado y elige otra página: nada corre por encima de lo que leía, la portada nueva se enciende arriba
+    await abre(p, 'contratar'); await p.evaluate(() => scrollTo({ top: 1600, behavior: 'instant' })); await espera(500);
+    await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.click('#menu a[data-p="servicios"]')]);
+    ok(await portada(p) && await p.evaluate(() => scrollY === 0 && /enciende/.test(window.mueve) && !/calle\)(sale|entra)/.test(window.mueve)), 'desde mitad de una página, la siguiente se enciende arriba del todo, sin que la calle cruce la pantalla', await p.evaluate(() => `${scrollY} · ${window.mueve}`));
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('.cab .boton')]); await espera(900);
+    ok(await p.evaluate(() => { const t = document.querySelector('#contacto').getBoundingClientRect().top; return t > -40 && t < innerHeight / 2; }), 'quien va directo al formulario llega a él');
     sinErrores(p, 'paseando'); await p.close();
-    const r = await pestana(b, { ancho: 1366, alto: 768, movimientoReducido: true }); await abre(r, 'servicios');
+    const r = await pestana(b, { ancho: 1366, alto: 768, movimientoReducido: true }); await r.evaluateOnNewDocument(apunta); await abre(r, 'servicios');
     await Promise.all([r.waitForNavigation({ waitUntil: 'load' }), r.click('#menu a[data-p="calidad"]')]);
-    ok(await r.evaluate(() => !document.documentElement.classList.contains('viajando') && getComputedStyle(document.querySelector('.c-plano')).opacity === '1'), 'con «reducir movimiento» se cambia de página sin viaje');
+    ok(await portada(r) && await r.evaluate(() => window.paso === 'no'), 'con «reducir movimiento» se cambia de página sin animación', await r.evaluate(() => window.paso));
     await r.close();
+  }],
+  // ---------------------------------------------------------------------------------------------
+  pulgar: ['Nuria abre el menú con el pulgar en cuatro teléfonos y una tableta', async (b) => {
+    for (const [ancho, alto] of [[360, 640], [390, 844], [430, 932], [844, 390], [768, 1024]]) {
+      const p = await pestana(b, { ancho, alto }), donde = `${ancho}×${alto}`;
+      await abre(p, 'servicios');
+      const h = await p.evaluate(() => { const r = document.querySelector('h1').getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top > document.querySelector('.barra').getBoundingClientRect().bottom && r.bottom < innerHeight && !!t.closest('h1'); });
+      ok(h, `en ${donde}, el titular se lee entero al entrar, sin nada encima`);
+      ok(await p.$eval('#bMenu', (e) => { const r = e.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 && e.getAttribute('aria-expanded') === 'false'; }), `en ${donde}, el botón «Menú» es grande para el dedo`);
+      await toca(p, '#bMenu'); await espera(300);
+      const m = await mideMenu(p);
+      ok(m.n === 11 && !m.malas.length && await p.$eval('#bMenu', (e) => e.getAttribute('aria-expanded') === 'true'), `en ${donde}, el menú abierto cabe entero y todo se puede tocar`, JSON.stringify(m));
+      await p.touchscreen.tap(ancho / 2, alto - 6); await espera(400);
+      ok(!(await seVe(p, '#menu')) && /servicios/.test(p.url()), `en ${donde}, tocar fuera lo cierra sin cambiar de página`);
+      sinErrores(p, `con el menú en ${donde}`); await p.close();
+    }
+  }],
+  // ---------------------------------------------------------------------------------------------
+  apartados: ['Rosa abre cada página, ve solo su portada y al bajar encuentra los apartados colgados de la cabecera', async (b) => {
+    const cajon = (p) => p.evaluate(() => { const c = document.querySelector('.b-indice'); return c && getComputedStyle(c).visibility === 'visible' && c.classList.contains('sale'); });
+    for (const [ancho, alto] of [[390, 844], [1366, 768]]) {
+      const p = await pestana(b, { ancho, alto }), asoma = [];
+      for (const pag of ['servicios', 'plantillas', 'mantenimiento', 'seguridad', 'calidad', 'contratar', 'nosotros', 'legal', 'web-peluquerias', 'asistente-whatsapp']) {
+        await p.goto(`${base}/${pag}.html`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await espera(350);
+        for (const [w, h] of ancho === 390 ? [[390, 844], [390, 664], [360, 640]] : [[ancho, alto]]) {   // 664: un iPhone con las barras de Safari puestas
+        await p.setViewport({ width: w, height: h, isMobile: ancho === 390, hasTouch: ancho === 390 }); await espera(150);
+        const r = await p.evaluate(() => { const h = document.querySelector('.b-hero'), c = document.querySelector('.b-indice'), v = document.querySelector('.b-baja a')?.getBoundingClientRect(); return { alto: h.getBoundingClientRect().bottom >= innerHeight - 1, cajon: !!c && getComputedStyle(c).visibility === 'visible', baja: !!v && v.bottom <= innerHeight && !!document.querySelector(document.querySelector('.b-baja a').hash) }; });
+        if (!r.alto || r.cajon || !r.baja) asoma.push(`${pag} ${w}×${h} ${JSON.stringify(r)}`); }
+      }
+      await p.setViewport({ width: ancho, height: alto, isMobile: ancho === 390, hasTouch: ancho === 390 });
+      ok(!asoma.length, `a ${ancho} px, al abrir cada página solo está su portada, con la señal de lo que viene al bajar`, asoma.join(' · '));
+      for (const [pag, sitio] of [['servicios', 'srv-panel'], ['seguridad', 'claves'], ['calidad', 'diseno'], ['contratar', 'dudas'], ['plantillas', 'guia'], ['legal', 'cookies']]) {
+        await abre(p, pag); await p.evaluate(() => document.querySelector('.b-baja a').click());
+        const sale = await llega(p, () => document.querySelector('.b-indice').classList.contains('sale')); await espera(700);
+        await p.evaluate((s) => document.querySelector(`.b-indice a[href="#${s}"]`).click(), sitio);
+        const bien = await p.waitForFunction((s) => { const a = document.querySelector('.b-indice [aria-current]'), c = document.querySelector('.b-indice').getBoundingClientRect(), t = document.querySelector(`#${s}`), h = (t.matches('h2,h3') ? t : t.querySelector('h2,h3')).getBoundingClientRect(), r = a?.getBoundingClientRect(); return a?.hash === `#${s}` && h.top >= c.bottom - 2 && h.top < innerHeight * .6 && r.left >= c.left - 1 && r.right <= c.right + 1; }, { timeout: 6000, polling: 100 }, sitio).then(() => true, () => false);
+        ok(sale && bien, `${pag} a ${ancho} px: el cajón sale al bajar, marca «${sitio}» y no tapa su título`, await p.evaluate((s) => { const h = document.querySelector(`#${s} h2, #${s} h3`)?.getBoundingClientRect(); return `marcado ${document.querySelector('.b-indice [aria-current]')?.hash} · título a ${Math.round(h?.top)} · cajón hasta ${Math.round(document.querySelector('.b-indice').getBoundingClientRect().bottom)}`; }, sitio));
+      }
+      await p.evaluate(() => document.querySelector('footer').scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
+      ok(!(await cajon(p)) || await p.evaluate(() => document.querySelector('footer').getBoundingClientRect().top > document.querySelector('.b-indice').getBoundingClientRect().bottom), 'en Legal, el cajón se recoge antes de quedar encima del pie');
+      await abre(p, 'servicios'); await p.evaluate(() => document.querySelector('.cierre-pag').scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
+      ok(!(await cajon(p)), 'y en Servicios, al llegar a la tarjeta del final, también');
+      sinErrores(p, 'mirando los apartados'); await p.close();
+    }
+  }],
+  // ---------------------------------------------------------------------------------------------
+  menu: ['Nuria va de página en página en el teléfono, eligiendo siempre con la anterior a medio leer', async (b) => {
+    const p = await pestana(b, { ancho: 390, alto: 844 }); await abre(p, 'servicios');
+    for (const va of ['plantillas', 'mantenimiento', 'seguridad', 'calidad', 'contratar', 'nosotros', 'inicio', 'servicios']) {
+      await p.evaluate(() => scrollTo({ top: 1000, behavior: 'instant' })); await espera(350);   // se elige siempre con la página a medias
+      await p.tap('#bMenu'); await espera(300);
+      await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.tap(`#menu a[data-p="${va}"]`)]);
+      ok(await portada(p) && await p.evaluate((x) => scrollY === 0 && !document.documentElement.classList.contains('menu-abierto') && document.querySelector('#menu a[aria-current="page"]').dataset.p === x && document.documentElement.scrollWidth <= innerWidth + 1, va), `del menú a ${va}: llega arriba, con el menú cerrado y la portada entera`, p.url());
+    }
+    await p.goBack({ waitUntil: 'domcontentloaded' });
+    ok(await llega(p, () => /^\/(index\.html)?$/.test(location.pathname) && !document.documentElement.classList.contains('menu-abierto') && getComputedStyle(document.documentElement).overflow !== 'hidden'), 'al volver atrás, el menú está cerrado y la página se puede mover');
+    sinErrores(p, 'recorriendo la web desde el menú'); await p.close();
   }],
   // ---------------------------------------------------------------------------------------------
   curioso: ['Un visitante curioso toca todo lo que parece pulsable en cada página', async (b) => {

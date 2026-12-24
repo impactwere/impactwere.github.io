@@ -1,89 +1,30 @@
-/* La calle de toda la web: el viaje de un edificio a otro al cambiar de página, el anochecer al bajar y las escenas que se encienden.
-   El dibujo está en css/barrio.css y los renders, en 3d/barrio.py. No se guarda nada: de dónde se viene lo dice el propio navegador. */
+/* La calle de toda la web: el paso de un edificio a otro, el reloj de la relojería, las escenas que siguen a lo que se lee y el mapa del pie.
+   El dibujo y las animaciones están en css/barrio.css y los renders, en 3d/barrio.py. No se guarda nada. */
 (() => {
   const q = (s, d = document) => [...d.querySelectorAll(s)];
-  const entre = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
-  const suave = (x) => x * x * (3 - 2 * x);
-  const heroe = document.querySelector('.b-hero'), plano = document.querySelector('.b-hero .c-plano, #calle .c-plano');
 
-  // ---------- el viaje: metros de cada página en la calle (los edificios, en CALLE_ENTERA de 3d/barrio.py) ----------
-  const TIENDA = (i) => 51.7 + 7 * i;   // el centro de cada local de la fila, en el orden de js/comun.js
-  const DONDE = { index: 0, servicios: 32.4, plantillas: TIENDA(0), mantenimiento: 178.7, seguridad: 196.9, calidad: 214.7, contratar: 230.4, nosotros: 246.1,
-    'asistente-whatsapp': 32.4, 'web-gimnasios': TIENDA(0), 'diseno-web-guadalajara': TIENDA(2), 'web-peluquerias': TIENDA(3), 'web-clinicas': TIENDA(8), 'tienda-online': TIENDA(14) };
-  // la calle entera, a 24 píxeles por metro y en siete trozos de 48 m: de una pieza tardaba medio segundo en prepararse y el viaje se perdía
-  const TIRA = { desde: -42, ppm: 24, mide: 48, fotos: [0, 1, 2, 3, 4, 5, 6].map((i) => `/render/barrio/tira-${i}.webp`) };
-  const FURGO = '/render/barrio/furgo.webp';
-  const pagina = (ruta) => ruta.replace(/^\//, '').replace(/\.html$/, '') || 'index';
-  const lista = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
-  const llega = () => { raiz.classList.remove('viajando', 'anda'); if (plano) { plano.style.transform = ''; plano.style.opacity = ''; } dispatchEvent(new Event('iw-llega')); };
-
-  async function viaja() {
-    let origen; try { origen = DONDE[pagina(new URL(document.referrer).pathname)]; } catch { return; }
-    const destino = plano ? Number(heroe?.dataset.x ?? DONDE[pagina(location.pathname)]) : NaN, lejos = Math.abs(destino - origen);
-    if (!(lejos > 3) || scrollY > 40 || innerWidth < 1) return;
-    const dir = Math.sign(destino - origen);
-    const u = plano.offsetHeight / 12.9, dura = Math.min(1500, 720 + lejos * 3.4), zoom = Math.min(.52, lejos / 260);
-    // los trozos por los que pasa la cámara, empezando por el del edificio de salida; con los que se ven allí ya se puede arrancar
-    const trozos = [], aqui = innerWidth / u / 2 + 3, cabe = aqui / (1 - zoom), trozo = (x) => Math.min(TIRA.fotos.length - 1, Math.max(0, Math.floor((x - TIRA.desde) / TIRA.mide)));
-    const pide = (i) => { trozos[i] ??= { listo: 0 }; return trozos[i].pide ??= lista(TIRA.fotos[i]).then((f) => { trozos[i].foto = f; }).finally(() => { trozos[i].listo = 1; }); };
-    const salida = []; for (let i = trozo(origen - aqui); i <= trozo(origen + aqui); i++) salida.push(pide(i));
-    const furgo = await Promise.race([Promise.all([lista(FURGO), ...salida]).then(([f]) => f, () => null), espera(420)]);
-    if (!furgo) return;   // si no estaban ya en el navegador, se llega sin viaje: nunca se hace esperar
-    for (let i = trozo(origen); i !== trozo(destino + dir * cabe) + dir; i += dir) pide(i).catch(() => {});
-    const cv = document.createElement('canvas'), cx = cv.getContext('2d');
-    cv.className = 'viaje'; cv.setAttribute('aria-hidden', 'true'); plano.before(cv);
-    const W = cv.width = innerWidth, H = cv.height = Math.ceil(12.9 * u); cv.style.height = `${H}px`;
-    const foto = plano.querySelector('img[fetchpriority]') || plano.querySelector('img');
-    plano.style.transformOrigin = '50% 100%';
-    await new Promise((fin) => {
-      let t0 = 0, antes = 0;
-      requestAnimationFrame(function paso(t) {
-        t0 ||= t; if (trozos.some((x) => !x.listo && x.falta)) t0 += t - antes; antes = t;   // si un trozo no ha llegado, la cámara lo espera
-        const k = entre(t - t0, 0, dura), e = k * k * k * (k * (k * 6 - 15) + 10), px = u * (1 - zoom * Math.sin(Math.PI * k) ** 1.4);
-        const cam = origen + (destino - origen) * e, ve = W / px;
-        cx.clearRect(0, 0, W, H);
-        for (let i = trozo(cam - ve / 2); i <= trozo(cam + ve / 2); i++) {
-          const x = Math.round(W / 2 + (TIRA.desde + i * TIRA.mide - cam) * px), f = trozos[i]?.foto;   // bordes en píxeles enteros: no se ve la junta
-          if (f) cx.drawImage(f, x, H - 12.9 * px, Math.round(W / 2 + (TIRA.desde + i * TIRA.mide + f.width / TIRA.ppm - cam) * px) - x, 12.9 * px);
-          else { pide(i).catch(() => {}); trozos[i].falta = 1; }
-        }
-        // la furgoneta va siempre un poco más deprisa que la cámara: entra por detrás y sale por delante
-        const fx = dir * (ve + 6) * (suave(k) - .5);
-        const an = 5.4 * px, al = an * furgo.height / furgo.width;
-        cx.save(); cx.translate(W / 2 + fx * px, H - 1.5 * px); cx.scale(dir, 1); cx.drawImage(furgo, -an / 2, -al, an, al); cx.restore();
-        if (k > .5) { plano.style.transform = `translate3d(${((destino - cam) * px).toFixed(1)}px,0,0) scale(${(px / u).toFixed(4)})`; plano.style.opacity = foto.complete ? suave(entre(k, .55, .82)).toFixed(3) : 0; }
-        raiz.classList.add('anda');   // ya hay calle: la página de antes puede irse
-        if (k < 1) requestAnimationFrame(paso); else fin();
-      });
-    });
-    await Promise.race([foto.decode().catch(() => {}), espera(4000)]);
-    llega(); plano.style.transformOrigin = '';
-    if (cv.animate) await cv.animate({ opacity: [1, 0] }, 140).finished.catch(() => {}); cv.remove();
-  }
-  if (raiz.classList.contains('viajando')) viaja().catch(() => {}).finally(() => { if (raiz.classList.contains('viajando')) llega(); });
-  // para el siguiente viaje, la tira se pide cuando ya no hay nada que hacer (y nunca si se ha pedido ahorrar datos)
-  if (!reducido && !navigator.connection?.saveData) trasIntro(() => addEventListener('load', () => setTimeout(() => (self.requestIdleCallback || setTimeout)(() => { for (const s of [...TIRA.fotos, FURGO]) new Image().src = s; }, { timeout: 4000 }), 1200)));
-
-  // ---------- al bajar, anochece ----------
-  const puesto = new WeakMap();
-  const pon = (e, k, v) => { let c = puesto.get(e); if (!c) puesto.set(e, c = {}); if (c[k] !== v) { c[k] = v; e.style[k] = v; } };
-  if (heroe) {
-    const [, cieloT, cieloN] = q('.c-cielo i', heroe), [sol, luna] = q('.c-astro', heroe), velo = heroe.querySelector('.c-velo'); let noches = q('.c-noche', heroe), pend = false;
-    const pinta = () => {
-      pend = false; const alto = heroe.offsetHeight, p = entre(scrollY, 0, alto), tarde = suave(entre(p, .05, .26)), noche = suave(entre(p, .2, .5));
-      pon(cieloT, 'opacity', tarde.toFixed(3)); pon(cieloN, 'opacity', noche.toFixed(3)); pon(luna, 'opacity', noche.toFixed(3)); pon(velo, 'opacity', noche.toFixed(3));
-      for (const n of noches) pon(n, 'opacity', Math.max(.004, noche).toFixed(3));   // nunca cero: así está dibujada antes de hacer falta y no hay parón
-      pon(sol, 'transform', `translateY(${(entre(p, .02, .3) * 62).toFixed(1)}vh)`); pon(luna, 'transform', `translateY(${((1 - suave(entre(p, .24, .6))) * 50 + p * 60).toFixed(1)}vh)`);
-      heroe.classList.toggle('de-noche', noche > .34);
-      document.body.classList.toggle('en-calle', scrollY < alto - 90);
-    };
-    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(pinta); } }, { passive: true }); addEventListener('resize', pinta); pinta();
-    // la noche se pide cuando el día ya está puesto; si se empieza a bajar antes, en el acto
-    let pedida = false;
-    const pide = () => { if (pedida) return; pedida = true; q('img[data-src]', heroe).forEach((i) => { const s = i.previousElementSibling; if (s?.matches('source')) s.srcset = s.dataset.srcset; if (i.dataset.srcset) { i.sizes = i.dataset.sizes; i.srcset = i.dataset.srcset; } i.src = i.dataset.src; i.removeAttribute('data-src'); }); };   // las de Plantillas llevan loading=lazy: solo se piden las cercanas
-    const primera = heroe.querySelector('.c-plano img[fetchpriority]') || heroe.querySelector('.c-plano img');
-    Promise.race([primera ? primera.decode().catch(() => {}) : 0, espera(2500)]).then(() => (self.requestIdleCallback || setTimeout)(pide, { timeout: 1500 }));
-    addEventListener('scroll', pide, { once: true, passive: true });
+  // ---------- de una página a otra ----------
+  // la calle solo corre de lado si se está viendo: quien se va habiendo bajado pasa directo a la portada nueva
+  const portada = document.querySelector('.b-hero, #inicio');
+  addEventListener('pageswap', (e) => {
+    if (!e.viewTransition || !portada) return;
+    if (portada.getBoundingClientRect().bottom < innerHeight * .55 || (portada.id === 'inicio' && scrollY > innerHeight * .3)) raiz.classList.add('sin-calle');
+  });
+  addEventListener('pageshow', () => raiz.classList.remove('sin-calle'));   // al volver atrás, la página sigue como estaba
+  // la foto de cada edificio se pide al acercarse a su enlace, para que esté puesta al llegar
+  const FOTO = { servicios: 'servicios', plantillas: 't-gimnasio', mantenimiento: 'mantenimiento', seguridad: 'seguridad', calidad: 'calidad', contratar: 'contratar', nosotros: 'nosotros' };
+  const dePie = matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)'), pedidas = new Set();
+  const pide = (a) => {
+    const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
+    const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';
+    const una = f[1] === '-' ? '' : dePie.matches ? '-m' : '-2000';      // la misma que elegirá la página: en AVIF si el navegador lo abre
+    s.type = 'image/avif'; s.srcset = !una ? `${r}.avif` : dePie.matches ? `${r}-m.avif 1240w, ${r}-m2.avif 1800w` : `${r}-1200.avif 1200w, ${r}-2000.avif 2000w, ${r}.avif 2600w`;
+    if (una) s.sizes = dePie.matches ? 'clamp(384px, calc((100svh - 412px - 30vw)*3.14), max(160vw, min(218vw, 106svh)))' : 'max(65vw, min(73vw, 124svh))';
+    document.createElement('picture').append(s, i); i.src = `${r}${una}.webp`;
+  };
+  if (!navigator.connection?.saveData) {
+    for (const s of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(s, (e) => pide(e.target.closest?.('a[data-p]')), { passive: true });
+    $('bMenu')?.addEventListener('click', () => q('#menu a[data-p]').forEach(pide));   // en el teléfono, al abrir el menú
   }
 
   // ---------- el reloj de la relojería da la hora de verdad ----------
@@ -94,19 +35,34 @@
     hora(); setInterval(hora, 10000);
   }
 
+  // una vez por fotograma como mucho, al bajar y al cambiar el tamaño
+  const alBajar = (f) => { let pend = false; const v = () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; f(); }); } }; addEventListener('scroll', v, { passive: true }); addEventListener('resize', v); f(); };
+
+  // ---------- los apartados de la página: salen de la cabecera al dejar atrás la portada y dicen por dónde vas ----------
+  const cajon = document.querySelector('.b-indice');
+  if (cajon && portada) {
+    const caja = cajon.firstElementChild, va = q('a', caja), sitios = va.map((a) => document.querySelector(a.hash)), final = document.querySelector('.cierre-pag, footer');
+    let fuera = false, cual = -1;
+    alBajar(() => {
+      const f = portada.getBoundingClientRect().bottom < innerHeight * .4 && !(final?.getBoundingClientRect().top < innerHeight * .55);
+      let n = -1; sitios.forEach((s, i) => { va[i].hidden = s.hidden; if (!s.hidden && s.getBoundingClientRect().top < innerHeight * .4) n = i; });
+      if (f !== fuera) { fuera = f; cajon.classList.toggle('sale', f); document.body.classList.toggle('con-cajon', f); }
+      if (n === cual) return;
+      va[cual]?.removeAttribute('aria-current'); cual = n; if (n < 0) return;
+      va[n].setAttribute('aria-current', 'location');
+      caja.scrollTo({ left: va[n].offsetLeft - (caja.clientWidth - va[n].offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+    });
+  }
+
   // ---------- las escenas que siguen a lo que se lee: los cerrojos de Seguridad y el local de Contratar ----------
   for (const fig of q('[data-sigue]')) {
     const pasos = q(fig.dataset.sigue); if (!pasos.length) continue;
     const fotos = q('img', fig), pon1 = (n) => fotos.forEach((f, i) => f.classList.toggle('puesta', i === Math.min(n, fotos.length - 1)));
     const mas = fotos.length > pasos.length ? 1 : 0;   // con una foto de más, la primera es «antes de empezar»
-    const mira = () => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas)); };
-    let pend = false; addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; mira(); }); } }, { passive: true }); mira();
-  }
-
-  // ---------- cada escena se enciende al llegar (en la portada lo hace js/calle.js) ----------
-  if (!document.getElementById('calle')) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); } }), { threshold: .2 });
-    q('.c-luz').forEach((e) => io.observe(e));
+    const [cuenta, dice] = q('figcaption > *', fig);
+    alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas));
+      if (cuenta && n >= 0) { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2').textContent; }
+    });
   }
 
   // ---------- el mapa del pie: en el teléfono se desliza y empieza por el edificio en el que estás ----------

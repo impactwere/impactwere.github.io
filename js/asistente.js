@@ -1,4 +1,4 @@
-/* Muelle de contacto (abajo a la derecha): teléfono, WhatsApp con su diálogo y el asistente de la web.
+/* Muelle de contacto (abajo a la derecha): WhatsApp con su diálogo y el asistente de la web.
    El asistente es automático y contesta solo con lo que dice esta web (reglas de abajo, sin servidor ni IA externa).
    Lo que no sabe lo pasa a una persona: WhatsApp con la pregunta ya escrita, teléfono o formulario.
    Sin JavaScript quedan el teléfono y el enlace directo a WhatsApp. */
@@ -45,7 +45,7 @@
     [/mantenimiento|soporte|si (se cae|falla|deja de funcionar)|averia|copias|vigilancia|alojamiento|hosting/,
       'El mantenimiento mensual incluye vigilancia cada hora con aviso si algo falla, arreglos y actualizaciones de seguridad, tus cambios pequeños, alojamiento y copias de seguridad. Primera respuesta en 24 h laborables, antes si fallan la tienda o los pagos.', ['mant']],
     [/segur|datos|rgpd|proteccion|privacidad|hack|robo|legal|cookies/,
-      'Cada proyecto lleva seis capas de protección: el pago va en la pasarela del banco, panel con llave, WhatsApp oficial de Meta, RGPD con encargo del tratamiento por escrito, copia diaria con servidores en Europa y formularios contra robots. Antes de entregarlo, lo intentamos romper.', ['seguridad']],
+      'Cada proyecto lleva siete medidas de seguridad. Entre ellas: el pago va en la pasarela del banco, panel con llave, WhatsApp oficial de Meta, RGPD con encargo del tratamiento por escrito, copia diaria con servidores en Europa y formularios contra robots. Antes de entregarlo, lo intentamos romper.', ['seguridad']],
     [/tienda|vender|carrito|ecommerce|catalogo|pedidos|stock|envio/,
       'La tienda online lleva catálogo, carrito y pago en la pasarela de tu banco (tarjeta, Bizum o transferencia), envío o recogida, cupones, rebajas y lotes. Los pedidos de la web y los de WhatsApp caen en el mismo sitio y el stock se descuenta solo.\n\nHay cuatro tiendas de ejemplo abiertas para probar.', ['ejemplos', 'demo']],
     [/panel|gestion|agenda|estadisticas|mi equipo|empleados/,
