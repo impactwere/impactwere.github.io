@@ -20,7 +20,7 @@ await p.evaluate((ag) => window.TO.abreFicha ? 0 : 0, ag);
 await p.evaluate((ag) => { const x = document.createElement('button'); x.dataset.ver = ag; x.hidden = true; document.body.append(x); x.click(); x.remove(); }, ag); await e(500);
 const r = await p.evaluate(() => { const b = document.querySelector('.ficha [data-avisa]'); if (!b) return 'sin botón'; b.click(); return 'ok'; }); await e(400);
 if (r === 'ok') ok(await p.evaluate((ag) => document.querySelector('.ficha [data-avisa]')?.getAttribute('aria-pressed') === 'true', ag), 'con sesión, «Avísame» queda activado por correo'); else console.log('(agotado no visible en portada:', r, ')');
-ok(await p.evaluate((ag) => window.TO.E().espera.some((x) => x.correo === 'lucia.martin@gmail.com' && x.producto === ag), ag), 'el aviso entra en la lista de espera con el correo');
+ok(await p.evaluate((ag) => window.TO.E().espera.some((x) => x.correo === 'lucia.martin@correo.example' && x.producto === ag), ag), 'el aviso entra en la lista de espera con el correo');
 ok(await sigue(), 'pedir aviso no repinta la página');
 await p.screenshot({ path: O + '/u0.jpg', type: 'jpeg', quality: 80 });
 await p.evaluate(() => document.querySelector('[data-cierra-modal]').click()); await e(300);
@@ -41,6 +41,6 @@ ok(await p.evaluate(() => (window.TO.E().clientes[0].llegados || []).length === 
 // portal
 const q = await b.newPage(); await q.setViewport({ width: 1366, height: 860 }); q.on('pageerror', (x) => errs.push('portal ' + x.message));
 await q.goto('http://localhost:8766/propuestas/aj7-gestion/#p=usuarios', { waitUntil: 'networkidle0' }); await e(800);
-ok(await q.evaluate(() => /lucia.martin@gmail.com/.test(document.getElementById('cont').innerText) && /Usuarios/.test(document.getElementById('pest').innerText)), 'el portal tiene «Usuarios» con quien se registra');
+ok(await q.evaluate(() => /lucia.martin@correo.example/.test(document.getElementById('cont').innerText) && /Usuarios/.test(document.getElementById('pest').innerText)), 'el portal tiene «Usuarios» con quien se registra');
 await q.screenshot({ path: O + '/u4.jpg', type: 'jpeg', quality: 80 });
 ok(!errs.length, 'sin errores ' + errs.join(' | ')); console.log(`${n} comprobaciones · ${mal} mal`); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */ process.exit(mal ? 1 : 0);

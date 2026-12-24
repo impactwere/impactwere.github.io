@@ -29,7 +29,7 @@ for (const f of paginas) {
     if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp)) mal(`${f}: la CSP deja ejecutar guiones sueltos ('unsafe-inline' o 'unsafe-eval')`);
     if (/script-src/.test(csp)) for (const m of h.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (/type="application\/(ld\+)?json"/.test(m[1])) continue;
-      const huella = `'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`;
+      const huella = `'sha256-${crypto.createHash('sha256').update(m[2].replace(/\r\n/g, '\n'), 'utf8').digest('base64')}'`;
       if (!csp.includes(huella)) { mal(`${f}: un guion de la página no está en la CSP (se ha cambiado a mano): ejecuta python construir.py`); break; }
     }
   }

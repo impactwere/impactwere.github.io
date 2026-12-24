@@ -155,3 +155,6 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Lo que está en `#escenario` cambia de sitio al pasar a 3D**: `js/movil3d.js` saca `.pantalla` de `.movil`, así que dentro no valen las variables de `.movil` (`--tel`). El nombre del negocio se
   quedaba pegado al borde de arriba solo en el ordenador; por eso `.en3d .wa-cab` lleva su medida (dic. 2026). Lo vigila `recorridos.mjs --solo jorge`.
 - **Para mirar una pantalla suelta en el ordenador**, bajar con `behavior: 'instant'`: la página se desplaza con suavidad y la captura sale a medio camino.
+- **El motor de las tiendas lo comparten las cuatro de ejemplo y la de AJ7** (24 dic. 2026): un texto que solo vale para una (su Instagram, los suplementos, las cuentas de cliente) va condicionado o en su ficha de
+  `tiendas/crear.py`. Cada ficha necesita `email` y `bot.ayuda`; los correos inventados acaban en `.example`, que no puede ser de nadie. Lo vigila `node tiendas/prueba-otras-tiendas.cjs`. Las pruebas de las tiendas, con
+  `python pruebas/servidor.py . 8766` (con `python -m http.server` se atascan) y las del asistente, con `node -r ./tiendas/rapido.cjs tiendas/prueba-….cjs`.

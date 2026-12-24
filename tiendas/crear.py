@@ -181,7 +181,7 @@ AJ7 = {
     "bot": {
         "ejemplo": "creatina Creapure", "proteinaKg": True, "privacidad": "ℹ️ Usamos tus datos solo para atenderte. No compartas datos de pago por aquí. Más info en la web, en «Privacidad».",
         "envios": "🚚 *Envíos*: con MRW en 24-48 h laborables. Sale el mismo día si pides antes de las 18:00. *Gratis desde 29,90 €*; si no, 5,50 €.\n🏬 *Recogida gratis* en tienda: Bulevar del Alto Tajo, 2 (Guadalajara).\n💳 *Pagos*: {pagos}.\n↩️ *Devoluciones*: 14 días desde que lo recibes (los botes precintados, solo si están sin abrir). Garantía legal.",
-        "sugerencias": ["¿Tenéis creatina Creapure?", "Quiero ganar músculo, ¿qué me recomiendas?", "¿Cuánto tarda el envío?", "Mi pedido", "¿Hacéis rutinas personalizadas?"],
+        "ayuda": "qué tomar según tu objetivo", "sugerencias": ["¿Tenéis creatina Creapure?", "Quiero ganar músculo, ¿qué me recomiendas?", "¿Cuánto tarda el envío?", "Mi pedido", "¿Hacéis rutinas personalizadas?"],
         "cuidado": [
             {"claves": ["embarazada", "embarazo", "lactancia", "rinones", "rinon", "rinyones", "higado", "hace dano", "hace mal", "es malo para", "efectos secundarios", "perjudicial", "me duele", "me duelen", "dolor de", "dolor en", "dolores", "lesion", "lesionado", "lesionada", "tendinitis", "esguince", "dando el pecho", "medicacion", "medicamento", "medicamentos", "estoy tomando", "me han recetado", "tratamiento", "metformina", "insulina", "sintrom", "anticoagulante", "anticoagulantes", "antidepresivo", "antidepresivos", "ansioliticos", "eutirox", "levotiroxina", "tiroides", "betabloqueante", "estatinas", "tomo pastillas", "tomo una pastilla", "pastillas para", "pastilla para", "tension", "colesterol", "medico", "asma", "epilepsia", "hipertension", "hipertenso", "diabetes", "diabetico", "diabetica", "enfermedad", "rinon", "rinones", "renal", "insuficiencia", "higado", "corazon", "cardiaco", "operado", "operada", "operaron", "me opere", "operacion", "cirugia", "intervencion", "fractura", "hernia", "tendinitis", "esguince", "rotura de", "me duele", "cancer", "quimio", "anticoagulante", "antidepresivos", "ansiedad", "tiroides", "lesion", "lesionado", "dolor", "son seguros", "es seguro tomar", "es seguro tomarlo", "efectos secundarios", "sentaria mal", "sienta mal", "contraindicaciones"],
              "texto": "Con temas de salud (embarazo, medicación, tensión, una lesión o una enfermedad) lo primero es tu médico: por aquí no damos consejo médico ni te recomendamos un producto a ciegas 🙏"},
@@ -477,7 +477,7 @@ SUPLEMENTOS = {
              "--f-titulo": "'Barlow Condensed',system-ui,sans-serif", "--f-texto": "Barlow,system-ui,sans-serif", "--t-peso": "800", "--t-caja": "uppercase", "--t-espacio": "0", "--prod-fondo": "#f4f3f1",
              "--cab-fondo": "#17191c", "--cab-tinta": "#fff", "--hero-fondo": "#17191c", "--hero-tinta": "#fff", "--hero-acento": "#ff7a45"},
     "hero": {"h1": "Lo que entrenas <em>se forja</em> aquí", "p": "Proteínas, creatina y todo lo que necesitas para rendir, con asesoramiento antes de comprar y envío en 24 h.", "cta": ["Ver el catálogo", "#catalogo"], "cta2": "Pregunta al asistente", "datos": ["Envío en 24 h", "Gratis desde 35 €", "Pago con tarjeta, Bizum o PayPal"]},
-    "textos": {"todo": "Todo el catálogo"}, "direccion": "Calle del Deporte, 14 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "textos": {"todo": "Todo el catálogo"}, "direccion": "Calle del Deporte, 14 · Tu ciudad", "telefono": "900 000 000", "email": "hola@forjanutricion.example", "tiendaFisica": True,
     "envio": {"empresa": "mensajería", "plazo": "24 h", "coste": 4.9, "gratisDesde": 35, "nota": "Sale hoy si pides antes de las 17:00."}, "pagos": ["tarjeta", "bizum", "paypal", "reembolso"],
     "categorias": [
         {"id": "proteinas", "nombre": "Proteínas", "claves": ["proteina", "whey", "isolate", "batido", "caseina"], "descripcion": "Concentrados, aislados y veganas."},
@@ -523,13 +523,12 @@ P("avena", "snacks", "Harina de avena 1 kg", 9.9, "bolsa", "#8a5a3c", marca="For
 P("cinturon", "snacks", "Cinturón de levantamiento · cuero", 34.9, "caja", "#2b2b2b", marca="Forja", claves=["cinturon"]),
 P("straps", "snacks", "Straps de agarre · par", 9.9, "caja", "#e8501a", marca="Forja", nuevo=True, claves=["straps"])],
     "bot": {"ejemplo": "creatina", "envios": "🚚 Envío en 24 h, gratis desde 35 € (si no, 4,90 €).\n🏬 Recogida gratis en tienda.\n💳 Tarjeta, Bizum, PayPal o contra reembolso.\n↩️ 14 días para devoluciones.",
-            "sugerencias": ["¿Tenéis creatina?", "Quiero ganar músculo", "Algo sin lactosa", "¿Cuánto tarda el envío?", "Mi pedido"],
+            "ayuda": "qué tomar según tu objetivo", "sugerencias": ["¿Tenéis creatina?", "Quiero ganar músculo", "Algo sin lactosa", "¿Cuánto tarda el envío?", "Mi pedido"],
             "cuidado": [{"claves": ["embarazada", "embarazo", "medicacion", "medicamento", "diabetes", "enfermedad", "tension alta"], "texto": "Con temas de salud lo primero es tu médico: por aquí no damos consejo médico 🙏"}],
             "faqs": [faq(["envio", "envios", "tarda", "cuando llega", "portes"], "🚚 Enviamos en *24 h*. Gratis desde 35 €; por debajo, 4,90 €. También puedes recoger en tienda."),
                      faq(["pago", "pagar", "tarjeta", "bizum", "paypal", "contra reembolso"], "💳 Tarjeta, Bizum, PayPal o contra reembolso."),
-                     faq(["devolucion", "devolver"], "↩️ Tienes 14 días para devolverlo sin abrir."),
-                     faq(["como se toma la creatina", "cuanta creatina"], "Como orientación: 3–5 g de creatina al día, todos los días. Manda la etiqueta y, si tienes alguna condición de salud, tu médico."),
-                     faq(["horario", "donde estais", "direccion"], "📍 Calle del Deporte, 14. De lunes a sábado, de 10:00 a 14:00 y de 17:00 a 21:00.")]},
+                     faq(["devolucion", "devolver", "devolverlo", "devolverla", "devolverlos", "devolverlas", "devuelvo"], "↩️ Tienes 14 días para devolverlo sin abrir."),
+                     faq(["como se toma la creatina", "cuanta creatina"], "Como orientación: 3–5 g de creatina al día, todos los días. Manda la etiqueta y, si tienes alguna condición de salud, tu médico.")]},
     "bloques": [
         {"tipo": "cols", "clase": "tinte", "h2": "Compras con cabeza", "items": [["Te decimos qué te hace falta (y qué no)", "El asistente te orienta según tu objetivo y, si quieres, te atiende una persona."], ["Stock real", "Lo que ves disponible, lo hay. Si se agota, te avisamos cuando vuelve."], ["En casa en 24 h", "Gratis desde 35 €, o lo recoges en tienda."], ["Paga como quieras", "Tarjeta, Bizum, PayPal o contra reembolso."]]},
         {"tipo": "faq", "h2": "Preguntas frecuentes", "items": [["¿Cuánto tarda el envío?", "24 h en península. Gratis desde 35 €."], ["¿Cómo puedo pagar?", "Tarjeta, Bizum, PayPal o contra reembolso."], ["¿Puedo devolverlo?", "Sí, tienes 14 días si no lo has abierto."]]}],
@@ -543,7 +542,7 @@ MODA = {
              "--f-titulo": "Fraunces,Georgia,serif", "--f-texto": "'DM Sans',system-ui,sans-serif", "--t-peso": "500", "--t-caja": "none", "--t-espacio": "-.02em", "--prod-fondo": "#f0ece4",
              "--cab-fondo": "#faf8f4", "--cab-tinta": "#1d1b18", "--hero-fondo": "#e6dfd2", "--hero-tinta": "#1d1b18", "--hero-acento": "#23392d"},
     "hero": {"h1": "Ropa que aguanta <em>más de una temporada</em>", "p": "Básicos de algodón orgánico y lino, hechos cerca y pensados para que no tengas que volver a comprarlos el año que viene.", "cta": ["Ver la colección", "#catalogo"], "cta2": "¿Dudas con la talla?", "datos": ["Cambios de talla gratis", "Envío en 24-48 h", "Hecho en España y Portugal"]},
-    "textos": {"todo": "Toda la colección"}, "iva": {"general": 21}, "direccion": "Calle de los Tintes, 9 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "textos": {"todo": "Toda la colección"}, "iva": {"general": 21}, "direccion": "Calle de los Tintes, 9 · Tu ciudad", "telefono": "900 000 000", "email": "hola@lonayhilo.example", "tiendaFisica": True,
     "envio": {"empresa": "mensajería", "plazo": "24-48 h", "coste": 3.95, "gratisDesde": 60, "nota": "Con seguimiento por WhatsApp."}, "pagos": ["tarjeta", "bizum", "paypal"],
     "categorias": [
         {"id": "camisetas", "nombre": "Camisetas", "claves": ["camiseta", "camisetas"], "descripcion": "Algodón orgánico de 180 g."},
@@ -578,9 +577,9 @@ P("cinturon-piel", "complementos", "Cinturón de piel curtida · marrón", 45, "
 P("gorro", "complementos", "Gorro de punto · crudo", 25, "caja", "#efe8da", antes=29),
 P("mochila", "complementos", "Mochila de lona encerada", 89, "bolsa", "#4b5a3a", nuevo=True)],
     "bot": {"ejemplo": "sudadera teja", "envios": "🚚 Envío en 24-48 h, gratis desde 60 € (si no, 3,95 €).\n↔️ Cambios de talla gratis durante 30 días.\n💳 Tarjeta, Bizum o PayPal.",
-            "sugerencias": ["¿Tenéis la sudadera teja en M?", "¿Cómo tallan las camisetas?", "¿Puedo cambiar la talla?", "¿Cuánto tarda el envío?", "Mi pedido"],
+            "ayuda": "cómo talla cada prenda", "sugerencias": ["¿Tenéis la sudadera teja en M?", "¿Cómo tallan las camisetas?", "¿Puedo cambiar la talla?", "¿Cuánto tarda el envío?", "Mi pedido"],
             "faqs": [faq(["talla", "tallan", "tallaje", "que talla", "guia de tallas", "me queda"], "Tallamos normal: si dudas entre dos, coge la grande en sudaderas y la tuya de siempre en camisetas. Dime tu altura y lo que sueles llevar y te digo. Y el cambio de talla es gratis."),
-                     faq(["cambio", "cambiar", "devolucion", "devolver"], "↔️ Tienes 30 días. El cambio de talla es gratis (te mandamos la nueva y recogemos la otra); la devolución, también."),
+                     faq(["cambio", "cambiar", "devolucion", "devolver", "devolverlo", "devolverla", "devolverlos", "devolverlas", "devuelvo"], "↔️ Tienes 30 días. El cambio de talla es gratis (te mandamos la nueva y recogemos la otra); la devolución, también."),
                      faq(["envio", "envios", "tarda", "cuando llega"], "🚚 24-48 h. Gratis desde 60 €; por debajo, 3,95 €."),
                      faq(["pago", "pagar", "tarjeta", "bizum", "paypal"], "💳 Tarjeta, Bizum o PayPal."),
                      faq(["lavar", "lavado", "encoge", "secadora"], "Lava a 30 °C y tiende a la sombra. El algodón viene prelavado: no encoge. La lana merina, mejor a mano o en programa de lana.")]},
@@ -597,7 +596,7 @@ PERFUMERIA = {
              "--f-titulo": "'Cormorant Garamond',Georgia,serif", "--f-texto": "Jost,system-ui,sans-serif", "--t-peso": "600", "--t-caja": "none", "--t-espacio": "-.01em", "--prod-fondo": "#f4ede4",
              "--cab-fondo": "#fcf9f5", "--cab-tinta": "#211a1c", "--hero-fondo": "#3a1322", "--hero-tinta": "#fbeee6", "--hero-acento": "#e9b98f"},
     "hero": {"h1": "Un perfume que <em>no lleva todo el mundo</em>", "p": "Casas pequeñas, composiciones con carácter y muestras para probar en casa antes de decidirte.", "cta": ["Descubrir perfumes", "#catalogo"], "cta2": "Te ayudo a elegir", "datos": ["Muestras de 2 ml", "Envuelto para regalo", "Envío en 24-48 h"]},
-    "textos": {"todo": "Todos los perfumes"}, "direccion": "Pasaje de las Flores, 3 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "textos": {"todo": "Todos los perfumes"}, "direccion": "Pasaje de las Flores, 3 · Tu ciudad", "telefono": "900 000 000", "email": "hola@ambarylirio.example", "tiendaFisica": True,
     "envio": {"empresa": "mensajería", "plazo": "24-48 h", "coste": 4.5, "gratisDesde": 70, "nota": "Protegido y envuelto para regalo sin coste."}, "pagos": ["tarjeta", "bizum", "paypal"],
     "categorias": [
         {"id": "citricos", "nombre": "Cítricos y frescos", "claves": ["citrico", "citricos", "fresco", "frescos", "limpio", "verano"], "descripcion": "Bergamota, neroli, té verde."},
@@ -635,12 +634,12 @@ P("bruma", "hogar", "Bruma para el hogar · higuera · 100 ml", 29, "botella", "
 P("muestras-flor", "hogar", "Set de 6 muestras florales · 2 ml", 18, "caja", "#f2a7b8", marca="Ámbar y Lirio", objetivos=["regalo"]),
 P("estuche", "hogar", "Estuche regalo con 3 miniaturas de 10 ml", 59, "caja", "#6b1e3a", marca="Ámbar y Lirio", antes=66, objetivos=["regalo"])],
     "bot": {"ejemplo": "algo fresco para diario", "envios": "🚚 Envío en 24-48 h, gratis desde 70 € (si no, 4,50 €).\n🎁 Envuelto para regalo sin coste.\n💳 Tarjeta, Bizum o PayPal.\n↩️ 14 días si no se ha abierto.",
-            "sugerencias": ["Busco un regalo para mi madre", "Algo fresco para diario", "¿Tenéis muestras?", "¿Lo envolvéis para regalo?", "Mi pedido"],
+            "ayuda": "qué perfume elegir", "sugerencias": ["Busco un regalo para mi madre", "Algo fresco para diario", "¿Tenéis muestras?", "¿Lo envolvéis para regalo?", "Mi pedido"],
             "faqs": [faq(["muestra", "muestras", "probar antes"], "Sí: el *set de 6 muestras* (18 €) te deja probar en casa, y te descontamos esos 18 € si luego compras un perfume."),
                      faq(["envolver", "envuelto", "para regalo", "tarjeta dedicada"], "🎁 Lo envolvemos para regalo sin coste y puedes añadir una nota escrita a mano."),
                      faq(["envio", "envios", "tarda", "cuando llega"], "🚚 24-48 h. Gratis desde 70 €; por debajo, 4,50 €."),
                      faq(["original", "originales", "autentico", "imitacion"], "Todo es original y viene de la propia casa perfumista, con su lote. No vendemos equivalencias."),
-                     faq(["devolucion", "devolver", "cambio"], "↩️ 14 días si el perfume no se ha abierto. Por eso recomendamos empezar por las muestras."),
+                     faq(["devolucion", "devolver", "devolverlo", "devolverla", "devolverlos", "devolverlas", "devuelvo", "cambio"], "↩️ 14 días si el perfume no se ha abierto. Por eso recomendamos empezar por las muestras."),
                      faq(["dura", "duracion", "fijacion"], "Depende de la concentración: un *extracto* dura 8-10 h, un *eau de parfum* 6-8 h y un *eau de toilette* 3-4 h. En piel hidratada dura más.")]},
     "bloques": [
         {"tipo": "cols", "clase": "tinte", "h2": "Elegir perfume sin oler, bien hecho", "items": [["Te ayudamos a acertar", "Cuéntale al asistente qué te gusta y para cuándo lo quieres. Si prefieres, te atiende una persona."], ["Prueba antes", "Seis muestras por 18 €, que te descontamos si compras."], ["Para regalar", "Envuelto y con una nota a mano, sin coste."], ["Casas pequeñas", "Perfumistas independientes que no verás en todas partes."]]},
@@ -655,7 +654,7 @@ ALIMENTACION = {
              "--f-titulo": "'Bricolage Grotesque',system-ui,sans-serif", "--f-texto": "'Bricolage Grotesque',system-ui,sans-serif", "--t-peso": "800", "--t-caja": "none", "--t-espacio": "-.03em", "--prod-fondo": "#f6eddb",
              "--cab-fondo": "#fffaf0", "--cab-tinta": "#22201b", "--hero-fondo": "#f3d98b", "--hero-tinta": "#22201b", "--hero-acento": "#c8432b"},
     "hero": {"h1": "De quien lo hace, <em>a tu cocina</em>", "p": "Aceite, quesos, conservas y miel de productores pequeños. Lo pides hoy y mañana lo tienes, con la cadena de frío que haga falta.", "cta": ["Llenar la despensa", "#catalogo"], "cta2": "¿Qué me recomiendas?", "datos": ["Envío refrigerado", "Gratis desde 49 €", "Lotes para regalar"]},
-    "textos": {"todo": "Toda la despensa"}, "direccion": "Plaza del Mercado, 5 · Tu ciudad", "telefono": "900 000 000", "tiendaFisica": True,
+    "textos": {"todo": "Toda la despensa"}, "direccion": "Plaza del Mercado, 5 · Tu ciudad", "telefono": "900 000 000", "email": "hola@ladespensadeolmo.example", "tiendaFisica": True,
     "envio": {"empresa": "mensajería refrigerada", "plazo": "24 h", "coste": 5.9, "gratisDesde": 49, "nota": "Los frescos viajan en caja isotérmica."}, "pagos": ["tarjeta", "bizum", "paypal", "reembolso"],
     "categorias": [
         {"id": "aceites", "nombre": "Aceites y vinagres", "claves": ["aceite", "aceites", "aove", "vinagre", "oliva"], "descripcion": "AOVE de cosecha temprana y vinagres de Jerez."},
@@ -698,12 +697,13 @@ P("galletas", "dulce", "Galletas de aceite y anís · 250 g", 5.9, "caja", "#d9a
 P("lote-regalo", "lotes", "Lote Regalo Gourmet · 12 productos", 99, "caja", "#2f5d3a", marca="La Despensa de Olmo", antes=115, objetivos=["regalo"], detalle="Aceite, quesos, conservas y dulces en caja de madera con nota."),
 P("lote-desayuno", "lotes", "Lote Desayuno · 5 productos", 35, "caja", "#c8432b", marca="La Despensa de Olmo", objetivos=["regalo", "diario"])],
     "bot": {"ejemplo": "queso manchego", "envios": "🚚 Envío en 24 h, gratis desde 49 € (si no, 5,90 €). Los frescos van en caja isotérmica.\n🏬 Recogida gratis en la tienda.\n💳 Tarjeta, Bizum, PayPal o contra reembolso.",
-            "sugerencias": ["¿Tenéis queso manchego?", "Quiero un lote para regalar", "Algo para un picoteo", "¿Cómo enviáis los quesos?", "Mi pedido"],
+            "ayuda": "qué elegir para regalar o picotear", "sugerencias": ["¿Tenéis queso manchego?", "Quiero un lote para regalar", "Algo para un picoteo", "¿Cómo enviáis los quesos?", "Mi pedido"],
             "cuidado": [{"claves": ["alergia", "alergico", "alergica", "celiaco", "celiaca", "intolerancia", "intolerante", "sin gluten", "frutos secos"], "texto": "Con alergias e intolerancias no nos la jugamos: cada producto lleva su ficha de alérgenos, revísala antes de comprar 🙏"}],
             "faqs": [faq(["frio", "refrigerado", "como enviais", "llega bien", "cadena de frio"], "🧊 Los quesos y embutidos viajan en *caja isotérmica con acumuladores de frío* y llegan en 24 h. En verano no enviamos frescos en viernes."),
                      faq(["envio", "envios", "tarda", "cuando llega"], "🚚 24 h. Gratis desde 49 €; por debajo, 5,90 €."),
                      faq(["empresa", "empresas", "muchos lotes", "regalo de empresa", "navidad"], "Para lotes de empresa (a partir de 10) te hacemos precio y personalizamos la nota: pídelo en la tienda."),
                      faq(["caduca", "caducidad", "conservar", "cuanto dura"], "Las conservas duran años; el aceite, mejor en 18 meses y lejos de la luz; los quesos, envasados al vacío aguantan 3 meses en nevera."),
+                     faq(["devolucion", "devolver", "devolverlo", "devolverla", "devolverlos", "devolverlas", "devuelvo"], "↩️ Tienes 14 días desde que lo recibes, si sigue precintado. Si algo llega mal, llámanos al *900 000 000* y lo solucionamos."),
                      faq(["pago", "pagar", "tarjeta", "bizum"], "💳 Tarjeta, Bizum, PayPal o contra reembolso.")]},
     "bloques": [
         {"tipo": "cols", "clase": "tinte", "h2": "Sabemos quién lo hace", "items": [["Productores con nombre", "Cada producto viene de una finca, una quesería o un obrador que hemos visitado."], ["Llega como sale", "Frescos en caja isotérmica, en 24 h."], ["Lotes a tu gusto", "Para regalar o para empresa, con nota escrita a mano."], ["Lo que hay, lo hay", "Stock real: si se acaba la añada, te avisamos cuando llega la nueva."]]},
@@ -1100,6 +1100,18 @@ _dnut = os.path.join(AQUI, "datos", "aj7-nutricion.json"); AJ7["nutricion"] = {"
 if AJ7["nutricion"]: AJ7["nutricion"]["pack-def"] = {"tipo": "pack", "partes": ["p174", "p387"]}  # el pack enseña la tabla de cada producto que lleva  # tabla nutricional normalizada (datos/nutricion/datos.py)
 if _n_fotos: print("fotos mejoradas de AJ7:", _n_fotos)
 for c in (SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION): fotos_mejoradas(c["productos"], c["carpeta"])  # tiendas/<tienda>/fotos/<id>.webp: salen de 3d/productos.py
+def faqs_tienda(c):  # lo que se pregunta en cualquier tienda, contestado con los datos de su ficha (AJ7 tiene las suyas, escritas a mano)
+    tel, mail, donde = c["telefono"], c["email"], c["direccion"].split(" · ")[0]
+    return [faq(["horario", "que horario", "a que hora abris", "a que hora cerrais", "cuando abris", "estais abiertos"], f"🕙 {c['horarioTexto']}."),
+            faq(["donde estais", "donde esta la tienda", "tienda fisica", "direccion de la tienda"], f"📍 {donde}. {c['horarioTexto']}. Puedes recoger allí tu pedido sin pagar envío."),
+            faq(["vuestro telefono", "numero de telefono", "telefono de la tienda", "teneis telefono", "teneis correo", "vuestro correo", "correo electronico", "contacto", "contactar"], f"📞 *{tel}* · ✉️ *{mail}*. {c['horarioTexto']}."),
+            faq(["quien eres", "que puedes hacer", "que sabes hacer", "en que me ayudas", "para que sirves"], f"Soy el asistente automático de *{c['nombre']}* (no soy una persona). Te digo precios, si hay stock y {c['bot']['ayuda']}, y miro cómo va tu pedido."),
+            faq(["factura", "facturas"], f"Pide la factura con tu número de pedido en *{mail}* o en el *{tel}*."),
+            faq(["garantia"], f"Todo lleva la garantía legal de *3 años*{'' if c is MODA else '; en lo que caduca, hasta su fecha'}. Si algo llega mal, llámanos al *{tel}*."),
+            faq(["mis datos", "privacidad"], f"Puedes ver, corregir o borrar tus datos: pídelo en *{mail}*. Lo que guardamos y para qué está en «Privacidad», al pie de la web."),
+            faq(["reclamacion", "reclamar", "hoja de reclamaciones"], f"Siento las molestias 😕 Cuéntanoslo en *{mail}* o en el *{tel}*, con tu número de pedido. En la tienda tienes también hojas de reclamaciones."),
+            faq(["boletin", "newsletter", "correos de novedades"], f"Para dejar de recibir novedades, pulsa el enlace del final de cualquiera de esos correos o pídelo en *{mail}*.")]
+for c in (SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION): c["bot"]["faqs"] += faqs_tienda(c)
 TODAS = [AJ7, SUPLEMENTOS, MODA, PERFUMERIA, ALIMENTACION]
 for c in TODAS:
     destino = os.path.join(RAIZ, *c["carpeta"].split("/")); os.makedirs(destino, exist_ok=True)

@@ -62,6 +62,7 @@ exclude:
   - tiendas/prueba-logs.mjs
   - tiendas/prueba-mezcla.cjs
   - tiendas/prueba-objetivos.cjs
+  - tiendas/prueba-otras-tiendas.cjs
   - tiendas/prueba-pagos.mjs
   - tiendas/prueba-perfil.mjs
   - tiendas/prueba-planes.mjs
@@ -75,6 +76,7 @@ exclude:
   - tiendas/prueba-xss.mjs
   - tiendas/prueba-zoom.mjs
   - tiendas/prueba.mjs
+  - tiendas/rapido.cjs
   - tiendas/simulacion-clientes.mjs
   - tiendas/simular.cjs
   - tiendas/video.mjs

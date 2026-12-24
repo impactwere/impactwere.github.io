@@ -489,7 +489,7 @@
     }
     modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
       <p class="cu-aviso">Modo demostración: en la tienda real aquí se abre la ventana oficial de Google para elegir tu cuenta, y la tienda solo recibe tu nombre y tu correo.</p>
-      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required value="Lucía Martín"></label><label>Correo de Google<input name="email" type="email" required value="lucia.martin@gmail.com"></label>
+      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required value="Lucía Martín"></label><label>Correo de Google<input name="email" type="email" required value="lucia.martin@correo.example"></label>
       <label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional).</span></label>
       <button class="btn ancho grande">Continuar</button></form></div>`, 'mTit');
   }
@@ -776,9 +776,9 @@
     { const sel = window.getSelection?.(); if (sel && !sel.isCollapsed && $('chatCuerpo')?.contains(sel.anchorNode)) { pintaChat.pend = 1; return; } } // con texto seleccionado no se redibuja: así se puede copiar
     const l = window.TO.chatDe();
     const html = l.length ? l.map((m, i) => `<div class="m ${m.dir}"><div class="b">${m.persona ? '<span class="quien">Una persona del equipo</span>' : ''}${fmt(m.txt)}<span class="h">${hora(m.ts)}</span></div>${m.botones?.length && i === l.length - 1 ? `<div class="bts">${m.botones.map(([id, t]) => `<button data-bot="${esc(id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
-      : `<div class="m out"><div class="b">¡Hola! 👋 Soy el asistente automático de <b>${esc(C.nombre)}</b>. Te digo precios y stock, cómo va tu pedido o qué tomar según tu objetivo.</div></div><div class="chat-sug"><p>Prueba con una de estas:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}"><span>${esc(s)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
+      : `<div class="m out"><div class="b">¡Hola! 👋 Soy el asistente automático de <b>${esc(C.nombre)}</b>. Te digo precios y stock, cómo va tu pedido o ${esc(C.bot.ayuda)}.</div></div><div class="chat-sug"><p>Prueba con una de estas:</p>${C.bot.sugerencias.map((s) => `<button data-sug="${esc(s)}"><span>${esc(s)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
     if (pintaChat.h === html) return; pintaChat.h = html; $('chatCuerpo').innerHTML = html;
-    $('chatCuerpo').scrollTop = 1e9;
+    $('chatCuerpo').scrollTop = l.length ? 1e9 : 0; // el saludo se lee desde el principio
   }
   function accionChat(a) {
     if (!a) return;
