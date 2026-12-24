@@ -247,6 +247,7 @@
 .t-alim{--p:#f3d98b;--t:#22201b;--a:#8f2413;--at:#fff}
 .tds,.tds-m{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tds{margin-top:clamp(28px,5vh,56px)}
+.tds-n{margin:14px 0 0;color:var(--suave);font-size:18px;line-height:1.5}
 .tds li{position:relative;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(20px,2.4vw,44px);align-items:center;min-height:clamp(384px,50svh,600px);padding:clamp(28px,3vw,56px);background:var(--p);color:var(--t);overflow:hidden}
 .tds li>img{order:2;width:100%;height:auto;transition:transform .35s var(--pasa)}
 .tds h3{margin:0;font-size:clamp(28px,2.6vw,42px);line-height:1.05}
