@@ -1,0 +1,31 @@
+{
+ "name": "AJ7 Fitness",
+ "short_name": "AJ7 Fitness",
+ "description": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "minimal-ui",
+ "background_color": "#04060c",
+ "theme_color": "#04060c",
+ "icons": [
+  {
+   "src": "/propuestas/aj7/arte/icono/192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/propuestas/aj7/arte/icono/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/propuestas/aj7/arte/icono/512-recorte.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

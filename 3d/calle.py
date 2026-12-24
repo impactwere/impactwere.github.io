@@ -321,7 +321,7 @@ def letras(txt, loc, alto, m, fuente, fondo=.05, sep=1.0, max_ancho=None):
     c.font = bpy.data.fonts.load(os.path.join(LETRAS, fuente + '.ttf'), check_existing=True)
     c.size = alto * 1.38
     c.extrude = fondo / 2
-    c.bevel_depth = .006
+    c.bevel_depth = min(.006, alto * .028)
     c.align_x = 'CENTER'
     c.align_y = 'CENTER'
     c.space_character = sep
@@ -451,9 +451,24 @@ def persiana(bx, y, x, w, h, z=0.0, m=None):
 
 
 def farola(x, y, alto=4.1):
-    torno([(0, 0), (.2, 0), (.2, .12), (.13, .2), (.13, .55), (.075, .7), (.055, 1.0), (.045, alto - .5), (.08, alto - .46), (.05, alto - .4), (.05, alto - .12), (.1, alto - .06), (0, alto - .06)], (x, y, .16), HIERRO(), 20)
-    # farol de cuatro caras, más ancho por arriba
+    """de fundición: basa con anclajes, fuste acanalado con sus anillos, brazo en cruz y farol de cristal con la bombilla dentro"""
+    hi, la = HIERRO(), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0)
+    caja((.46, .46, .05), (x, y, .16), hi, .012)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            torno([(0, 0), (.026, 0), (.026, .02), (.013, .022), (.013, .04), (0, .042)], (x + sx * .175, y + sy * .175, .21), CHAPA(), 8)
+    torno([(0, .05), (.2, .05), (.2, .1), (.17, .13), (.165, .17), (.185, .2), (.14, .26), (.125, .3), (.125, .56), (.145, .6), (.11, .64), (.085, .72), (.072, .8), (.082, .84), (.062, .88), (.052, 1.2),
+           (.044, alto - .62), (.066, alto - .6), (.066, alto - .56), (.046, alto - .54), (.044, alto - .4), (.085, alto - .36), (.055, alto - .3), (.05, alto - .14), (.11, alto - .07), (.12, alto - .03), (0, alto - .03)], (x, y, .16), hi, 28)
+    for i in range(10):         # las acanaladuras de la basa y del fuste
+        a = i * math.pi / 5
+        caja((.016, .016, .24), (x + .126 * math.cos(a), y + .126 * math.sin(a), .48), hi, .004, rot=(0, 0, a))
+        caja((.009, .009, alto - 1.95), (x + .05 * math.cos(a), y + .05 * math.sin(a), 1.4), hi, .002, rot=(0, 0, a))
+    for l in (-1, 1):           # el brazo del que se colgaban los carteles
+        curva([(x, y, alto - .32), (x + l * .2, y, alto - .32), (x + l * .3, y, alto - .32)], .013, hi)
+        esfera(.026, (x + l * .31, y, alto - .32), la, sub=3)
+        curva([(x + l * .05, y, alto - .52), (x + l * .1, y, alto - .4), (x + l * .2, y, alto - .34)], .009, hi)
     z = alto + .1
+    enc = mat('farol_on', '#FFE2B0', grano=0, luz=9, luzcolor='#FFCB82') if LUCES else mat('farol_off', '#E9E3D4', rug=.2, grano=0)
     me = bpy.data.meshes.new('farol')
     bm = bmesh.new()
     a = [bm.verts.new((sx * .1, sy * .1, 0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -463,32 +478,100 @@ def farola(x, y, alto=4.1):
     bm.faces.new(a)
     bm.to_mesh(me)
     bm.free()
-    enc = mat('farol_on', '#FFE2B0', grano=0, luz=9, luzcolor='#FFCB82') if LUCES else mat('farol_off', '#E9E3D4', rug=.2, grano=0)
     pon(me, 'farol', (x, y, z + .02), enc)
+    caja((.24, .24, .03), (x, y, z), hi, .008)
     for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        caja((.022, .022, .43), (x + sx * .14, y + sy * .14, z + .02), HIERRO(), 0, rot=(-sy * .16, sx * .16, 0))
-    torno([(0, 0), (.26, 0), (.25, .05), (.1, .2), (.035, .24), (.045, .29), (0, .34)], (x, y, z + .45), HIERRO(), 4, rot=(0, 0, math.pi / 4))
+        caja((.024, .024, .43), (x + sx * .14, y + sy * .14, z + .02), hi, 0, rot=(-sy * .16, sx * .16, 0))
+    for k, w in ((.16, .252), (.3, .3)):       # los junquillos del cristal
+        for (tx, ty, px, py) in ((w, .012, 0, -w / 2), (w, .012, 0, w / 2), (.012, w, -w / 2, 0), (.012, w, w / 2, 0)):
+            caja((tx, ty, .011), (x + px, y + py, z + .02 + k), hi, 0)
+    caja((.39, .39, .03), (x, y, z + .44), hi, .01)
+    torno([(0, 0), (.27, 0), (.275, .02), (.25, .05), (.15, .14), (.1, .2), (.06, .215), (.06, .25), (.035, .26), (.045, .29), (0, .31)], (x, y, z + .45), hi, 4, rot=(0, 0, math.pi / 4))
+    esfera(.032, (x, y, z + .8), la, sub=3)
     if LUCES:
         luz_punto((x, y - .25, z + .2), 150 if NOCHE else 60, '#FFC274', .12)
 
 
+def rueda(x, y, z, R, m_goma=None, ancho=.2):
+    """de coche, vista desde la acera: neumático con su dibujo y su filete claro, llanta de disco, tapacubos y tuercas. y: la cara de fuera"""
+    goma, cr = mat('goma', '#24212A', rug=.85, grano=0), CROMO()
+    G = lambda q, m, s=48: torno([(a * R, b) for a, b in q], (x, y, z), m, s, rot=(math.pi / 2, 0, 0))
+    G([(.6, -ancho), (.95, -ancho), (1, -ancho * .82), (1, -.03), (.97, -.008), (.9, .006), (.78, .004), (.7, -.012), (.6, -.03)], goma, 56)
+    G([(.83, .0055), (.86, .0075), (.89, .0065)], mat('filete', '#D9D4CC', rug=.7, grano=0), 56)
+    for i in range(30):
+        a = 2 * math.pi * i / 30
+        caja((.022, ancho * .8, .01), (x + math.cos(a) * R * .992, y + ancho * .45, z + math.sin(a) * R * .992 - .005), goma, .003, rot=(0, -a + math.pi / 2, 0))
+    G([(.71, -.03), (.71, .004), (.67, .008), (.62, -.012), (.52, -.03), (.36, -.018), (.33, -.03), (0, -.03)], mat('llanta', '#C9C6CF', rug=.28, metal=.85, grano=0))
+    for i in range(10):       # las ventanitas de la llanta
+        a = 2 * math.pi * i / 10
+        disco(x + math.cos(a) * R * .52, y + .024, z + math.sin(a) * R * .52, R * .05, mat('hueco_n', '#0B0A12', rug=.9, grano=0), .012, 14, .002)
+    G([(.34, -.03), (.33, 0), (.27, .022), (.12, .034), (0, .036)], cr)
+    G([(.08, .034), (.075, .042), (0, .044)], mat('esmalte_r', '#8A1F2C', rug=.25, grano=0), 20)
+
+
+def paso_rueda(x, y, R, m, m2):
+    """la aleta: el hueco oscuro y su reborde, que hace de guardabarros"""
+    arco = [math.pi * i / 16 for i in range(17)]
+    prisma([(math.cos(a) * R * 1.13, math.sin(a) * R * 1.13) for a in arco] + [(-R * 1.13, -R * .3), (R * 1.13, -R * .3)], .02, (x, y - .004, R * 1.0), m2, eje='y', bisel=0)
+    curva([(x + math.cos(a) * R * 1.17, y - .012, R + math.sin(a) * R * 1.17) for a in [-.12 + (math.pi + .24) * i / 12 for i in range(13)]], .028, m)
+
+
+def linea(pts, r, m):
+    """una junta o un filete: quebrada, sin redondear las esquinas"""
+    o = curva(pts, r, m)
+    for q in o.data.splines[0].bezier_points:
+        q.handle_left_type = q.handle_right_type = 'VECTOR'
+    return o
+
+
 def coche(x, y, color, largo=3.5, faros=False):
-    """utilitario redondeado de los setenta, de perfil"""
+    """utilitario redondeado de los setenta, de perfil: chapa con sus juntas, cromados, faros, espejo y ruedas de verdad"""
     k = largo / 3.5
-    perfil = [(-1.72, .42), (-1.75, .72), (-1.62, .92), (-1.2, 1.0), (-.92, 1.06), (-.62, 1.42), (-.3, 1.55), (.35, 1.56), (.8, 1.45), (1.2, 1.1), (1.5, .98), (1.7, .82), (1.74, .55), (1.7, .4), (1.38, .34), (-1.4, .34)]
-    o = prisma([(a * k, b * k) for a, b in perfil], 1.45 * k, (x, y, 0), mat('coche' + color, color, rug=.28, grano=0), eje='y', bisel=.16 * k)
-    o.modifiers['b'].segments = 5
-    o.modifiers['b'].angle_limit = math.radians(20)
+    perfil = [(-1.72, .42), (-1.76, .6), (-1.74, .78), (-1.62, .92), (-1.2, 1.0), (-.95, 1.06), (-.64, 1.41), (-.3, 1.54), (.05, 1.57), (.35, 1.56), (.8, 1.45), (1.2, 1.1), (1.5, .99), (1.68, .86), (1.75, .68), (1.74, .5), (1.7, .4), (1.38, .34), (-1.4, .34)]
+    pin = mat('coche' + color, color, rug=.24, grano=0)
+    b = _principal(pin)
+    b.inputs['Coat Weight'].default_value, b.inputs['Coat Roughness'].default_value = .8, .06
+    o = prisma([(a * k, c_ * k) for a, c_ in perfil], 1.45 * k, (x, y, 0), pin, eje='y', bisel=.16 * k)
+    o.modifiers['b'].segments, o.modifiers['b'].angle_limit = 5, math.radians(20)
     for p in o.data.polygons:
         p.use_smooth = True
-    v = mat('luna', '#26303A', rug=.08, grano=0)
-    for q in ([(-.78, 1.07), (-.55, 1.36), (-.3, 1.45), (-.02, 1.46), (-.02, 1.07)], [(.08, 1.07), (.08, 1.46), (.36, 1.45), (.7, 1.36), (.98, 1.07)]):
-        prisma([(a * k, b * k) for a, b in q], .04, (x, y - .725 * k, 0), v, eje='y', bisel=.015)
+    cr, ne, v = CROMO(), mat('junta_c', '#17141C', rug=.7, grano=0), mat('luna', '#26303A', rug=.05, grano=0)
+    Y = y - .725 * k
+    e = lambda q, f=0: [(x + a * k, Y - f, c_ * k) for a, c_ in q]
+    # lunas con su goma y su cerco cromado, y un reflejo del cielo cruzado
+    for q in ([(-.8, 1.08), (-.57, 1.355), (-.32, 1.45), (-.04, 1.465), (-.04, 1.08)], [(.06, 1.08), (.06, 1.465), (.34, 1.455), (.7, 1.36), (.98, 1.08)]):
+        prisma([(a * k, c_ * k) for a, c_ in q], .03, (x, Y + .003, 0), v, eje='y', bisel=.012)
+        linea(e(q + q[:1], .012), .013 * k, ne)
+        linea(e([(a + (.018 if a < (q[0][0] + q[-2][0]) / 2 else -.018) * -1, c_ + (.016 if c_ > 1.2 else -.016)) for a, c_ in q] + [(q[0][0] - .018, q[0][1] - .016)], .014), .008 * k, cr)
+        x0 = (q[0][0] + q[-1][0]) / 2
+        prisma([((x0 - .02) * k, 1.1 * k), ((x0 + .06) * k, 1.1 * k), ((x0 + .2) * k, 1.4 * k), ((x0 + .12) * k, 1.4 * k)], .004, (x, Y - .014, 0), mat('reflejo', '#425264', rug=.2, grano=0), eje='y', bisel=0)
+    # puertas y capós
+    for q in ([(.02, 1.06), (.02, .46), (.06, .42)], [(.99, 1.06), (1.0, .82), (.86, .56), (.74, .42), (.06, .42)], [(-.84, 1.04), (-.78, .82), (-.62, .66)]):
+        linea(e(q, -.002), .0055 * k, ne)
+    linea(e([(-1.7, .64), (1.7, .64)], .006), .014 * k, cr)          # la moldura
+    linea(e([(-.64, .372), (.67, .372)], .0), .018 * k, cr)
+    for a, z in ((.12, .92), (-.68, .92)):          # tiradores
+        caja((.17 * k, .035, .026), (x + a * k, Y - .024, z * k), cr, .01)
+        disco(x + (a + .13) * k, Y - .008, z * k + .012, .014 * k, cr, .02, 14, .003)
+    # parachoques, faros y pilotos
+    for l in (-1, 1):
+        o = prisma([(-.1, 0), (.1, 0), (.1, .13), (-.1, .13)], 1.5 * k, (x + l * 1.78 * k, y, .43 * k), cr, eje='y', bisel=.05)
+    o = torno([(0, .05), (.07, .045), (.115, .02), (.135, -.01), (.15, -.01), (.155, -.08), (0, -.08)], (x + 1.69 * k, y - .5 * k, .77 * k), cr, 32, rot=(0, math.pi / 2 - .12, 0))
+    o = torno([(0, .062), (.06, .055), (.108, .03), (.11, 0), (0, 0)], (x + 1.7 * k, y - .5 * k, .77 * k), mat('faro_c', '#FFF6DC', rug=.12, grano=0, luz=9 if (LUCES or faros) else .35, luzcolor='#FFE6B4'), 28, rot=(0, math.pi / 2 - .12, 0))
+    caja((.1, .24, .15), (x - 1.72 * k, y - .56 * k, .7 * k), mat('piloto_r', '#B3141F', rug=.15, grano=0, luz=2.2 if LUCES else .15, luzcolor='#FF2A2A'), .035)
+    caja((.09, .03, .05), (x + 1.42 * k, Y - .008, .75 * k), mat('inter', '#E8872A', rug=.2, grano=0, luz=.25, luzcolor='#FF9A30'), .015)
+    # espejo, tapón y antena
+    curva([(x + .93 * k, Y, 1.07 * k), (x + .95 * k, Y - .08, 1.12 * k)], .012, cr)
+    esfera(.075 * k, (x + .955 * k, Y - .11, 1.14 * k), cr, (.62, .7, 1), 3)
+    disco(x - 1.32 * k, Y + .004, .82 * k, .058 * k, pin, .016, 28, .004)
+    aro(x - 1.32 * k, Y - .001, .82 * k, .062 * k, .004, ne, 28)
+    curva([(x + 1.12 * k, y + .3 * k, 1.12 * k), (x + 1.02 * k, y + .3 * k, 1.75 * k)], .005, cr)
+    R = .33 * k
     for px in (-1.05, 1.08):
-        torno([(0, -.1), (.3 * k, -.1), (.33 * k, -.06), (.33 * k, .06), (.3 * k, .1), (0, .1)], (x + px * k, y - .66 * k, .32 * k), mat('goma', '#24212A', rug=.85, grano=0), 32, rot=(math.pi / 2, 0, 0))
-        torno([(0, -.03), (.17 * k, -.03), (.18 * k, .0), (.15 * k, .02), (.05, .035), (0, .035)], (x + px * k, y - .76 * k, .32 * k), mat('cromo', '#D8D6DC', rug=.2, metal=1, grano=0), 32, rot=(math.pi / 2, 0, 0))
-    caja((3.36 * k, .03, .035), (x, y - .735 * k, .62 * k), mat('cromo', '#D8D6DC', rug=.2, metal=1, grano=0), .008)
-    caja((.16, .03, .03), (x + .02, y - .745 * k, .9 * k), mat('cromo', '#D8D6DC'), .008)
+        paso_rueda(x + px * k, Y + .012, R, pin, ne)
+        rueda(x + px * k, Y - .025, R, R)
+        rueda(x + px * k, y + .68 * k, R, R)
+    curva([(x - 1.5 * k, y - .4 * k, .37 * k), (x - 1.83 * k, y - .4 * k, .355 * k)], .022, cr)
 
 
 def mesa_terraza(x, y, sombrilla=None):
@@ -510,10 +593,10 @@ F = 0.0          # línea de fachada
 RECTOS = {}      # rectángulos donde la web pone texto o pantallas: (x0, x1, z0, z1, y)
 
 # personas, árboles, plantas, casas, robot y suelo
-for _f in ('piezas.py', 'tiendas.py'):
+for _f in ('piezas.py', 'tiendas.py', 'detalle.py'):
     exec(compile(open(os.path.join(AQUI, _f), encoding='utf-8').read(), _f, 'exec'))
 
-if VISTA not in ('trastienda', 'cine', 'camara', 'sastre') and CLASE != 'puesto' and not FIGURA:
+if VISTA not in ('trastienda', 'cine', 'sastre') and CLASE not in ('puesto', 'camara', 'muestra') and not FIGURA:
     suelo()
 
 
@@ -804,6 +887,34 @@ def neon(nombre, color, luz=5):
     return mat('neon' + nombre, color, grano=0, luz=luz, luzcolor=color)
 
 
+def acabado_local(w, h, m, marco, h_rot, z_rot, hueco, pta, tol, remate):
+    """lo que hace de una pared con agujeros una fachada: pilastras en los bordes, el cajón del rótulo con su moldura y la placa de la puerta"""
+    claro = mat(m.name + '_pil', tono(COLOR.get(m.name, '#D8CDBB'), 1.07), rug=.85, grano=.2) if not m.name.startswith('ladrillo') else PIEDRA()
+    alto = h - (.12 if remate != 'tejado' else .1)
+    for l in (-1, 1):
+        X = l * (w / 2 - .15)
+        caja((.26, .06, alto - .34), (X, F - .02, .34), claro, .012)
+        caja((.31, .09, .16), (X, F - .025, .34), claro, .015)
+        caja((.31, .1, .1), (X, F - .025, 3.5 if h > 4.5 else alto - .3), claro, .015)
+    # el cajón del rótulo: cornisa arriba, listón abajo y los dos testeros
+    a, y = w - 1.0, F
+    prisma([(0, 0), (-.13, 0), (-.15, .025), (-.19, .04), (-.19, .065), (0, .085)], a + .14, (0, y, z_rot + h_rot), marco, bisel=.005)
+    if not tol:
+        prisma([(0, 0), (-.12, 0), (-.13, .02), (-.12, .045), (0, .045)], a + .06, (0, y, z_rot - .045), marco, bisel=.005)
+    for l in (-1, 1):
+        caja((.05, .125, h_rot + .02), (l * (a / 2 + .02), y - .055, z_rot - .01), marco, .01)
+    # entre el escaparate y la puerta, la placa del horario y el timbre
+    izq, der = hueco[0] + hueco[1] / 2, pta[0] - pta[1] / 2
+    if der - izq > .38:
+        X = (izq + der) / 2
+        caja((.2, .016, .27), (X, F - .012, 1.42), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), .008)
+        caja((.18, .02, .25), (X, F - .014, 1.43), mat('placa_h', '#F7F1E4', rug=.5, grano=0), .006)
+        for i, b in enumerate((.12, .13, .1, .13, .08)):
+            caja((b, .004, .012 if i else .022), (X, F - .025, 1.625 - i * .038), mat('tinta_c', '#2A2233', rug=.6, grano=0), 0)
+        caja((.07, .018, .12), (X, F - .012, 1.22), HIERRO(), .008)
+        disco(X, F - .024, 1.285, .016, mat('laton', '#C9A24E'), .014, 14, .003)
+
+
 def local(m, h, rotulo, hueco, pta, vs=(), remate='cornisa', tol=None, marco=None, pared='#EADFCB', suelo='#A98A68', divs=2, zocalo=None,
           tipo='sencilla', luz=92, tono='#FFDDAE', marco_v=None, dentro=None, h_rot=.62, z_rot=2.88, fondo_rot=None, focos=2, w=7.0, entre=3.0):
     """fachada completa: rotulo = (texto, letra, alto, material de la letra, ancho máximo); hueco = (x, ancho, z, alto); pta = (x, ancho, alto).
@@ -846,6 +957,7 @@ def local(m, h, rotulo, hueco, pta, vs=(), remate='cornisa', tol=None, marco=Non
         else:       # letra oscura sobre rótulo claro: se ilumina el rótulo, no la letra
             fondo_rot = mat('rotluz' + fondo_rot.name, COLOR.get(fondo_rot.name, '#FBF6EC'), rug=.5, grano=0, luz=.55 if LUCES else .12, luzcolor=COLOR.get(fondo_rot.name, '#FBF6EC'))
     caja((w - 1.0, .08, h_rot), (0, F - .06, z_rot), fondo_rot or NEGRO(), .015)
+    acabado_local(w, h, m, marco, h_rot, z_rot, hueco, pta, tol, remate)
     letras(txt, (0, F - .12, z_rot + h_rot / 2), alto, ml, fuente, .05, 1.06, ancho)
     for i in range(focos):
         foco_rotulo((i - (focos - 1) / 2) * entre, F - .05, z_rot + h_rot + .06)
@@ -862,14 +974,19 @@ def balda(x, y, z, a, cosas, m=None):
 
 def frasco(color, r=.09, h=.3):
     def f(x, y, z):
-        caja((r * 2, r * 1.2, h * .62), (x, y, z), mat('fr' + color, color, rug=.08, grano=0), .02)
-        torno([(0, h * .6), (r * .34, h * .6), (r * .34, h * .7), (r * .55, h * .72), (r * .55, h), (0, h)], (x, y, z), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), 14)
+        prisma([(-r, .008), (-r + .008, 0), (r - .008, 0), (r, .008), (r, h * .5), (r * .6, h * .62), (-r * .6, h * .62), (-r, h * .5)], r * 1.2, (x, y, z), mat('fr' + color, color, rug=.07, grano=0), eje='y', bisel=.012)
+        torno([(0, h * .6), (r * .42, h * .6), (r * .42, h * .64), (r * .34, h * .65), (r * .34, h * .7), (r * .55, h * .72), (r * .58, h * .75), (r * .58, h * .97), (r * .52, h), (0, h)], (x, y, z), mat('laton', '#C9A24E', rug=.3, metal=.9, grano=0), 20)
+        caja((r * 1.1, .004, h * .22), (x, y - r * .61, z + h * .14), mat('etiq', '#F7F1E4', rug=.6, grano=0), .001)
+        caja((r * .7, .004, h * .03), (x, y - r * .63, z + h * .25), mat('laton', '#C9A24E'), 0)
     return f
 
 
 def libro(color, h=.3, g=.07):
     def f(x, y, z):
         caja((g, .2, h), (x, y, z), mat('lib' + color, color, rug=.6, grano=.03), .008)
+        for s in (.12, .8):         # los nervios del lomo y el título
+            caja((g * 1.02, .204, h * .025), (x, y, z + h * s), mat('dorado_l', '#E2C27A', rug=.4, metal=.5, grano=0), 0)
+        caja((g * .55, .206, h * .3), (x, y, z + h * .38), mat('libt' + color, tono(color, 1.55), rug=.6, grano=0), 0)
     return f
 
 
@@ -980,22 +1097,45 @@ def esc_escaparate(alto=''):
 
 def furgoneta():
     antes = set(col.objects)
-    X, Y, k = 1.25, F - 5.0, 1.0
-    b = mat('furgo', '#FFF6EC', rug=.35, grano=0)
+    X, Y = 1.25, F - 5.0
+    b = mat('furgo', '#FFF6EC', rug=.3, grano=0)
+    _principal(b).inputs['Coat Weight'].default_value = .6
     p = [(-2.55, .5), (-2.6, .75), (-2.58, 2.3), (-2.4, 2.5), (.95, 2.5), (1.3, 2.38), (1.95, 1.5), (2.45, 1.32), (2.62, 1.05), (2.62, .55), (2.5, .42), (-2.45, .42)]
     o = prisma(p, 1.8, (X, Y, 0), b, eje='y', bisel=.14, liso=True)
     o.modifiers['b'].segments = 5; o.modifiers['b'].angle_limit = math.radians(20)
-    yy = Y - .905
+    yy, cr = Y - .905, CROMO()
+    ne, gr = mat('junta_c', '#17141C', rug=.7, grano=0), mat('plast', '#3A3644', rug=.55, grano=.05)
     caja((5.12, .03, .2), (X, yy, .62), VIOLETA(), .008)
-    v = mat('luna', '#26303A', rug=.08, grano=0)
-    prisma([(1.02, 1.5), (1.02, 2.2), (1.24, 2.2), (1.78, 1.5)], .04, (X, yy, 0), v, eje='y', bisel=.02)
-    caja((.012, .02, 1.75), (X + .92, yy, .66), mat('junta', '#B9B2C9', grano=0), 0)
-    caja((.18, .04, .04), (X + 1.08, yy, 1.3), CROMO(), .01)
+    v = mat('luna', '#26303A', rug=.05, grano=0)
+    q = [(1.02, 1.5), (1.02, 2.2), (1.24, 2.2), (1.78, 1.5)]
+    prisma(q, .04, (X, yy, 0), v, eje='y', bisel=.02)
+    linea([(X + a, yy - .022, c_) for a, c_ in q + q[:1]], .016, ne)
+    prisma([(1.12, 1.54), (1.2, 1.54), (1.42, 1.9), (1.34, 1.9)], .004, (X, yy - .024, 0), mat('reflejo', '#425264', rug=.2, grano=0), eje='y', bisel=0)
+    # las juntas de la puerta, el carril de la corredera y sus bisagras: por fuera de donde va el nombre
+    linea([(X + .92, yy - .003, 2.36), (X + .92, yy - .003, .5)], .0075, ne)
+    linea([(X + .92, yy - .003, 2.3), (X + 1.3, yy - .003, 2.3), (X + 1.9, yy - .003, 1.5), (X + 1.94, yy - .003, 1.05), (X + 1.4, yy - .003, .86), (X + 1.36, yy - .003, .5)], .0065, ne)
+    linea([(X - 2.42, yy - .003, 2.36), (X - 2.42, yy - .003, .5)], .0075, ne)
+    linea([(X - 2.4, yy - .006, .92), (X + .84, yy - .006, .92)], .014, gr)
+    linea([(X - 2.5, yy + .03, 2.47), (X + 1.0, yy + .03, 2.47)], .016, b)
+    for a in (1.08, .77):
+        caja((.2, .045, .035), (X + a, yy - .02, 1.3), cr, .012)
+    for z in (.78, 1.2, 1.9):
+        caja((.05, .03, .11), (X - 2.44, yy - .008, z), b, .01)
+    caja((4.9, .06, .13), (X, yy + .01, .4), gr, .03)
+    # morro: parachoques, faro, intermitente, piloto de atrás, espejo y limpiaparabrisas
+    for l, a in ((1, 2.62), (-1, 2.6)):
+        prisma([(-.1, 0), (.1, 0), (.1, .24), (-.1, .24)], 1.84, (X + l * a, Y, .4), gr, eje='y', bisel=.06)
+    torno([(0, .05), (.09, .045), (.14, .02), (.16, -.01), (.175, -.01), (.18, -.1), (0, -.1)], (X + 2.55, Y - .62, .95), cr, 36, rot=(0, math.pi / 2 - .1, 0))
+    torno([(0, .064), (.08, .056), (.132, .03), (.134, 0), (0, 0)], (X + 2.555, Y - .62, .95), mat('faro', '#FFF2D6', grano=0, luz=10, luzcolor='#FFE2B0'), 32, rot=(0, math.pi / 2 - .1, 0))
+    caja((.13, .03, .06), (X + 2.28, yy - .004, 1.12), mat('inter', '#E8872A', rug=.2, grano=0, luz=.25, luzcolor='#FF9A30'), .015)
+    caja((.06, .1, .42), (X - 2.575, Y - .82, 1.0), mat('piloto_r', '#B3141F', rug=.15, grano=0, luz=2.2 if LUCES else .15, luzcolor='#FF2A2A'), .02)
+    curva([(X + 1.72, yy, 1.58), (X + 1.76, yy - .12, 1.66)], .016, gr)
+    caja((.09, .06, .3), (X + 1.77, yy - .16, 1.56), gr, .025)
     marca_rect('furgoneta', X - 2.3, X + .75, 1.02, 2.22, yy)
     for px in (-1.6, 1.75):
-        torno([(0, -.12), (.36, -.12), (.4, -.07), (.4, .07), (.36, .12), (0, .12)], (X + px, Y - .8, .4), mat('goma', '#24212A', rug=.85, grano=0), 40, rot=(math.pi / 2, 0, 0))
-        torno([(0, -.03), (.21, -.03), (.22, 0), (.17, .03), (.06, .045), (0, .045)], (X + px, Y - .93, .4), CROMO(), 40, rot=(math.pi / 2, 0, 0))
-    esfera(.1, (X + 2.55, Y - .55, .95), mat('faro', '#FFF2D6', grano=0, luz=10, luzcolor='#FFE2B0'), sub=3)
+        paso_rueda(X + px, yy + .008, .4, gr, ne)
+        rueda(X + px, yy - .035, .4, .4)
+        rueda(X + px, Y + .85, .4, .4)
     luz_area((X - .4, Y - 5.5, 4.6), 5, 2.4, 330, '#FFE3C2', rot=(math.radians(58), 0, 0))
     for o in set(col.objects) - antes:
         o['furgo'] = 1
@@ -1216,6 +1356,22 @@ if VISTA == 'trastienda':
     AMB = ('#9A6BB8', .35)
 bg.inputs[0].default_value = lin(AMB[0])
 bg.inputs[1].default_value = AMB[1]
+# lo que ven los reflejos (cromados, latón, cristal, asfalto) no es un color liso: abajo la calle, en el horizonte las luces y arriba el cielo
+nt = w.node_tree
+tc, sp, rp, lp, mx, b2 = (nt.nodes.new('ShaderNode' + q) for q in ('TexCoord', 'SeparateXYZ', 'ValToRGB', 'LightPath', 'MixShader', 'Background'))
+nt.links.new(tc.outputs['Generated'], sp.inputs[0])
+mr = nt.nodes.new('ShaderNodeMapRange')
+mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = -1, 1
+nt.links.new(sp.outputs['Z'], mr.inputs['Value']); nt.links.new(mr.outputs[0], rp.inputs[0])
+REFLEJO = {'dia': ('#8A7C6C', '#FFF3DC', '#A9C4F5', 1.0), 'amanecer': ('#7A5A55', '#FFD2A0', '#B0A5D8', .8), 'tarde': ('#5A3F4A', '#FFB070', '#8A7AB8', .7)}.get(ESTADO, ('#2B2232', '#E8B482', '#4A4C8A', .42))
+e = rp.color_ramp.elements
+e[0].position, e[0].color = .42, lin(REFLEJO[0])
+e[1].position, e[1].color = .82, lin(REFLEJO[2])
+q = e.new(.53); q.color = lin(REFLEJO[1])
+q = e.new(.62); q.color = lin(mezcla(REFLEJO[1], REFLEJO[2], .6))
+nt.links.new(rp.outputs[0], b2.inputs[0]); b2.inputs[1].default_value = REFLEJO[3]
+nt.links.new(lp.outputs['Is Glossy Ray'], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(b2.outputs[0], mx.inputs[2])
+nt.links.new(mx.outputs[0], next(o for o in nt.nodes if o.type == 'OUTPUT_WORLD').inputs[0])
 SOL = {'dia': ('#FFEBCB', 5.6, 36, -52), 'tarde': ('#FF9A5C', 3.4, 13, -62), 'amanecer': ('#FFC08A', 3.6, 17, 58), 'noche2': ('#8C9BFF', .22, 48, -38)}.get(ESTADO, ('#8FA3FF', .34 if VISTA != 'trastienda' else 0, 50, 35))
 s = bpy.data.lights.new('sol', 'SUN')
 s.color = lin(SOL[0])[:3]

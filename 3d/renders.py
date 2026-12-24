@@ -58,6 +58,44 @@ def dispara(ruta, ancho, alto, cuadro=None):
 
 
 # ---------------------------------------------------------------- robot (la mascota del logo)
+def detalles_robot(cuerpo, cabeza, antena, brazos, ojos, blanco, violeta, osc, punto):
+    """lo que hace que parezca fabricado: marcos, juntas entre piezas, tornillos, rejilla, fuelle, muñequeras y dedos"""
+    bisel = material('Bisel', '#CFC4F2', metal=0.35, rugo=0.3, coat=0.5)
+    # cabeza: marco del visor, junta entre las dos mitades del casco, auriculares con su tapa y pie de la antena
+    caja('MarcoCara', 4.06, 2.36, 0.14, 0.92, 0.05, bisel, padre=cabeza, pos=(0, -1.5, -0.05), segs=8)
+    caja('JuntaCasco', 4.725, 3.325, 0.05, 1.312, 0, osc, padre=cabeza, pos=(0, 0.3, 0), segs=8)
+    for x in (-1, 1):
+        cilindro('Aro', 0.7, 0.12, osc, eje='X', padre=cabeza, pos=(x * 2.42, 0, 0), segs=20)
+        cilindro('Tapa', 0.4, 0.1, bisel, eje='X', padre=cabeza, pos=(x * 2.73, 0, 0), segs=16)
+        cilindro('Centro', 0.17, 0.1, osc, eje='X', padre=cabeza, pos=(x * 2.79, 0, 0), segs=12)
+    cilindro('PieAntena', 0.34, 0.14, violeta, eje='Z', padre=antena, pos=(0, 0, 0.05), segs=16)
+    cilindro('PieAntena2', 0.2, 0.16, osc, eje='Z', padre=antena, pos=(0, 0, 0.18), segs=12)
+    for o in ojos:      # el brillo parpadea con el ojo
+        caja('Brillo', 0.15, 0.24, 0.04, 0.07, 0, punto, padre=o, pos=(-0.12, -0.065, 0.2), segs=5)
+    # cuerpo: marco de la pantalla, junta, cuatro tornillos, rejilla del altavoz y dos botones
+    caja('MarcoPecho', 2.1, 1.2, 0.1, 0.44, 0.03, bisel, padre=cuerpo, pos=(0, -1.225, 0.25), segs=6)
+    caja('JuntaCuerpo', 3.525, 3.025, 0.05, 1.162, 0, osc, padre=cuerpo, pos=(0, 0.25, 0), segs=8)
+    for x in (-1, 1):
+        for z in (0.86, -0.92):
+            cilindro('Tornillo', 0.085, 0.06, osc, eje='Y', padre=cuerpo, pos=(x * 1.22, -1.245, z), segs=8)
+    for k in range(4):
+        caja('Rejilla', 0.62, 0.055, 0.04, 0.027, 0, osc, padre=cuerpo, pos=(-0.42, -1.245, -0.62 - k * 0.13), segs=3)
+    for x, m in ((0.38, violeta), (0.7, bisel)):
+        cilindro('Boton', 0.11, 0.09, m, eje='Y', padre=cuerpo, pos=(x, -1.26, -0.8), segs=14)
+    for k in range(3):      # el fuelle del cuello y el aro de la base
+        cilindro('Fuelle', 0.86 - k * 0.03, 0.07, bisel if k == 1 else osc, eje='Z', padre=cuerpo, pos=(0, 0, 1.5 + k * 0.12), segs=20)
+    cilindro('AroBase', 1.12, 0.12, violeta, eje='Z', padre=cuerpo, pos=(0, 0, -1.52), segs=24)
+    # brazos: aro del hombro, junta del codo, muñequera y manos con tres dedos y pulgar
+    for lado, h in brazos.items():
+        s = -1 if lado == 'I' else 1
+        cilindro('AroHombro', 0.54, 0.1, osc, eje='X', padre=h, pos=(-s * 0.18, 0, 0), segs=16)
+        caja('Codo', 0.87, 0.055, 0.87, 0.02, 0, osc, padre=h, pos=(0, 0, -1.02), segs=3)
+        caja('Muneca', 0.94, 0.3, 0.94, 0.14, 0.05, violeta, padre=h, pos=(0, 0, -1.86), segs=5)
+        for k in (-1, 0, 1):
+            d = esfera('Dedo', 0.185, blanco, padre=h, pos=(k * 0.29, -0.02, -2.68 - (0.07 if k == 0 else 0)), segs=10); d.scale = (0.92, 1.0, 1.75)
+        d = esfera('Pulgar', 0.18, blanco, padre=h, pos=(-s * 0.54, -0.1, -2.3), segs=10); d.scale = (1.35, 1.0, 1.0); d.rotation_euler = (0, s * 0.7, 0)
+
+
 def robot(exportar=True):
     e = nueva_escena(120)
     M_BLANCO = material('Carcasa', '#EEEAFB', metal=0.1, rugo=0.28, coat=0.8)
@@ -91,6 +129,7 @@ def robot(exportar=True):
         esfera('Art' + lado, 0.5, M_VIOLETA, padre=h, segs=20)
         caja('Brazo' + lado, 0.85, 2.0, 0.85, 0.4, 0.1, M_BLANCO, padre=h, pos=(0, 0, -1.05))
         esfera('Mano' + lado, 0.52, M_VIOLETA, padre=h, pos=(0, 0, -2.2), segs=20)
+    detalles_robot(cuerpo, cabeza, antena, brazos, ojos, M_BLANCO, M_VIOLETA, M_OSC, M_PUNTO)
     # bocadillo que le sale al saludar
     boc = vacio('Bocadillo', flota, (4.1, -0.4, 5.6))
     b = caja('Globo', 2.6, 1.8, 0.7, 0.8, 0.2, M_WA, padre=boc)
