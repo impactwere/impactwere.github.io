@@ -101,12 +101,29 @@ export const mide = (p, tactil) => p.evaluate((tactil) => {
     const en = (y) => { const { T } = cual(y); if (y <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { const k = (y - T[i - 1][0]) / (T[i][0] - T[i - 1][0] || 1); return [0, 1, 2].map((n) => T[i - 1][1][n] + (T[i][1][n] - T[i - 1][1][n]) * k).concat(1); } return T.at(-1)[1]; };
     return [en(y0), en(y1), ...capas.flatMap((x) => x.T.filter(([y]) => y > y0 && y < y1 && cual(y) === x).map((t) => t[1]))];
   };
+  // varias capas de degradados, de arriba abajo o de izquierda a derecha y con partes transparentes (las portadas interiores): se calcula el
+  // color en quince puntos de la caja del texto, como lo pinta el navegador (se interpola con el alfa ya multiplicado)
+  const pintado = (s, caja, e) => {
+    if (/[1-9]/.test(s.backgroundPosition) || !/^(auto(, )?)+$/.test(s.backgroundSize)) return null;
+    const capas = s.backgroundImage.split(/, (?=(?:linear|radial|conic|repeating)[\w-]*\()/).map((im) => {
+      const m = im.match(/^linear-gradient\((?:(90|180)deg, )?((?:rgba?\([^)]+\)(?: [\d.]+%)?(?:, )?)+)\)$/); if (!m) return null;
+      const T = [...m[2].matchAll(/(rgba?\([^)]+\))(?: ([\d.]+)%)?/g)].map((x, n, l) => [x[2] === undefined ? (n ? (n === l.length - 1 ? 1 : NaN) : 0) : x[2] / 100, rgba(x[1])]); return T.some(([y]) => isNaN(y)) ? null : { lado: m[1] === '90', T };
+    });
+    const base = aRgba(s.backgroundColor); if (capas.includes(null)) return null;
+    const en = (T, y) => { if (y <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { const [q, a] = T[i - 1], [w, b] = T[i], k = (y - q) / (w - q || 1), z = a[3] + (b[3] - a[3]) * k; return [0, 1, 2].map((n) => (z ? (a[n] * a[3] * (1 - k) + b[n] * b[3] * k) / z : 0)).concat(z); } return T.at(-1)[1]; };
+    const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(), c = caja.getBoundingClientRect(), puntos = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) {
+      const x = (r.left + r.width * i / 2 - c.left) / c.width, y = (r.top + r.height * j / 4 - c.top) / c.height, pila = capas.map((k) => en(k.T, k.lado ? x : y));
+      let f = base && base[3] > .99 ? base : null; for (const k of pila.reverse()) f = f ? sobre(k, f) : k[3] > .99 ? k : null; if (!f) return null; puntos.push(f);
+    }
+    return puntos;
+  };
   const fondoDe = (e, tinta) => {
     const capas = [], igual = (p, q) => q && Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 4;
     for (let x = e; x; x = x.parentElement) {
       const s = getComputedStyle(x);
       if (/url\(/.test(s.backgroundImage)) return null;                      // sobre una imagen: no se puede medir
-      const v = vertical(s, x, e); if (v) { capas.push(v.sort((p, q) => luz(q) - luz(p))[0]); break; }
+      const v = vertical(s, x, e) || (/gradient/.test(s.backgroundImage) ? pintado(s, x, e) : null); if (v) { capas.push(v.sort((p, q) => luz(q) - luz(p))[0]); break; }
       if (/gradient/.test(s.backgroundImage)) { const cs = (s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb[^)]+\)/g) || []).map(aRgba).filter((c) => c && c[3] > 0.02 && !(x === e && igual(c, tinta))); if (cs.length) capas.push(cs.sort((p, q) => luz(q) * q[3] - luz(p) * p[3])[0]); }
       const c = aRgba(s.backgroundColor); if (c && c[3] > 0) capas.push(c);
       if (c && c[3] >= 0.99) break;
