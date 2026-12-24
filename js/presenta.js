@@ -1,6 +1,7 @@
 /* Vídeo de presentación de la portada (index.html #video): 1080p en el ordenador, 720p en la tableta y el vertical en el móvil de pie (tres <source>).
    No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, al enfocarlo o pulsarlo,
-   empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js). */
+   empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js).
+   En Seguridad y Calidad, además, las secciones del vídeo se pulsan (#presentaCaps; data-s es el segundo en que empieza cada una). */
 (() => {
   const caja = document.getElementById('presentaV');
   const video = document.getElementById('presentaVideo');
@@ -12,14 +13,27 @@
     cerca.observe(caja);
   }
   for (const ev of ['pointerdown', 'focusin']) caja.addEventListener(ev, () => prepara('auto'), { passive: true });
-  boton.addEventListener('click', () => {
+  const arranca = () => {
     prepara('auto');
     caja.classList.add('suena', 'cargando');
     video.controls = true;
     const p = video.play();
     if (p && p.catch) p.catch(() => caja.classList.remove('cargando'));
-    video.focus({ preventScroll: true });
-  });
+  };
+  boton.addEventListener('click', () => { arranca(); video.focus({ preventScroll: true }); });
   video.addEventListener('playing', () => caja.classList.remove('cargando'));
   video.addEventListener('ended', () => { caja.classList.remove('suena'); video.controls = false; boton.focus({ preventScroll: true }); });
+
+  const caps = [...document.querySelectorAll('#presentaCaps button')], desde = (b) => Number(b.dataset.s);
+  if (!caps.length) return;
+  for (const b of caps) b.addEventListener('click', () => {
+    const salta = () => { video.currentTime = desde(b); };
+    if (video.readyState) salta(); else video.addEventListener('loadedmetadata', salta, { once: true });
+    if (video.paused) arranca();
+  });
+  const marca = () => {
+    const t = video.currentTime + .05, va = caps.findLastIndex((b) => t >= desde(b));
+    caps.forEach((b, i) => { b.classList.toggle('vista', i <= va); if (i === va) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  };
+  for (const ev of ['timeupdate', 'seeking']) video.addEventListener(ev, marca);
 })();

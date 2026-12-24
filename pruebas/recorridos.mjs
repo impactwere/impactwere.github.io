@@ -18,7 +18,7 @@ const texto = (p, sel) => p.$eval(sel, (e) => e.innerText.trim()).catch(() => ''
 const seVe = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }, sel);
 const toca = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.evaluate((x) => x.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })); await espera(300); const tactil = (await p.viewport()).hasTouch; try { if (tactil) await e.tap(); else await e.click(); } catch { await e.evaluate((x) => x.click()); } await espera(350); return true; };
 // espera a que algo pase (hasta `ms`) y dice si ha pasado: con el equipo cargado, mirar a los 400 ms da fallos que no son de la web
-const llega = (p, f, ms = 5000) => p.waitForFunction(f, { timeout: ms, polling: 100 }).then(() => true, () => false);
+const llega = (p, f, ms = 5000, ...con) => p.waitForFunction(f, { timeout: ms, polling: 100 }, ...con).then(() => true, () => false);
 const foto = async (p, nombre) => { if (fotos) await p.screenshot({ path: path.join(fotos, `${actual.id}-${nombre}.jpg`), type: 'jpeg', quality: 72 }); };
 // el menú del teléfono abierto: cuántas opciones hay y cuáles son pequeñas para el dedo, se salen o tienen algo encima
 const mideMenu = (p) => p.evaluate(() => { const l = [...document.querySelectorAll('#menu a')].map((e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { e: e.textContent.trim(), bien: r.height >= 44 && r.width >= 80 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && e.contains(t) && e.scrollWidth <= e.clientWidth + 1 }; }); return { n: l.length, malas: l.filter((x) => !x.bien).map((x) => x.e) }; });
@@ -60,14 +60,6 @@ async function tocaPiezas(b, ancho, alto) {
     const r = await p.evaluate(() => [...document.querySelectorAll('.p-papel')].filter((e) => getComputedStyle(e).visibility === 'visible' && e.offsetHeight).map((e) => e.innerText));
     ok(r.length === 1 && dice.test(r[0]) && /No cuela/.test(r[0]), `${donde}, truco ${n}: sale solo su papel, con lo que hace el servidor`, r.join(' | '));
   }
-  await abre(p, 'calidad'); await p.$eval('#compara', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(2700);
-  const mitad = () => p.evaluate(() => { const c = document.querySelector('#compara').getBoundingClientRect(), l = document.querySelector('.r-linea').getBoundingClientRect(); return Math.round(100 * (l.left + l.width / 2 - c.left) / c.width); });
-  ok(await mitad() === 50, `${donde}, la línea se pasea una vez y se queda en el centro`, await mitad());
-  const c = await p.$eval('#compara', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width * .5, r.top + r.height / 2, r.width]; });
-  await p.mouse.move(c[0], c[1]); await p.mouse.down(); await p.mouse.move(c[0] - c[2] * .3, c[1], { steps: 6 }); await p.mouse.up();
-  ok(Math.abs(await mitad() - 20) < 5, 'la arrastra y la línea va detrás', await mitad());
-  await p.focus('#compara input'); await p.keyboard.press('End');
-  ok(await mitad() === 100 && /100 %/.test(await p.$eval('#compara input', (e) => e.getAttribute('aria-valuetext'))), 'y con el teclado llega hasta el final');
   ok(await p.evaluate((w) => document.documentElement.scrollWidth <= w, ancho), 'nada se sale a lo ancho');
   sinErrores(p, 'tocándolo todo'); await p.close();
 }
@@ -175,7 +167,7 @@ const PERSONAS = {
     ok(cajaV.dentro && Math.abs(cajaV.forma - 16 / 9) < 0.03, 'el vídeo se ve entero y mantiene su forma', JSON.stringify(cajaV));
     const v = await p.$eval('#plVideo', (e) => ({ src: e.currentSrc || e.src, estado: e.readyState, t: e.currentTime, error: e.error?.code || 0 })).catch(() => null);
     ok(v && v.src && !v.error && v.estado >= 2, 'el vídeo de la plantilla carga', JSON.stringify(v));
-    ok(v && v.t > 0.2, 'y se reproduce al darle a reproducir', JSON.stringify(v));
+    ok(await llega(p, () => document.querySelector('#plVideo').currentTime > .2, 10000), 'y se reproduce al darle a reproducir', JSON.stringify(v));   // con el equipo cargado tarda más de 3,5 s
     await p.$eval('#guia', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' })); await espera(500);
     ok(/tu taller/.test(await texto(p, '#guiaT')) && await p.$$eval('#pLista button', (x) => x.length) > 0, 'la guía habla del taller y su panel tiene avisos que se pueden pulsar');
     await p.evaluate(() => { location.hash = '#tienda-moda'; }); await espera(1800);
@@ -353,8 +345,14 @@ const PERSONAS = {
       ok(!antes && foto.w > 0 && foto.src === pag + (cual === '-m' ? '-m' : '') + '.webp', `${pag}, ${ancho} px: sale su portada y el vídeo no se descarga al abrir la página`, JSON.stringify({ antes, foto }));
       await toca(p, '#presentaPlay');
       const anda = await llega(p, () => document.querySelector('#presentaVideo').currentTime > .5, 15000), v = await p.$eval('#presentaVideo', (e) => ({ src: e.currentSrc.split('/').pop(), dura: e.duration, controles: e.controls, w: e.videoWidth, h: e.videoHeight, caja: e.clientWidth / e.clientHeight }));
-      ok(anda && v.src === `${pag}${cual}.mp4` && v.controles && Math.abs(v.dura - 50.4) < .2, `${pag}, ${ancho} px: al pulsar suena el vídeo que toca, con sus controles`, JSON.stringify(v));
+      ok(anda && v.src === `${pag}${cual}.mp4` && v.controles && Math.abs(v.dura - (pag === 'seguridad' ? 100.8 : 102)) < .3, `${pag}, ${ancho} px: al pulsar suena el vídeo que toca, con sus controles`, JSON.stringify(v));
       ok(Math.abs(v.caja - v.w / v.h) < .02 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${pag}, ${ancho} px: se ve entero, sin recortes`, JSON.stringify(v));
+      // la barra de secciones: siete, se pulsan, llevan a su sitio y marcan por dónde va; con ratón caen justo encima de la grabada
+      const caps = await p.$$eval('#presentaCaps button', (l) => l.map((e) => { const r = e.getBoundingClientRect(), v = document.querySelector('#presentaV').getBoundingClientRect(); return { n: e.textContent, s: +e.dataset.s, alto: r.height, x: (r.left - v.left) / v.width, dentro: r.top >= v.top - 1 && r.bottom < v.top + v.height * .12, debajo: r.top >= v.bottom }; }));
+      ok(caps.length === 7 && (ancho > 900 ? caps.every((x, i) => x.dentro && Math.abs(x.x - (.05 + i * .13036)) < .004) : caps.every((x) => x.debajo && x.alto >= 44)), `${pag}, ${ancho} px: las siete secciones están en su sitio`, JSON.stringify(caps));
+      await toca(p, '#presentaCaps button:nth-child(5)');
+      const salto = await llega(p, (s) => { const v = document.querySelector('#presentaVideo'); return !v.paused && v.currentTime > s && v.currentTime < s + 8 && document.querySelector('#presentaCaps [aria-current]')?.dataset.s === String(s); }, 15000, caps[4].s);
+      ok(salto, `${pag}, ${ancho} px: al pulsar «${caps[4].n}» el vídeo va a esa sección y la marca`, await p.evaluate(() => `${document.querySelector('#presentaVideo').currentTime} ${document.querySelector('#presentaCaps [aria-current]')?.textContent}`));
       sinErrores(p, `en ${pag} con el vídeo`); await p.close();
     }
   }],
@@ -548,7 +546,7 @@ const PERSONAS = {
     }
   }],
   // ---------------------------------------------------------------------------------------------
-  piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web, intenta hacer trampa y compara la web con ruido y sin él', (b) => tocaPiezas(b, 390, 664)],
+  piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web e intenta hacer trampa', (b) => tocaPiezas(b, 390, 664)],
   piezaspc: ['Y Tomás hace lo mismo en el ordenador', (b) => tocaPiezas(b, 1366, 768)],
   // ---------------------------------------------------------------------------------------------
   cita: ['Sara llega de Google a la página del asistente y mira, en el móvil, cómo da una cita', async (b) => {

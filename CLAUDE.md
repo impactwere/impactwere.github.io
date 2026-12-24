@@ -130,8 +130,11 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Los botones de WhatsApp y del asistente nunca pisan el texto**: a 1366 px caben justo en el margen; por debajo de 1360 se apartan al bajar (`css/muelle.css`).
 - **El vídeo de Inicio** sale de `Recursos_ImpactWere/Marca/videos/presentacion-impactwere/` (HyperFrames) y usa los renders de esta web: si cambia la calle o la gente, `herramientas/preparar.py`,
   `herramientas/escenas.py` y volver a grabarlo.
-- **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios), «Intenta hacer trampa» (Seguridad, solo CSS) y «La misma web, con ruido y sin él»
-  (Calidad). Estilos en `css/paginas.css`, código en `js/extras.js`; las prueba `recorridos.mjs --solo piezas,piezaspc`. Si una de ellas cuenta algo, se quita de la lista de debajo.
+- **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios) e «Intenta hacer trampa» (Seguridad, solo CSS). Estilos en `css/paginas.css`, código en `js/extras.js`;
+  las prueba `recorridos.mjs --solo piezas,piezaspc`. Si una de ellas cuenta algo, se quita de la lista de debajo. En Calidad hubo una panadería «con ruido y sin él»: el CEO la quitó por poco seria.
+- **Vídeos de Seguridad y Calidad** (24 dic. 2026): serios y divulgativos, con pantallas reales de las webs y la tienda de ejemplo, siete secciones y una barra arriba. Se hacen en
+  `../Marca/videos/seguridad-calidad-profesional/` (guion en `herramientas/escenas.py`). La barra va grabada y la web pone siete botones encima (`#presentaCaps`; debajo, si se toca con el dedo): si
+  cambia un tiempo del guion, cambian los `data-s` de la página y las duraciones de `recorridos.mjs --solo videos`.
 - **Vídeos de pie para el móvil**: cada `video/<oficio>.mp4` tiene su `video/<oficio>-m.mp4` y su `-m.jpg`, y el de Inicio su `presentacion-m`. Los graba `previa-video.mjs <base> <oficio>`
   (los dos a la vez; `BANDA` es la carpeta de la que sale la música). Un oficio sin su `-m` deja el visor de Plantillas en blanco en el móvil: lo pilla `recorridos.mjs --solo lucia`.
 - **El escaparate alto** (`render/calle/escaparate-alto.webp`) lo usan Inicio y Plantillas con el móvil de pie: detrás va `previa/<oficio>-m.webp` y se recorre al bajar (`animation-timeline`; sin él, quieta).
