@@ -1240,7 +1240,14 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .con-escap #avisoCookies{background:var(--tinta);color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 20px 50px -20px rgb(0 0 0/.6)}.con-escap #avisoCookies a{color:inherit}
 /* el aviso, en el ordenador, es una tira de una línea: como tarjeta tapaba los botones de la portada */
 /* con el carrito o una ficha abiertos, el aviso espera detrás: si no, tapaba el botón de pagar */
-.con-escap #avisoCookies{z-index:38}.con-escap .lineas b{text-wrap:balance}
+.con-escap #avisoCookies{z-index:38}
+/* móvil tumbado: la cabecera se aparta al bajar y el aviso, abajo del todo; entre los dos dejaban media pantalla */
+@media (max-height:520px) and (min-width:701px){
+  .con-escap .cab{transition:transform .25s ease}.con-escap.cab-min .cab{transform:translateY(-100%)}
+  .con-escap #avisoCookies{bottom:8px}
+  .con-escap:has(#avisoCookies) #flot{visibility:hidden}
+}
+.con-escap .lineas b{text-wrap:balance}
 @media (min-width:1101px){.con-escap #avisoCookies{left:0;right:0;bottom:0;max-width:none;margin:0;padding:9px 28px;border-radius:0;flex-wrap:nowrap;justify-content:center;gap:24px;font-size:13.5px}.con-escap #avisoCookies p{flex:0 1 auto}.con-escap #avisoCookies .ck-bt{flex:none;flex-wrap:nowrap}}
 .con-escap [data-ofertas]{white-space:nowrap}
 .con-escap .promo{display:none}   /* lo dicen los datos de la portada, con más sitio */
@@ -1257,3 +1264,4 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
   .con-escap .cats.compacto .env{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:4px;overflow-x:auto;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
   .con-escap .cats.compacto button{flex:none;white-space:nowrap;font-size:14px;padding:8px 13px;border-radius:99px;box-shadow:none}
 }
+@media (max-height:520px) and (min-width:701px){.con-escap #avisoCookies{padding:8px 14px;font-size:12.5px;line-height:1.35;flex-wrap:nowrap;max-width:none}.con-escap #avisoCookies p{flex:1 1 0}.con-escap #avisoCookies .ck-bt{display:flex;flex:none;flex-wrap:nowrap;width:auto}}

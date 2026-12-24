@@ -386,6 +386,14 @@ const PERSONAS = {
       ok(!malas.length, `${nombre}: todas las páginas caben y se leen`, malas.join(' ‖ '));
       await p.close();
     }
+    // el titular de Inicio, con el móvil tumbado, va sobre cielo: las casas de detrás se funden antes de llegar a él
+    const p = await pestana(b, { ancho: 844, alto: 340, tactil: true }), pisa = [];
+    for (const [w, h] of [[844, 340], [932, 430], [667, 331]]) {
+      await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }); await abre(p, 'index');
+      const r = await p.evaluate(() => { const c = document.querySelector('.c-calle .c-plano'), k = c.getBoundingClientRect(), m = getComputedStyle(c).maskImage.match(/([\d.]+)%/), t = document.querySelector('.c-calle h1').getBoundingClientRect(), f = document.querySelector('.c-forma').getBoundingClientRect(); return { titular: Math.round(t.bottom), casas: Math.round(k.top + k.height * (m ? m[1] / 100 : 0)), cabe: f.bottom < innerHeight }; });
+      if (r.titular > r.casas + 14 || !r.cabe) pisa.push(`${w}×${h} ${JSON.stringify(r)}`);   // 14: los primeros píxeles del fundido aún son casi cielo
+    }
+    ok(!pisa.length, 'móvil tumbado: ninguna casa queda detrás del titular de Inicio', pisa.join(' · ')); await p.close();
   }],
 
   // ---------------------------------------------------------------------------------------------

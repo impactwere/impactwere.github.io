@@ -330,6 +330,10 @@ a.c-hueco:hover img{transform:scale(1.025)}
 /* móvil tumbado y portátiles muy bajos: titular en una línea y un solo mensaje */
 @media (max-height:520px) and (min-width:560px){
   .c-texto{inset-block-start:88px}
+  .c-astro{left:4vw;top:84px;width:44px}
+  .c-astro.luna{left:auto;right:4vw;top:84px}
+  .c-reloj{left:max(16px,env(safe-area-inset-left,0px));bottom:14px;padding:6px 10px 7px;border-radius:12px;background:var(--papel);color:var(--noche-tinta);font-size:19px}
+  .c-calle .c-plano{bottom:calc(-1.4*var(--u));-webkit-mask:linear-gradient(transparent 20%,#000 46%);mask:linear-gradient(transparent 20%,#000 46%)}   /* los tejados se funden con el cielo: aquí el titular les caía encima */
   .c-calle h1 b,.c-son b{font-size:clamp(22px,min(7.6svh,4.4vw),34px);max-width:none}
   .c-calle h1 span{font-size:15px;margin-top:4px}
   .c-son br{display:none}

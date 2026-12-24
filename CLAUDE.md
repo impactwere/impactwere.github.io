@@ -147,3 +147,5 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Las letras de reserva van a medida** (`iw titular` e `iw texto` en `css/sitio.css`): Arial o Roboto estirados a lo que miden Bricolage y Atkinson, para que nada salte cuando llega la letra
   buena (el salto pasó de 0,047 a 0). Si algún día cambia una letra, hay que volver a calcular `size-adjust`, `ascent-override` y `descent-override`.
 - **Las capturas que se recorren solas al bajar** (`.p-ejemplo` en el móvil) se quedan quietas hasta pasar el centro de la pantalla: si empiezan antes, la web de ejemplo se ve cortada por arriba.
+- **El móvil tumbado también cuenta** (844×340, 932×430, 667×331): en Inicio los tejados se funden con el cielo (`mask` en `.c-plano`) para que el titular no caiga encima de las casas; en las
+  tiendas de ejemplo la cabecera se aparta al bajar y el aviso de cookies va en una fila. Lo vigila `recorridos.mjs --solo apretado`.
