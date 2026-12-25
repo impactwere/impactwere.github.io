@@ -32,7 +32,7 @@
     [/\bnight ?were?\b|\binformes?\b|\bronda\b/,
       'NightWere es nuestra revisión de cada noche: repasa la seguridad y la calidad de tu web con una lista de 480 pruebas (pasan las que le tocan) y por la mañana tienes el informe con lo que ha mirado, lo que ha fallado y cómo se ha arreglado.\n\nRevisa y avisa; los fallos los arregla una persona del equipo. Es opcional y se añade a la cuota de mantenimiento: en tu presupuesto verás cuánto suma.', ['nightwere', 'mant', 'wa']],
     [/persona|humano|alguien del equipo|hablar con (vosotros|alguien|un)|llamar|llamada|telefono|numero|contact|correo|email|whatsapp vuestro/,
-      `Claro. Hablas siempre con quien lo construye:\n• WhatsApp o teléfono: ${TEL_VISTO}\n• Correo: impactwere@gmail.com\nPrimera respuesta en 24 h laborables como máximo.`, ['wa', 'tel', ['Ir al formulario', 'nosotros.html#contacto']]],
+      `Claro. Hablas siempre con quien lo construye:\n• WhatsApp o teléfono: ${TEL_VISTO}\n• Correo: impactwere@gmail.com\nPrimera respuesta en 24 h laborables como máximo.`, ['wa', 'tel', ['Ver los contactos', 'nosotros.html#contacto']]],
     [/precio|cuanto (cuesta|vale|cobra|sale|es|seria|costaria)|tarifa|presupuesto|coste|cuesta|caro|barato|economic|cuota|dinero|euros|€/,
       'El precio es negociable: depende de lo que necesite tu negocio y lo ajustamos contigo.\n\nPrimero te montamos una <b>demo gratuita y sin compromiso</b> con tus datos. Con ella delante te pasamos el presupuesto por escrito: un pago de alta por el montaje y una cuota fija al mes.', ['demo', 'contratar', 'wa']],
     [/demo|prueba|probar|ensen|ver como queda|gratis|gratuita|compromiso/,
