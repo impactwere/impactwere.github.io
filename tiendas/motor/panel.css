@@ -993,3 +993,4 @@ fieldset[hidden]{display:none!important}
 /* con el WhatsApp al lado, el panel se queda en la mitad: la fila de producto va en dos pisos para que el nombre se lea */
 @media (min-width:1101px) and (max-width:1700px){body:not(.solo-panel) .adm-t tr{grid-template-columns:minmax(0,1fr) 96px 176px;row-gap:8px}body:not(.solo-panel) .adm-t tr>:nth-child(4){grid-column:1;grid-row:2}body:not(.solo-panel) .adm-t tr>:nth-child(5){grid-column:2 / 4;grid-row:2}body:not(.solo-panel) .adm-t thead th:nth-child(n+4){display:none}}
 @media (min-width:701px){body:not(.sin-wa) .adm-t .sin-st{display:block;margin-left:auto}}
+@media (max-width:380px){.barra{flex-wrap:wrap!important;row-gap:8px!important}}

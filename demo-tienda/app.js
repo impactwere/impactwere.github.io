@@ -24,8 +24,11 @@
       mov: [{ ts: ahora - 5400e3, txt: 'Inventario cargado desde el Excel de la tienda' }],
     };
   }
-  let E; try { E = JSON.parse(localStorage.getItem(CLAVE)) || inicial(); } catch { E = inicial(); }
-  const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(E));
+  // lo guardado puede estar roto o tocado: si no tiene la forma de siempre, se empieza de nuevo; y ningún texto guardado puede traer etiquetas
+  const igual = (a, b) => typeof a === typeof b && Array.isArray(a) === Array.isArray(b) && (b === null || typeof b !== 'object' || (a !== null && (Array.isArray(b) || Object.keys(b).every((k) => k in a))));
+  const sano = (x) => { const b = inicial(); return x && typeof x === 'object' && Object.keys(b).every((k) => igual(x[k], b[k])) && x.productos.length && x.productos.every((p) => igual(p, b.productos[0])) && x.pedidos.every((p) => p && typeof p === 'object') ? x : b; };
+  let E; try { E = sano(JSON.parse(localStorage.getItem(CLAVE), (k, v) => (typeof v === 'string' ? v.replace(/[<>"]/g, '') : v))); } catch { E = inicial(); }
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin permiso para guardar: sigue mientras esté abierta */ } };
   const prod = (id) => E.productos.find((p) => p.id === id);
   const libres = (p) => Math.max(0, p.stock - (p.apartado || 0));
   const chat = (tel) => (E.chats[tel] ||= []);

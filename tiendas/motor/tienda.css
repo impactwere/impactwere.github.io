@@ -399,7 +399,7 @@ body[data-vista="catalogo"] #catalogo{min-height:70vh}
 .cat-ico::before{content:"";width:36px;height:36px;background:var(--marca);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .cat-ico[hidden]{display:none}
 .cat-desc{margin:4px 0 0;color:var(--suave);max-width:60ch}.cat-desc:empty{display:none}
-.barra-cat>div{flex:1}
+.barra-cat>div{flex:1 1 15rem}
 /* ---- botón de ubicación junto al de WhatsApp ---- */
 #ubiBtn{position:fixed;right:178px;bottom:20px;z-index:35;display:flex;align-items:center;gap:8px;padding:13px 16px 13px 13px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:800;font-size:15px;box-shadow:0 0 0 1px #ffffff26,0 14px 30px -12px rgb(0 0 0/.5);transition:transform .2s var(--ease)}
 #ubiBtn svg{color:var(--marca)}
