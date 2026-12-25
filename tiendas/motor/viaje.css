@@ -68,7 +68,7 @@
 .vj-mini .vj-rueda{transform-box:fill-box;transform-origin:50% 50%}
 @media (prefers-reduced-motion:no-preference){.vj-ruta .vj-via i{transition:width .75s cubic-bezier(.3,.7,.2,1)}.vj-mini{transition:left .75s cubic-bezier(.3,.7,.2,1)}.vj-ruta .vj-meta{transition:background .2s .6s,color .2s .6s}.vj-ruta.mueve .vj-rueda{animation:vj-rueda .35s linear infinite}.vj-ruta.mueve.llega .vj-meta{animation:vj-pop .4s .65s cubic-bezier(.3,1.6,.5,1) both}}
 /* pasos de la compra: el mismo camión, de «Datos» a la puerta */
-.compra-m .pasos{margin-bottom:12px}.vj-etapas{height:26px;margin:0 0 16px}.vj-etapas .vj-mini svg{width:34px;height:20px}
+.compra-m .pasos{margin-bottom:12px}.pasos:has(+.vj-etapas) li{padding-bottom:0;border-bottom:0}.vj-etapas{height:26px;margin:0 0 16px}.vj-etapas .vj-mini svg{width:34px;height:20px}
 /* total de la bolsa */
 .tot-c{border-top:1px solid var(--linea);margin-top:8px;padding-top:10px;font-size:17px}.tot-c b{font-size:19px;font-variant-numeric:tabular-nums;transition:color .5s}.tot-c b.baja{color:var(--ok)}
 /* código de descuento: un tique que se corta y se queda pegado */

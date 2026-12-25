@@ -779,7 +779,7 @@ def _bloque(b, c):
         return f'<section class="bloque oscuro" id="planes"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p>{('<a class="btn" href="' + e(c["asesoriaWa"]) + '" target="_blank" rel="noopener">Hablar con el equipo por WhatsApp</a>') if c.get("asesoriaWa") else '<button class="btn" data-abre-chat>Preguntar al asistente</button>'}</div></div></div></section>'
     if b["tipo"] == "tienda":
         from urllib.parse import quote
-        datos = "".join(f"<li>{ico(c, (x2 or [None])[0], 'ico dato-i')}<b>{e(k)}</b><span>{e(v)}</span></li>" for k, v, *x2 in b["datos"])
+        datos = "".join(f"<li>{ico(c, (x2 or [None])[0], 'ico dato-i')}<b>{e(k)}</b><span>{pulsable(c, v)}</span></li>" for k, v, *x2 in b["datos"])
         return f'<section class="bloque" id="tienda"><div class="env partido"><div>{titulo(b)}<p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul><p style="margin-top:20px"><a class="btn sec" href="https://www.google.com/maps/search/?api=1&query={quote(b["mapa"])}" target="_blank" rel="noopener">Cómo llegar</a></p></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden data-src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
     if b["tipo"] == "opiniones":
         return f'<section class="{cl}" id="opiniones"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
@@ -803,6 +803,16 @@ def aviso(c, panel=False):
     return '<div class="aviso-demo"><span class="aviso-largo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada.</span><span class="aviso-corto">Tienda de ejemplo · pagos de prueba</span> <a href="../">Ver más ejemplos</a></div>'
 
 GUION = re.compile(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', re.S)
+def pulsable(c, v):
+    """Teléfono, WhatsApp o correo que se puede tocar. Solo en propuestas de clientes reales: los datos de las tiendas de ejemplo son inventados."""
+    v = str(v or "")
+    if not c.get("propuesta"): return e(v)
+    if v and v == c.get("email"): return f'<a href="mailto:{e(v)}">{e(v)}</a>'
+    n = re.sub(r"\D", "", v)
+    if v and v == c.get("whatsapp"): return f'<a href="https://wa.me/34{n}" target="_blank" rel="noopener">{e(v)}</a>'
+    if v and v == c.get("telefono"): return f'<a href="tel:+34{n}">{e(v)}</a>'
+    return e(v)
+
 def endurecer(html):
     """CSP sin 'unsafe-inline' en script-src: cada <script> escrito en la página va con su huella sha256 (como construir.py de la web)."""
     import base64, hashlib
@@ -903,7 +913,7 @@ def pagina_tienda(c, prof):
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"]); escap = escaparate(c)
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
-    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p>' + ('<p hidden><button class="enlace-pie" data-movil>Añadir al móvil</button></p>' if c.get("iconoMovil") else "") + '<p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
+    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {pulsable(c, c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {pulsable(c, c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{pulsable(c, c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p>' + ('<p hidden><button class="enlace-pie" data-movil>Añadir al móvil</button></p>' if c.get("iconoMovil") else "") + '<p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
     from urllib.parse import quote as _q
     bloques_abajo = list(c["bloques"]); cinta_arriba = ""
     if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
@@ -1166,10 +1176,11 @@ for c in TODAS:
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Dirección antigua del portal de gestión de la demostración de {e(c["nombre"])}: lleva al portal nuevo.">
 <title>Portal de gestión · {e(c["nombre"])}</title>
+<link rel="icon" href="{ICONO(c, prof)}">
 <script>location.replace("{rel}{dst}" + location.search + location.hash)</script>
 </head>
 <body><main><h1>Portal de gestión</h1><p>Esta dirección ha cambiado. <a href="{rel}{dst}">Ir al portal de gestión</a></p></main>
-<footer><a href="privacidad.html">Privacidad y aviso legal</a></footer></body>
+<footer><p>{e(c["nombre"])} · {pulsable(c, c.get("telefono"))} · {pulsable(c, c.get("email"))}</p><a href="privacidad.html">Privacidad y aviso legal</a></footer></body>
 </html>
 '''))
         paginas = (("index.html", pagina_tienda(c, prof)),)
