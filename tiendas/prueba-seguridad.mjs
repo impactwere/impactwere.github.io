@@ -20,7 +20,7 @@ await p.goto(PANEL, { waitUntil: 'networkidle2' }); await e(500);
 ok(!!(await p.$('#copias')), 'la pestaña Seguridad tiene las copias de seguridad');
 await p.type('#cpClave', 'corta'); await p.click('[data-copia="baja"]'); await e(400);
 ok(/contraseña fuerte/.test(await p.$eval('#cpMsg', (x) => x.textContent)), 'no deja cifrar una copia con contraseña débil');
-await p.evaluate(() => { document.getElementById('cpClave').value = ''; }); await p.type('#cpClave', 'CopiaAJ7-2026'); await p.click('[data-copia="baja"]'); await e(3000);
+await p.evaluate(() => { document.getElementById('cpClave').value = ''; }); await p.type('#cpClave', 'CopiaAJ7-2026'); await p.click('[data-copia="baja"]'); for (let i = 0; i < 40 && !fs.readdirSync(D).some((x) => x.endsWith('.json')); i++) await e(500); /* con el PC cargado, cifrar pasa de 3 s */ await e(2500); /* y el panel se repinta después */
 const f = fs.readdirSync(D).find((x) => x.endsWith('.json'));
 ok(!!f, 'descarga la copia');
 const txt = f ? fs.readFileSync(path.join(D, f), 'utf8') : '';
