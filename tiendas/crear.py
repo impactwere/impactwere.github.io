@@ -932,7 +932,7 @@ def pagina_tienda(c, prof):
                '<div id="igPop" class="pop ig" role="dialog" aria-labelledby="igT" hidden></div>'
                + (f'<div id="waPop" class="pop wa" role="dialog" aria-labelledby="waT" hidden>'
                   f'<button class="pop-x" data-pop-cierra aria-label="Cerrar">{svg("<path d=\"M6 6l12 12M18 6L6 18\"/>", 2.4)}</button>'
-                  f'<div class="pop-cab"><span class="pop-av wa-av">' + (f'<img src="{e(c["logo"])}" alt="" width="52" height="52">' if c.get("logo") else "") + f'<i aria-hidden="true">{WA_SVG}</i></span>'
+                  f'<div class="pop-cab"><span class="pop-av wa-av">' + (f'<img src="{e(c["logo"])}" alt="" width="52" height="52">' if c.get("logo") else f'<b aria-hidden="true">{e(c["marcaCorta"])}</b>') + f'<i aria-hidden="true">{WA_SVG}</i></span>'
                   f'<div><b id="waT">{e(c["nombre"])}</b><small class="wa-num">WhatsApp · {e(c.get("whatsapp", ""))}</small><span class="ubi-estado" id="waEstado"></span></div></div>'
                   f'<div class="wa-hilo"><p class="wa-burb">Hola 👋 Somos el equipo de {e(c["nombre"])}. Escríbenos tu duda, tu pedido o tu objetivo y te contestamos en horario de tienda.</p></div>'
                   f'<ul class="wa-temas"><li>Dudas sobre un producto o una dosis</li><li>Cómo va tu pedido</li><li>Asesoramiento para tu objetivo</li></ul>'
