@@ -309,7 +309,8 @@ form.demo .boton{justify-content:center;margin-top:4px}
   .pantalla{border-radius:33px}
   .wa-cab{padding-top:44px}
   .aviso-panel{display:none}
-  .v-cuerpo{grid-template-columns:1fr;height:370px}
+  .v-cuerpo{grid-template-columns:1fr;height:auto}
+  .v-lista{padding-bottom:74px}   /* el sitio del mensaje que sale al pulsar: no tapa el último botón */
   .v-menu{display:none}
   .v-toast{left:14px}
   .tarea{grid-template-columns:auto minmax(0,1fr);padding:10px}
@@ -561,7 +562,6 @@ form.sol{flex:1}
 .obj3d.charla-robot{position:absolute;right:10px;bottom:calc(100% - 112px);width:230px;height:230px;z-index:0;animation:asoma-entra 1s .5s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes asoma-entra{from{transform:translateY(70%);opacity:0}}
 @media (max-width:980px){
-  .charla-col{margin-top:70px}
   .obj3d.charla-robot{width:180px;height:180px;bottom:calc(100% - 88px);order:0;margin:0}
 }
 /* ===== Móvil (5.ª ronda): el titular primero, el dibujo después, y más pantalla para leer ===== */

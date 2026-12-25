@@ -53,6 +53,11 @@ menú con el tabulador. Los dos botones redondos de abajo se apartan al bajar y 
 **Plantillas.** La fila se pasea con el dedo, las flechas o el desplegable, y da la vuelta. El del centro es el elegido y todo lo de abajo
 se adapta a él. Los rótulos llevan el nombre de cada web de ejemplo (Atalaya, Rotonda, Casa Encina…), con su letra y sus colores.
 
+En el teléfono, la web se enseña en tres pantallas de verdad que se pasan con el dedo, y no detrás de un cristal: el escaparate medía más que la
+pantalla, la gente de la acera tapaba la web y la página corría a otra velocidad que el dedo. La regla, para cualquier producto que se enseñe en el
+móvil: **se ve entero debajo de la cabecera, nada lo tapa y solo se mueve si lo mueve quien mira** (así lo hacen Apple con los AirPods y Family con su
+app). Debajo van las flechas para pasar a otro negocio, que no se mueven del sitio aunque cambie el título.
+
 ## La portada: la idea
 
 Una noche en la calle, de las 10:00 a la mañana siguiente. El visitante escribe el nombre de su negocio y lo ve puesto en el rótulo del

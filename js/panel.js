@@ -9,11 +9,14 @@ let TAREAS = [
   ['--gym', 'h02-15', 'Clase que no se da', 'Pilates del sábado · la monitora no puede', 'Avisar a los 8 apuntados', '8 avisos enviados; la clase ya no se ofrece'],
 ];
 let iTarea = 0; let panelVivo = false; let hechos = 0; let encima = false;
-function nuevaTarea(animada) {
+const alDedo = matchMedia('(hover: none)').matches;   // con el dedo no hay cursor que lo haga solo: la lista espera quieta a que la toquen
+function nuevaTarea(animada, enLugarDe) {
   const [c, f, tipo, txt, btn, toast] = TAREAS[iTarea++ % TAREAS.length];
   const el = document.createElement('div'); el.className = 'tarea' + (animada ? ' nueva' : ''); el.style.setProperty('--k', `var(${c})`); el.dataset.toast = toast; el.dataset.ico = f;
   el.innerHTML = `<span class="cuadro">${ic(f)}</span><small>${esc(tipo)}</small><p>${esc(txt)}</p><button type="button">${esc(btn)}</button>`;
-  $('pLista').prepend(el); cuenta();
+  if (enLugarDe) { el.style.minHeight = `${enLugarDe.offsetHeight}px`; enLugarDe.replaceWith(el); }   // del mismo alto: lo de debajo no sube
+  else $('pLista').prepend(el);
+  cuenta();
 }
 function cuenta() { const n = $('pLista').querySelectorAll('.tarea:not(.hecha)').length; const e = $('pCuenta'); if (e.textContent !== String(n)) { e.textContent = n; e.classList.add('salta'); setTimeout(() => e.classList.remove('salta'), 260); } }
 function estallido(b, f, color) {
@@ -29,6 +32,8 @@ async function resolver(fila) {
   estallido(b, fila.dataset.ico, getComputedStyle(fila).getPropertyValue('--k'));
   fila.classList.add('hecha'); b.textContent = 'Hecho ✓'; cuenta(); hechos++; $('vHechos').textContent = `${hechos} ${hechos === 1 ? 'resuelto' : 'resueltos'}`;
   $('pToast').innerHTML = `${ic('h01-03')}<span>${esc(fila.dataset.toast)}</span>`; $('pToast').classList.add('visible');
+  // con el dedo, el aviso siguiente entra en el sitio del resuelto: si entrara por arriba, los botones se moverían al ir a tocarlos
+  if (alDedo) { await espera(1700); $('pToast').classList.remove('visible'); if (fila.isConnected) nuevaTarea(true, fila); return; }
   await espera(1700); fila.classList.add('fuera'); $('pToast').classList.remove('visible');
   await espera(600); fila.remove(); nuevaTarea(true);
 }
@@ -55,5 +60,5 @@ window.iwPanel = ({ tareas, nombre }) => {
 };
 if (window.iwPanelPendiente) window.iwPanel(window.iwPanelPendiente);
 
-if (!reducido) new IntersectionObserver((es) => { if (es[0].isIntersecting) cicloPanel(); else panelVivo = false; }, { threshold: .35 }).observe($('ventana'));
+if (!reducido && !alDedo) new IntersectionObserver((es) => { if (es[0].isIntersecting) cicloPanel(); else panelVivo = false; }, { threshold: .35 }).observe($('ventana'));
 }

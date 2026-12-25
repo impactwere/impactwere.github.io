@@ -1,8 +1,10 @@
 // Fotografía y graba las webs de ejemplo para el escaparate de Plantillas (previa/).
-//   node previa-capturas.mjs <base de las webs por oficio> <base de esta web> [--video | --movil | --compartir] [oficio…]
+//   node previa-capturas.mjs <base de las webs por oficio> <base de esta web> [--video | --movil | --pantallas | --compartir] [oficio…]
 // Las bases son servidores locales: <base>/oficios-web/gimnasio/, <base>/dental-web/, <base>/autoescuela-web/ y <esta web>/tiendas/moda/.
 // De cada una salen previa/<oficio>.webp (1440×756), previa/<oficio>-m.webp (780×3800, el móvil) y, con --video, previa/<oficio>.mp4
-// (diez segundos bajando por la web y volviendo arriba, sin sonido). Con --compartir, en su lugar,
+// (diez segundos bajando por la web y volviendo arriba, sin sonido). Con --pantallas, previa/<oficio>-m1, -m2 y -m3.webp (780×1386): lo que
+// cabe en un móvil al abrirla y al llegar a otras dos secciones; son las que se pasan con el dedo en Plantillas y en las páginas por sector.
+// La base de las webs puede ser https://impactwere.com. Con --compartir, en su lugar,
 // marca/compartir-<página>.jpg (1200×630): el edificio de cada página, que es lo que sale al mandarla por WhatsApp. Necesita Chrome, ffmpeg y python con Pillow.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -40,6 +42,22 @@ if (resto.includes('--compartir')) {
 }
 for (const [n, url] of WEBS) {
   const f = path.join(tmp, `${n}.png`);
+  if (resto.includes('--pantallas')) {
+    const p = await abre(url, 390, 693, true);   // 9:16, como los vídeos de pie: más o menos lo que deja ver un móvil con sus barras
+    await p.evaluate(() => { document.documentElement.style.setProperty('scroll-behavior', 'auto', 'important'); for (const e of document.querySelectorAll('body *')) if (getComputedStyle(e).position === 'fixed' && e.getBoundingClientRect().top > innerHeight * .6) e.style.visibility = 'hidden'; });
+    await p.screenshot({ path: f }); webp(f, `previa/${n}-m1.webp`, 780);
+    // se recorre entera una vez, para que lo que se carga al verse esté puesto, y se para al principio de una sección
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 90)); } });
+    const sitios = await p.evaluate(() => {
+      const h = innerHeight, fin = document.documentElement.scrollHeight - h, tops = [...document.querySelectorAll('main section, main > div, main > article, body > section')].filter((e) => e.offsetHeight > 260).map((e) => Math.round(e.getBoundingClientRect().top + scrollY)).sort((a, b) => a - b);
+      const uno = tops.find((y) => y >= h * .75 && y <= fin) ?? h, dos = tops.find((y) => y >= uno + h * .75 && y <= fin) ?? Math.min(fin, uno + h); return [uno, dos];
+    });
+    for (const [i, y] of sitios.entries()) {
+      await p.evaluate((alto) => { scrollTo(0, alto); for (const e of document.querySelectorAll('body *')) if (/fixed|sticky/.test(getComputedStyle(e).position) && e.offsetHeight < 200) e.style.visibility = 'hidden'; }, y); await espera(900);
+      await p.screenshot({ path: f }); webp(f, `previa/${n}-m${i + 2}.webp`, 780);
+    }
+    console.log(n, sitios.join(' '), [1, 2, 3].map((i) => `${fs.statSync(`previa/${n}-m${i}.webp`).size >> 10} KB`).join(' · ')); await p.close(); continue;
+  }
   if (!video) {
     let p;
     if (!soloMovil) { p = await abre(url, 1440, 756, false); await p.screenshot({ path: f }); webp(f, `previa/${n}.webp`, 1440); await p.close(); }

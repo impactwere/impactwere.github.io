@@ -143,6 +143,16 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .b-lista{list-style:none;margin:0;padding:0;display:grid;gap:30px 52px;color:var(--suave);font-size:18.5px}
 .b-lista b{display:block;color:var(--tinta);font-size:22.5px;line-height:1.25;margin-bottom:6px}
 .b-lista.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* la web de ejemplo como se ve en el teléfono: tres pantallas de verdad (previa/<oficio>-m1, -m2 y -m3.webp) que se pasan con el dedo hacia el lado.
+   Solo con el móvil de pie. Cada una cabe entera debajo de la cabecera, nada la tapa y nada se mueve si no se toca (Plantillas y las páginas por sector) */
+.pantallas{display:none}
+@media (max-width:720px) and (orientation:portrait){
+  .pantallas{--orilla:max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;margin-inline:calc(-1*var(--orilla));padding-inline:var(--orilla);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--orilla);scrollbar-width:none}
+  .pantallas::-webkit-scrollbar{display:none}
+  .pantallas a{flex:none;width:min(72vw,calc((100svh - 200px)*.5625));aspect-ratio:9/16;overflow:hidden;border-radius:20px;background:var(--fondo2);box-shadow:inset 0 0 0 1px var(--linea2);scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+  .pantallas img{display:block;width:100%;height:100%;object-fit:cover}
+  .pantallas a:focus-visible{outline-offset:-4px}
+}
 /* una escena a lo ancho, que se funde con el fondo por los cuatro lados */
 .b-escena{--orilla:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 12% 84%,transparent);position:relative;-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
 .b-escena>img{width:100%;height:auto}
