@@ -17,6 +17,7 @@
     demo: ['Pedir la demo gratuita', 'nosotros.html#contacto'], contratar: ['Cómo se contrata', 'contratar.html'], plantillas: ['Ver las plantillas', 'plantillas.html'],
     servicios: ['Ver los servicios', 'servicios.html'], ejemplos: ['Abrir los ejemplos', 'plantillas.html'], seguridad: ['Ver la seguridad', 'seguridad.html'],
     mant: ['Qué incluye el mantenimiento', 'mantenimiento.html'], nosotros: ['Quiénes somos', 'nosotros.html'], panel: ['Probar el panel', 'plantillas.html#panel'],
+    sereno: ['Ver la ronda de Sereno', 'seguridad.html#sereno'],
     tel: [`Llamar al ${TEL_VISTO}`, `tel:+${TEL}`],
   };
   const OFICIOS = [
@@ -28,6 +29,8 @@
   const SABE = [
     [/\b(eres|hablo con) (un |una )?(robot|bot|persona|humano|maquina|ia)\b|inteligencia artificial/,
       'Soy un asistente automático: contesto con lo que hay en esta web. Si prefieres hablar con una persona del equipo, escríbenos por WhatsApp o llámanos.', ['wa', 'tel']],
+    [/\bsereno\b|\binformes?\b|\bronda\b/,
+      'Sereno es nuestra revisión de cada noche: repasa la seguridad y la calidad de tu web (certificado, archivos internos, enlaces, precios que da el asistente, accesibilidad…) y por la mañana tienes el informe con lo que ha mirado, lo que ha fallado y cómo se ha arreglado.\n\nRevisa y avisa; los fallos los arregla una persona del equipo. Es opcional y se añade a la cuota de mantenimiento: en tu presupuesto verás cuánto suma.', ['sereno', 'mant', 'wa']],
     [/persona|humano|alguien del equipo|hablar con (vosotros|alguien|un)|llamar|llamada|telefono|numero|contact|correo|email|whatsapp vuestro/,
       `Claro. Hablas siempre con quien lo construye:\n• WhatsApp o teléfono: ${TEL_VISTO}\n• Correo: impactwere@gmail.com\nPrimera respuesta en 24 h laborables como máximo.`, ['wa', 'tel', ['Ir al formulario', 'nosotros.html#contacto']]],
     [/precio|cuanto (cuesta|vale|cobra|sale|es|seria|costaria)|tarifa|presupuesto|coste|cuesta|caro|barato|economic|cuota|dinero|euros|€/,

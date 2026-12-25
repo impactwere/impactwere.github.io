@@ -1333,6 +1333,7 @@ def mueve():
 
 # el resto de la calle: los edificios de cada página y las tiendas con los colores de su web de ejemplo
 exec(compile(open(os.path.join(AQUI, 'barrio.py'), encoding='utf-8').read(), 'barrio.py', 'exec'))
+exec(compile(open(os.path.join(AQUI, 'sereno.py'), encoding='utf-8').read(), 'sereno.py', 'exec'))      # la ronda de Seguridad y Calidad
 
 if FIGURA:
     figuras()

@@ -188,6 +188,19 @@ Si cambia el ancho de un edificio, cambian `SITIOS` en `barrio.py`, `CENTRO` en 
 
 Para añadir un oficio a la portada: su función `of_<nombre>()` en `3d/calle.py`, su movimiento en `mueve()`, sus dos renders y su entrada en `PLANTILLAS` y `DEMOS`.
 
+### Sereno: la ronda de Seguridad y Calidad
+
+El extra de mantenimiento se explica con una calle propia de cinco casas (`3d/sereno.py`, VISTA=sitio:ronda) y el robot de la casa con
+gorra, farol y llaves (FIGURA=sereno). Cada puerta es **una comprobación que Sereno hace de verdad**; si se cambia una, se cambia en la
+placa, en el informe y en el texto alternativo a la vez. La que está bien se enciende («encender la luz», el gesto de siempre), una falla y
+se queda en ámbar, y al amanecer se arregla y vuelve a pasar. Debajo, una línea cuenta lo que está mirando y el informe está siempre entero.
+
+- Se juega una vez, al llegar, y otra con el botón. Sin guion, con movimiento reducido o al acabar se ve lo mismo: la mañana, con todo hecho.
+- En el teléfono la cámara va con él: se ve una casa y media y pasa la calle.
+- Tres luces de la misma calle (`render/sereno/apagada`, `noche`, `manana`) y tres posturas; el nombre de cada puerta es texto de la página.
+  Se rehacen con `python 3d/sereno-web.py <carpeta>`, que apunta las medidas en `css/sereno.css`. Los estados, en `js/sereno.js`.
+- No decir que bloquea ataques, que vigila las 24 horas ni cuánto cuesta. La noche es de ejemplo y se dice.
+
 ## Referencias
 
 La vista de frente y las verticales rectas vienen del cine de Wes Anderson y de las maquetas de escaparate; las figuras, de los muñecos

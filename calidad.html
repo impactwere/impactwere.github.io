@@ -53,7 +53,9 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <meta property="og:url" content="https://impactwere.com/calidad.html">
 <link rel="canonical" href="https://impactwere.com/calidad.html">
 <link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/sereno.css">
 <script src="js/presenta.js" defer></script>
+<script src="js/sereno.js" defer></script>
 <script src="js/extras.js" defer></script>
 </head>
 <body class="pagina-calidad">
@@ -101,7 +103,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#lista">Los seis apartados<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#video">Vídeo</a><a href="#legal">Legal</a><a href="#negocio">Según tu negocio</a><a href="#accesible">Accesible</a><a href="#privada">Privada y rápida</a><a href="#diseno">Diseño sin ruido</a><a href="#demos">Demos honestas</a><a href="#protocolo">El protocolo</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#video">Vídeo</a><a href="#legal">Legal</a><a href="#negocio">Según tu negocio</a><a href="#accesible">Accesible</a><a href="#privada">Privada y rápida</a><a href="#diseno">Diseño sin ruido</a><a href="#demos">Demos honestas</a><a href="#protocolo">El protocolo</a><a href="#sereno">Sereno</a></div></nav>
 
   <!-- el vídeo de esta página, con el reproductor de la portada (js/presenta.js) -->
   <section class="b-sec" id="video" aria-labelledby="videoT">
@@ -198,6 +200,37 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
         <p class="p-hojas-n"><span data-doc="calidad">20 páginas · 0,5 MB</span></p>
       </div>
       <a class="p-hojas" href="documentos/ImpactWere-Protocolo-de-calidad.pdf" target="_blank" rel="noopener" tabindex="-1"><img src="documentos/calidad-1.webp" width="512" height="725" alt="Portada y dos páginas del protocolo de calidad" loading="lazy" decoding="async"><img src="documentos/calidad-2.webp" width="512" height="725" alt="" loading="lazy" decoding="async"><img src="documentos/calidad-3.webp" width="512" height="725" alt="" loading="lazy" decoding="async"></a>
+    </div>
+  </section>
+
+  <!-- Sereno: la revisión de cada noche, puerta por puerta (css/sereno.css, js/sereno.js, renders de 3d/sereno.py). Sin guion se ve la mañana, con todo hecho -->
+  <section class="b-sec s-ronda" id="sereno" aria-labelledby="serenoT">
+    <div class="env"><div class="b-cab"><h2 id="serenoT">Sereno comprueba que siga así</h2><p class="b-dice">Una web cambia cada semana: un precio, una foto, un texto. Cada noche Sereno vuelve a pasar la revisión, puerta por puerta, y por la mañana tienes el informe.</p></div></div>
+    <div class="s-calle" id="sCalle" role="img" aria-label="Una calle con cinco puertas. En la placa de cada una se lee lo que Sereno comprueba: enlaces, móvil, precios, accesibilidad y textos legales. Sereno, el robot de ImpactWere con gorra y farol, espera junto a la del medio.">
+      <div class="s-plano" aria-hidden="true">
+        <picture class="s-noche"><source type="image/avif" srcset="render/sereno/apagada-2000.avif 2000w, render/sereno/apagada.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/apagada.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture>
+        <i class="s-farol"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i>
+        <ul><li class="s-puerta" data-n="0"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Enlaces</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="1"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Móvil</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta falla" data-n="2"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Precios</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="3"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Accesibilidad</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="4"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Textos legales</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li></ul>
+        <picture class="s-dia"><source type="image/avif" srcset="render/sereno/manana-2000.avif 2000w, render/sereno/manana.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/manana.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture>
+        <span class="s-robot"><img class="anda" src="render/sereno/anda.webp" alt="" loading="lazy" decoding="async"><img class="mira" src="render/sereno/mira.webp" alt="" loading="lazy" decoding="async"><img class="frente" src="render/sereno/frente.webp" alt="" loading="lazy" decoding="async"></span>
+      </div>
+    </div>
+    <div class="env s-pie"><p class="s-dice" id="sDice" aria-hidden="true">Todo en orden. El informe está listo.</p><button type="button" class="s-ya" id="sYa" hidden>Ver la ronda otra vez</button></div>
+    <div class="env s-abajo">
+      <div class="s-parte">
+        <h3>El informe de la mañana</h3>
+        <ol><li data-n="0"><p><time>02:52</time><span><b>Enlaces</b>Todos abren y ninguna página da error.</span><em>Bien</em></p></li><li data-n="1"><p><time>02:58</time><span><b>Móvil</b>Ni textos cortados ni botones demasiado pequeños.</span><em>Bien</em></p></li><li data-n="2"><p><time>03:05</time><span><b>Precios</b>El asistente dice 12&nbsp;€ y la web, 14&nbsp;€.</span><em class="mal">Falla</em></p><p class="s-arreglo"><time>08:55</time><span>Corregimos el asistente y Sereno vuelve a preguntarle.</span><em>Resuelto</em></p></li><li data-n="3"><p><time>03:17</time><span><b>Accesibilidad</b>Buen contraste, y cada imagen y cada botón con su nombre.</span><em>Bien</em></p></li><li data-n="4"><p><time>03:26</time><span><b>Textos legales</b>El aviso legal y la privacidad están en todas las páginas.</span><em>Bien</em></p></li></ol>
+        <p class="s-total">Cinco comprobaciones, un fallo y ninguno pendiente.</p>
+      </div>
+      <div class="s-lado">
+        <ul class="b-lista">
+          <li><b>Mira más que la vigilancia</b>La revisión de cada hora dice si tu web responde. Sereno, si está bien.</li>
+          <li><b>Lo arregla una persona</b>Sereno encuentra el fallo. Lo confirmamos, lo corregimos y él vuelve a pasar.</li>
+          <li><b>Se añade al mantenimiento</b>Es opcional y va aparte de la cuota. En tu <a href="contratar.html">presupuesto</a> verás cuánto suma.</li>
+        </ul>
+        <p class="s-otra">La misma noche revisa también <a href="seguridad.html#sereno">la seguridad</a>: certificado, código ajeno, archivos internos, asistente y formularios.</p>
+        <p class="s-otra">Es una noche de ejemplo. Sereno revisa y avisa: no es un cortafuegos ni bloquea ataques. Los arreglos siguen los plazos de tu mantenimiento. Una vez por semana mide además cuánto tarda en abrir tu web, cuánto pesa y cuántos días le quedan al certificado.</p>
+      </div>
     </div>
   </section>
 </main>

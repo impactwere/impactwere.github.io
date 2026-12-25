@@ -546,6 +546,36 @@ const PERSONAS = {
     }
   }],
   // ---------------------------------------------------------------------------------------------
+  sereno: ['Carmen baja hasta Sereno en Seguridad y en Calidad: ve la ronda entera, la repite y lee el informe', async (b) => {
+    const estado = (p) => p.evaluate(() => { const c = document.getElementById('sCalle'), n = (s) => c.querySelectorAll(s).length; return { quieta: !c.matches('.espera,.ronda'), hechas: n('.s-puerta.hecha'), mal: n('.s-puerta.mal'), dice: document.getElementById('sDice').innerText.trim(), dia: +getComputedStyle(c.querySelector('.s-dia')).opacity }; });
+    for (const [pag, ancho, alto] of [['seguridad', 390, 664], ['calidad', 1366, 768]]) {
+      const p = await pestana(b, { ancho, alto });
+      await abre(p, pag, '#sereno');
+      const l = await p.evaluate(() => { const t = (s) => [...document.querySelectorAll(s)].map((e) => e.textContent.trim()); return { placas: t('.s-placa span'), filas: t('.s-parte li b'), estados: t('.s-parte em') }; });
+      ok(l.placas.length === 5 && l.placas.join() === l.filas.join(), `${pag}: las cinco puertas son las cinco líneas del informe`, JSON.stringify(l));
+      ok(l.estados.filter((x) => x === 'Falla').length === 1 && l.estados.includes('Resuelto'), 'el informe dice qué falla y que está resuelto', l.estados.join());
+      await p.evaluate(() => document.getElementById('sCalle').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      ok(await llega(p, () => document.querySelector('#sCalle .s-puerta.mal'), 20000), 'Sereno sale solo y una puerta se queda en ámbar', JSON.stringify(await estado(p)));
+      ok(await p.evaluate(() => { const c = document.querySelector('.s-puerta.mal .s-placa').getBoundingClientRect(), r = document.querySelector('.s-robot .mira').getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && r.left >= 0 && r.left < innerWidth; }), 'se ven a la vez la placa que falla y Sereno');
+      await foto(p, `${pag}-falla`);
+      ok(await llega(p, () => !document.getElementById('sCalle').matches('.espera,.ronda'), 30000), 'la ronda acaba', JSON.stringify(await estado(p)));
+      let e = await estado(p); ok(e.hechas === 5 && !e.mal && e.dia === 1 && /en orden/.test(e.dice), 'de día, con las cinco puertas bien', JSON.stringify(e));
+      await foto(p, `${pag}-final`);
+      ok(await p.evaluate(() => [...document.querySelectorAll('.s-placa')].every((x) => x.scrollWidth <= x.clientWidth + 1) && document.documentElement.scrollWidth <= innerWidth), 'ninguna placa cortada y nada se sale');
+      await toca(p, '#sYa'); await espera(1500); await toca(p, '#sYa');      // con prisa: dos veces, a medias
+      ok(await llega(p, () => document.getElementById('sCalle').matches('.ronda') && !document.querySelector('.s-puerta.mal'), 4000), 'el botón la empieza otra vez');
+      ok(await llega(p, () => !document.getElementById('sCalle').matches('.espera,.ronda'), 40000), 'y vuelve a acabar', JSON.stringify(await estado(p)));
+      e = await estado(p); ok(e.hechas === 5 && !e.mal, 'con todo en su sitio', JSON.stringify(e));
+      sinErrores(p, `en ${pag}`); await p.close();
+    }
+    for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
+      const p = await pestana(b, { ancho: 390, alto: 664, ...op });
+      await p.goto(`${base}/seguridad.html#sereno`, { waitUntil: 'load', timeout: 60000 }); await espera(800);
+      const v = await p.$eval('#sereno', (s) => { const o = (q) => getComputedStyle(s.querySelector(q)).opacity; return { dia: o('.s-dia'), sereno: o('.s-robot .frente'), boton: getComputedStyle(s.querySelector('#sYa')).display, filas: s.querySelectorAll('.s-parte li').length }; });
+      ok(v.dia === '1' && v.sereno === '1' && v.boton === 'none' && v.filas === 5, `${caso} se ve la mañana, con el informe entero`, JSON.stringify(v));
+      await p.close();
+    }
+  }],
   piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web e intenta hacer trampa', (b) => tocaPiezas(b, 390, 664)],
   piezaspc: ['Y Tomás hace lo mismo en el ordenador', (b) => tocaPiezas(b, 1366, 768)],
   // ---------------------------------------------------------------------------------------------
