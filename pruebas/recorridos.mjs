@@ -576,6 +576,30 @@ const PERSONAS = {
       await p.close();
     }
   }],
+  lista: ['Pablo sigue la lista de Sereno: la para, cambia de apartado, pulsa un caso y ve el vídeo', async (b) => {
+    const dice = (p) => p.$eval('#sCuenta', (e) => e.textContent), marcados = (p) => p.$$eval('#sCasos .hecho', (l) => l.length);
+    for (const [pag, ancho, alto, total] of [['seguridad', 1366, 768, 282], ['calidad', 390, 664, 54]]) {
+      const p = await pestana(b, { ancho, alto }); await abre(p, pag);
+      ok(await p.$$eval('.s-tabs button', (l) => l.reduce((n, x) => n + +x.textContent.match(/\d+$/)[0], 0)) === total, `${pag}: los apartados suman ${total} casos`);
+      const v = await p.evaluate(() => { const l = [...document.querySelectorAll('a[data-grupo]')], x = l.find((e) => e.dataset.grupo === 'web') || l.at(-1); x.scrollIntoView({ block: 'center', behavior: 'instant' }); return x.dataset.grupo; });
+      await toca(p, `a[data-grupo="${v}"]`);
+      ok(await llega(p, (g) => document.querySelector('.s-tabs [aria-pressed="true"]').dataset.g === g && document.querySelectorAll('#sCasos .hecho').length > 1, 40000, v), 'desde un apartado, «Verlos» abre sus casos y Sereno los va repasando', await dice(p));
+      await toca(p, '#sPara'); await espera(1500); const n = await marcados(p); await espera(3500);
+      ok(await marcados(p) === n && await p.$eval('#sPara', (e) => e.textContent) === 'Seguir', 'con «Parar» se queda donde está', await dice(p));
+      const nombre = await p.evaluate(() => { const x = [...document.querySelectorAll('#sCasos li')].at(-1); x.scrollIntoView({ block: 'nearest' }); x.firstChild.click(); return x.textContent; }); await espera(900);
+      ok(await p.$eval('#sFicha', (e) => e.textContent).then((t) => t.startsWith(nombre)) && await marcados(p) === n + 1, 'pulsar un caso enseña su ficha y lo marca', nombre);
+      ok(await p.evaluate(() => { const f = document.getElementById('sFicha').getBoundingClientRect(); return f.left >= 0 && f.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), 'nada se sale de la pantalla');
+      ok(await p.$eval('#serenoV video', (x) => x.paused && x.preload !== 'auto'), 'el vídeo no se descarga entero hasta que se pide');
+      await p.$eval('#serenoV', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await toca(p, '#serenoV .presenta-play');
+      ok(await llega(p, () => { const x = document.querySelector('#serenoV video'); return x.currentTime > .3 && Math.round(x.duration) === 58; }, 30000), 'el vídeo de la ronda se ve');
+      await foto(p, `${pag}-lista`); sinErrores(p, `en ${pag}`); await p.close();
+    }
+    for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
+      const p = await pestana(b, { ancho: 390, alto: 664, ...op }); await p.goto(`${base}/seguridad.html#sereno-lista`, { waitUntil: 'load', timeout: 60000 }); await espera(2500);
+      const v = await p.$eval('#sereno-lista', (s) => ({ filas: s.querySelectorAll('.s-casos li.hecho').length, ficha: s.querySelector('#sFicha h4').textContent, para: getComputedStyle(s.querySelector('#sPara')).display }));
+      ok(v.filas === 11 && v.ficha && v.para === 'none', `${caso} se lee el primer apartado, ya repasado`, JSON.stringify(v)); await p.close();
+    }
+  }],
   piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web e intenta hacer trampa', (b) => tocaPiezas(b, 390, 664)],
   piezaspc: ['Y Tomás hace lo mismo en el ordenador', (b) => tocaPiezas(b, 1366, 768)],
   // ---------------------------------------------------------------------------------------------

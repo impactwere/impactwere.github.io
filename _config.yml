@@ -4,6 +4,7 @@
 include:
   - .well-known
 exclude:
+  - verificar.json
   - pruebas
   - partes
   - tiendas/datos
@@ -26,6 +27,8 @@ exclude:
   - 3d/tiendas.py
   - 3d/reservas.mjs
   - 3d/sereno.py
+  - 3d/sereno-glb.py
+  - casos/crear.py
   - 3d/sereno-web.py
   - CLAUDE.md
   - DESIGN.md

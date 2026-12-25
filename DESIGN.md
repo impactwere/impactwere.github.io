@@ -201,6 +201,19 @@ se queda en ámbar, y al amanecer se arregla y vuelve a pasar. Debajo, una líne
   Se rehacen con `python 3d/sereno-web.py <carpeta>`, que apunta las medidas en `css/sereno.css`. Los estados, en `js/sereno.js`.
 - No decir que bloquea ataques, que vigila las 24 horas ni cuánto cuesta. La noche es de ejemplo y se dice.
 
+### Sereno, el personaje: la lista de casos
+
+Debajo de la calle, Sereno repasa **la lista de verdad** (`casos/seguridad.json` y `casos/calidad.json`, que escribe `python casos/crear.py`
+desde `context/02_Seguridad/ataques/casos`; después, `python construir.py`). Los números no se escriben a mano en ningún sitio.
+
+- Es un solo robot en 3D (`3d/sereno.glb`, `js/sereno3d.js`) al lado de una hoja de papel. Mira la fila que toca, la repasa y asiente. No habla,
+  no da saltos y no tiene bocadillos: lo que dice lo dice la hoja. Sin WebGL se queda `render/sereno/vivo.webp`, con la misma postura.
+- `js/sereno-lista.js` avanza solo un caso cada 2,6 s, únicamente a la vista, y se para con «Parar» o al pulsar un caso. Con movimiento reducido la
+  lista sale repasada y no se mueve nada. Sin guion se ve el primer apartado, ya repasado.
+- En cada apartado de la página hay una línea con su cara y cuántos casos hay detrás. Solo donde los hay: si un apartado no tiene casos, no lleva línea.
+- Es un ejemplo y lo dice. No se pone que bloquee ataques, que vigile las 24 horas ni que una web sea invulnerable.
+- El vídeo (`video/sereno*.mp4`) sale de `Marca/videos/sereno` del repositorio común.
+
 ## Referencias
 
 La vista de frente y las verticales rectas vienen del cine de Wes Anderson y de las maquetas de escaparate; las figuras, de los muñecos

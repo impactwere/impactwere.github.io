@@ -2,11 +2,10 @@
    No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, al enfocarlo o pulsarlo,
    empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js).
    En Seguridad y Calidad, además, las secciones del vídeo se pulsan (#presentaCaps; data-s es el segundo en que empieza cada una). */
-(() => {
-  const caja = document.getElementById('presentaV');
-  const video = document.getElementById('presentaVideo');
-  const boton = document.getElementById('presentaPlay');
-  if (!caja || !video || !boton) return;
+for (const caja of document.querySelectorAll('.presenta-v')) (() => {   // en Seguridad y Calidad hay dos: el del protocolo y el de Sereno
+  const video = caja.querySelector('video');
+  const boton = caja.querySelector('.presenta-play');
+  if (!video || !boton) return;
   const prepara = (nivel) => { if (video.preload !== 'auto' && video.preload !== nivel) video.preload = nivel; };
   if (!navigator.connection?.saveData && 'IntersectionObserver' in window) {
     const cerca = new IntersectionObserver((es) => { if (es[0].isIntersecting) { prepara('metadata'); cerca.disconnect(); } }, { rootMargin: '80px 0px' });
@@ -15,6 +14,7 @@
   for (const ev of ['pointerdown', 'focusin']) caja.addEventListener(ev, () => prepara('auto'), { passive: true });
   const arranca = () => {
     prepara('auto');
+    for (const otro of document.querySelectorAll('.presenta-v.suena video')) if (otro !== video) otro.pause();
     caja.classList.add('suena', 'cargando');
     video.controls = true;
     const p = video.play();
@@ -24,7 +24,7 @@
   video.addEventListener('playing', () => caja.classList.remove('cargando'));
   video.addEventListener('ended', () => { caja.classList.remove('suena'); video.controls = false; boton.focus({ preventScroll: true }); });
 
-  const caps = [...document.querySelectorAll('#presentaCaps button')], desde = (b) => Number(b.dataset.s);
+  const caps = caja.id === 'presentaV' ? [...document.querySelectorAll('#presentaCaps button')] : [], desde = (b) => Number(b.dataset.s);
   if (!caps.length) return;
   for (const b of caps) b.addEventListener('click', () => {
     const salta = () => { video.currentTime = desde(b); };

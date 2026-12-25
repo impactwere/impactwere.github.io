@@ -48,7 +48,7 @@ def csp(html):
         huellas.append("'sha256-" + base64.b64encode(hashlib.sha256(cuerpo.encode('utf-8')).digest()).decode() + "'")
     guiones = ' '.join(["'self'", *dict.fromkeys(huellas)])
     return ("default-src 'self'; script-src " + guiones + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-            "media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; "
+            "media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; "
             "object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests")
 
 

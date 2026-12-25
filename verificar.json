@@ -1,0 +1,18 @@
+{
+  "demo": false,
+  "demos": [
+    "tiendas/moda/",
+    "tiendas/alimentacion/",
+    "tiendas/perfumeria/",
+    "tiendas/suplementos/",
+    "tienda/",
+    "suplementacion/",
+    "propuestas/"
+  ],
+  "asistente": {
+    "pagina": "index.html",
+    "abrir": "#muAs",
+    "entrada": "#muTxt"
+  },
+  "_nota": "Web de la empresa: no es una demo, pero lleva demos dentro (las de «demos», que sí tienen que ir con noindex y su aviso)."
+}
