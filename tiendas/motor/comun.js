@@ -1556,6 +1556,9 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     // ---- comprar con servidor: el pedido lo crea, lo numera y lo guarda el servidor, y aquí solo se da por hecho con su respuesta
     // qué formas de pago tiene la tienda ahora mismo ({ real, pruebas, pagos }); null = no contesta
     async cobros() { if (!API) return { real: false, pagos: C.pagos }; if (cobrosCache) return cobrosCache; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); cobrosCache = { real: d.pagoReal === 'redsys', pruebas: !!d.pagoPruebas, pagos: Array.isArray(d.pagos) ? C.pagos.filter((k) => d.pagos.includes(k)) : C.pagos }; } catch { return null; } return cobrosCache; },
+    async pedidoDeEnlace(tk) { // el pedido que abre el enlace del correo
+      if (!API) return { msg: 'Sin servidor no se puede abrir.' }; try { const r = await fetch(`${API}/pedido-ver`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ tk }) }); const d = await r.json().catch(() => ({})); return r.ok && d.ped ? { ped: d.ped } : { msg: d.error || 'No se ha podido abrir. Inténtalo de nuevo en un momento.', red: r.status >= 500 }; } catch { return { msg: 'No hay conexión con la tienda.', red: true }; }
+    },
     async compraServidor(ruta, datos, extra = {}) { // ruta: «pedido» (contra reembolso, transferencia…) o «pago» (en la página del banco)
       if (!API) return { ok: false, msg: 'Sin servidor no se puede comprar.' }; const pr = preparaPedido(datos); if (!pr) return { ok: false, revisa: true, msg: 'No se ha podido hacer el pedido: revisa tu bolsa.' };
       try { await subeYa(); const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ pedido: pr.ped, ...extra }) }); const d = await r.json().catch(() => ({}));

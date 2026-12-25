@@ -867,6 +867,8 @@ def privacidad_portal(c, prof):
 def cfg_js(c):
     quita = {"iconoMovil", "bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
     d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.com/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
+    carp = os.path.join(RAIZ, c["carpeta"], "arte", "correo"); dib = sorted(f[:-4] for f in os.listdir(carp) if f.endswith(".png")) if os.path.isdir(carp) else []
+    if dib: d["dibujosCorreo"] = dib  # los del camión que llevan los correos (tiendas/dibujos-correo.mjs)
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
 def escaparate(c):

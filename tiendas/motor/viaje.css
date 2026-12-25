@@ -104,3 +104,9 @@
 @keyframes cm-llena{from{transform:scaleY(0)}}
 @keyframes rg-tapa{0%{transform:none}35%{transform:rotate(-38deg) translateY(-5px)}70%{transform:rotate(-30deg) translateY(-4px)}100%{transform:none}}
 @keyframes rg-sale{from{transform:translateY(-18px) scale(.7);opacity:0}}
+/* el pedido abierto desde el correo */
+.seg-p .cu-prog{margin:18px 0 20px}.seg-l{list-style:none;margin:0 0 6px;padding:0;text-align:left}
+.seg-l li{display:grid;grid-template-columns:60px 1fr auto;column-gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--linea)}
+.seg-l .mini{grid-row:span 2;width:60px;height:60px;padding:0}.seg-l .cu-pn{text-align:left;align-self:end}.seg-l small{grid-column:2;color:var(--suave);align-self:start}.seg-l b{grid-column:3;grid-row:1/span 2;white-space:nowrap}
+.seg-t{text-align:left;border-top:1px solid var(--linea);padding-top:10px}
+.seg-p .cu-seg{margin:0 auto 14px}.gracias .seg-t .nota{margin:6px 0 0;max-width:none}.seg-p .gr-ayuda{margin-top:18px}
