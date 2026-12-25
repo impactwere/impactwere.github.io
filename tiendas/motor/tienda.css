@@ -1281,3 +1281,6 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 }
 /* móvil tumbado: la cabecera en una sola fila, para que quede pantalla para los productos */
 @media (max-height:520px) and (min-width:641px){.cab-f{flex-wrap:nowrap;padding-block:6px}#fBusca{order:0;flex:1 1 0;max-width:420px}.logo{flex:none}.cats.compacto button{padding-block:7px;min-height:44px}}
+@media (max-width:700px){.modal-c:has(.ficha.f2){padding:18px}.ficha .compra{bottom:-18px;margin-inline:-18px;padding-inline:18px}} /* la barra de compra, pegada al borde: por debajo asomaban los sabores */
+.error.no-pago:not([hidden]){margin:0 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--oferta) 9%,var(--fondo));border:1px solid color-mix(in srgb,var(--oferta) 35%,transparent);line-height:1.45}
+.compra-m #mTit{scroll-margin-top:16px}
