@@ -1,7 +1,7 @@
 /* Los modelos 3D arrancan cuando la página ya se ha pintado: three.js pesa y, si se ejecuta antes, retrasa lo primero que se ve.
    Uso: <script type="module" src="js/tarde.js" data-modulos="movil3d,objeto3d"></script> */
 const cuales = (document.querySelector('script[data-modulos]')?.dataset.modulos || '').split(',').filter(Boolean);
-if (document.querySelector('[data-sereno]')) cuales.push('sereno3d');   // el pie, que lleva esta línea, es el mismo en todas las páginas
+if (document.querySelector('[data-nightwere]')) cuales.push('nightwere3d');   // el pie, que lleva esta línea, es el mismo en todas las páginas
 const carga = () => {
   if (document.hidden) {
     document.addEventListener('visibilitychange', carga, { once: true });
@@ -12,7 +12,7 @@ const carga = () => {
   const cargarModulo = (m) => import(`./${m}.js`).catch(() => { /* sin 3D se quedan las imágenes de reserva */ });
   for (const modulo of cuales) {
     // Si el modelo está más abajo (el robot del pie, el móvil de la portada), la librería espera a que el lector se acerque.
-    const objetos = document.querySelectorAll({ objeto3d: '[data-3d]', movil3d: '#escenario', sereno3d: '[data-sereno]' }[modulo] || 'body');
+    const objetos = document.querySelectorAll({ objeto3d: '[data-3d]', movil3d: '#escenario', nightwere3d: '[data-nightwere]' }[modulo] || 'body');
     if (!('IntersectionObserver' in window) || !objetos.length) {
       cargarModulo(modulo);
       continue;

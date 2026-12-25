@@ -1,9 +1,9 @@
-/* La lista que repasa Sereno, en Seguridad y en Calidad (#sereno-lista). Los casos llegan de casos/*.json al acercarse; en la página ya está
-   escrito el primer apartado, repasado, que es lo que se ve sin guion. Al llegar, Sereno (js/sereno3d.js) va caso por caso: mira la fila, la
+/* La lista que repasa NightWere, en Seguridad y en Calidad (#nightwere-lista). Los casos llegan de casos/*.json al acercarse; en la página ya está
+   escrito el primer apartado, repasado, que es lo que se ve sin guion. Al llegar, NightWere (js/nightwere3d.js) va caso por caso: mira la fila, la
    repasa y asiente. Se para con el botón, al pulsar un caso o al salir de la pantalla. Con movimiento reducido no avanza solo. */
 (() => {
-  const caja = $('sereno-lista'); if (!caja) return;
-  const lista = $('sCasos'), ficha = $('sFicha'), cuenta = $('sCuenta'), para = $('sPara'), vivo = caja.querySelector('[data-sereno]'), tabs = [...caja.querySelectorAll('.s-tabs button')];
+  const caja = $('nightwere-lista'); if (!caja) return;
+  const lista = $('sCasos'), ficha = $('sFicha'), cuenta = $('sCuenta'), para = $('sPara'), vivo = caja.querySelector('[data-nightwere]'), tabs = [...caja.querySelectorAll('.s-tabs button')];
   const CALIDAD = caja.dataset.casos.includes('calidad'), QUE = CALIDAD ? 'Qué pasaría' : 'Qué intenta', FRE = CALIDAD ? ['Pasa a menudo', 'Pasa a veces', 'Pasa poco'] : ['Ataque muy frecuente', 'Ataque habitual', 'Ataque poco común'];
   const V = lista.querySelector('svg').outerHTML, PASO = 2600;
   let D = null, g = null, en = -1, anda = false, reloj = 0, dentro = false;
@@ -12,8 +12,8 @@
   const filas = () => [...lista.children];
 
   function pintaFicha(c) {
-    const h = nodo('h4', c[0]), a = nodo('p'), b = nodo('p'); a.append(nodo('b', QUE), c[1]); b.append(nodo('b', c[4] ? 'Qué se revisa' : 'Qué hace Sereno'), c[2]);
-    ficha.replaceChildren(h, a, b, nodo('p', FRE[c[3]] + (c[4] ? '. Lo mira una persona, y Sereno avisa cuando toca.' : '.'), 's-fre'));
+    const h = nodo('h4', c[0]), a = nodo('p'), b = nodo('p'); a.append(nodo('b', QUE), c[1]); b.append(nodo('b', c[4] ? 'Qué se revisa' : 'Qué hace NightWere'), c[2]);
+    ficha.replaceChildren(h, a, b, nodo('p', FRE[c[3]] + (c[4] ? '. Lo mira una persona, y NightWere avisa cuando toca.' : '.'), 's-fre'));
   }
   function pintaCuenta() { const n = hechos[g.id].size; cuenta.textContent = n >= g.c.length ? `${g.n}: ${n} de ${g.c.length}, repasado` : `${g.n}: ${n} de ${g.c.length}`; }
   function pintaGrupo(id) {
@@ -27,17 +27,17 @@
     en = i; const l = filas(), f = l[i]; if (!f) return;
     for (const x of l) x.firstChild.removeAttribute('aria-current'); f.firstChild.setAttribute('aria-current', 'true');
     const arriba = f.offsetTop - lista.offsetTop, hasta = arriba - lista.clientHeight * .36; lista.scrollTo({ top: Math.max(0, hasta), behavior: reducido ? 'auto' : 'smooth' });
-    pintaFicha(g.c[i]); vivo.sereno?.pon('mira'); vivo.sereno?.mira(f);
+    pintaFicha(g.c[i]); vivo.nightwere?.pon('mira'); vivo.nightwere?.mira(f);
   }
-  function hecho(i) { hechos[g.id].add(i); filas()[i]?.classList.add('hecho'); vivo.sereno?.gesto('si'); pintaCuenta(); }
+  function hecho(i) { hechos[g.id].add(i); filas()[i]?.classList.add('hecho'); vivo.nightwere?.gesto('si'); pintaCuenta(); }
 
   const sigue = () => { clearTimeout(reloj); if (anda && dentro && !document.hidden) reloj = setTimeout(paso, en < 0 ? 300 : PASO * .55); };
   function paso() {
     const i = g.c.findIndex((_, k) => k > en && !hechos[g.id].has(k)), q = i < 0 ? g.c.findIndex((_, k) => !hechos[g.id].has(k)) : i;
-    if (q < 0) { const k = D.grupos.findIndex((x) => x.id === g.id), otro = D.grupos.slice(k + 1).concat(D.grupos.slice(0, k)).find((x) => (hechos[x.id]?.size || 0) < x.c.length); if (!otro) { pon(false); vivo.sereno?.pon('bien'); return; } pintaGrupo(otro.id); return sigue(); }
+    if (q < 0) { const k = D.grupos.findIndex((x) => x.id === g.id), otro = D.grupos.slice(k + 1).concat(D.grupos.slice(0, k)).find((x) => (hechos[x.id]?.size || 0) < x.c.length); if (!otro) { pon(false); vivo.nightwere?.pon('bien'); return; } pintaGrupo(otro.id); return sigue(); }
     mira(q); clearTimeout(reloj); reloj = setTimeout(() => { hecho(q); sigue(); }, PASO * .45);
   }
-  function pon(si) { anda = si; para.textContent = si ? 'Parar' : 'Seguir'; ficha.setAttribute('aria-live', si ? 'off' : 'polite'); if (si) sigue(); else { clearTimeout(reloj); vivo.sereno?.pon('quieto'); } }
+  function pon(si) { anda = si; para.textContent = si ? 'Parar' : 'Seguir'; ficha.setAttribute('aria-live', si ? 'off' : 'polite'); if (si) sigue(); else { clearTimeout(reloj); vivo.nightwere?.pon('quieto'); } }
 
   async function empieza() {
     try { const r = await fetch(caja.dataset.casos); if (!r.ok) return; D = await r.json(); } catch { return; }

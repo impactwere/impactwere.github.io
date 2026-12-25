@@ -1,7 +1,7 @@
 # Sereno como personaje articulado: el robot de la casa (robot.glb) con gorra de plato, farol y llaves, sin bocadillo, antena ni propulsor.
-#   blender -b --factory-startup --python 3d/sereno-glb.py            escribe 3d/sereno.glb
+#   blender -b --factory-startup --python 3d/nightwere-glb.py            escribe 3d/nightwere.glb
 # Las piezas nuevas cuelgan de las articulaciones del robot: «Gorra» de la cabeza, «Farol» de la mano derecha y «Llaves» del cuerpo.
-# No lleva animaciones: las pone js/sereno3d.js, que también usa el vídeo (Marca/videos/sereno).
+# No lleva animaciones: las pone js/nightwere3d.js, que también usa el vídeo (Marca/videos/nightwere).
 import bmesh, bpy, math, os
 from mathutils import Matrix, Vector
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -126,5 +126,5 @@ def junta(padre, prefijo):
 
 for p, n in ((G, 'Gorra'), (F, 'Farol'), (L, 'Llave')): junta(p, n)
 por['Robot'].name = 'Sereno'
-bpy.ops.export_scene.gltf(filepath=os.path.join(AQUI, 'sereno.glb'), export_format='GLB', export_animations=False, export_apply=False, export_yup=True)
-print('BIEN', os.path.getsize(os.path.join(AQUI, 'sereno.glb')))
+bpy.ops.export_scene.gltf(filepath=os.path.join(AQUI, 'nightwere.glb'), export_format='GLB', export_animations=False, export_apply=False, export_yup=True)
+print('BIEN', os.path.getsize(os.path.join(AQUI, 'nightwere.glb')))

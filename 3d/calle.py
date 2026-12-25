@@ -1333,7 +1333,8 @@ def mueve():
 
 # el resto de la calle: los edificios de cada página y las tiendas con los colores de su web de ejemplo
 exec(compile(open(os.path.join(AQUI, 'barrio.py'), encoding='utf-8').read(), 'barrio.py', 'exec'))
-exec(compile(open(os.path.join(AQUI, 'sereno.py'), encoding='utf-8').read(), 'sereno.py', 'exec'))      # la ronda de Seguridad y Calidad
+exec(compile(open(os.path.join(AQUI, 'ronda.py'), encoding='utf-8').read(), 'ronda.py', 'exec'))      # la ronda de Seguridad y Calidad
+exec(compile(open(os.path.join(AQUI, 'fallos.py'), encoding='utf-8').read(), 'fallos.py', 'exec'))      # los cinco fallos de nightwere.html
 
 if FIGURA:
     figuras()

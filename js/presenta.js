@@ -2,7 +2,7 @@
    No pesa al abrir la página: al acercarse a la pantalla pide solo los datos del vídeo y, al enfocarlo o pulsarlo,
    empieza a cargarlo, para que al pulsar «Ver el vídeo» arranque sin esperas. El fondo animado se para mientras suena (js/comun.js).
    En Seguridad y Calidad, además, las secciones del vídeo se pulsan (#presentaCaps; data-s es el segundo en que empieza cada una). */
-for (const caja of document.querySelectorAll('.presenta-v')) (() => {   // en Seguridad y Calidad hay dos: el del protocolo y el de Sereno
+for (const caja of document.querySelectorAll('.presenta-v')) (() => {   // en Seguridad y Calidad hay dos: el del protocolo y el de NightWere
   const video = caja.querySelector('video');
   const boton = caja.querySelector('.presenta-play');
   if (!video || !boton) return;

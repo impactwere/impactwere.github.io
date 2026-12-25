@@ -122,7 +122,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.
 - **El dossier y los protocolos (PDF) no se tocan aquí**: se escriben en `../Documentos/*.md` y `python ../Documentos/generar.py [dossier|seguridad|calidad]` deja
   el PDF, sus tres hojas (`documentos/*-1..3.webp`, `dossier/dossier-1..3.webp`) y el número de páginas (`<span data-doc="…">`) en su sitio.
-  El de Sereno se hace aparte: `python ../Documentos/sereno.py --web <carpeta de la web>` escribe `documentos/ImpactWere-Sereno.pdf` y sus tres hojas.
+  El de NightWere se hace aparte: `python ../Documentos/nightwere.py --web <carpeta de la web>` escribe `documentos/ImpactWere-NightWere.pdf` y sus tres hojas.
 - **Cada página tiene su cielo** (23 dic. 2026): `--c1`, `--c2`, `--c3` y `--fondo` por `body.pagina-…` en `css/barrio.css`. Oscuro y liso donde se lee; el color, detrás de los
   tejados. Al cambiar uno, medir el contraste de `.b-texto` y `.b-baja` con el fondo de verdad (axe no mide sobre degradados: los da por «incompletos»).
 - **Un sitio grande se lo gana quien explica algo**: el pie de Mantenimiento llevaba unos engranajes enormes que no decían nada (lo dijo el CEO) y ahora lleva un día de revisiones, hora a hora.

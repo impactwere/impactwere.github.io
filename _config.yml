@@ -26,10 +26,12 @@ exclude:
   - 3d/renders.py
   - 3d/tiendas.py
   - 3d/reservas.mjs
-  - 3d/sereno.py
-  - 3d/sereno-glb.py
+  - 3d/ronda.py
+  - 3d/nightwere-glb.py
   - casos/crear.py
-  - 3d/sereno-web.py
+  - 3d/ronda-web.py
+  - 3d/fallos.py
+  - 3d/fallos-web.py
   - CLAUDE.md
   - DESIGN.md
   - PLAN.2026-12-06-1212.md

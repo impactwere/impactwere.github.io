@@ -1,7 +1,7 @@
-/* Sereno en vivo: el robot de la casa con gorra, farol y llaves (3d/sereno.glb, hecho con 3d/sereno-glb.py).
+/* NightWere en vivo: el robot de la casa con gorra, farol y llaves (3d/nightwere.glb, hecho con 3d/nightwere-glb.py).
    Aquí está el muñeco (articulaciones, posturas y luz del farol) y su caja en la página. El mismo muñeco sale en el vídeo
-   (Marca/videos/sereno), por eso todo se calcula a partir del tiempo que se le pasa y no hay nada al azar.
-     <div class="sr-3d" data-sereno></div>   →   caja.sereno = { pon('mira'), mira(elemento|null), gesto('si'|'no'|'saluda') } */
+   (Marca/videos/nightwere), por eso todo se calcula a partir del tiempo que se le pasa y no hay nada al azar.
+     <div class="sr-3d" data-nightwere></div>   →   caja.nightwere = { pon('mira'), mira(elemento|null), gesto('si'|'no'|'saluda') } */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { entorno } from './entorno3d.js';
@@ -21,7 +21,7 @@ export const mezcla = (a, b, k) => Object.fromEntries(claves.map((c) => [c, a[c]
 
 export function muneco(modelo) {
   const n = (x) => modelo.getObjectByName(x), cuerpo = new THREE.Group(), cab = n('Cabeza'), hD = n('HombroD'), hI = n('HombroI'), farol = n('Farol'), llaves = n('Llaves'), ojos = [n('OjoD'), n('OjoI')];
-  cuerpo.add(modelo); cuerpo.name = 'SerenoCuerpo';
+  cuerpo.add(modelo); cuerpo.name = 'NightWereCuerpo';
   const llama = []; farol.traverse((o) => { if (o.isMesh && /llama/i.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set('#E8A24A'); o.material.emissive.set('#FF9A35'); llama.push(o.material); } });
   const luz = new THREE.PointLight(0xffb65c, 0, 0, 2); luz.position.set(0, -1.65, 0); farol.add(luz);
   const base = ojos.map((o) => o.scale.clone()), llBase = llaves.quaternion.clone(), cabBase = cab.quaternion.clone(), e = new THREE.Euler(), q = new THREE.Quaternion(), qp = new THREE.Quaternion();
@@ -48,7 +48,7 @@ export function muneco(modelo) {
   };
 }
 
-export async function carga(url = '3d/sereno.glb') { return muneco((await new GLTFLoader().loadAsync(url)).scene); }
+export async function carga(url = '3d/nightwere.glb') { return muneco((await new GLTFLoader().loadAsync(url)).scene); }
 
 /* ---- la caja en la página ---- */
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,7 +57,7 @@ addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') { cursor
 document.addEventListener('pointerleave', () => { cursor.x = null; });
 
 export async function monta(caja) {
-  const m = await carga(caja.dataset.sereno || undefined), gl = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const m = await carga(caja.dataset.nightwere || undefined), gl = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth <= 720 ? 1.5 : 2)); gl.outputColorSpace = THREE.SRGBColorSpace; gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02;
   const escena = new THREE.Scene(); escena.environment = await entorno(gl); escena.environmentIntensity = .62; escena.add(m.cuerpo);
   const luna = new THREE.DirectionalLight(0xc9ccff, 1.5); luna.position.set(-9, 14, 16); escena.add(luna);
@@ -87,11 +87,11 @@ export async function monta(caja) {
   const despierta = () => { if (!corre && visible && !document.hidden && !quieto) { corre = true; antes = performance.now(); requestAnimationFrame(paso); } };
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; despierta(); }, { threshold: .1 }).observe(caja);
   document.addEventListener('visibilitychange', despierta);
-  caja.addEventListener('click', () => caja.sereno.gesto('saluda'));
-  caja.sereno = {
+  caja.addEventListener('click', () => caja.nightwere.gesto('saluda'));
+  caja.nightwere = {
     pon(nombre) { const p = POSTURAS[nombre]; if (!p || p === a) return; de = ahora_; a = p; k = 0; if (quieto) { m.pon(p, 1); pinta(); } },
     mira(el) { objetivo = el || null; }, gesto(que) { gesto = { que, dura: que === 'saluda' ? 1.8 : que === 'si' ? .7 : 1 }; t0 = t; },
   };
-  caja.dispatchEvent(new CustomEvent('sereno:listo', { bubbles: true })); return m;
+  caja.dispatchEvent(new CustomEvent('nightwere:listo', { bubbles: true })); return m;
 }
-if (typeof document !== 'undefined') for (const caja of document.querySelectorAll('[data-sereno]')) monta(caja).catch(() => { /* sin WebGL se queda la imagen */ });
+if (typeof document !== 'undefined') for (const caja of document.querySelectorAll('[data-nightwere]')) monta(caja).catch(() => { /* sin WebGL se queda la imagen */ });

@@ -1,8 +1,8 @@
-/* Sereno, al final de Seguridad y de Calidad: el robot de la casa recorre de noche cinco puertas y cada una es una comprobación. La que está
+/* NightWere, al final de Seguridad y de Calidad: el robot de la casa recorre de noche cinco puertas y cada una es una comprobación. La que está
    bien se enciende; la que falla se queda en ámbar hasta que, por la mañana, se arregla.
-   Lo que se ve sin guion, con movimiento reducido o al acabar es lo mismo: la mañana, con todo hecho. js/sereno.js solo pone los estados:
+   Lo que se ve sin guion, con movimiento reducido o al acabar es lo mismo: la mañana, con todo hecho. js/nightwere.js solo pone los estados:
    .espera (aún no ha empezado) · .ronda (de noche) · --en (en qué puerta está) · .hecha y .mal en cada puerta.
-   --u son los píxeles de un metro; el plano mide 36 × 9 m y las puertas van cada 5,6 (3d/sereno.py). */
+   --u son los píxeles de un metro; el plano mide 36 × 9 m y las puertas van cada 5,6 (3d/ronda.py). */
 .s-ronda{--ambar:#FFB23E;--paso:5.6;--anda:.95s;padding-bottom:clamp(20px,4vh,48px)}
 .s-calle{--u:max(2.78vw,min(3.5vw,62px));position:relative;height:calc(10.2*var(--u));margin-top:clamp(6px,1.4vh,16px);overflow:hidden;scroll-margin:100px 0 110px;background:linear-gradient(transparent,var(--c1) 30%,var(--c2) 88%)}
 .s-calle::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#7A5FB8 8%,#D98FA6 15%,#FFB98C 24%);transition:opacity 1.4s linear}
@@ -16,13 +16,13 @@
 .s-puerta:nth-child(1){--n:0}.s-puerta:nth-child(2){--n:1}.s-puerta:nth-child(3){--n:2}.s-puerta:nth-child(4){--n:3}.s-puerta:nth-child(5){--n:4}
 .s-luz{position:absolute;inset-block:0;left:calc(var(--x) - 3.3*var(--u));width:calc(6.6*var(--u));overflow:hidden;opacity:0;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .s-luz picture{inset:0 auto auto calc(3.3*var(--u) - var(--x));width:calc(36*var(--u));height:100%}
-/* las escribe 3d/sereno-web.py: dónde caen la placa y los pies de Sereno en el render */
+/* las escribe 3d/ronda-web.py: dónde caen la placa y los pies de NightWere en el render */
 /* medidas */.s-calle{--placa-y:38.92%;--robot-h:3.013;--robot-y:calc(-0.063*var(--u));--robot-x:-15.04%}/* fin */
 .s-placa{position:absolute;z-index:3;left:calc(var(--x) - 1.9*var(--u));top:var(--placa-y);width:calc(3.8*var(--u));height:calc(.7*var(--u));display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:4px;background:#1B1636;color:#fff;font:700 clamp(15px,calc(.33*var(--u)),21px)/1 var(--d);letter-spacing:-.01em;white-space:nowrap;transition:background .25s,color .25s}
 .s-placa svg{flex:none;width:1.25em;height:1.25em;color:#5CE59A;transition:opacity .2s,scale .3s var(--sale)}
 .s-placa span{transition:translate .25s var(--sale)}
 .s-placa::after{content:"!";display:none;width:1.25em;font-weight:800;text-align:center}
-/* Sereno: pisa la acera, por delante de las casas */
+/* NightWere: pisa la acera, por delante de las casas */
 .s-robot{position:absolute;z-index:4;left:0;bottom:0;width:0;height:0;translate:calc((18 + (var(--en,2) - 2)*var(--paso) + var(--al-lado,-1.15))*var(--u)) 0}
 .s-robot img{position:absolute;bottom:var(--robot-y);left:0;height:calc(var(--robot-h)*var(--u)*1.32);width:auto;max-width:none;translate:var(--robot-x) 0;opacity:0;transform-origin:50% 86%}
 .s-robot .frente{opacity:1}
@@ -94,7 +94,7 @@
   .s-parte p{grid-template-columns:46px minmax(0,1fr) auto;gap:0 8px;font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){.s-calle *,.s-calle::before,.s-dice{transition:none!important;animation:none!important}}
-/* ---------- la lista entera: Sereno en 3D al lado del papel, repasando caso por caso (js/sereno-lista.js) ---------- */
+/* ---------- la lista entera: NightWere en 3D al lado del papel, repasando caso por caso (js/nightwere-lista.js) ---------- */
 .s-lista,.s-video{margin-top:clamp(56px,9vh,104px);scroll-margin-top:136px}
 .s-lista .b-cab h3,.s-video .b-cab h3{margin:0;font:800 clamp(30px,3.3vw,48px)/1.06 var(--d);letter-spacing:-.025em}
 .s-tabs{display:flex;flex-wrap:wrap;gap:7px;scroll-margin-top:136px;margin-top:clamp(20px,3vh,32px)}
@@ -127,11 +127,11 @@
 .s-lista>.s-otra{max-width:64ch;margin-top:22px;font-size:16.5px}
 .s-lista :is(button,ol):focus-visible{outline:3px solid #7B3FF2;outline-offset:-3px}
 .s-tabs button:focus-visible{outline-color:var(--tinta);outline-offset:3px}
-/* el PDF para enseñar (lo escribe ../Documentos/sereno.py): el mismo bloque que los protocolos, sin sección propia */
+/* el PDF para enseñar (lo escribe ../Documentos/nightwere.py): el mismo bloque que los protocolos, sin sección propia */
 .s-doc{margin-top:clamp(56px,9vh,104px);scroll-margin-top:136px}
 .s-doc h3{grid-column:1/-1;margin:0 0 clamp(10px,1.6vh,16px);font:800 clamp(30px,3.3vw,48px)/1.06 var(--d);letter-spacing:-.025em}
 .s-video .presenta-v{max-width:none;min-width:0;margin:clamp(18px,3vh,30px) 0 0;border:0;border-radius:12px}
-/* la línea de Sereno en cada apartado de la página */
+/* la línea de NightWere en cada apartado de la página */
 .s-aqui{display:flex;align-items:center;gap:12px;margin:22px 0 0;color:var(--suave)}
 .s-aqui img{flex:none;width:44px;height:44px}
 .s-aqui b{color:var(--tinta);font-variant-numeric:tabular-nums}
