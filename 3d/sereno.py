@@ -81,6 +81,7 @@ def sereno(giro, brazo, alza, lado=0):
     bpy.context.view_layer.update()
     raiz = por['Robot']
     fuera = {o for n in ('Bocadillo', 'Propulsor', 'Antena') for o in [por[n], *por[n].children_recursive]}
+    fuera |= {o for o in nuevos if o.name.startswith('PieAntena')}
     mallas = [o for o in raiz.children_recursive if o.type == 'MESH' and o not in fuera]
     mundo = {o: o.matrix_world.copy() for o in mallas}
     caja_de = lambda os_: [[f((mundo[o] @ Vector(v))[i] for o in os_ for v in o.bound_box) for i in range(3)] for f in (min, max)]
