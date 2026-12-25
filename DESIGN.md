@@ -212,7 +212,7 @@ desde `context/02_Seguridad/ataques/casos`; después, `python construir.py`). Lo
   lista sale repasada y no se mueve nada. Sin guion se ve el primer apartado, ya repasado.
 - En cada apartado de la página hay una línea con su cara y cuántos casos hay detrás. Solo donde los hay: si un apartado no tiene casos, no lleva línea.
 - Es un ejemplo y lo dice. No se pone que bloquee ataques, que vigile las 24 horas ni que una web sea invulnerable.
-- El vídeo (`video/sereno*.mp4`) sale de `Marca/videos/sereno` del repositorio común.
+- El vídeo (`video/sereno*.mp4`) sale de `Marca/videos/sereno-v2` del repositorio común.
 
 ## Referencias
 

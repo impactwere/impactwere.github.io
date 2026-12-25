@@ -590,8 +590,8 @@ const PERSONAS = {
       ok(await p.$eval('#sFicha', (e) => e.textContent).then((t) => t.startsWith(nombre)) && await marcados(p) === n + 1, 'pulsar un caso enseña su ficha y lo marca', nombre);
       ok(await p.evaluate(() => { const f = document.getElementById('sFicha').getBoundingClientRect(); return f.left >= 0 && f.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), 'nada se sale de la pantalla');
       ok(await p.$eval('#serenoV video', (x) => x.paused && x.preload !== 'auto'), 'el vídeo no se descarga entero hasta que se pide');
-      await p.$eval('#serenoV', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await toca(p, '#serenoV .presenta-play');
-      ok(await llega(p, () => { const x = document.querySelector('#serenoV video'); return x.currentTime > .3 && Math.round(x.duration) === 58; }, 30000), 'el vídeo de la ronda se ve');
+      const dura = await p.$eval('#serenoV .presenta-play', (e) => +e.textContent.match(/(\d+) s/)[1]); await p.$eval('#serenoV', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await toca(p, '#serenoV .presenta-play');
+      ok(await llega(p, (d) => { const x = document.querySelector('#serenoV video'); return x.currentTime > .3 && Math.floor(x.duration) === d; }, 30000, dura), 'el vídeo de la ronda se ve y dura lo que dice el botón');
       await foto(p, `${pag}-lista`); sinErrores(p, `en ${pag}`); await p.close();
     }
     for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
