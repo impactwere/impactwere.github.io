@@ -151,6 +151,10 @@ for (const carpeta of ['js', 'pruebas', '3d']) {
   }
 }
 
+// ---- «(?<=» y «(?<!» en una expresión: Safari no los entiende hasta iOS 16.4 y apaga el archivo entero (dic. 2026: las tiendas se quedaban sin productos)
+for (const f of [...paginas, ...['js', 'tiendas/motor', 'demo-tienda'].filter((c) => fs.existsSync(path.join(RAIZ, c))).flatMap((c) => fs.readdirSync(path.join(RAIZ, c)).filter((x) => x.endsWith('.js')).map((x) => `${c}/${x}`))])
+  if (/\(\?<[=!]/.test(lee(f))) mal(f, 'usa «(?<=» o «(?<!»: en un iPhone con iOS anterior al 16.4 el archivo no arranca');
+
 // ---- páginas a las que no llega nadie
 const enlazadas = new Set(['index.html', '404.html']);
 for (const pag of paginas) for (const m of sinComentarios(lee(pag)).matchAll(/href=["']([^"'#?]+\.html)/g)) enlazadas.add(path.posix.normalize(m[1]));
