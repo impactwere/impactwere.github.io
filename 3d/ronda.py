@@ -1,8 +1,8 @@
-# Sereno, la ronda de Seguridad y Calidad. Lo ejecuta calle.py después de barrio.py: no se lanza solo.
+# NightWere, la ronda de Seguridad y Calidad. Lo ejecuta calle.py después de barrio.py: no se lanza solo.
 #
 #   VISTA=sitio:ronda ESTADO=noche0 | noche1 | amanecer     cinco casas iguales de ancho, con una placa lisa sobre cada puerta (el texto lo pone la web)
-#   FIGURA=sereno ESTADO=noche1                             el robot de la casa con gorra, farol y llavero: anda · mira (hacia la puerta) · frente
-#   python 3d/sereno-web.py <carpeta de los renders>        los pasa a render/sereno/ y escribe las medidas en css/sereno.css
+#   FIGURA=nightwere ESTADO=noche1                             el robot de la casa con gorra, farol y llavero: anda · mira (hacia la puerta) · frente
+#   python 3d/ronda-web.py <carpeta de los renders>        los pasa a render/nightwere/ y escribe las medidas en css/nightwere.css
 PASO_RONDA = 5.6            # metros de una puerta a la siguiente
 
 
@@ -49,7 +49,7 @@ def monta_sitio(nombre):
     ronda() if nombre == 'ronda' else _monta_sitio(nombre)
 
 
-# ---------------------------------------------------------------- el robot, de sereno
+# ---------------------------------------------------------------- el robot, de nightwere
 def farol_de_mano(p, k=1.0):
     """cuelga de la mano: aro, tejadillo, cuatro cristales con su varilla y base"""
     x, y, z = p
@@ -65,7 +65,7 @@ def farol_de_mano(p, k=1.0):
         luz_punto((x, y - .16, z - .32), 26, '#FFC274', .1)
 
 
-def sereno(giro, brazo, alza, lado=0):
+def nightwere(giro, brazo, alza, lado=0):
     """el robot de la tarjeta (3d/robot.glb) mirando hacia `giro`: gorra de plato en vez de antena, el farol en la mano y las llaves al costado"""
     from mathutils import Matrix, Quaternion
     antes = set(bpy.data.objects)
@@ -121,12 +121,12 @@ def sereno(giro, brazo, alza, lado=0):
     curva([(cad.x + .05 * math.cos(t), cad.y, cad.z + .05 * math.sin(t)) for t in [math.pi * i / 8 for i in range(16)]], .008, cinta_, cerrada=True)
 
 
-if FIGURA.startswith('sereno'):
+if FIGURA.startswith('nightwere'):
     r_ = math.radians       # figuras() gira a todos 48° hacia donde andan: se descuenta
     FIGURAS = {
-        'serenoanda': (1, lambda: sereno(r_(46 - 48), 'D', r_(74))),
-        'serenomira': (1, lambda: sereno(r_(142 - 48), 'I', r_(74))),
-        'serenofrente': (1, lambda: sereno(r_(14 - 48), 'D', r_(28), r_(-62))),
+        'nightwereanda': (1, lambda: nightwere(r_(46 - 48), 'D', r_(74))),
+        'nightweremira': (1, lambda: nightwere(r_(142 - 48), 'I', r_(74))),
+        'nightwerefrente': (1, lambda: nightwere(r_(14 - 48), 'D', r_(28), r_(-62))),
     }
     _figuras = figuras
     def figuras():

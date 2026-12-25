@@ -9,7 +9,7 @@ import { navegador, pestana, espera, recorre, mide } from './barrido.mjs';
 const a = process.argv.slice(2), opcion = (n) => { const i = a.indexOf(`--${n}`); return i < 0 ? null : a[i + 1]; };
 const base = (a.find((x) => /^https?:/.test(x)) || 'http://127.0.0.1:8792').replace(/\/$/, '');
 const solo = opcion('solo')?.split(','), fotos = opcion('fotos'); if (fotos) fs.mkdirSync(fotos, { recursive: true });
-const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'calidad', 'mantenimiento', 'contratar', 'nosotros'];
+const PAGINAS = ['index', 'servicios', 'plantillas', 'seguridad', 'calidad', 'mantenimiento', 'nightwere', 'contratar', 'nosotros'];
 const resultados = [];
 let actual = null;
 const ok = (cond, texto, detalle = '') => { actual.pasos.push({ bien: !!cond, texto, detalle: cond ? '' : String(detalle).slice(0, 300) }); console.log(`  ${cond ? '✓' : '✗'} ${texto}${cond || !detalle ? '' : ` → ${String(detalle).slice(0, 200)}`}`); return !!cond; };
@@ -546,17 +546,17 @@ const PERSONAS = {
     }
   }],
   // ---------------------------------------------------------------------------------------------
-  sereno: ['Carmen baja hasta Sereno en Seguridad y en Calidad: ve la ronda entera, la repite y lee el informe', async (b) => {
+  nightwere: ['Carmen baja hasta NightWere en Seguridad y en Calidad: ve la ronda entera, la repite y lee el informe', async (b) => {
     const estado = (p) => p.evaluate(() => { const c = document.getElementById('sCalle'), n = (s) => c.querySelectorAll(s).length; return { quieta: !c.matches('.espera,.ronda'), hechas: n('.s-puerta.hecha'), mal: n('.s-puerta.mal'), dice: document.getElementById('sDice').innerText.trim(), dia: +getComputedStyle(c.querySelector('.s-dia')).opacity }; });
     for (const [pag, ancho, alto] of [['seguridad', 390, 664], ['calidad', 1366, 768]]) {
       const p = await pestana(b, { ancho, alto });
-      await abre(p, pag, '#sereno');
+      await abre(p, pag, '#nightwere');
       const l = await p.evaluate(() => { const t = (s) => [...document.querySelectorAll(s)].map((e) => e.textContent.trim()); return { placas: t('.s-placa span'), filas: t('.s-parte li b'), estados: t('.s-parte em') }; });
       ok(l.placas.length === 5 && l.placas.join() === l.filas.join(), `${pag}: las cinco puertas son las cinco líneas del informe`, JSON.stringify(l));
       ok(l.estados.filter((x) => x === 'Falla').length === 1 && l.estados.includes('Resuelto'), 'el informe dice qué falla y que está resuelto', l.estados.join());
       await p.evaluate(() => document.getElementById('sCalle').scrollIntoView({ block: 'center', behavior: 'instant' }));
-      ok(await llega(p, () => document.querySelector('#sCalle .s-puerta.mal'), 20000), 'Sereno sale solo y una puerta se queda en ámbar', JSON.stringify(await estado(p)));
-      ok(await p.evaluate(() => { const c = document.querySelector('.s-puerta.mal .s-placa').getBoundingClientRect(), r = document.querySelector('.s-robot .mira').getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && r.left >= 0 && r.left < innerWidth; }), 'se ven a la vez la placa que falla y Sereno');
+      ok(await llega(p, () => document.querySelector('#sCalle .s-puerta.mal'), 20000), 'NightWere sale solo y una puerta se queda en ámbar', JSON.stringify(await estado(p)));
+      ok(await p.evaluate(() => { const c = document.querySelector('.s-puerta.mal .s-placa').getBoundingClientRect(), r = document.querySelector('.s-robot .mira').getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && r.left >= 0 && r.left < innerWidth; }), 'se ven a la vez la placa que falla y NightWere');
       await foto(p, `${pag}-falla`);
       ok(await llega(p, () => !document.getElementById('sCalle').matches('.espera,.ronda'), 30000), 'la ronda acaba', JSON.stringify(await estado(p)));
       let e = await estado(p); ok(e.hechas === 5 && !e.mal && e.dia === 1 && /en orden/.test(e.dice), 'de día, con las cinco puertas bien', JSON.stringify(e));
@@ -570,10 +570,76 @@ const PERSONAS = {
     }
     for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
       const p = await pestana(b, { ancho: 390, alto: 664, ...op });
-      await p.goto(`${base}/seguridad.html#sereno`, { waitUntil: 'load', timeout: 60000 }); await espera(800);
-      const v = await p.$eval('#sereno', (s) => { const o = (q) => getComputedStyle(s.querySelector(q)).opacity; return { dia: o('.s-dia'), sereno: o('.s-robot .frente'), boton: getComputedStyle(s.querySelector('#sYa')).display, filas: s.querySelectorAll('.s-parte li').length }; });
-      ok(v.dia === '1' && v.sereno === '1' && v.boton === 'none' && v.filas === 5, `${caso} se ve la mañana, con el informe entero`, JSON.stringify(v));
+      await p.goto(`${base}/seguridad.html#nightwere`, { waitUntil: 'load', timeout: 60000 }); await espera(800);
+      const v = await p.$eval('#nightwere', (s) => { const o = (q) => getComputedStyle(s.querySelector(q)).opacity; return { dia: o('.s-dia'), nightwere: o('.s-robot .frente'), boton: getComputedStyle(s.querySelector('#sYa')).display, filas: s.querySelectorAll('.s-parte li').length }; });
+      ok(v.dia === '1' && v.nightwere === '1' && v.boton === 'none' && v.filas === 5, `${caso} se ve la mañana, con el informe entero`, JSON.stringify(v));
       await p.close();
+    }
+  }],
+  lista: ['Pablo sigue la lista de NightWere: la para, cambia de apartado y pulsa un caso', async (b) => {
+    const dice = (p) => p.$eval('#sCuenta', (e) => e.textContent), marcados = (p) => p.$$eval('#sCasos .hecho', (l) => l.length);
+    for (const [pag, ancho, alto, total] of [['seguridad', 1366, 768, 342], ['calidad', 390, 664, 138]]) {
+      const p = await pestana(b, { ancho, alto }); await abre(p, pag);
+      ok(await p.$$eval('.s-tabs button', (l) => l.reduce((n, x) => n + +x.textContent.match(/\d+$/)[0], 0)) === total, `${pag}: los apartados suman ${total} casos`);
+      const v = await p.evaluate(() => { const l = [...document.querySelectorAll('a[data-grupo]')], x = l.find((e) => e.dataset.grupo === 'web') || l.at(-1); x.scrollIntoView({ block: 'center', behavior: 'instant' }); return x.dataset.grupo; });
+      await toca(p, `a[data-grupo="${v}"]`);
+      ok(await llega(p, (g) => document.querySelector('.s-tabs [aria-pressed="true"]').dataset.g === g && document.querySelectorAll('#sCasos .hecho').length > 1, 40000, v), 'desde un apartado, «Verlos» abre sus casos y NightWere los va repasando', await dice(p));
+      await toca(p, '#sPara'); await espera(1500); const n = await marcados(p); await espera(3500);
+      ok(await marcados(p) === n && await p.$eval('#sPara', (e) => e.textContent) === 'Seguir', 'con «Parar» se queda donde está', await dice(p));
+      const nombre = await p.evaluate(() => { const x = [...document.querySelectorAll('#sCasos li')].at(-1); x.scrollIntoView({ block: 'nearest' }); x.firstChild.click(); return x.textContent; }); await espera(900);
+      ok(await p.$eval('#sFicha', (e) => e.textContent).then((t) => t.startsWith(nombre)) && await marcados(p) === n + 1, 'pulsar un caso enseña su ficha y lo marca', nombre);
+      ok(await p.evaluate(() => { const f = document.getElementById('sFicha').getBoundingClientRect(); return f.left >= 0 && f.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), 'nada se sale de la pantalla');
+      await foto(p, `${pag}-lista`); sinErrores(p, `en ${pag}`); await p.close();
+    }
+    for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
+      const p = await pestana(b, { ancho: 390, alto: 664, ...op }); await p.goto(`${base}/seguridad.html#nightwere-lista`, { waitUntil: 'load', timeout: 60000 }); await espera(2500);
+      const v = await p.$eval('#nightwere-lista', (s) => ({ filas: s.querySelectorAll('.s-casos li.hecho').length, ficha: s.querySelector('#sFicha h4').textContent, para: getComputedStyle(s.querySelector('#sPara')).display }));
+      ok(v.filas === 11 && v.ficha && v.para === 'none', `${caso} se lee el primer apartado, ya repasado`, JSON.stringify(v)); await p.close();
+    }
+  }],
+  fallos: ['Irene busca los cinco fallos de la calle, con el ratón, con el dedo y con el teclado, y ve el vídeo', async (b) => {
+    const estado = (p) => p.evaluate(() => ({ cuenta: document.getElementById('nCuenta').textContent, dice: document.getElementById('nDice').textContent.trim(), vistos: document.querySelectorAll('.n-sitios .visto').length, dia: +getComputedStyle(document.querySelector('.n-dia')).opacity }));
+    const luz = (p) => p.$eval('#nLuz', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    const sitio = (p, k) => p.$eval(`.f-${k} button`, (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; });
+    // en el ordenador: la luz va detrás del ratón y cada fallo se pulsa donde está
+    let p = await pestana(b, { ancho: 1366, alto: 768 }); await abre(p, 'nightwere');
+    ok(await p.evaluate(() => { const r = document.getElementById('nCalle').getBoundingClientRect(); return r.bottom <= innerHeight + 2 && r.top > document.querySelector('h1').getBoundingClientRect().bottom; }), 'el título, la explicación y la calle caben en la primera pantalla');
+    for (const k of ['llave', 'cajas', 'precio', 'candado', 'puerta']) {
+      const [x, y] = await sitio(p, k); await p.mouse.move(x, y, { steps: 6 }); await espera(900);
+      const [a, c] = await luz(p); ok(Math.hypot(a - x, c - y) < 60, `la luz llega a ${k}`, `${Math.round(a - x)}, ${Math.round(c - y)}`);
+      if (k === 'llave') await foto(p, 'fallos-llave');
+      await p.mouse.click(x, y); await espera(250);
+    }
+    let e = await estado(p); ok(e.vistos === 5 && e.cuenta === '5 de 5' && /enlace/i.test(e.dice), 'encuentra los cinco y lee qué es cada uno', JSON.stringify(e));
+    ok(await llega(p, () => +getComputedStyle(document.querySelector('.n-dia')).opacity === 1, 8000), 'con los cinco, se hace de día y la calle está arreglada'); await foto(p, 'fallos-dia');
+    ok(/Los cinco, arreglados/.test((await estado(p)).dice), 'y lo dice'); await p.click('#nVer'); await espera(1700);
+    e = await estado(p); ok(!e.vistos && e.cuenta === '0 de 5' && e.dia === 0, '«Buscar otra vez» la deja a oscuras', JSON.stringify(e));
+    ok(await p.$eval('#nightwereV video', (x) => x.paused && x.preload !== 'auto'), 'el vídeo no se descarga entero hasta que se pide');
+    const dura = await p.$eval('#nightwereV .presenta-play', (x) => +x.textContent.match(/(\d+) s/)[1]); await p.$eval('#nightwereV', (x) => x.scrollIntoView({ block: 'center', behavior: 'instant' })); await toca(p, '#nightwereV .presenta-play');
+    ok(await llega(p, (d) => { const x = document.querySelector('#nightwereV video'); return x.currentTime > .3 && Math.floor(x.duration) === d; }, 30000, dura), 'el vídeo se ve y dura lo que dice el botón');
+    sinErrores(p, 'en el ordenador'); await p.close();
+    // en el móvil: la calle se desliza, la luz va en el centro y se toca; al que se rinde se los enseña
+    p = await pestana(b, { ancho: 390, alto: 664 }); await abre(p, 'nightwere');
+    // tal como se abre, sin bajar: los botones flotantes no pueden caer encima de un fallo; y más abajo, vuelven
+    const tapados = await p.evaluate(async () => { const c = document.getElementById('nCalle'), mal = []; for (const x of document.querySelectorAll('.n-sitios button')) { c.scrollLeft += x.getBoundingClientRect().left - innerWidth * .82; await new Promise((s) => setTimeout(s, 350)); const r = x.getBoundingClientRect(), y = Math.min(r.top + r.height / 2, innerHeight - 4), d = document.elementFromPoint(r.left + r.width / 2, y); if (d?.closest('.muelle')) mal.push(x.getAttribute('aria-label')); } return mal; });
+    ok(!tapados.length, 'los botones flotantes no tapan ningún fallo', tapados.join(' · '));
+    await p.evaluate(() => scrollTo({ top: document.getElementById('nCalle').getBoundingClientRect().bottom + 900, behavior: 'instant' })); await espera(300); await p.evaluate(() => scrollBy({ top: -60, behavior: 'instant' }));
+    ok(await llega(p, () => getComputedStyle(document.getElementById('muelle')).visibility === 'visible', 4000), 'y pasada la calle vuelven'); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.evaluate(() => { const c = document.getElementById('nCalle'); c.scrollLeft = 0; }); await espera(900);
+    const [x0] = await luz(p); ok(Math.abs(x0 - 195) < 12, 'la luz va en el centro de la pantalla', String(Math.round(x0)));
+    let t = await sitio(p, 'cajas'); ok(t[2] >= 44 && t[3] >= 44, 'cada sitio es grande para el dedo', JSON.stringify(t.map(Math.round)));
+    await p.$eval('#nCalle', (c) => c.scrollIntoView({ block: 'center', behavior: 'instant' })); await toca(p, '.f-cajas button'); await espera(400);
+    e = await estado(p); ok(e.vistos === 1 && /copia de seguridad/i.test(e.dice), 'toca las cajas y lee qué son', JSON.stringify(e)); await foto(p, 'fallos-movil');
+    await toca(p, '#nVer'); ok(await llega(p, () => +getComputedStyle(document.querySelector('.n-dia')).opacity === 1, 25000), '«Enséñamelos» encuentra los demás y amanece', JSON.stringify(await estado(p)));
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nada se sale'); sinErrores(p, 'en el móvil'); await p.close();
+    // con el teclado
+    p = await pestana(b, { ancho: 1366, alto: 768 }); await abre(p, 'nightwere'); await p.focus('#nVer');
+    for (let i = 0; i < 5; i++) { await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await espera(150); }
+    e = await estado(p); ok(e.vistos === 5, 'con el tabulador y Intro también se encuentran', JSON.stringify(e)); await p.close();
+    for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
+      p = await pestana(b, { ancho: 390, alto: 664, ...op }); await p.goto(`${base}/nightwere.html`, { waitUntil: 'load', timeout: 60000 }); await espera(800);
+      const v = await p.evaluate(() => ({ marcas: [...document.querySelectorAll('.n-sitios button')].filter((x) => getComputedStyle(x).opacity === '1').length, luz: getComputedStyle(document.getElementById('nLuz')).maskImage, mando: getComputedStyle(document.getElementById('nMando')).display }));
+      ok(op.sinJs ? v.marcas === 5 && v.luz === 'none' && v.mando === 'none' : v.marcas === 0 && v.mando !== 'none', op.sinJs ? `${caso}, la calle está encendida y los cinco, marcados` : `${caso}, se juega igual`, JSON.stringify(v)); await p.close();
     }
   }],
   piezas: ['Nuria toca en el móvil lo que se puede tocar: monta su web e intenta hacer trampa', (b) => tocaPiezas(b, 390, 664)],

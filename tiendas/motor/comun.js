@@ -1,6 +1,10 @@
 /* Motor común de la tienda: estado compartido entre la tienda y el panel (localStorage),
    el asistente de la web y las utilidades. Sin servidor: es una demostración que funciona entera en el navegador.
    La configuración de cada tienda llega en window.TIENDA. */
+// Si el navegador no deja guardar (cookies bloqueadas), la tienda funciona igual: se guarda solo mientras la página está abierta.
+try { window.localStorage.length; window.sessionStorage.length; } catch {
+  for (const n of ['localStorage', 'sessionStorage']) { const m = new Map(); Object.defineProperty(window, n, { configurable: true, value: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } } }); }
+}
 (() => {
   const C = window.TIENDA;
   const DEPORTE = /suplement/i.test(C.sub || ''); // el motor nació para suplementos: lo que solo tiene sentido allí se dice solo allí
@@ -432,7 +436,7 @@
   const DOSIS_G = { proteinas: 30, gainers: 100, creatinas: 3, aminoacidos: 10, preentrenos: 10, endurance: 40, mujer: 30 };
   function dosisG(p) {
     const d = bajo(p.detalle);
-    const m = d.match(/(\d+(?:\.\d+)?)\s*g\s*(?:por dosis|por toma|al dia|diarios)/) || d.match(/dosis diaria recomendada:?\s*(\d+(?:\.\d+)?)\s*g/);
+    const m = d.match(/(\d{1,6}(?:\.\d{1,4})?)\s{0,3}g\s{0,3}(?:por dosis|por toma|al dia|diarios)/) || d.match(/dosis diaria recomendada:?\s*(\d+(?:\.\d+)?)\s*g/);
     if (m) return +m[1];
     if (/avena|arroz|crema de arroz|harina/.test(bajo(p.nombre))) return 50;
     return DOSIS_G[p.cat] || 0;
@@ -1084,7 +1088,7 @@
     { const tm = base.match(/\b(\d+(?:[.,]\d+)?) ?(kg|kilos?|g|gr|gramos)\b/); const tipo = /\b(whey|proteina\w*|isolate|iso)\b/.test(base) ? 30 : /\bcreatina\b/.test(base) ? 5 : 0;
       if (tm && tipo && /\b(dura\w*|durar|me da para)\b/.test(base) && !buscarProducto(base)) { const g = /^k/.test(tm[2]) ? parseFloat(tm[1].replace(',', '.')) * 1000 : parseFloat(tm[1].replace(',', '.')); const n = porDiaDe(base); const tomas = Math.floor(g / tipo); const dias = Math.floor(tomas / n);
         if (tomas > 0) return B(`Un bote de ${tm[1]} ${tm[2]} de ${tipo === 30 ? 'proteína, a unos 30 g por toma,' : 'creatina, a 5 g al día,'} son unas *${tomas} tomas*: con ${n === 1 ? 'una' : n} al día te dura unos *${dias >= 60 ? `${Math.round(dias / 30)} meses` : `${dias} días`}*. Cada producto marca su toma en la etiqueta; si me dices cuál es, lo calculo con el suyo.`); } }
-    const t = corrige(base.replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]+@[^ ]+|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
+    const t = corrige(base.replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]{1,64}@[^ ]{1,99}|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
     if (!t) { const c = String(ent.texto || '');
       if (/[👍👌🙏💪✅😊🙂😀😁👏]/u.test(c)) return B('👍 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);
       if (/[😡😠🤬😤👎]/u.test(c)) return B('Siento que algo no vaya bien 🙏 Cuéntame qué ha pasado y te ayudo.', [['m_pedido', 'Mi pedido']]);
@@ -1117,7 +1121,7 @@
     // 2) datos que da el cliente (nombre, teléfono, correo)
     const digitos = (x) => String(x || '').replace(/\D/g, '').slice(-9); const telTienda = new Set([C.telefono, C.whatsapp].map(digitos).filter(Boolean)); // el teléfono de la tienda no es el del cliente
     const telDado = [(ent.texto.match(/(?:\+34 ?)?[6789]\d{2}[ .]?\d{3}[ .]?\d{3}(?!\d)|[6789]\d{2}(?:[ .]?\d{2}){3}(?!\d)/) || [])[0]].find((x) => x && !telTienda.has(digitos(x)));
-    const correo = (ent.texto.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [])[0];
+    const correo = (ent.texto.match(/[\w.+-]{1,64}@[\w-]{1,63}\.[\w.]{1,60}/) || [])[0];
     const nomDado = (ent.texto.match(/(?:[Ss]oy|[Mm]e llamo|[Aa] nombre de|[Mm]i nombre es|[Mm]i nombre,?|[Dd]e parte de)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)/) || [])[1] || (s.apartado && !/^(vale|bueno|pues|mira|oye|hola|gracias|perfecto|genial|ok|okey|venga|vaya|claro|entonces|ahora|espera|perdona|madre|hombre|tio|tia)\s*,/i.test(ent.texto) && (ent.texto.match(/^([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,})\s*,/) || [])[1]);
     if (nomDado) { s.nombre = nomDado; yo.nombre = nomDado; for (const p of E.pedidos) if (p.cliente.canal === canalAct && p.origen === 'whatsapp') p.cliente.nombre = nomDado; }
     if (telDado) { s.tel = telDado; yo.tel = telDado; }
@@ -1217,7 +1221,7 @@
       if (/\{(premios|porEuro)\}/.test(f0.texto) && !FID()) return B('Ahora mismo no hay un programa de puntos activo 🙏 Las ofertas del momento las tienes en la sección de ofertas.', [['m_cat', 'Ver productos']]);
       f0 = { ...f0, texto: rellenaFid(f0.texto) };
       const f = { ...f0, texto: rellena(f0.texto) };
-      { const nombrados = productosNombrados(norm(f.texto.replace(/\S+@\S+|https?:\S+|@\w[\w.]*/g, ' ').replace(/\*/g, ' '))).filter((x) => x && !x.servicio); if (nombrados.length) { recuerdaLista(s, nombrados); if (nombrados.length === 1) s.prod = nombrados[0].id; guardar(); } } // «apúntame ese» después de una respuesta que nombra productos
+      { const nombrados = productosNombrados(norm(f.texto.replace(/\S{1,64}@\S{1,99}|https?:\S+|@\w[\w.]*/g, ' ').replace(/\*/g, ' '))).filter((x) => x && !x.servicio); if (nombrados.length) { recuerdaLista(s, nombrados); if (nombrados.length === 1) s.prod = nombrados[0].id; guardar(); } } // «apúntame ese» después de una respuesta que nombra productos
       if (f.avisa) { aviso('humano', `${f.avisa}${contacto ? ` (${contacto})` : ''}: «${ent.texto}»`); s.pendiente = f.avisa.toLowerCase(); guardar(); } return B(f.texto , f.botones || []); };
     const numPed = new RegExp(`\\b${C.prefijo.toLowerCase()} ?\\d{3,6}\\b`).test(t);
     // puntos con cifras: «¿cuántos puntos me dan por 45 €?» y «¿qué canjeo con 120 puntos?» se contestan con la cuenta hecha
@@ -1323,7 +1327,7 @@
     }
     if (aparta && C.tiendaFisica && !s.delicado) { // varios productos a la vez, cada uno con su cantidad
       const NUM = { una: 1, un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 };
-      const trozos = norm(String(ent.texto || '').replace(/[,;+]/g, ' y ')).split(/\s+y\s+|\s+tambien\s+|\s+ademas\s+/).map((x) => x.trim()).filter(Boolean);
+      const trozos = norm(String(ent.texto || '').replace(/[,;+]/g, ' y ')).replace(/\s+/g, ' ').split(/ (?:y|tambien|ademas) /).map((x) => x.trim()).filter(Boolean);
       const items = []; for (const tr of trozos) { const q = (tr.match(/\b(\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis)\b/) || [])[1]; const limpio = corrige(tr.replace(/\b(pues|apart\w*|aprt\w*|reserv\w*|guardame\w*|para recoger|en tienda|botes?|unidades|uds|\d{1,2}|una|un|uno|dos|tres|cuatro|cinco|seis|me|de|la|el|las|los)\b/g, ' ').replace(/\s+/g, ' ').trim()); const pr = limpio && ajustaTam(productosNombrados(limpio)[0] || buscarProducto(limpio), tr); if (pr && !pr.servicio && !items.some((x) => x.p.id === pr.id)) items.push({ p: pr, n: Math.min(10, Number(NUM[q] || q) || 1) }); }
       if (items.length >= 2) {
         const falta = items.filter((x) => stock(x.p.id) < x.n); if (falta.length) return B(`De ${falta.map((x) => `*${x.p.nombre}*`).join(' y ')} no hay tantas unidades (${falta.map((x) => `quedan ${stock(x.p.id)}`).join(', ')}). Dime cuántas quieres y te lo aparto.`, [['m_humano', 'Hablar con nosotros']]);

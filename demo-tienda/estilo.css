@@ -88,3 +88,4 @@ tr.anulado td,tr.recogido td{color:var(--gris)}
 #toast.ver{opacity:1;transform:none}
 @media (max-width:980px){.area{grid-template-columns:1fr;height:auto}.tel{height:620px}.col:last-child{order:-1;min-height:70vh}.kpis{grid-template-columns:1fr 1fr}.barra .chip,.barra .sub{display:none}.cont table{display:block;overflow-x:auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:420px){.barra{flex-wrap:wrap;gap:8px 12px;padding:10px 14px}.barra>div:nth-child(2){flex:1 1 9rem}.barra .hueco{display:none}}

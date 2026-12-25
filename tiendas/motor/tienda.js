@@ -14,7 +14,7 @@
     lupa: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
   };
   const F = { cat: '', objetivo: '', q: '', marca: '', orden: 'destacados', n: 20 };
-  let carro = []; try { carro = JSON.parse(localStorage.getItem(`carro-${C.id}`)) || []; } catch { carro = []; }
+  let carro = []; try { carro = JSON.parse(localStorage.getItem(`carro-${C.id}`)) || []; if (!Array.isArray(carro)) carro = []; carro = carro.filter((l) => l && typeof l === 'object'); } catch { carro = []; }
   const guardaCarro = () => { D.clave = ''; localStorage.setItem(`carro-${C.id}`, JSON.stringify(carro)); }; // otra bolsa, otra compra: la clave del intento anterior ya no vale
   // compra (3 pasos y pago)
   const D = { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '', envio: 'mrw', pago: C.pagos[0], clave: '' };
@@ -324,7 +324,7 @@
 
   // ---------------------------------------------------------------- cuenta del cliente (correo o Google) y regalo en pedidos grandes
   const CU = C.cuentas || null; const KCU = `cuenta-${C.id}`; const KREG = `regalo-${C.id}`;
-  let cuenta = null; try { cuenta = JSON.parse(localStorage.getItem(KCU)); } catch { cuenta = null; }
+  let cuenta = null; try { cuenta = JSON.parse(localStorage.getItem(KCU)); if (typeof cuenta?.email !== 'string') cuenta = null; } catch { cuenta = null; }
   let regaloSel = localStorage.getItem(KREG) || '';
   const clientes = () => (window.TO.E().clientes ||= []);
   const hash = async (txt) => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); };

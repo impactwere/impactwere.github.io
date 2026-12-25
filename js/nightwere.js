@@ -1,5 +1,5 @@
-/* Sereno, al final de Seguridad y de Calidad: la ronda se hace sola una vez, al llegar, y otra al pulsar el botón. Aquí solo se ponen los estados
-   (qué puerta, si está bien o falla, si ya es de día) y la línea de debajo, que sale del propio informe: lo demás es css/sereno.css.
+/* NightWere, al final de Seguridad y de Calidad: la ronda se hace sola una vez, al llegar, y otra al pulsar el botón. Aquí solo se ponen los estados
+   (qué puerta, si está bien o falla, si ya es de día) y la línea de debajo, que sale del propio informe: lo demás es css/nightwere.css.
    Sin este guion, o con movimiento reducido, se ve la mañana con el informe entero. */
 (() => {
   const calle = $('sCalle'); if (!calle || reducido) return;
@@ -15,7 +15,7 @@
   function prepara() {
     calle.classList.remove('ronda', 'amanece'); calle.classList.add('espera'); pose('anda'); ve(-.62);
     puertas.forEach((p) => p.classList.remove('hecha', 'mal'));
-    di('Es de noche. Sereno empieza la ronda.');
+    di('Es de noche. NightWere empieza la ronda.');
     void calle.offsetWidth;
   }
   // si se vuelve a pulsar a medias, la ronda anterior se para sola: su turno ya no es el último

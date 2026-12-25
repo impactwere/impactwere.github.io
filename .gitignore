@@ -1,3 +1,5 @@
+.env*
+!.env.example
 video-hq/
 
 tiendas/.sim/
@@ -6,3 +8,4 @@ propuestas/aj7/arte/producto-sin-foto.png
 video/_seguridad-tmp.html
 tiendas/.capturas/
 tiendas/.portal-cli/
+__pycache__/

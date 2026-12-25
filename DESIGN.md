@@ -193,18 +193,53 @@ Si cambia el ancho de un edificio, cambian `SITIOS` en `barrio.py`, `CENTRO` en 
 
 Para añadir un oficio a la portada: su función `of_<nombre>()` en `3d/calle.py`, su movimiento en `mueve()`, sus dos renders y su entrada en `PLANTILLAS` y `DEMOS`.
 
-### Sereno: la ronda de Seguridad y Calidad
+### NightWere: la ronda de Seguridad y Calidad
 
-El extra de mantenimiento se explica con una calle propia de cinco casas (`3d/sereno.py`, VISTA=sitio:ronda) y el robot de la casa con
-gorra, farol y llaves (FIGURA=sereno). Cada puerta es **una comprobación que Sereno hace de verdad**; si se cambia una, se cambia en la
+El extra de mantenimiento se explica con una calle propia de cinco casas (`3d/ronda.py`, VISTA=sitio:ronda) y el robot de la casa con
+gorra, farol y llaves (FIGURA=nightwere). Cada puerta es **una comprobación que NightWere hace de verdad**; si se cambia una, se cambia en la
 placa, en el informe y en el texto alternativo a la vez. La que está bien se enciende («encender la luz», el gesto de siempre), una falla y
 se queda en ámbar, y al amanecer se arregla y vuelve a pasar. Debajo, una línea cuenta lo que está mirando y el informe está siempre entero.
 
 - Se juega una vez, al llegar, y otra con el botón. Sin guion, con movimiento reducido o al acabar se ve lo mismo: la mañana, con todo hecho.
 - En el teléfono la cámara va con él: se ve una casa y media y pasa la calle.
-- Tres luces de la misma calle (`render/sereno/apagada`, `noche`, `manana`) y tres posturas; el nombre de cada puerta es texto de la página.
-  Se rehacen con `python 3d/sereno-web.py <carpeta>`, que apunta las medidas en `css/sereno.css`. Los estados, en `js/sereno.js`.
+- Tres luces de la misma calle (`render/nightwere/apagada`, `noche`, `manana`) y tres posturas; el nombre de cada puerta es texto de la página.
+  Se rehacen con `python 3d/ronda-web.py <carpeta>`, que apunta las medidas en `css/nightwere.css`. Los estados, en `js/nightwere.js`.
 - No decir que bloquea ataques, que vigila las 24 horas ni cuánto cuesta. La noche es de ejemplo y se dice.
+
+### NightWere, su página: los cinco fallos
+
+`nightwere.html` empieza con una calle a oscuras (`3d/fallos.py`, VISTA=sitio:fallos) y un farol: la luz va con el ratón, con el dedo o con el
+tabulador, y dentro del círculo se ven cinco fallos que son cinco fallos de una web. Es «encender la luz» en manos de quien visita.
+
+| En la calle | En la web |
+|---|---|
+| la llave del felpudo | una clave a la vista |
+| las cajas en la acera | una copia de seguridad que se puede descargar |
+| la pizarra dice 39 € y la etiqueta 45 € | un precio distinto según dónde se mire |
+| el candado abierto | el certificado, caducado |
+| la puerta que da a una pared | un enlace que no lleva a ningún sitio |
+
+- Tres dibujos de la misma vista: a oscuras, con la luz del farol y al amanecer, con los cinco arreglados. El círculo es una máscara sobre el segundo.
+  Se rehacen con `blender -b --factory-startup --python 3d/calle.py -- <png> VISTA=sitio:fallos …` y `python 3d/fallos-web.py <carpeta>`, que
+  además escribe dónde está cada fallo en `css/fallos.css`.
+- Lo que se encuentra se lee arriba, junto al título, nunca encima del dibujo. «Enséñamelos» es para quien no quiera buscar.
+- Sin guion, la calle sale encendida con los cinco marcados. En el teléfono se desliza y la luz se queda en el centro.
+- En el teléfono, los botones de WhatsApp y del asistente se apartan mientras tienen la calle debajo: taparían un fallo que hay que tocar (`estorba`, en `js/comun.js`).
+- Debajo, el informe con esos mismos cinco, la lista, el vídeo y cómo se añade al mantenimiento. Lo que entra en la cuota y lo que suma NightWere se
+  compara en `mantenimiento.html#compara`: si cambia una cosa, se cambia ahí, en `contratar.html`, en `js/asistente.js` y en el PDF.
+
+### NightWere, el personaje: la lista de casos
+
+Debajo de la calle, NightWere repasa **la lista de verdad** (`casos/seguridad.json` y `casos/calidad.json`, que escribe `python casos/crear.py`
+desde `context/02_Seguridad/ataques/casos`; después, `python construir.py`). Los números no se escriben a mano en ningún sitio.
+
+- Es un solo robot en 3D (`3d/nightwere.glb`, `js/nightwere3d.js`) al lado de una hoja de papel. Mira la fila que toca, la repasa y asiente. No habla,
+  no da saltos y no tiene bocadillos: lo que dice lo dice la hoja. Sin WebGL se queda `render/nightwere/vivo.webp`, con la misma postura.
+- `js/nightwere-lista.js` avanza solo un caso cada 2,6 s, únicamente a la vista, y se para con «Parar» o al pulsar un caso. Con movimiento reducido la
+  lista sale repasada y no se mueve nada. Sin guion se ve el primer apartado, ya repasado.
+- En cada apartado de la página hay una línea con su cara y cuántos casos hay detrás. Solo donde los hay: si un apartado no tiene casos, no lleva línea.
+- Es un ejemplo y lo dice. No se pone que bloquee ataques, que vigile las 24 horas ni que una web sea invulnerable.
+- El vídeo (`video/nightwere*.mp4`) sale de `Marca/videos/nightwere` del repositorio común.
 
 ## Referencias
 

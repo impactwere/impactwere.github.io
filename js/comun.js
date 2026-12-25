@@ -131,7 +131,7 @@ addEventListener('load', () => setTimeout(() => raiz.classList.add('suave'), 400
   // «Monta tu web» ocupa varias pantallas y quien la lee puede querer preguntar: ahí se apartan desde que mueve un interruptor
   if (muelle) {
     const debajo = new Set(), io = new IntersectionObserver((es) => { es.forEach((e) => debajo[e.isIntersecting ? 'add' : 'delete'](e.target)); muelle.classList.toggle('estorba', debajo.size > 0); }, { rootMargin: '-82% 0px 0px 0px' });
-    document.querySelectorAll('.pl-ficha,.p-ejemplo .pantallas,.ventana,.charla,.p-trucos').forEach((e) => io.observe(e));
+    document.querySelectorAll('.pl-ficha,.p-ejemplo .pantallas,.ventana,.charla,.p-trucos,.n-calle').forEach((e) => io.observe(e));
     document.querySelector('.p-monta')?.addEventListener('change', (e) => io.observe(e.currentTarget), { once: true });
   }
 })();

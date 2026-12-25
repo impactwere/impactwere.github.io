@@ -965,7 +965,7 @@ def pagina_tienda(c, prof):
 <header class="cab">
   <div class="env cab-f">
     <a class="logo" href="./" title="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
-    <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off"><button aria-label="Buscar"></button></form>
+    <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off" maxlength="120"><button aria-label="Buscar"></button></form>
     <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de la web y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" title="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
   <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env">{cats}</div></nav>
@@ -997,7 +997,7 @@ def pagina_tienda(c, prof):
 <section id="chat" aria-label="Asistente de la tienda">
   <div class="chat-cab"><div class="av">{logo or e(c["marcaCorta"])}</div><div><b>{e(c["nombre"])}</b><small>{"Asistente · responde al momento" if c.get("contactoWhatsapp") else "En línea · contesta al momento"}</small></div><button class="cerrar" id="chatCierra" aria-label="Cerrar el chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chatCuerpo" aria-live="polite"></div>
-  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="{"Escribe tu pregunta" if c.get("contactoWhatsapp") else "Escribe un mensaje"}" autocomplete="off"><button aria-label="Enviar">{ico(c, "enviar") or "➤"}</button></form>
+  <form id="fChat"><label class="sr" for="chatTexto">Mensaje</label><input id="chatTexto" placeholder="{"Escribe tu pregunta" if c.get("contactoWhatsapp") else "Escribe un mensaje"}" autocomplete="off" maxlength="1200"><button aria-label="Enviar">{ico(c, "enviar") or "➤"}</button></form>
   <p class="chat-priv">No compartas datos de salud ni de pago. <a href="privacidad.html">Cómo tratamos tus datos</a></p>
 </section>
 <div id="toast" role="status"></div>

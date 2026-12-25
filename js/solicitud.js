@@ -22,7 +22,7 @@
   // lo que sale del formulario se limpia aquí aunque alguien quite el maxlength o escriba HTML: sin < > ni caracteres de
   // control, y como mucho el largo de su campo (lo que no tiene maxlength, 200)
   const limpio = (n, v) => { const c = form.elements[n]; const max = (c && c.maxLength > 0 && c.maxLength) || (c && c[0] && c[0].maxLength > 0 && c[0].maxLength) || 200;
-    return String(v || '').replace(/[<>]/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‪-‮⁦-⁩]/g, '').trim().slice(0, max); };
+    return String(v || '').replace(/[<>]/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '').trim().slice(0, max); };
   const val = (n) => limpio(n, new FormData(form).get(n));
   const nombre1 = () => val('nombre').split(/\s+/)[0] || '';
   const contactoBueno = (c) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(c) || c.replace(/\D/g, '').length >= 9;

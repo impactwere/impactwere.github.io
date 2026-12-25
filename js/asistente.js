@@ -17,7 +17,7 @@
     demo: ['Pedir la demo gratuita', 'nosotros.html#contacto'], contratar: ['Cómo se contrata', 'contratar.html'], plantillas: ['Ver las plantillas', 'plantillas.html'],
     servicios: ['Ver los servicios', 'servicios.html'], ejemplos: ['Abrir los ejemplos', 'plantillas.html'], seguridad: ['Ver la seguridad', 'seguridad.html'],
     mant: ['Qué incluye el mantenimiento', 'mantenimiento.html'], nosotros: ['Quiénes somos', 'nosotros.html'], panel: ['Probar el panel', 'plantillas.html#panel'],
-    sereno: ['Ver la ronda de Sereno', 'seguridad.html#sereno'],
+    nightwere: ['Conocer NightWere', 'nightwere.html'], seo: ['Qué hacemos con el SEO', 'mantenimiento.html#seo'],
     tel: [`Llamar al ${TEL_VISTO}`, `tel:+${TEL}`],
   };
   const OFICIOS = [
@@ -29,8 +29,8 @@
   const SABE = [
     [/\b(eres|hablo con) (un |una )?(robot|bot|persona|humano|maquina|ia)\b|inteligencia artificial/,
       'Soy un asistente automático: contesto con lo que hay en esta web. Si prefieres hablar con una persona del equipo, escríbenos por WhatsApp o llámanos.', ['wa', 'tel']],
-    [/\bsereno\b|\binformes?\b|\bronda\b/,
-      'Sereno es nuestra revisión de cada noche: repasa la seguridad y la calidad de tu web (certificado, archivos internos, enlaces, precios que da el asistente, accesibilidad…) y por la mañana tienes el informe con lo que ha mirado, lo que ha fallado y cómo se ha arreglado.\n\nRevisa y avisa; los fallos los arregla una persona del equipo. Es opcional y se añade a la cuota de mantenimiento: en tu presupuesto verás cuánto suma.', ['sereno', 'mant', 'wa']],
+    [/\bnight ?were?\b|\binformes?\b|\bronda\b/,
+      'NightWere es nuestra revisión de cada noche: repasa la seguridad y la calidad de tu web con una lista de 480 pruebas (pasan las que le tocan) y por la mañana tienes el informe con lo que ha mirado, lo que ha fallado y cómo se ha arreglado.\n\nRevisa y avisa; los fallos los arregla una persona del equipo. Es opcional y se añade a la cuota de mantenimiento: en tu presupuesto verás cuánto suma.', ['nightwere', 'mant', 'wa']],
     [/persona|humano|alguien del equipo|hablar con (vosotros|alguien|un)|llamar|llamada|telefono|numero|contact|correo|email|whatsapp vuestro/,
       `Claro. Hablas siempre con quien lo construye:\n• WhatsApp o teléfono: ${TEL_VISTO}\n• Correo: impactwere@gmail.com\nPrimera respuesta en 24 h laborables como máximo.`, ['wa', 'tel', ['Ir al formulario', 'nosotros.html#contacto']]],
     [/precio|cuanto (cuesta|vale|cobra|sale|es|seria|costaria)|tarifa|presupuesto|coste|cuesta|caro|barato|economic|cuota|dinero|euros|€/,
@@ -45,8 +45,10 @@
       'El plazo depende de lo que haya que montar y con qué haya que conectarlo, así que no te doy una fecha a ciegas. Con la demo delante te decimos el plazo junto al presupuesto.', ['demo', 'wa']],
     [/pago|pagar|factura|bizum|tarjeta|domicilia|cobro/,
       'Se paga un alta por el montaje y una cuota fija al mes; los dos importes se acuerdan antes de empezar y cada pago lleva su factura. Si quieres, la cuota se cobra sola el día que acordemos.\n\nEn tu tienda o tu asistente, tus clientes pagan con tarjeta, Bizum o transferencia en la pasarela de tu banco.', ['contratar']],
+    [/\bseo\b|posiciona|(salir|aparecer|encuentr\w*|buscar\w*) en google|ficha de google|google maps|search console|buscadores/,
+      'El SEO técnico va dentro del mantenimiento. Cada mes revisamos títulos, descripciones, enlaces rotos, velocidad y qué ve Google de tu web, y corregimos lo que falle. También tenemos al día tu ficha de Google: horario, datos y fotos.\n\nNo incluye artículos ni anuncios, y nadie puede prometerte el primer puesto.', ['seo', 'demo']],
     [/mantenimiento|soporte|si (se cae|falla|deja de funcionar)|averia|copias|vigilancia|alojamiento|hosting/,
-      'El mantenimiento mensual incluye vigilancia cada hora con aviso si algo falla, arreglos y actualizaciones de seguridad, tus cambios pequeños, alojamiento y copias de seguridad. Primera respuesta en 24 h laborables, antes si fallan la tienda o los pagos.', ['mant']],
+      'El mantenimiento mensual incluye vigilancia cada hora con aviso si algo falla, arreglos y actualizaciones de seguridad, tus cambios pequeños, alojamiento, copias de seguridad, un repaso de SEO cada mes y tu ficha de Google al día. Primera respuesta en 24 h laborables, antes si fallan la tienda o los pagos.\n\nSi además quieres que tu web se revise cada noche, se añade NightWere.', ['mant', 'nightwere']],
     [/segur|datos|rgpd|proteccion|privacidad|hack|robo|legal|cookies/,
       'Cada proyecto lleva siete medidas de seguridad. Entre ellas: el pago va en la pasarela del banco, panel con llave, WhatsApp oficial de Meta, RGPD con encargo del tratamiento por escrito, copia diaria con servidores en Europa y formularios contra robots. Antes de entregarlo, lo intentamos romper.', ['seguridad']],
     [/tienda|vender|carrito|ecommerce|catalogo|pedidos|stock|envio/,

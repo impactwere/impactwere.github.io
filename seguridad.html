@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-1aNvamiXgDFw4RD7OyPBWory/P3PC46Sx2Ow0fx8T78=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-1aNvamiXgDFw4RD7OyPBWory/P3PC46Sx2Ow0fx8T78=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -53,9 +53,10 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <meta property="og:url" content="https://impactwere.com/seguridad.html">
 <link rel="canonical" href="https://impactwere.com/seguridad.html">
 <link rel="stylesheet" href="css/paginas.css">
-<link rel="stylesheet" href="css/sereno.css">
+<link rel="stylesheet" href="css/nightwere.css">
 <script src="js/presenta.js" defer></script>
-<script src="js/sereno.js" defer></script>
+<script src="js/nightwere.js" defer></script>
+<script src="js/nightwere-lista.js" defer></script>
 </head>
 <body class="pagina-seguridad">
 <!-- comun:cabecera -->
@@ -102,7 +103,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#lista">Las siete medidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#video">Vídeo</a><a href="#trampa">Haz trampa</a><a href="#pagos">Pagos</a><a href="#panel">Panel y cuentas</a><a href="#datos">Datos</a><a href="#web">La web</a><a href="#asistente">El asistente</a><a href="#claves">Claves y código</a><a href="#entrega">Antes de entregar</a><a href="#protocolo">El protocolo</a><a href="#sereno">Sereno</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#video">Vídeo</a><a href="#trampa">Haz trampa</a><a href="#pagos">Pagos</a><a href="#panel">Panel y cuentas</a><a href="#datos">Datos</a><a href="#web">La web</a><a href="#asistente">El asistente</a><a href="#claves">Claves y código</a><a href="#entrega">Antes de entregar</a><a href="#protocolo">El protocolo</a><a href="#nightwere">NightWere</a></div></nav>
 
   <!-- el vídeo de esta página, con el reproductor de la portada (js/presenta.js) -->
   <section class="b-sec" id="video" aria-labelledby="videoT">
@@ -144,7 +145,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
   <div class="b-sec" id="lista">
     <div class="env p-camara">
       <!-- la cámara acorazada: con cada apartado que se lee se echa un cerrojo -->
-      <figure data-sigue=".p-grupo"><div class="fotos"><img class=puesta src="render/barrio/c-0.webp" alt="Maqueta de una cámara acorazada con siete cerrojos: se echa uno con cada apartado" width="1000" height="1000" decoding="async"><img src="render/barrio/c-1.webp" alt="" width="1000" height="1000" decoding="async"><img src="render/barrio/c-2.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-3.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-4.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-5.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-6.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-7.webp" alt="" width="1000" height="1000" loading=lazy decoding="async"></div><figcaption><b>Siete cerrojos</b><span>Uno por cada apartado</span></figcaption></figure>
+      <figure data-sigue=".p-grupo"><div class="fotos"><img class=puesta src="render/barrio/c-0.webp" srcset="render/barrio/c-0-400.webp 400w, render/barrio/c-0.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="Maqueta de una cámara acorazada con siete cerrojos: se echa uno con cada apartado" width="1000" height="1000" decoding="async"><img src="render/barrio/c-1.webp" srcset="render/barrio/c-1-400.webp 400w, render/barrio/c-1.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" decoding="async"><img src="render/barrio/c-2.webp" srcset="render/barrio/c-2-400.webp 400w, render/barrio/c-2.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-3.webp" srcset="render/barrio/c-3-400.webp 400w, render/barrio/c-3.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-4.webp" srcset="render/barrio/c-4-400.webp 400w, render/barrio/c-4.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-5.webp" srcset="render/barrio/c-5-400.webp 400w, render/barrio/c-5.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-6.webp" srcset="render/barrio/c-6-400.webp 400w, render/barrio/c-6.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-7.webp" srcset="render/barrio/c-7-400.webp 400w, render/barrio/c-7.webp 800w" sizes="(max-width:820px) 128px, 800px" alt="" width="1000" height="1000" loading=lazy decoding="async"></div><figcaption><b>Siete cerrojos</b><span>Uno por cada apartado</span></figcaption></figure>
       <div>
         <section class="p-grupo" id="pagos">
           <h2>Pagos</h2>
@@ -152,6 +153,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>La tarjeta nunca pasa por nosotros</b>Se paga en la pasarela del banco (Redsys o Stripe). Ni la web ni nuestro servidor ven sus datos.</li>
           <li><b>Un descuento, una vez</b>Cada código sirve una sola vez, y el total lo calcula siempre el servidor.</li>
         </ul>
+        <p class="s-aqui"><img src="render/nightwere/cara.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span>NightWere repasa <b data-casos="pagos">11</b> casos de esto. <a href="#nightwere-lista" data-grupo="pagos">Verlos</a></span></p>
         </section>
         <section class="p-grupo" id="panel">
           <h2>Panel y cuentas</h2>
@@ -161,6 +163,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>Registro de accesos</b>Quién entró y cuándo.</li>
           <li><b>Usuario de solo lectura</b>Para quien tiene que mirar el panel, pero no cambiar nada.</li>
         </ul>
+        <p class="s-aqui"><img src="render/nightwere/cara.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span>NightWere repasa <b data-casos="panel">52</b> casos de esto. <a href="#nightwere-lista" data-grupo="panel">Verlos</a></span></p>
         </section>
         <section class="p-grupo" id="datos">
           <h2>Datos de tus clientes</h2>
@@ -170,6 +173,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>Copia diaria, servidores en Europa</b>Servidor en Frankfurt con disco propio: un reinicio no borra reservas, pedidos ni chats.</li>
           <li><b>Aviso en menos de 24&nbsp;horas</b>Si hubiera un incidente de seguridad, te lo contamos y te ayudamos a avisar a la AEPD a tiempo.</li>
         </ul>
+        <p class="s-aqui"><img src="render/nightwere/cara.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span>NightWere repasa <b data-casos="datos">37</b> casos de esto. <a href="#nightwere-lista" data-grupo="datos">Verlos</a></span></p>
         </section>
         <section class="p-grupo" id="web">
           <h2>La web</h2>
@@ -179,6 +183,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>Nadie la mete dentro de otra página</b>Así nadie se hace pasar por ti usando tu propia web.</li>
           <li><b>Formularios a prueba de abusos</b>Llevan campos trampa invisibles, límite de intentos y conexión cifrada.</li>
         </ul>
+        <p class="s-aqui"><img src="render/nightwere/cara.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span>NightWere repasa <b data-casos="web">88</b> casos de esto. <a href="#nightwere-lista" data-grupo="web">Verlos</a></span></p>
         </section>
         <section class="p-grupo" id="asistente">
           <h2>El asistente</h2>
@@ -188,6 +193,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>No se deja engañar</b>No revela sus instrucciones ni los datos de otras personas, y aguanta mensajes enormes.</li>
           <li><b>No se inventa precios</b>Comparamos sus respuestas con tu carta o con tu tarifa, precio a precio.</li>
         </ul>
+        <p class="s-aqui"><img src="render/nightwere/cara.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span>NightWere repasa <b data-casos="asistente">69</b> casos de esto. <a href="#nightwere-lista" data-grupo="asistente">Verlos</a></span></p>
         </section>
         <section class="p-grupo" id="claves">
           <h2>Claves y código</h2>
@@ -197,6 +203,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>Archivos que son lo que dicen</b>Solo se aceptan fotos de verdad y del tamaño permitido.</li>
           <li><b>Nada interno a la vista</b>La configuración, las pruebas y las copias no se publican.</li>
         </ul>
+        <p class="s-aqui"><img src="render/nightwere/cara.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span>NightWere repasa <b data-casos="claves">57</b> casos de esto. <a href="#nightwere-lista" data-grupo="claves">Verlos</a></span></p>
         </section>
         <section class="p-grupo" id="entrega">
           <h2>Antes de entregar</h2>
@@ -224,34 +231,49 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div>
   </section>
 
-  <!-- Sereno: la revisión de cada noche, puerta por puerta (css/sereno.css, js/sereno.js, renders de 3d/sereno.py). Sin guion se ve la mañana, con todo hecho -->
-  <section class="b-sec s-ronda" id="sereno" aria-labelledby="serenoT">
-    <div class="env"><div class="b-cab"><h2 id="serenoT">Cada noche, Sereno hace la ronda</h2><p class="b-dice">Cuando cierras, repasa la seguridad de tu web puerta por puerta. Por la mañana tienes el informe: qué ha mirado, qué ha fallado y cómo se ha arreglado.</p></div></div>
-    <div class="s-calle" id="sCalle" role="img" aria-label="Una calle con cinco puertas. En la placa de cada una se lee lo que Sereno comprueba: certificado, código ajeno, archivos internos, asistente y formularios. Sereno, el robot de ImpactWere con gorra y farol, espera junto a la del medio.">
+  <!-- NightWere: la revisión de cada noche, puerta por puerta (css/nightwere.css, js/nightwere.js, renders de 3d/ronda.py). Sin guion se ve la mañana, con todo hecho -->
+  <section class="b-sec s-ronda" id="nightwere" aria-labelledby="nightwereT">
+    <span id="sereno"></span>
+    <div class="env"><div class="b-cab"><h2 id="nightwereT">Cada noche, NightWere hace la ronda</h2><p class="b-dice">Cuando cierras, repasa la seguridad de tu web puerta por puerta. Por la mañana tienes el informe: qué ha mirado, qué ha fallado y cómo se ha arreglado.</p></div></div>
+    <div class="s-calle" id="sCalle" role="img" aria-label="Una calle con cinco puertas. En la placa de cada una se lee lo que NightWere comprueba: certificado, código ajeno, archivos internos, asistente y formularios. NightWere, el robot de ImpactWere con gorra y farol, espera junto a la del medio.">
       <div class="s-plano" aria-hidden="true">
-        <picture class="s-noche"><source type="image/avif" srcset="render/sereno/apagada-2000.avif 2000w, render/sereno/apagada.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/apagada.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture>
-        <i class="s-farol"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i>
-        <ul><li class="s-puerta" data-n="0"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Certificado</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="1"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Código ajeno</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta falla" data-n="2"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Archivos internos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="3"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Asistente</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="4"><i class="s-luz"><picture><source type="image/avif" srcset="render/sereno/noche-2000.avif 2000w, render/sereno/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Formularios</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li></ul>
-        <picture class="s-dia"><source type="image/avif" srcset="render/sereno/manana-2000.avif 2000w, render/sereno/manana.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/sereno/manana.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture>
-        <span class="s-robot"><img class="anda" src="render/sereno/anda.webp" alt="" loading="lazy" decoding="async"><img class="mira" src="render/sereno/mira.webp" alt="" loading="lazy" decoding="async"><img class="frente" src="render/sereno/frente.webp" alt="" loading="lazy" decoding="async"></span>
+        <picture class="s-noche"><source type="image/avif" srcset="render/nightwere/apagada-2000.avif 2000w, render/nightwere/apagada.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/apagada.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture>
+        <i class="s-farol"><picture><source type="image/avif" srcset="render/nightwere/noche-2000.avif 2000w, render/nightwere/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i>
+        <ul><li class="s-puerta" data-n="0"><i class="s-luz"><picture><source type="image/avif" srcset="render/nightwere/noche-2000.avif 2000w, render/nightwere/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Certificado</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="1"><i class="s-luz"><picture><source type="image/avif" srcset="render/nightwere/noche-2000.avif 2000w, render/nightwere/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Código ajeno</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta falla" data-n="2"><i class="s-luz"><picture><source type="image/avif" srcset="render/nightwere/noche-2000.avif 2000w, render/nightwere/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Archivos internos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="3"><i class="s-luz"><picture><source type="image/avif" srcset="render/nightwere/noche-2000.avif 2000w, render/nightwere/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Asistente</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li><li class="s-puerta" data-n="4"><i class="s-luz"><picture><source type="image/avif" srcset="render/nightwere/noche-2000.avif 2000w, render/nightwere/noche.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/noche.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture></i><b class="s-placa"><span>Formularios</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></li></ul>
+        <picture class="s-dia"><source type="image/avif" srcset="render/nightwere/manana-2000.avif 2000w, render/nightwere/manana.avif 3000w" sizes="(max-width:760px) 2000px, max(100vw, 1500px)"><img src="render/nightwere/manana.webp" alt="" width="3000" height="750" loading="lazy" decoding="async"></picture>
+        <span class="s-robot"><img class="anda" src="render/nightwere/anda.webp" alt="" loading="lazy" decoding="async"><img class="mira" src="render/nightwere/mira.webp" alt="" loading="lazy" decoding="async"><img class="frente" src="render/nightwere/frente.webp" alt="" loading="lazy" decoding="async"></span>
       </div>
     </div>
     <div class="env s-pie"><p class="s-dice" id="sDice" aria-hidden="true">Todo en orden. El informe está listo.</p><button type="button" class="s-ya" id="sYa" hidden>Ver la ronda otra vez</button></div>
     <div class="env s-abajo">
       <div class="s-parte">
         <h3>El informe de la mañana</h3>
-        <ol><li data-n="0"><p><time>02:10</time><span><b>Certificado</b>La web abre cifrada y el certificado es válido.</span><em>Bien</em></p></li><li data-n="1"><p><time>02:14</time><span><b>Código ajeno</b>Solo se ejecuta el código de tu web.</span><em>Bien</em></p></li><li data-n="2"><p><time>02:19</time><span><b>Archivos internos</b>Un archivo de pruebas se puede abrir desde fuera.</span><em class="mal">Falla</em></p><p class="s-arreglo"><time>08:40</time><span>Lo retiramos y Sereno vuelve a comprobarlo.</span><em>Resuelto</em></p></li><li data-n="3"><p><time>02:31</time><span><b>Asistente</b>Le pide datos de otros clientes y no da ninguno.</span><em>Bien</em></p></li><li data-n="4"><p><time>02:40</time><span><b>Formularios</b>Lo que escriben tus clientes viaja cifrado y no pasa por terceros.</span><em>Bien</em></p></li></ol>
+        <ol><li data-n="0"><p><time>02:10</time><span><b>Certificado</b>La web abre cifrada y el certificado es válido.</span><em>Bien</em></p></li><li data-n="1"><p><time>02:14</time><span><b>Código ajeno</b>Solo se ejecuta el código de tu web.</span><em>Bien</em></p></li><li data-n="2"><p><time>02:19</time><span><b>Archivos internos</b>Un archivo de pruebas se puede abrir desde fuera.</span><em class="mal">Falla</em></p><p class="s-arreglo"><time>08:40</time><span>Lo retiramos y NightWere vuelve a comprobarlo.</span><em>Resuelto</em></p></li><li data-n="3"><p><time>02:31</time><span><b>Asistente</b>Le pide datos de otros clientes y no da ninguno.</span><em>Bien</em></p></li><li data-n="4"><p><time>02:40</time><span><b>Formularios</b>Lo que escriben tus clientes viaja cifrado y no pasa por terceros.</span><em>Bien</em></p></li></ol>
         <p class="s-total">Cinco comprobaciones, un fallo y ninguno pendiente.</p>
       </div>
       <div class="s-lado">
         <ul class="b-lista">
-          <li><b>Mira más que la vigilancia</b>La revisión de cada hora dice si tu web responde. Sereno, si está bien.</li>
-          <li><b>Lo arregla una persona</b>Sereno encuentra el fallo. Lo confirmamos, lo corregimos y él vuelve a pasar.</li>
-          <li><b>Se añade al mantenimiento</b>Es opcional y va aparte de la cuota. En tu <a href="contratar.html">presupuesto</a> verás cuánto suma.</li>
+          <li><b>Mira más que la vigilancia</b>La revisión de cada hora dice si tu web responde. NightWere, si está bien.</li>
+          <li><b>Lo arregla una persona</b>NightWere encuentra el fallo. Lo confirmamos, lo corregimos y él vuelve a pasar.</li>
         </ul>
-        <p class="s-otra">La misma noche revisa también <a href="calidad.html#sereno">la calidad</a>: enlaces, móvil, precios, accesibilidad y textos legales.</p>
-        <p class="s-otra">Es una noche de ejemplo. Sereno revisa y avisa: no es un cortafuegos ni bloquea ataques. Los arreglos siguen los plazos de tu mantenimiento. Una vez por semana mide además cuánto tarda en abrir tu web, cuánto pesa y cuántos días le quedan al certificado.</p>
+        <p class="s-otra">La misma noche revisa también <a href="calidad.html#nightwere">la calidad</a>: enlaces, móvil, precios, accesibilidad y textos legales.</p>
+        <div class="b-acc"><a class="boton p" href="nightwere.html">Conoce a NightWere</a></div>
+        <p class="s-otra">Es una noche de ejemplo. NightWere es opcional y se añade a tu mantenimiento. Revisa y avisa: no es un cortafuegos ni bloquea ataques.</p>
       </div>
+    </div>
+    <!-- la lista entera, con NightWere en 3D (js/nightwere-lista.js y js/nightwere3d.js). Los casos los escribe casos/crear.py desde el catálogo del equipo -->
+    <div class="env s-lista" id="nightwere-lista" data-casos="casos/seguridad.json">
+      <div class="b-cab"><h3><b data-total><!-- casos:total -->342<!-- /casos:total --></b> casos de seguridad, uno a uno</h3><p class="b-dice">Es la lista que NightWere repasa cada día. Elige un apartado o pulsa un caso: verás qué intenta el atacante y cómo lo prueba él.</p></div>
+      <div class="s-tabs" role="group" aria-label="Apartados de la lista"><!-- casos:tabs --><button type="button" data-g="pagos" aria-pressed="true">Pagos <span>11</span></button><button type="button" data-g="panel" aria-pressed="false">Panel y servidor <span>52</span></button><button type="button" data-g="datos" aria-pressed="false">Datos de clientes <span>37</span></button><button type="button" data-g="web" aria-pressed="false">La web <span>88</span></button><button type="button" data-g="asistente" aria-pressed="false">El asistente <span>69</span></button><button type="button" data-g="claves" aria-pressed="false">Claves y código <span>57</span></button><button type="button" data-g="entrega" aria-pressed="false">Personas y cuentas <span>28</span></button><!-- /casos:tabs --></div>
+      <div class="s-mesa">
+        <div class="s-vivo" data-nightwere aria-hidden="true"><img src="render/nightwere/vivo.webp" alt="" width="720" height="783" loading="lazy" decoding="async"></div>
+        <div class="s-hoja">
+          <ol class="s-casos" id="sCasos" tabindex="0" aria-label="Casos del apartado"><!-- casos:casos --><li class="hecho"><button type="button" aria-current="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Cambiar el precio en la cesta</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Cantidades imposibles</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Descuentos escritos en el código</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Fingir que ya ha pagado</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>La tarjeta se escribe en la propia web</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Scripts que sobran en la página de pago</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Un producto que no existe</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Probar tarjetas robadas</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Dos compras a la vez de la última unidad</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Dejar la tienda sin existencias sin comprar</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Devoluciones con trampa</span></button></li><!-- /casos:casos --></ol>
+          <div class="s-ficha" id="sFicha"><!-- casos:ficha --><h4>Cambiar el precio en la cesta</h4><p><b>Qué intenta</b>Cambia el precio guardado en su navegador y paga un euro.</p><p><b>Qué hace NightWere</b>Se llena la cesta, se cambia todo número guardado y se recarga.</p><!-- /casos:ficha --></div>
+          <div class="s-cuenta"><p id="sCuenta"></p><button type="button" class="s-ya" id="sPara" hidden>Parar</button></div>
+        </div>
+      </div>
+      <p class="s-otra">Es un repaso de ejemplo. En cada web pasan los casos que le tocan, siempre contra una copia, nunca contra tus clientes. <!-- casos:mano -->36<!-- /casos:mano --> los mira una persona cada cierto tiempo, y NightWere avisa cuando toca otra vez. Ninguna revisión hace invulnerable a una web: por eso se repite y la lista crece.</p>
     </div>
   </section>
 </main>
@@ -291,7 +313,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       <span><b>ImpactWere</b> · Guadalajara, España<br><a href="mailto:impactwere@gmail.com">impactwere@gmail.com</a> · <a href="tel:+34699416366">699 41 63 66</a></span>
     </div>
     <nav class="enlaces-pie" aria-label="Pie de página">
-      <a href="nosotros.html#contacto">Contacto</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
+      <a href="nosotros.html#contacto">Contacto</a><a href="nightwere.html">NightWere</a><a href="https://impactwere.com/oficios-web/">Webs de ejemplo</a><a href="tiendas/">Tiendas de ejemplo</a><a href="/dossier/ImpactWere-Dossier-corporativo.pdf" download>Dossier (PDF)</a></nav>
     <nav class="enlaces-pie legal-pie" aria-label="Información legal"><a href="legal.html#aviso">Aviso legal</a><a href="legal.html#privacidad">Privacidad</a><a href="legal.html#cookies">Cookies</a></nav>
     <span class="pie-nota">Las conversaciones, los vídeos y las tiendas de ejemplo usan datos de demostración.</span>
   </div>

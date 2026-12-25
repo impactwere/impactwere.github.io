@@ -16,7 +16,7 @@ import pathlib, re
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas',
-           'seguridad.html': 'seguridad', 'calidad.html': 'calidad', 'mantenimiento.html': 'mantenimiento', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
+           'seguridad.html': 'seguridad', 'calidad.html': 'calidad', 'mantenimiento.html': 'mantenimiento', 'nightwere.html': 'nightwere', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
 
 
 DETALLES = (
@@ -48,7 +48,7 @@ def csp(html):
         huellas.append("'sha256-" + base64.b64encode(hashlib.sha256(cuerpo.encode('utf-8')).digest()).decode() + "'")
     guiones = ' '.join(["'self'", *dict.fromkeys(huellas)])
     return ("default-src 'self'; script-src " + guiones + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-            "media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; "
+            "media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; "
             "object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests")
 
 
@@ -99,7 +99,10 @@ RELOJ = '<div class="b-reloj" aria-hidden="true"><i></i><i></i></div>'
 
 
 SE_VE = {'servicios': 'Un mercado con un puesto por servicio', 'plantillas': 'Una fila de locales, uno por plantilla', 'mantenimiento': 'Una relojería con su reloj en marcha', 'seguridad': 'Un banco con la cámara acorazada a la vista',
-         'calidad': 'Una sastrería', 'contratar': 'Un local en obras con el cartel de la reforma', 'nosotros': 'La oficina del equipo', 'detalle': 'El local de este negocio entre sus vecinos'}
+         'calidad': 'Una sastrería', 'contratar': 'Un local en obras con el cartel de la reforma', 'nosotros': 'La oficina del equipo', 'nightwere': 'Una calle a oscuras con un círculo de luz', 'detalle': 'El local de este negocio entre sus vecinos'}
+
+
+PADRE = {'detalle': 'servicios', 'nightwere': 'mantenimiento'}      # las páginas que no están en el mapa: se marca la suya
 
 
 def parte(nombre):
@@ -115,6 +118,8 @@ for archivo, id_pagina in PAGINAS.items():
         texto = parte(marca)
         if marca == 'cabecera' and id_pagina == 'detalle':
             texto = texto.replace('data-p="servicios"', 'data-p="servicios" aria-current="location"')
+        elif marca == 'cabecera' and id_pagina == 'nightwere':     # NightWere no tiene hueco en el menú: es parte del mantenimiento
+            texto = texto.replace('data-p="mantenimiento"', 'data-p="mantenimiento" aria-current="location"')
         elif marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
         foto = f'compartir-{"calle" if id_pagina == "inicio" else "tienda-online" if archivo == "tiendas/index.html" else archivo.removesuffix(".html")}.jpg'
@@ -126,13 +131,15 @@ for archivo, id_pagina in PAGINAS.items():
                 texto = texto.replace(viejo, nuevo)
         if marca == 'cabeza' and id_pagina == 'inicio':   # en Inicio, la ventana es la calle entera
             texto = texto.replace('href="#bCalle"', 'href="#calle"')
+        if marca == 'cabeza' and id_pagina == 'nightwere':   # y en NightWere, la calle a oscuras
+            texto = texto.replace('href="#bCalle"', 'href="#nCalle"')
         if marca == 'pie' and id_pagina == 'inicio':   # la portada tiene su propio cierre (el amanecer, con la petición de demo) y es ella misma una calle
             texto = re.sub(r'<!-- pide -->.*?<script[^\n]*\n', '', texto, count=1, flags=re.S)
         if marca == 'pie' and id_pagina in ('404', 'legal', 'nosotros'):   # aquí no se pide nada (en Nosotros ya está el contacto): solo el mapa
             texto = re.sub(r'<!-- pide -->.*?<!-- /pide -->\n', '', texto, flags=re.S)
         texto = re.sub(r'<!-- /?pide -->\n', '', texto)
         if marca == 'pie':
-            texto = re.sub(rf'(<a [^>]*data-p="{"servicios" if id_pagina == "detalle" else id_pagina}")', r'\1 aria-current="page"' if id_pagina != 'detalle' else r'\1 aria-current="location"', texto)
+            texto = re.sub(rf'(<a [^>]*data-p="{PADRE.get(id_pagina, id_pagina)}")', r'\1 aria-current="page"' if id_pagina not in PADRE else r'\1 aria-current="location"', texto)
         texto = '\n'.join(re.sub(r' data-solo="[^"]*"', '', l) for l in texto.split('\n') if 'data-solo="' not in l or f'data-solo="{id_pagina}"' in l)
         patron = re.compile(rf'<!-- comun:{marca} -->.*?<!-- /comun:{marca} -->', re.S)
         if not patron.search(html):

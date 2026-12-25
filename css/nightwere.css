@@ -1,8 +1,8 @@
-/* Sereno, al final de Seguridad y de Calidad: el robot de la casa recorre de noche cinco puertas y cada una es una comprobación. La que está
+/* NightWere, al final de Seguridad y de Calidad: el robot de la casa recorre de noche cinco puertas y cada una es una comprobación. La que está
    bien se enciende; la que falla se queda en ámbar hasta que, por la mañana, se arregla.
-   Lo que se ve sin guion, con movimiento reducido o al acabar es lo mismo: la mañana, con todo hecho. js/sereno.js solo pone los estados:
+   Lo que se ve sin guion, con movimiento reducido o al acabar es lo mismo: la mañana, con todo hecho. js/nightwere.js solo pone los estados:
    .espera (aún no ha empezado) · .ronda (de noche) · --en (en qué puerta está) · .hecha y .mal en cada puerta.
-   --u son los píxeles de un metro; el plano mide 36 × 9 m y las puertas van cada 5,6 (3d/sereno.py). */
+   --u son los píxeles de un metro; el plano mide 36 × 9 m y las puertas van cada 5,6 (3d/ronda.py). */
 .s-ronda{--ambar:#FFB23E;--paso:5.6;--anda:.95s;padding-bottom:clamp(20px,4vh,48px)}
 .s-calle{--u:max(2.78vw,min(3.5vw,62px));position:relative;height:calc(10.2*var(--u));margin-top:clamp(6px,1.4vh,16px);overflow:hidden;scroll-margin:100px 0 110px;background:linear-gradient(transparent,var(--c1) 30%,var(--c2) 88%)}
 .s-calle::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#7A5FB8 8%,#D98FA6 15%,#FFB98C 24%);transition:opacity 1.4s linear}
@@ -16,13 +16,13 @@
 .s-puerta:nth-child(1){--n:0}.s-puerta:nth-child(2){--n:1}.s-puerta:nth-child(3){--n:2}.s-puerta:nth-child(4){--n:3}.s-puerta:nth-child(5){--n:4}
 .s-luz{position:absolute;inset-block:0;left:calc(var(--x) - 3.3*var(--u));width:calc(6.6*var(--u));overflow:hidden;opacity:0;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 .s-luz picture{inset:0 auto auto calc(3.3*var(--u) - var(--x));width:calc(36*var(--u));height:100%}
-/* las escribe 3d/sereno-web.py: dónde caen la placa y los pies de Sereno en el render */
+/* las escribe 3d/ronda-web.py: dónde caen la placa y los pies de NightWere en el render */
 /* medidas */.s-calle{--placa-y:38.92%;--robot-h:3.013;--robot-y:calc(-0.063*var(--u));--robot-x:-15.04%}/* fin */
 .s-placa{position:absolute;z-index:3;left:calc(var(--x) - 1.9*var(--u));top:var(--placa-y);width:calc(3.8*var(--u));height:calc(.7*var(--u));display:flex;align-items:center;justify-content:center;gap:.35em;border-radius:4px;background:#1B1636;color:#fff;font:700 clamp(15px,calc(.33*var(--u)),21px)/1 var(--d);letter-spacing:-.01em;white-space:nowrap;transition:background .25s,color .25s}
 .s-placa svg{flex:none;width:1.25em;height:1.25em;color:#5CE59A;transition:opacity .2s,scale .3s var(--sale)}
 .s-placa span{transition:translate .25s var(--sale)}
 .s-placa::after{content:"!";display:none;width:1.25em;font-weight:800;text-align:center}
-/* Sereno: pisa la acera, por delante de las casas */
+/* NightWere: pisa la acera, por delante de las casas */
 .s-robot{position:absolute;z-index:4;left:0;bottom:0;width:0;height:0;translate:calc((18 + (var(--en,2) - 2)*var(--paso) + var(--al-lado,-1.15))*var(--u)) 0}
 .s-robot img{position:absolute;bottom:var(--robot-y);left:0;height:calc(var(--robot-h)*var(--u)*1.32);width:auto;max-width:none;translate:var(--robot-x) 0;opacity:0;transform-origin:50% 86%}
 .s-robot .frente{opacity:1}
@@ -94,3 +94,58 @@
   .s-parte p{grid-template-columns:46px minmax(0,1fr) auto;gap:0 8px;font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){.s-calle *,.s-calle::before,.s-dice{transition:none!important;animation:none!important}}
+/* ---------- la lista entera: NightWere en 3D al lado del papel, repasando caso por caso (js/nightwere-lista.js) ---------- */
+.s-lista,.s-video{margin-top:clamp(56px,9vh,104px);scroll-margin-top:136px}
+.s-lista .b-cab h3,.s-video .b-cab h3{margin:0;font:800 clamp(30px,3.3vw,48px)/1.06 var(--d);letter-spacing:-.025em}
+.s-tabs{display:flex;flex-wrap:wrap;gap:7px;scroll-margin-top:136px;margin-top:clamp(20px,3vh,32px)}
+.s-tabs button{min-height:44px;padding:0 12px;border:1.5px solid var(--linea2);border-radius:12px;background:none;color:var(--tinta);font:700 16px/1 var(--t);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.s-tabs span{color:var(--suave);font-weight:400;font-variant-numeric:tabular-nums}
+.s-tabs button:hover{border-color:var(--tinta)}
+.s-tabs [aria-pressed=true]{border-color:var(--papel);background:var(--papel);color:var(--noche-tinta)}
+.s-tabs [aria-pressed=true] span{color:#5A5070}
+.s-mesa{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);align-items:end;margin-top:clamp(16px,2.4vh,26px)}
+.s-vivo{position:relative;z-index:1;height:clamp(400px,42vw,600px);margin:0 clamp(-34px,-2.4vw,-14px) -6px clamp(-40px,-2vw,0px);cursor:pointer;touch-action:pan-y}
+.s-vivo img,.s-vivo canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
+.s-vivo.en3d img{display:none}
+.s-hoja{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:clamp(470px,40vw,560px);border-radius:12px;background:var(--papel);color:var(--noche-tinta);overflow:hidden}
+.s-casos{list-style:none;margin:0;padding:10px 0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#C9B99F transparent;border-right:1px solid #E2D5C1}
+.s-casos button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:52px;padding:9px 20px 9px clamp(18px,2vw,30px);border:0;background:none;color:inherit;font:400 17.5px/1.3 var(--t);text-align:left;cursor:pointer;transition:background .2s}
+.s-casos button:hover{background:#F6EBD9}
+.s-casos button[aria-current]{background:#F1E2CA;font-weight:700}
+.s-casos i{display:grid;place-items:center;width:28px;height:28px;border:2px solid #A8977C;border-radius:50%;color:#fff;transition:background .2s,border-color .2s}
+.s-casos svg{width:17px;height:17px;opacity:0;scale:.4;transition:opacity .2s,scale .3s var(--sale)}
+.s-casos .hecho i{border-color:#1E6B3A;background:#1E6B3A}
+.s-casos .hecho svg{opacity:1;scale:1}
+.s-ficha{padding:clamp(22px,2.3vw,34px);overflow-y:auto}
+.s-ficha h4{margin:0 0 16px;font:700 clamp(22px,1.8vw,27px)/1.16 var(--d);letter-spacing:-.015em;text-wrap:balance}
+.s-ficha p{margin:0 0 16px;font-size:18px;line-height:1.45}
+.s-ficha p b{display:block;margin-bottom:2px;color:#5A5070;font-size:16px}
+.s-ficha .s-fre{margin:0;color:#5A5070;font-size:16px}
+.s-cuenta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:8px 16px 8px clamp(18px,2vw,30px);border-top:1px solid #E2D5C1}
+.s-cuenta p{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.s-cuenta .s-ya{border-color:#A8977C;color:inherit}.s-cuenta .s-ya:hover{border-color:var(--noche-tinta)}
+.s-lista>.s-otra{max-width:64ch;margin-top:22px;font-size:16.5px}
+.s-lista :is(button,ol):focus-visible{outline:3px solid #7B3FF2;outline-offset:-3px}
+.s-tabs button:focus-visible{outline-color:var(--tinta);outline-offset:3px}
+/* el PDF para enseñar (lo escribe ../Documentos/nightwere.py): el mismo bloque que los protocolos, sin sección propia */
+.s-doc{margin-top:clamp(56px,9vh,104px);scroll-margin-top:136px}
+.s-doc h3{grid-column:1/-1;margin:0 0 clamp(10px,1.6vh,16px);font:800 clamp(30px,3.3vw,48px)/1.06 var(--d);letter-spacing:-.025em}
+.s-video .presenta-v{max-width:none;min-width:0;margin:clamp(18px,3vh,30px) 0 0;border:0;border-radius:12px}
+/* la línea de NightWere en cada apartado de la página */
+.s-aqui{display:flex;align-items:center;gap:12px;margin:22px 0 0;color:var(--suave)}
+.s-aqui img{flex:none;width:44px;height:44px}
+.s-aqui b{color:var(--tinta);font-variant-numeric:tabular-nums}
+.s-aqui a{color:var(--tinta);text-underline-offset:4px;white-space:nowrap}
+@media (max-width:980px){
+  .s-mesa{grid-template-columns:minmax(0,1fr)}
+  .s-vivo{height:clamp(250px,58vw,400px);margin:0 0 -22px}
+  .s-hoja{position:relative;z-index:2}
+}
+@media (max-width:620px){
+  .s-tabs{flex-wrap:nowrap;margin-inline:calc(50% - 50vw);margin-block:clamp(13px,3vh,25px) -7px;padding:7px 18px;overflow-x:auto;scrollbar-width:none}.s-tabs::-webkit-scrollbar{display:none}
+  .s-tabs button{flex:none}
+  .s-hoja{grid-template-columns:minmax(0,1fr);grid-template-rows:264px minmax(232px,auto) auto;height:auto}
+  .s-casos{border-right:0;border-bottom:1px solid #E2D5C1}
+}
+@media (max-width:720px) and (orientation:portrait){.s-video .presenta-v{aspect-ratio:9/16;max-width:min(100%,calc((100svh - 170px)*9/16));margin-inline:auto}}
+@media (prefers-reduced-motion:reduce){.s-lista *{transition:none!important}}
