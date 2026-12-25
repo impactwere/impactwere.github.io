@@ -75,3 +75,5 @@ a{color:#0e6fb0}
 @media (max-width:900px),(pointer:coarse){.lg-form input:not([type=checkbox]),.lg-form textarea{font-size:16px}} /* con menos, el iPhone amplía la página */
 .lg-pie a{display:inline-block;padding:13px 0}
 .lg-cuerpo b>a{padding:12px 0}
+.lg-salta{position:absolute;left:12px;top:-60px;z-index:9;padding:13px 18px;border-radius:0 0 10px 10px;background:#16181d;color:#fff;font-weight:700}.lg-salta:focus{top:0}
+#texto:focus{outline:none}

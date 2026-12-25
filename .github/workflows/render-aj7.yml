@@ -10,6 +10,7 @@ permissions: {}   # el aviso no necesita tocar el repositorio: el token de GitHu
 jobs:
   avisar:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Avisar a Render
         env:

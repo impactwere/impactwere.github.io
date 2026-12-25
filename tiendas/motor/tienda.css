@@ -1279,3 +1279,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
   /* resumen de la compra más bajo: que se vea lo que hay que elegir */
   .resumen{padding:12px 14px}.resumen h3{margin-bottom:8px}.resumen ul{gap:4px;margin-bottom:6px;padding-bottom:6px}.resumen .tot{font-size:14px;padding:1px 0}.resumen .tot.fin{font-size:17px;margin-top:4px;padding-top:6px}.resumen .nota{margin:2px 0 0}
 }
+/* móvil tumbado: la cabecera en una sola fila, para que quede pantalla para los productos */
+@media (max-height:520px) and (min-width:641px){.cab-f{flex-wrap:nowrap;padding-block:6px}#fBusca{order:0;flex:1 1 0;max-width:420px}.logo{flex:none}.cats.compacto button{padding-block:7px;min-height:44px}}

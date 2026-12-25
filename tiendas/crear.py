@@ -131,7 +131,7 @@ AJ7 = {
     "id": "aj7", "carpeta": "propuestas/aj7", "gestion": "propuestas/aj7-gestion", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
     "logo": "", "propuesta": True, "noindex": True,
     "iconoMovil": "/propuestas/aj7/arte/icono",  # icono propio y «Añadir al móvil»: hecho con la letra de la tienda; cambiarlo por su logotipo cuando lo manden en grande
-    "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva, envío en 24-48 h y planes personalizados",
+    "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva en 24-48 h",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
     "marca": True,
     "fuentes": "/fonts/bebas-neue_archivo_space-mono-16c994.css",
