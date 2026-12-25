@@ -160,6 +160,9 @@
   const dibujada = (e) => Promise.race([Promise.all([...e.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })), new Promise((r) => { setTimeout(r, 2500); })]);
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); dibujada(e.target).then(() => { e.target.classList.add('vista'); ajusta(); }); } }), { threshold: .3 });
   q('.c-luz').forEach((e) => io.observe(e));
+  // sus dibujos se piden una pantalla antes: en el teléfono se llegaba con el dedo a un escaparate a oscuras
+  const pronto = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { pronto.unobserve(e.target); q('img', e.target).forEach((i) => { i.loading = 'eager'; }); } }), { rootMargin: '100% 0px' });
+  q('.c-luz').forEach((e) => pronto.observe(e));
 
   // ---------- el escaparate y la trastienda siguen al oficio que se está viendo ----------
   const enlaceE = document.getElementById('escEnlace'), fotoE = document.getElementById('escFoto'), pieE = document.getElementById('escPie'), altaE = document.getElementById('escAlta');
@@ -170,7 +173,7 @@
     enlaceE.href = pieE.href = o.web; enlaceE.setAttribute('aria-label', `Abrir la web de ejemplo: ${o.nombre.toLowerCase()}`);
     pieE.textContent = `Abre esta web de ejemplo: ${o.nombre.toLowerCase()}`;
     if (ruta === puesta) return; puesta = ruta;
-    const n = new Image(), alta = `previa/${o.video}-m.webp`; n.src = matchMedia(altaE.media).matches ? alta : ruta;   // si mientras carga se elige otro oficio, esta ya no se pone
+    const n = new Image(), alta = `previa/${o.video}-m1.webp`; n.src = matchMedia(altaE.media).matches ? alta : ruta;   // si mientras carga se elige otro oficio, esta ya no se pone
     n.decode().then(() => { if (ruta !== puesta) return; fotoE.classList.add('fuera'); setTimeout(() => { if (ruta !== puesta) return; altaE.srcset = alta; fotoE.src = ruta; fotoE.classList.remove('fuera'); }, reducido ? 0 : 420); }).catch(() => {});
   }
   function agenda(k) {

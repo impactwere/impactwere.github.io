@@ -127,6 +127,13 @@ addEventListener('load', () => setTimeout(() => raiz.classList.add('suave'), 400
     if (pend) return; pend = true;
     requestAnimationFrame(() => { pend = false; const y = scrollY, d = y - antes; if (Math.abs(d) < 6) return; const baja = d > 0 && y > 140; cab.classList.toggle('aparte', baja); muelle?.classList.toggle('aparte', baja); antes = y; });
   }, { passive: true });
+  // y no vuelven mientras lo que tienen debajo sea algo que se toca (las pantallas y sus flechas, el panel, el formulario): lo taparían.
+  // «Monta tu web» ocupa varias pantallas y quien la lee puede querer preguntar: ahí se apartan desde que mueve un interruptor
+  if (muelle) {
+    const debajo = new Set(), io = new IntersectionObserver((es) => { es.forEach((e) => debajo[e.isIntersecting ? 'add' : 'delete'](e.target)); muelle.classList.toggle('estorba', debajo.size > 0); }, { rootMargin: '-82% 0px 0px 0px' });
+    document.querySelectorAll('.pl-ficha,.p-ejemplo .pantallas,.ventana,.charla,.p-trucos,.n-calle').forEach((e) => io.observe(e));
+    document.querySelector('.p-monta')?.addEventListener('change', (e) => io.observe(e.currentTarget), { once: true });
+  }
 })();
 
 // ---------- anclas con <base> (404.html): «#algo» tiene que quedarse en esta página, no irse a la portada ----------

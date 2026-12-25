@@ -138,9 +138,12 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   cambia un tiempo del guion, cambian los `data-s` de la página y las duraciones de `recorridos.mjs --solo videos`.
 - **Vídeos de pie para el móvil**: cada `video/<oficio>.mp4` tiene su `video/<oficio>-m.mp4` y su `-m.jpg`, y el de Inicio su `presentacion-m`. Los graba `previa-video.mjs <base> <oficio>`
   (los dos a la vez; `BANDA` es la carpeta de la que sale la música). Un oficio sin su `-m` deja el visor de Plantillas en blanco en el móvil: lo pilla `recorridos.mjs --solo lucia`.
-- **El escaparate alto** (`render/calle/escaparate-alto.webp`) lo usan Inicio y Plantillas con el móvil de pie: detrás va `previa/<oficio>-m.webp` y se recorre al bajar (`animation-timeline`; sin él, quieta).
+- **El escaparate alto** (`render/calle/escaparate-alto.webp`) es solo de Inicio con el móvil de pie: detrás va `previa/<oficio>-m1.webp`, quieta y entera.
+- **La web en el teléfono son tres pantallas** (25 dic. 2026; `.pantallas` en `css/barrio.css`): Plantillas y las páginas por sector. Se pasan con el dedo hacia el lado, cada una cabe entera debajo de la
+  cabecera, nada las tapa y nada se mueve solo (el escaparate alto medía más que la pantalla y su web corría a otra velocidad que el dedo). Salen con
+  `node previa-capturas.mjs https://impactwere.com http://127.0.0.1:<puerto> --pantallas <oficio>`: rehacerlas si cambia la portada o las primeras secciones de una plantilla. Lo vigila `recorridos.mjs --solo lucia`.
 - **Las páginas por sector enseñan el producto, no un dibujo**: `asistente-whatsapp.html` lleva la cita grabada (`<video data-sola>`: empieza al verse, para al irse y respeta a quien lo para;
-  `js/barrio.js`, prueba `recorridos.mjs --solo cita`) y las demás, la web de su oficio en el móvil (`previa/<oficio>-m.webp`, `.p-ejemplo` en `css/paginas.css`).
+  `js/barrio.js`, prueba `recorridos.mjs --solo cita`) y las demás, la web de su oficio en el móvil (las tres pantallas).
 - **Las portadas de las plantillas se miran a 390×664 y 360×640** (el móvil con las barras puestas): ahí es donde el dibujo pisaba el titular o el botón se quedaba fuera. Si cambia una,
   repetir `previa-capturas.mjs … --movil <oficio>` y `previa-video.mjs <base> <oficio>`: las fotos y los vídeos de Plantillas salen de ellas.
 - **Los productos de las cuatro tiendas de ejemplo son renders nuestros** (24 dic. 2026): `3d/etiquetas.py` escribe las etiquetas, `3d/productos.py` (Blender) hace cada producto y el
@@ -150,7 +153,9 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **`tiendas/index.html` es una página más de esta web** (menú, calle y pie de `partes/`), aunque viva en una carpeta: lleva `<base href="/">`, como `404.html`. Las pruebas la incluyen por esa marca.
 - **Las letras de reserva van a medida** (`iw titular` e `iw texto` en `css/sitio.css`): Arial o Roboto estirados a lo que miden Bricolage y Atkinson, para que nada salte cuando llega la letra
   buena (el salto pasó de 0,047 a 0). Si algún día cambia una letra, hay que volver a calcular `size-adjust`, `ascent-override` y `descent-override`.
-- **Las capturas que se recorren solas al bajar** (`.p-ejemplo` en el móvil) se quedan quietas hasta pasar el centro de la pantalla: si empiezan antes, la web de ejemplo se ve cortada por arriba.
+- **Los botones flotantes no vuelven sobre lo que se toca** (las tres pantallas, el panel, el formulario): la lista está en `js/comun.js` (clase `estorba`). En «Monta tu web», desde que se mueve un interruptor: antes tienen que estar, que es donde más se pregunta.
+- **El panel de ejemplo, con el dedo, está quieto**: no hay cursor que lo haga solo y el aviso nuevo entra en el sitio del resuelto, con su mismo alto (`js/panel.js`, `alDedo`).
+- **Imágenes pequeñas**: `render/barrio/p-*`, `f-*` y `c-*` tienen su `-400.webp` para el teléfono, donde se ven a unos 120 px (`srcset`; las escribe `3d/barrio-web.py`).
 - **El móvil tumbado también cuenta** (844×340, 932×430, 667×331): en Inicio los tejados se funden con el cielo (`mask` en `.c-plano`) para que el titular no caiga encima de las casas; en las
   tiendas de ejemplo la cabecera se aparta al bajar y el aviso de cookies va en una fila. Lo vigila `recorridos.mjs --solo apretado`.
 - **Lo que está en `#escenario` cambia de sitio al pasar a 3D**: `js/movil3d.js` saca `.pantalla` de `.movil`, así que dentro no valen las variables de `.movil` (`--tel`). El nombre del negocio se

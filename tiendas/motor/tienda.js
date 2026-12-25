@@ -1036,6 +1036,8 @@
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
   carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
   // móvil: barra de abajo con lo que más se usa (inicio, categorías, buscar, carrito y cuenta), siempre al alcance del pulgar
+  // y los botones flotantes esperan a que se pase la portada: en pantallas cortas tapaban «¿Qué tomar según tu meta?» (que abre el mismo chat)
+  { const bt = document.querySelector('.hero.portada-m .botones'); if (bt && 'IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-botones', x.isIntersecting)).observe(bt); }
   { const sv = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const bm = document.createElement('nav'); bm.id = 'barraM'; bm.setAttribute('aria-label', 'Accesos rápidos');
     bm.innerHTML = [['inicio', 'Inicio', sv('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>')], ['cats', 'Categorías', sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')], ['buscar', 'Buscar', ICO.lupa.replace(/width="18" height="18"/, 'width="22" height="22"')], ['carro', 'Carrito', ICO.carro.replace(/width="20" height="20"/, 'width="22" height="22"') + '<b id="nCarroB" hidden>0</b>'], ['cuenta', 'Cuenta', sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')]].map(([k, t, ic]) => `<button type="button" data-barra="${k}">${ic}<span>${t}</span></button>`).join('');

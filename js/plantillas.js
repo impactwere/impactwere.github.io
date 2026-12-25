@@ -1,6 +1,7 @@
 /* Plantillas (plantillas.html). Diecisiete locales en fila, los de la calle: se pasea por ellos con el dedo, las flechas o el desplegable
    y el del centro es el elegido. Todo lo de abajo se adapta a él:
-   - el escaparate: su web detrás del cristal (una captura y, si se puede, un paseo grabado) y su versión de móvil delante;
+   - el escaparate: su web detrás del cristal (una captura y, si se puede, un paseo grabado) y su versión de móvil delante. Con el teléfono
+     de pie, en su lugar, tres pantallas que se pasan con el dedo y dos botones para ir a otro negocio (.pantallas y .pl-otro);
    - la ficha: qué resuelve, la web y el panel de ejemplo y el enlace para pedirla;
    - el vídeo de su plantilla (una cita en los oficios y una compra en las tiendas) y los avisos del panel de la guía.
    Los locales los escribe construir.py (<!-- calle:fila -->), en el orden de LISTA.
@@ -73,13 +74,18 @@
 
   // ---------- elegir ----------
   const baja = () => $('escaparate').scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' });
+  const al = (k, d) => LISTA[(LISTA.indexOf(k) + d + LISTA.length) % LISTA.length];
+  const PANTALLAS = [['m1', 'La portada'], ['m2', 'Otra pantalla'], ['m3', 'Y otra más']];
+  const flecha = (k, d) => `<button type="button" data-paso="${d}" aria-label="Ver ${esc(N[al(k, d)].nombre.toLowerCase())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'm14.5 5-7 7 7 7' : 'm9.5 5 7 7-7 7'}" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   function pintaFicha(n, k) {
-    const j = LISTA[(LISTA.indexOf(k) + 1) % LISTA.length];
+    const j = al(k, 1);
     $('escaparate').setAttribute('aria-labelledby', `pl-${k}`);
     info.innerHTML = `<div><h2>${esc(n.marca)}, ${n.tienda ? 'una tienda' : esc(una(n))} de ejemplo</h2><p class="b-dice">${esc(n.quien)}.</p>
       <div class="b-acc"><a class="boton p" href="${n.web}" target="_blank" rel="noopener">${n.tienda ? 'Abrir la tienda' : 'Abrir su web'}</a><a class="c-ir" href="${n.panelUrl}" target="_blank" rel="noopener">Ver su panel</a></div></div>
+      <div class="pantallas">${PANTALLAS.map(([m, que]) => `<a href="${n.web}" target="_blank" rel="noopener"><img src="${n.captura}-${m}.webp" alt="${que} de la web de ${esc(n.marca)} en el móvil" width="780" height="1386" loading="lazy" decoding="async"></a>`).join('')}</div>
+      <div class="pl-otro">${flecha(k, -1)}<p><b>${esc(n.nombre)}</b>${LISTA.indexOf(k) + 1} de ${LISTA.length}</p>${flecha(k, 1)}</div>
       <ul class="b-lista">${n.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="b-nota"><span>Negocio y datos de demostración.</span><a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a><a class="c-ir" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
+      <p class="b-nota"><span>Negocio y datos de demostración.</span><a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a><a class="c-ir pl-sigue" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
   }
   // el paseo grabado por la web se pide cuando el escaparate está a la vista; mientras, y si no se puede, queda la captura
   let aLaVista = false;
@@ -123,6 +129,13 @@
     if (marca) history.replaceState(null, '', `#${n.clave}`);
   }
   sel.addEventListener('change', () => elige(sel.value));
+  // de un negocio a otro sin moverse del sitio: el botón se queda debajo del dedo aunque el título nuevo tenga más líneas, y la portada del siguiente ya está pedida
+  info.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-paso]'); if (!b) return;
+    const d = +b.dataset.paso, antes = b.getBoundingClientRect().top; elige(al(actual, d), { salto: true });
+    const nuevo = info.querySelector(`[data-paso="${d}"]`); nuevo.focus({ preventScroll: true }); scrollBy({ top: nuevo.getBoundingClientRect().top - antes, behavior: 'instant' });
+    if (!navigator.connection?.saveData) new Image().src = `${N[al(actual, d)].captura}-m1.webp`;
+  });
   $('plEntra').addEventListener('click', (e) => { e.preventDefault(); baja(); });
   fila.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; elige(b.dataset.k); baja(); });
   fila.addEventListener('keydown', (e) => {

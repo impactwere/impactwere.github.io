@@ -728,8 +728,28 @@ const PERSONAS = {
     // la calle se desplaza con suavidad: se mira cuando ha parado, no a los 900 ms justos
     await p.waitForFunction(() => { const b = document.querySelector('#pl-fisio').getBoundingClientRect().left, igual = b === window.antesFisio; window.antesFisio = b; return igual; }, { timeout: 6000, polling: 250 }).catch(() => {});
     ok(await p.evaluate(() => { const r = document.querySelector('#pl-fisio').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'y la calle está parada delante de ella');
-    ok(await p.$eval('#plMovil', (i) => /previa\/fisioterapia-m\.webp/.test(i.src) && i.complete && i.naturalWidth > 0), 'el móvil enseña la web de una clínica de fisio (su captura carga)');
-    ok(await p.evaluate(() => { const c = document.querySelector('#plCristal').getBoundingClientRect(), m = document.querySelector('#plMovil').getBoundingClientRect(); return c.width > innerWidth * .6 && c.height > 300 && Math.abs(c.left - m.left) < 3 && m.height > c.height && getComputedStyle(document.querySelector('#plWeb')).display === 'none'; }), 'la ve a buen tamaño detrás del cristal del escaparate alto, y la de ordenador ni se descarga');
+    // sus tres pantallas: enteras debajo de la cabecera, quietas y sin nada delante (24 dic. 2026: el escaparate alto no cabía y la web se movía sola)
+    await p.setViewport({ width: 390, height: 664, deviceScaleFactor: 2, isMobile: true, hasTouch: true });   // con las barras del navegador puestas
+    await p.evaluate(() => document.querySelector('.pantallas').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    ok(await llega(p, () => { const i = [...document.querySelectorAll('.pantallas img')]; return i.length === 3 && i.every((x, n) => x.src.endsWith(`previa/fisioterapia-m${n + 1}.webp`)) && i[0].complete && i[0].naturalWidth > 0; }), 've tres pantallas de la web de una clínica de fisio (la portada carga)');
+    ok(await p.evaluate(() => { const r = document.querySelector('.pantallas a').getBoundingClientRect(), otro = document.querySelector('.pl-otro').getBoundingClientRect(), cab = Math.max(...[...document.querySelectorAll('header, .b-indice')].map((e) => { const x = e.getBoundingClientRect(); return x.top < 130 ? x.bottom : 0; }));
+      return r.height > 400 && otro.bottom - r.top <= innerHeight - cab && getComputedStyle(document.querySelector('#plVitrina')).display === 'none'; }), 'cada una cabe entera debajo de la cabecera, con las flechas de cambiar de negocio debajo');
+    ok(await p.evaluate(async () => { const e = document.querySelector('.pantallas a'), i = e.querySelector('img'), d = () => i.getBoundingClientRect().top - e.getBoundingClientRect().top; const a = d(); scrollBy({ top: 120, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 300)); const b = d(); scrollBy({ top: -120, behavior: 'instant' }); return a === 0 && b === 0; }), 'al bajar, la web no se mueve por su cuenta');
+    ok(await p.evaluate(async () => { const c = document.querySelector('.pantallas'); c.scrollTo({ left: c.children[1].offsetLeft, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 400)); const r = c.children[1].getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'pasa a la segunda con el dedo y queda entera');
+    const flecha = () => p.$eval('[data-paso="1"]', (e) => Math.round(e.getBoundingClientRect().top));
+    await p.evaluate(() => { const r = document.querySelector('.pl-otro').getBoundingClientRect(); scrollBy({ top: r.bottom - innerHeight + 16, behavior: 'instant' }); }); await espera(300);
+    const f0 = await flecha(); await (await p.$('[data-paso="1"]')).tap(); await espera(400); const f1 = await flecha();
+    ok(!/fisioterapia/.test(await p.$eval('.pantallas img', (i) => i.src)) && Math.abs(f1 - f0) <= 2, 'la flecha lleva al negocio siguiente sin moverse de debajo del dedo', `${f0} → ${f1}`);
+    await (await p.$('[data-paso="-1"]')).tap(); await espera(400);
+    ok(await p.$eval('.pantallas img', (i) => /fisioterapia-m1/.test(i.src)), 'y la otra vuelve a la fisio');
+    // el panel de ejemplo: tres avisos enteros que no se mueven al ir a tocarlos
+    await p.evaluate(() => document.querySelector('#ventana').scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(2600);
+    const filas = () => p.$$eval('#pLista .tarea', (x) => x.map((e) => Math.round(e.getBoundingClientRect().top)).join());
+    const antes = await filas();
+    ok(antes.split(',').length === 3 && await p.evaluate(() => { const v = document.querySelector('#ventana').getBoundingClientRect(); return [...document.querySelectorAll('#pLista .tarea')].every((e) => e.getBoundingClientRect().bottom <= v.bottom); }) && !await p.$('#pLista .hecha'), 'en el panel ve los tres avisos enteros y ninguno se resuelve solo');
+    await (await p.$$('#pLista button'))[1].tap(); await espera(2600);
+    ok(await filas() === antes && await p.$$eval('#pLista .tarea', (x) => x.length) === 3, 'resuelve el segundo y los otros dos no se mueven de sitio');
+    await p.evaluate(() => document.querySelector('#plInfo').scrollIntoView({ behavior: 'instant' })); await espera(300);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= screen.width), 'la escena cabe a lo ancho');
     await foto(p, 'escena');
     ok(/negocio=Fisioterapia/.test(await p.$eval('#plInfo .b-nota a', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio al formulario');

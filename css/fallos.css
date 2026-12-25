@@ -62,7 +62,6 @@ body.pagina-nightwere:not(.en-calle){--c1:#0B0D2E;--c2:#232A72;--c3:#8C7BE0;--fo
   .n-dice{min-height:5.6em}
   .n-calle::after{position:sticky;left:0;display:block;width:100vw;height:9%;margin-top:-9%}
   .n-dos{grid-template-columns:minmax(0,1fr)}
-  .muelle.en-calle:not(.abierto){translate:0 24px;opacity:0;visibility:hidden}
 }
 @media (max-width:620px){.n-parte p{grid-template-columns:32px minmax(0,1fr)}.n-parte p em{grid-column:2}}
 @media (prefers-reduced-motion:reduce){.n-calle *,.n-calle::before,.n-dice{transition:none!important;animation:none!important}}

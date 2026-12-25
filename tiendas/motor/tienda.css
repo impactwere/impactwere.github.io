@@ -1265,3 +1265,17 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
   .con-escap .cats.compacto button{flex:none;white-space:nowrap;font-size:14px;padding:8px 13px;border-radius:99px;box-shadow:none}
 }
 @media (max-height:520px) and (min-width:701px){.con-escap #avisoCookies{padding:8px 14px;font-size:12.5px;line-height:1.35;flex-wrap:nowrap;max-width:none}.con-escap #avisoCookies p{flex:1 1 0}.con-escap #avisoCookies .ck-bt{display:flex;flex:none;flex-wrap:nowrap;width:auto}}
+/* ---- Repaso en móvil (25-12-2026) ---- */
+@media (max-width:900px){.ficha.f2 .f-media>.fn-parte{order:3}} /* en los packs, primero el nombre, el precio y el botón; las tablas, después */
+@media (max-width:700px){ /* el chat ocupa la pantalla: anclado al botón se salía por arriba y no se podía cerrar */
+  #flot #chat,#chat,.asis #flot #chat,.asis #chat{left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto;height:min(720px,calc(100dvh - 16px));z-index:45}
+  body:has(#chat.abierto) #flot>:not(#chat){visibility:hidden}
+}
+@media (max-width:900px),(pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea,#orden,#chatTexto{font-size:16px!important}} /* con menos de 16 px el iPhone amplía la página al tocar el campo */
+.wa-av>b{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;color:#0b1220;font-size:15px}
+.ubi-estado::before{flex:none}
+@media (max-width:700px) and (max-height:740px){.en-botones:not(:has(#chat.abierto)):not(:has(.pop:not([hidden]))) #flot{opacity:0;visibility:hidden}}
+@media (max-width:700px){
+  /* resumen de la compra más bajo: que se vea lo que hay que elegir */
+  .resumen{padding:12px 14px}.resumen h3{margin-bottom:8px}.resumen ul{gap:4px;margin-bottom:6px;padding-bottom:6px}.resumen .tot{font-size:14px;padding:1px 0}.resumen .tot.fin{font-size:17px;margin-top:4px;padding-top:6px}.resumen .nota{margin:2px 0 0}
+}

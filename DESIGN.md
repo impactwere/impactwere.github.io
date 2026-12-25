@@ -53,6 +53,11 @@ menú con el tabulador. Los dos botones redondos de abajo se apartan al bajar y 
 **Plantillas.** La fila se pasea con el dedo, las flechas o el desplegable, y da la vuelta. El del centro es el elegido y todo lo de abajo
 se adapta a él. Los rótulos llevan el nombre de cada web de ejemplo (Atalaya, Rotonda, Casa Encina…), con su letra y sus colores.
 
+En el teléfono, la web se enseña en tres pantallas de verdad que se pasan con el dedo, y no detrás de un cristal: el escaparate medía más que la
+pantalla, la gente de la acera tapaba la web y la página corría a otra velocidad que el dedo. La regla, para cualquier producto que se enseñe en el
+móvil: **se ve entero debajo de la cabecera, nada lo tapa y solo se mueve si lo mueve quien mira** (así lo hacen Apple con los AirPods y Family con su
+app). Debajo van las flechas para pasar a otro negocio, que no se mueven del sitio aunque cambie el título.
+
 ## La portada: la idea
 
 Una noche en la calle, de las 10:00 a la mañana siguiente. El visitante escribe el nombre de su negocio y lo ve puesto en el rótulo del
@@ -219,7 +224,7 @@ tabulador, y dentro del círculo se ven cinco fallos que son cinco fallos de una
   además escribe dónde está cada fallo en `css/fallos.css`.
 - Lo que se encuentra se lee arriba, junto al título, nunca encima del dibujo. «Enséñamelos» es para quien no quiera buscar.
 - Sin guion, la calle sale encendida con los cinco marcados. En el teléfono se desliza y la luz se queda en el centro.
-- En el teléfono, los botones de WhatsApp y del asistente se apartan mientras tienen la calle debajo: taparían un fallo que hay que tocar (`en-calle`).
+- En el teléfono, los botones de WhatsApp y del asistente se apartan mientras tienen la calle debajo: taparían un fallo que hay que tocar (`estorba`, en `js/comun.js`).
 - Debajo, el informe con esos mismos cinco, la lista, el vídeo y cómo se añade al mantenimiento. Lo que entra en la cuota y lo que suma NightWere se
   compara en `mantenimiento.html#compara`: si cambia una cosa, se cambia ahí, en `contratar.html`, en `js/asistente.js` y en el PDF.
 

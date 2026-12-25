@@ -70,9 +70,6 @@
 
   calle.parentNode.classList.add('juego'); $('nMando').hidden = false; empieza();
   new ResizeObserver(mide).observe(plano); mide();
-  // en el teléfono los botones flotantes caen encima de la calle y taparían un fallo: se apartan mientras la tienen debajo (css/fallos.css)
-  const muelle = $('muelle');
-  if (muelle) new IntersectionObserver((es) => muelle.classList.toggle('en-calle', es.at(-1).isIntersecting), { rootMargin: '-82% 0px 0px 0px' }).observe(calle);
   // de entrada, la luz está sobre la tienda: se ve una casa y se entiende el juego
   if (tactil.matches) { calle.scrollLeft = W * .3 - calle.clientWidth / 2; alMedio(); } else { x = .14; y = .5; ve(.36, .6); }
 })();
