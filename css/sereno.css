@@ -139,7 +139,7 @@
   .s-hoja{position:relative;z-index:2}
 }
 @media (max-width:620px){
-  .s-tabs{flex-wrap:nowrap;margin-inline:calc(50% - 50vw);padding:3px 18px;overflow-x:auto;scrollbar-width:none}.s-tabs::-webkit-scrollbar{display:none}
+  .s-tabs{flex-wrap:nowrap;margin-inline:calc(50% - 50vw);margin-block:clamp(13px,3vh,25px) -7px;padding:7px 18px;overflow-x:auto;scrollbar-width:none}.s-tabs::-webkit-scrollbar{display:none}
   .s-tabs button{flex:none}
   .s-hoja{grid-template-columns:minmax(0,1fr);grid-template-rows:264px minmax(232px,auto) auto;height:auto}
   .s-casos{border-right:0;border-bottom:1px solid #E2D5C1}
