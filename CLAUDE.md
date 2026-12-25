@@ -167,3 +167,5 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Arte 3D con acabado** (24 dic. 2026): materiales, telas, metales y pantallas viven en `3d/detalle.py`; qué hace cada cosa, en `DESIGN.md` («El resto de la calle»). Un engranaje, un volante o un
   móvil se hace con piezas de verdad (dientes, tornillos, juntas, botones), no con un cilindro liso: el CEO lo pidió expresamente. Rehacer todas las imágenes son unas cinco horas de
   procesador (un solo Blender a la vez): conviene probar antes la pieza suelta. Las tiras `m-*` solo encajan si se rehacen con la misma versión del código que su foto quieta (`o-*`).
+- **Safari se prueba con WebKit, no con Chrome** (25 dic. 2026): `npm i playwright` y `npx playwright install webkit` en una carpeta temporal. En local no vale `http://127.0.0.1` (la CSP pasa todo a https y WebKit
+  no carga nada): abrir `https://impactwere.com/` y servir los archivos de la rama con `route.fulfill`. Nada de `(?<=` ni `(?<!` en el JavaScript: antes de iOS 16.4 apagan el archivo entero (lo vigila `revisar.mjs`).

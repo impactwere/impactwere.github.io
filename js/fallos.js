@@ -35,7 +35,7 @@
     li.classList.add('visto'); ve(...centro(li));
     const i = sitios.indexOf(li), n = vistos(), txt = filas[i].querySelector('span');
     li.firstElementChild.setAttribute('aria-label', `Fallo ${i + 1}: ${txt.firstChild.textContent}`);
-    dice.replaceChildren(txt.firstChild.cloneNode(true), `. ${txt.lastChild.textContent.split(/(?<=\.) /)[0]}`);
+    dice.replaceChildren(txt.firstChild.cloneNode(true), `. ${txt.lastChild.textContent.replace(/\. .*/s, '.')}`);
     dice.classList.remove('cambia'); void dice.offsetWidth; dice.classList.add('cambia');
     cuenta.textContent = `${n} de 5`;
     if (n === sitios.length) setTimeout(amanece, reducido ? 600 : 2600);
