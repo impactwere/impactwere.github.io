@@ -957,6 +957,7 @@ def pagina_tienda(c, prof):
 <link rel="icon" href="{ICONO(c, prof)}">{movil_cab(c)}
 <link rel="stylesheet" href="{e(c["fuentes"])}">
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
+<link rel="stylesheet" href="{prof}tiendas/motor/viaje.css{V("viaje.css")}">
 {f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css{V("marca.css")}">' if c.get("marca") else ""}
 </head>
 <body{' class="con-escap"' if escap else ''}>
@@ -1003,6 +1004,7 @@ def pagina_tienda(c, prof):
 <div id="toast" role="status"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
+<script src="{prof}tiendas/motor/viaje.js{V("viaje.js")}"></script>
 <script src="{prof}tiendas/motor/tienda.js{V("tienda.js")}"></script>
 <script src="{prof}tiendas/motor/cookies.js{V("cookies.js")}" data-id="{e(c["id"])}" defer></script>{movil_pie(c, prof)}
 </body>

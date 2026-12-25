@@ -1,0 +1,106 @@
+/* El viaje del pedido (viaje.js): caja, camión, casa, tique de descuento y ruta de premios */
+.viaje{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#04121f,#0b2c44 78%);isolation:isolate}
+.viaje svg{display:block;width:100%;height:auto}
+.viaje g{transform-box:fill-box}
+.vj-rot{font-family:var(--f-titulo);font-size:19px;letter-spacing:.03em}.vj-rot.p{font-size:12px;letter-spacing:.05em}
+.vj-sol{transition:none}.vj-sol.i{transform-origin:0% 100%}.vj-sol.d{transform-origin:100% 100%}
+.vj-caja{transform-origin:50% 100%}.vj-caja.chica{transform:scale(.62)}
+.vj-luz{opacity:0}
+.v-enviado .vj-luz{opacity:1}
+.v-pendiente .vj-etq{opacity:.5}
+.vj-visto,.vj-pin{transform-origin:50% 50%}
+.vj-pin{transform-origin:50% 100%}
+.vj-foto{display:none}
+@media (prefers-reduced-motion:no-preference){
+  /* confirmación: cae la caja, entran los productos, se cierra, se precinta y se le pega la etiqueta */
+  .vj-caja.nace{animation:vj-cae .5s cubic-bezier(.3,1.4,.5,1) both,vj-golpe .32s calc(var(--t1) + .5s) ease-out}
+  .nace .vj-sol.i{animation:vj-tapa-i .34s var(--t1) cubic-bezier(.5,0,.3,1) both}
+  .nace .vj-sol.d{animation:vj-tapa-d .34s calc(var(--t1) + .09s) cubic-bezier(.5,0,.3,1) both}
+  .nace .vj-cinta{transform-box:fill-box;transform-origin:50% 0;animation:vj-cinta .24s calc(var(--t1) + .3s) ease-out both}
+  .nace .vj-etq{transform-origin:50% 50%;animation:vj-etq .3s calc(var(--t1) + .48s) cubic-bezier(.3,1.5,.5,1) both}
+  .v-hecho .vj-foto{display:block;position:absolute;z-index:2;left:var(--x);top:52%;width:15%;aspect-ratio:1;margin-left:-7.5%;border-radius:9px;background:#fff;overflow:hidden;opacity:0;animation:vj-entra .62s calc(.4s + var(--i) * .17s) cubic-bezier(.45,0,.6,1) both}
+  .vj-foto img{width:100%;height:100%;object-fit:contain;display:block}
+  .v-hecho .vj-camion{animation:vj-llega 1s .1s cubic-bezier(.2,.7,.2,1) both}.v-hecho .vj-rueda{transform-origin:50% 50%;animation:vj-rueda .5s 2 linear}
+  .v-hecho .vj-luz{animation:vj-guino .7s calc(var(--t1) + .9s) ease-in-out both}
+  /* en camino */
+  .anda .vj-rueda{transform-origin:50% 50%;animation:vj-rueda .7s linear infinite}
+  .anda .vj-cuerpo{animation:vj-bota .5s ease-in-out infinite alternate}
+  .v-enviado .vj-raya{animation:vj-raya .9s linear infinite}
+  .v-enviado .vj-camion{animation:vj-sale 1.1s cubic-bezier(.2,.7,.2,1) both}
+  .carga .vj-cuerpo{animation:vj-carga .5s .3s ease-out both;transform-origin:50% 100%}
+  .v-entregado .vj-visto,.v-entregado .vj-caja{animation:vj-pop .5s .35s cubic-bezier(.3,1.5,.5,1) both}
+  .v-entregado .vj-caja.chica{animation-name:vj-pop-chica}
+  .vj-pin{animation:vj-pin 1.5s ease-in-out infinite}
+}
+@keyframes vj-cae{from{transform:translateY(-90px);opacity:0}}
+@keyframes vj-golpe{40%{transform:scale(1.07,.92)}}
+@keyframes vj-tapa-i{from{transform:rotate(-128deg)}}
+@keyframes vj-tapa-d{from{transform:rotate(128deg)}}
+@keyframes vj-cinta{from{transform:scaleY(0)}}
+@keyframes vj-etq{from{transform:scale(2.1) rotate(-14deg);opacity:0}}
+@keyframes vj-entra{0%{transform:translateY(-190%) rotate(calc((var(--i) - 1.5) * 9deg));opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translateY(12%) scale(.55);opacity:0}}
+@keyframes vj-llega{from{transform:translateX(230px)}}
+@keyframes vj-sale{from{transform:translateX(-60px)}}
+@keyframes vj-guino{30%,70%{opacity:1}50%{opacity:.2}}
+@keyframes vj-rueda{to{transform:rotate(360deg)}}
+@keyframes vj-bota{to{transform:translateY(-1.6px)}}
+@keyframes vj-raya{to{transform:translateX(-40px)}}
+@keyframes vj-carga{40%{transform:translateY(3px) scaleY(.96)}}
+@keyframes vj-pop{from{transform:scale(0)}}
+@keyframes vj-pop-chica{from{transform:scale(0)}to{transform:scale(.62)}}
+@keyframes vj-pin{50%{transform:translateY(-7px)}}
+.papelillos{position:absolute;inset:0 0 auto;z-index:5;pointer-events:none}
+.modal-c{position:relative}
+.vj-vuela{position:fixed;z-index:120;pointer-events:none;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 14px 30px -12px rgb(4 18 31/.55)}
+.vj-vuela img{width:100%;height:100%;object-fit:contain;display:block}
+/* confirmación */
+.modal-c:has(.gracias>.viaje){width:min(560px,100%);padding:0}
+.gracias:has(>.viaje){padding:0 22px 24px}.gracias>.viaje{margin:0 -22px 20px;border-radius:0}
+.modal-c:has(.gracias>.viaje)>.cerrar{z-index:6;background:var(--fondo,#fff);border-radius:50%}
+.gracias .num{margin-inline:auto}
+/* envío gratis: el camión llega a casa */
+.vj-ruta{position:relative;height:30px;margin:2px 0 4px;padding-right:34px}
+.vj-via{position:absolute;left:0;right:34px;bottom:4px;height:6px;border-radius:9px;background:var(--capa);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinta) 9%,transparent)}
+.vj-via i{display:block;height:100%;width:calc(var(--p) * 1%);background:var(--marca);border-radius:inherit}
+.vj-mini{position:absolute;bottom:7px;left:calc((100% - 34px - 40px) * var(--p) / 100);line-height:0}
+.vj-meta{position:absolute;right:0;bottom:0;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--suave);background:var(--capa)}
+.vj-ruta.llega .vj-via i{background:var(--ok)}.vj-ruta.llega .vj-meta{background:var(--ok);color:#fff}
+.vj-mini .vj-rueda{transform-box:fill-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){.vj-ruta .vj-via i{transition:width .75s cubic-bezier(.3,.7,.2,1)}.vj-mini{transition:left .75s cubic-bezier(.3,.7,.2,1)}.vj-ruta .vj-meta{transition:background .2s .6s,color .2s .6s}.vj-ruta.mueve .vj-rueda{animation:vj-rueda .35s linear infinite}.vj-ruta.mueve.llega .vj-meta{animation:vj-pop .4s .65s cubic-bezier(.3,1.6,.5,1) both}}
+/* pasos de la compra: el mismo camión, de «Datos» a la puerta */
+.compra-m .pasos{margin-bottom:12px}.vj-etapas{height:26px;margin:0 0 16px}.vj-etapas .vj-mini svg{width:34px;height:20px}
+/* total de la bolsa */
+.tot-c{border-top:1px solid var(--linea);margin-top:8px;padding-top:10px;font-size:17px}.tot-c b{font-size:19px;font-variant-numeric:tabular-nums;transition:color .5s}.tot-c b.baja{color:var(--ok)}
+/* código de descuento: un tique que se corta y se queda pegado */
+.cupon-msg.tique{display:flex;align-items:center;gap:10px;margin-top:4px;padding:10px 14px;color:#0b3b20;background:radial-gradient(circle at 0 50%,transparent 7px,#d9f5e3 7.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 7px,#d9f5e3 7.5px) right/51% 100% no-repeat;border-radius:8px;overflow:hidden}
+.tique>span{flex:1;min-width:0;font-size:12.5px}.tique .tq-cod{display:block;font-size:14px;letter-spacing:.06em;overflow-wrap:anywhere}
+.tique .tq-eur{font-size:17px;white-space:nowrap;padding-left:12px;border-left:2px dashed #7cc79a;font-variant-numeric:tabular-nums}
+.tique .enlace{color:#0b3b20;font-size:12.5px}
+/* con el tique puesto, el campo se guarda: «Quitar» lo devuelve */
+.cupon:has(.tique)>div{display:none}
+.pts-t>.ico{grid-row:span 2}
+/* camino de premios */
+.pts-cu h4{margin:22px 0 4px}.pts-prem.camino{grid-template-columns:1fr;gap:0;margin:0 0 16px}
+.pts-prem.camino li{position:relative;flex-direction:row;align-items:center;gap:14px;min-height:68px;padding:8px 0;border:0;border-radius:0;background:none}
+.camino li::before,.camino li::after{content:"";position:absolute;left:19px;width:4px;top:calc(-50% + 20px);height:calc(100% - 40px);border-radius:9px;background:var(--linea)}
+.camino li::after{background:var(--marca);transform:scaleY(var(--k));transform-origin:50% 0}
+.camino li:first-child::before,.camino li:first-child::after{top:0;height:calc(50% - 20px)}
+.camino .hito{position:relative;z-index:1;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--fondo,#fff);color:var(--suave);box-shadow:inset 0 0 0 3px var(--linea);font-size:20px}
+.camino .hito svg{width:20px;height:20px}
+.camino .si .hito{background:var(--marca);color:var(--sobre-marca,#fff);box-shadow:none}
+.camino li>div{flex:1;min-width:0;display:grid;gap:2px}.camino li b{font-size:15px}
+.camino .btn{flex:none;min-height:44px;padding:8px 16px}
+.regalo-b.si .reg-i{line-height:0}
+@media (prefers-reduced-motion:no-preference){
+  .estrena .tique{animation:tq-sale .5s cubic-bezier(.2,.9,.3,1) both}.estrena .tq-eur{animation:tq-sello .34s .34s cubic-bezier(.3,1.5,.5,1) both}
+  .sacude>div{animation:tq-no .36s ease-in-out}
+  .camino li::after{animation:cm-llena .45s calc(var(--i) * .22s + .15s) ease-out both}.camino .si .hito{animation:vj-pop .4s calc(var(--i) * .22s + .45s) cubic-bezier(.3,1.5,.5,1) both}
+  .pts-hero{position:relative;overflow:hidden}.pts-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.22) 50%,transparent 65%);transform:translateX(-100%);animation:pts-brillo 1.2s .5s ease-out both}
+  .abre .vj-reg-t{transform-box:fill-box;transform-origin:0 100%;animation:rg-tapa 1s .25s cubic-bezier(.3,1.3,.5,1) both}.abre .reg-l button{animation:rg-sale .42s calc(.5s + var(--n,0) * .08s) cubic-bezier(.2,.9,.3,1.1) both}.abre .reg-l button:nth-child(2){--n:1}.abre .reg-l button:nth-child(3){--n:2}.abre .reg-l button:nth-child(n+4){--n:3}
+}
+@keyframes tq-sale{from{transform:translateY(-14px) rotate(-2deg);clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tq-sello{from{transform:scale(1.7);opacity:0}}
+@keyframes tq-no{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}88%{transform:translateX(2px)}}
+@keyframes cm-llena{from{transform:scaleY(0)}}
+@keyframes rg-tapa{0%{transform:none}35%{transform:rotate(-38deg) translateY(-5px)}70%{transform:rotate(-30deg) translateY(-4px)}100%{transform:none}}
+@keyframes rg-sale{from{transform:translateY(-18px) scale(.7);opacity:0}}
