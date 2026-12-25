@@ -1,5 +1,5 @@
 /* ImpactWere · código común a todas las páginas: datos de las plantillas, modo ahorro y menú. La calle va aparte, en js/barrio.js.
-   Cada página añade el suyo (js/movil.js, js/plantillas.js, js/panel.js, js/solicitud.js, js/extras.js). */
+   Cada página añade el suyo (js/movil.js, js/plantillas.js, js/panel.js, js/contacto.js, js/extras.js). */
 // ---------- configuración del grupo: cambiar aquí ----------
 const CONFIG = { telefono: '699 41 63 66', whatsapp: '34699416366' }; // teléfono que se ve en la web y número de WhatsApp con prefijo, sin espacios ni +
 
@@ -131,7 +131,7 @@ addEventListener('load', () => setTimeout(() => raiz.classList.add('suave'), 400
   // «Monta tu web» ocupa varias pantallas y quien la lee puede querer preguntar: ahí se apartan desde que mueve un interruptor
   if (muelle) {
     const debajo = new Set(), io = new IntersectionObserver((es) => { es.forEach((e) => debajo[e.isIntersecting ? 'add' : 'delete'](e.target)); muelle.classList.toggle('estorba', debajo.size > 0); }, { rootMargin: '-82% 0px 0px 0px' });
-    document.querySelectorAll('.pl-ficha,.p-ejemplo .pantallas,.ventana,.charla,.p-trucos,.n-calle').forEach((e) => io.observe(e));
+    document.querySelectorAll('.pl-ficha,.p-ejemplo .pantallas,.ventana,.p-escribe,.p-trucos,.n-calle').forEach((e) => io.observe(e));
     document.querySelector('.p-monta')?.addEventListener('change', (e) => io.observe(e.currentTarget), { once: true });
   }
 })();

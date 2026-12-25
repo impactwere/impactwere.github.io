@@ -3,7 +3,7 @@
 Web estática en varias páginas (sin compilación) para presentar lo que hace ImpactWere: asistentes de WhatsApp, páginas web, tiendas online, apps y paneles, y el mantenimiento mensual. Se publica en GitHub Pages con `git push`.
 
 ## Páginas
-`index.html` (portada con el móvil 3D) · `servicios.html` · `plantillas.html` (una barra para elegir el negocio: escena, vídeo y guía) · `seguridad.html` · `mantenimiento.html` · `contratar.html` (cómo se contrata y se paga, sin precios) · `nosotros.html` (quiénes somos y el formulario de contacto) · `contacto.html` (solo redirige a `nosotros.html#contacto`) · `404.html` (página no encontrada, con el robot).
+`index.html` (portada con el móvil 3D) · `servicios.html` · `plantillas.html` (una barra para elegir el negocio: escena, vídeo y guía) · `seguridad.html` · `mantenimiento.html` · `contratar.html` (cómo se contrata y se paga, sin precios) · `nosotros.html` (quiénes somos y los contactos, en una sola sección) · `contacto.html` (solo redirige a `nosotros.html#contacto`) · `404.html` (página no encontrada, con el robot).
 Los enlaces antiguos de la web de una sola página (`/#taller`, `/#contacto`…) llevan solos a la página nueva.
 
 ## Cómo se edita
@@ -11,7 +11,7 @@ Los enlaces antiguos de la web de una sola página (`/#taller`, `/#contacto`…)
 - **Menú:** las ocho páginas van siempre a la vista, sin desplegable. En escritorio, en la barra de arriba (con iconos desde 1600 px y solo texto por debajo; desde 1023 px el botón pasa a «Contacto»). En el móvil es una barra inferior que se desliza con el dedo: la página actual queda centrada, «Contacto» va fijo a la derecha y la primera vez se asoma sola para que se vea que sigue. Para añadir una página: enlace en `partes/cabecera.html` y en `partes/pie.html`, su nombre en `PAGINAS` de `construir.py` y `python construir.py`.
 - **Móvil (hasta 720 px):** la barra de arriba lleva llamada y WhatsApp y se aparta al bajar (con `top`, no con `transform`: un transform arrastraría la barra inferior, que es hija de la cabecera). La calle usa los 16 m del centro de cada render (`-m.webp`). Los modelos 3D se dibujan con menos píxeles y, si el dispositivo va justo (más de ~26 ms por fotograma), bajan solos la resolución.
 - **Estilos:** `css/sitio.css` (lo de siempre), `css/barrio.css` (la calle, en todas), `css/paginas.css` (las interiores), y una hoja para la portada, Plantillas y el aviso legal.
-- **Código:** `js/comun.js` (datos de las plantillas, `CONFIG` con el teléfono 699 41 63 66 y el WhatsApp, menú), `js/barrio.js` (la calle, el viaje y el anochecer) y uno por página: `calle.js`, `movil.js` + `movil3d.js` (portada), `plantillas.js` + `panel.js`, `solicitud.js` (contacto), `extras.js` (mantenimiento).
+- **Código:** `js/comun.js` (datos de las plantillas, `CONFIG` con el teléfono 699 41 63 66 y el WhatsApp, menú), `js/barrio.js` (la calle, el viaje y el anochecer) y uno por página: `calle.js`, `movil.js` + `movil3d.js` (portada), `plantillas.js` + `panel.js`, `contacto.js` (el mensaje de WhatsApp y del correo), `extras.js` (mantenimiento).
 - **Iconos:** se enlazan como `/iconos/…` (desde la raíz), así que hay que verla con un servidor (`python -m http.server`) y no con doble clic.
 
 ## Partes especiales
@@ -59,9 +59,8 @@ En los titulares, `<span class="trazo">` subraya a rotulador con el color de la 
 
 ## Lo que hace `construir.py` además de estampar las partes
 Escribe `sitemap.xml` (con la fecha del último cambio de cada página) y `robots.txt`.
-- **Sin JavaScript** queda disponible el contacto por correo. El formulario permanece oculto para evitar que una solicitud se envíe al destino incorrecto. Se conservan las imágenes de reserva para los modelos 3D.
+- **Sin JavaScript** funcionan igual el WhatsApp, el teléfono y el correo de Nosotros. Se conservan las imágenes de reserva para los modelos 3D.
 - **Dudas frecuentes** en `contratar.html#dudas`: las respuestas salen solo de lo que la web ya dice; si se cambia una, cambiar también su copia en el JSON-LD de esa página.
-- **Clases del formulario:** la confirmación es `.recibido` (no reutilizar nombres cortos como `.hecho`, que ya usa el reproductor de vídeo).
 
 ## Contenido
 - **Lo que esta web no dice, a propósito:** no hay precios, ni clientes con nombre, ni testimonios, ni cifras inventadas. El pie aclara que las conversaciones usan datos de demostración. Antes de añadir un cliente o una opinión, que sea real y con su permiso.
