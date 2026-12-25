@@ -110,6 +110,8 @@ def convierte(f):
     else:
         im = Image.alpha_composite(Image.new('RGBA', im.size, '#100926'), im)      # donde se ve cielo, el de la noche de los apartados
         guarda(im.convert('RGB'), n, {'p': 960, 'f': 1120, 'c': 800}.get(n[0] if n[1] == '-' else '', 1920), 80)
+        if n[:2] in ('p-', 'f-', 'c-'):
+            guarda(im.convert('RGB'), n + '-400', 400, 78)      # la del teléfono, donde se ve a unos 120 px (srcset)
 
 
 with ThreadPoolExecutor(6) as varios:

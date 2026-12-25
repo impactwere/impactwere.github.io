@@ -17,8 +17,6 @@
 .pl-fl{flex:none;width:52px;height:52px;border:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--noche-tinta);box-shadow:0 10px 24px -12px #1a1230a0;cursor:pointer;transition:background .2s}
 .pl-fl svg{width:24px;height:24px}
 .pl-fl:hover{background:#EFE4FF}
-@media (min-width:721px) and (min-height:521px){
-}
 .p-vitrina{position:relative;max-width:min(1040px,116svh);margin:clamp(28px,5vh,52px) auto 0;scroll-margin-top:70px}
 .p-vitrina .v-foto{--orilla:linear-gradient(90deg,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 9% 82%,transparent);width:100%;height:auto;-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
 .p-vitrina .cristal{position:absolute;overflow:hidden;background:#120C22}
@@ -57,32 +55,31 @@
   .pl-fl{display:none}
   .pl-elige{width:100%;max-width:400px}
   .pl-forma{flex:1;min-width:0}
-  .pl-forma select{flex:1;min-width:0;font-size:16.5px}
-  .p-vitrina{width:118vw;margin-left:-9vw}
-  .pl-movil{right:10%;bottom:-4%}
+  .pl-forma select{flex:1;min-width:0;padding:0 34px 0 13px;background-position:right 9px center;font-size:16px}   /* «Tienda de alimentación» cabe a 360 px */
   .pl-ficha .b-nota span{width:100%}
 }
-/* con el móvil de pie, el escaparate es el alto de Inicio: detrás del cristal, la web como se ve en el teléfono, y al bajar se recorre sola */
+/* con el móvil de pie no hay escaparate: no cabía entero, la gente de la acera tapaba la web y se movía sola a otra velocidad que el dedo. En su lugar,
+   tres pantallas de la web (.pantallas, css/barrio.css) y, justo debajo, los botones para pasar a otro negocio sin tener que subir a la calle */
+.pl-otro{display:none}
 @media (max-width:720px) and (orientation:portrait){
-  .p-vitrina{width:min(118vw,calc((100svh - 110px)*.844));max-width:none;aspect-ratio:9/16;margin:-6px 0 -22px 50%;transform:translateX(-50%)}
-  .p-vitrina .v-foto{position:relative;z-index:2;pointer-events:none}
-  .p-vitrina .cristal,.pl-movil{inset:16% auto auto 16.55%;width:66.9%;height:66.9%}
-  .p-vitrina .cristal{z-index:3;background:none}
-  .p-vitrina .cristal>*{display:none}
-  .pl-movil{z-index:1;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none;background:#120C22}
-  .pl-movil-pantalla{border-radius:0}
-  .pl-movil-pantalla img{animation:none}
-  @supports (animation-timeline:view()){
-    .p-vitrina{view-timeline:--vitrina block}
-    .pl-movil-pantalla img{animation:plRecorre linear both;animation-timeline:--vitrina;animation-range:contain 0% exit 45%;will-change:transform}
-  }
+  .p-vitrina,.pl-ficha .pl-sigue{display:none}
+  .pl-local{padding-top:92px;scroll-margin-top:52px}   /* al entrar, el título queda justo debajo de la cabecera y su cajón */
+  .pl-ficha{gap:22px}
+  .pl-ficha .b-dice{margin-top:12px}
+  .pl-ficha .b-acc{margin-top:16px}
+  .pl-otro{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:12px;margin-top:-8px;text-align:center}
+  .pl-otro button{width:52px;height:52px;padding:0;border:0;border-radius:16px;display:grid;place-items:center;background:var(--capa2);color:var(--tinta);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pl-otro button:active{background:var(--linea2)}
+  .pl-otro svg{width:22px;height:22px}
+  .pl-otro p{margin:0;font-size:15px;line-height:1.3;color:var(--suave)}
+  .pl-otro b{display:block;color:var(--tinta);font-size:18px}
 }
-@keyframes plRecorre{to{transform:translateY(-46%)}}
 /* con el móvil de pie, el vídeo es el vertical (video/<oficio>-m.mp4) */
 @media (max-width:720px) and (orientation:portrait){
   .pl-visor{max-width:calc((100svh - 150px)*.5625);min-width:0}
   .pl-visor .pantalla-v:not(:fullscreen){aspect-ratio:9/16;height:auto;border-radius:20px}
   .pl-visor .previa .img{display:none}
+  .pl-visor .m-vel{display:none}   /* el vídeo es estrecho: sin él, la barra de avance pasa de 40 a unos 100 px y se puede arrastrar */
 }
 @media (max-height:520px) and (min-width:560px){
   .pl-elige{gap:8px;max-width:44vw;margin-top:8px}

@@ -66,7 +66,7 @@
 }
 @media (max-width:1359px){
   .muelle{transition:translate .24s var(--pasa),opacity .2s,visibility 0s}
-  .muelle.aparte:not(.abierto){translate:0 24px;opacity:0;visibility:hidden;transition:translate .16s,opacity .16s,visibility 0s .16s}
+  .muelle.aparte:not(.abierto),.muelle.estorba:not(.abierto){translate:0 24px;opacity:0;visibility:hidden;transition:translate .16s,opacity .16s,visibility 0s .16s}
 }
 @media (max-width:980px){
   .muelle{bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(14px,env(safe-area-inset-right,0px))}
