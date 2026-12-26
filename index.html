@@ -262,6 +262,24 @@ s.src="js/intro.js";s.onerror=q;document.head.appendChild(s);setTimeout(q,4000)}
     </div>
   </section>
 
+  <!-- NightWere: el avance de su vídeo, solo y sin sonido; entero, al pulsar (js/presenta.js) -->
+  <section class="c-nw" id="nightwere" aria-labelledby="nwT">
+    <div class="env">
+      <h2 id="nwT">Y NightWere intenta entrar en tu web</h2>
+      <div>
+        <p>Es nuestro robot de noche. Prueba si alguien podría colarse, cambiar un precio o engañar al asistente. Lo que falla lo arreglamos, y por la mañana tienes el informe. Se añade a tu mantenimiento.</p>
+        <a class="c-ir" href="nightwere.html">Conoce a NightWere</a>
+      </div>
+      <div class="presenta-v b-video con-avance" id="nightwereV">
+        <video playsinline webkit-playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de 42 segundos, con música y sin voz: NightWere se tira de una azotea, intenta entrar en una tienda de ejemplo, encuentra una ventana abierta, el equipo la cierra y por la mañana deja el informe"><source src="video/nightwere-m.mp4" type="video/mp4" media="(max-width: 720px) and (orientation: portrait)"><source src="video/nightwere-720.mp4" type="video/mp4" media="(max-width: 820px)"><source src="video/nightwere.mp4" type="video/mp4"></video>
+        <picture><source media="(max-width: 720px) and (orientation: portrait)" srcset="video/nightwere-m.webp"><img class="presenta-foto" src="video/nightwere.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></picture>
+        <video class="presenta-avance" data-sola muted playsinline webkit-playsinline preload="none" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="video/nightwere-avance-m.mp4" type="video/mp4" media="(max-width: 720px) and (orientation: portrait)"><source src="video/nightwere-avance.mp4" type="video/mp4"></video>
+        <button class="presenta-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b>Ver el vídeo · 42 s</b></span></button>
+        <button class="presenta-para" type="button" aria-label="Parar el avance del vídeo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.400 0H17v14h-3.600z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+  </section>
+
   <!-- 8 · el amanecer: la petición de demo -->
   <section class="c-amanecer" id="demo" aria-labelledby="demoT">
     <div class="env">

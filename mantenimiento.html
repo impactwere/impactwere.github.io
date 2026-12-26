@@ -55,6 +55,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <script src="js/extras.js" defer></script>
 <link rel="stylesheet" href="css/paginas.css">
 <link rel="stylesheet" href="css/compara.css">
+<script src="js/presenta.js" defer></script>
 </head>
 <body class="pagina-mantenimiento">
 <!-- comun:cabecera -->
@@ -162,7 +163,13 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <li><b>Medidas cada semana</b>Cuánto tarda en abrir, cuánto pesa y cuántos días le quedan al certificado.</li>
         </ul>
         <a class="m-ir" href="nightwere.html">Conoce a NightWere</a>
-        <img src="render/nightwere/frente.webp" alt="" width="645" height="452" loading="lazy" decoding="async">
+        <div class="presenta-v b-video con-avance" id="nightwereV">
+          <video playsinline webkit-playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de 42 segundos, con música y sin voz: NightWere se tira de una azotea, intenta entrar en una tienda de ejemplo, encuentra una ventana abierta, el equipo la cierra y por la mañana deja el informe"><source src="video/nightwere-720.mp4" type="video/mp4" media="(max-width: 820px)"><source src="video/nightwere-720.mp4" type="video/mp4"></video>
+          <picture><img class="presenta-foto" src="video/nightwere.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></picture>
+          <video class="presenta-avance" data-sola muted playsinline webkit-playsinline preload="none" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="video/nightwere-avance.mp4" type="video/mp4"></video>
+          <button class="presenta-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b>Ver el vídeo · 42 s</b></span></button>
+          <button class="presenta-para" type="button" aria-label="Parar el avance del vídeo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.400 0H17v14h-3.600z" fill="currentColor"/></svg></button>
+        </div>
       </div>
     </div>
     <div class="env"><p class="b-nota">La cuota es fija y NightWere, opcional: en tu <a href="contratar.html">presupuesto</a> verás cuánto es cada cosa y qué cambios incluye. Van mes a mes y lo dejas avisando con 30&nbsp;días. El montaje tiene 15&nbsp;días de garantía.</p></div>

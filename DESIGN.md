@@ -205,6 +205,8 @@ Seguridad tenía 11 pantallas y 1.457 palabras, y Calidad, 10 y 1.216. Lo pidió
 - **La web de ejemplo es la protagonista de Plantillas**: a 1440×900 cabe entera debajo de su nombre, sin marco de madera ni focos. Las flechas para cambiar de negocio
   van justo encima, en el ordenador y en el móvil.
 - No decir que NightWere bloquea ataques, que vigila las 24 horas ni cuánto cuesta. El repaso es de ejemplo y se dice.
+- **Un vídeo se anuncia enseñándolo**: el de NightWere empieza solo, sin sonido, y son sus primeros 8 segundos (`.presenta-avance`); encima, un botón que dice cuánto dura y otro para pararlo. Con «reducir
+  movimiento» o ahorro de datos se queda la foto. Uno por página como mucho.
 
 ### NightWere, su página: los cinco fallos
 

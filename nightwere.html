@@ -23,7 +23,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Una calle a oscuras con un círculo de luz, en la calle de ImpactWere">
+<meta property="og:image:alt" content="NightWere, un robot con gorra y farol, delante de un edificio con su nombre encendido en la azotea, en la calle de ImpactWere">
 <meta name="twitter:card" content="summary_large_image">
 <link href="/fonts/bricolage-grotesque_atkinson-hyperlegible-6532b1.css" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://impactwere.com/#empresa","name":"ImpactWere","alternateName":"Impact Were","url":"https://impactwere.com/","logo":"https://impactwere.com/marca/icono-512.png","image":"https://impactwere.com/marca/compartir-nightwere.jpg","description":"Diseño de páginas web, tiendas online y asistentes de WhatsApp para negocios de Guadalajara.","telephone":"+34699416366","email":"impactwere@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Guadalajara","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Guadalajara, España"},"contactPoint":{"@type":"ContactPoint","telephone":"+34699416366","contactType":"sales","availableLanguage":"es"}}</script>
@@ -115,6 +115,21 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div>
   </section>
 
+  <!-- el avance se enseña solo y sin sonido; el vídeo entero, al pulsar (js/presenta.js) -->
+  <section class="b-sec" id="video" aria-labelledby="videoT">
+    <div class="env s-video">
+      <div class="b-cab"><h2 id="videoT">El ladrón que trabaja para ti</h2><p class="b-dice">Intenta entrar en una tienda de ejemplo, encuentra una ventana abierta y por la mañana lo cuenta.</p></div>
+      <div class="presenta-v b-video con-avance" id="nightwereV">
+        <video playsinline webkit-playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de 42 segundos, con música y sin voz: NightWere se tira de una azotea, intenta entrar en una tienda de ejemplo, encuentra una ventana abierta, el equipo la cierra y por la mañana deja el informe" aria-describedby="nightwereTexto"><source src="video/nightwere-m.mp4" type="video/mp4" media="(max-width: 720px) and (orientation: portrait)"><source src="video/nightwere-720.mp4" type="video/mp4" media="(max-width: 820px)"><source src="video/nightwere.mp4" type="video/mp4"></video>
+        <picture><source media="(max-width: 720px) and (orientation: portrait)" srcset="video/nightwere-m.webp"><img class="presenta-foto" src="video/nightwere.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></picture>
+        <video class="presenta-avance" data-sola muted playsinline webkit-playsinline preload="none" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="video/nightwere-avance-m.mp4" type="video/mp4" media="(max-width: 720px) and (orientation: portrait)"><source src="video/nightwere-avance.mp4" type="video/mp4"></video>
+        <button class="presenta-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b>Ver el vídeo · 42 s</b></span></button>
+        <button class="presenta-para" type="button" aria-label="Parar el avance del vídeo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.400 0H17v14h-3.600z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="oculto" id="nightwereTexto"><p>Lo que cuenta el vídeo: Alguien quiere entrar en tu web, esta noche. Es NightWere, y trabaja para ti. Repasa tu web de arriba abajo. Prueba a entrar sin contraseña: no puede. Cambia los precios: no cuela. Engaña al asistente para que le dé el teléfono de una clienta: no pica. Lo prueba en un duplicado de tu web. Y encuentra una abierta: tu copia de seguridad, a la vista. Hay 480 cosas que probar, y cada web pasa las que le tocan. La cerramos nosotros y él vuelve a probar. Por la mañana, te lo cuenta: qué ha fallado y cómo quedó. NightWere revisa tu web cada noche. Pídelo en impactwere.com. Es un ejemplo.</p></div>
+    </div>
+  </section>
+
   <section class="b-sec" id="informe" aria-labelledby="informeT">
     <div class="env"><div class="b-cab"><h2 id="informeT">Por la mañana, el informe</h2><p class="b-dice">Así quedaría el de esta calle: qué ha fallado, qué riesgo tenía y cómo se ha arreglado.</p></div></div>
     <div class="env s-abajo">
@@ -151,19 +166,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div>
   </section>
 
-  <section class="b-sec" id="video" aria-labelledby="videoT">
-    <div class="env s-video">
-      <div class="b-cab"><h2 id="videoT">Una noche con NightWere</h2><p class="b-dice">Intenta entrar en una tienda de ejemplo, encuentra una ventana abierta y por la mañana lo cuenta.</p></div>
-      <div class="presenta-v b-video" id="nightwereV">
-        <video playsinline webkit-playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de 44 segundos, con música y sin voz: de noche, NightWere intenta entrar en una tienda de ejemplo; encuentra una ventana abierta, el equipo la cierra y por la mañana deja el informe" aria-describedby="nightwereTexto"><source src="video/nightwere-m.mp4" type="video/mp4" media="(max-width: 720px) and (orientation: portrait)"><source src="video/nightwere-720.mp4" type="video/mp4" media="(max-width: 820px)"><source src="video/nightwere.mp4" type="video/mp4"></video>
-        <picture><source media="(max-width: 720px) and (orientation: portrait)" srcset="video/nightwere-m.webp"><img class="presenta-foto" src="video/nightwere.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></picture>
-        <button class="presenta-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b>Ver el vídeo · 44 s</b></span></button>
-      </div>
-      <div class="oculto" id="nightwereTexto"><p>Lo que cuenta el vídeo: Alguien intenta entrar en tu web, cada noche. Es NightWere, y trabaja para ti. Prueba a entrar sin contraseña: no puede. Cambia los precios: no cuela. Engaña al asistente para que le dé el teléfono de una clienta: no pica. Lo prueba en un duplicado de tu web. Y encuentra una abierta: tu copia de seguridad, a la vista. Hay 480 cosas que probar, y cada web pasa las que le tocan. La cerramos nosotros y él vuelve a probar. Por la mañana, te lo cuenta: qué ha fallado y cómo quedó. Y esta noche, otra vez. Revisa tu web cada noche. Pídelo en impactwere.com. Es un ejemplo.</p></div>
-    </div>
-  </section>
-
-  <section class="b-sec n-suma" id="contratarlo" aria-labelledby="sumaT">
+<section class="b-sec n-suma" id="contratarlo" aria-labelledby="sumaT">
     <div class="p-doc s-doc" id="nightwere-pdf">
       <div class="env">
         <div>

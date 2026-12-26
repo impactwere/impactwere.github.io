@@ -24,6 +24,15 @@ for (const caja of document.querySelectorAll('.presenta-v')) (() => {   // en Se
   video.addEventListener('playing', () => caja.classList.remove('cargando'));
   video.addEventListener('ended', () => { caja.classList.remove('suena'); video.controls = false; boton.focus({ preventScroll: true }); });
 
+  // el avance de NightWere se enseña solo y sin sonido (video[data-sola], js/barrio.js); aquí, cuándo se ve y cómo se para
+  const avance = caja.querySelector('.presenta-avance'), para = caja.querySelector('.presenta-para');
+  if (avance && para) {
+    avance.addEventListener('playing', () => { caja.classList.add('avanza'); para.hidden = false; });
+    avance.addEventListener('pause', () => { para.hidden = true; });
+    para.addEventListener('click', () => { avance.pause(); boton.focus({ preventScroll: true }); });
+    video.addEventListener('play', () => { avance.pause(); caja.classList.remove('avanza'); });
+  }
+
   const caps = caja.id === 'presentaV' ? [...document.querySelectorAll('#presentaCaps button')] : [], desde = (b) => Number(b.dataset.s);
   if (!caps.length) return;
   for (const b of caps) b.addEventListener('click', () => {

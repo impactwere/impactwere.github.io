@@ -99,7 +99,7 @@ RELOJ = '<div class="b-reloj" aria-hidden="true"><i></i><i></i></div>'
 
 
 SE_VE = {'servicios': 'Un mercado con un puesto por servicio', 'plantillas': 'Una fila de locales, uno por plantilla', 'mantenimiento': 'Una relojería con su reloj en marcha', 'seguridad': 'Un banco con la cámara acorazada a la vista',
-         'calidad': 'Una sastrería', 'contratar': 'Un local en obras con el cartel de la reforma', 'nosotros': 'La oficina del equipo', 'nightwere': 'Una calle a oscuras con un círculo de luz', 'detalle': 'El local de este negocio entre sus vecinos'}
+         'calidad': 'Una sastrería', 'contratar': 'Un local en obras con el cartel de la reforma', 'nosotros': 'La oficina del equipo', 'nightwere': 'NightWere, un robot con gorra y farol, delante de un edificio con su nombre encendido en la azotea', 'detalle': 'El local de este negocio entre sus vecinos'}
 
 
 PADRE = {'detalle': 'servicios', 'nightwere': 'mantenimiento'}      # las páginas que no están en el mapa: se marca la suya

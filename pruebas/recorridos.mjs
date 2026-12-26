@@ -534,6 +534,21 @@ const PERSONAS = {
       ok(v.filas === 11 && v.ficha && v.para === 'none', `${caso} se lee el primer apartado, ya repasado`, JSON.stringify(v)); await p.close();
     }
   }],
+  avance: ['Teo ve el avance de NightWere en Inicio, en Mantenimiento y en su página: solo, sin sonido, y lo para o pone el vídeo entero', async (b) => {
+    for (const [ancho, alto] of [[1366, 768], [390, 664]]) for (const pag of ['index', 'mantenimiento', 'nightwere']) {
+      const p = await pestana(b, { ancho, alto }); await abre(p, pag); const cual = `${pag}, ${ancho} px`;
+      ok(await p.$eval('#nightwereV .presenta-avance', (v) => v.paused && v.muted && v.preload === 'none' && !v.currentTime), `${cual}: el avance no se pide al abrir y va sin sonido`);
+      await p.$eval('#nightwereV', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      ok(await llega(p, () => { const c = document.querySelector('#nightwereV'), v = c.querySelector('.presenta-avance'); return v.currentTime > .4 && c.classList.contains('avanza') && getComputedStyle(v).visibility === 'visible'; }, 20000), `${cual}: al verse, empieza solo`);
+      const cabe = await p.$eval('#nightwereV', (e) => { const r = e.getBoundingClientRect(), b1 = e.querySelector('.presenta-play>span').getBoundingClientRect(), b2 = e.querySelector('.presenta-para').getBoundingClientRect(); return { alto: r.height <= innerHeight, ancho: r.right <= innerWidth + 1, para: Math.round(b2.width), pisa: b1.right > b2.left }; });
+      ok(cabe.alto && cabe.ancho && cabe.para >= 44 && !cabe.pisa, `${cual}: cabe entero y sus dos botones no se pisan`, JSON.stringify(cabe));
+      await p.$eval('#nightwereV .presenta-para', (e) => e.click()); await espera(500); const t = await p.$eval('#nightwereV .presenta-avance', (v) => [v.paused, v.currentTime]); await espera(500);
+      ok(t[0] && t[1] === await p.$eval('#nightwereV .presenta-avance', (v) => v.currentTime), `${cual}: se para y se queda parado`);
+      await p.$eval('#nightwereV .presenta-play', (e) => e.click());
+      ok(await llega(p, () => { const v = document.querySelector('#nightwereV video'); return v.currentTime > .3 && !v.muted && getComputedStyle(document.querySelector('#nightwereV .presenta-avance')).visibility === 'hidden'; }, 30000), `${cual}: al pulsar, el vídeo entero con su sonido`);
+      if (pag === 'index') await foto(p, `avance-${ancho}`); sinErrores(p, cual); await p.close();
+    }
+  }],
   fallos: ['Irene busca los cinco fallos de la calle, con el ratón, con el dedo y con el teclado, y ve el vídeo', async (b) => {
     const estado = (p) => p.evaluate(() => ({ cuenta: document.getElementById('nCuenta').textContent, dice: document.getElementById('nDice').textContent.trim(), vistos: document.querySelectorAll('.n-sitios .visto').length, dia: +getComputedStyle(document.querySelector('.n-dia')).opacity }));
     const luz = (p) => p.$eval('#nLuz', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
