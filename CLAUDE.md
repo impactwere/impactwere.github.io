@@ -65,7 +65,8 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   `PLANTILLAS` (js/comun.js); las tiendas, los avisos y la marca de cada ejemplo, de `js/plantillas.js`. Si se añade un oficio: su local en
   `3d/barrio.py`, su clave en `TIENDAS` y `NOMBRE` de `construir.py`, sus `previa/` (`previa-capturas.mjs`) y sus avisos en `AVISOS`.
   Al cambiar las fotos de una plantilla, sus créditos en `legal.html` tienen que ser los de su propia página legal (salen en las capturas).
-- **Contacto vive en Nosotros** (`nosotros.html#contacto`). `contacto.html` solo redirige, para no romper enlaces viejos; no añadir nada allí.
+- **Nosotros y contacto son una sola sección** (`nosotros.html#contacto`; lo pidió el CEO el 26 dic. 2026): quiénes somos y, al lado, WhatsApp, teléfono y correo. **Sin formulario ni borrador**: «Pide una demo» lleva a
+  escribirnos. `js/contacto.js` solo pone en el mensaje el negocio o las piezas con que se llega. `contacto.html` redirige, para no romper enlaces viejos; no añadir nada allí. Lo que se dice del equipo sale del dossier (`../Documentos/dossier.md`).
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
   publicada), junto a las otras tres pruebas. Comprueba CSP y protección contra marcos en cada página, que nada se cargue de otro servidor
@@ -78,11 +79,10 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   `<script>` escrito dentro de la página. Si cambias uno a mano (o añades uno), vuelve a ejecutar `python construir.py`: si no, el navegador
   lo bloquea y `seguridad.mjs` falla. Nada de `onclick=` ni `javascript:` en el HTML (se bloquean): los eventos, en `js/`. Si algún día
   hace falta cargar algo de otro servidor, se añade su dominio en `csp()` de `construir.py`.
-- El formulario de contacto limpia los campos en `js/solicitud.js` (`limpio`): sin `<` `>`, sin caracteres invisibles y con el largo de su
-  `maxlength`. Si se añade un campo, ponle `maxlength`.
+- Lo que llega en la dirección a Nosotros se limpia en `js/contacto.js`: sin `<` `>`, sin caracteres invisibles, 80 caracteres como mucho y siempre con `textContent`.
 - **Textos legales** (dic. 2026): `legal.html` (aviso legal, privacidad y cookies; noindex, fuera del sitemap) con los datos del titular
-  autónomo, enlazada en el pie y en el aviso del formulario. Si se añade analítica, píxeles o cookies no técnicas, hace falta banner con
-  consentimiento previo y actualizar el apartado de cookies; si cambia el proveedor del formulario, actualizar privacidad.
+  autónomo, enlazada en el pie y junto a los contactos. Si se añade analítica, píxeles o cookies no técnicas, hace falta banner con
+  consentimiento previo y actualizar el apartado de cookies; si un día vuelve a haber formulario, actualizar privacidad.
 - En Windows, cerrar Chrome (`b.close()`) a veces no responde nunca: `barrido.mjs` y `recorridos.mjs` esperan 4 s y siguen (antes la
   lista de hallazgos del barrido no llegaba a salir). No pasar dos pruebas con navegador a la vez: se quedan sin tiempo y dan fallos falsos.
 - **Toda la web es «La calle»** (22 dic. 2026): cada página es un edificio y, al cambiar de página, la calle corre hasta él. Reglas, tabla de
@@ -118,7 +118,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - Lo que se mueve en la calle (gente, persianas, oficios) son recortes del mismo render: cómo rehacerlos, en `DESIGN.md`. Las medidas entre las marcas
   «medidas» de `css/calle.css` y `js/movil.js` las escribe `3d/calle-web.py`: no tocarlas a mano.
 - El lienzo 3D del móvil es más grande que el móvil: lo que se ponga cerca y se pulse necesita `z-index` por encima (lo vigila Jorge en `recorridos`).
-- El nombre que escribe el visitante solo vive en la página y pasa al formulario tras la almohadilla (`nosotros.html#contacto?negocio=…`), que el
+- El nombre que escribe el visitante solo vive en la página y pasa al mensaje de contacto tras la almohadilla (`nosotros.html#contacto?negocio=…`), que el
   navegador no manda al servidor. Si algún día se guarda o se envía, hay que decirlo en `legal.html`.
 - **El dossier y los protocolos (PDF) no se tocan aquí**: se escriben en `../Documentos/*.md` y `python ../Documentos/generar.py [dossier|seguridad|calidad]` deja
   el PDF, sus tres hojas (`documentos/*-1..3.webp`, `dossier/dossier-1..3.webp`) y el número de páginas (`<span data-doc="…">`) en su sitio.
@@ -153,7 +153,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **`tiendas/index.html` es una página más de esta web** (menú, calle y pie de `partes/`), aunque viva en una carpeta: lleva `<base href="/">`, como `404.html`. Las pruebas la incluyen por esa marca.
 - **Las letras de reserva van a medida** (`iw titular` e `iw texto` en `css/sitio.css`): Arial o Roboto estirados a lo que miden Bricolage y Atkinson, para que nada salte cuando llega la letra
   buena (el salto pasó de 0,047 a 0). Si algún día cambia una letra, hay que volver a calcular `size-adjust`, `ascent-override` y `descent-override`.
-- **Los botones flotantes no vuelven sobre lo que se toca** (las tres pantallas, el panel, el formulario): la lista está en `js/comun.js` (clase `estorba`). En «Monta tu web», desde que se mueve un interruptor: antes tienen que estar, que es donde más se pregunta.
+- **Los botones flotantes no vuelven sobre lo que se toca** (las tres pantallas, el panel, los contactos): la lista está en `js/comun.js` (clase `estorba`). En «Monta tu web», desde que se mueve un interruptor: antes tienen que estar, que es donde más se pregunta.
 - **El panel de ejemplo, con el dedo, está quieto**: no hay cursor que lo haga solo y el aviso nuevo entra en el sitio del resuelto, con su mismo alto (`js/panel.js`, `alDedo`).
 - **Imágenes pequeñas**: `render/barrio/p-*`, `f-*` y `c-*` tienen su `-400.webp` para el teléfono, donde se ven a unos 120 px (`srcset`; las escribe `3d/barrio-web.py`).
 - **El móvil tumbado también cuenta** (844×340, 932×430, 667×331): en Inicio los tejados se funden con el cielo (`mask` en `.c-plano`) para que el titular no caiga encima de las casas; en las

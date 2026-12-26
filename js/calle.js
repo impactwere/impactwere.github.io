@@ -1,6 +1,6 @@
 /* La portada (index.html): la calle que va de las 10:00 a la mañana siguiente y el nombre del visitante puesto en ella.
    El recorrido lo manda el scroll (aquí solo se escriben variables CSS; el dibujo está en css/calle.css). El nombre no se guarda
-   ni se envía: vive en esta página y, si pide la demo, pasa al formulario tras la almohadilla de la dirección (nosotros.html#contacto?negocio=…),
+   ni se envía: vive en esta página y, si pide la demo, pasa al mensaje de Nosotros tras la almohadilla de la dirección (nosotros.html#contacto?negocio=…),
    la parte que el navegador no manda al servidor. */
 (() => {
   const calle = document.getElementById('inicio'), escena = document.getElementById('calle');

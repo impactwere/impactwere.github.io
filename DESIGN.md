@@ -15,7 +15,7 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 | Seguridad | el banco | la cámara acorazada: un cerrojo se cierra con cada apartado |
 | Calidad | la sastrería | el probador: una sastra y el robot miden una web en su caballete |
 | Contratar | un local en obras | el mismo local en cuatro fases, de vacío a abierto, y el recibo |
-| Nosotros y Aviso legal | la oficina de ImpactWere | el equipo y el formulario |
+| Nosotros y Aviso legal | la oficina de ImpactWere | el equipo y cómo escribirnos, en una sola sección |
 | Webs por sector | el local de ese oficio, entre sus vecinos | |
 | Error 404 | el solar | |
 
@@ -72,11 +72,11 @@ local del centro. Al bajar se hace de noche, los demás cierran y el suyo sigue 
 | 5. La trastienda | panel y apps | ver la agenda del oficio elegido |
 | 6. El cine de verano | el vídeo: esta misma calle contada en 50 segundos con una sola clienta | verlo |
 | 7. La ronda | mantenimiento y seguridad | llevar el farol con el ratón |
-| 8. El amanecer | la petición de demo | pedirla (el nombre viaja al formulario) |
+| 8. El amanecer | la petición de demo | pedirla (el nombre viaja al mensaje) |
 
 **Gesto de firma:** el nombre del visitante. Sale en el rótulo, la furgoneta, el panel y el móvil. No se guarda ni se envía.
 
-**Enlace preparado:** `impactwere.com/#negocio=Peluquería Marta` abre la calle con ese nombre ya puesto y lo lleva hasta el formulario.
+**Enlace preparado:** `impactwere.com/#negocio=Peluquería Marta` abre la calle con ese nombre ya puesto y lo lleva hasta el mensaje de contacto.
 Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le escribamos).
 
 ## Reglas (valen para toda la web)
@@ -92,7 +92,7 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
   - *El amanecer*: sube la persiana del visitante y el robot saluda, una vez.
 - **El morado es del visitante y de ImpactWere.** En la calle solo lo llevan su local, su furgoneta, el local en obras de Contratar y nuestra oficina; en la página, los botones.
 - **Lo que se puede explicar tocando, se toca.** Tres piezas, una por página: el día de revisiones (Mantenimiento), «Monta tu web» (Servicios: la muestra
-  se construye al encender cada pieza y lo elegido llega al formulario; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final) e «Intenta hacer trampa» (Seguridad: el truco, el sello y lo que hace el servidor). Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
+  se construye al encender cada pieza y lo elegido llega al mensaje de contacto; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final) e «Intenta hacer trampa» (Seguridad: el truco, el sello y lo que hace el servidor). Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
   enseñan es un ejemplo y lo dicen. HTML en cada página, estilos en `css/paginas.css`, lo poco de JavaScript en `js/extras.js` y su prueba en `recorridos.mjs --solo piezas`.
 - **Una acción principal por pantalla.** En la primera, encender el rótulo; al final, pedir la demo. «Pide una demo» está siempre en la cabecera.
 - Titular, una frase y un enlace por escena. Sin antetítulos, sin tarjetas, sin rejillas de iconos.
