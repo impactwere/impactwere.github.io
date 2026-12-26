@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-1aNvamiXgDFw4RD7OyPBWory/P3PC46Sx2Ow0fx8T78=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-ng9vmXvauxxfBMeGm7iyjIk5ZX646VYgTxCq8MFyBU8=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -34,7 +34,7 @@
 <script>/* de una página a otra la calle corre hacia el edificio nuevo: a la derecha si está más adelante y a la izquierda si está antes (css/barrio.css).
    Una transición que cancela el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;t.ready.catch(function(){});t.finished.catch(function(){});
-try{var o=["index","servicios","plantillas","mantenimiento","seguridad","calidad","contratar","nosotros"],n=function(u){return o.indexOf(new URL(u).pathname.replace(/^\//,"").replace(/\.html$/,"")||"index")},de=n((self.navigation&&navigation.activation&&navigation.activation.from||{}).url||document.referrer);
+try{var o=["index","servicios","plantillas","mantenimiento","seguridad","calidad","nightwere","nosotros"],n=function(u){return o.indexOf(new URL(u).pathname.replace(/^\//,"").replace(/\.html$/,"")||"index")},de=n((self.navigation&&navigation.activation&&navigation.activation.from||{}).url||document.referrer);
 if(de>=0&&n(location.href)>=0&&n(location.href)<de)t.types.add("atras")}catch(x){}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidStateError|AbortError|TimeoutError/.test(r.name)&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
@@ -47,15 +47,14 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <script src="js/barrio.js" defer></script>
 <!-- /comun:cabeza -->
 <title>Mantenimiento web y soporte mensual · ImpactWere</title>
-<meta name="description" content="Vigilamos tu web cada hora, arreglamos lo que falle y cuidamos tu SEO y tu ficha de Google cada mes. Mira qué cubre la cuota y qué añade NightWere.">
+<meta name="description" content="Vigilamos tu web cada hora, arreglamos lo que falle y cuidamos tu SEO y tu ficha de Google cada mes. Mira qué cubre la cuota de cada mes.">
 <meta property="og:title" content="Mantenimiento web y soporte mensual · ImpactWere">
-<meta property="og:description" content="Vigilamos tu web cada hora, arreglamos lo que falle y cuidamos tu SEO y tu ficha de Google cada mes. Mira qué cubre la cuota y qué añade NightWere.">
+<meta property="og:description" content="Vigilamos tu web cada hora, arreglamos lo que falle y cuidamos tu SEO y tu ficha de Google cada mes. Mira qué cubre la cuota de cada mes.">
 <meta property="og:url" content="https://impactwere.com/mantenimiento.html">
 <link rel="canonical" href="https://impactwere.com/mantenimiento.html">
 <script src="js/extras.js" defer></script>
 <link rel="stylesheet" href="css/paginas.css">
 <link rel="stylesheet" href="css/compara.css">
-<script src="js/presenta.js" defer></script>
 </head>
 <body class="pagina-mantenimiento">
 <!-- comun:cabecera -->
@@ -75,7 +74,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       <a href="mantenimiento.html" data-p="mantenimiento" aria-current="page" class="ancho"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg><b>Mantenimiento</b></a>
       <a href="seguridad.html" data-p="seguridad"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6zm-1.2 13.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z" fill="currentColor"/></svg><b>Seguridad</b></a>
       <a href="calidad.html" data-p="calidad"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14.6 4.4 18 4l.6 3.4L21.5 9 20 12l1.5 3-2.9 1.6L18 20l-3.4-.4L12 22l-2.6-2.4L6 20l-.6-3.4L2.5 15 4 12 2.5 9l2.9-1.6L6 4l3.4.4zm-1.4 13.4 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4z" fill="currentColor"/></svg><b>Calidad</b></a>
-      <a href="contratar.html" data-p="contratar"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v1.5H2V7a2 2 0 0 1 2-2zM2 11h20v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3.5 3.5v1.6h4.5v-1.6z" fill="currentColor"/></svg><b>Contratar</b></a>
+      <a href="nightwere.html" data-p="nightwere"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.6A9 9 0 1 1 9.400 3.200a7.200 7.200 0 0 0 11.400 11.400z" fill="currentColor"/></svg><b>NightWere</b></a>
       <a href="nosotros.html" data-p="nosotros"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM14.5 19c.1-2-.6-3.7-1.8-4.9 3.7-.8 8.3.8 8.3 4.9z" fill="currentColor"/></svg><b>Nosotros</b></a>
       <div class="menu-pie">
         <a class="demo" href="nosotros.html#contacto">Pide una demo gratis</a>
@@ -122,16 +121,14 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div></div>
   </section>
 
-  <!-- qué entra en la cuota y qué suma NightWere: de día y de noche (css/compara.css) -->
+  <!-- qué entra en la cuota (css/compara.css) -->
   <section class="b-sec" id="compara" aria-labelledby="comparaT">
-    <div class="env"><div class="b-cab"><h2 id="comparaT">Qué incluye la cuota, y qué añade NightWere</h2><p class="b-dice">El mantenimiento hace que tu web funcione y que te encuentren. NightWere comprueba además que esté bien.</p></div></div>
+    <div class="env"><div class="b-cab"><h2 id="comparaT">Qué incluye tu cuota</h2><p class="b-dice">Dos cosas: que tu web funcione y que te encuentren.</p></div></div>
     <div class="env m-compara">
       <div class="m-dia">
-        <h3>Mantenimiento</h3>
-        <p class="m-para">La cuota de cada mes.</p>
         <div class="m-grupos">
           <div>
-            <h4>Que funcione</h4>
+            <h3>Que funcione</h3>
             <ul>
               <li><b>Vigilancia cada hora</b>Miramos si la web, el asistente y WhatsApp responden. Si algo falla, nos llega un aviso.</li>
               <li><b>Arreglos y actualizaciones</b>Corregimos errores y ponemos las actualizaciones de seguridad sin que lo pidas.</li>
@@ -141,7 +138,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
             </ul>
           </div>
           <div id="seo">
-            <h4>Que te encuentren</h4>
+            <h3>Que te encuentren</h3>
             <ul>
               <li><b>Repaso de SEO cada mes</b>Títulos, descripciones, enlaces rotos, velocidad y mapa del sitio. Lo que falla, lo corregimos.</li>
               <li><b>Qué ve Google de tu web</b>Miramos en Search Console si te lee bien y si alguna página da error.</li>
@@ -151,28 +148,19 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           </div>
         </div>
       </div>
-      <div class="m-noche">
-        <h3>Con NightWere</h3>
-        <p class="m-para">Todo lo anterior y, además:</p>
-        <h4>Que esté bien</h4>
-        <ul>
-          <li><b>Repaso cada noche</b>Una lista de <span data-seguridad>342</span> pruebas de seguridad y <span data-calidad>138</span> de calidad. Pasan las que le tocan a tu web.</li>
-          <li><b>Cada fallo, probado dos veces</b>Así las falsas alarmas son pocas.</li>
-          <li><b>Informe por la mañana</b>Qué ha mirado, qué ha fallado y cómo queda.</li>
-          <li><b>Arreglo y nueva prueba</b>Lo arregla una persona y NightWere vuelve a pasar.</li>
-          <li><b>Medidas cada semana</b>Cuánto tarda en abrir, cuánto pesa y cuántos días le quedan al certificado.</li>
-        </ul>
-        <a class="m-ir" href="nightwere.html">Conoce a NightWere</a>
-        <div class="presenta-v b-video con-avance" id="nightwereV">
-          <video playsinline webkit-playsinline preload="none" width="1920" height="1080" aria-label="Vídeo de 42 segundos, con música y sin voz: NightWere se tira de una azotea, intenta entrar en una tienda de ejemplo, encuentra una ventana abierta, el equipo la cierra y por la mañana deja el informe"><source src="video/nightwere-720.mp4" type="video/mp4" media="(max-width: 820px)"><source src="video/nightwere-720.mp4" type="video/mp4"></video>
-          <picture><img class="presenta-foto" src="video/nightwere.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"></picture>
-          <video class="presenta-avance" data-sola muted playsinline webkit-playsinline preload="none" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="video/nightwere-avance.mp4" type="video/mp4"></video>
-          <button class="presenta-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#05080F"/></svg></i><b>Ver el vídeo · 42 s</b></span></button>
-          <button class="presenta-para" type="button" aria-label="Parar el avance del vídeo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.400 0H17v14h-3.600z" fill="currentColor"/></svg></button>
-        </div>
-      </div>
     </div>
-    <div class="env"><p class="b-nota">La cuota es fija y NightWere, opcional: en tu <a href="contratar.html">presupuesto</a> verás cuánto es cada cosa y qué cambios incluye. Van mes a mes y lo dejas avisando con 30&nbsp;días. El montaje tiene 15&nbsp;días de garantía.</p></div>
+    <div class="env"><p class="b-nota">La cuota es fija: en tu <a href="nosotros.html#pagos">presupuesto</a> verás cuánto es y qué cambios incluye. Va mes a mes y lo dejas avisando con 30&nbsp;días. El montaje tiene 15&nbsp;días de garantía.</p></div>
+  </section>
+  <!-- NightWere se anuncia aquí con su propio fondo; todo lo suyo está en nightwere.html (.f-nw, css/barrio.css) -->
+  <section class="f-nw" id="nightwere" aria-labelledby="nwT">
+    <span id="nightwere-lista"></span>
+    <picture><source type="image/avif" srcset="render/nightwere/azotea-1100.avif 1100w, render/nightwere/azotea.avif 1920w" sizes="(max-width:760px) 150vw, 80vw"><img src="render/nightwere/azotea.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></picture>
+    <div class="env"><div>
+      <p class="f-nombre">NightWere</p>
+      <h2 id="nwT">Cuando apagas la luz, empiezo yo.</h2>
+      <p>El mantenimiento comprueba que tu web responde. Yo intento entrar en ella: cada noche, en una copia, como lo haría un ladrón. Por la mañana tienes el informe. Soy opcional y me añades a la cuota.</p>
+      <a class="boton p ambar" href="nightwere.html">Conoce a NightWere</a>
+    </div></div>
   </section>
 </main>
 
@@ -199,7 +187,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       <li><a href="mantenimiento.html" data-p="mantenimiento" aria-current="page" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
       <li><a href="seguridad.html" data-p="seguridad" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
       <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
-      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nightwere.html" data-p="nightwere" class="m-nightwere"><i aria-hidden="true"></i><b>NightWere</b></a></li>
       <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
     </ul>
   </nav>

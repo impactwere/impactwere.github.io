@@ -30,7 +30,7 @@
 <script>/* de una página a otra la calle corre hacia el edificio nuevo: a la derecha si está más adelante y a la izquierda si está antes (css/barrio.css).
    Una transición que cancela el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;t.ready.catch(function(){});t.finished.catch(function(){});
-try{var o=["index","servicios","plantillas","mantenimiento","seguridad","calidad","contratar","nosotros"],n=function(u){return o.indexOf(new URL(u).pathname.replace(/^\//,"").replace(/\.html$/,"")||"index")},de=n((self.navigation&&navigation.activation&&navigation.activation.from||{}).url||document.referrer);
+try{var o=["index","servicios","plantillas","mantenimiento","seguridad","calidad","nightwere","nosotros"],n=function(u){return o.indexOf(new URL(u).pathname.replace(/^\//,"").replace(/\.html$/,"")||"index")},de=n((self.navigation&&navigation.activation&&navigation.activation.from||{}).url||document.referrer);
 if(de>=0&&n(location.href)>=0&&n(location.href)<de)t.types.add("atras")}catch(x){}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidStateError|AbortError|TimeoutError/.test(r.name)&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>

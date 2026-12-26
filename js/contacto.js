@@ -5,7 +5,7 @@
   const [ancla, datos] = location.hash.split('?'); if (datos) location.replace(ancla);   // la dirección se queda limpia
   const trae = new URLSearchParams(datos || location.search);
   const negocio = (trae.get('negocio') || '').replace(/[<>\p{C}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80);
-  const PIEZAS = { reservas: 'reservas', tienda: 'tienda online', cuentas: 'cuentas de cliente', asistente: 'asistente que contesta', panel: 'panel del equipo' };
+  const PIEZAS = { reservas: 'reservas', tienda: 'tienda online', cuentas: 'cuentas de cliente', asistente: 'asistente que contesta', panel: 'panel del equipo', nightwere: 'la revisión de NightWere cada noche' };
   const piezas = (trae.get('monta') || '').split(',').filter((x) => Object.hasOwn(PIEZAS, x)).map((x) => PIEZAS[x]);
   if (negocio || piezas.length) {
     const texto = `Hola, quiero una demo gratis para mi negocio${negocio ? `: ${negocio}` : ''}.${piezas.length ? ` Me gustaría una web con ${new Intl.ListFormat('es').format(piezas)}.` : ''}`;

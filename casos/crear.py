@@ -1,5 +1,5 @@
-"""La lista de casos que repasa NightWere, para Seguridad y Calidad: sale del catálogo del equipo (context/02_Seguridad/ataques/casos).
-   python casos/crear.py [carpeta de context]      escribe casos/seguridad.json, casos/calidad.json y, en las dos páginas, los números y el primer apartado; y las cuentas en NightWere y Mantenimiento.
+"""La lista de casos que repasa NightWere, para su página: sale del catálogo del equipo (context/02_Seguridad/ataques/casos).
+   python casos/crear.py [carpeta de context]      escribe casos/seguridad.json, casos/calidad.json y, en nightwere.html, el primer apartado; y las cuentas donde salgan.
    Después, python construir.py. Se vuelve a lanzar cuando cambie el catálogo."""
 import glob, html, json, os, pathlib, re, sys
 W = pathlib.Path(__file__).resolve().parent.parent
@@ -31,20 +31,19 @@ e = html.escape
 N = {}
 for cual in ('seguridad', 'calidad'):
     r = saca(cual); N[cual] = r['total']; N['mano'] = N.get('mano', 0) + r['mano']; (W / f'casos/{cual}.json').write_text(json.dumps(r, ensure_ascii=False, separators=(',', ':')), 'utf-8'); print(cual, r['total'], 'casos,', r['mano'], 'a mano,', os.path.getsize(W / f'casos/{cual}.json') // 1024, 'KB')
-    f = W / f'{cual}.html'; t = f.read_text('utf-8'); g = r['grupos'][0]
+    if cual == 'calidad': continue      # en la página va escrito solo el primer apartado de seguridad; lo demás lo trae js/nightwere-lista.js
+    f = W / 'nightwere.html'; t = f.read_text('utf-8'); g = r['grupos'][0]
     tabs = ''.join(f'<button type="button" data-g="{x["id"]}" aria-pressed="{"true" if i == 0 else "false"}">{e(x["n"])} <span>{len(x["c"])}</span></button>' for i, x in enumerate(r['grupos']))
     ol = ''.join(f'<li class="hecho"><button type="button"{" aria-current=true" if i == 0 else ""}><i>{V}</i><span>{e(c[0])}</span></button></li>' for i, c in enumerate(g['c'])).replace('aria-current=true', 'aria-current="true"')
-    c = g['c'][0]; ficha = f'<h4>{e(c[0])}</h4><p><b>{"Qué intenta" if cual == "seguridad" else "Qué pasaría"}</b>{e(c[1])}</p><p><b>Qué hace NightWere</b>{e(c[2])}</p>'
-    pon = {'tabs': tabs, 'casos': ol, 'ficha': ficha, 'total': str(r['total']), 'mano': str(r['mano'])}
-    for k, x in pon.items(): t, n = re.subn(rf'(<!-- casos:{k} -->).*?(<!-- /casos:{k} -->)', lambda m: m.group(1) + x + m.group(2), t, flags=re.S); assert n or k == 'mano', (cual, k)
-    # cuántos casos hay detrás de cada apartado de la página
-    for x in r['grupos']: t = re.sub(rf'(<b data-casos="{x["id"]}">)\d*(</b>)', rf'\g<1>{len(x["c"])}\2', t)
+    c = g['c'][0]; ficha = f'<h4>{e(c[0])}</h4><p><b>El truco</b>{e(c[1])}</p><p><b>Cómo lo pruebo</b>{e(c[2])}</p>'
+    pon = {'tabs': tabs, 'casos': ol, 'ficha': ficha}
+    for k, x in pon.items(): t, n = re.subn(rf'(<!-- casos:{k} -->).*?(<!-- /casos:{k} -->)', lambda m: m.group(1) + x + m.group(2), t, flags=re.S); assert n, k
     f.write_text(t, 'utf-8', newline='\n')
-# las cuentas que salen en NightWere y en Mantenimiento
+# las cuentas que salen en la página de NightWere y en sus franjas
 N['suma'] = N['seguridad'] + N['calidad']; assert N['suma'] == sum(len(d['casos']) for d in fam.values()), 'hay una familia que no sale en ningún apartado'
-for p in ('nightwere', 'mantenimiento'):
+for p in ('nightwere', 'seguridad', 'calidad'):
     f = W / f'{p}.html'; t = f.read_text('utf-8')
-    for k, v in N.items(): t = re.sub(rf'(<span data-{k}>)\d*(</span>)', rf'\g<1>{v}\2', t)
+    for k, v in N.items(): t = re.sub(rf'(<(?:span|b) data-{k}>)\d*(</)', rf'\g<1>{v}\2', t)
     t = re.sub(r'una lista de \d+ pruebas', f'una lista de {N["suma"]} pruebas', t)
     f.write_text(t, 'utf-8', newline='\n')
 print('en total', N['suma'], 'casos,', N['mano'], 'a mano')

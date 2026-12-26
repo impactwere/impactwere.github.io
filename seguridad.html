@@ -3,7 +3,7 @@
 <head>
 <!-- comun:cabeza -->
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-1aNvamiXgDFw4RD7OyPBWory/P3PC46Sx2Ow0fx8T78=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jc1dRk2BLTeYmLeXeGZkkUY85tY4+HR5NeGs1ngv+7Q=' 'sha256-ng9vmXvauxxfBMeGm7iyjIk5ZX646VYgTxCq8MFyBU8=' 'sha256-R0r8C88RTpqsq7rQc74/eOd8IIYwfcthvOxKnUgmukY=' 'sha256-pwxGLHz2ww9Fb1OMpo72qpIrr+gd9A5qJ4erId6yMj8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* que nadie meta la web dentro de otra página para engañar al visitante (GitHub Pages no deja poner la cabecera X-Frame-Options) */
 (function(){if(window.top===window.self)return;var m=false;try{m=window.top.location.origin===location.origin}catch(e){}if(!m){document.documentElement.style.display="none";try{window.top.location=location.href}catch(e){}}})();</script>
@@ -34,7 +34,7 @@
 <script>/* de una página a otra la calle corre hacia el edificio nuevo: a la derecha si está más adelante y a la izquierda si está antes (css/barrio.css).
    Una transición que cancela el navegador no es un error: que no ensucie la consola */
 addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;t.ready.catch(function(){});t.finished.catch(function(){});
-try{var o=["index","servicios","plantillas","mantenimiento","seguridad","calidad","contratar","nosotros"],n=function(u){return o.indexOf(new URL(u).pathname.replace(/^\//,"").replace(/\.html$/,"")||"index")},de=n((self.navigation&&navigation.activation&&navigation.activation.from||{}).url||document.referrer);
+try{var o=["index","servicios","plantillas","mantenimiento","seguridad","calidad","nightwere","nosotros"],n=function(u){return o.indexOf(new URL(u).pathname.replace(/^\//,"").replace(/\.html$/,"")||"index")},de=n((self.navigation&&navigation.activation&&navigation.activation.from||{}).url||document.referrer);
 if(de>=0&&n(location.href)>=0&&n(location.href)<de)t.types.add("atras")}catch(x){}});
 addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidStateError|AbortError|TimeoutError/.test(r.name)&&/[Tt]ransition/.test(r.message||""))e.preventDefault()});</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*.html"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
@@ -53,9 +53,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <meta property="og:url" content="https://impactwere.com/seguridad.html">
 <link rel="canonical" href="https://impactwere.com/seguridad.html">
 <link rel="stylesheet" href="css/paginas.css">
-<link rel="stylesheet" href="css/nightwere.css">
 <script src="js/presenta.js" defer></script>
-<script src="js/nightwere-lista.js" defer></script>
 </head>
 <body class="pagina-seguridad">
 <!-- comun:cabecera -->
@@ -75,7 +73,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       <a href="mantenimiento.html" data-p="mantenimiento" class="ancho"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.6L12 .8z" fill="currentColor"/><path d="M11 8h2v4.4l3 1.8-1 1.7-4-2.4z" fill="currentColor"/></svg><b>Mantenimiento</b></a>
       <a href="seguridad.html" data-p="seguridad" aria-current="page"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.6v6c0 4.9 3.4 8.6 8 9.9 4.6-1.3 8-5 8-9.9v-6zm-1.2 13.3-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z" fill="currentColor"/></svg><b>Seguridad</b></a>
       <a href="calidad.html" data-p="calidad"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14.6 4.4 18 4l.6 3.4L21.5 9 20 12l1.5 3-2.9 1.6L18 20l-3.4-.4L12 22l-2.6-2.4L6 20l-.6-3.4L2.5 15 4 12 2.5 9l2.9-1.6L6 4l3.4.4zm-1.4 13.4 6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4z" fill="currentColor"/></svg><b>Calidad</b></a>
-      <a href="contratar.html" data-p="contratar"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v1.5H2V7a2 2 0 0 1 2-2zM2 11h20v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3.5 3.5v1.6h4.5v-1.6z" fill="currentColor"/></svg><b>Contratar</b></a>
+      <a href="nightwere.html" data-p="nightwere"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.6A9 9 0 1 1 9.400 3.200a7.200 7.200 0 0 0 11.400 11.400z" fill="currentColor"/></svg><b>NightWere</b></a>
       <a href="nosotros.html" data-p="nosotros"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5zM14.5 19c.1-2-.6-3.7-1.8-4.9 3.7-.8 8.3.8 8.3 4.9z" fill="currentColor"/></svg><b>Nosotros</b></a>
       <div class="menu-pie">
         <a class="demo" href="nosotros.html#contacto">Pide una demo gratis</a>
@@ -102,14 +100,15 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#lista">Las siete medidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#lista">Las siete medidas</a><a href="#trampa">Haz trampa</a><a href="#video">Vídeo</a><a href="#nightwere">NightWere</a><a href="#protocolo">El protocolo</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#lista">Las siete medidas</a><a href="#video">Vídeo</a><a href="#protocolo">El protocolo</a><a href="#nightwere">NightWere</a></div></nav>
 
   <section class="b-sec" id="lista" aria-labelledby="listaT">
-    <div class="env p-camara">
-      <!-- la cámara acorazada: con cada medida que se lee se echa un cerrojo -->
-      <figure data-sigue=".p-fila"><div class="fotos"><img class=puesta src="render/barrio/c-0.webp" srcset="render/barrio/c-0-400.webp 400w, render/barrio/c-0.webp 800w" sizes="400px" alt="Maqueta de una cámara acorazada con siete cerrojos: se echa uno con cada apartado" width="1000" height="1000" loading="lazy" decoding="async"><img src="render/barrio/c-1.webp" srcset="render/barrio/c-1-400.webp 400w, render/barrio/c-1.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading="lazy" decoding="async"><img src="render/barrio/c-2.webp" srcset="render/barrio/c-2-400.webp 400w, render/barrio/c-2.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-3.webp" srcset="render/barrio/c-3-400.webp 400w, render/barrio/c-3.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-4.webp" srcset="render/barrio/c-4-400.webp 400w, render/barrio/c-4.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-5.webp" srcset="render/barrio/c-5-400.webp 400w, render/barrio/c-5.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-6.webp" srcset="render/barrio/c-6-400.webp 400w, render/barrio/c-6.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading=lazy decoding="async"><img src="render/barrio/c-7.webp" srcset="render/barrio/c-7-400.webp 400w, render/barrio/c-7.webp 800w" sizes="400px" alt="" width="1000" height="1000" loading=lazy decoding="async"></div><figcaption><b>Siete cerrojos</b><span>Uno por cada medida</span></figcaption></figure>
+    <div class="env p-nos">
       <div>
         <h2 id="listaT">Qué lleva cada proyecto</h2>
+        <p class="b-nota">Ninguna revisión deja un sistema seguro al 100&nbsp;%. Con esta cerramos los fallos más comunes antes de que alguien los encuentre.</p>
+      </div>
+      <div class="p-filas">
         <section class="p-fila" id="pagos">
           <h3>Pagos</h3>
           <p>La tarjeta se escribe en la página del banco (Redsys o Stripe): ni tu web ni nosotros la vemos. El total lo calcula siempre el servidor.</p>
@@ -138,28 +137,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <h3>Antes de entregar</h3>
           <p>Lanzamos catorce ataques y tienen que fallar todos. Restauramos una copia, para saber que sirve antes de que haga falta.</p>
         </section>
-        <p class="b-nota">Ninguna revisión deja un sistema seguro al 100&nbsp;%. Con esta cerramos los fallos más comunes antes de que alguien los encuentre.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- cinco de los ataques que se prueban antes de entregar: solo HTML y CSS, no se manda nada -->
-  <section class="b-sec" id="trampa" aria-labelledby="trampaT">
-    <div class="env">
-      <div class="b-cab"><h2 id="trampaT">Intenta hacer trampa</h2><p class="b-dice">Son cinco de los trucos que probamos antes de entregar. Elige uno y mira qué hace el servidor.</p></div>
-      <fieldset class="p-trucos"><legend class="oculto">Elige un truco</legend>
-          <div><input type="radio" name="truco" id="truco1" checked><label for="truco1">Pagar 1&nbsp;€ por algo de 89&nbsp;€</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>precio = 89,00 €</s><b>precio = 1,00 €</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Cobra 89,00&nbsp;€. El precio sale de la base de datos, no de lo que diga el navegador.</p></div></div>
-          <div><input type="radio" name="truco" id="truco2"><label for="truco2">Pedir −1 unidades</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>cantidad = 1</s><b>cantidad = −1</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Rechaza el pedido. La cantidad va de 1 en adelante, sin decimales.</p></div></div>
-          <div><input type="radio" name="truco" id="truco3"><label for="truco3">Decir que ya has pagado</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>pago = pendiente</s><b>pago = hecho</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>El pedido sigue sin pagar hasta que llega el aviso firmado del banco.</p></div></div>
-          <div><input type="radio" name="truco" id="truco4"><label for="truco4">Mirar el pedido de otra persona</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>/pedido/1042</s><b>/pedido/1043</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>No lo enseña. Cada cuenta abre solo sus pedidos, y lo probamos con dos.</p></div></div>
-          <div><input type="radio" name="truco" id="truco5"><label for="truco5">Colar código en un comentario</label>
-            <div class="p-papel"><p class="manda"><small>Lo que mandas</small><s>Muy bueno</s><b>&lt;script&gt;roba()&lt;/script&gt;</b></p><p class="sello">No cuela</p><p class="pasa"><small>Lo que hace el servidor</small>Se queda en texto. El navegador lo enseña tal cual, no ejecuta nada y nunca llega a la base de datos como una orden.</p></div></div>
-      </fieldset>
-      <p class="p-trampa-n">Es una simulación para explicarlo: aquí no se manda nada.</p>
     </div>
   </section>
 
@@ -180,25 +158,6 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     </div>
   </section>
 
-  <!-- NightWere en 3D repasa la lista caso por caso (js/nightwere-lista.js y js/nightwere3d.js). Los casos los escribe casos/crear.py desde el catálogo del equipo.
-       La calle de noche y el informe están en su página, nightwere.html -->
-  <section class="b-sec" id="nightwere" aria-labelledby="nightwereT">
-    <span id="sereno"></span>
-    <div class="env s-lista" id="nightwere-lista" data-casos="casos/seguridad.json">
-      <div class="b-cab"><h2 id="nightwereT">NightWere lo revisa cada noche</h2><p class="b-dice">Repasa los que le tocan a tu web de una lista de <b data-total><!-- casos:total -->342<!-- /casos:total --></b> casos, y por la mañana tienes el informe. Pulsa uno: verás qué intenta el atacante.</p></div>
-      <div class="s-tabs" role="group" aria-label="Apartados de la lista"><!-- casos:tabs --><button type="button" data-g="pagos" aria-pressed="true">Pagos <span>11</span></button><button type="button" data-g="panel" aria-pressed="false">Panel y servidor <span>52</span></button><button type="button" data-g="datos" aria-pressed="false">Datos de clientes <span>37</span></button><button type="button" data-g="web" aria-pressed="false">La web <span>88</span></button><button type="button" data-g="asistente" aria-pressed="false">El asistente <span>69</span></button><button type="button" data-g="claves" aria-pressed="false">Claves y código <span>57</span></button><button type="button" data-g="entrega" aria-pressed="false">Personas y cuentas <span>28</span></button><!-- /casos:tabs --></div>
-      <div class="s-mesa">
-        <div class="s-vivo" data-nightwere aria-hidden="true"><img src="render/nightwere/vivo.webp" alt="" width="720" height="783" loading="lazy" decoding="async"></div>
-        <div class="s-hoja">
-          <ol class="s-casos" id="sCasos" tabindex="0" aria-label="Casos del apartado"><!-- casos:casos --><li class="hecho"><button type="button" aria-current="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Cambiar el precio en la cesta</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Cantidades imposibles</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Descuentos escritos en el código</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Fingir que ya ha pagado</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>La tarjeta se escribe en la propia web</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Scripts que sobran en la página de pago</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Un producto que no existe</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Probar tarjetas robadas</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Dos compras a la vez de la última unidad</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Dejar la tienda sin existencias sin comprar</span></button></li><li class="hecho"><button type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.6 4.7L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Devoluciones con trampa</span></button></li><!-- /casos:casos --></ol>
-          <div class="s-ficha" id="sFicha"><!-- casos:ficha --><h4>Cambiar el precio en la cesta</h4><p><b>Qué intenta</b>Cambia el precio guardado en su navegador y paga un euro.</p><p><b>Qué hace NightWere</b>Se llena la cesta, se cambia todo número guardado y se recarga.</p><!-- /casos:ficha --></div>
-          <div class="s-cuenta"><p id="sCuenta"></p><button type="button" class="s-ya" id="sPara" hidden>Parar</button></div>
-        </div>
-      </div>
-      <div class="s-fin"><p class="s-otra">Es un repaso de ejemplo, siempre contra una copia. <!-- casos:mano -->36<!-- /casos:mano --> casos los mira una persona. NightWere es opcional y se añade a tu mantenimiento: revisa y avisa, no bloquea ataques.</p><a class="c-ir" href="nightwere.html">Conoce a NightWere</a></div>
-    </div>
-  </section>
-
   <section class="b-sec p-doc" id="protocolo" aria-labelledby="docT">
     <div class="env">
       <div>
@@ -209,6 +168,17 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       </div>
       <a class="p-hojas" href="documentos/ImpactWere-Protocolo-de-seguridad.pdf" target="_blank" rel="noopener" tabindex="-1"><img src="documentos/seguridad-1.webp" width="512" height="725" alt="Portada y dos páginas del protocolo de seguridad" loading="lazy" decoding="async"><img src="documentos/seguridad-2.webp" width="512" height="725" alt="" loading="lazy" decoding="async"><img src="documentos/seguridad-3.webp" width="512" height="725" alt="" loading="lazy" decoding="async"></a>
     </div>
+  </section>
+  <!-- NightWere se anuncia aquí con su propio fondo; todo lo suyo está en nightwere.html (.f-nw, css/barrio.css) -->
+  <section class="f-nw" id="nightwere" aria-labelledby="nwT">
+    <span id="nightwere-lista"></span>
+    <picture><source type="image/avif" srcset="render/nightwere/azotea-1100.avif 1100w, render/nightwere/azotea.avif 1920w" sizes="(max-width:760px) 150vw, 80vw"><img src="render/nightwere/azotea.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></picture>
+    <div class="env"><div>
+      <p class="f-nombre">NightWere</p>
+      <h2 id="nwT">Tú pon la cerradura.<br>Yo intento abrirla.</h2>
+      <p>Repaso <b data-seguridad>342</b> formas de atacar una web. Cada noche pruebo las que le tocan a la tuya, en una copia, y por la mañana te cuento qué ha fallado. Soy opcional: me añades a tu mantenimiento.</p>
+      <a class="boton p ambar" href="nightwere.html">Conoce a NightWere</a>
+    </div></div>
   </section>
 </main>
 <!-- comun:pie -->
@@ -234,7 +204,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       <li><a href="mantenimiento.html" data-p="mantenimiento" class="m-mantenimiento"><i aria-hidden="true"></i><b>Mantenimiento</b></a></li>
       <li><a href="seguridad.html" data-p="seguridad" aria-current="page" class="m-seguridad"><i aria-hidden="true"></i><b>Seguridad</b></a></li>
       <li><a href="calidad.html" data-p="calidad" class="m-calidad"><i aria-hidden="true"></i><b>Calidad</b></a></li>
-      <li><a href="contratar.html" data-p="contratar" class="m-contratar"><i aria-hidden="true"></i><b>Contratar</b></a></li>
+      <li><a href="nightwere.html" data-p="nightwere" class="m-nightwere"><i aria-hidden="true"></i><b>NightWere</b></a></li>
       <li><a href="nosotros.html" data-p="nosotros" class="m-nosotros"><i aria-hidden="true"></i><b>Nosotros</b></a></li>
     </ul>
   </nav>

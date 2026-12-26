@@ -40,7 +40,6 @@ body.pagina-servicios{--c1:#1A0F40;--c2:#5E2B86;--c3:#EC8468;--fondo:#0F0826}
 body.pagina-mantenimiento{--c1:#0C1838;--c2:#1C4A78;--c3:#5DAFAE;--fondo:#070F26}
 body.pagina-seguridad{--c1:#0D1440;--c2:#263A93;--c3:#8C7BE0;--fondo:#080C28}
 body.pagina-calidad{--c1:#121240;--c2:#3A3496;--c3:#C284CE;--fondo:#0A0A28}
-body.pagina-contratar{--c1:#1D0F40;--c2:#702E84;--c3:#F2996F;--fondo:#110826}
 body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .b-ventana{position:absolute;inset:0;overflow:hidden;--orilla:linear-gradient(90deg,transparent 50%,#000 66%),linear-gradient(transparent 36%,#000 54% 84%,transparent 97%);-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect;view-transition-name:calle}
 .b-hero .c-plano{--u:inherit;left:77%;bottom:calc(-.9*var(--u));width:calc(28*var(--u))}
@@ -75,7 +74,7 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .m-mantenimiento{--x:30.6;--w:9.6}
 .m-seguridad{--x:40.2;--w:12.0}
 .m-calidad{--x:52.2;--w:9.6}
-.m-contratar{--x:61.8;--w:7.4}
+.m-nightwere{--x:61.8;--w:7.4}
 .m-nosotros{--x:69.2;--w:10.4}
 .b-reloj{left:60.630%;top:24.485%;width:7.311%;height:15.868%}
 /* fin medidas */
@@ -156,6 +155,21 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 /* una escena a lo ancho, que se funde con el fondo por los cuatro lados */
 .b-escena{--orilla:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 12% 84%,transparent);position:relative;-webkit-mask:var(--orilla);-webkit-mask-composite:source-in;mask:var(--orilla);mask-composite:intersect}
 .b-escena>img{width:100%;height:auto}
+/* ---------- NightWere se anuncia: a sangre, con su noche, su luna y el ámbar de su farol (al final de Mantenimiento, Seguridad y Calidad) ---------- */
+.f-nw{position:relative;display:grid;align-items:center;min-height:clamp(480px,43vw,720px);margin-top:var(--aire);overflow:hidden;background:linear-gradient(#02021A,#070738)}
+.f-nw picture{position:absolute;inset:0 0 0 auto;width:100%;height:100%;-webkit-mask:linear-gradient(90deg,transparent 45%,#000 62%);mask:linear-gradient(90deg,transparent 45%,#000 62%)}
+.f-nw img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 68%}
+.f-nw .env{position:relative;width:100%;padding-block:56px}
+.f-nw .env>div{max-width:min(620px,42vw)}
+.f-nombre{display:flex;align-items:center;gap:.4em;margin:0;color:#FFC566;font:800 clamp(21px,1.7vw,26px)/1.1 var(--d);letter-spacing:-.02em}
+.f-nombre::before{content:"";width:.95em;height:.95em;border-radius:50%;box-shadow:inset -.27em -.12em 0 currentColor;rotate:18deg}
+.f-nw h2{margin:14px 0 0;font-size:clamp(36px,4.2vw,62px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
+.f-nw .env p:not(.f-nombre){margin:20px 0 0;color:#D3D2F2;font-size:clamp(18.5px,1.45vw,21.5px);line-height:1.48}
+.f-nw .env b{color:#fff}
+.f-nw .boton{min-height:56px;margin-top:28px;padding-inline:28px;font-size:18px}
+.boton.p.ambar{background:#FFB23E;color:#241300;box-shadow:none}
+.boton.p.ambar:hover{background:#FFC566}
+.f-nw+.cierre-pag{padding-top:calc(var(--aire)*.75)}
 /* ---------- la tarjeta del robot: cierra cada página pidiendo la demo ---------- */
 .cierre-pag{position:relative;z-index:1;padding-top:var(--aire)}
 .cierre-caja{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 44px;padding:clamp(28px,3.2vw,46px) clamp(26px,3.6vw,52px) clamp(28px,3.2vw,46px) clamp(208px,19.4vw,272px);border-radius:20px;background:linear-gradient(100deg,#331A78,#1B1140 62%);border:1px solid #4A2F96}
@@ -216,7 +230,13 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
   .b-mapa ul{justify-content:flex-start}
 }
 @media (max-width:620px){
-  .cierre-pag{padding-top:calc(var(--aire) + 70px)}
+  .f-nw{min-height:0;align-items:start}
+  .f-nw picture{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1.12;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+  .f-nw img{object-position:88% 0}
+  .f-nw .env{padding-block:6px 48px}
+  .f-nw .env>div{max-width:none}
+  .f-nw .boton{width:100%}
+  .cierre-pag,.f-nw+.cierre-pag{padding-top:calc(var(--aire) + 70px)}
   .cierre-caja{padding:112px 22px 26px}
   .cierre-robot.obj3d{width:190px;left:50%;top:-84px;bottom:auto;margin-left:-95px}
   .cierre-caja{text-align:center}

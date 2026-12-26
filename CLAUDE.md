@@ -65,10 +65,12 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   `PLANTILLAS` (js/comun.js); las tiendas, los avisos y la marca de cada ejemplo, de `js/plantillas.js`. Si se añade un oficio: su local en
   `3d/barrio.py`, su clave en `TIENDAS` y `NOMBRE` de `construir.py`, sus `previa/` (`previa-capturas.mjs`) y sus avisos en `AVISOS`.
   Al cambiar las fotos de una plantilla, sus créditos en `legal.html` tienen que ser los de su propia página legal (salen en las capturas).
-- **Nosotros y contacto son una sola sección** (`nosotros.html#contacto`; lo pidió el CEO el 26 dic. 2026): quiénes somos y, al lado, WhatsApp, teléfono y correo. **Sin formulario ni borrador**: «Pide una demo» lleva a
-  escribirnos. `js/contacto.js` solo pone en el mensaje el negocio o las piezas con que se llega. `contacto.html` redirige, para no romper enlaces viejos; no añadir nada allí. Lo que se dice del equipo sale del dossier (`../Documentos/dossier.md`).
+- **Nosotros, contratar y contacto son una sola página** (lo pidió el CEO el 26 dic. 2026): quiénes somos, cómo se contrata, cómo se paga, preguntas, dossier y, **abajo del todo, `#contacto`**, que es adonde lleva
+  «Pide una demo» desde toda la web. No hay «Contratar» en el menú y nada va detrás de `#contacto`. **Sin formulario ni borrador**. `js/contacto.js` solo pone en el mensaje el negocio o las piezas con que se llega. `contacto.html` y `contratar.html` redirigen, para no romper enlaces viejos; no añadir nada allí. Lo que se dice del equipo sale del dossier (`../Documentos/dossier.md`).
 - **Al grano** (26 dic. 2026, lo pidió el CEO): un tema, una fila (`.p-fila`: nombre y dos o tres frases, menos de 45 palabras) en Seguridad, Calidad y Nosotros; el detalle, en los PDF. Cada cosa se cuenta en una sola
-  página: la calle de noche y el informe de NightWere, solo en `nightwere.html`. En Plantillas manda la web de ejemplo, entera y a lo ancho. Lo vigila `recorridos.mjs --solo medidas`; las reglas, en `DESIGN.md` («Al grano»).
+  página: todo lo de NightWere, solo en `nightwere.html`. En Plantillas manda la web de ejemplo, entera y a lo ancho. Lo vigila `recorridos.mjs --solo medidas`; las reglas, en `DESIGN.md` («Al grano»).
+- **NightWere es un producto con página propia, entre Calidad y Nosotros** (26 dic. 2026, lo pidió el CEO): habla en primera persona y lleva sus colores (noche, luna y ámbar, `.ambar`). Mantenimiento, Seguridad y
+  Calidad lo anuncian con una franja a sangre (`.f-nw`), siempre lo último de `main`; la frase, distinta en cada una. En Seguridad se quitaron la cámara acorazada e «Intenta hacer trampa»: no volver a ponerlos.
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
   publicada), junto a las otras tres pruebas. Comprueba CSP y protección contra marcos en cada página, que nada se cargue de otro servidor
@@ -133,7 +135,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Los botones de WhatsApp y del asistente nunca pisan el texto**: a 1366 px caben justo en el margen; por debajo de 1360 se apartan al bajar (`css/muelle.css`).
 - **El vídeo de Inicio** sale de `Recursos_ImpactWere/Marca/videos/presentacion-impactwere/` (HyperFrames) y usa los renders de esta web: si cambia la calle o la gente, `herramientas/preparar.py`,
   `herramientas/escenas.py` y volver a grabarlo.
-- **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios) e «Intenta hacer trampa» (Seguridad, solo CSS). Estilos en `css/paginas.css`, código en `js/extras.js`;
+- **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios) y el día de Mantenimiento. Estilos en `css/paginas.css`, código en `js/extras.js`;
   las prueba `recorridos.mjs --solo piezas,piezaspc`. Si una de ellas cuenta algo, se quita de la lista de debajo. En Calidad hubo una panadería «con ruido y sin él»: el CEO la quitó por poco seria.
 - **Vídeos de Seguridad y Calidad** (24 dic. 2026): serios y divulgativos, con pantallas reales de las webs y la tienda de ejemplo, siete secciones y una barra arriba. Se hacen en
   `../Marca/videos/seguridad-calidad-profesional/` (guion en `herramientas/escenas.py`). La barra va grabada y la web pone siete botones encima (`#presentaCaps`; debajo, si se toca con el dedo): si
@@ -171,7 +173,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   procesador (un solo Blender a la vez): conviene probar antes la pieza suelta. Las tiras `m-*` solo encajan si se rehacen con la misma versión del código que su foto quieta (`o-*`).
 - **Safari se prueba con WebKit, no con Chrome** (25 dic. 2026): `npm i playwright` y `npx playwright install webkit` en una carpeta temporal. En local no vale `http://127.0.0.1` (la CSP pasa todo a https y WebKit
   no carga nada): abrir `https://impactwere.com/` y servir los archivos de la rama con `route.fulfill`. Nada de `(?<=` ni `(?<!` en el JavaScript: antes de iOS 16.4 apagan el archivo entero (lo vigila `revisar.mjs`).
-- **El vídeo de NightWere y su avance** (26 dic. 2026, lo pidió el CEO): el vídeo sale en Inicio (`#nightwere`, entre la ronda y el amanecer), en Mantenimiento y en `nightwere.html`, justo después de la calle. Antes de
+- **El vídeo de NightWere y su avance** (26 dic. 2026, lo pidió el CEO): el vídeo sale en Inicio (`#nightwere`, entre la ronda y el amanecer) y en `nightwere.html`, después de las cuatro escenas. Antes de
   pulsarlo se enseñan solos sus primeros 8 segundos, sin sonido (`.presenta-avance`, con botón de parar: dura más de cinco segundos). Todo sale de `../Marca/videos/nightwere/` con `para-web.sh`, también
   `marca/compartir-nightwere.jpg` y los cortos para redes. Lo vigila `recorridos.mjs --solo avance`.
   El Safari de prueba (WebKit) pide los vídeos a la web publicada aunque se le dé la rama con `route.fulfill`: uno que aún no esté subido da 404 y parece un fallo. Para probarlo, un servidor local que quite `upgrade-insecure-requests` de la página (con `blob:` no arranca ninguno).

@@ -14,7 +14,7 @@
 
   // ---------- lo que sabe el asistente (todo sale de las páginas de esta web) ----------
   const A = {
-    demo: ['Pedir la demo gratuita', 'nosotros.html#contacto'], contratar: ['Cómo se contrata', 'contratar.html'], plantillas: ['Ver las plantillas', 'plantillas.html'],
+    demo: ['Pedir la demo gratuita', 'nosotros.html#contacto'], contratar: ['Cómo se contrata', 'nosotros.html#pasos'], plantillas: ['Ver las plantillas', 'plantillas.html'],
     servicios: ['Ver los servicios', 'servicios.html'], ejemplos: ['Abrir los ejemplos', 'plantillas.html'], seguridad: ['Ver la seguridad', 'seguridad.html'],
     mant: ['Qué incluye el mantenimiento', 'mantenimiento.html'], nosotros: ['Quiénes somos', 'nosotros.html'], panel: ['Probar el panel', 'plantillas.html#panel'],
     nightwere: ['Conocer NightWere', 'nightwere.html'], seo: ['Qué hacemos con el SEO', 'mantenimiento.html#seo'],

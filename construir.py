@@ -16,7 +16,7 @@ import pathlib, re
 
 AQUI = pathlib.Path(__file__).parent
 PAGINAS = {'index.html': 'inicio', 'servicios.html': 'servicios', 'plantillas.html': 'plantillas',
-           'seguridad.html': 'seguridad', 'calidad.html': 'calidad', 'mantenimiento.html': 'mantenimiento', 'nightwere.html': 'nightwere', 'contratar.html': 'contratar', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
+           'seguridad.html': 'seguridad', 'calidad.html': 'calidad', 'mantenimiento.html': 'mantenimiento', 'nightwere.html': 'nightwere', 'nosotros.html': 'nosotros', '404.html': '404', 'legal.html': 'legal'}
 
 
 DETALLES = (
@@ -58,7 +58,6 @@ SITIOS = {
     'mantenimiento': 'Maqueta de una calle: una relojería con un reloj grande en la fachada',
     'seguridad': 'Maqueta de una calle: un banco de piedra con columnas y la puerta de una cámara acorazada',
     'calidad': 'Maqueta de una calle: una sastrería con maniquíes en el escaparate',
-    'contratar': 'Maqueta de una calle: un local en obras, con el andamio puesto y el rótulo a medio pintar',
     'nosotros': 'Maqueta de una calle: la oficina de ImpactWere, con una cabina de teléfono y un buzón en la acera',
     'solar': 'Maqueta de una calle: un solar vacío con una valla entre dos casas',
 }
@@ -99,10 +98,10 @@ RELOJ = '<div class="b-reloj" aria-hidden="true"><i></i><i></i></div>'
 
 
 SE_VE = {'servicios': 'Un mercado con un puesto por servicio', 'plantillas': 'Una fila de locales, uno por plantilla', 'mantenimiento': 'Una relojería con su reloj en marcha', 'seguridad': 'Un banco con la cámara acorazada a la vista',
-         'calidad': 'Una sastrería', 'contratar': 'Un local en obras con el cartel de la reforma', 'nosotros': 'La oficina del equipo', 'nightwere': 'NightWere, un robot con gorra y farol, delante de un edificio con su nombre encendido en la azotea', 'detalle': 'El local de este negocio entre sus vecinos'}
+         'calidad': 'Una sastrería', 'nosotros': 'La oficina del equipo', 'nightwere': 'NightWere, un robot con gorra y farol, delante de un edificio con su nombre encendido en la azotea', 'detalle': 'El local de este negocio entre sus vecinos'}
 
 
-PADRE = {'detalle': 'servicios', 'nightwere': 'mantenimiento'}      # las páginas que no están en el mapa: se marca la suya
+PADRE = {'detalle': 'servicios'}      # las páginas que no están en el mapa: se marca la suya
 
 
 def parte(nombre):
@@ -118,8 +117,6 @@ for archivo, id_pagina in PAGINAS.items():
         texto = parte(marca)
         if marca == 'cabecera' and id_pagina == 'detalle':
             texto = texto.replace('data-p="servicios"', 'data-p="servicios" aria-current="location"')
-        elif marca == 'cabecera' and id_pagina == 'nightwere':     # NightWere no tiene hueco en el menú: es parte del mantenimiento
-            texto = texto.replace('data-p="mantenimiento"', 'data-p="mantenimiento" aria-current="location"')
         elif marca == 'cabecera':
             texto = re.sub(rf'(<a [^>]*data-p="{id_pagina}")', r'\1 aria-current="page"', texto)
         foto = f'compartir-{"calle" if id_pagina == "inicio" else "tienda-online" if archivo == "tiendas/index.html" else archivo.removesuffix(".html")}.jpg'
@@ -131,11 +128,11 @@ for archivo, id_pagina in PAGINAS.items():
                 texto = texto.replace(viejo, nuevo)
         if marca == 'cabeza' and id_pagina == 'inicio':   # en Inicio, la ventana es la calle entera
             texto = texto.replace('href="#bCalle"', 'href="#calle"')
-        if marca == 'cabeza' and id_pagina == 'nightwere':   # y en NightWere, la calle a oscuras
-            texto = texto.replace('href="#bCalle"', 'href="#nCalle"')
+        if marca == 'cabeza' and id_pagina == 'nightwere':   # y en NightWere, la azotea con la luna
+            texto = texto.replace('href="#bCalle"', 'href="#nLuna"')
         if marca == 'pie' and id_pagina == 'inicio':   # la portada tiene su propio cierre (el amanecer, con la petición de demo) y es ella misma una calle
             texto = re.sub(r'<!-- pide -->.*?<script[^\n]*\n', '', texto, count=1, flags=re.S)
-        if marca == 'pie' and id_pagina in ('404', 'legal', 'nosotros'):   # aquí no se pide nada (en Nosotros ya está el contacto): solo el mapa
+        if marca == 'pie' and id_pagina in ('404', 'legal', 'nosotros', 'nightwere'):   # aquí no se pide nada (Nosotros y NightWere acaban ya con lo suyo): solo el mapa
             texto = re.sub(r'<!-- pide -->.*?<!-- /pide -->\n', '', texto, flags=re.S)
         texto = re.sub(r'<!-- /?pide -->\n', '', texto)
         if marca == 'pie':
@@ -154,8 +151,8 @@ for archivo, id_pagina in PAGINAS.items():
     print('ok', archivo)
 
 
-# ---- páginas sueltas sin las partes comunes (la que lleva a Nosotros y las dos demos antiguas): solo la CSP con sus huellas
-for archivo in ('contacto.html', 'suplementacion/index.html', 'tienda/index.html'):
+# ---- páginas sueltas sin las partes comunes (las dos que llevan a Nosotros y las dos demos antiguas): solo la CSP con sus huellas
+for archivo in ('contacto.html', 'contratar.html', 'suplementacion/index.html', 'tienda/index.html'):
     ruta = AQUI / archivo
     html = ruta.read_text(encoding='utf-8')
     ruta.write_text(re.sub(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")', lambda m: m.group(1) + csp(html) + m.group(2), html, count=1), encoding='utf-8', newline='\n')

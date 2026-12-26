@@ -834,6 +834,31 @@ def local_fase(bx, fase, txt=None):
         maceta(bx - 3.35, F - .5, ACERA, .24, HOJA2)
 
 
+def guarida(bx):
+    """la casa de NightWere: fachada azul noche, su nombre encendido en la azotea y él en la puerta, con el farol"""
+    w, h = 7.2, 4.75
+    random.seed(90)
+    azul, borde = mat('nwpared', '#2B3270', varia=.05), mat('nwborde', '#4A549C', rug=.8, grano=.1)
+    muro(w, h, [(-1.75, 1.0, 1.35, 1.7), (1.75, 1.0, 1.35, 1.7), (0, .1, 1.5, 2.6)], (bx, F, 0), azul)
+    cuerpo(bx, F, w, h, 6, azul)
+    caja((w + .02, .12, .42), (bx, F - .04, 0), borde, .015)
+    cornisa(bx, F, h - .12, w + .1, borde, .34, .3)
+    for l in (-1, 1):
+        ventana(bx, F, l * 1.75, 1.0, 1.35, 1.7, BLANCO(), alfeizar=borde, encendida=True)
+        farolillo(bx + l * .98, F, 2.2, 30)
+    porton(bx, F, 0, 1.5, 2.6, mat('nwpuerta', '#1B1636', rug=.45, grano=.05))
+    letras('NightWere', (bx, F + .12, h + .82), .98, lucido('#FFE9C4', 2.6), 'Bricolage', .1, 1.0, 6.5)
+    for x in (-2.6, -.9, .9, 2.6):
+        caja((.06, .06, .5), (bx + x, F + .2, h + .02), HIERRO(), .006)
+    caja((6.2, .06, .06), (bx, F + .2, h + .36), HIERRO(), .006)
+    antes = set(bpy.data.objects)
+    nightwere(math.radians(14), 'D', math.radians(28), math.radians(-62))       # 3d/ronda.py
+    bpy.context.view_layer.update()
+    from mathutils import Matrix
+    for o in [o for o in bpy.data.objects if o not in antes]:
+        o.matrix_world = Matrix.Translation((bx + 1.75, F - 1.75, .1)) @ Matrix.Scale(1.25, 4) @ o.matrix_world
+
+
 def obra(bx):
     local_fase(bx, 2)
     letras('CONTRATAR', (bx, F - .2, 3.78), .6, lucido('#FFFFFF', 1.8), 'Bricolage', .06, 1.04, 5.1)
@@ -1435,12 +1460,12 @@ X_TIENDAS = 48.2      # donde empieza la fila de tiendas
 CALLE_ENTERA = [(13.35, 6.6, gimnasio), (20.0, 6.4, optica), (32.4, 16.0, mercado), (44.8, 6.4, CASAS['c1'])]
 CALLE_ENTERA += [(X_TIENDAS + 3.5 + 7 * i, 7.0, (lambda n: lambda x: en(x, globals()['of_' + n]))(n)) for i, n in enumerate(TIENDAS)]
 _x = X_TIENDAS + 7 * len(TIENDAS) + .2
-for ancho, pieza in ((6.4, CASAS['c2']), (9.4, relojeria), (7.2, CASAS['c3']), (11.8, banco), (6.8, CASAS['c4']), (9.4, sastreria), (7.0, CASAS['c5']), (7.2, obra), (6.6, CASAS['c6']), (10.2, oficina),
+for ancho, pieza in ((6.4, CASAS['c2']), (9.4, relojeria), (7.2, CASAS['c3']), (11.8, banco), (6.8, CASAS['c4']), (9.4, sastreria), (7.0, CASAS['c5']), (7.2, guarida), (6.6, CASAS['c6']), (10.2, oficina),
                      (6.8, CASAS['c7']), (7.0, CASAS['c8']), (11.0, solar), (6.6, CASAS['c6']), (6.8, CASAS['c7'])):
     CALLE_ENTERA.append((_x + ancho / 2, ancho, pieza))
     _x += ancho + .2
 _c = {f.__name__: x for x, _, f in CALLE_ENTERA}
-SITIOS = {'servicios': _c['mercado'], 'mantenimiento': _c['relojeria'], 'seguridad': _c['banco'], 'calidad': _c['sastreria'], 'contratar': _c['obra'], 'nosotros': _c['oficina'], 'solar': _c['solar']}
+SITIOS = {'servicios': _c['mercado'], 'mantenimiento': _c['relojeria'], 'seguridad': _c['banco'], 'calidad': _c['sastreria'], 'nightwere': _c['guarida'], 'nosotros': _c['oficina'], 'solar': _c['solar']}
 # lo que se cruza delante: farolas, árboles y bancos, también en metros de la calle
 X_FAROLAS = [16.6, 24.1, 40.7, 160.6 + 7.0]
 if CLASE == 'sitio' or CLASE == 'mapa':
@@ -1469,12 +1494,12 @@ def monta_sitio(nombre):
     for l in (-1, 1):
         if nombre not in ('mantenimiento',) or l > 0:
             farola(l * (medio + .35), F - 2.75)
-        arbol(l * (medio + (4.0 if nombre == 'contratar' else 5.6)), F - 2.55, 3.9, 1.15, HOJA if l < 0 else HOJA2)
+        arbol(l * (medio + (4.0 if nombre == 'nightwere' else 5.6)), F - 2.55, 3.9, 1.15, HOJA if l < 0 else HOJA2)
     if nombre == 'mantenimiento':
         farola(-5.75, F - 2.75)
     if nombre in ('servicios', 'seguridad', 'calidad'):
         banco_calle(-(medio + 3.2))
-    if GENTE and nombre != 'contratar':
+    if GENTE and nombre != 'nightwere':
         random.seed(nombre)
         ropa = random.sample(['#D99A55', '#B93A32', '#7FB7BE', '#2F5A86', '#E2628F', '#2E9C98'], 3)
         if nombre != 'mantenimiento':

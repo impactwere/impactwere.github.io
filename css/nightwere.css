@@ -1,4 +1,4 @@
-/* NightWere: el informe de la mañana (nightwere.html) y la lista que repasa en 3D (Seguridad y Calidad). */
+/* NightWere: el informe de la mañana y la lista que repasa en 3D (nightwere.html). */
 /* ---------- el informe, en papel, y lo que hay que saber ---------- */
 .s-abajo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);align-items:start;margin-top:clamp(24px,4vh,44px)}
 .s-parte{padding:clamp(22px,2.6vw,38px);border-radius:12px;background:var(--papel);color:var(--noche-tinta)}
@@ -28,6 +28,16 @@
 .s-lista{scroll-margin-top:136px}
 .s-video{margin-top:clamp(56px,9vh,104px);scroll-margin-top:136px}
 .s-video .b-cab h3{margin:0;font:800 clamp(30px,3.3vw,48px)/1.06 var(--d);letter-spacing:-.025em}
+/* las dos listas: seguridad o calidad */
+.s-dos{display:flex;gap:clamp(20px,3vw,44px);margin-top:clamp(20px,3vh,32px)}
+.s-dos[hidden]{display:none}
+.s-dos button{min-height:52px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--suave);font:800 clamp(24px,2.3vw,34px)/1.1 var(--d);letter-spacing:-.02em;cursor:pointer;transition:color .2s,border-color .2s}
+.s-dos span{font-weight:400;font-variant-numeric:tabular-nums}
+.s-dos button:hover{color:var(--tinta)}
+.s-dos [aria-pressed=true]{border-color:#FFB23E;color:var(--tinta)}
+.s-dos button:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.s-dos:not([hidden])+.s-tabs{margin-top:18px}
+.s-nota{max-width:62ch;margin:22px 0 0;font-size:16.5px}
 .s-tabs{display:flex;flex-wrap:wrap;gap:7px;scroll-margin-top:136px;margin-top:clamp(20px,3vh,32px)}
 .s-tabs button{min-height:44px;padding:0 12px;border:1.5px solid var(--linea2);border-radius:12px;background:none;color:var(--tinta);font:700 16px/1 var(--t);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .s-tabs span{color:var(--suave);font-weight:400;font-variant-numeric:tabular-nums}
@@ -55,9 +65,6 @@
 .s-cuenta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:8px 16px 8px clamp(18px,2vw,30px);border-top:1px solid #E2D5C1}
 .s-cuenta p{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .s-cuenta .s-ya{border-color:#A8977C;color:inherit}.s-cuenta .s-ya:hover{border-color:var(--noche-tinta)}
-.s-fin{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:14px 48px;margin-top:22px}
-.s-fin .s-otra{max-width:62ch;margin:0;font-size:16.5px}
-.s-fin .c-ir{margin:0}
 .s-lista :is(button,ol):focus-visible{outline:3px solid #7B3FF2;outline-offset:-3px}
 .s-tabs button:focus-visible{outline-color:var(--tinta);outline-offset:3px}
 /* el PDF para enseñar (lo escribe ../Documentos/nightwere.py): el mismo bloque que los protocolos, sin sección propia */
