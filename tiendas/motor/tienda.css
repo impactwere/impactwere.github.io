@@ -1284,3 +1284,4 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (max-width:700px){.modal-c:has(.ficha.f2){padding:18px}.ficha .compra{bottom:-18px;margin-inline:-18px;padding-inline:18px}} /* la barra de compra, pegada al borde: por debajo asomaban los sabores */
 .error.no-pago:not([hidden]){margin:0 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--oferta) 9%,var(--fondo));border:1px solid color-mix(in srgb,var(--oferta) 35%,transparent);line-height:1.45}
 .compra-m #mTit{scroll-margin-top:16px}
+@media (forced-colors:active){button,.btn{border:1px solid ButtonText}button svg,.btn svg{color:ButtonText}.ico{forced-color-adjust:none;background-color:ButtonText!important}} /* alto contraste de Windows: los botones conservan su borde y sus dibujos */
