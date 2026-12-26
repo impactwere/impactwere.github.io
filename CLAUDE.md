@@ -67,6 +67,8 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   Al cambiar las fotos de una plantilla, sus créditos en `legal.html` tienen que ser los de su propia página legal (salen en las capturas).
 - **Nosotros y contacto son una sola sección** (`nosotros.html#contacto`; lo pidió el CEO el 26 dic. 2026): quiénes somos y, al lado, WhatsApp, teléfono y correo. **Sin formulario ni borrador**: «Pide una demo» lleva a
   escribirnos. `js/contacto.js` solo pone en el mensaje el negocio o las piezas con que se llega. `contacto.html` redirige, para no romper enlaces viejos; no añadir nada allí. Lo que se dice del equipo sale del dossier (`../Documentos/dossier.md`).
+- **Al grano** (26 dic. 2026, lo pidió el CEO): un tema, una fila (`.p-fila`: nombre y dos o tres frases, menos de 45 palabras) en Seguridad, Calidad y Nosotros; el detalle, en los PDF. Cada cosa se cuenta en una sola
+  página: la calle de noche y el informe de NightWere, solo en `nightwere.html`. En Plantillas manda la web de ejemplo, entera y a lo ancho. Lo vigila `recorridos.mjs --solo medidas`; las reglas, en `DESIGN.md` («Al grano»).
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
   publicada), junto a las otras tres pruebas. Comprueba CSP y protección contra marcos en cada página, que nada se cargue de otro servidor

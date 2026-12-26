@@ -145,8 +145,9 @@ const PERSONAS = {
     ok(await centrado('taller') && await p.$eval('#pl-taller', (e) => e.getAttribute('aria-selected') === 'true'), 'al elegir «Taller» en el desplegable la calle va hasta él');
     await toca(p, '#plEntra'); await espera(1500);
     ok(await p.evaluate(() => { const r = document.querySelector('#escaparate').getBoundingClientRect(); return Math.abs(r.top) < 120; }), '«Entrar» baja a su escaparate');
-    ok(await llega(p, () => { const w = document.querySelector('#plWeb'), m = document.querySelector('#plMovil'); return /previa\/taller\.webp/.test(w.src) && w.naturalWidth > 0 && /previa\/taller-m\.webp/.test(m.src) && m.naturalWidth > 0; }), 'el escaparate y el móvil enseñan la web del taller');
-    ok(await p.evaluate(() => { const w = document.querySelector('#plWeb').getBoundingClientRect(), e = document.querySelector('.p-vitrina').getBoundingClientRect(); return w.width > e.width * .6 && w.height > e.height * .4; }), 'y la web llena el cristal del escaparate');
+    ok(await llega(p, () => { const w = document.querySelector('#plWeb'), m = document.querySelector('#plMovil'); return /previa\/taller\.webp/.test(w.src) && w.naturalWidth > 0 && /previa\/taller-m1\.webp/.test(m.src) && m.naturalWidth > 0; }), 'el escaparate y el móvil enseñan la web del taller');
+    ok(await p.evaluate(() => { const w = document.querySelector('#plWeb').getBoundingClientRect(), e = document.querySelector('.p-vitrina').getBoundingClientRect(); const m = document.querySelector('.pl-movil').getBoundingClientRect(); return w.width > e.width * .95 && Math.abs(w.width / w.height - 1440 / 756) < .02 && w.height < innerHeight && m.right <= w.right; }), 'la web se ve entera, a lo ancho, con la del móvil delante');
+    ok(await p.evaluate(() => { const o = document.querySelector('.pl-otro').getBoundingClientRect(), w = document.querySelector('#plWeb').getBoundingClientRect(); return o.width > 0 && o.bottom <= w.top; }) && await p.$$eval('#plMas li', (l) => l.length) === 4, 'encima, las flechas para cambiar de negocio, y debajo, las cuatro cosas que resuelve');
     ok(/oficios-web\/taller\/$/.test(await p.$eval('#plInfo a.boton.p', (a) => a.href)) && /oficios-web\/taller\/panel\/$/.test(await p.$eval('#plInfo .b-acc .c-ir', (a) => a.href)) && /taller\/$/.test(await p.$eval('#plCristal', (a) => a.href)), 'la ficha y el cristal llevan a su web, y la ficha también a su panel');
     ok(/video\/taller\.mp4$/.test(await p.$eval('#plVideo', (e) => e.getAttribute('src'))) && /taller/.test(await texto(p, '#plVideoT')), 'el vídeo de abajo pasa a ser el del taller');
     ok(await p.evaluate(() => document.getElementById('plVidNombre').textContent === 'un taller'), 'y el titular lo dice');
@@ -254,9 +255,9 @@ const PERSONAS = {
     await p.close();
     const q = await pestana(b, { ancho: 1366, alto: 768, tactil: false });
     await abre(q, 'plantillas', '#tiendas'); await espera(1800);
-    ok(await q.$eval('#pl-suplementos', (e) => e.getAttribute('aria-selected') === 'true') && await q.$eval('#plMovil', (i) => /tienda-suplementos-m\.webp/.test(i.src)), 'con plantillas.html#tiendas llega a la primera tienda, ya dentro');
+    ok(await q.$eval('#pl-suplementos', (e) => e.getAttribute('aria-selected') === 'true') && await q.$eval('#plMovil', (i) => /tienda-suplementos-m1\.webp/.test(i.src)), 'con plantillas.html#tiendas llega a la primera tienda, ya dentro');
     const tiendas = [];
-    for (let i = 0; i < 4; i++) { tiendas.push(...await q.$$eval('#plInfo .b-acc a', (l) => l.map((a) => a.getAttribute('href')))); await q.evaluate(() => [...document.querySelectorAll('#plInfo .b-nota a')].at(-1).click()); await espera(1500); }
+    for (let i = 0; i < 4; i++) { tiendas.push(...await q.$$eval('#plInfo .b-acc a', (l) => l.map((a) => a.getAttribute('href')))); await q.evaluate(() => document.querySelector('[data-paso="1"]').click()); await espera(1500); }
     ok(new Set(tiendas).size === 8 && tiendas.every((x) => x.startsWith('tiendas/')), 'pasando de local en local, cada una de las cuatro tiendas tiene su enlace a la tienda y a su panel', JSON.stringify(tiendas));
     for (const u of tiendas) { const r = await q.evaluate((x) => fetch(x).then((y) => y.ok).catch(() => false), u); ok(r, `el ejemplo ${u} abre`); }
     const muelle = await q.evaluate(() => { const r = [...document.querySelectorAll('#muelle .mu-b')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getBoundingClientRect()); return r.length >= 2 && r.every((x) => Math.abs(x.top + x.height / 2 - (r[0].top + r[0].height / 2)) < 3); });
@@ -498,34 +499,17 @@ const PERSONAS = {
     }
   }],
   // ---------------------------------------------------------------------------------------------
-  nightwere: ['Carmen baja hasta NightWere en Seguridad y en Calidad: ve la ronda entera, la repite y lee el informe', async (b) => {
-    const estado = (p) => p.evaluate(() => { const c = document.getElementById('sCalle'), n = (s) => c.querySelectorAll(s).length; return { quieta: !c.matches('.espera,.ronda'), hechas: n('.s-puerta.hecha'), mal: n('.s-puerta.mal'), dice: document.getElementById('sDice').innerText.trim(), dia: +getComputedStyle(c.querySelector('.s-dia')).opacity }; });
-    for (const [pag, ancho, alto] of [['seguridad', 390, 664], ['calidad', 1366, 768]]) {
-      const p = await pestana(b, { ancho, alto });
-      await abre(p, pag, '#nightwere');
-      const l = await p.evaluate(() => { const t = (s) => [...document.querySelectorAll(s)].map((e) => e.textContent.trim()); return { placas: t('.s-placa span'), filas: t('.s-parte li b'), estados: t('.s-parte em') }; });
-      ok(l.placas.length === 5 && l.placas.join() === l.filas.join(), `${pag}: las cinco puertas son las cinco líneas del informe`, JSON.stringify(l));
-      ok(l.estados.filter((x) => x === 'Falla').length === 1 && l.estados.includes('Resuelto'), 'el informe dice qué falla y que está resuelto', l.estados.join());
-      await p.evaluate(() => document.getElementById('sCalle').scrollIntoView({ block: 'center', behavior: 'instant' }));
-      ok(await llega(p, () => document.querySelector('#sCalle .s-puerta.mal'), 20000), 'NightWere sale solo y una puerta se queda en ámbar', JSON.stringify(await estado(p)));
-      ok(await p.evaluate(() => { const c = document.querySelector('.s-puerta.mal .s-placa').getBoundingClientRect(), r = document.querySelector('.s-robot .mira').getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && r.left >= 0 && r.left < innerWidth; }), 'se ven a la vez la placa que falla y NightWere');
-      await foto(p, `${pag}-falla`);
-      ok(await llega(p, () => !document.getElementById('sCalle').matches('.espera,.ronda'), 30000), 'la ronda acaba', JSON.stringify(await estado(p)));
-      let e = await estado(p); ok(e.hechas === 5 && !e.mal && e.dia === 1 && /en orden/.test(e.dice), 'de día, con las cinco puertas bien', JSON.stringify(e));
-      await foto(p, `${pag}-final`);
-      ok(await p.evaluate(() => [...document.querySelectorAll('.s-placa')].every((x) => x.scrollWidth <= x.clientWidth + 1) && document.documentElement.scrollWidth <= innerWidth), 'ninguna placa cortada y nada se sale');
-      await toca(p, '#sYa'); await espera(1500); await toca(p, '#sYa');      // con prisa: dos veces, a medias
-      ok(await llega(p, () => document.getElementById('sCalle').matches('.ronda') && !document.querySelector('.s-puerta.mal'), 4000), 'el botón la empieza otra vez');
-      ok(await llega(p, () => !document.getElementById('sCalle').matches('.espera,.ronda'), 40000), 'y vuelve a acabar', JSON.stringify(await estado(p)));
-      e = await estado(p); ok(e.hechas === 5 && !e.mal, 'con todo en su sitio', JSON.stringify(e));
-      sinErrores(p, `en ${pag}`); await p.close();
-    }
-    for (const [caso, op] of [['sin JavaScript', { sinJs: true }], ['con movimiento reducido', { movimientoReducido: true }]]) {
-      const p = await pestana(b, { ancho: 390, alto: 664, ...op });
-      await p.goto(`${base}/seguridad.html#nightwere`, { waitUntil: 'load', timeout: 60000 }); await espera(800);
-      const v = await p.$eval('#nightwere', (s) => { const o = (q) => getComputedStyle(s.querySelector(q)).opacity; return { dia: o('.s-dia'), nightwere: o('.s-robot .frente'), boton: getComputedStyle(s.querySelector('#sYa')).display, filas: s.querySelectorAll('.s-parte li').length }; });
-      ok(v.dia === '1' && v.nightwere === '1' && v.boton === 'none' && v.filas === 5, `${caso} se ve la mañana, con el informe entero`, JSON.stringify(v));
-      await p.close();
+  medidas: ['Carmen lee las siete medidas de Seguridad y los seis apartados de Calidad: caben en poco y los cerrojos la siguen', async (b) => {
+    for (const [pag, ancho, alto, cuantas] of [['seguridad', 1366, 768, 7], ['calidad', 1366, 768, 6], ['seguridad', 390, 664, 7], ['calidad', 360, 640, 6]]) {
+      const p = await pestana(b, { ancho, alto }); await abre(p, pag);
+      const v = await p.evaluate(() => { const f = [...document.querySelectorAll('#lista .p-fila')], l = document.querySelector('#lista').getBoundingClientRect(); return { filas: f.length, largas: f.filter((x) => x.innerText.split(/\s+/).length > 45).length, pantallas: +(l.height / innerHeight).toFixed(1), dentro: document.documentElement.scrollWidth <= innerWidth }; });
+      ok(v.filas === cuantas && !v.largas && v.pantallas < (ancho > 800 ? 2.2 : 3.4) && v.dentro, `${pag} a ${ancho} px: ${cuantas} filas cortas, sin salirse`, JSON.stringify(v));
+      if (pag === 'seguridad' && ancho > 800) {
+        await p.evaluate(() => document.querySelector('#entrega').scrollIntoView({ block: 'center', behavior: 'instant' }));
+        ok(await llega(p, () => /^7 de 7$/.test(document.querySelector('.p-camara figcaption b').textContent) && document.querySelector('.p-camara img.puesta')?.src.includes('c-7')), 'con la última medida, la cámara queda cerrada', await texto(p, '.p-camara figcaption'));
+      }
+      ok(await p.$eval('#nightwere .s-fin a', (a) => /nightwere\.html$/.test(a.href)), 'y NightWere lleva a su página, donde están la calle y el informe');
+      await foto(p, `${pag}-${ancho}`); sinErrores(p, `en ${pag}`); await p.close();
     }
   }],
   lista: ['Pablo sigue la lista de NightWere: la para, cambia de apartado y pulsa un caso', async (b) => {
@@ -533,9 +517,10 @@ const PERSONAS = {
     for (const [pag, ancho, alto, total] of [['seguridad', 1366, 768, 342], ['calidad', 390, 664, 138]]) {
       const p = await pestana(b, { ancho, alto }); await abre(p, pag);
       ok(await p.$$eval('.s-tabs button', (l) => l.reduce((n, x) => n + +x.textContent.match(/\d+$/)[0], 0)) === total, `${pag}: los apartados suman ${total} casos`);
-      const v = await p.evaluate(() => { const l = [...document.querySelectorAll('a[data-grupo]')], x = l.find((e) => e.dataset.grupo === 'web') || l.at(-1); x.scrollIntoView({ block: 'center', behavior: 'instant' }); return x.dataset.grupo; });
-      await toca(p, `a[data-grupo="${v}"]`);
-      ok(await llega(p, (g) => document.querySelector('.s-tabs [aria-pressed="true"]').dataset.g === g && document.querySelectorAll('#sCasos .hecho').length > 1, 40000, v), 'desde un apartado, «Verlos» abre sus casos y NightWere los va repasando', await dice(p));
+      const v = pag === 'seguridad' ? 'web' : 'legal';
+      await p.evaluate(() => document.querySelector('.s-tabs').scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(600);
+      await toca(p, `.s-tabs [data-g="${v}"]`);
+      ok(await llega(p, (g) => document.querySelector('.s-tabs [aria-pressed="true"]').dataset.g === g && document.querySelectorAll('#sCasos .hecho').length > 1, 40000, v), 'al elegir un apartado salen sus casos y NightWere los va repasando', await dice(p));
       await toca(p, '#sPara'); await espera(1500); const n = await marcados(p); await espera(3500);
       ok(await marcados(p) === n && await p.$eval('#sPara', (e) => e.textContent) === 'Seguir', 'con «Parar» se queda donde está', await dice(p));
       const nombre = await p.evaluate(() => { const x = [...document.querySelectorAll('#sCasos li')].at(-1); x.scrollIntoView({ block: 'nearest' }); x.firstChild.click(); return x.textContent; }); await espera(900);
@@ -625,7 +610,7 @@ const PERSONAS = {
       }
       await p.setViewport({ width: ancho, height: alto, isMobile: ancho === 390, hasTouch: ancho === 390 });
       ok(!asoma.length, `a ${ancho} px, al abrir cada página solo está su portada, con la señal de lo que viene al bajar`, asoma.join(' · '));
-      for (const [pag, sitio] of [['servicios', 'srv-panel'], ['seguridad', 'claves'], ['calidad', 'diseno'], ['contratar', 'dudas'], ['plantillas', 'guia'], ['legal', 'cookies']]) {
+      for (const [pag, sitio] of [['servicios', 'srv-panel'], ['seguridad', 'trampa'], ['calidad', 'nightwere'], ['contratar', 'dudas'], ['plantillas', 'guia'], ['legal', 'cookies']]) {
         await abre(p, pag); await p.evaluate(() => document.querySelector('.b-baja a').click());
         const sale = await llega(p, () => document.querySelector('.b-indice').classList.contains('sale')); await espera(700);
         await p.evaluate((s) => document.querySelector(`.b-indice a[href="#${s}"]`).click(), sitio);
@@ -694,6 +679,9 @@ const PERSONAS = {
     ok(!/fisioterapia/.test(await p.$eval('.pantallas img', (i) => i.src)) && Math.abs(f1 - f0) <= 2, 'la flecha lleva al negocio siguiente sin moverse de debajo del dedo', `${f0} → ${f1}`);
     await (await p.$('[data-paso="-1"]')).tap(); await espera(400);
     ok(await p.$eval('.pantallas img', (i) => /fisioterapia-m1/.test(i.src)), 'y la otra vuelve a la fisio');
+    // si el viaje de la calle se corta a medias (el teléfono va lento), acaba en el que se ha elegido y no en el vecino
+    const corte = await p.evaluate(async () => { const s = document.querySelector('#plSel'), f = document.querySelector('#plFila'), pon = (k) => { s.value = k; s.dispatchEvent(new Event('change')); }, espera = (ms) => new Promise((r) => setTimeout(r, ms)); pon('dental'); await espera(60); f.scrollTo({ left: document.querySelector('#pl-rest').offsetLeft - 60, behavior: 'instant' }); await espera(900); const fin = s.value; pon('fisio'); await espera(1600); return `${fin} ${s.value}`; });
+    ok(corte === 'dental fisio', 'con el viaje cortado a medias, la calle llega al negocio elegido', corte);
     // el panel de ejemplo: tres avisos enteros que no se mueven al ir a tocarlos
     await p.evaluate(() => document.querySelector('#ventana').scrollIntoView({ block: 'center', behavior: 'instant' })); await espera(2600);
     const filas = () => p.$$eval('#pLista .tarea', (x) => x.map((e) => Math.round(e.getBoundingClientRect().top)).join());
@@ -704,8 +692,8 @@ const PERSONAS = {
     await p.evaluate(() => document.querySelector('#plInfo').scrollIntoView({ behavior: 'instant' })); await espera(300);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= screen.width), 'la escena cabe a lo ancho');
     await foto(p, 'escena');
-    ok(/negocio=Fisioterapia/.test(await p.$eval('#plInfo .b-nota a', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio a los contactos');
-    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#plInfo .b-nota a')]); await espera(1500);
+    ok(/negocio=Fisioterapia/.test(await p.$eval('#plMas .b-nota a', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio a los contactos');
+    await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#plMas .b-nota a')]); await espera(1500);
     ok(/nosotros\.html/.test(p.url()) && /negocio: Fisio/.test((await contactos(p)).wa), 'y el mensaje de WhatsApp dice ya su negocio', p.url());
     ok(!p.errores.length, 'sin errores de JavaScript', p.errores.join(' | '));
     await p.close();

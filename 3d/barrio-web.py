@@ -167,10 +167,6 @@ ligera(pie, 'pie', pie.width)
 r = json.loads((DE / 's-mantenimiento.json').read_text())['reloj']
 k = ANCHO / (PORTADA[1] - PORTADA[0])
 css.append(f'.b-reloj{{left:{r[0] * k:.3%};top:{r[1]:.3%};width:{(r[2] - r[0]) * k:.3%};height:{r[3] - r[1]:.3%}}}')
-f = DE / 'vitrina.json'
-if f.exists():
-    r = json.loads(f.read_text())['escaparate']
-    css.append(f'.p-vitrina .cristal{{left:{r[0]:.3%};top:{r[1]:.3%};width:{r[2] - r[0]:.3%};height:{r[3] - r[1]:.3%}}}')
 hoja = WEB / 'css' / 'barrio.css'
 t = hoja.read_text(encoding='utf-8')
 dentro = re.search(r'/\* medidas[^\n]*\n(.*?)/\* fin medidas \*/', t, flags=re.S)

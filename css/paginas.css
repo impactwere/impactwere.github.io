@@ -31,7 +31,7 @@
 .p-hojas img{display:block;width:100%;height:auto;border-radius:6px;background:#fff;transition:transform .25s cubic-bezier(.2,0,0,1)}
 .p-hojas img:first-child{box-shadow:0 0 0 1px var(--linea2)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.p-hojas:hover img{transform:translateY(-4px)}}
-.p-mercado img,.p-fases img,.p-prueba img,.p-tramo .puestos img{background:var(--fondo2)}   /* mientras llega la foto, su hueco se ve */
+.p-mercado img,.p-fases img,.p-tramo .puestos img{background:var(--fondo2)}   /* mientras llega la foto, su hueco se ve */
 /* ---------- Servicios: el mercado, un puesto por servicio ---------- */
 .p-mercado>li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) clamp(180px,20vw,272px);gap:0 clamp(24px,3.4vw,52px)}
 .p-mercado img{aspect-ratio:4/3;transition:scale .35s var(--sale)}
@@ -48,8 +48,6 @@
 .p-indice+.b-nota b{color:var(--tinta)}
 .b-nota .c-ir{margin:0}
 /* ---------- la entrada de Calidad: el texto y, al lado, su escena ---------- */
-.p-entrada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);align-items:center;gap:24px clamp(32px,5vw,72px);margin-bottom:clamp(44px,7vh,76px)}
-.p-prueba img{display:block;width:100%;height:auto;border-radius:24px}
 /* ---------- Mantenimiento: un día de vigilancia, una barra por hora ---------- */
 .p-dia{--col:minmax(150px,212px) minmax(0,1fr) 92px;--dura:2.6s;margin-top:clamp(36px,6vh,60px);padding:clamp(20px,2.8vw,40px);border-radius:24px;background:#0E2338}
 .mon-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:14px}
@@ -101,16 +99,21 @@
 .p-camara figure img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
 .p-camara figure img.puesta{opacity:1}
 .p-camara figure img:first-child{opacity:1}
-.p-grupo{scroll-margin-top:110px}
-.p-grupo+.p-grupo{margin-top:clamp(56px,11vh,110px)}
-.b-sec .p-grupo h2,.b-sec .p-medida h2{font-size:clamp(31px,3.3vw,50px);margin-bottom:26px}
-/* ---------- Calidad: las medidas ---------- */
-.p-medida{display:grid;grid-template-columns:.62fr 1.38fr;gap:18px 56px;padding:clamp(30px,5vh,48px) 0;border-top:1px solid var(--linea2);scroll-margin-top:90px}
+/* una fila por tema: el nombre y, al lado, lo que significa para quien contrata (Seguridad, Calidad y Nosotros) */
+.p-fila{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:6px clamp(24px,3vw,44px);padding:clamp(20px,3vh,28px) 0;border-top:1px solid var(--linea2);scroll-margin-top:120px}
+.b-sec .p-fila h3{margin:0;font:800 clamp(22px,1.9vw,27px)/1.16 var(--d);letter-spacing:-.018em;text-wrap:balance}
+.p-fila p{margin:0;color:var(--suave);font-size:18.5px;line-height:1.5}
+.p-fila a{color:var(--tinta);text-underline-offset:4px}
+.p-camara h2{margin-bottom:clamp(26px,4.4vh,44px)}
+.p-camara .b-nota{margin-top:0;padding-top:clamp(20px,3vh,28px);border-top:1px solid var(--linea2);font-size:16.5px}
+/* Calidad: la sastra y el robot miden una web, a la derecha y quietos */
+.p-probador{grid-template-columns:minmax(0,1.36fr) minmax(0,.76fr)}
+.p-probador figure img{position:static;opacity:1;height:auto;border-radius:24px;background:var(--fondo2)}
 /* ---------- Nosotros: quiénes somos y, al lado y siempre a la vista, cómo escribirnos ---------- */
 .p-nos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:44px clamp(48px,7vw,116px)}
 #contacto{scroll-margin-top:12px}
 .p-nos h2{max-width:17ch;font-size:clamp(32px,3.7vw,54px);line-height:1.05}
-.p-nos .b-lista{margin-top:clamp(30px,5vh,48px);gap:32px 44px}
+.p-filas{margin-top:clamp(28px,4.6vh,44px)}
 .p-escribe{position:sticky;top:96px;padding:30px;border:1px solid var(--linea2);border-radius:28px;background:var(--capa)}
 .b-sec .p-escribe h3{font-size:clamp(26px,2.1vw,31px);line-height:1.12;text-wrap:balance}
 .p-escribe>p{margin:12px 0 0;color:var(--suave);font-size:17.5px;line-height:1.5}
@@ -265,7 +268,7 @@
 @media (max-width:980px){
   .p-monta{grid-template-columns:minmax(0,1fr) 300px;column-gap:36px}
   .p-tel{width:300px}
-  .p-dudas,.p-casos,.p-pagos,.p-nos,.p-medida,.p-ejemplo>.env:first-child{grid-template-columns:minmax(0,1fr)}
+  .p-dudas,.p-casos,.p-pagos,.p-nos,.p-ejemplo>.env:first-child{grid-template-columns:minmax(0,1fr)}
   .p-escribe{position:static}
   #contacto{max-width:560px}
   .p-dudas h2,.p-casos h2{position:static}
@@ -276,13 +279,10 @@
   .p-doc .env{grid-template-columns:minmax(0,1fr)}
   .p-doc .p-hojas{grid-area:auto;margin-top:clamp(28px,5vh,44px)}
   .p-hojas{max-width:520px}
-  /* en el teléfono la cámara va arriba, pequeña, y debajo se leen los apartados */
   .p-camara{grid-template-columns:minmax(0,1fr);gap:20px}
-  .p-camara>div,.p-camara figure{grid-area:auto}
-  .p-camara figure{position:relative;top:0;display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;gap:18px}
-  .p-camara figcaption{margin:0}
-  .p-camara .fotos{border-radius:18px}
-  .p-entrada{grid-template-columns:minmax(0,1fr)}
+  .p-camara>div{grid-area:auto}
+  .p-camara figure{display:none}   /* en el teléfono, primero se lee */
+  .p-camara h2{margin-bottom:22px}
   /* la muestra se queda arriba mientras se eligen las piezas, así se ve cada cambio; lo que incluye cada una se lee al encenderla */
   .p-monta{display:block}
   .p-tel{z-index:2;top:122px;margin:26px auto 184px;width:min(100%,340px);height:clamp(236px,42svh,350px)}   /* 24 px y otros 160: así se suelta antes de llegar al botón y no lo tapa */
@@ -319,7 +319,7 @@
   .mon-horas{grid-area:2/1/auto/span 2;height:22px}
   .mon-ejes{margin-inline:0}
   .mon-ya{order:1;margin-top:20px}
-  .b-lista.tres{grid-template-columns:minmax(0,1fr)}
+  .b-lista.tres,.p-fila{grid-template-columns:minmax(0,1fr)}
   .p-mercado>li{grid-template-columns:minmax(0,1fr) 116px;gap:0 18px}
   .p-mercado ul{margin-top:14px}
   /* una fila por enlace: la foto, pequeña, y el nombre */
