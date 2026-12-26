@@ -303,7 +303,7 @@
     else if (a === 'duplicar') { const id = actual; dlg.close(); abre(null, id); toast('Copia lista para editar: el stock no se copia, pon sus unidades antes de guardar.'); }
     else if (a === 'borrar') { if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Pulsa otra vez'; return true; } const p = TO.prodCfg(actual); TO.borrarProducto(actual); dlg.close(); toast(`«${p.nombre}» eliminado de la tienda.`); }
     else if (a === 'quitar-foto') { foto = ''; $('fProd').url.value = ''; previa(); }
-    else if (a === 'visible') { const p = TO.prodCfg(d.id); TO.guardarProducto({ id: d.id, oculto: !p.oculto }); toast(p.oculto ? `«${p.nombre}» vuelve a verse en la tienda.` : `«${p.nombre}» oculto: ya no sale en la tienda ni lo ofrece el asistente.`); }
+    else if (a === 'visible') { const p = TO.prodCfg(d.id); const estaba = !!p.oculto; /* los productos creados en el panel cambian en el mismo objeto: se mira antes de guardar */ TO.guardarProducto({ id: d.id, oculto: !estaba }); toast(estaba ? `«${p.nombre}» vuelve a verse en la tienda.` : `«${p.nombre}» oculto: ya no sale en la tienda ni lo ofrece el asistente.`); }
     else if (a === 'mas') { limite += 60; window.ADMIN.repinta(); }
     else if (a === 'quitar-rebajas') { const f = $('fRebaja'); const n = TO.rebaja(filtroAmbito(f.ambito.value), 0, f.ambito.selectedOptions[0]?.textContent || ''); toast(n ? `Rebaja quitada de ${n} productos.` : 'Ese grupo no tenía rebajas.'); }
     return true;
