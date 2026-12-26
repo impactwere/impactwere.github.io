@@ -58,7 +58,7 @@ ok(await tienda.evaluate((i) => TO.stock(i), id) === 15, 'stock inicial guardado
 // editar: precio y rebaja rápida
 await abreEditor(`[data-adm="editar"][data-id="${id}"]`);
 await panel.$eval('#fProd [data-rapida="20"]', (e) => e.click()); await espera(150);
-ok(await panel.$eval('#fProd [name=precio]', (e) => e.value) === '19.92' && await panel.$eval('#fProd [name=antes]', (e) => e.value) === '24.90', 'rebaja rápida del 20 % calcula precio y precio anterior');
+ok(await panel.$eval('#fProd [name=precio]', (e) => e.value) === '19,92' && await panel.$eval('#fProd [name=antes]', (e) => e.value) === '24,90', 'rebaja rápida del 20 % calcula precio y precio anterior');
 await panel.$eval('#fProd button[type=submit]', (e) => e.click()); await espera(500);
 const tp = await tienda.evaluate((i) => { const p = TO.prodCfg(i); return [p.precio, p.antes]; }, id);
 ok(tp[0] === 19.92 && tp[1] === 24.9, `la tienda muestra la rebaja (${tp.join(' / ')})`);

@@ -12,6 +12,11 @@
   const toast = (t) => { const el = $('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const sinFoto = (p) => !p.img || p.img === C.sinFoto;
 
+  // precios escritos a mano: «24,90», «24.90», «1.234,50» o «24,90 €». El campo es de texto porque uno de tipo número depende del idioma del
+  // navegador y en algunos se come la coma (24,90 acababa en 2490). Vacío = null; si no es un precio, NaN
+  const leeEuros = (v) => { let s = String(v ?? '').replace(/[\s€]/g, ''); if (!s) return null; if (s.includes(',')) s = /^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(',', '.'); else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return /^\d+(\.\d{0,2})?$/.test(s) ? Number(s) : NaN; };
+  const ponEuros = (n) => (n ? Number(n).toFixed(2).replace('.', ',') : '');
+
   // ---------------------------------------------------------------- cupones (en la pestaña Ofertas)
   let cupEdit = null;
   const fechaC = (f) => (f ? new Date(`${f}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -25,7 +30,7 @@
         <label>Solo para <small>(correo o teléfono, opcional)</small><input name="para" value="${esc(c.para || '')}" autocomplete="off" placeholder="Cualquier cliente"></label>
         <label>Usos máximos<input name="max" type="number" min="1" step="1" value="${esc(c.max || '')}" placeholder="Sin límite" inputmode="numeric"></label>
         <label>Caduca<input name="caduca" type="date" value="${esc(c.caduca || '')}"></label>
-        <label>Pedido mínimo<span class="con-ud"><input name="minimo" type="number" min="0" step="0.01" value="${esc(c.minimo || '')}" placeholder="Sin mínimo" inputmode="decimal"><span>€</span></span></label>
+        <label>Pedido mínimo<span class="con-ud"><input name="minimo" type="text" maxlength="12" autocomplete="off" value="${esc(ponEuros(c.minimo))}" placeholder="Sin mínimo" inputmode="decimal"><span>€</span></span></label>
         <label class="chk cup-chk"><input type="checkbox" name="acumulable" ${c.acumulable ? 'checked' : ''}><span>También en productos de oferta</span></label>
         <label class="cup-nota">Nota interna<input name="nota" value="${esc(c.nota || '')}" maxlength="80" autocomplete="off" placeholder="Para quién es o por qué"></label>
         <p class="error" id="cupErr" role="alert" hidden></p>
@@ -39,7 +44,8 @@
         <td class="acc"><button data-adm="cup-editar" data-cod="${esc(x.codigo)}">Editar</button><button data-adm="cup-borrar" data-cod="${esc(x.codigo)}">Borrar</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Todavía no hay códigos.</div>'}</div>`;
   }
   function guardaCupon(f) {
-    const d = { codigo: f.codigo.value, pct: Math.round(Number(f.pct.value)), para: f.para.value.trim(), max: f.max.value ? Math.round(Number(f.max.value)) : null, caduca: f.caduca.value || null, minimo: f.minimo.value ? Number(f.minimo.value) : 0, acumulable: f.acumulable.checked, nota: f.nota.value.trim() };
+    if (Number.isNaN(leeEuros(f.minimo.value))) { const e = $('cupErr'); e.textContent = 'El pedido mínimo no es un importe válido. Escríbelo así: 30 o 29,90.'; e.hidden = false; return; }
+    const d = { codigo: f.codigo.value, pct: Math.round(Number(f.pct.value)), para: f.para.value.trim(), max: f.max.value ? Math.round(Number(f.max.value)) : null, caduca: f.caduca.value || null, minimo: leeEuros(f.minimo.value) || 0, acumulable: f.acumulable.checked, nota: f.nota.value.trim() };
     delete f.dataset.sucio; const err = TO.guardarCupon(d, cupEdit); if (err) { f.dataset.sucio = '1'; const e = $('cupErr'); e.textContent = err; e.hidden = false; return; }
     toast(cupEdit ? `Cupón ${d.codigo.toUpperCase()} guardado.` : `Cupón ${d.codigo.toUpperCase()} creado: ya se puede usar en la tienda.`); cupEdit = null; window.ADMIN.repinta();
   }
@@ -127,8 +133,8 @@
             <label class="campo">Categoría<select name="cat"></select></label></div>
           <label class="campo" id="edCatNueva" hidden>Nombre de la categoría nueva<input name="catNueva" maxlength="40" autocomplete="off" placeholder="Ej.: Snacks"></label>
           <fieldset class="grupo"><legend>Precio</legend>
-            <div class="dos"><label class="campo">Precio de venta<span class="con-ud"><input name="precio" type="number" min="0.01" step="0.01" inputmode="decimal" required><span>€</span></span></label>
-              <label class="campo"><span>Precio anterior <small>(si está rebajado: el más bajo de los últimos 30 días; si pones más, se ajusta solo)</small></span><span class="con-ud"><input name="antes" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sin rebaja"><span>€</span></span></label></div>
+            <div class="dos"><label class="campo">Precio de venta<span class="con-ud"><input name="precio" type="text" maxlength="12" autocomplete="off" inputmode="decimal" placeholder="0,00" required><span>€</span></span></label>
+              <label class="campo"><span>Precio anterior <small>(si está rebajado: el más bajo de los últimos 30 días; si pones más, se ajusta solo)</small></span><span class="con-ud"><input name="antes" type="text" maxlength="12" autocomplete="off" inputmode="decimal" placeholder="Sin rebaja"><span>€</span></span></label></div>
             <div class="rapidos" role="group" aria-label="Rebaja rápida"><span class="sec">Rebaja rápida:</span>${[10, 15, 20, 25].map((n) => `<button type="button" data-rapida="${n}">−${n} %</button>`).join('')}<button type="button" data-rapida="0">Quitar rebaja</button></div>
           </fieldset>
           <fieldset class="grupo"><legend>Stock</legend><div class="dos"><label class="campo">Unidades en tienda<input name="stock" type="number" min="0" step="1" inputmode="numeric"></label>
@@ -209,7 +215,7 @@
     $('dlMarcas').innerHTML = marcas().map((m) => `<option value="${esc(m)}">`).join('');
     $('edTit').textContent = id ? 'Editar producto' : copiaDe ? 'Duplicar producto' : 'Nuevo producto';
     $('edSub').textContent = id ? `${nombreCat(p.cat)} · ref. ${p.id}` : 'Rellena lo básico: nombre, precio y categoría (y mejor con foto). Lo demás puedes completarlo después.';
-    f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = p.precio != null ? Number(p.precio).toFixed(2) : ''; f.antes.value = p.antes || '';
+    f.nombre.value = p.nombre || ''; f.marca.value = p.marca || ''; f.cat.value = p.cat; f.precio.value = ponEuros(p.precio); f.antes.value = ponEuros(p.antes);
     f.stock.value = s?.stock ?? 0; f.stock.dataset.abierto = f.stock.value; /* para saber si se tocó */ f.minimo.value = s?.minimo ?? 3; f.detalle.value = p.detalle || ''; { const gs = f.stock.closest('fieldset'); if (gs) gs.hidden = !!p.servicio; } /* un plan no tiene unidades: el stock no se enseña */
     f.cat.innerHTML = C.categorias.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('') + '<option value="+">+ Categoría nueva…</option>'; f.cat.value = p.cat; $('edCatNueva').hidden = true;
     { const v = p.variantes; const nv = v?.nombre || ''; f.varNombre.innerHTML = `<option value="">Nada: es un producto único</option>${[...new Set([...NOMBRES_VAR, nv].filter(Boolean))].map((x) => `<option>${esc(x)}</option>`).join('')}`; f.varNombre.value = nv;
@@ -226,7 +232,7 @@
   function leer() {
     const f = $('fProd'); const vs = vars.map((v) => ({ ...v, n: v.n.trim(), info: v.info.trim() })).filter((v) => v.n); const dic = (k) => { const o = {}; for (const v of vs) if (v[k]) o[v.n] = v[k]; return Object.keys(o).length ? o : null; }; const fotos = dic('foto'); const info = dic('info'); const agotadas = vs.filter((v) => v.ag).map((v) => v.n);
     const variantes = f.varNombre.value && vs.length ? { nombre: f.varNombre.value, opciones: vs.map((v) => v.n), ...(fotos ? { fotos } : {}), ...(info ? { info } : {}), ...(agotadas.length ? { agotadas } : {}) } : null;
-    return { nombre: f.nombre.value.trim(), marca: f.marca.value.trim(), ...(f.cat.value === '+' ? { catNueva: f.catNueva.value.trim() } : { cat: f.cat.value }), precio: Number(f.precio.value), antes: f.antes.value ? Number(f.antes.value) : null,
+    return { nombre: f.nombre.value.trim(), marca: f.marca.value.trim(), ...(f.cat.value === '+' ? { catNueva: f.catNueva.value.trim() } : { cat: f.cat.value }), precio: leeEuros(f.precio.value), antes: leeEuros(f.antes.value),
       // el stock solo se envía si se cambió en el editor: si entra una venta mientras está abierto, no se pisa con el valor de antes
       ...(f.stock.value !== f.stock.dataset.abierto || !actual ? { stock: f.stock.value === '' ? 0 : Number(f.stock.value) } : {}), minimo: f.minimo.value === '' ? 3 : Number(f.minimo.value), detalle: f.detalle.value.trim(),
       variantes, uso: f.uso.value.trim(), ingredientes: f.ingredientes.value.trim(), ...(etiq !== etiqIni ? { etiqueta: etiq } : {}), ...($('edNutri').dataset.tocada ? { nutri: leeNutri() } : {}), objetivos: [...f.querySelectorAll('[name=obj]:checked')].map((x) => x.value),
@@ -262,6 +268,8 @@
     if (f.varNombre.value) { const ns = vars.map((v) => norm(v.n)); if (!ns.filter(Boolean).length) return error(`Añade al menos una opción de ${f.varNombre.value.toLowerCase()}, o elige «Nada».`); if (ns.some((x) => !x)) return error('Hay una opción sin nombre: escríbelo o quítala.'); const rep = vars.find((v, i) => ns.indexOf(norm(v.n)) !== i); if (rep) return error(`«${rep.n}» está repetido.`); if (d.variantes.agotadas?.length === d.variantes.opciones.length) return error('Todas las opciones están sin marcar como disponibles. Si no queda nada, deja las disponibles y pon el stock a 0.'); }
     if ($('edNutri').dataset.tocada && FILAS_NU.some(([k]) => ['nu100', 'nuRac'].some((c) => Number.isNaN(numNu(f[`${c}_${k}`].value))))) { $('edNutri').open = true; return error('En la tabla nutricional solo van números (por ejemplo 7,5 o <0,5).'); }
     if (!d.nombre) return error('Ponle un nombre al producto.');
+    if (Number.isNaN(d.precio)) return error('El precio no es un importe válido. Escríbelo así: 24,90.');
+    if (Number.isNaN(d.antes)) return error('El precio anterior no es un importe válido. Escríbelo así: 29,90 (o déjalo vacío).');
     if (!(d.precio > 0)) return error('El precio tiene que ser mayor que 0.');
     if (d.antes != null && d.antes <= d.precio) return error('El precio anterior tiene que ser mayor que el de venta (o déjalo vacío si no está rebajado).');
     if (d.stock < 0 || d.minimo < 0) return error('El stock no puede ser negativo.');
@@ -274,8 +282,8 @@
   function click(b, d) {
     if (d.adm === 'limpia-busca') { q = ''; fCat = ''; fMarca = ''; filtro = 'todos'; limite = 60; window.ADMIN.repinta(); return true; }
     if (d.fprod) { filtro = d.fprod; limite = 60; window.ADMIN.repinta(); return true; }
-    if (d.rapida != null) { const f = $('fProd'); const n = Number(d.rapida); const base = Number(f.antes.value) || Number(f.precio.value); if (!(base > 0)) return true;
-      if (n) { f.antes.value = base.toFixed(2); f.precio.value = (Math.round(base * (1 - n / 100) * 100) / 100).toFixed(2); } else if (f.antes.value) { f.precio.value = Number(f.antes.value).toFixed(2); f.antes.value = ''; } previa(); return true; }
+    if (d.rapida != null) { const f = $('fProd'); const n = Number(d.rapida); const base = leeEuros(f.antes.value) || leeEuros(f.precio.value); if (!(base > 0)) return true;
+      if (n) { f.antes.value = ponEuros(base); f.precio.value = ponEuros(Math.round(base * (1 - n / 100) * 100) / 100); } else if (f.antes.value) { f.precio.value = ponEuros(leeEuros(f.antes.value)); f.antes.value = ''; } previa(); return true; }
     if (!d.adm) return false;
     const a = d.adm;
     if (a === 'var-mas') { masVars(); $('fProd').varOps.focus(); return true; }
