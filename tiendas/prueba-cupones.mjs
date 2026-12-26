@@ -62,7 +62,7 @@ await pone(panel, '#fCuponAdm [name=codigo]', 'marta15'); await pone(panel, '#fC
 await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(350);
 ok(/MARTA15/.test(await panel.$eval('.cup-t', (e) => e.innerText)), 'crear el cupón MARTA15 (personal, un uso, 15 %)');
 await foto(panel, '2-panel');
-await panel.waitForFunction(() => !document.querySelector('#fCuponAdm [name=codigo]')?.value, { timeout: 3000 }).catch(() => {}); await espera(200); /* tras crear MARTA15 el formulario se vuelve a pintar: esperar antes de escribir (con carga fallaba) */ await pone(panel, '#fCuponAdm [name=codigo]', 'DEMO10'); await pone(panel, '#fCuponAdm [name=pct]', '5'); await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(250);
+await panel.waitForFunction(() => !document.querySelector('#fCuponAdm [name=codigo]')?.value, { timeout: 3000 }).catch(() => {}); await espera(200); /* tras crear MARTA15 el formulario se vuelve a pintar: esperar antes de escribir (con carga fallaba) */ await ev(panel, () => { const f = document.getElementById('fCuponAdm'); f.codigo.value = 'DEMO10'; f.pct.value = '5'; f.requestSubmit(); }); /* de una vez: entre una escritura y otra el panel se podía repintar */
 await panel.waitForFunction(() => /Ya hay un cupón/.test(document.getElementById('cupErr')?.textContent || ''), { timeout: 3000 }).catch(() => {}); /* espera al aviso (antes 250 ms fijos: fallaba a veces) */
 ok(/Ya hay un cupón/.test(await panel.$eval('#cupErr', (e) => e.textContent)), 'no deja repetir un código');
 await espera(300);
@@ -80,7 +80,7 @@ ok(!r4.ok && /no está activo/.test(r4.msg), 'desactivar un cupón hace que deje
 // ---- unidades escritas a mano y «Sin stock»
 await clic(panel, '[data-p="productos"]'); await espera(300); await pone(panel, '#qProd', ''); await espera(200);
 const idU = await ev(panel, () => document.querySelector('.adm-t [data-uds]').dataset.uds);
-await pone(panel, `.adm-t [data-uds="${idU}"]`, '100'); await espera(300);
+await pone(panel, `.adm-t [data-uds="${idU}"]`, '100'); await t.waitForFunction((i) => TO.stock(i) === 100, { timeout: 8000 }, idU).catch(() => {});
 ok(await ev(t, (i) => TO.stock(i), idU) === 100, 'escribir 100 en unidades lo deja en 100 (la tienda lo ve)');
 await clic(panel, `.adm-t [data-adm="sin-stock"][data-id="${idU}"]`); await espera(300);
 ok(await ev(t, (i) => TO.estadoStock(i)[0], idU) === 'agotado', '«Sin stock» lo deja agotado en la tienda');

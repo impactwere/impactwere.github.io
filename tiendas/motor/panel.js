@@ -382,15 +382,22 @@
     const foco = conservaFoco && ['qStock', 'qProd', 'qPed', 'qLog', 'qUsu'].includes(document.activeElement?.id) ? document.activeElement.id : null;
     // un formulario a medio rellenar no se pierde porque entre un pedido y el panel se repinte
     const medias = conservaFoco && $('cont').dataset.pest === pest ? [...$('cont').querySelectorAll('[data-borrador][data-sucio]')].map((f) => ({ k: f.dataset.borrador, v: [...f.querySelectorAll('input,select,textarea')].map((i) => (i.type === 'checkbox' ? i.checked : i.value)) })) : [];
+    // la copia lleva un archivo elegido, que no se puede volver a poner: se conserva el bloque entero. Y las unidades que se están escribiendo, también
+    const mismo = conservaFoco && $('cont').dataset.pest === pest; const entero = mismo ? $('cont').querySelector('[data-entero][data-medio]') : null; const act = document.activeElement; const ud = mismo && act?.dataset?.uds && act.dataset.medio ? { id: act.dataset.uds, v: act.value } : null; if (ud) delete act.dataset.medio; const enfoca = entero?.contains(act) ? act : null;
     $('cont').dataset.pest = pest;
     $('cont').innerHTML = `<header class="cont-cab"><span class="cab-ic" aria-hidden="true">${ICO[pest] || ''}</span><div class="cab-t"><h2>${TIT[pest] || ''}</h2>${DESC[pest] ? `<p>${DESC[pest]}</p>` : ''}${GUIA[pest] ? `<details class="guia"${guiaAb[pest] ? ' open' : ''}><summary>¿Cómo se usa?</summary><ol>${GUIA[pest].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}</div><span class="cab-f">${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>` + vista();
     saltos();
     if (foco && $(foco)) { const i = $(foco); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     for (const m of medias) { const f = $('cont').querySelector(`[data-borrador="${m.k}"]`); const l = f ? [...f.querySelectorAll('input,select,textarea')] : []; if (!l.length || l.length !== m.v.length) continue; l.forEach((i, x) => { if (i.type === 'checkbox') i.checked = m.v[x]; else i.value = m.v[x]; }); f.dataset.sucio = '1'; }
+    if (entero) { const nuevo = $('cont').querySelector('[data-entero]'); if (nuevo) { nuevo.replaceWith(entero); enfoca?.focus(); } }
+    if (ud) { const i = $('cont').querySelector(`[data-uds="${CSS.escape(ud.id)}"]`); if (i) { i.value = ud.v; i.dataset.medio = '1'; i.focus(); } }
     if (pest === 'ofertas') window.ADMIN?.despues();
     const cp = $('cont').querySelector('.chat-p'); if (cp) cp.scrollTop = 1e9;
   }
-  document.addEventListener('input', (e) => { const f = e.target.closest?.('[data-borrador]'); if (f) f.dataset.sucio = '1'; });
+  document.addEventListener('input', (e) => { const f = e.target.closest?.('[data-borrador]'); if (f) f.dataset.sucio = '1'; const m = e.target.closest?.('[data-entero]') || (e.target.dataset?.uds ? e.target : null); if (m) m.dataset.medio = '1'; });
+  // unidades escritas antes de un repintado: el navegador ya no las da por cambiadas al salir de la casilla, así que se guardan aquí
+  document.addEventListener('change', (e) => { if (e.target.dataset?.uds) delete e.target.dataset.medio; }, true);
+  document.addEventListener('focusout', (e) => { const i = e.target; if (i.dataset?.uds && i.dataset.medio && i.isConnected) { delete i.dataset.medio; i.dispatchEvent(new Event('change', { bubbles: true })); } });
   document.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (String(d.a || '').startsWith('fid-') || ['cup-editar', 'cup-nuevo', 'quitar-rebajas'].includes(d.adm)) document.querySelectorAll('#cont [data-sucio]').forEach((f) => { delete f.dataset.sucio; });
     if (d.usu) { fichaUsuario(d.usu); return; }

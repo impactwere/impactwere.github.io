@@ -271,7 +271,7 @@
   let copiaLeida = null; let ultimoMsg = null; // el mensaje se conserva aunque el panel se refresque solo
   function bloqueCopias() {
     const u = Number(localStorage.getItem(ULT)) || 0; const dias = u ? Math.floor((Date.now() - u) / 864e5) : null;
-    return `<div class="bloque" id="copias"><h3>Copias de seguridad <span class="sec">cifradas con contraseña</span></h3>
+    return `<div class="bloque" id="copias" data-entero><h3>Copias de seguridad <span class="sec">cifradas con contraseña</span></h3>
       <p class="intro">Descarga una copia de todos los datos (pedidos, productos, stock, cupones y chats) cifrada: sin la contraseña no se puede abrir. Guárdala fuera del ordenador de la tienda (por ejemplo, en el Drive de la empresa) y comprueba de vez en cuando que se puede restaurar.</p>
       <ol class="cop-pasos"><li>Escribe una contraseña para la copia y <b>apúntala</b> en un sitio seguro.</li><li>Pulsa <b>«Descargar copia cifrada»</b>: se guarda un archivo en Descargas.</li><li>Sube ese archivo al <b>Drive</b> o cópialo a un USB (fuera del ordenador de la tienda).</li><li>Una vez al mes, abajo en <b>«Comprobar que una copia se abre bien»</b>, elige el archivo y pon la contraseña.</li></ol>
       <p class="${dias == null || dias > 7 ? 'seg-alerta' : 'seg-bien'}">${u ? `Última copia descargada: ${fecha(u)}${dias > 7 ? ` (hace ${dias} días: toca hacer otra)` : ''}.` : 'Aún no se ha descargado ninguna copia desde este equipo.'}</p>
@@ -292,14 +292,14 @@
         const copia = await cifra(clave); const blob = new Blob([JSON.stringify(copia)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `copia-${C.id}-${copia.fecha.slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         localStorage.setItem(ULT, String(Date.now())); registra(ses.correo || ses.nombre, 'copia-baja'); window.SEGURIDAD.ultimaCopia = copia;
-        window.TO?.cambio?.(); cpMsg('Copia descargada y cifrada. Guárdala fuera de este ordenador.', true);
+        delete b.closest('[data-entero]')?.dataset.medio; window.TO?.cambio?.(); cpMsg('Copia descargada y cifrada. Guárdala fuera de este ordenador.', true);
       } else if (accion === 'prueba') {
         const f = document.getElementById('cpArchivo').files?.[0]; const clave = document.getElementById('cpClave2').value;
         if (!f) { cpMsg('Elige el archivo de la copia.'); return; }
         const copia = JSON.parse(await f.text()); const { d, txt } = await descifra(copia, clave);
         copiaLeida = { txt, fecha: copia.fecha }; registra(ses.correo || ses.nombre, 'copia-prueba');
         const m = resumen(d, copia.fecha) + ' Se puede restaurar.';
-        window.TO?.cambio?.(); setTimeout(() => cpMsg(m, true), 50);
+        delete b.closest('[data-entero]')?.dataset.medio; window.TO?.cambio?.(); setTimeout(() => cpMsg(m, true), 50);
       } else if (accion === 'restaura' && copiaLeida) {
         if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Sustituye los datos actuales'; return; }
         b.disabled = true; b.textContent = 'Restaurando…'; const rs = window.TO?.restauraServidor ? await window.TO.restauraServidor(copiaLeida.txt, copiaLeida.fecha) : { ok: true }; if (!rs.ok) { b.disabled = false; delete b.dataset.seguro; b.textContent = 'Restaurar esta copia'; cpMsg(rs.msg); return; }
