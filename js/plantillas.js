@@ -1,7 +1,7 @@
 /* Plantillas (plantillas.html). Diecisiete locales en fila, los de la calle: se pasea por ellos con el dedo, las flechas o el desplegable
    y el del centro es el elegido. Todo lo de abajo se adapta a él:
-   - el escaparate: su web detrás del cristal (una captura y, si se puede, un paseo grabado) y su versión de móvil delante. Con el teléfono
-     de pie, en su lugar, tres pantallas que se pasan con el dedo y dos botones para ir a otro negocio (.pantallas y .pl-otro);
+   - la web entera (una captura y, si se puede, un paseo grabado) y, delante, la portada del móvil. Con el teléfono de pie, en su lugar,
+     tres pantallas que se pasan con el dedo (.pantallas). Las dos flechas (.pl-otro) pasan a otro negocio sin subir a la calle;
    - la ficha: qué resuelve, la web y el panel de ejemplo y el enlace para pedirla;
    - el vídeo de su plantilla (una cita en los oficios y una compra en las tiendas) y los avisos del panel de la guía.
    Los locales los escribe construir.py (<!-- calle:fila -->), en el orden de LISTA.
@@ -9,7 +9,7 @@
    Miniaturas de la barra de avance: video/miniaturas/<vídeo>.jpg, una cada 3 s en mosaico de 10 columnas de 192×108 (ver README). */
 (() => {
   const fila = $('plFila'); if (!fila) return;
-  const info = $('plInfo'), foto = $('plWeb'), paseo = $('plPasea'), movil = $('plMovil'), cristal = $('plCristal'), sel = $('plSel');
+  const info = $('plInfo'), mas = $('plMas'), foto = $('plWeb'), paseo = $('plPasea'), movil = $('plMovil'), cristal = $('plCristal'), sel = $('plSel');
   const v = $('plVideo'), panel = $('plPanel');
 
   // ---------- los negocios: los 13 oficios (PLANTILLAS, en js/comun.js) y las 4 tiendas de ejemplo ----------
@@ -61,10 +61,14 @@
   let actual = null, reloj = 0;
   const centro = (i) => locales[i].offsetLeft - (fila.clientWidth - locales[i].offsetWidth) / 2;
   const delCentro = () => Math.round((fila.scrollLeft + fila.clientWidth / 2) / locales[0].offsetWidth - .5);
-  const lleva = (i, salto) => fila.scrollTo({ left: centro(i), behavior: salto || reducido ? 'instant' : 'smooth' });
+  // a qué local se va: si el viaje se corta a medias (en Safari, al bajar la página mientras la calle corre), se acaba de golpe en vez de quedarse en el vecino
+  let destino = null;
+  const lleva = (i, salto) => { destino = i; fila.scrollTo({ left: centro(i), behavior: salto || reducido ? 'instant' : 'smooth' }); };
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) fila.addEventListener(ev, () => { destino = null; }, { passive: true });
   // al pararse en uno de los repetidos se pasa, sin que se note, a su gemelo: la calle da la vuelta
   function parado() {
-    let i = delCentro(); if (i < REP || i >= REP + LISTA.length) { i += i < REP ? LISTA.length : -LISTA.length; lleva(i, true); }
+    let i = delCentro(); if (destino !== null && i !== destino) { lleva(destino, true); return; }
+    destino = null; if (i < REP || i >= REP + LISTA.length) { i += i < REP ? LISTA.length : -LISTA.length; lleva(i, true); }
     elige(LISTA[i - REP], { mueve: false });
   }
   fila.addEventListener('scroll', () => { clearTimeout(reloj); reloj = setTimeout(parado, 140); }, { passive: true });
@@ -78,14 +82,13 @@
   const PANTALLAS = [['m1', 'La portada'], ['m2', 'Otra pantalla'], ['m3', 'Y otra más']];
   const flecha = (k, d) => `<button type="button" data-paso="${d}" aria-label="Ver ${esc(N[al(k, d)].nombre.toLowerCase())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'm14.5 5-7 7 7 7' : 'm9.5 5 7 7-7 7'}" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   function pintaFicha(n, k) {
-    const j = al(k, 1);
     $('escaparate').setAttribute('aria-labelledby', `pl-${k}`);
-    info.innerHTML = `<div><h2>${esc(n.marca)}, ${n.tienda ? 'una tienda' : esc(una(n))} de ejemplo</h2><p class="b-dice">${esc(n.quien)}.</p>
-      <div class="b-acc"><a class="boton p" href="${n.web}" target="_blank" rel="noopener">${n.tienda ? 'Abrir la tienda' : 'Abrir su web'}</a><a class="c-ir" href="${n.panelUrl}" target="_blank" rel="noopener">Ver su panel</a></div></div>
+    info.innerHTML = `<h2>${esc(n.marca)}, ${n.tienda ? 'una tienda' : esc(una(n))} de ejemplo</h2>
+      <div class="b-acc"><a class="boton p" href="${n.web}" target="_blank" rel="noopener">${n.tienda ? 'Abrir la tienda' : 'Abrir su web'}</a><a class="c-ir" href="${n.panelUrl}" target="_blank" rel="noopener">Ver su panel</a></div>
       <div class="pantallas">${PANTALLAS.map(([m, que]) => `<a href="${n.web}" target="_blank" rel="noopener"><img src="${n.captura}-${m}.webp" alt="${que} de la web de ${esc(n.marca)} en el móvil" width="780" height="1386" loading="lazy" decoding="async"></a>`).join('')}</div>
-      <div class="pl-otro">${flecha(k, -1)}<p><b>${esc(n.nombre)}</b>${LISTA.indexOf(k) + 1} de ${LISTA.length}</p>${flecha(k, 1)}</div>
-      <ul class="b-lista">${n.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="b-nota"><span>Negocio y datos de demostración.</span><a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a><a class="c-ir pl-sigue" href="#${N[j].clave}">Siguiente local: ${esc(N[j].nombre.toLowerCase())}</a></p>`;
+      <div class="pl-otro">${flecha(k, -1)}<p><b>${esc(n.nombre)}</b>${LISTA.indexOf(k) + 1} de ${LISTA.length}</p>${flecha(k, 1)}</div>`;
+    mas.innerHTML = `<h3>Qué resuelve</h3><ul>${n.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="b-nota"><a class="c-ir" href="nosotros.html?negocio=${encodeURIComponent(n.tienda ? `Tienda online (${n.nombre.toLowerCase()})` : n.nombre)}#contacto">La quiero para mi negocio</a><span>El negocio y sus datos son inventados.</span></p>`;
   }
   // el paseo grabado por la web se pide cuando el escaparate está a la vista; mientras, y si no se puede, queda la captura
   let aLaVista = false;
@@ -106,7 +109,7 @@
     if (window.iwPanel) window.iwPanel(avisos); else window.iwPanelPendiente = avisos;
     $('plGuiaNombre').textContent = n.tienda ? 'tu tienda' : `tu ${n.palabra}`;
     $('plVidNombre').textContent = una(n);
-    $('plVidTxt').textContent = `En el vídeo: ${n.que}. Son grabaciones de esta misma plantilla, con datos inventados.`;
+    $('plVidTxt').textContent = `${n.que[0].toUpperCase()}${n.que.slice(1)}. Grabado en esta misma plantilla.`;
     $('plPlayTxt').textContent = 'Ver el vídeo';
     $('plPlay').setAttribute('aria-label', `Ver el vídeo de ${n.nombre.toLowerCase()}`);
     v.setAttribute('aria-label', `Vídeo de la plantilla de ${n.nombre.toLowerCase()}`);
@@ -124,7 +127,7 @@
     const n = N[k]; sel.value = k;
     for (const b of fila.querySelectorAll('[role="tab"]')) { const si = b.dataset.k === k; b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus({ preventScroll: true }); }
     cristal.href = n.web; cristal.setAttribute('aria-label', `Abrir la web de ejemplo de ${n.marca} en otra pestaña`);
-    paseo.classList.remove('puesto'); cambiaFoto(foto, `${n.captura}.webp`); cambiaFoto(movil, `${n.captura}-m.webp`); pasea();
+    paseo.classList.remove('puesto'); cambiaFoto(foto, `${n.captura}.webp`); cambiaFoto(movil, `${n.captura}-m1.webp`); pasea();
     pintaFicha(n, k); pintaVideo(n);
     if (marca) history.replaceState(null, '', `#${n.clave}`);
   }

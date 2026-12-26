@@ -10,7 +10,7 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 |---|---|---|
 | Inicio | el local del visitante | la noche entera (apartado siguiente) |
 | Servicios | el mercado | seis puestos, uno por servicio, y la carta de funciones |
-| Plantillas | diecisiete locales en fila, con el nombre de cada plantilla y tienda | el escaparate con la web de verdad detrás del cristal, su vídeo y su panel |
+| Plantillas | diecisiete locales en fila, con el nombre de cada plantilla y tienda | la web de verdad, entera y a lo ancho, con la del móvil delante; su vídeo y su panel |
 | Mantenimiento | la relojería (el reloj da la hora de verdad) | un día de vigilancia: cinco servicios y sus 24 comprobaciones, con el aviso de una caída |
 | Seguridad | el banco | la cámara acorazada: un cerrojo se cierra con cada apartado |
 | Calidad | la sastrería | el probador: una sastra y el robot miden una web en su caballete |
@@ -193,18 +193,18 @@ Si cambia el ancho de un edificio, cambian `SITIOS` en `barrio.py`, `CENTRO` en 
 
 Para añadir un oficio a la portada: su función `of_<nombre>()` en `3d/calle.py`, su movimiento en `mueve()`, sus dos renders y su entrada en `PLANTILLAS` y `DEMOS`.
 
-### NightWere: la ronda de Seguridad y Calidad
+### Al grano (26 dic. 2026)
 
-El extra de mantenimiento se explica con una calle propia de cinco casas (`3d/ronda.py`, VISTA=sitio:ronda) y el robot de la casa con
-gorra, farol y llaves (FIGURA=nightwere). Cada puerta es **una comprobación que NightWere hace de verdad**; si se cambia una, se cambia en la
-placa, en el informe y en el texto alternativo a la vez. La que está bien se enciende («encender la luz», el gesto de siempre), una falla y
-se queda en ámbar, y al amanecer se arregla y vuelve a pasar. Debajo, una línea cuenta lo que está mirando y el informe está siempre entero.
+Seguridad tenía 11 pantallas y 1.457 palabras, y Calidad, 10 y 1.216. Lo pidió el CEO: menos ruido, menos información inútil y mejores diseños.
 
-- Se juega una vez, al llegar, y otra con el botón. Sin guion, con movimiento reducido o al acabar se ve lo mismo: la mañana, con todo hecho.
-- En el teléfono la cámara va con él: se ve una casa y media y pasa la calle.
-- Tres luces de la misma calle (`render/nightwere/apagada`, `noche`, `manana`) y tres posturas; el nombre de cada puerta es texto de la página.
-  Se rehacen con `python 3d/ronda-web.py <carpeta>`, que apunta las medidas en `css/nightwere.css`. Los estados, en `js/nightwere.js`.
-- No decir que bloquea ataques, que vigila las 24 horas ni cuánto cuesta. La noche es de ejemplo y se dice.
+- **Una fila por tema** (`.p-fila` en `css/paginas.css`): el nombre y, al lado, dos o tres frases con lo que significa para quien contrata. Menos de 45 palabras, sin
+  desplegables ni rejillas. La usan Seguridad, Calidad y Nosotros. El detalle completo está en los PDF, que se enseñan al final.
+- **Cada cosa se cuenta una vez.** La calle de noche de NightWere y su informe están solo en `nightwere.html`; Seguridad y Calidad enseñan su lista de casos, que es
+  lo suyo, y enlazan. La ronda de cinco puertas que había en las dos se quitó (sus renders siguen en `render/nightwere/` y su código, en el historial: 280fe11;
+  `3d/ronda-web.py` escribía sus medidas en `css/nightwere.css`, así que hay que recuperar las dos cosas a la vez).
+- **La web de ejemplo es la protagonista de Plantillas**: a 1440×900 cabe entera debajo de su nombre, sin marco de madera ni focos. Las flechas para cambiar de negocio
+  van justo encima, en el ordenador y en el móvil.
+- No decir que NightWere bloquea ataques, que vigila las 24 horas ni cuánto cuesta. El repaso es de ejemplo y se dice.
 
 ### NightWere, su página: los cinco fallos
 

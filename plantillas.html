@@ -93,7 +93,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
   <section class="b-hero pl-hero" id="plantillas" aria-labelledby="plT">
     <div class="env b-texto">
       <h1 id="plT">Prueba una demo de tu sector</h1>
-      <p>Trece oficios y cuatro tiendas online, cada uno con su web y su panel. Elige el que más se parezca a tu negocio y entra.</p>
+      <p>Trece oficios y cuatro tiendas online. Elige el que más se parezca a tu negocio y usa su web y su panel.</p>
       <div class="pl-elige"><button type="button" class="pl-fl pl-ant" id="plAnt" aria-label="Local anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pl-forma"><label class="oculto" for="plSel">Tipo de negocio</label><select id="plSel"></select><a class="boton p" id="plEntra" href="#escaparate">Entrar</a></div><button type="button" class="pl-fl pl-sig" id="plSig" aria-label="Local siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
     <!-- calle:fila -->
@@ -103,15 +103,15 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
     <img class="pl-robot" src="render/robot.webp" alt="" width="720" height="720" decoding="async">
   </section>
 
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#escaparate">La web</a><a href="#video">El vídeo</a><a href="#guia">El panel</a><a href="#nota">Antes de pedir la tuya</a></div></nav>
-  <!-- el local elegido: primero qué lleva su web y, debajo, la web de escritorio detrás del cristal y la del móvil, delante -->
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#escaparate">La web</a><a href="#video">El vídeo</a><a href="#guia">El panel</a><a href="#nota">Cómo se hace la tuya</a></div></nav>
+  <!-- el local elegido: su nombre y cómo entrar, su web entera (la del móvil, delante) y lo que resuelve -->
   <section class="b-sec pl-local" id="escaparate" role="tabpanel" aria-labelledby="pl-gym">
     <div class="env pl-ficha" id="plInfo" aria-live="polite"></div>
     <div class="p-vitrina" id="plVitrina">
-      <img class="v-foto" src="render/barrio/vitrina.webp" alt="" width="1920" height="1183" loading="lazy" decoding="async">
       <a class="cristal" id="plCristal" href="https://impactwere.com/oficios-web/gimnasio/" aria-label="Abrir la web de ejemplo de Atalaya en otra pestaña" target="_blank" rel="noopener"><img id="plWeb" src="previa/gimnasio.webp" alt="" loading="lazy" width="1440" height="756" decoding="async"><video id="plPasea" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></a>
-      <div class="pl-movil" aria-hidden="true"><div class="pl-movil-pantalla"><img id="plMovil" src="previa/gimnasio-m.webp" alt="" width="780" height="3800" loading="lazy" decoding="async"></div></div>
+      <div class="pl-movil" aria-hidden="true"><img id="plMovil" src="previa/gimnasio-m1.webp" alt="" width="780" height="1386" loading="lazy" decoding="async"></div>
     </div>
+    <div class="env pl-mas" id="plMas"></div>
     <noscript><div class="env"><div class="pantallas"><a href="https://impactwere.com/oficios-web/gimnasio/"><img src="previa/gimnasio-m1.webp" width="780" height="1386" alt="La portada de la web de un gimnasio de demostración en el móvil" loading="lazy" decoding="async"></a><a href="https://impactwere.com/oficios-web/gimnasio/"><img src="previa/gimnasio-m2.webp" width="780" height="1386" alt="Otra pantalla de la web de un gimnasio de demostración en el móvil" loading="lazy" decoding="async"></a><a href="https://impactwere.com/oficios-web/gimnasio/"><img src="previa/gimnasio-m3.webp" width="780" height="1386" alt="Y otra más de la web de un gimnasio de demostración en el móvil" loading="lazy" decoding="async"></a></div><p class="b-dice">Abre los ejemplos directamente: <a href="https://impactwere.com/oficios-web/">webs por oficio</a> y <a href="tiendas/">tiendas online</a>.</p></div></noscript>
   </section>
 
@@ -141,7 +141,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 
   <section class="b-sec" id="guia" aria-labelledby="guiaT">
     <div class="env">
-      <div class="b-cab"><h2 id="guiaT">Lo que pasa en el mostrador de <span id="plGuiaNombre">tu gimnasio</span></h2><p class="b-dice">Tus clientes escriben a cualquier hora y el asistente contesta. Lo que necesita a una persona llega a este panel. Prueba sus botones.</p></div>
+      <div class="b-cab"><h2 id="guiaT">El panel de <span id="plGuiaNombre">tu gimnasio</span></h2><p class="b-dice">El asistente contesta a tus clientes. Lo que necesita a una persona llega aquí. Pulsa un botón y mira qué pasa.</p></div>
       <div class="pl-panel" id="panel">
         <div class="ventana" id="ventana">
           <div class="v-barra" aria-hidden="true"><i></i><i></i><i></i><span id="vNombre">Panel de tu negocio</span><em><i class="ic" style="--i:url(/iconos/h01-03.png)"></i><b id="vHechos">0 resueltos</b></em></div>
@@ -153,11 +153,11 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <svg class="cursor" id="pCursor" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8-6.5 1.8L9 18z" fill="#172033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
         <ul class="b-lista">
-          <li data-para="oficio"><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien y huecos que se liberan, por orden.</li>
-          <li data-para="tienda" hidden><b>Primero, lo de hoy</b>Pedidos por preparar, productos que se acaban y dudas que esperan respuesta, por orden.</li>
-          <li><b>Contestas por el mismo chat</b>Escribes desde el panel y al cliente le llega por WhatsApp. El asistente se aparta mientras hablas tú.</li>
+          <li data-para="oficio"><b>Primero, lo de hoy</b>Pagos por confirmar, gente que pide hablar con alguien y huecos que se liberan.</li>
+          <li data-para="tienda" hidden><b>Primero, lo de hoy</b>Pedidos por preparar, productos que se acaban y dudas que esperan respuesta.</li>
+          <li><b>Contestas por el mismo chat</b>Al cliente le llega por WhatsApp, y el asistente se aparta mientras hablas tú.</li>
           <li data-para="oficio"><b>Los imprevistos, con un botón</b>Si una clase no se da o cierras un día, avisa a los apuntados y deja de ofrecerlo.</li>
-          <li data-para="tienda" hidden><b>El stock, siempre al día</b>Cada venta lo descuenta. Lo que se agota deja de venderse, y quien lo esperaba recibe un aviso cuando vuelve.</li>
+          <li data-para="tienda" hidden><b>El stock, siempre al día</b>Cada venta lo descuenta y lo que se agota deja de venderse.</li>
         </ul>
       </div>
     </div>
@@ -165,12 +165,11 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 
   <section class="b-sec" id="nota" aria-labelledby="notaT">
     <div class="env p-casos">
-      <h2 id="notaT">Antes de pedir la tuya</h2>
+      <h2 id="notaT">Cómo se hace la tuya</h2>
       <ul class="b-lista">
-        <li><b>Lo que necesitamos de ti</b>Tus servicios o productos, los horarios, los precios y cómo sueles contestar a tus clientes. Los pasos están en <a href="contratar.html#pasos">Contratar</a>.</li>
+        <li><b>Nos cuentas cómo trabajas</b>Servicios o productos, horarios, precios y cómo sueles contestar a tus clientes. Con eso preparamos la demo. <a href="contratar.html#pasos">Los cuatro pasos</a>.</li>
         <li><b>Tu equipo sigue mandando</b>El asistente se ocupa de lo repetitivo y pasa lo demás a una persona. Puedes pausarlo cuando quieras.</li>
-        <li><b>Tus datos, tuyos</b>No los vendemos. Los usamos solo para darte el servicio. <a href="seguridad.html">Cómo los protegemos</a>.</li>
-        <li><b>Todo lo de esta página es de ejemplo</b>Los negocios, las personas y las conversaciones son inventados. La web, el asistente y el panel los puedes usar. Más sobre webs para <a href="web-peluquerias.html">peluquerías</a>, <a href="web-clinicas.html">clínicas</a> y <a href="web-gimnasios.html">gimnasios</a>.</li>
+        <li><b>Páginas por sector</b>Webs para <a href="web-peluquerias.html">peluquerías</a>, <a href="web-clinicas.html">clínicas</a> y <a href="web-gimnasios.html">gimnasios</a>.</li>
       </ul>
     </div>
   </section>

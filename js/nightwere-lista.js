@@ -44,13 +44,8 @@
     if (reducido) { for (const x of D.grupos) hechos[x.id] = new Set(x.c.keys()); pintaGrupo(D.grupos[0].id); return; }
     pintaGrupo(D.grupos[0].id); para.hidden = false; pon(true);
   }
-  // si se ha llegado desde el «Verlos» de un apartado, se abre ese
-  let pedido = null; const abre = (id) => { if (!D) { pedido = id; return; } pintaGrupo(id); if (!reducido) pon(true); };
-  for (const a of document.querySelectorAll('a[data-grupo]')) a.addEventListener('click', (ev) => {
-    abre(a.dataset.grupo); if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
-    // a los apartados, no al título: en el teléfono la lista quedaba fuera de la pantalla
-    ev.preventDefault(); history.pushState(null, '', a.hash); caja.querySelector('.s-tabs').scrollIntoView({ block: 'start' }); tabs.find((t) => t.dataset.g === a.dataset.grupo)?.focus({ preventScroll: true });
-  });
+  let pedido = null;   // el apartado pulsado antes de que lleguen los casos
+  const abre = (id) => { if (!D) { pedido = id; return; } pintaGrupo(id); if (!reducido) pon(true); };
   for (const t of tabs) t.addEventListener('click', () => abre(t.dataset.g));
   lista.addEventListener('click', (ev) => { const li = ev.target.closest('li'); if (!li || !D) return; const i = filas().indexOf(li); pon(false); mira(i); if (!hechos[g.id].has(i)) setTimeout(() => { if (en === i) hecho(i); }, 500); });
   para.addEventListener('click', () => pon(!anda));
