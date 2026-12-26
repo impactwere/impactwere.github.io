@@ -314,8 +314,10 @@
 
 
   // ---------------------------------------------------------------- carrito
+  // una línea vale si el producto sigue a la venta y, si tiene sabores o tallas, lleva uno que exista ahora mismo
+  const lineaVale = (l) => { const p = C.productos.find((x) => x.id === l.id); const op = p?.variantes?.opciones || []; return !!p && (!op.length || op.includes(l.var)); };
   function anade(id, cant = 1, variante = '') {
-    const p = prodCfg(id); if (p?.servicio && C.serviciosWhatsapp) { window.open(waServ(p), '_blank', 'noopener'); return false; } /* un plan no va al carrito: se habla por WhatsApp */
+    const p = prodCfg(id); { const op = p?.variantes?.opciones || []; if (op.length === 1 && !op.includes(variante)) variante = op[0]; else if (op.length && !op.includes(variante)) { abreProducto(id); toast(`Elige ${p.variantes.nombre.toLowerCase()} antes de añadirlo.`); return false; } } /* venga de donde venga (ficha, chat, repetir): nunca entra un producto sin decir cuál */ if (p?.servicio && C.serviciosWhatsapp) { window.open(waServ(p), '_blank', 'noopener'); return false; } /* un plan no va al carrito: se habla por WhatsApp */
     const max = p.servicio ? 9 : stock(id);
     const l = carro.find((x) => x.id === id && x.var === variante);
     const ya = carro.filter((x) => x.id === id).reduce((t, x) => t + x.cant, 0);
@@ -1053,7 +1055,7 @@
   function menuPropio() { const env = document.querySelector('.cats .env'); if (!env) return; const l = (C.menu || []).filter((g) => g.propia && C.productos.some((p) => p.cat === g.id)); const f = l.map((g) => g.id + g.nombre).join('|'); if (env.dataset.propias === f) return; env.dataset.propias = f; env.querySelectorAll('[data-propia]').forEach((x) => x.remove()); for (const g of l) { const b = document.createElement('button'); b.dataset.cat = g.id; b.dataset.propia = ''; b.innerHTML = `<span>${esc(g.nombre)}</span>`; env.append(b); } }
   menuPropio();
   let firmaBolsa = ''; // precio y stock de lo que hay en la bolsa: si cambian en el portal, la bolsa se vuelve a pintar con lo nuevo
-  alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id && (!l.var || !p.variantes || p.variantes.opciones.includes(l.var)))); if (carro.length !== antes) { guardaCarro(); pintaCarro(); toast('Hemos quitado de tu bolsa algo que se acaba de agotar.'); } menuPropio();
+  alCambiar(() => { const antes = carro.length; carro = carro.filter(lineaVale); if (carro.length !== antes) { guardaCarro(); pintaCarro(); toast('Hemos quitado de tu bolsa algo que ya no está disponible.'); } menuPropio();
     { const fb = carro.map((l) => `${l.id}:${prodCfg(l.id)?.precio}:${stock(l.id)}`).join('|'); if (fb !== firmaBolsa) { firmaBolsa = fb; if (carro.length) pintaCarro(); } } const fc = firmaCatalogo(); if (fc !== firmaCat) { firmaCat = fc; const y = scrollY; const sx = [...document.querySelectorAll('.carril,.carril-f,.cats .env')].map((x) => x.scrollLeft); preciosFijos(); pintaCatalogo(); pintaInicio(); [...document.querySelectorAll('.carril,.carril-f,.cats .env')].forEach((x, k) => { if (sx[k]) x.scrollLeft = sx[k]; }); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); } else refrescaTarjetas(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe().at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe().at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
 
   // ---------------------------------------------------------------- arranque
@@ -1065,7 +1067,7 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-portada', x.isIntersecting || x.boundingClientRect.top > 0)).observe(visual.querySelector('.escap-p'));
   } else if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
-  carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
+  carro = carro.filter(lineaVale);
   // móvil: barra de abajo con lo que más se usa (inicio, categorías, buscar, carrito y cuenta), siempre al alcance del pulgar
   // y los botones flotantes esperan a que se pase la portada: en pantallas cortas tapaban «¿Qué tomar según tu meta?» (que abre el mismo chat)
   { const bt = document.querySelector('.hero.portada-m .botones'); if (bt && 'IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-botones', x.isIntersecting)).observe(bt); }
