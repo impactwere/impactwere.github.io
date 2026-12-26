@@ -11,7 +11,7 @@
   const casa = `<g><path d="M322 152v-44h62v44z" fill="#17425f"/><path d="M314 111l39-33 39 33z" fill="#0b2c43" stroke="var(--marca)" stroke-width="2" stroke-linejoin="round"/><rect x="330" y="118" width="17" height="16" rx="2" class="vj-vent" fill="#ffe2a1"/><rect x="358" y="116" width="17" height="36" rx="2" fill="#0a2438"/></g>`;
   const visto = (x, y) => `<g transform="translate(${x} ${y})"><g class="vj-visto"><circle r="13" fill="#16a34a"/><path d="M-5.5 .5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
   const pin = (x, y) => `<g transform="translate(${x} ${y})"><g class="vj-pin"><path d="M0 0c-9-11-13-16-13-23a13 13 0 0 1 26 0c0 7-4 12-13 23z" fill="var(--marca)"/><circle cy="-23" r="5" fill="#fff"/></g></g>`;
-  const TXT = { hecho: 'Tu pedido, en su caja', pendiente: 'Pedido recibido, a falta del pago', pagado: 'Tu pedido, en la tienda', preparado: 'Tu pedido, cargado en el camión', enviado: 'Tu pedido va en camino', listo: 'Tu pedido te espera en la tienda', entregado: 'Pedido entregado' };
+  const TXT = { hecho: 'Tu pedido, en su caja', pendiente: 'Pedido recibido, a falta del pago', pagado: 'Tu pedido, en su caja', preparado: 'Tu pedido, cargado en el camión', enviado: 'Tu pedido va en camino', listo: 'Tu pedido te espera en la tienda', entregado: 'Pedido entregado' };
   // escena según el estado. «hecho» es la de la confirmación: los productos caen en la caja y se cierra
   function escena(ped, estado = ped.estado, { fotos = [] } = {}) {
     const tienda = ped.envio === 'tienda'; const num = ped.id; const e = estado === 'pendiente' ? 'pagado' : estado; let d = '';

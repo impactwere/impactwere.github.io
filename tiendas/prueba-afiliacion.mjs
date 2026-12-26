@@ -96,14 +96,14 @@ ok((await saldo(A)) === 258 + 14 - 100, 'pedido 6: saldo 258 + 14 − 100 = 172'
 // ------------------------------------------------------------ anular quita los puntos; estados en «Mis pedidos»
 await p.evaluate((id) => window.TO.estadoPedido(id, 'anulado'), p2.id); await e(300);
 ok((await saldo(A)) === 172 - 14, 'al anular el pedido 2 se van sus 14 puntos (saldo 158)');
-const barra = (id) => p.evaluate((id) => { const li = [...document.querySelectorAll('.cu-peds2 > li')].find((x) => x.textContent.includes(id)); if (!li) return null; return { si: li.querySelectorAll('.cu-prog li.si').length, act: li.querySelector('.cu-prog li.act span')?.textContent || '', anul: !!li.querySelector('.cu-anul'), pasos: [...li.querySelectorAll('.cu-prog li span')].map((s) => s.textContent) }; }, id);
+const barra = (id) => p.evaluate((id) => { const li = [...document.querySelectorAll('.cu-peds2 > li')].find((x) => x.textContent.includes(id)); return li && { txt: li.querySelector('.cu-e').textContent, anul: !!li.querySelector('.cu-anul'), estados: /Preparad|En camino|Listo para|Entregado|Confirmado|Pagado|Pendiente/i.test(li.innerText) || !!li.querySelector('.cu-prog') }; }, id);
 await pestana('pedidos');
 ok((await p.$$eval('.cu-peds2 > li', (l) => l.length)) === 6, '«Mis pedidos» enseña los 6 pedidos');
-let br = await barra(p1.id); ok(br?.si === 1 && br.act === 'Confirmado', 'pedido contra reembolso recién hecho: paso 1 de 4, «Confirmado» (aún no está pagado)');
-ok((await barra(p2.id))?.anul, 'el pedido anulado lo dice y no enseña pasos');
-for (const [est, n, nom] of [['preparado', 2, 'Preparado'], ['enviado', 3, 'En camino'], ['entregado', 4, 'Entregado']]) {
+let br = await barra(p1.id); ok(br?.txt === 'Pedido realizado' && !br.estados, 'pedido recién hecho: solo «Pedido realizado»');
+ok((await barra(p2.id))?.anul, 'el pedido anulado sí lo dice');
+for (const est of ['preparado', 'enviado', 'entregado']) {
   await p.evaluate((id, es) => window.TO.estadoPedido(id, es), p1.id, est); await cierra(); await pestana('pedidos'); br = await barra(p1.id);
-  ok(br?.si === n && br.act === nom, `pedido «${est}»: ${n} pasos hechos y el actual es «${nom}»`);
+  ok(br?.txt === 'Pedido realizado' && !br.estados, `pedido «${est}» en el panel: el cliente sigue leyendo solo «Pedido realizado»`);
 }
 await cierra();
 // recogida en tienda
@@ -111,7 +111,7 @@ await anade('p457'); const p7 = await compra({ envio: 'tienda', pago: 'transfere
 ok(p7.envio === 'tienda' && p7.gastos === 0 && p7.total === 14.7, 'pedido 7: recogida en tienda, sin gastos de envío (14,70 €)');
 await p.evaluate((id) => { window.TO.estadoPedido(id, 'pagado'); window.TO.estadoPedido(id, 'preparado'); window.TO.estadoPedido(id, 'listo'); }, p7.id);
 await pestana('pedidos'); br = await barra(p7.id);
-ok(br?.pasos.includes('Listo para recoger') && br.act === 'Listo para recoger' && br.si === 3, 'recogida en tienda: los pasos dicen «Listo para recoger»');
+ok(br?.txt === 'Pedido realizado' && !br.estados, 'recogida en tienda: también solo «Pedido realizado»');
 await cierra();
 
 // ------------------------------------------------------------ favoritos y avisos
