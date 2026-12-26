@@ -607,7 +607,7 @@
     if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
     const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
     if (!crear && TO.servidor().api) { // con servidor, la contraseña la comprueba él (aquí no están las cuentas de los demás)
-      const r = await TO.entrarServidor(email, v.clave); if (!r.ok) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(r.msg); }
+      const r = await TO.entrarServidor(email, v.clave); if (!r.ok) { if (r.red) return err(r.msg); /* sin conexión no se ha probado ninguna contraseña */ it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(r.msg); }
       const cs = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
       sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo' }); return;
     }

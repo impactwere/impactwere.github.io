@@ -132,14 +132,15 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       try { window.turnstile.render(velo.querySelector('.humano-w'), { sitekey: sitio, callback: fin, 'error-callback': () => fin(null), 'expired-callback': () => fin(null) }); } catch { fin(null); }
       setTimeout(() => fin(null), 90000); });
   }
+  const SIN_TIENDA = { ok: false, red: true, msg: 'La tienda no responde ahora mismo. Espera un momento y vuelve a intentarlo.' }; // reiniciándose o sin conexión: no es culpa de la contraseña
   async function sesionServidor(ruta, cuerpo) { // entra en el servidor (cliente o portal) y trae lo suyo
     if (!API) return { ok: true };
     try {
       await subeYa(); let r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
       if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
-      if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
+      if (r.status >= 500 && !d.error) return SIN_TIENDA; if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
       ponFicha(d.ficha); await bajaYa(); return { ok: true };
-    } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
+    } catch { return SIN_TIENDA; }
   }
   if (API && typeof setInterval === 'function') { setTimeout(baja, 0); const iv = setInterval(baja, 2000); iv?.unref?.(); }
   const oyentes = [];
@@ -1599,7 +1600,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       try { let r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
         if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
         if (r.ok && d.paso2) return { ok: true, paso2: d.paso2, enviadoA: d.enviadoA, minutos: d.minutos };
-        if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
+        if (r.status >= 500 && !d.error) return SIN_TIENDA; if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
         ponFicha(d.ficha); await bajaYa(); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
       } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
