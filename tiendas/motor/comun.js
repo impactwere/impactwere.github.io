@@ -13,6 +13,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const BASE = C.productos.map((p) => ({ ...p })); // catálogo de partida (los cambios del panel van encima)
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ%+ ]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Las opciones de un producto (sabores, tallas…): { nombre, opciones, fotos: {opción: foto}, info: {opción: texto}, agotadas: [opción] }.
+  // Lo agotado se aparta aquí: en «opciones» queda lo que se puede comprar (así ni la tienda ni el asistente lo ofrecen) y en «todas», la lista entera.
+  const conAgotadas = (p) => { const v = p.variantes; const ag = v?.agotadas || []; if (!ag.length) return p; const op = v.opciones.filter((o) => !ag.includes(o)); return op.length && op.length < v.opciones.length ? { ...p, variantes: { ...v, opciones: op, todas: v.opciones } } : p; };
+  const CATS0 = [...C.categorias]; const MENU0 = C.menu ? [...C.menu] : null; // las de partida; las que crea el equipo se añaden detrás
+  const idCategoria = (nombre) => { const k = norm(nombre); const ya = C.categorias.find((c) => norm(c.nombre) === k) || (E.cat.cats || []).find((c) => norm(c.nombre) === k); if (ya) return ya.id; const id = `c-${k.replace(/[^a-z0-9]+/g, '-').slice(0, 30)}`; (E.cat.cats ||= []).push({ id, nombre: String(nombre).trim().slice(0, 40) }); return id; };
   const euro = (n) => `${(Math.round(n * 100) / 100).toFixed(2).replace('.', ',')} €`;
   const hora = (ts) => new Date(ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   const fechaCorta = (ts) => new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
@@ -160,16 +165,18 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   function aplicaCatalogo() {
     const k = (E.cat ||= { mod: {}, nuevos: [], borrados: [] });
     const borr = new Set(k.borrados);
-    const todos = [...BASE.filter((p) => !borr.has(p.id)), ...k.nuevos].map((p) => (k.mod[p.id] ? { ...p, ...k.mod[p.id] } : p));
+    const todos = [...BASE.filter((p) => !borr.has(p.id)), ...k.nuevos].map((p) => (k.mod[p.id] ? { ...p, ...k.mod[p.id] } : p)).map(conAgotadas);
     C.todos = todos;
+    { const mias = (k.cats || []).filter((c) => todos.some((p) => p.cat === c.id)); C.categorias.splice(0, C.categorias.length, ...CATS0, ...mias); if (MENU0) C.menu.splice(0, C.menu.length, ...MENU0, ...mias.map((c) => ({ id: c.id, nombre: c.nombre, cats: [c.id], propia: true }))); } // una categoría propia sin productos no se enseña
     C.productos.length = 0; C.productos.push(...todos.filter((p) => !p.oculto));
     for (const p of todos) if (!E.productos[p.id]) E.productos[p.id] = { stock: 0, minimo: 3 };
   }
-  const CAMPOS = ['nombre', 'marca', 'cat', 'precio', 'antes', 'detalle', 'img', 'grande', 'variantes', 'objetivos', 'destacado', 'nuevo', 'oculto'];
+  const CAMPOS = ['nombre', 'marca', 'cat', 'precio', 'antes', 'detalle', 'img', 'grande', 'variantes', 'objetivos', 'destacado', 'nuevo', 'oculto', 'uso', 'ingredientes', 'etiqueta', 'nutri'];
   /** Crea o actualiza un producto. Devuelve su id. */
   function guardarProducto(d) {
     const k = E.cat; const limpio = {};
     for (const c of CAMPOS) if (c in d) limpio[c] = d[c];
+    if (d.catNueva) limpio.cat = idCategoria(d.catNueva);
     if (limpio.precio != null) limpio.precio = redondea(Number(limpio.precio));
     if (limpio.antes != null) limpio.antes = Number(limpio.antes) > limpio.precio ? redondea(Number(limpio.antes)) : null;
     if (limpio.img && !limpio.grande) limpio.grande = limpio.img;
@@ -202,6 +209,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       if (limpio.nombre && limpio.nombre !== antes.nombre) cambios.push('nombre');
       if ('img' in limpio && limpio.img !== antes.img) cambios.push('foto');
       if ('detalle' in limpio && limpio.detalle !== antes.detalle) cambios.push('descripción');
+      if ('variantes' in limpio && JSON.stringify(limpio.variantes?.opciones || []) !== JSON.stringify(antes.variantes?.todas || antes.variantes?.opciones || [])) cambios.push((limpio.variantes?.nombre || antes.variantes?.nombre || 'opciones').toLowerCase());
       const otros = Object.keys(limpio).some((k) => !['precio', 'oculto', 'nombre', 'img', 'detalle'].includes(k) && JSON.stringify(limpio[k] ?? null) !== JSON.stringify(antes[k] ?? null));
       if (cambios.length || otros) mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`, { tipo: 'producto' }); /* «Guardar» sin tocar nada no ensucia la Actividad */
     }
@@ -353,7 +361,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (p.servicio && estado === 'pagado') estado = 'entregado';
     p.estado = estado; if (estado === 'enviado') { const sg = String(extra.seguimiento || '').trim().slice(0, 40); if (sg) p.seguimiento = sg; else delete p.seguimiento; } // el número de seguimiento solo si lo da la tienda: nunca uno inventado
     mover(`Pedido ${p.id}: ${estado === 'entregado' && p.envio === 'tienda' ? 'recogido' : ESTADOS[estado].toLowerCase()}`, { tipo: 'estado', pedido: p.id, estado, ...(estado === 'anulado' ? { importe: -p.total } : {}) });
-    const txt = { preparado: `Tu pedido *${p.id}* ya está preparado 📦`, enviado: `Tu pedido *${p.id}* ha salido con ${C.envio.empresa}${p.seguimiento ? ` (seguimiento ${p.seguimiento})` : ''}. Llega en ${C.envio.plazo}.`, listo: `Tu pedido *${p.id}* está listo para recoger en tienda 🙌`, entregado: `Pedido *${p.id}* entregado. ¡Gracias por comprar en ${C.nombre}!`, anulado: `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`, pagado: `Hemos recibido el pago de tu pedido *${p.id}* ✅` }[estado];
+    const txt = estado === 'anulado' && `Hemos anulado tu pedido *${p.id}*. Si ha sido un error, escríbenos.`; // los demás pasos no se le cuentan al cliente (lo pidió AJ7)
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
   }
@@ -444,7 +452,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
 
   // ---------------------------------------------------------------- información nutricional y relación calidad-precio (datos de C.nutricion)
-  const NU = (p) => (p && C.nutricion ? C.nutricion[p.id] : null);
+  const NU = (p) => (p ? (p.nutri !== undefined ? p.nutri : C.nutricion?.[p.id]) || null : null); // la que haya escrito el equipo en el panel manda sobre la de partida
   const gr = (p) => { const m = medida(p); return m?.g && !m.liq ? m.g : null; };
   const n1 = (v) => Number(v).toLocaleString('es-ES', { maximumFractionDigits: v < 10 ? 1 : 0 });
   const prot100 = (p) => { const n = NU(p); if (n?.p100?.proteinas != null) return n.p100.proteinas; if (n?.prac?.proteinas != null && n.g) return n.prac.proteinas * 100 / n.g; return null; };
@@ -785,7 +793,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       return B(`${queja ? 'Vaya, lo siento 😕 Vamos a mirarlo ya. ' : ''}Dime el número de tu pedido (empieza por *${C.prefijo}-*, viene en el correo de confirmación) y te digo cómo va. Si no lo tienes a mano, búscalo en el correo de confirmación (asunto «Tu pedido ${C.prefijo}-…») o, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*.`, queja ? [['m_humano', 'Hablar con nosotros']] : []);
     }
     if (queja) aviso('humano', `Reclamación: el cliente dice que el pedido ${ped.id} no ha llegado.`);
-    return B(`${queja ? 'Siento el retraso 😕 Así está tu pedido:\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${l.cant} × ${prodCfg(l.id)?.nombre}`).join('\n')}\nTotal: ${euro(ped.total)} · ${PAGOS[ped.pago]}\nEstado: *${ESTADOS[ped.estado]}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${ped.estado === 'pendiente' ? '\nEn cuanto veamos la transferencia, sale.' : ''}${queja ? `\nSi ya salió hace más de 2 días laborables, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número del pedido.` : ''}`);
+    return B(`${queja ? 'Siento el retraso 😕 Así está tu pedido:\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${l.cant} × ${prodCfg(l.id)?.nombre}`).join('\n')}\nTotal: ${euro(ped.total)} · ${PAGOS[ped.pago]}\n*${ped.estado === 'anulado' ? 'Pedido anulado' : 'Pedido realizado'}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${ped.estado === 'pendiente' ? '\nEn cuanto veamos la transferencia, sale.' : ''}${queja ? `\nSi ya salió hace más de 2 días laborables, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número del pedido.` : ''}`);
   }
   // ---------------------------------------------------------------- búsqueda tolerante a errores y filtros (marca, sabor, precio, ofertas)
   let vocCache = null, vocDe = null;
@@ -1546,7 +1554,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
+  window.TO = { C, nutriDe: NU, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),

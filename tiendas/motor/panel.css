@@ -1013,3 +1013,42 @@ body.app .pest button.sel{background:color-mix(in srgb,var(--marca) 10%,var(--ca
 .fase.sel{background:color-mix(in srgb,var(--marca) 10%,var(--capa));box-shadow:inset 0 0 0 1.5px var(--marca)}
 .lg-f .chip{box-shadow:none}
 .s-bajo,.e-pagado,.e-pendiente{color:var(--tinta);font-weight:800}
+
+/* ---- editor: opciones con foto, información y disponibilidad; más información y tabla nutricional ---- */
+.vh-i{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.ed-det>summary{cursor:pointer;font-weight:700;font-size:14.5px;min-height:28px;display:flex;align-items:center;justify-content:space-between;list-style:none}.ed-det>summary::-webkit-details-marker{display:none}
+.ed-det>summary::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-right:4px;opacity:.7}.ed-det[open]>summary::after{transform:rotate(-135deg)}
+.ed-det{display:block;padding:12px 14px}.ed-det[open]>*+*{margin-top:12px}
+.ed-vars{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.ed-vars li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:10px;border:1px solid var(--linea);border-radius:12px;background:var(--capa)}
+.ed-vars li.agot .ev-foto,.ed-vars li.agot [data-v=n]{opacity:.55}
+.ev-foto{position:relative;width:76px;height:76px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--tinta) 35%,transparent);display:grid;place-items:center;overflow:hidden;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--suave)}
+.ev-foto:has(img){border-style:solid;background:#fff}.ev-foto img{width:100%;height:100%;object-fit:contain}.ev-foto:focus-within{outline:2px solid var(--marca);outline-offset:2px}
+.ev-c{display:grid;gap:7px}.ev-c>input,.ev-c>textarea,.ed-mas input,.ed-nu input{width:100%;min-width:0;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);border-radius:9px;padding:8px 10px;font:inherit;font-size:14.5px}
+.ev-c>input{font-weight:700}.ev-c>textarea{resize:vertical;line-height:1.4;min-height:38px}
+.ev-a{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ev-a button,.ed-mas button,.ed-etq button{border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ed-mas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ed-etq{display:grid;grid-template-columns:64px auto auto;justify-content:start;gap:8px;align-items:center}.ed-etq .btn-f{padding:8px 14px}.ed-etq-f{width:64px;height:64px;border-radius:9px;border:1px solid var(--linea);display:grid;place-items:center;overflow:hidden}.ed-etq-f img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ed-nu{width:100%;border-collapse:collapse;font-size:13.5px}.ed-nu th{text-align:left;font-weight:600;padding:3px 8px 3px 0}.ed-nu td{padding:3px 0 3px 6px;width:27%}.ed-nu input{padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums}
+[hidden].campo,[hidden].grupo{display:none}
+/* ---- pestaña Ofertas ---- */
+.of-l{list-style:none;margin:0;padding:0}.of-l li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--linea)}.of-l li:first-child{border-top:0}.of-l b{display:block;font-size:14px}.of-l small{color:var(--suave);font-size:13px}
+/* ---- ficha de usuario ---- */
+dialog.pide.usu-f{width:min(560px,calc(100vw - 28px));max-height:min(86dvh,760px);overflow:auto;overscroll-behavior:contain}
+.usu-c{padding:20px 22px;display:grid;gap:14px}.usu-c header{display:flex;justify-content:space-between;gap:12px;align-items:center}.usu-c header button{width:44px;height:44px;border-radius:10px;border:1px solid var(--linea);background:none;color:var(--tinta);font-size:16px}
+.usu-c h4{margin:4px 0 0;font-size:15px}.usu-c dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;font-size:14.5px}.usu-c dt{color:var(--suave)}.usu-c dd{margin:0;overflow-wrap:anywhere}.usu-c a{color:inherit}
+.usu-p{list-style:none;margin:0;padding:0}.usu-p button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--linea);background:none;color:inherit;font:inherit;font-size:14px}.usu-p small{display:block;color:var(--suave);font-size:12.5px}
+@media (hover:hover){.usu-p button:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}}
+.seg-mas{margin-top:18px}.seg-mas>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--suave);text-decoration:underline;text-underline-offset:3px;list-style:none}.seg-mas>summary::-webkit-details-marker{display:none}
+@media (max-width:760px){.ev-c>input,.ev-c>textarea,.ed-mas input,.ed-nu input{font-size:16px}.ev-a button,.ed-mas button,.ed-etq button{min-height:40px}.of-l li{grid-template-columns:auto minmax(0,1fr)}.of-l li>button{grid-row:2}.of-l li>button:nth-of-type(1){grid-column:1}.of-l li>button:nth-of-type(2){grid-column:2;justify-self:start}.of-l li>.mini{grid-row:1}
+  .pest{grid-template-columns:repeat(3,minmax(0,1fr))!important}.pest button{font-size:12px!important}}
+/* el panel ocupa todo el ancho: cada producto, en una sola línea */
+@media (min-width:1200px){body.app:not(.solo-panel) .adm-t tr{grid-template-columns:minmax(0,1fr) 100px 190px 124px 230px;row-gap:0}body.app:not(.solo-panel) .adm-t tr>:nth-child(4){grid-column:4;grid-row:1}body.app:not(.solo-panel) .adm-t tr>:nth-child(5){grid-column:5;grid-row:1}}
+.ev-c>textarea{field-sizing:content;max-height:220px}.ed-nu th{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+@media (max-width:760px){
+  .adm-barra [data-adm="nuevo"]{flex:1 1 100%;order:0}.adm-barra .busca-c{order:1!important}.adm-barra .sel-c{order:2}
+  .usu-barra .buscar{flex:1 1 100%;font-size:16px;min-height:44px}
+  /* en el móvil, de cada usuario se ve quién es y «Ver»; el resto está en su ficha */
+  .usu-t{width:100%;table-layout:fixed}.usu-t th:not(:first-child):not(:last-child),.usu-t td:not(:first-child):not(:last-child):not([colspan]){display:none}.usu-t th:last-child{width:76px}.usu-t td:first-child{overflow-wrap:anywhere}.usu-t td.acc button{min-height:44px}
+}

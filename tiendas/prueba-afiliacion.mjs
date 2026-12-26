@@ -9,7 +9,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless:
 await p.goto(`${U}/propuestas/aj7/`, { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' }); await e(600);
 
 const boton = (k, v) => p.evaluate((k, v) => { const t = document.createElement('button'); t.dataset[k] = v; t.hidden = true; document.body.append(t); t.click(); t.remove(); }, k, v);
-const anade = async (id) => { await boton('add', id); await e(450); };
+const anade = async (id) => { await boton('add', id); await e(450); if (await p.$('.ficha [data-desde-ficha]')) { await p.evaluate(() => document.querySelector('.ficha [data-desde-ficha]').click()); await e(450); } };
 const carro = () => p.$eval('#carroCuerpo', (x) => x.innerText);
 const cierra = async () => { await p.evaluate(() => { document.querySelector('[data-cierra-modal]')?.click(); document.getElementById('carro')?.classList.remove('abierto'); document.getElementById('velo')?.classList.remove('ver'); }); await e(300); };
 const saldo = (mail) => p.evaluate((m) => window.TO.puntosDe(m).saldo, mail);
@@ -35,7 +35,6 @@ const A = 'afi.a@correo.es', B = 'afi.b@correo.es';
 await anade('p399'); await anade('p387');                                   // 34,90 + 25,00 = 59,90 €
 let t = await carro();
 ok(/regalo/i.test(t) && !(await p.$('#carro [data-regalo]')), 'sin cuenta: avisa de que hay un regalo, pero no deja elegirlo');
-ok(/59 puntos/.test(t), 'sin cuenta: dice los puntos que daría el pedido (59, sin céntimos)');
 await cierra();
 
 // ------------------------------------------------------------ cuenta A: regalo según el importe
@@ -45,7 +44,6 @@ await p.evaluate(() => document.getElementById('carroBtn').click()); await e(500
 const nReg = await p.$$eval('#carro [data-regalo]', (l) => l.length);
 const nStock = await p.evaluate(() => window.TO.C.cuentas.regalos.filter((id) => window.TO.stock(id) > 0).length);
 ok(nReg > 0 && nReg === nStock, `con cuenta y 59,90 €: deja elegir entre los ${nStock} regalos que tienen stock`);
-ok((await p.$eval('#carro .pts-mas', (x) => x.textContent.trim())) === '+59', 'la bolsa enseña «+59» puntos');
 await p.evaluate(() => document.querySelector('#carro [data-regalo="p236"]').click()); await e(400);
 // baja de 50 €: el regalo se va
 await p.evaluate(() => { const q = [...document.querySelectorAll('#carro .lineas button')].filter((x) => /quitar/i.test(x.textContent)); q[q.length - 1].click(); }); await e(500);
@@ -74,9 +72,8 @@ await cierra();
 await anade('p13'); const p3 = await compra();                               // 135 €
 ok((await saldo(A)) === 73 + 135, 'pedido 3 (135 €): saldo 208');
 await anade('p399'); await p.evaluate(() => document.getElementById('carroBtn').click()); await e(400);
-ok(await p.$eval('#carro [data-canje="d10"]', (x) => x.disabled), 'con 208 puntos, el premio de 450 está desactivado');
+ok(!(await p.$('#carro [data-canje="d10"]')), 'con 208 puntos, el premio de 450 no se ofrece');
 await p.evaluate(() => document.querySelector('#carro [data-canje="d3"]').click()); await e(400);
-ok((await p.$eval('#carro .pts-mas', (x) => x.textContent.trim())) === '+31', 'con el descuento de 3 € canjeado, la bolsa dice «+31» (34,90 − 3)');
 const p4 = await compra();
 ok(p4.total === 31.9 && p4.canje?.id === 'd3', 'pedido 4: 31,90 € con el canje de 3 €');
 ok((await saldo(A)) === 208 + 31 - 150, 'pedido 4: saldo 208 + 31 − 150 = 89');

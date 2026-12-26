@@ -9,7 +9,7 @@ let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c 
 const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true }); const e = (ms) => new Promise((r) => setTimeout(r, ms));
 const p = await b.newPage(); await p.setViewport({ width: 1500, height: 900 }); const errores = []; p.on('pageerror', (x) => errores.push(x.message));
 const cdp = await p.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: D });
-const PANEL = `${base}/propuestas/aj7-gestion/panel.html?acceso=1#p=seguridad`;
+const PANEL = `${base}/propuestas/aj7-gestion/panel.html?acceso=1#p=mov`;
 await p.goto(PANEL, { waitUntil: 'networkidle2' }); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await p.reload({ waitUntil: 'networkidle2' });
 const fuera = () => p.evaluate(() => { const a = document.querySelector('#acceso'); return !a || getComputedStyle(a).display === 'none'; });
 const entra = async (c) => { await p.evaluate(() => { document.querySelector('#fAcceso [name=correo]').value = ''; document.querySelector('#fAcceso [name=clave]').value = ''; }); await p.type('#fAcceso [name=correo]', 'chechu@aj7fitness.com'); await p.type('#fAcceso [name=clave]', c); await p.keyboard.press('Enter'); await e(900); if (await p.$('#fCodigo')) { await p.type('#fCodigo [name=codigo]', await p.$eval('#accDemo b', (x) => x.textContent.trim())); await e(900); } /* segundo paso: en la demostración el código sale en pantalla */ return fuera(); };
@@ -17,8 +17,8 @@ ok(!(await entra('abcdefgh')), 'una contraseña débil (sin números) no entra')
 ok(!(await entra('abc12')), 'una contraseña corta no entra');
 ok(await entra('Clave-Segura-2026'), 'una contraseña fuerte (10+, letras y números) entra');
 await p.goto(PANEL, { waitUntil: 'networkidle2' }); await e(500);
-ok(!!(await p.$('#copias')), 'la pestaña Seguridad tiene las copias de seguridad');
-await p.type('#cpClave', 'corta'); await p.click('[data-copia="baja"]'); await e(400);
+ok(!!(await p.$('#copias')), 'las copias de seguridad siguen a mano, al final de «Actividad»');
+await p.evaluate(() => { document.querySelector('.seg-mas').open = true; }); await e(200); await p.type('#cpClave', 'corta'); await p.click('[data-copia="baja"]'); await e(400);
 ok(/contraseña fuerte/.test(await p.$eval('#cpMsg', (x) => x.textContent)), 'no deja cifrar una copia con contraseña débil');
 await p.evaluate(() => { document.getElementById('cpClave').value = ''; }); await p.type('#cpClave', 'CopiaAJ7-2026'); await p.click('[data-copia="baja"]'); for (let i = 0; i < 40 && !fs.readdirSync(D).some((x) => x.endsWith('.json')); i++) await e(500); /* con el PC cargado, cifrar pasa de 3 s */ await e(2500); /* y el panel se repinta después */
 const f = fs.readdirSync(D).find((x) => x.endsWith('.json'));

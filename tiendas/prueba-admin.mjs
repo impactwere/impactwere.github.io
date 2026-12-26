@@ -64,7 +64,7 @@ const tp = await tienda.evaluate((i) => { const p = TO.prodCfg(i); return [p.pre
 ok(tp[0] === 19.92 && tp[1] === 24.9, `la tienda muestra la rebaja (${tp.join(' / ')})`);
 
 // rebajas en bloque
-await panel.$eval('[data-adm="rebajas"]', (e) => e.click()); await espera(300);
+await panel.$eval('[data-p="ofertas"]', (e) => e.click()); await espera(300);
 await panel.select('#fRebaja [name=ambito]', 'cat:creatinas');
 await panel.$eval('#fRebaja [name=pct]', (e) => { e.value = '15'; e.dispatchEvent(new Event('input', { bubbles: true })); });
 ok(/productos/.test(await panel.$eval('#rebCuenta', (e) => e.textContent)), 'dice a cuántos productos afecta');
@@ -75,6 +75,7 @@ ok(cr.length > 2 && cr.every(([p, a]) => a && p <= Math.round(a * 85) / 100 + 0.
 ok(await tienda.evaluate(() => TO.C.productos.filter((p) => p.antes && p.cat === 'creatinas').length) === cr.length, 'entran en «Ofertas» de la tienda');
 await panel.$eval('[data-adm="quitar-rebajas"]', (e) => e.click()); await espera(500);
 ok(await tienda.evaluate(() => TO.C.productos.filter((p) => p.cat === 'creatinas' && p.previo).length) === 0, 'quitar la rebaja devuelve cada creatina a como estaba');
+await panel.$eval('[data-p="productos"]', (e) => e.click()); await espera(300);
 ok(await tienda.evaluate((i) => TO.prodCfg(i).precio, id) === 19.92, 'la rebaja puesta a mano (−20 %) se mantiene: era mejor que la del 15 %');
 
 // ocultar

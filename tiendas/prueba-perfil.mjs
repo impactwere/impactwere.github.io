@@ -12,7 +12,7 @@ await click('#cuentaBtn'); await e(300); await click('[data-cu-modo="crear"]'); 
 await sub('fCuenta', { nombre: 'Lucía Martín', email: 'lucia@correo.es', clave: 'Gimnasio2026', legal: true }); await e(700);
 // un pedido para ver que se mueve con el correo
 await p.evaluate(() => window.TO.crearPedido({ origen: 'web', cliente: { nombre: 'Lucía Martín', email: 'lucia@correo.es', tel: '600000000', canal: 'web' }, lineas: [{ id: 'p396', cant: 1, precio: 56.9 }], envio: 'mrw', pago: 'tarjeta' })); await e(200);
-await click('#cuentaBtn'); await e(400);
+await click('#cuentaBtn'); await e(1200); // que acabe la animación de apertura antes de medir
 const alt = []; for (const t of ['datos', 'pedidos', 'favoritos', 'avisos']) { await click(`[data-cu-tab="${t}"]`); await e(250); alt.push(await p.evaluate(() => Math.round(document.querySelector('#modal .modal-c').getBoundingClientRect().height))); }
 ok(new Set(alt).size === 1, `la ventana mide lo mismo en todas las secciones (${alt.join(', ')})`);
 await click('[data-cu-tab="datos"]'); await e(250);

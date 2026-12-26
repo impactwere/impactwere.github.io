@@ -33,7 +33,7 @@ ok(/no existe/.test(await t.$eval('.cupon-msg', (e) => e.textContent)), 'un cód
 await pone(t, '#cuponCod', 'demo10'); await ev(t, () => document.getElementById('fCupon').requestSubmit()); await espera(250);
 const msg = await t.$eval('.cupon-msg', (e) => e.textContent);
 const dtoEsperado = Math.round(pn * 10) / 100;
-ok(/DEMO10/.test(msg) && /no se acumula/.test(msg), `DEMO10 se acepta (en minúsculas también) y avisa de que no se suma a la oferta: «${msg.trim().slice(0, 70)}…»`);
+ok(/demo10/.test(msg) && /no se acumula/.test(msg), `DEMO10 se acepta (en minúsculas también) y avisa de que no se suma a la oferta: «${msg.trim().slice(0, 70)}…»`);
 ok((await t.$eval('#carroPie', (e) => e.innerText)).includes(dtoEsperado.toFixed(2).replace('.', ',')), `el descuento es el 10 % solo del producto sin oferta (−${dtoEsperado.toFixed(2)} €)`);
 await foto(t, '1-carrito');
 // ---- compra con cupón
@@ -42,7 +42,7 @@ await ev(t, () => document.querySelector('[data-ejemplo]').click()); await esper
 await ev(t, () => document.querySelector('#fDatos .btn').click()); await espera(250);
 await ev(t, () => { document.querySelector('#fEnvio [name=envio][value=mrw]').click(); document.querySelector('#fEnvio .btn').click(); }); await espera(250);
 const sub = pn + po - dtoEsperado; const total = sub + (sub >= 29.9 ? 0 : 5.5);
-ok((await t.$eval('.resumen', (e) => e.innerText)).includes('Descuento (DEMO10)'), 'el resumen de la compra muestra el descuento');
+ok((await t.$eval('.resumen', (e) => e.innerText)).includes('Descuento (demo10)'), 'el resumen de la compra muestra el descuento');
 ok((await t.$eval('#fPago .btn', (e) => e.textContent)).includes(total.toFixed(2).replace('.', ',')), `el total a pagar ya lleva el descuento (${total.toFixed(2)} €)`);
 await ev(t, () => { document.querySelector('#fPago [name=pago][value=tarjeta]').click(); document.querySelector('#fPago [name=legal]').checked = true; document.querySelector('#fPago .btn').click(); }); await espera(350);
 ok((await t.$eval('.tpv .imp-t', (e) => e.textContent)).includes(total.toFixed(2).replace('.', ',')), 'la pasarela cobra el total con descuento');
@@ -56,7 +56,7 @@ ok(/Cupón DEMO10/.test(await panel.$eval('#cont', (e) => e.innerText)), 'el pan
 await clic(panel, '[data-p="productos"]'); await espera(300);
 
 // ---- crear un cupón personal y uno de un solo uso desde el panel
-await clic(panel, '[data-adm="cupones"]'); await espera(300);
+await clic(panel, '[data-p="ofertas"]'); await espera(300);
 ok(await panel.$('#fCuponAdm') && /DEMO10/.test(await panel.$eval('.cup-t', (e) => e.innerText)), 'el panel lista los cupones');
 await pone(panel, '#fCuponAdm [name=codigo]', 'marta15'); await pone(panel, '#fCuponAdm [name=pct]', '15'); await pone(panel, '#fCuponAdm [name=para]', 'marta@correo.es'); await pone(panel, '#fCuponAdm [name=max]', '1');
 await ev(panel, () => document.getElementById('fCuponAdm').requestSubmit()); await espera(350);
@@ -78,7 +78,7 @@ for (let k = 0; k < 15 && r4.ok; k++) { await espera(200); r4 = await ev(t, (i) 
 ok(!r4.ok && /no está activo/.test(r4.msg), 'desactivar un cupón hace que deje de valer al momento');
 
 // ---- unidades escritas a mano y «Sin stock»
-await pone(panel, '#qProd', ''); await espera(200);
+await clic(panel, '[data-p="productos"]'); await espera(300); await pone(panel, '#qProd', ''); await espera(200);
 const idU = await ev(panel, () => document.querySelector('.adm-t [data-uds]').dataset.uds);
 await pone(panel, `.adm-t [data-uds="${idU}"]`, '100'); await espera(300);
 ok(await ev(t, (i) => TO.stock(i), idU) === 100, 'escribir 100 en unidades lo deja en 100 (la tienda lo ve)');
@@ -87,7 +87,7 @@ ok(await ev(t, (i) => TO.estadoStock(i)[0], idU) === 'agotado', '«Sin stock» l
 ok(!(await panel.$('[data-p="stock"]')) && !!(await panel.$('#cont .adm-t [data-a="mas"]')), 'productos y stock van en una sola pestaña (con − y + en cada fila)');
 
 // ---- promo: todo al 10 % de golpe
-await clic(panel, '[data-adm="rebajas"]'); await espera(300);
+await clic(panel, '[data-p="ofertas"]'); await espera(300);
 await ev(panel, () => { const f = document.getElementById('fRebaja'); f.ambito.value = 'todo'; f.pct.value = '10'; f.requestSubmit(); }); await espera(300);
 ok(!!(await panel.$('#pideDlg[open]')), 'rebajar todo el catálogo pide confirmación antes');
 await ev(panel, () => document.querySelector('#pideDlg [type=submit]').click()); await espera(400);

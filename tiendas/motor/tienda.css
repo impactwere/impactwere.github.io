@@ -321,10 +321,18 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* cupón en el carrito */
-.cupon{display:grid;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--linea)}
+.carro-extra{display:grid;gap:4px;margin-top:18px;padding-top:8px;border-top:1px solid var(--linea)}.carro-extra:empty{display:none}
+.cupon-d summary,.puntos-d summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--suave);text-decoration:underline;text-underline-offset:3px;list-style:none}.cupon-d summary::-webkit-details-marker,.puntos-d summary::-webkit-details-marker{display:none}
+.cupon-d summary:focus-visible,.puntos-d summary:focus-visible{outline:2px solid var(--marca);outline-offset:2px;border-radius:6px}
+.cupon-d[data-puesto] summary{display:none}
+.cupon{display:grid;gap:6px;padding-bottom:6px}
+.f-vars .agot span{opacity:.55;cursor:not-allowed;text-decoration:line-through}.f-vars .agot small{font-weight:500;font-size:12px;text-decoration:none;display:inline-block}
+.f-var-info{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--tinta) 5%,transparent);font-size:14px;line-height:1.45;white-space:pre-line}
+.f-info{margin:14px 0}.f-info h3{margin:0 0 4px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.3;text-transform:none;letter-spacing:0}.f-info p{margin:0;font-size:14px;line-height:1.5;color:var(--suave);white-space:pre-line}
+.desc{white-space:pre-line}
 .cupon label{font-size:13px;font-weight:700}
 .cupon>div{display:flex;gap:6px}
-.cupon input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:var(--radio);padding:9px 11px;font:inherit;text-transform:uppercase;letter-spacing:.04em;background:var(--fondo);color:var(--tinta)}
+.cupon input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:var(--radio);padding:9px 11px;font:inherit;background:var(--fondo);color:var(--tinta)}
 .cupon .btn{padding-inline:14px}
 .cupon-msg{margin:0;font-size:13px}.cupon-msg.ok{color:#15803d}.cupon-msg.mal{color:#b91c1c}
 .tot.dto b{color:#15803d}
@@ -1285,3 +1293,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .error.no-pago:not([hidden]){margin:0 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--oferta) 9%,var(--fondo));border:1px solid color-mix(in srgb,var(--oferta) 35%,transparent);line-height:1.45}
 .compra-m #mTit{scroll-margin-top:16px}
 @media (forced-colors:active){button,.btn{border:1px solid ButtonText}button svg,.btn svg{color:ButtonText}.ico{forced-color-adjust:none;background-color:ButtonText!important}} /* alto contraste de Windows: los botones conservan su borde y sus dibujos */
+#carroPie [data-comprar]{margin-top:12px}
+.ficha.f2 .ficha-img{width:100%}/* una foto pequeña no encoge el marco en el móvil */
