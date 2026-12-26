@@ -561,6 +561,15 @@ html{scrollbar-color:var(--linea2) var(--fondo)}
 .presenta-v.suena .presenta-play{opacity:0;pointer-events:none}
 .presenta-v::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #ffffff33;border-top-color:var(--led2);opacity:0;pointer-events:none;transition:opacity .2s}
 .presenta-v.cargando::after{opacity:1;animation:presentaGira .8s linear infinite}
+/* el avance: mudo y solo, encima de la foto; se va al poner el vídeo entero. Dura más de cinco segundos: lleva su botón de parar */
+.presenta-v .presenta-avance{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.presenta-v.avanza:not(.suena) .presenta-avance{visibility:visible;opacity:1}
+.presenta-v.suena .presenta-avance{visibility:hidden}
+.con-avance .presenta-play{place-items:end start;padding-left:clamp(10px,3.2%,28px)}
+.presenta-para{position:absolute;right:clamp(10px,2.4%,24px);bottom:clamp(10px,3.2%,28px);width:48px;height:48px;padding:0;display:grid;place-items:center;border:1px solid var(--linea2);border-radius:50%;background:#05080Fd9;color:var(--tinta);cursor:pointer}
+.presenta-para[hidden],.presenta-v.suena .presenta-para{display:none}
+.presenta-para svg{width:22px;height:22px}
+.presenta-para:focus-visible{outline:3px solid var(--led2);outline-offset:3px}
 @keyframes presentaGira{to{transform:rotate(1turn)}}
 .presenta-nota{max-width:640px;margin:18px auto 0;text-align:center;color:var(--suave);font-size:15px}
 @media (max-width:720px){

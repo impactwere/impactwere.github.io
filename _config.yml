@@ -90,4 +90,6 @@ exclude:
   - tiendas/rapido.cjs
   - tiendas/simulacion-clientes.mjs
   - tiendas/simular.cjs
+  - tiendas/dibujos-correo.mjs
+  - tiendas/prueba-viaje.mjs
   - tiendas/video.mjs
