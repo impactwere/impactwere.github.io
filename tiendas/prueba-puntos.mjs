@@ -1,5 +1,5 @@
 // Programa de puntos: una compra suma puntos, en la bolsa se canjea un premio (descuento o producto), el pedido lo lleva,
-// el saldo baja y «Mis puntos» lo cuenta. Sin cuenta, la bolsa solo dice cuántos puntos ganaría.
+// el saldo baja y «Mis puntos» lo cuenta. Sin cuenta, la bolsa no habla de puntos.
 //   CHROME=<ruta> node tiendas/prueba-puntos.mjs http://localhost:8766
 import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import path from 'node:path';
 const require = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json')); const puppeteer = require('puppeteer-core');
@@ -8,12 +8,12 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless:
 const errs = []; p.on('pageerror', (x) => errs.push(x.message));
 let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
 await p.goto(`${base}/propuestas/aj7/`, { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' });
-const anade = (id) => p.evaluate((id) => { const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); }, id);
+const anade = (id) => p.evaluate((id) => { const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); document.querySelector('.ficha [data-desde-ficha]')?.click(); }, id);
 const abreCarro = () => p.evaluate(() => document.getElementById('carroBtn')?.click() || document.querySelector('[data-abre-carro]')?.click());
 // sin cuenta: solo informa
 await anade('p396'); await e(500);
 let txt = await p.$eval('#carroCuerpo', (x) => x.innerText);
-ok(/Con cuenta, este pedido te da \d+ puntos/.test(txt), 'sin cuenta, la bolsa dice cuántos puntos daría');
+ok(!/puntos/.test(txt), 'sin cuenta, la bolsa no habla de puntos');
 // cuenta nueva y primera compra (suma puntos)
 const correo = `puntos${Date.now() % 100000}@correo.es`;
 await p.evaluate(() => document.getElementById('cuentaBtn').click()); await e(400); await p.evaluate(() => document.querySelector('[data-cu-modo="crear"]').click()); await e(300);
@@ -32,8 +32,8 @@ ok(pt1.saldo === Math.floor(c1.ped.total - c1.ped.gastos), `la compra suma 1 pun
 // canje de un descuento en la siguiente compra
 await anade('p397'); await e(400); await abreCarro(); await e(300);
 txt = await p.$eval('#carroCuerpo', (x) => x.innerText);
-ok(new RegExp(`Tienes ${pt1.saldo} puntos`).test(txt), 'la bolsa enseña el saldo de puntos');
-ok(await p.evaluate(() => !document.querySelector('[data-canje="d5"]').disabled && document.querySelector('[data-canje="d10"]').disabled), 'se puede canjear lo que llega con los puntos (5 €) y no lo que no (10 €)');
+ok(new RegExp(`Usar mis ${pt1.saldo} puntos`).test(txt), 'la bolsa enseña el saldo de puntos');
+ok(await p.evaluate(() => !document.querySelector('[data-canje="d5"]').disabled && !document.querySelector('[data-canje="d10"]')), 'se puede canjear lo que llega con los puntos (5 €) y no lo que no (10 €)');
 await p.evaluate(() => document.querySelector('[data-canje="d5"]').click()); await e(400);
 const pie = await p.$eval('#carroPie', (x) => x.innerText);
 ok(/5 € de descuento[\s\S]*−5,00/.test(pie), 'el canje se ve en la bolsa (−5 €)');

@@ -798,8 +798,7 @@ def _bloque(b, c):
     return ""
 
 def aviso(c, panel=False):
-    if c.get("propuesta"):  # la propuesta también lleva franja: la URL es pública y no debe pasar por la web oficial del negocio
-        return f'<div class="aviso-demo"><span class="aviso-largo">Propuesta de <a href="https://impactwere.com/">ImpactWere</a> para {e(c["nombre"])} · demostración: no es la web oficial y no se cobra nada.</span><span class="aviso-corto">Propuesta de ImpactWere · demostración</span></div>'
+    if c.get("propuesta"): return ""  # sin franja (lo pidió Carlos el 26/12/2026: ya se presenta como producto final); sigue sin salir en buscadores
     return '<div class="aviso-demo"><span class="aviso-largo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada.</span><span class="aviso-corto">Tienda de ejemplo · pagos de prueba</span> <a href="../">Ver más ejemplos</a></div>'
 
 GUION = re.compile(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', re.S)
@@ -839,7 +838,7 @@ def hacia_tienda(c): return c.get("_tienda") or "./"
 def privacidad_portal(c, prof):
     """Privacidad y aviso legal del portal de gestión de una propuesta: demo con datos inventados que solo vive en el navegador."""
     i = e(c["id"]); nom = e(c["nombre"])
-    filas = [(f"tienda-{i}-v4", "Pedidos, productos, stock y ajustes de la demostración"), (f"tienda-{i}-v4-sync", "Si hay cambios por guardar"),
+    filas = [(f"tienda-{i}-v4", "Pedidos, productos, stock y ajustes del portal"), (f"tienda-{i}-v4-sync", "Si hay cambios por guardar"),
              (f"acceso-panel-{i}", "Que has entrado en el portal"), (f"acceso-panel-{i}-viva", "Hora de tu última actividad (la sesión caduca a los 20 minutos)"), (f"tono-{i}", "Si has silenciado el tono de los pedidos nuevos"),
              (f"acceso-intentos-{i}", "Intentos fallidos de entrada (para frenar pruebas de contraseñas)"), (f"accesos-{i}", "Registro de las últimas 40 entradas"),
              (f"ultima-copia-{i}", "Fecha de la última copia de seguridad descargada"), (f"cookies-{i}", "Tu elección sobre las cookies")]
@@ -853,22 +852,22 @@ def privacidad_portal(c, prof):
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacidad y aviso legal · Portal de gestión de {nom}</title>
-<meta name="description" content="Qué es este portal de demostración, quién lo ha hecho y qué guarda en tu navegador.">
+<meta name="description" content="Qué es este portal, quién lo ha hecho y qué guarda en tu navegador.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
 </head>
 <body>
 <header class="lg-cab"><a class="lg-marca" href="./"><span>Portal de gestión · {nom}</span></a><a class="lg-volver" href="./">Volver al portal</a></header>
 <main class="lg-cuerpo"><h1>Privacidad y aviso legal</h1>
-<p class="lg-aviso"><b>Demostración.</b> Este portal es una propuesta de <a href="https://impactwere.com/">ImpactWere</a> para {nom}: no es el portal real de la tienda, los pedidos, clientes y cifras son inventados y no se cobra nada.</p>
-<h2>Quién lo hace</h2><p>La propuesta la ha preparado ImpactWere (<a href="https://impactwere.com/legal.html">aviso legal de ImpactWere</a>). Si {nom} la contrata, este texto se cambiará por el de la tienda, con su titular y sus datos.</p>
-<h2>Qué datos se tratan</h2><p>En esta demostración, ninguno tuyo: todo lo que ves y lo que cambies se guarda solo en tu navegador y no se manda a ningún servidor. No hay analítica, publicidad ni contenido de terceros.</p>
+<p class="lg-aviso"><b>En pruebas.</b> Este es el portal de gestión de {nom}. Hasta que la tienda abra, los pedidos, los clientes y las cifras son de ejemplo.</p>
+<h2>Quién lo hace</h2><p>Lo ha preparado ImpactWere (<a href="https://impactwere.com/legal.html">aviso legal de ImpactWere</a>). Al abrir la tienda, este texto llevará los datos de su titular.</p>
+<h2>Qué datos se tratan</h2><p>Sin el servidor conectado, ninguno tuyo: todo lo que ves y lo que cambies se guarda solo en tu navegador y no se manda a ningún servidor. No hay analítica, publicidad ni contenido de terceros.</p>
 {con_servidor}
 <h2>Qué guarda tu navegador</h2>
 <table><thead><tr><th>Nombre</th><th>Para qué</th><th>Dónde y cuánto tiempo</th></tr></thead><tbody>{tabla}</tbody></table>
-<p>Para borrarlo todo: en el portal, pestaña «Seguridad» → «Volver a los datos de ejemplo», o borra los datos de este sitio en tu navegador.</p>
-<h2>Tus derechos</h2><p>Como no guardamos datos tuyos, no hay nada que pedirnos. Aun así, puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, <a href="https://www.aepd.es/">aepd.es</a>). Si tienes una duda sobre esta demostración, escribe a ImpactWere desde <a href="https://impactwere.com/contratar.html">impactwere.com</a>.</p>
-<h2>Créditos</h2><p>Fotos de producto: de la web de {nom} y de sus marcas, solo para enseñar la propuesta.</p>
+<p>Para borrarlo todo: en el portal, pestaña «Actividad» → «Volver a los datos de ejemplo», o borra los datos de este sitio en tu navegador.</p>
+<h2>Tus derechos</h2><p>Como no guardamos datos tuyos, no hay nada que pedirnos. Aun así, puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, <a href="https://www.aepd.es/">aepd.es</a>). Si tienes una duda sobre este portal, escribe a ImpactWere desde <a href="https://impactwere.com/contratar.html">impactwere.com</a>.</p>
+<h2>Créditos</h2><p>Fotos de producto: de la web de {nom} y de sus marcas, usadas para preparar su tienda.</p>
 </main>
 </body>
 </html>
@@ -1079,7 +1078,7 @@ def pagina_demo(c, prof):
 </head>
 <body{' class="solo-panel sin-wa"' if c.get("contactoWhatsapp") else ""}>
 {aviso(c, True)}
-<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{'<span class="chip-demo">Propuesta de ImpactWere · demostración con datos inventados</span>' if c.get("propuesta") else '<span class="chip-demo corto">Datos de demostración</span>'}<span class="hueco"></span>
+<header class="barra"><div class="logo">{logo}</div><div><h1>{e(c["nombre"])}</h1><p>{("Portal de gestión · pedidos, productos y stock" if c.get("contactoWhatsapp") else "Portal de gestión · WhatsApp, pedidos, productos y stock") if c.get("_portal") else "Asistente de WhatsApp y panel de la tienda"}</p></div>{'' if c.get("propuesta") else '<span class="chip-demo corto">Datos de demostración</span>'}<span class="hueco"></span>
   <a class="p" href="{c.get("_tienda", "./")}" target="_blank" rel="noopener">Abrir la tienda</a><button id="soloPanel">Solo panel</button>{'' if c.get("propuesta") else '<button data-a="reiniciar">Reiniciar demo</button>'}</header>
 <main class="area-demo">
   <section class="col" aria-label="Chats"><h2>Chats</h2><p class="nota">Conversaciones de WhatsApp. El asistente contesta solo; si escribes tú, se pausa en ese chat.</p><div class="contactos" id="contactos"></div></section>

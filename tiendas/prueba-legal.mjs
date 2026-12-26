@@ -77,7 +77,7 @@ const filas = await txt(g, '#cont');
 ok(/•••/.test(filas) && !/Laura Gómez/.test(filas), 'el invitado ve los nombres de clientes ocultos');
 ok(!(await g.$('[data-p="atencion"]')), 'el portal ya no tiene pestaña de conversaciones (el asistente funciona solo)');
 const a = await b.newPage(); a.on('pageerror', (e) => errores.push('panel: ' + e.message)); await a.evaluateOnNewDocument(() => sessionStorage.setItem('acceso-panel-aj7', JSON.stringify({ nombre: 'Chechu', correo: 'chechu@aj7fitness.com', rol: 'admin' })));
-await a.goto(`${base}/panel.html?acceso=1#p=seguridad`, { waitUntil: 'networkidle2' }); await espera(300);
+await a.goto(`${base}/panel.html?acceso=1#p=usuarios`, { waitUntil: 'networkidle2' }); await espera(300);
 await a.evaluateOnNewDocument(() => {});
 await a.evaluate(() => { window.__descargas = 0; const o = URL.createObjectURL; URL.createObjectURL = (x) => { window.__descargas++; return o(x); }; });
 await a.$eval('#qRgpd', (e) => { e.value = 'Laura'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await espera(300);
@@ -92,8 +92,8 @@ const quedan = await a.evaluate(() => TO.E().pedidos.filter((p) => p.cliente.nom
 ok(quedan.some((p) => p.cliente.bloqueado) && quedan.filter((p) => p.cliente.bloqueado).every((p) => !p.cliente.tel && !p.cliente.email && !p.cliente.dir), 'borrar quita teléfono, correo y dirección de sus pedidos (se conservan bloqueados para la contabilidad)');
 await clic(a, '[data-p="pedidos"]'); await espera(300); if (await a.$('[data-fped="todos"]')) { await clic(a, '[data-fped="todos"]'); await espera(300); } // sus pedidos ya están entregados: se ven en «Todos»
 ok(/Datos borrados \(RGPD\)/.test(await txt(a, '#cont')), 'en Pedidos ya sale «Datos borrados (RGPD)»');
-await clic(a, '[data-p="seguridad"]'); await espera(300);
-ok(/Borró datos de un cliente/.test(await txt(a, '#cont')), 'y queda registrado quién lo hizo');
+await clic(a, '[data-p="mov"]'); await espera(300);
+ok(/Borró datos de un cliente/.test(await a.$eval('#cont', (x) => x.textContent)), 'y queda registrado quién lo hizo');
 ok(!errores.length, `sin errores de JavaScript ${errores.join(' | ')}`);
 await Promise.race([b.close(), new Promise((r) => setTimeout(r, 4000))]); /* a veces Chrome no contesta al cerrarse */
 console.log(`${n} comprobaciones · ${mal} mal`);

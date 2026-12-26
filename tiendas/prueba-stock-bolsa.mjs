@@ -6,7 +6,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless:
 let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
 const p = await b.newPage(); const errs = []; p.on('pageerror', (x) => errs.push(x.message));
 await p.goto('http://localhost:8766/propuestas/aj7/', { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' }); await e(400);
-const btn = (ds) => p.evaluate((ds) => { const x = document.createElement('button'); Object.assign(x.dataset, ds); x.hidden = true; document.body.append(x); x.click(); x.remove(); }, ds);
+const btn = (ds) => p.evaluate((ds) => { const x = document.createElement('button'); Object.assign(x.dataset, ds); x.hidden = true; document.body.append(x); x.click(); x.remove(); if (ds.add) document.querySelector('.ficha [data-desde-ficha]')?.click(); }, ds);
 const n0 = await p.evaluate(() => window.TO.E().pedidos.length);
 await btn({ add: 'p182' }); await btn({ add: 'p182' }); await e(200);
 await p.evaluate(() => window.TO.ponerStock('p182', 1)); await e(300);

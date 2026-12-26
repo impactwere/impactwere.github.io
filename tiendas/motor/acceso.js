@@ -1,6 +1,6 @@
 /* Acceso al panel: inicio de sesión del equipo o entrada como invitado (solo mirar), con las protecciones del
    panel real: mensaje de error que no dice si la cuenta existe, comprobación anti-bots tras varios fallos,
-   bloqueo temporal tras 5 intentos y registro de accesos (pestaña «Seguridad»).
+   bloqueo temporal tras 5 intentos y registro de accesos (al final de «Actividad»).
    Simulado en el navegador: en la versión real lo comprueba el servidor y la contraseña nunca se guarda aquí.
    En esta demostración entra cualquier correo con una contraseña fuerte (10 caracteres o más, con letras y números); otra cuenta como fallo. */
 (() => {
@@ -235,8 +235,8 @@
   }
   function bloqueRgpd() {
     const l = clientes(qRgpd);
-    return `<div class="bloque"><h3>Derechos de los clientes <span class="sec">tienes un mes para responder</span></h3>
-      <p class="intro">Si un cliente pide sus datos o que los borréis, búscalo aquí. «Descargar» genera el archivo para enviárselo; «Borrar» elimina su cuenta, sus conversaciones, sus avisos y los apuntes de sus planes, y quita su teléfono, correo y dirección de todos sus pedidos (los importes se conservan bloqueados porque Hacienda obliga a guardar la facturación).</p>
+    return `<div class="bloque"><h3>Descargar o borrar los datos de un cliente</h3>
+      <p class="intro">Si alguien pide sus datos o que los borréis, búscalo aquí (hay un mes para responder). Al borrar se quitan su cuenta y su contacto; los importes de sus pedidos se conservan para Hacienda.</p>
       <input class="buscar" id="qRgpd" placeholder="Nombre, teléfono o correo del cliente" value="${esc(qRgpd)}" aria-label="Buscar cliente" autocomplete="off">
       ${qRgpd.trim().length < 3 ? '' : l.length ? `<div class="tabla" style="margin-top:10px"><table><thead><tr><th>Cliente</th><th class="n">Pedidos</th><th></th></tr></thead><tbody>${l.slice(0, 10).map((g, i) => `<tr><td><b>${esc(g.cliente.nombre || 'Sin nombre')}</b><small>${g.cuentas.length ? 'Con cuenta · ' : ''}${esc([g.cliente.tel, g.cliente.email].filter(Boolean).join(' · '))}</small></td><td class="n">${g.pedidos.length}</td><td class="acc"><button data-rgpd="exporta" data-i="${i}">Descargar sus datos</button><button data-rgpd="borra" data-i="${i}">Borrar sus datos</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio" style="margin-top:10px">No hay ningún cliente con esos datos.</p>'}</div>`;
   }
@@ -307,33 +307,24 @@
       }
     } catch (err) { cpMsg(err.message || 'No se ha podido completar.'); b.disabled = false; if (accion === 'baja') b.textContent = 'Descargar copia cifrada'; }
   });
-  // ---------------------------------------------------------------- pestaña «Seguridad»
+  // ---------------------------------------------------------------- copias, entradas y derechos de los clientes
   const RES = { ok: ['Correcto', 'ok'], fallo: ['Contraseña incorrecta', 'mal'], bloqueado: ['Bloqueado', 'mal'], invitado: ['Invitado', 'neutro'], 'rgpd-exporta': ['Descargó datos de un cliente', 'neutro'], 'copia-baja': ['Descargó una copia de seguridad', 'neutro'], 'copia-prueba': ['Comprobó una copia de seguridad', 'neutro'], 'copia-restaura': ['Restauró una copia de seguridad', 'mal'], 'Sesión cerrada por inactividad': ['Sesión cerrada por inactividad', 'neutro'], 'rgpd-borra': ['Borró datos de un cliente', 'neutro'] };
   const fecha = (ts) => new Date(ts).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  function vista() {
+  // La pestaña «Seguridad» se quitó (lo pidió AJ7: más sencillo). Lo que se usa sigue a mano: los datos de cada cliente, al final de «Usuarios»,
+  // y las copias y el registro de entradas, plegados al final de «Actividad».
+  let extraAb = false; document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('seg-mas')) extraAb = e.target.open; }, true);
+  function extra() {
     const l = window.TO?.servidor?.().api ? accesosServidor() : (leer(LOG) || semillaLog()); const x = intentos();
-    const tarj = [
-      ['Pagos con tarjeta fuera de la web', 'El cliente escribe la tarjeta en la página segura de su banco, no en la tienda: aquí nunca se ve ni se guarda ningún número de tarjeta.'],
-      ['Freno a quien abusa de la tienda', 'La tienda limita cuántos pedidos, cuentas y cambios puede hacer un mismo visitante, rechaza lo que llega mal formado y frena a quien prueba contraseñas.'],
-      ['Cada cliente ve solo lo suyo', 'Cada cliente ve solo su carrito, sus pedidos y su cuenta. Los datos de los demás solo se ven desde este portal, con contraseña.'],
-      ['Precios y stock comprobados', 'Cada pedido se revisa con el catálogo (precio, cupón, regalo, envío y total) antes de aceptarlo, y el stock se descuenta por orden de llegada: no se vende de más aunque compren muchos a la vez.'],
-      ['Acceso al panel en dos pasos', `Para entrar hacen falta la contraseña y un código de un solo uso que llega por correo: sin el código nadie entra, aunque sepa la contraseña. Contraseñas fuertes (10+ caracteres, letras y números). Máximo ${MAX} intentos; a partir del ${CAPTCHA_DESDE}.º se pide comprobar que es una persona y después se bloquea ${BLOQUEO / 6e4} minutos. La sesión se cierra sola tras 20 minutos sin uso.`],
-      ['Límite de intentos en compras y códigos', 'La compra, el boletín y los códigos de descuento tienen límite de intentos: nadie puede probar cupones a lo loco.'],
-      ['Datos de clientes cuidados', 'Las contraseñas de los clientes no se pueden leer, ni siquiera nosotros. Si alguien escribe una tarjeta o un DNI en el chat, se guarda tapado. Solo el equipo con cuenta ve los datos y queda apuntado quién entra. La web va siempre por conexión segura.'],
-      ['Copias de seguridad', 'Copias de todos los datos protegidas con contraseña, que se descargan y se comprueban aquí abajo. Sin la contraseña nadie puede abrirlas.'],
-      ['Pedidos comprobados', 'Cada pedido lleva un número único y una marca de control: el portal avisa si falta un número, si hay uno repetido o si alguien ha cambiado un pedido por fuera.'],
-    ];
-    return `<p class="intro">Cómo está protegida la tienda. Lo de abajo es el registro de quién ha intentado entrar al panel.</p>
-      <div class="seg-g">${tarj.map(([t, p]) => `<div class="seg-c"><span class="seg-ok" aria-hidden="true">✓</span><div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div>
+    return `<details class="seg-mas"${extraAb ? ' open' : ''}><summary>Copia de los datos y entradas al panel</summary>
       ${x.hasta > Date.now() ? '<p class="seg-alerta">Hay un bloqueo activo en el acceso por demasiados intentos fallidos.</p>' : ''}
       ${ses?.rol === 'admin' ? bloqueCopias() : ''}
-      ${ses?.rol === 'admin' ? bloqueRgpd() : '<div class="bloque"><h3>Derechos de los clientes (RGPD)</h3><p class="intro">Solo el equipo con cuenta puede buscar, descargar o borrar los datos de un cliente.</p></div>'}
-      <div class="bloque" ${SIN ? 'hidden' : ''}><h3>Accesos al panel <span class="sec">últimos intentos</span></h3>
+      <div class="bloque" ${SIN ? 'hidden' : ''}><h3>Entradas al panel <span class="sec">últimos intentos</span></h3>
       <div class="tabla"><table><thead><tr><th>Cuándo</th><th>Cuenta</th><th>Resultado</th><th>Dispositivo</th></tr></thead><tbody>
       ${l.slice(0, 20).map((a) => { const [t, c] = RES[a.resultado] || [a.resultado, 'neutro']; return `<tr><td>${fecha(a.ts)}</td><td>${esc(a.correo)}</td><td><span class="pill seg-${c}">${t}</span></td><td><small>${esc(a.disp)}</small></td></tr>`; }).join('')}
-      </tbody></table></div></div>`;
+      </tbody></table></div></div></details>`;
   }
-  window.SEGURIDAD = { vista, repinta() {}, cifra, descifra, fuerte };
+  const derechos = () => (ses?.rol === 'admin' ? bloqueRgpd() : '');
+  window.SEGURIDAD = { extra, derechos, repinta() {}, cifra, descifra, fuerte };
   // sesión cerrada sola tras 20 minutos sin tocar nada (si alguien deja el ordenador abierto en la tienda)
   { const INACT = 20 * 60e3; let ultimo = Date.now(); let tViva = 0; const toca = () => { ultimo = Date.now(); if (ultimo - tViva > 15e3) { tViva = ultimo; marcaViva(); } };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));

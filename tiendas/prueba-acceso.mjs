@@ -84,9 +84,8 @@ ok(!!(await p.$('#acceso')) && /incorrecto/i.test(await texto('#accMsg2')), 'con
 await p.evaluate(() => { document.querySelector('#fCodigo [name=codigo]').value = ''; }); await p.type('#fCodigo [name=codigo]', codDemo); await espera(900);
 ok(!(await p.$('#acceso')), 'con correo, contraseña y código entra');
 ok(/Chechu/.test(await texto('#usuario')) && /Administrador/.test(await texto('#usuario')), 'la cabecera dice «Chechu · Administrador»');
-await clic('[data-p="seguridad"]'); await espera(300);
-const seg = await texto('#cont');
-ok(/Pagos con tarjeta fuera de la web/.test(seg) && /Acceso al panel en dos pasos/.test(seg) && /Freno a quien abusa de la tienda/.test(seg) && /Cada cliente ve solo lo suyo/.test(seg) && !/Todo el tráfico pasa por un cortafuegos/.test(seg), 'la pestaña «Seguridad» explica cómo está protegida la tienda');
+ok(!(await p.$('[data-p="seguridad"]')), 'ya no hay pestaña «Seguridad»'); await clic('[data-p="mov"]'); await espera(300);
+const seg = await p.$eval('#cont', (x) => x.textContent);
 ok(/Bloqueado/.test(seg) && /Contraseña incorrecta/.test(seg) && /Invitado/.test(seg) && /Correcto/.test(seg), 'y registra los accesos: correctos, fallidos, bloqueos e invitados');
 await foto('4-seguridad');
 await clic('[data-p="productos"]'); await p.waitForSelector('.adm-t [data-adm="editar"]', { timeout: 10000 }); await clic('.adm-t [data-adm="editar"]'); await p.waitForSelector('dialog.editor[open]', { timeout: 10000 }).catch(() => null); // sin tiempos fijos: con el ordenador cargado fallaba
