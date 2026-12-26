@@ -78,7 +78,6 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .m-contratar{--x:61.8;--w:7.4}
 .m-nosotros{--x:69.2;--w:10.4}
 .b-reloj{left:60.630%;top:24.485%;width:7.311%;height:15.868%}
-.p-vitrina .cristal{left:10.744%;top:9.161%;width:78.512%;height:66.905%}
 /* fin medidas */
 /* ---------- de una página a otra ----------
    Arriba del todo, la calle corre de lado hasta el edificio nuevo: hacia la derecha si está más adelante y hacia la izquierda si está
@@ -139,6 +138,7 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 .b-dice a,.b-lista a,.b-dudas a,.b-nota a,.b-pasos a{color:var(--tinta);text-underline-offset:4px}
 .b-cab{display:grid;grid-template-columns:1.28fr .72fr;gap:18px 48px;align-items:end}
 .b-cab .b-dice{margin:0}
+.b-cab>h2:only-child{grid-column:1/-1}
 .b-nota{color:var(--suave);max-width:70ch;margin:clamp(40px,6vh,64px) 0 0}
 .b-lista{list-style:none;margin:0;padding:0;display:grid;gap:30px 52px;color:var(--suave);font-size:18.5px}
 .b-lista b{display:block;color:var(--tinta);font-size:22.5px;line-height:1.25;margin-bottom:6px}

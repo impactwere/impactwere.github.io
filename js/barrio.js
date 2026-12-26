@@ -71,7 +71,7 @@
     const [cuenta, dice] = q('figcaption > *', fig);
     alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas));
       // donde la cámara no acompaña (en el móvil se queda arriba), «1 de 7» no diría nada: se deja su rótulo
-      if (cuenta && n >= 0 && getComputedStyle(fig).position === 'sticky') { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2').textContent; }
+      if (cuenta && n >= 0 && getComputedStyle(fig).position === 'sticky') { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2,h3').textContent; }
     });
   }
 
