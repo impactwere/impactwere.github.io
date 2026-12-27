@@ -803,6 +803,8 @@ details.aviso-salud p{margin:8px 0 0}
 .cu-prog li.act span{color:var(--tinta);font-weight:700}
 .cu-lin{margin:0;font-size:13.5px;color:var(--suave)}
 .cu-seg{margin:0;font-size:13px}
+.cu-des.si{color:var(--suave);font-size:13px}
+.res-var{display:block;color:var(--suave);font-size:12.5px}
 .cu-anul{margin:0;color:var(--oferta);font-weight:700;font-size:13.5px}
 .cu-prod{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--linea);border-radius:12px}
 .cu-prod .mini{width:56px;height:56px;flex:none;border-radius:10px;overflow:hidden;background:var(--prod-fondo,#fff);display:grid;place-items:center;padding:4px}
@@ -1083,6 +1085,7 @@ details.aviso-salud p{margin:8px 0 0}
 @media (max-width:900px){.ficha.f2{display:flex;flex-direction:column;gap:16px}.ficha.f2 .f-media{display:contents}.ficha.f2 .f-media>*{order:1}.ficha.f2 .ficha-txt{order:2}.ficha.f2 .f-media>.f-nutri{order:3}}
 /* los botones flotantes no tapan la compra, el carrito ni las ventanas */
 body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:none}
+body.sin-scroll #avisoCookies,body:has(#carro.abierto) #avisoCookies,body:has(#chat.abierto) #avisoCookies{z-index:30}   /* el aviso de cookies tapaba el botón de pagar: con algo abierto se queda detrás, y sigue ahí al cerrarlo */
 #flot{transition:opacity .2s ease-out}
 /* en el móvil quedan WhatsApp y el asistente; la tienda y el Instagram ya están en la portada y en el pie */
 @media (max-width:640px){#flot #ubiBtn,#flot .ig-btn{display:none}}
@@ -1286,6 +1289,24 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (max-width:700px){
   /* resumen de la compra más bajo: que se vea lo que hay que elegir */
   .resumen{padding:12px 14px}.resumen h3{margin-bottom:8px}.resumen ul{gap:4px;margin-bottom:6px;padding-bottom:6px}.resumen .tot{font-size:14px;padding:1px 0}.resumen .tot.fin{font-size:17px;margin-top:4px;padding-top:6px}.resumen .nota{margin:2px 0 0}
+}
+
+/* ---- repaso del 26-12-2026 (catálogo de 480 casos de context/) */
+@media (min-width:1101px){.con-escap:has(#avisoCookies) #flot{bottom:76px}}   /* el aviso de cookies tapaba media altura de los botones de ayuda */
+html:has(#avisoCookies){scroll-padding-bottom:110px}   /* con el aviso abierto, lo que se elige con el teclado no queda debajo de él */
+/* lo que ha cambiado en la bolsa (algo se agotó mientras compraba): escrito encima de la lista hasta que la persona siga */
+#carroAviso{margin:12px 18px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--oferta) 9%,var(--fondo));border:1px solid color-mix(in srgb,var(--oferta) 35%,transparent);font-size:14.5px;line-height:1.45}
+#carroAviso p{margin:0 0 4px}#carroAviso .enlace{min-height:32px}
+.f-vars.falta{outline:2px solid var(--oferta);outline-offset:8px;border-radius:8px}
+.pts-esp{display:block;margin-bottom:2px}
+/* carrito con el móvil tumbado: la lista a la izquierda y la cuenta a la derecha. Antes «Tramitar pedido» quedaba fuera de la pantalla y no se podía llegar a él (visto el 26-12-2026) */
+@media (max-height:520px){
+  #carro{overflow-y:auto;overscroll-behavior:contain}#carroCuerpo{flex:none;overflow:visible}.carro-cab{position:sticky;top:0;z-index:2;padding-block:8px;background:var(--fondo)}
+  #carroPie [data-comprar]{position:sticky;bottom:8px;z-index:1}
+}
+@media (max-height:520px) and (min-width:641px){
+  #carro{width:min(780px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+  .carro-cab,#carroAviso{grid-column:1/-1}#carroCuerpo,#carroPie{grid-row:3;overflow-y:auto;overscroll-behavior:contain}#carroPie{border-top:0;border-left:1px solid var(--linea);padding-block:10px 8px}#carroPie:empty{border:0}#carroCuerpo:has(+#carroPie:empty){grid-column:1/-1}
 }
 /* móvil tumbado: la cabecera en una sola fila, para que quede pantalla para los productos */
 @media (max-height:520px) and (min-width:641px){.cab-f{flex-wrap:nowrap;padding-block:6px}#fBusca{order:0;flex:1 1 0;max-width:420px}.logo{flex:none}.cats.compacto button{padding-block:7px;min-height:44px}}

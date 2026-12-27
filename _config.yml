@@ -58,6 +58,7 @@ exclude:
   - tiendas/prueba-afiliacion.mjs
   - tiendas/prueba-aleatoria.cjs
   - tiendas/prueba-asistente-datos.cjs
+  - tiendas/prueba-asistente-pedidos.cjs
   - tiendas/prueba-asistente.cjs
   - tiendas/prueba-boletin.mjs
   - tiendas/prueba-busqueda.cjs
@@ -83,6 +84,7 @@ exclude:
   - tiendas/prueba-seguridad-chat.cjs
   - tiendas/prueba-seguridad.mjs
   - tiendas/prueba-stock-bolsa.mjs
+  - tiendas/prueba-urgencias.cjs
   - tiendas/prueba-usuarios.mjs
   - tiendas/prueba-xss.mjs
   - tiendas/prueba-zoom.mjs
