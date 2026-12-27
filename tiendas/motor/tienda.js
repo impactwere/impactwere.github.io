@@ -38,14 +38,11 @@
   // ---------------------------------------------------------------- catálogo
   function lista(todasMarcas) {
     const base = C.productos.filter((p) => enCat(p, F.cat) && (todasMarcas || !F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!F.sabor || window.TO.tieneSabor(p, F.sabor)) && (!F.max || p.precio <= F.max) && (!F.min || p.precio >= F.min) && (!F.oferta || p.antes));
-    const texto = (p) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')} ${(p.variantes?.opciones || []).join(' ')}${' '}${window.TO.catDe(p)?.nombre || ''}`);
-    const busca = (q) => base.filter((p) => !q || q.split(' ').every((w) => texto(p).includes(w.replace(/e?s$/, '')) || texto(p).includes(w)));
-    let q = norm(F.q); let l = busca(q);
-    if (q && !l.length) { q = window.TO.corrige(q); l = busca(q); F.qCorregida = q; } else F.qCorregida = '';
-    if (F.orden === 'precio') l = [...l].sort((a, b) => a.precio - b.precio);
+    const r = window.TO.buscaTienda(F.q, base); let l = r.l; F.qCorregida = r.q !== norm(F.q) ? r.q : ''; F.parecido = !!r.parecido; F.dieta = !!r.dieta;
+    if (F.orden === 'precio' || (r.barato && F.orden === 'destacados')) l = [...l].sort((a, b) => a.precio - b.precio);
     else if (F.orden === 'precio-desc') l = [...l].sort((a, b) => b.precio - a.precio);
     else if (F.orden === 'ofertas') l = [...l].sort((a, b) => (b.antes ? 1 : 0) - (a.antes ? 1 : 0));
-    else l = [...l].sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
+    else if (!r.ordenado) l = [...l].sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
     // los agotados, siempre al final (con cualquier orden; sort es estable y respeta el orden elegido)
     l = [...l].sort((a, b) => (stock(b.id) > 0 || b.servicio ? 1 : 0) - (stock(a.id) > 0 || a.servicio ? 1 : 0));
     return l;
@@ -85,18 +82,18 @@
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     if (PEST) { const g = (C.menu || []).find((x) => x.id === F.cat); const libre = F.q || F.marca; const ic = libre ? '' : obj ? obj.icono : g?.icono || cat?.icono || (F.cat ? '' : 'disco'); const ci = $('catIco'); if (ci) { ci.hidden = !ic || !C.icoBase; ci.style.setProperty('--ico', `url(${C.icoBase}${ic}.png)`); } const cd = $('catDesc'); if (cd) cd.textContent = libre ? '' : obj ? obj.resumen || '' : g?.descripcion || cat?.descripcion || ''; }
-    lista(); $('tituloCat').textContent = F.q ? `Resultados para «${F.qCorregida || F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
+    lista(); $('tituloCat').textContent = F.q ? `${F.parecido ? 'Lo más parecido a' : 'Resultados para'} «${F.qCorregida || F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
     { const g = (C.menu || []).find((x) => x.id === F.cat); const extra = [F.marca && (g || cat) ? `de ${F.marca}` : '', F.saborTxt ? `sabor ${F.saborTxt}` : '', F.min && F.max ? `entre ${euro(F.min)} y ${euro(F.max)}` : F.max ? `hasta ${euro(F.max)}` : F.min ? `desde ${euro(F.min)}` : '', F.oferta ? 'en oferta' : ''].filter(Boolean); if (extra.length) $('tituloCat').textContent = `${F.marca && (g || cat) ? (g?.nombre || cat.nombre) : $('tituloCat').textContent} ${extra.join(' ')}`; }
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
-    $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>No hay nada con ese filtro.</b><p>Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.</p><button class="btn" data-limpia>Ver todo el catálogo</button></div>`;
+    $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>${F.q ? `No encontramos «${esc(F.q)}».` : 'No hay nada con ese filtro.'}</b><p>${F.dieta ? 'Por seguridad, las dietas y alergias se miran producto a producto: pregunta al asistente.' : 'Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.'}</p>${F.q ? '<button class="btn" data-pregunta-busca>Preguntar al asistente</button> ' : ''}<button class="btn${F.q ? ' sec' : ''}" data-limpia>Ver todo el catálogo</button></div>`;
     { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); $('catalogo').classList.toggle('rut', serv); if (serv && C.fotoFondo) $('catalogo').style.setProperty('--foto', `url(${C.fotoFondo})`); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = servPasos() + l.map(tarjetaServ).join('') + servMedida() + datosServ(); $('marcas').hidden = true; animaDatos(); } }
     marcaNav();
     document.querySelectorAll('[data-obj]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.obj === F.objetivo)));
   }
   function pintaMarcas() {
     const el = $('marcas'); if (!el) return;
-    const qc = F.qCorregida; const base = lista(true); F.qCorregida = qc; // cuántos hay de cada marca en lo que se está viendo: con una búsqueda puesta decía «6» y al pulsar salían 0
+    const { qCorregida, parecido, dieta } = F; const base = lista(true); Object.assign(F, { qCorregida, parecido, dieta }); // cuántos hay de cada marca en lo que se está viendo: con una búsqueda puesta decía «6» y al pulsar salían 0
     const n = {}; for (const p of base) if (p.marca) n[p.marca] = (n[p.marca] || 0) + 1;
     const l = Object.entries(n).filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]).slice(0, 9);
     el.hidden = l.length < 2 && !F.marca;
@@ -995,6 +992,7 @@
     else if ('ofertas' in d) { $('orden').value = 'ofertas'; filtra({ cat: '', objetivo: '', q: '', marca: '', orden: 'ofertas' }); }
     else if (d.obj !== undefined) filtra({ objetivo: F.objetivo === d.obj ? '' : d.obj, cat: '', q: '' });
     else if ('mas' in d) { F.n += 20; pintaCatalogo(); }
+    else if ('preguntaBusca' in d) { const q = F.q; abreChat(true); setTimeout(() => dice({ texto: `¿Tenéis ${q}?` }), 300); }
     else if ('limpia' in d) { $('busca').value = ''; filtra({ cat: '', objetivo: '', q: '', marca: '' }); }
     else if (d.fav) toggleFav(d.fav);
     else if (d.cuTab) perfil(d.cuTab);

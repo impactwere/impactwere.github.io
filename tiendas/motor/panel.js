@@ -166,7 +166,7 @@
   }
   // boletín de ofertas: el texto se prepara aquí con las ofertas activas; se envía desde vuestro correo, solo a quien aceptó recibirlas
   function bloqueBoletin(si) {
-    const of = C.productos.filter((p) => p.antes && p.antes > p.precio && stock(p.id) > 0).slice(0, 8); const web = C.urlWeb || location.href.replace(/-gestion\/.*/, '/');
+    const of = C.productos.filter((p) => p.antes && p.antes > p.precio && stock(p.id) > 0).slice(0, 8); const web = window.TO.enlaceTienda() || location.href.replace(/-gestion\/.*/, '/');
     const cuerpo = `¡Hola!\n\nEstas son las ofertas de esta semana en ${C.nombre}:\n\n${of.map((p) => `• ${p.nombre}: ${euro(p.precio)} (antes ${euro(p.antes)})`).join('\n') || '• (pon aquí las ofertas)'}\n\nLas tienes en ${web}\n\nTe escribimos porque aceptaste recibir ofertas al crear tu cuenta. Si no quieres recibir más, responde a este correo con «BAJA» o desmarca la casilla en «Mi cuenta › Mis datos».\n\n${C.nombre} · ${C.direccion || ''}`;
     return `<div class="bloque bol-b" data-borrador="boletin"><h3>Boletín de ofertas <span class="cuenta">${si.length}</span> <span class="sec">a quien aceptó recibir ofertas</span></h3>
       <label>Asunto<input name="bolAsunto" value="${esc(`Publicidad · Ofertas de la semana en ${C.nombre}`)}"></label>
