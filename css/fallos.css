@@ -71,7 +71,7 @@ body.pagina-nightwere:not(.en-calle){--c1:#0B0D2E;--c2:#232A72;--c3:#8C7BE0;--fo
   .n-calle::after{position:sticky;left:0;display:block;width:100vw;height:9%;margin-top:-9%}
 }
 /* con el teléfono de pie, el texto arriba y él debajo, entero */
-@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+@media (max-width:559px),(max-width:760px) and (min-height:521px),(max-width:1100px) and (orientation:portrait){
   .n-luna{inset:auto 0 38px;height:max(214px,min(100svh - 422px,74vw,45svh))}   /* debajo quedan el enlace y los dos botones redondos */
   .n-luna picture{-webkit-mask:linear-gradient(transparent,#000 6% 84%,transparent);mask:linear-gradient(transparent,#000 6% 84%,transparent)}
   .n-luna img{object-position:84% 0;scale:-1 1}   /* en espejo: él a la izquierda, y los botones no le tapan */

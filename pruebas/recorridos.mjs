@@ -130,7 +130,7 @@ const PERSONAS = {
     await foto(p, '1-servicios');
     await abre(p, 'plantillas'); await espera(1500);
     ok(await seVe(p, 'h1'), 'Plantillas tiene su titular');
-    ok(await p.$$eval('#plFila [role=tab]', (x) => x.length) === 17 && await p.$$eval('#plSel option', (x) => x.length) === 17, 'la calle tiene diecisiete locales (trece oficios y cuatro tiendas) y el desplegable, los mismos');
+    ok(await p.$$eval('#plFila [role=tab]', (x) => x.length) === 19 && await p.$$eval('#plSel option', (x) => x.length) === 19, 'la calle tiene diecinueve locales (quince oficios y cuatro tiendas) y el desplegable, los mismos');
     const centrado = (k) => p.evaluate((x) => { const r = document.querySelector(`#pl-${x}`).getBoundingClientRect(); const v = document.querySelector('#plFila').closest('.c-plano').getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - (v.left + v.width / 2)) < 6; }, k);
     ok(await centrado('gym') && await p.$eval('#pl-gym', (e) => e.getAttribute('aria-selected') === 'true'), 'empieza delante del gimnasio');
     await toca(p, '#plSig'); await espera(1600);

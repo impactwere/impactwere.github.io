@@ -1295,3 +1295,7 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (forced-colors:active){button,.btn{border:1px solid ButtonText}button svg,.btn svg{color:ButtonText}.ico{forced-color-adjust:none;background-color:ButtonText!important}} /* alto contraste de Windows: los botones conservan su borde y sus dibujos */
 #carroPie [data-comprar]{margin-top:12px}
 .ficha.f2 .ficha-img{width:100%}/* una foto pequeña no encoge el marco en el móvil */
+/* con el dedo: el nombre de un producto, «Ver todas las ofertas» y los enlaces del pie miden al menos 24 px (WCAG 2.5.8) */
+.con-escap .prod h3 button{padding-block:3px;margin-block:-3px}
+.con-escap .enlace{min-height:26px}
+.con-escap .pie a,.con-escap .enlace-pie{display:inline-block;padding-block:4px}

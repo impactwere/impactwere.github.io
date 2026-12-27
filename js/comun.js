@@ -55,8 +55,14 @@ const PLANTILLAS = {
   escuela: { nombre: 'Escuela infantil', palabra: 'escuela infantil', color: '--escuela', icono: 'h09-17', quien: 'Visitas, plazas y familias', video: 'escuela-infantil', web: 'https://impactwere.com/oficios-web/escuela-infantil/', que: 'su web, una visita pedida por el chat y el panel',
     orbita: ['h09-17', 'h09-18', 'h01-01', 'h02-01', 'h01-15', 'h02-14', 'h01-10', 'h03-01'],
     puntos: [['h02-01', 'Visitas a la escuela con día y hora'], ['h03-01', 'Cuotas, cheque guardería y ayudas'], ['h01-07', 'Ausencias y recogidas, directas a la escuela'], ['h02-14', 'Plazas por aula, sin repetirlo cada día']] },
+  // estas dos salen en Plantillas y no en la calle de Inicio, que son trece locales (ORDEN)
+  inmo: { nombre: 'Inmobiliaria', palabra: 'inmobiliaria', color: '--inmo', icono: 'h02-01', quien: 'Visitas a pisos y valoraciones', video: 'inmobiliaria', web: 'https://impactwere.com/oficios-web/inmobiliaria/', que: 'su web, la visita a un piso pedida por el chat y el panel',
+    puntos: [['h02-01', 'Visitas a cada piso con día, hora y agente'], ['h01-10', 'Precio, metros y dormitorios, sin repetirlos'], ['h02-13', 'Quien quiere vender pide su valoración'], ['h01-07', 'Ofertas y reservas: siempre a una persona']] },
+  ases: { nombre: 'Asesoría', palabra: 'asesoría', color: '--ases', icono: 'h02-10', quien: 'Autónomos, empresas y la renta', video: 'asesoria', web: 'https://impactwere.com/oficios-web/asesoria/', que: 'su web, una consulta pedida por el chat y el panel',
+    puntos: [['h02-01', 'Citas por trámite y con su asesor'], ['h01-10', 'Qué papeles hay que traer a cada cita'], ['h02-15', 'Recordatorio la víspera, aprobado por ti'], ['h01-13', 'Un caso concreto o una carta de Hacienda: a una persona']] },
 };
 const ORDEN = ['gym', 'auto', 'rest', 'pelu', 'este', 'fisio', 'dental', 'vet', 'clin', 'acad', 'opt', 'taller', 'escuela'];
+const OFICIOS = [...ORDEN, 'inmo', 'ases'];      // los de Plantillas
 
 let colorFondo = css('--gym') || '#A07BE0'; let plantillaActiva = 'gym';
 function colorActivo(k) { plantillaActiva = k; raiz.style.setProperty('--c', `var(${PLANTILLAS[k].color})`); colorFondo = css(PLANTILLAS[k].color) || colorFondo; }
@@ -152,7 +158,7 @@ for (const tipo of ['pageswap']) addEventListener(tipo, (e) => { const t = e.vie
   if (!document.body.classList.contains('pagina-inicio') || location.hash.startsWith('#negocio=')) return;   // ese lo lee js/calle.js
   const h = delAncla(); if (!h || h === 'inicio' || h === 'principal') return;
   const PAGINA = { servicios: 'servicios.html', plantillas: 'plantillas.html', panel: 'plantillas.html#guia', trabajos: 'plantillas.html', trato: 'plantillas.html#guia', seguridad: 'seguridad.html', mantenimiento: 'mantenimiento.html', nosotros: 'nosotros.html', contacto: 'nosotros.html#contacto' };
-  const plantilla = ORDEN.find((k) => k === h || PLANTILLAS[k].video === h);
+  const plantilla = OFICIOS.find((k) => k === h || PLANTILLAS[k].video === h);
   const destino = PAGINA[h] || (plantilla ? `plantillas.html#${h}` : null);
   if (destino) location.replace(destino);
 })();

@@ -62,15 +62,15 @@ SITIOS = {
     'solar': 'Maqueta de una calle: un solar vacío con una valla entre dos casas',
 }
 TIENDAS = {'gym': 'gimnasio', 'auto': 'autoescuela', 'rest': 'restaurante', 'pelu': 'peluqueria', 'este': 'estetica', 'fisio': 'fisioterapia', 'dental': 'dental', 'vet': 'veterinaria',
-           'clin': 'clinica', 'acad': 'academia', 'opt': 'optica', 'taller': 'taller', 'escuela': 'escuela', 'suplementos': 'suplementos', 'moda': 'moda', 'perfumeria': 'perfumeria', 'alimentacion': 'alimentacion'}
+           'clin': 'clinica', 'acad': 'academia', 'opt': 'optica', 'taller': 'taller', 'escuela': 'escuela', 'inmo': 'inmobiliaria', 'ases': 'asesoria', 'suplementos': 'suplementos', 'moda': 'moda', 'perfumeria': 'perfumeria', 'alimentacion': 'alimentacion'}
 NOMBRE = {'gym': 'Gimnasio', 'auto': 'Autoescuela', 'rest': 'Restaurante', 'pelu': 'Peluquería', 'este': 'Estética', 'fisio': 'Fisioterapia', 'dental': 'Clínica dental', 'vet': 'Veterinaria', 'clin': 'Clínica',
-          'acad': 'Academia', 'opt': 'Óptica', 'taller': 'Taller', 'escuela': 'Escuela infantil', 'suplementos': 'Tienda de suplementos', 'moda': 'Tienda de moda', 'perfumeria': 'Perfumería', 'alimentacion': 'Tienda de alimentación'}
+          'acad': 'Academia', 'opt': 'Óptica', 'taller': 'Taller', 'escuela': 'Escuela infantil', 'inmo': 'Inmobiliaria', 'ases': 'Asesoría', 'suplementos': 'Tienda de suplementos', 'moda': 'Tienda de moda', 'perfumeria': 'Perfumería', 'alimentacion': 'Tienda de alimentación'}
 
 
 def calle(que):
     nombre, _, cuales = que.partition(' ')
     foto = lambda k, alt='', prisa='': f'<picture><source type="image/avif" srcset="render/barrio/t-{TIENDAS[k]}.avif"><img src="render/barrio/t-{TIENDAS[k]}.webp" alt="{alt}" width="700" height="1290"{prisa}></picture>'
-    if nombre == 'fila':       # los 17 locales de Plantillas; a los lados, tres más de adorno para que la calle no se acabe
+    if nombre == 'fila':       # los 19 locales de Plantillas; a los lados, tres más de adorno para que la calle no se acabe
         claves = list(TIENDAS)
         # los tres que se ven al llegar se piden ya, y el del centro el primero
         prisa = lambda k, ya: ' fetchpriority="high"' if ya and k == claves[0] else '' if ya else ' loading="lazy" decoding="async"'
@@ -90,7 +90,7 @@ def calle(que):
     return f'<div class="b-ventana" id="bCalle">{plano}</div>'
 
 
-DE_PIE = '(max-width:760px),(max-width:1100px) and (orientation:portrait)'      # el mismo corte que en css/barrio.css
+DE_PIE = '(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:1100px) and (orientation:portrait)'      # el mismo corte que en css/barrio.css
 
 
 # la esfera del reloj de la relojería va sin agujas: las pone js/barrio.js con la hora de verdad (el sitio lo escribe 3d/barrio-web.py)

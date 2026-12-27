@@ -199,7 +199,7 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
   .cierre-btn{justify-items:start}
 }
 /* ---------- teléfono y tableta de pie: el texto arriba, sobre liso, y el edificio debajo ---------- */
-@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+@media (max-width:559px),(max-width:760px) and (min-height:521px),(max-width:1100px) and (orientation:portrait){
   /* el edificio ocupa justo lo que deja el texto (412px + 30vw: tres líneas de titular, tres de texto y dos botones) para que la portada quepa entera
      también con las barras del navegador puestas (un iPhone se queda en unos 660 px de alto). --pie: el sitio de .b-baja */
   .b-hero{--pie:66px;--u:clamp(12px,calc((100svh - 412px - 30vw)/10.2),max(5vw,min(6.8vw,3.3svh)));padding-bottom:calc(10.2*var(--u) + var(--pie));background:linear-gradient(transparent 86%,var(--fondo) 99%),linear-gradient(var(--c1) 38%,var(--c2) 64%,var(--c3) 84%)}

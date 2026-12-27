@@ -22,7 +22,7 @@
   addEventListener('pageshow', () => raiz.classList.remove('sin-calle'));   // al volver atrás, la página sigue como estaba
   // la foto de cada edificio se pide al acercarse a su enlace, para que esté puesta al llegar
   const FOTO = { servicios: 'servicios', plantillas: 't-gimnasio', mantenimiento: 'mantenimiento', seguridad: 'seguridad', calidad: 'calidad', nosotros: 'nosotros' };
-  const dePie = matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)'), pedidas = new Set();
+  const dePie = matchMedia('(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:1100px) and (orientation:portrait)'), pedidas = new Set();
   const pide = (a) => {
     const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
     const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';

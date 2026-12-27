@@ -90,7 +90,12 @@ def casa_suelo(im, meta):
 
 
 TIENDAS = sorted(DE.glob('t-*.png'))
-SUELO = np.mean([b for f in TIENDAS for b in bordes(Image.open(f))], 0) if TIENDAS else None
+# si solo se rehacen unos pocos, la luz de la acera es la de los que ya están en la web (sin volver a medir los que se rehacen)
+_medidos = TIENDAS if len(TIENDAS) > 9 else [f for f in sorted(A.glob('t-*.webp')) if f.stem not in {x.stem for x in TIENDAS}]
+def _a_medida(f):
+    im = Image.open(f)
+    return im if len(TIENDAS) > 9 else im.resize(Image.open(TIENDAS[0]).size, Image.LANCZOS)
+SUELO = np.mean([b for f in _medidos for b in bordes(_a_medida(f))], 0) if TIENDAS else None
 
 
 def convierte(f):

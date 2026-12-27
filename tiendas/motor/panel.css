@@ -1052,3 +1052,7 @@ dialog.pide.usu-f{width:min(560px,calc(100vw - 28px));max-height:min(86dvh,760px
   /* en el móvil, de cada usuario se ve quién es y «Ver»; el resto está en su ficha */
   .usu-t{width:100%;table-layout:fixed}.usu-t th:not(:first-child):not(:last-child),.usu-t td:not(:first-child):not(:last-child):not([colspan]){display:none}.usu-t th:last-child{width:76px}.usu-t td:first-child{overflow-wrap:anywhere}.usu-t td.acc button{min-height:44px}
 }
+/* tableta: la barra de arriba, en dos filas si no cabe; y la letra al escribir, de 16 px, para que el iPhone no amplíe la página */
+@media (min-width:701px) and (max-width:1180px){.barra{flex-wrap:wrap}}
+@media (pointer:coarse),(max-width:1180px){#fMovil #texto{font-size:16px}}
+.aviso-demo>a{display:inline-block;padding-block:4px}

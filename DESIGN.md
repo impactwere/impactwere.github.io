@@ -10,7 +10,7 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 |---|---|---|
 | Inicio | el local del visitante | la noche entera (apartado siguiente) |
 | Servicios | el mercado | seis puestos, uno por servicio, y la carta de funciones |
-| Plantillas | diecisiete locales en fila, con el nombre de cada plantilla y tienda | la web de verdad, entera y a lo ancho, con la del móvil delante; su vídeo y su panel |
+| Plantillas | diecinueve locales en fila, con el nombre de cada plantilla y tienda | la web de verdad, entera y a lo ancho, con la del móvil delante; su vídeo y su panel |
 | Mantenimiento | la relojería (el reloj da la hora de verdad) | un día de vigilancia: cinco servicios y sus 24 comprobaciones, con el aviso de una caída |
 | Seguridad | el banco | las siete medidas, con el título quieto a un lado (la cámara de los cerrojos se quitó: era un dibujo que no explicaba nada) |
 | Calidad | la sastrería | el probador: una sastra y el robot miden una web en su caballete |
@@ -157,7 +157,7 @@ de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen
 
 `3d/piezas.py` tiene lo que se repite en toda la calle: las casas (balcones, contraventanas, tejas, canalones), los árboles, las personas y
 el robot. `3d/tiendas.py`, lo de los locales: toldo, escaparate, puerta, el interior y sus muebles (`surtido`, `mostrador`, `cuadro`, `globo`).
-`3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `3d/detalle.py`, el acabado: materiales
+`3d/barrio.py` tiene los edificios de cada página, los diecinueve locales y las escenas de cerca. `3d/detalle.py`, el acabado: materiales
 con grano, manchas y rincones oscuros, telas, piel, metales, y los objetos con pantalla (móvil, monitor, bolsa, paquete). `calle.py` carga los cuatro.
 
 - **El acabado sale solo** (24 dic. 2026): cualquier `mat()` lleva grano, brillo desigual y sombra en los rincones; `veta()` pone la madera en su sentido,
