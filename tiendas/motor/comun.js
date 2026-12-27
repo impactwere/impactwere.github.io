@@ -1745,8 +1745,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; vista = 0; tras = []; copiaBase = null; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
     canalWeb: () => canalWeb, usaCanal,
-    async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor; null = no hay servidor
-      if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); return r.ok; } catch { return false; }
+    async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor: true, false o { msg } si no se ha podido comprobar; null = no hay servidor
+      if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); if (r.ok || r.status === 401) return r.ok; const d = await r.json().catch(() => ({})); return { msg: d.error || SIN_TIENDA.msg }; /* frenado por muchos intentos o reiniciándose: no es que la contraseña esté mal */ } catch { return { msg: SIN_TIENDA.msg }; }
     },
     // ---- comprar con servidor: el pedido lo crea, lo numera y lo guarda el servidor, y aquí solo se da por hecho con su respuesta
     // qué formas de pago tiene la tienda ahora mismo ({ real, pruebas, pagos }); null = no contesta

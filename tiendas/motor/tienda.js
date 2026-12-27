@@ -563,7 +563,7 @@
       if (clientes().some((x) => x !== c && (x.email === email || (x.alias || []).includes(email)))) return err('Ese correo ya lo usa otra cuenta.');
       if (cuenta.via !== 'google') {
         const cc = f.querySelector('.cu-solo-correo'); if (cc?.hidden) { cc.hidden = false; cc.querySelector('input').focus(); return err('Para cambiar el correo, escribe tu contraseña actual.'); }
-        if (!c?.clave || !(await claveBuena(c, antes, v.clave || ''))) return err('La contraseña no es correcta.');
+        const bien = c?.clave ? await claveBuena(c, antes, v.clave || '') : false; if (bien !== true) return err(bien?.msg || 'La contraseña no es correcta.');
         const h = await hash(`${email}:${v.clave}`); c = yoCli(); if (!c) return err('No se ha podido cambiar. Vuelve a entrar en tu cuenta e inténtalo de nuevo.'); /* tras esperar, la ficha de ahora: la de antes puede ser una copia vieja */
         c.clave = h;
       }
@@ -623,7 +623,7 @@
   async function claveBuena(c, email, clave) { const s = await window.TO.claveServidor?.(email, clave); return s == null ? c.clave === await hash(`${email}:${clave}`) : s; }
   async function cambiaClave(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilClave'); const err = (t) => { e.hidden = false; e.textContent = t; }; const c = yoCli();
-    if (!c?.clave || !(await claveBuena(c, cuenta.email, v.actual || ''))) return err('La contraseña actual no es correcta.');
+    const bien = c?.clave ? await claveBuena(c, cuenta.email, v.actual || '') : false; if (bien !== true) return err(bien?.msg || 'La contraseña actual no es correcta.');
     if (!claveFuerte(v.nueva)) return err(MAL_CLAVE);
     if (v.nueva !== v.repite) return err('Las dos contraseñas nuevas no coinciden.');
     if (v.nueva === v.actual) return err('La nueva tiene que ser distinta de la actual.');
