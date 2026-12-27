@@ -512,12 +512,12 @@
       <label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional).</span></label>
       <button class="btn ancho grande">Continuar</button></form></div>`, 'mTit');
   }
-  function entraCon({ nombre, email, via, marketing }) {
+  function entraCon({ nombre, email, via, marketing, creada }) {
     email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email || (x.alias || []).includes(email)); if (c) email = c.email;
     const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
     window.TO.cuentaLog?.(`${nuevoCli ? 'Cuenta nueva' : 'Inicio de sesión'}: ${cuenta.nombre} (${cuenta.email}) · web · ${via === 'google' ? 'Google' : 'correo'}`);
-    guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]}. ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
+    guardaCuenta(); cierraModal(); toast(`${creada ? 'Cuenta creada. ' : ''}Hola, ${cuenta.nombre.split(' ')[0]}. ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
     if (pendiente) { const f = pendiente; pendiente = null; setTimeout(f, 60); return; }
     if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
   }
@@ -609,12 +609,12 @@
     if (!crear && TO.servidor().api) { // con servidor, la contraseña la comprueba él (aquí no están las cuentas de los demás)
       const r = await TO.entrarServidor(email, v.clave); if (!r.ok) { if (r.red) return err(r.msg); /* sin conexión no se ha probado ninguna contraseña */ it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(r.msg); }
       const cs = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
-      sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo' }); return;
+      sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo', creada: crear }); return;
     }
     const l = clientes(); const c = l.find((x) => x.email === email || (x.alias || []).includes(email)); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
     if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
-    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
+    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo', creada: crear });
   }
   // ¿olvidaste la contraseña?: con servidor llega un enlace por correo; sin él (demo), se explica a quién escribir
   document.addEventListener('click', async (ev) => { const b = ev.target.closest('[data-cu-olvido]'); if (!b) return; const f = $('fCuenta'); const e = $('eCuenta'); if (!f || !e) return;
@@ -685,13 +685,16 @@
   const cobros = window.TIENDA_API ? window.TO.cobros().then((r) => { if (!r) return r; if (r.pagos.length && r.pagos.length !== C.pagos.length) { C.pagos = r.pagos; if (!C.pagos.includes(D.pago)) D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k].replace(' (TPV Redsys)', '')).join(', '); }); if (document.getElementById('fPago')) pasoCompra(3); } return r; }) : null;
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
+  let resumenEnvio = () => {};
   function pasoCompra(n = 1) {
     if (!carro.length) return;
     if (soloServ()) { D.envio = 'servicio'; if (D.pago === 'reembolso') D.pago = C.pagos.find((k) => k !== 'reembolso') || D.pago; } else if (D.envio === 'servicio') D.envio = 'mrw';
     if (cuenta && n === 1 && !D.nombre) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email });
     const bruto = subtotal(); const dto = descuento(); const cjx = canjeActual(); const dcj = dtoCanje(); const sub = bruto - dto - dcj; const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const pasos = `<ol class="pasos">${(soloServ() ? [[1, 'Datos'], [3, 'Pago']] : [[1, 'Datos'], [2, 'Envío'], [3, 'Pago']]).map(([k, t], i) => `<li class="${k === n ? 'act' : k < n ? 'hecho' : ''}"><span>${k < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>${VJ && !soloServ() ? VJ.paso(n) : ''}`;
-    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}${l.var ? ` · ${esc(l.var)}` : ''}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>${IC('regalo')} Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>${IC('puntos')} Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot"><span>${D.envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">${ivaTexto(sub, bruto, gastos)}</p></aside>`;
+    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}${l.var ? ` · ${esc(l.var)}` : ''}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>${IC('regalo')} Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>${IC('puntos')} Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot" data-res="envio"><span>${D.envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin" data-res="total" aria-live="polite"><span>Total</span><b>${euro(total)}</b></div><p class="nota" data-res="iva">${ivaTexto(sub, bruto, gastos)}</p></aside>`;
+    // al elegir entre envío y recogida, el resumen cambia en el acto (antes, hasta el paso del pago parecía que se cobraba igual)
+    resumenEnvio = (envio) => { const g = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const q = (k) => document.querySelector(`#modal [data-res="${k}"]`); if (!q('envio')) return; q('envio').innerHTML = `<span>${envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${g ? euro(g) : 'Gratis'}</b>`; q('total').querySelector('b').textContent = euro(sub + g); q('iva').innerHTML = ivaTexto(sub, bruto, g); };
     let cuerpo = '';
     if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
       <label>Nombre y apellidos<input name="nombre" autocomplete="name" required value="${esc(D.nombre)}"></label>
@@ -719,6 +722,7 @@
   document.addEventListener('input', (e) => { const n = e.target.name; if (e.target.closest?.('#fDatos') && ['nombre', 'email', 'tel', 'dir', 'cp', 'ciudad'].includes(n)) D[n] = e.target.value; });
   document.addEventListener('input', (e) => { const c = e.target.closest?.('#fDatos [aria-invalid]'); if (!c) return; c.removeAttribute('aria-invalid'); const er = document.getElementById('eDatos'); if (er) er.hidden = true; });
   // el botón final dice lo que va a pasar: con contra reembolso o transferencia no se paga ahora
+  document.addEventListener('change', (e) => { const x = e.target.closest?.('#fEnvio [name=envio]'); if (x) resumenEnvio(x.value); });
   const etqPagar = (pago, total) => (pago === 'reembolso' ? `Comprar y pagar ${euro(total)} al ${D.envio === 'tienda' ? 'recogerlo' : 'recibirlo'}` : pago === 'transferencia' ? `Comprar y pagar ${euro(total)} por transferencia` : pago === 'tienda' ? `Comprar y pagar ${euro(total)} en tienda` : `Pagar ${euro(total)}`) /* el botón dice por sí solo que hay obligación de pago (TJUE C-249/21) */;
   document.addEventListener('change', (e) => { const r = e.target.closest?.('#fPago [name=pago]'); const b = document.getElementById('btnPagar'); if (r && b) { const m = b.textContent.match(/[\d.,]+\s?€/); b.textContent = etqPagar(r.value, 0).replace(/[\d.,]+\s?€/, m ? m[0] : ''); } });
   function pasarela(total, hecho, falla) {
