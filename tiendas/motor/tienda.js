@@ -526,13 +526,14 @@
     const nombre = String(v.nombre || '').trim().replace(/\s+/g, ' '); const email = String(v.email || '').trim().toLowerCase();
     if (nombre.length < 2) return err('Escribe tu nombre.');
     if (!CORREO_OK.test(email)) return err('Escribe un correo válido.');
-    const c = yoCli(); const antes = cuenta.email;
+    let c = yoCli(); const antes = cuenta.email;
     if (email !== antes) {
       if (clientes().some((x) => x !== c && (x.email === email || (x.alias || []).includes(email)))) return err('Ese correo ya lo usa otra cuenta.');
       if (cuenta.via !== 'google') {
         const cc = f.querySelector('.cu-solo-correo'); if (cc?.hidden) { cc.hidden = false; cc.querySelector('input').focus(); return err('Para cambiar el correo, escribe tu contraseña actual.'); }
         if (!c?.clave || !(await claveBuena(c, antes, v.clave || ''))) return err('La contraseña no es correcta.');
-        c.clave = await hash(`${email}:${v.clave}`);
+        const h = await hash(`${email}:${v.clave}`); c = yoCli(); if (!c) return err('No se ha podido cambiar. Vuelve a entrar en tu cuenta e inténtalo de nuevo.'); /* tras esperar, la ficha de ahora: la de antes puede ser una copia vieja */
+        c.clave = h;
       }
       if (c) { c.alias = [...new Set([...(c.alias || []), antes])].filter((x) => x !== email); c.email = email; }
       const S = window.TO.E();
@@ -584,7 +585,8 @@
     if (!claveFuerte(v.nueva)) return err(MAL_CLAVE);
     if (v.nueva !== v.repite) return err('Las dos contraseñas nuevas no coinciden.');
     if (v.nueva === v.actual) return err('La nueva tiene que ser distinta de la actual.');
-    c.clave = await hash(`${cuenta.email}:${v.nueva}`); window.TO.cuentaLog?.(`Cambio de contraseña: ${cuenta.email} · web`); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
+    const h = await hash(`${cuenta.email}:${v.nueva}`); const ya = yoCli(); if (!ya) return err('No se ha podido cambiar. Vuelve a entrar en tu cuenta e inténtalo de nuevo.'); /* la ficha se vuelve a coger: mientras se comprobaba la actual la tienda ha podido refrescarse, y se escribía en una copia que ya no valía */
+    ya.clave = h; window.TO.cuentaLog?.(`Cambio de contraseña: ${cuenta.email} · web`); if (!(await window.TO.subidoTodo())) return err('No hay conexión con la tienda. Se guardará en cuanto vuelva; no cierres esta página.'); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
   }
   function guardaDatos(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilDatos');
@@ -612,7 +614,7 @@
       sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo', creada: crear }); return;
     }
     const l = clientes(); const c = l.find((x) => x.email === email || (x.alias || []).includes(email)); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
-    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing, creada: true }); }
+    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); clientes().push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing, creada: true }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
     sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo', creada: crear });
   }
