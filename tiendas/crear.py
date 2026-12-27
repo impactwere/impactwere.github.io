@@ -824,6 +824,17 @@ def endurecer(html):
           for attrs, cuerpo in GUION.findall(html) if not re.search(r'type="application/(ld\+)?json"', attrs)]
     return re.sub(r"(script-src 'self') 'unsafe-inline'", lambda m: " ".join([m.group(1), *dict.fromkeys(hs)]), html, count=1)
 
+def conecta(html, c, portal=False):
+    """Página servida desde un sitio sin servidor (GitHub Pages): usa el de c["servidorWeb"]. Solo en ese dominio; en el propio servidor y en local no cambia nada."""
+    s = c.get("servidorWeb")
+    if not s: return html
+    if portal: guion = f'if(location.hostname==={json.dumps(s["dominio"])})location.replace({json.dumps(s["servidor"])}+location.pathname+location.hash)'
+    else:  # la primera vez se quita lo que dejó aquí la copia de muestra (pedidos y cuentas inventados), para no mezclarlo con lo de verdad
+        guion = (f'if(location.hostname==={json.dumps(s["dominio"])}){{window.TIENDA_API={json.dumps(s["servidor"] + "/api/" + c["id"])};'
+                 f'try{{var k="con-servidor-{c["id"]}";if(!localStorage.getItem(k)){{Object.keys(localStorage).forEach(function(x){{if(/(^|-){c["id"]}(-|$)/.test(x)&&!/^(cookies|movil)-/.test(x))localStorage.removeItem(x)}});localStorage.setItem(k,"1")}}}}catch(e){{}}}}')
+        html = html.replace("connect-src 'self'", f"connect-src 'self' {s['servidor']}", 1).replace("img-src 'self'", f"img-src 'self' {s['servidor']}", 1)
+    return html.replace("<script", f"<script>{guion}</script>\n<script", 1)
+
 def movil_cab(c):
     return f'\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="{c["iconoMovil"]}/180.png">\n<meta name="apple-mobile-web-app-title" content="{e(c["nombre"])}">' if c.get("iconoMovil") else ""
 
@@ -1112,9 +1123,9 @@ def pagina_demo(c, prof):
 WA_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.240 8.240 0 0 1-1.26-4.380c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.230-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.470-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>'
 PERSONAS = {"habitual": {"nombre": "Laura Gómez", "tel": "600 111 222", "nota": "Clienta habitual · tiene un pedido en camino"}, "nuevo": {"nombre": "Marcos (número nuevo)", "tel": "600 333 444", "nota": "Escribe por primera vez"}}
 AJ7["productos"] = aj7_productos()
-AJ7["cuentas"] = {"regaloDesde": 50, "regalos": ["p461", "p460", "p459", "p236"], "googleClientId": "",
-    # Copia sin servidor (impactwere.com): botón oficial de Google; la cuenta queda en el navegador. El dominio tiene que estar autorizado en Google Cloud.
-    "googleWeb": {"id": "877229599015-qcv8qjlq5cfr0rb478mka7i85ijbj4ef.apps.googleusercontent.com", "dominios": ["impactwere.com"]}}
+AJ7["cuentas"] = {"regaloDesde": 50, "regalos": ["p461", "p460", "p459", "p236"], "googleClientId": ""}
+# impactwere.com solo sirve páginas: ahí la tienda usa el servidor de Render (pedidos, cuentas, correos y Google) y el portal se abre en su dirección.
+AJ7["servidorWeb"] = {"dominio": "impactwere.com", "servidor": "https://aj7.impactwere.com"}
 AJ7["servidor"] = True  # se publica con su servidor (Render, correo de Google, Turnstile): la privacidad nombra a esos proveedores
 # programa de puntos (opcional: se enciende, se apaga y se cambia desde el portal, en «Usuarios»): 1 punto por cada euro de compra
 # IVA desglosado en el pago: AJ7["iva"] = {"general": 21, "envio": 21, "<categoría>": tipo} cuando su gestoría confirme los tipos (no se inventan)
@@ -1171,7 +1182,7 @@ for c in TODAS:
         if c.get("iconosSabor"): cp["iconosSabor"] = {k: pre(v) for k, v in c["iconosSabor"].items()}
         if c.get("etiquetas"): cp["etiquetas"] = {k: pre(v) for k, v in c["etiquetas"].items()}
         for nombre, texto in (("index.html", sin_wa(pagina_demo(cp, gprof), cp)), ("panel.html", pagina_panel(cp, gprof)), ("privacidad.html", privacidad_portal(cp, gprof)), ("404.html", pagina_404(cp, gprof, g, portal=True))):
-            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto))
+            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(conecta(texto, c, portal=True) if nombre in ("index.html", "panel.html") else texto))
         rel = "../" * len(c["carpeta"].split("/")) + g + "/"
         c["panelUrl"] = rel + "panel.html"
         for nombre, dst in (("panel.html", "panel.html"), ("asistente.html", "index.html")):
@@ -1198,9 +1209,10 @@ for c in TODAS:
     else:
         paginas = (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof)))
     for nombre, texto in paginas:
-        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto))
+        with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(conecta(texto, c) if nombre == "index.html" else texto))
     if c.get("iconoMovil"):
         with open(os.path.join(destino, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(manifiesto(c), ensure_ascii=False, indent=1) + "\n")
     for nombre, texto in {**paginas_legales(c, prof), "404.html": pagina_404(c, prof, c["carpeta"])}.items():
+        if nombre == "desistimiento.html": texto = conecta(texto, c)
         with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto.replace('cookies.js" defer>', f'cookies.js" data-id="{c["id"]}" defer>')))
     print("ok", c["carpeta"], len(c["productos"]), "productos")

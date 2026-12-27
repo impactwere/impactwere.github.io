@@ -504,7 +504,7 @@
     $('fCuenta')?.querySelector('input')?.focus();
   }
   /* «Continuar con Google»: con servidor y su ID de Google Cloud, botón oficial de Google; el servidor comprueba el token y abre la sesión.
-     Sin servidor, en un dominio autorizado (googleWeb), también es el botón oficial y la cuenta queda en este navegador; en el resto, el formulario de demostración. */
+     Sin servidor (una copia suelta de la web) queda el formulario de demostración. */
   let gid = CU?.googleClientId || ''; let gListo = null;
   const cargaGoogle = () => gListo || (gListo = new Promise((ok) => {
     if (window.google?.accounts?.id) return ok(true);
@@ -519,18 +519,14 @@
       if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
       entraCon({ nombre: cs.nombre, email: cs.email, via: 'google' }); return;
     }
-    // sin servidor: la cuenta solo vive en este navegador, así que basta con leer la respuesta de Google y comprobar que es para esta tienda y no ha caducado
-    let g = {}; try { g = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { /* respuesta rota */ }
-    if (g.aud !== gid || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss || '') || !(g.exp * 1000 > Date.now()) || !g.email || g.email_verified !== true) return err('Google no ha confirmado tu cuenta. Inténtalo de nuevo.');
-    entraCon({ nombre: String(g.name || g.email.split('@')[0]).slice(0, 80), email: g.email, via: 'google' });
+    err('El inicio con Google necesita la tienda conectada a su servidor.');
   }
   async function abreGoogle() {
     if (!gid && TO.servidor().api) gid = await TO.googleId();
-    if (!gid && !TO.servidor().api && CU?.googleWeb?.dominios.includes(location.hostname)) gid = CU.googleWeb.id;
     if (gid && await cargaGoogle()) {
       modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
         <p class="cu-aviso">Elige tu cuenta de Google. La tienda solo recibe tu nombre y tu correo; no ve tu contraseña.</p>
-        <div id="gBoton" class="g-boton"></div><p id="eGoogle" class="error" role="alert" hidden></p>${TO.servidor().api ? '' : '<p class="cu-mini">Demostración: tu cuenta se guarda solo en este navegador.</p>'}
+        <div id="gBoton" class="g-boton"></div><p id="eGoogle" class="error" role="alert" hidden></p>
         <p class="cu-mini">Al continuar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p></div>`, 'mTit');
       window.google.accounts.id.initialize({ client_id: gid, callback: alVolverDeGoogle, ux_mode: 'popup', context: 'signin', itp_support: true });
       window.google.accounts.id.renderButton($('gBoton'), { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 300 });
@@ -731,6 +727,9 @@
   // ---------------------------------------------------------------- compra (3 pasos y pasarela en modo prueba)
   // solo se ofrecen las formas de pago que la tienda tiene conectadas ahora mismo (lo dice el servidor); sin servidor, las de la demostración
   const cobros = window.TIENDA_API ? window.TO.cobros().then((r) => { if (!r) return r; if (r.pagos.length && r.pagos.length !== C.pagos.length) { C.pagos = r.pagos; if (!C.pagos.includes(D.pago)) D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k]).join(', '); }); if (document.getElementById('fPago')) pasoCompra(3); } return r; }) : null;
+  // mientras el banco esté en pruebas, se dice antes de pedir los datos y al terminar: nadie debe creer que ha pagado o que le va a llegar algo
+  let enPruebas = false; const avisoPruebas = () => `<p class="cu-aviso" data-pruebas ${enPruebas ? '' : 'hidden'}><b>Tienda en pruebas.</b> El pago no es real y el pedido no se envía. No escribas una tarjeta de verdad.</p>`;
+  cobros?.then((r) => { if (r?.pruebas) { enPruebas = true; document.querySelectorAll('[data-pruebas]').forEach((x) => { x.hidden = false; }); } });
   const CORTE = (String(C.envio?.nota || '').match(/antes de las (\d{1,2}:\d{2})/) || [])[1] || ''; // hora hasta la que sale el mismo día, según lo que diga la tienda
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
@@ -747,7 +746,7 @@
     // al elegir entre envío y recogida, el resumen cambia en el acto (antes, hasta el paso del pago parecía que se cobraba igual)
     resumenEnvio = (envio) => { const g = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const q = (k) => document.querySelector(`#modal [data-res="${k}"]`); if (!q('envio')) return; q('envio').innerHTML = `<span>${envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${g ? euro(g) : 'Gratis'}</b>`; q('total').querySelector('b').textContent = euro(sub + g); q('iva').innerHTML = ivaTexto(sub, bruto, g); };
     let cuerpo = '';
-    if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
+    if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>${avisoPruebas()}
       <label>Nombre y apellidos<input name="nombre" autocomplete="name" required maxlength="120" value="${esc(D.nombre)}"></label>
       <div class="dos dos-contacto"><label>Correo<input name="email" type="email" autocomplete="email" required maxlength="160" value="${esc(D.email)}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" required maxlength="30" value="${esc(D.tel)}"></label></div>
       ${soloServ() ? '<p class="nota serv-nota">' + IC('panel-planes') + ' Es un plan personalizado: no hay nada que enviar. Tras el pago, el equipo te escribe a este teléfono (WhatsApp) o correo para conocer tu nivel, tu objetivo y tus días, y preparar tu rutina contigo.</p>' : `${C.tiendaFisica ? `<label class="check"><input type="checkbox" name="recoge" ${D.envio === 'tienda' ? 'checked' : ''}><span>Lo recojo en la tienda, gratis <small>(${esc(C.direccion)})</small></span></label>` : ''}
@@ -760,7 +759,7 @@
       <label class="opcion"><input type="radio" name="envio" value="mrw" ${D.envio === 'mrw' ? 'checked' : ''}>${icoOp('mrw')}<span><b>${esc(C.envio.empresa)} a domicilio · ${esc(C.envio.plazo)}</b><small>${esc(C.envio.nota)}</small></span><em>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</em></label>
       ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. Te avisamos${C.contactoWhatsapp ? '' : ' por WhatsApp'} cuando esté listo.</small></span><em>Gratis</em></label>` : ''}
       <div class="acciones"><button type="button" class="enlace" data-paso="1">Volver</button><button class="btn grande">Continuar</button></div></form>`;
-    if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>
+    if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>${avisoPruebas()}
       ${C.pagos.filter((k) => !quita(k)).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${nombrePago({ pago: k, envio: D.envio })}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? `Pagas al recogerlo, ${total >= 1000 ? 'con tarjeta (desde 1.000 € no se puede en efectivo)' : 'en efectivo o con tarjeta'}.` : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', movil: 'Con la tarjeta que ya tienes guardada en el móvil.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
       ${C.pagos.includes('reembolso') && window.TO.sinEfectivo(total, D.envio) && D.envio !== 'servicio' ? '<p class="nota">En pedidos de 1.000 € o más no hay contra reembolso: la ley no permite pagar esos importes en efectivo.</p>' : ''}
       <label class="check"><input type="checkbox" name="legal" required><span>He leído y acepto las <a href="condiciones.html" target="_blank" rel="noopener">condiciones de compra</a> (14 días para desistir, 3 años de garantía).</span></label>
@@ -840,7 +839,7 @@
     if (!dicho) vaciaBolsa(soloLoComprado ? ped.lineas : null); // si otra pestaña ya lo contó, lo que haya ahora en la bolsa es de después
     const ganados = cuenta && window.TO.FID?.() ? Math.floor(Math.max(0, (ped.total || 0) - (ped.gastos || 0)) * (window.TO.FID().porEuro || 1))  /* igual que puntosDe(): el total ya lleva restado el canje */ : 0;
     const conViaje = VJ && ped.envio !== 'servicio' && ped.lineas?.length;
-    modal(`<div class="gracias">${conViaje ? VJ.escena(ped, ped.pago === 'transferencia' ? 'pendiente' : 'hecho', { fotos: ped.lineas.map((l) => prodCfg(l.id)).filter(Boolean).slice(0, 4).map((p) => imagen(p)) }) : `<span class="check-g">${ICO.ok}</span>`}<h2 id="mTit">Pedido realizado</h2><p class="num">${esc(ped.id)}</p>${window.TIENDA_API ? '' : '<p class="cu-aviso">Tienda de muestra: no se cobra, no se envía nada y <b>no llega ningún correo</b>.</p>'}${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>${ganados === 1 ? 'punto' : 'puntos'} ${ped.pago === 'transferencia' ? 'que sumas en cuanto recibamos tu transferencia' : porCobrar(ped) ? `que sumas ${cuandoPaga(ped)}` : `${ganados === 1 ? 'ganado' : 'ganados'} con este pedido`}</small></div></div>` : ''}
+    modal(`<div class="gracias">${conViaje ? VJ.escena(ped, ped.pago === 'transferencia' ? 'pendiente' : 'hecho', { fotos: ped.lineas.map((l) => prodCfg(l.id)).filter(Boolean).slice(0, 4).map((p) => imagen(p)) }) : `<span class="check-g">${ICO.ok}</span>`}<h2 id="mTit">Pedido realizado</h2><p class="num">${esc(ped.id)}</p>${window.TIENDA_API ? avisoPruebas() : '<p class="cu-aviso">Tienda de muestra: no se cobra, no se envía nada y <b>no llega ningún correo</b>.</p>'}${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>${ganados === 1 ? 'punto' : 'puntos'} ${ped.pago === 'transferencia' ? 'que sumas en cuanto recibamos tu transferencia' : porCobrar(ped) ? `que sumas ${cuandoPaga(ped)}` : `${ganados === 1 ? 'ganado' : 'ganados'} con este pedido`}</small></div></div>` : ''}
         <p>${ped.envio === 'servicio' ? (ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. En cuanto la recibamos, el equipo te escribe para preparar tu plan.' : `¡Plan contratado! En menos de 24 h el equipo de ${esc(C.nombre)} te escribe ${cl.tel ? `al ${esc(cl.tel)} (WhatsApp) o ` : ''}a tu correo para conocerte y preparar tu rutina contigo.`) : ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. El pedido sale al recibir el ingreso.' : ped.envio === 'tienda' ? `Te avisamos${C.contactoWhatsapp ? '' : ' por WhatsApp'} cuando esté listo para recoger en ${esc(C.direccion)}.` : `${CORTE ? `Sale el mismo día si lo has pedido antes de las ${CORTE} en día laborable; si no, el siguiente. ` : ''}Llega en ${esc(C.envio.plazo)}.`}</p>
         ${ped.lineas?.length ? `<dl class="gr-res"><dt>Pedido</dt><dd>${ped.lineas.map((l) => esc(nombreLinea(l))).join('<br>')}</dd><dt>Total</dt><dd><b>${euro(ped.total)}</b>${porCobrar(ped) ? ` · lo pagas ${cuandoPaga(ped)}` : ped.pago === 'transferencia' ? ' · pendiente de la transferencia' : ''}</dd><dt>Pago</dt><dd>${esc(nombrePago(ped))}</dd>${ped.envio === 'servicio' ? '' : `<dt>Entrega</dt><dd>${alDom ? `${esc(C.envio.empresa)} ${esc(C.envio.plazo)}${cl.dir ? ` · ${esc(cl.dir)}` : ''}` : `Recogida en tienda · ${esc(C.direccion)}`}</dd>`}</dl>` : ''}
         <p class="nota">${window.TIENDA_API ? `${email ? `Te llegará la confirmación a <b>${esc(email)}</b>; si no la ves en unos minutos, mira en spam. ` : ''}${cuenta ? 'Lo tienes guardado en «Mi cuenta › Mis pedidos».' : 'Guarda el número de pedido: con él te decimos cómo va.'}` : 'El pedido ya aparece en el portal de la tienda, con el stock descontado.'}</p>
