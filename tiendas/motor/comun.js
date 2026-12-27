@@ -148,7 +148,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     tSubida = null; if (E && E.soloLectura) return; // cuenta de revisión: nada de lo que se toque aquí sube al servidor
     if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
     if (primera && !ver) { await baja(); if (primera) { tSubida = setTimeout(sube, 3000); return; } } // un navegador nuevo primero lee la tienda: sus datos de ejemplo no se suben a una tienda de verdad
-    enVuelo = true; const n = nCambios; const mio = turno; const enviado = JSON.stringify(E); const mia = esMio() ? loMio() : enviado; const envio = claveNueva(); const previos = tras; tras = [...previos, envio].slice(-8); marcaSync(true); // hasta que conteste no se sabe si ha llegado
+    enVuelo = true; const n = nCambios; const mio = turno; const enviado = JSON.stringify(E); const mia = esMio() ? loMio() : enviado; const envio = claveNueva(); const previos = tras; tras = [...previos, envio]; if (tras.length > 200) tras.splice(100, 1); /* se guarda el principio: si el servidor se reinició tras guardar el primero, sin él lo sumaría otra vez */ marcaSync(true); // hasta que conteste no se sabe si ha llegado
     try {
       const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: paraSubir(envio, previos, pideBase || esMio(), mia) });
       const d = await r.json(); if (mio !== turno || caducada(d)) return;
