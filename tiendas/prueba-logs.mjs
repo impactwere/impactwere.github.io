@@ -34,7 +34,7 @@ ok(/600 123 456/.test(res) && /C\/ Prueba 1/.test(res), 'el resumen trae teléfo
 ok(/IVA incluido/.test(res) && /Total/.test(res), 'el resumen desglosa total e IVA');
 ok(/Venta/.test(res), 'el historial del pedido incluye las salidas de stock');
 // cambio de estado y anulación
-await g.evaluate((id) => document.querySelector(`[data-a="estado"][data-id="${id}"]:not([data-e="anulado"])`).click(), ped.id); await e(400);
+await g.evaluate((id) => document.querySelector(`[data-a="estado"][data-id="${id}"][data-e="preparado"]`).click(), ped.id); await e(400);
 ok(await g.evaluate((id) => TO.E().pedidos.find((p) => p.id === id).estado === 'preparado', ped.id), 'marcar preparado cambia el estado');
 await g.evaluate((id) => document.querySelector(`[data-a="estado"][data-id="${id}"][data-e="anulado"]`).click(), ped.id); await e(300);
 ok(!!(await g.$('#pideDlg[open]')), 'anular un pedido pide confirmación');

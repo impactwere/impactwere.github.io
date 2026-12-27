@@ -37,7 +37,7 @@
 
   // ---------------------------------------------------------------- pantalla de acceso
   let reloj = null;
-  function pantalla() {
+  function pantalla() { document.querySelectorAll('dialog[open]').forEach((d) => { /* sin sesión no se queda abierto ningún cuadro con datos de clientes */ if (d.id === 'pideDlg') d.dispatchEvent(new Event('cancel', { cancelable: true })); else d.close(); }); { const t = document.getElementById('toast'); if (t) { t.classList.remove('ver'); t.textContent = ''; } }
     const SRV = !!window.TO?.servidor?.().api; // con servidor: la contraseña del portal la comprueba el servidor (AJ7_GESTOR_CLAVE)
     const d = document.createElement('div'); d.id = 'acceso'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'accTit');
     d.innerHTML = `<div class="acc-caja">
