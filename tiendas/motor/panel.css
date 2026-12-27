@@ -359,7 +359,7 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 /* ---- control de pedidos y «en directo» ---- */
 .control{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-bottom:14px;border:1px solid transparent}
 .control .c-ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px}
-.control b{display:block;font-size:14px}.control small{display:block;font-size:12.5px;color:var(--suave);margin-top:2px;line-height:1.45}
+.control b{display:block;font-size:14px}.control small{display:block;font-size:12.5px;color:color-mix(in srgb,var(--suave) 86%,var(--tinta));margin-top:2px;line-height:1.45}
 .control.ok{background:color-mix(in srgb,var(--suave) 9%,var(--fondo));border-color:color-mix(in srgb,var(--suave) 30%,transparent)}
 .control.ok .c-ico{background:var(--marca);color:var(--sobre-marca)}
 .control.mal{background:color-mix(in srgb,#dc2626 10%,var(--fondo));border-color:color-mix(in srgb,#dc2626 45%,transparent)}
