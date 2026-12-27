@@ -1625,6 +1625,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
     gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
     async modoPrueba() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).prueba; } catch { return false; } },
+    async subidoTodo() { if (!API) return true; await subeYa().catch(() => {}); return conectado.ok && !sync.sucio; }, // ¿ha llegado al servidor lo último que se ha hecho aquí?
     async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); try { await fetch(`${API}/salir`, { method: 'POST', headers: cabeceras() }); } catch { /* sin conexión: caducará sola */ } ponFicha('');
       // en este equipo no se queda nada de los clientes, haya conexión o no
       E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; pon(CLAVE, JSON.stringify(E)); marcaSync(false); try { await bajaYa(); } catch { /* ya está limpio */ } },
