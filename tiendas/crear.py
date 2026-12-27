@@ -131,7 +131,7 @@ AJ7 = {
     "id": "aj7", "carpeta": "propuestas/aj7", "gestion": "propuestas/aj7-gestion", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
     "logo": "", "propuesta": True, "noindex": True,
     "iconoMovil": "/propuestas/aj7/arte/icono",  # icono propio y «Añadir al móvil»: hecho con la letra de la tienda; cambiarlo por su logotipo cuando lo manden en grande
-    "titulo": "AJ7 Fitness Guadalajara | Tienda de suplementación deportiva",
+    "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva en 24-48 h",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
     "marca": True,
     "fuentes": "/fonts/bebas-neue_archivo_space-mono-16c994.css",
@@ -208,13 +208,13 @@ AJ7 = {
             faq(["que incluye el pack", "pack+incluye", "pack+trae", "pack+lleva", "pack+cuesta"], "El *Pack Definición* cuesta *90 €* (antes 116 €) e incluye *proteína ISO 90 %* y *creatina Creapure*, con un *shaker de regalo* y envío gratis. Es el pack de Instagram para definir; si buscas empezar con menos presupuesto, dime cuánto quieres gastar y te digo qué encaja.", prio=True, gana=True),
             faq(["favorito", "favoritos", "guardar un producto", "guardo un producto", "guardar+para luego", "guardarlo para luego", "lista de deseos", "guardar una proteina", "guardar+producto"], "⭐ Sí: pulsa la *estrella* que hay en la foto de cualquier producto y se guarda en *Mi cuenta › Favoritos* (hace falta entrar con tu cuenta; si no la tienes, se crea en un momento con el botón «Entrar»). Desde ahí lo añades al carrito cuando quieras.", prio=True, gana=True),
             faq(["avisais+agotado", "avisais+stock", "avisar+agotado", "avisame", "aviso+stock", "aviso+agotado", "avisais cuando", "avisais si vuelve", "cuando vuelva", "vuelve+agotado", "avisos de stock"], "🔔 Sí: en la ficha de un producto agotado tienes el botón *Avísame cuando llegue*. Te escribimos por correo en cuanto vuelva y lo ves en *Mi cuenta › Avisos de stock*, donde también puedes quitar el aviso.", prio=True, gana=True),
-            faq(["donde veo mis pedidos", "donde estan mis pedidos", "ver mis pedidos", "veo mis pedidos", "historial de pedidos", "mis compras", "donde veo el pedido", "pedidos anteriores"], "📦 Entra con tu cuenta (botón «Entrar», arriba a la derecha) y abre *Mi cuenta › Mis pedidos*: ahí está cada pedido con su estado paso a paso (pagado, preparado, en camino, entregado). Si compraste sin cuenta, dime el número de pedido (empieza por *AJ-*) y lo miro.", prio=True, gana=True),
+            faq(["donde veo mis pedidos", "donde estan mis pedidos", "ver mis pedidos", "veo mis pedidos", "historial de pedidos", "mis compras", "donde veo el pedido", "pedidos anteriores"], "📦 Entra con tu cuenta (botón «Entrar», arriba a la derecha) y abre *Mi cuenta › Mis pedidos*: ahí está cada pedido con sus productos y su total. Si compraste sin cuenta, dime el número de pedido (empieza por *AJ-*) y lo miro.", prio=True, gana=True),
             faq(["cambio mi direccion", "cambiar mi direccion", "cambiar la direccion", "cambio la direccion", "cambiar+direccion", "cambio+direccion", "cambiar mis datos", "cambiar+telefono", "actualizar mis datos"], "🏠 Tu dirección y tu teléfono los cambias en *Mi cuenta › Mis datos*; se usarán en tus próximos pedidos. Si lo que quieres es cambiar la dirección de un pedido *ya hecho*, escríbenos cuanto antes a *info@aj7fitness.com* o llama al *949 028 282* con el número de pedido.", prio=True, gana=True),
-            faq(["para que sirve la cuenta", "cuenta+para que sirve", "que gano con la cuenta", "gano+cuenta", "ventajas+cuenta", "cuenta+ventajas", "para que+cuenta", "merece la pena+cuenta", "por que registrarme", "para que registrarme", "tengo una cuenta", "beneficios+cuenta"], "👤 Con tu cuenta (gratis, botón «Entrar» arriba a la derecha): un *regalo* en los pedidos desde 50 €, *puntos* en cada compra ({porEuro}) que canjeas por premios, tus *pedidos* con su estado, *favoritos*, *avisos* cuando vuelve un producto agotado y tus datos guardados para comprar más rápido.", prio=True, gana=True),
+            faq(["para que sirve la cuenta", "cuenta+para que sirve", "que gano con la cuenta", "gano+cuenta", "ventajas+cuenta", "cuenta+ventajas", "para que+cuenta", "merece la pena+cuenta", "por que registrarme", "para que registrarme", "tengo una cuenta", "beneficios+cuenta"], "👤 Con tu cuenta (gratis, botón «Entrar» arriba a la derecha): un *regalo* en los pedidos desde 50 €, *puntos* en cada compra ({porEuro}) que canjeas por premios, tus *pedidos* guardados, *favoritos*, *avisos* cuando vuelve un producto agotado y tus datos guardados para comprar más rápido.", prio=True, gana=True),
             faq(["como me registro", "registrarme", "registro", "crear una cuenta", "crear cuenta", "crearme una cuenta", "hacerme una cuenta", "darme de alta", "como me hago socio", "hacerme socio", "afiliarme", "afiliacion", "me afilio", "afiliar"], "👤 Pulsa *Entrar* (arriba a la derecha) y elige «Créala en un momento»: nombre, correo y una contraseña, o directamente con Google. Es gratis y con ella tienes regalo en los pedidos desde 50 €, puntos en cada compra ({porEuro}), tus pedidos, favoritos y avisos de stock.", prio=True, gana=True),
             faq(["dinero si no llega", "si no llega+dinero", "no llega+devolveis", "si no me llega", "si se pierde", "pedido perdido", "se ha perdido el paquete", "paquete perdido", "y si no llega"], "📦 Si un pedido no llega, no lo pierdes: escríbenos a *info@aj7fitness.com* o llama al *949 028 282* con el número de pedido y lo reclamamos a la mensajería. Si el paquete no aparece, te lo volvemos a enviar o te devolvemos el dinero, lo que prefieras.", prio=True, gana=True),
             faq(["cuenta+gratis", "es gratis", "cuesta+cuenta", "cuenta+cuesta", "registrarme+gratis", "como me creo una", "me creo una cuenta", "creo una cuenta"], "👤 Sí, la cuenta es *gratis*. Pulsa *Entrar* (arriba a la derecha) y elige «Créala en un momento»: nombre, correo y una contraseña, o directamente con Google.", prio=True, gana=True),
-            faq(["comprar sin cuenta", "sin cuenta+comprar", "compro sin cuenta", "sin registrarme", "sin registro", "cuenta+obligatoria", "obligatorio+cuenta", "obligatoria", "hace falta cuenta", "necesito cuenta", "hace falta registrarse", "como invitado"], "🛒 Puedes comprar *sin cuenta*: no es obligatoria. Con cuenta (gratis) tienes además regalo en los pedidos desde 50 €, puntos en cada compra, tus pedidos con su estado, favoritos y avisos de stock.", prio=True, gana=True),
+            faq(["comprar sin cuenta", "sin cuenta+comprar", "compro sin cuenta", "sin registrarme", "sin registro", "cuenta+obligatoria", "obligatorio+cuenta", "obligatoria", "hace falta cuenta", "necesito cuenta", "hace falta registrarse", "como invitado"], "🛒 Puedes comprar *sin cuenta*: no es obligatoria. Con cuenta (gratis) tienes además regalo en los pedidos desde 50 €, puntos en cada compra, tus pedidos guardados, favoritos y avisos de stock.", prio=True, gana=True),
             faq(["se agota el regalo", "agota el regalo", "regalo se agota", "me regalan algo", "me regalan", "regalan+cuanto", "sin cuenta+me lo dan", "sin cuenta+regalo", "me lo dan", "regalo+agota", "agota+regalo", "regalo+agotado", "regalo+envio gratis", "regalo+se suma"], "🎁 El regalo es *con cuenta* y en pedidos *desde 50 €* (sin contar el envío); sin cuenta no sale. Eliges entre los que haya en stock en ese momento (barrita proteica o shaker de AJ7): si uno se agota, deja de aparecer y eliges otro. Es aparte del envío gratis, que tienes desde 29,90 €.", prio=True, gana=True),
             faq(["repetir un pedido", "repetir pedido", "repetir el pedido", "repetir+pedido", "volver a pedir", "pedir lo mismo", "compro siempre lo mismo", "mismo pedido otra vez"], "🔁 No hay un botón para repetir un pedido entero. Lo más rápido: guarda en *Favoritos* (la estrella de cada producto) lo que compras siempre y añádelo al carrito desde *Mi cuenta › Favoritos*. En *Mi cuenta › Mis pedidos* ves qué llevaba cada pedido anterior.", prio=True, gana=True),
             faq(["devuelvo+puntos", "devolver+puntos", "devolucion+puntos", "pierdo los puntos", "pierdo+puntos", "puntos+anul", "anulo+puntos", "quitan los puntos"], "⭐ Los puntos van con el pedido: si un pedido se *anula*, sus puntos dejan de contar; el resto se queda igual. Tu saldo y cada movimiento están en *Mi cuenta › Mis puntos*.", prio=True, gana=True),
@@ -784,7 +784,7 @@ def _bloque(b, c):
         return f'<section class="bloque oscuro" id="planes"><div class="env">{titulo(b)}<p class="entrada">{e(b["p"])}</p><div class="planes">{tarj}<div class="plan"><h3>¿Algo más a medida?</h3><p>Dieta, seguimiento semanal o preparación para competir: cuéntanos tu caso y te decimos cómo te podemos ayudar.</p>{('<a class="btn" href="' + e(c["asesoriaWa"]) + '" target="_blank" rel="noopener">Hablar con el equipo por WhatsApp</a>') if c.get("asesoriaWa") else '<button class="btn" data-abre-chat>Preguntar al asistente</button>'}</div></div></div></section>'
     if b["tipo"] == "tienda":
         from urllib.parse import quote
-        datos = "".join(f"<li>{ico(c, (x2 or [None])[0], 'ico dato-i')}<b>{e(k)}</b><span>{e(v)}</span></li>" for k, v, *x2 in b["datos"])
+        datos = "".join(f"<li>{ico(c, (x2 or [None])[0], 'ico dato-i')}<b>{e(k)}</b><span>{pulsable(c, v)}</span></li>" for k, v, *x2 in b["datos"])
         return f'<section class="bloque" id="tienda"><div class="env partido"><div>{titulo(b)}<p class="entrada">{e(b["p"])}</p><ul class="datos-t">{datos}</ul><p style="margin-top:20px"><a class="btn sec" href="https://www.google.com/maps/search/?api=1&query={quote(b["mapa"])}" target="_blank" rel="noopener">Cómo llegar</a></p></div><div class="mapa"><iframe title="Mapa de la tienda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden data-src="https://www.google.com/maps?q={quote(b["mapa"])}&output=embed"></iframe></div></div></section>'
     if b["tipo"] == "opiniones":
         return f'<section class="{cl}" id="opiniones"><div class="env">{titulo(b)}<div class="cols">' + "".join(f"<div><h3>{e(t)}</h3><p>{e(p)}</p></div>" for t, p in b["puntos"]) + f'</div><p class="nota-demo">{e(b["nota"])}</p></div></section>'
@@ -808,6 +808,16 @@ def aviso(c, panel=False):
     return '<div class="aviso-demo"><span class="aviso-largo">Plantilla de <a href="https://impactwere.com/">ImpactWere</a> · tienda de ejemplo: los pagos van en modo prueba y no se cobra nada.</span><span class="aviso-corto">Tienda de ejemplo · pagos de prueba</span> <a href="../">Ver más ejemplos</a></div>'
 
 GUION = re.compile(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', re.S)
+def pulsable(c, v):
+    """Teléfono, WhatsApp o correo que se puede tocar. Solo en propuestas de clientes reales: los datos de las tiendas de ejemplo son inventados."""
+    v = str(v or "")
+    if not c.get("propuesta"): return e(v)
+    if v and v == c.get("email"): return f'<a href="mailto:{e(v)}">{e(v)}</a>'
+    n = re.sub(r"\D", "", v)
+    if v and v == c.get("whatsapp"): return f'<a href="https://wa.me/34{n}" target="_blank" rel="noopener">{e(v)}</a>'
+    if v and v == c.get("telefono"): return f'<a href="tel:+34{n}">{e(v)}</a>'
+    return e(v)
+
 def endurecer(html):
     """CSP sin 'unsafe-inline' en script-src: cada <script> escrito en la página va con su huella sha256 (como construir.py de la web)."""
     import base64, hashlib
@@ -873,6 +883,8 @@ def privacidad_portal(c, prof):
 def cfg_js(c):
     quita = {"iconoMovil", "bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
     d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.com/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
+    carp = os.path.join(RAIZ, c["carpeta"], "arte", "correo"); dib = sorted(f[:-4] for f in os.listdir(carp) if f.endswith(".png")) if os.path.isdir(carp) else []
+    if dib: d["dibujosCorreo"] = dib  # los del camión que llevan los correos (tiendas/dibujos-correo.mjs)
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
 def escaparate(c):
@@ -907,7 +919,7 @@ def pagina_tienda(c, prof):
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"]); escap = escaparate(c)
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
-    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {e(c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {e(c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{e(c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p>' + ('<p hidden><button class="enlace-pie" data-movil>Añadir al móvil</button></p>' if c.get("iconoMovil") else "") + '<p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
+    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {pulsable(c, c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {pulsable(c, c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{pulsable(c, c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p>' + ('<p hidden><button class="enlace-pie" data-movil>Añadir al móvil</button></p>' if c.get("iconoMovil") else "") + '<p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
     from urllib.parse import quote as _q
     bloques_abajo = list(c["bloques"]); cinta_arriba = ""
     if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
@@ -963,6 +975,7 @@ def pagina_tienda(c, prof):
 <link rel="icon" href="{ICONO(c, prof)}">{movil_cab(c)}
 <link rel="stylesheet" href="{e(c["fuentes"])}">
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
+<link rel="stylesheet" href="{prof}tiendas/motor/viaje.css{V("viaje.css")}">
 {f'<link rel="stylesheet" href="{prof}tiendas/motor/marca.css{V("marca.css")}">' if c.get("marca") else ""}
 </head>
 <body{' class="con-escap"' if escap else ''}>
@@ -1009,6 +1022,7 @@ def pagina_tienda(c, prof):
 <div id="toast" role="status"></div>
 <script>window.TIENDA = {cfg_js(c)};</script>
 <script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
+<script src="{prof}tiendas/motor/viaje.js{V("viaje.js")}"></script>
 <script src="{prof}tiendas/motor/tienda.js{V("tienda.js")}"></script>
 <script src="{prof}tiendas/motor/cookies.js{V("cookies.js")}" data-id="{e(c["id"])}" defer></script>{movil_pie(c, prof)}
 </body>
@@ -1175,7 +1189,7 @@ for c in TODAS:
 <script>location.replace("{rel}{dst}" + location.search + location.hash)</script>
 </head>
 <body><main><h1>Portal de gestión</h1><p>Esta dirección ha cambiado. <a href="{rel}{dst}">Ir al portal de gestión</a></p></main>
-<footer><a href="privacidad.html">Privacidad y aviso legal</a></footer></body>
+<footer><p>{e(c["nombre"])} · {pulsable(c, c.get("telefono"))} · {pulsable(c, c.get("email"))}</p><a href="privacidad.html">Privacidad y aviso legal</a></footer></body>
 </html>
 '''))
         paginas = (("index.html", pagina_tienda(c, prof)),)

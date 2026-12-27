@@ -26,17 +26,8 @@ const mideMenu = (p) => p.evaluate(() => { const l = [...document.querySelectorA
 const portada = (p) => llega(p, () => { const c = document.querySelector('.b-ventana, .c-calle'), h = document.querySelector('h1').getBoundingClientRect(), fotos = [...document.querySelectorAll('.b-ventana img, .c-calle img')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < innerWidth && r.right > 0 && r.top < innerHeight && r.bottom > 0; }); return c && getComputedStyle(c).opacity === '1' && h.top > 0 && h.bottom < innerHeight && fotos.length && fotos.every((e) => e.complete && e.naturalWidth > 0) && !document.getAnimations().some((x) => x.effect?.pseudoElement?.startsWith('::view-transition')); });
 const sinErrores = (p, cuando) => ok(!p.errores.length, `sin errores ${cuando}`, p.errores.join(' | '));
 
-async function rellena(p, { nombre = 'Marta Ruiz', negocio = 'Peluquería', servicio = 0, donde = 'Peluquería Marta, Azuqueca', contacto = '600 11 22 33', mensaje = '' } = {}, conTeclado = false) {
-  const sig = async () => { if (conTeclado) await p.keyboard.press('Enter'); else await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(750); };
-  await p.focus('#fNombre'); await p.type('#fNombre', nombre); await sig();
-  await p.type('#fNegocio', negocio); await sig();
-  if (servicio !== null) await p.evaluate((n) => { const c = document.querySelectorAll('.paso[data-p="servicios"] input[type=checkbox]')[n]; c?.click(); }, servicio);
-  await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(750);
-  if (donde) await p.type('#fDonde', donde); await sig();
-  await p.type('#fContacto', contacto);
-  await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(750);
-  if (mensaje) await p.type('#fMensaje', mensaje);
-}
+// los contactos de Nosotros: qué dicen los enlaces (no se abren: son aplicaciones de fuera)
+const contactos = (p) => p.evaluate(() => { const h = (s) => document.querySelector(s)?.href || ''; return { wa: decodeURIComponent(h('#cWa')), correo: decodeURIComponent(h('#cCorreo')), tel: h('#contacto a[href^="tel:"]'), lleva: document.querySelector('#cLleva').hidden ? '' : document.querySelector('#cLleva').textContent, campos: document.querySelectorAll('#contacto input,#contacto textarea,#contacto form').length }; });
 
 // las piezas que se tocan (Servicios, Seguridad y Calidad), en un tamaño de pantalla
 async function tocaPiezas(b, ancho, alto) {
@@ -51,9 +42,10 @@ async function tocaPiezas(b, ancho, alto) {
   ok(await llega(p, () => { const c = (s) => document.querySelector(s).getBoundingClientRect(), a = c('.tel-aviso'), m = c('.tel-pan'), l = c('.tel-pie'), g = c('.tel-chat span'), t = document.querySelector('.tel-pie'), fin = l.bottom - parseFloat(getComputedStyle(t).paddingBottom); return a.height > 30 && a.bottom <= m.top + 1 && a.left >= m.left - 1 && a.right <= m.right + 1 && fin <= g.top + 1; }) && /Pedido nuevo/.test(await texto(p, '#montaAviso')), `${donde}, con el panel y el asistente, ni el aviso ni el globo tapan la web, y el aviso habla de lo que ha elegido`, await texto(p, '#montaAviso'));
   for (const x of ['asistente', 'panel']) await toca(p, `#monta label:has([data-b=${x}])`);
   await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#montaVa')]); await espera(1200);
-  ok(await p.evaluate(() => [...document.querySelectorAll('[name=servicios]:checked')].map((x) => x.value).sort().join() === 'Página web,Tienda online' && document.querySelector('#fMensaje').value === 'Quiero una web con tienda online.' && !/monta/.test(location.href)), 'y el formulario ya sabe lo que ha elegido', await p.evaluate(() => `${location.href} ${document.querySelector('#fMensaje').value}`));
-  await abre(p, 'nosotros', '#contacto?monta=<b>x</b>,constructor,tienda');
-  ok(await p.$eval('#fMensaje', (e) => e.value === 'Quiero una web con tienda online.'), 'si alguien cambia el enlace a mano, solo entran las piezas que existen', await p.$eval('#fMensaje', (e) => e.value));
+  let c = await contactos(p);
+  ok(/web con tienda online\./.test(c.wa) && /web con tienda online\./.test(c.correo) && /tienda online/.test(c.lleva) && !/monta/.test(p.url()), 'y el mensaje de WhatsApp y del correo ya dice lo que ha elegido', JSON.stringify(c));
+  await abre(p, 'nosotros', '#contacto?monta=<b>x</b>,constructor,tienda'); c = await contactos(p);
+  ok(/una web con tienda online\.$/.test(c.wa), 'si alguien cambia el enlace a mano, solo entran las piezas que existen', c.wa);
   await abre(p, 'seguridad');
   for (const [n, dice] of [[1, /89,00/], [2, /de 1 en adelante/], [3, /aviso firmado/], [4, /solo sus pedidos/], [5, /no ejecuta nada/]]) {
     await toca(p, `label[for=truco${n}]`); await espera(900);
@@ -97,20 +89,16 @@ const PERSONAS = {
     ok(await seVe(p, '#menu a[aria-current="page"]'), 'y marca dónde está');
     await foto(p, '1-menu');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.menu-pie .demo')]); await espera(1200);
-    ok(/nosotros\.html#contacto/.test(p.url()), '«Pide una demo gratis» del menú lleva al formulario de Nosotros', p.url());
-    ok(await seVe(p, '#contacto h2') && !(await seVe(p, '#menu')), 'al llegar se ve el titular del formulario, con el menú cerrado');
-    await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(400);
-    ok(await p.evaluate(() => { const aviso = document.querySelector('#avisoContacto'); return aviso.getBoundingClientRect().height > 0 && aviso.getBoundingClientRect().top < document.querySelector('#fNombre').getBoundingClientRect().top && !!aviso.querySelector('a[href*="legal"]'); }), 'privacidad y enlace accesibles antes del primer campo');
-    await rellena(p, { mensaje: 'Somos tres y cogemos las citas por teléfono.' });
-    await foto(p, '2-formulario');
-    await toca(p, '#fEnviar'); await espera(1500);
-    const fin = await texto(p, '#mensaje');
-    ok(/Marta Ruiz/.test(fin) && /600 11 22 33/.test(fin) && /Falta enviarlo/.test(await texto(p, '#listoT')), 'prepara el borrador con los datos y aclara que falta enviarlo', fin.slice(-160));
-    const caja = await p.evaluate(() => { const e = document.querySelector('#listoT'); if (!e) return null; const r = e.getBoundingClientRect(); return { ancho: r.width, arriba: r.top, abajo: r.bottom, alto: innerHeight, barra: document.querySelector('.barra').getBoundingClientRect().bottom }; });
-    ok(caja && caja.ancho > 120 && caja.arriba >= caja.barra - 2 && caja.abajo <= caja.alto + 2, 'el aviso de envío pendiente se ve en pantalla sin buscarlo (no queda fuera ni tapado por la barra)', JSON.stringify(caja));
-    ok(!p.fuera.some(u => /formsubmit|Marta|600.11.22/.test(u)) && await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'no transmite la solicitud ni guarda sin permiso');
+    ok(/nosotros\.html#contacto/.test(p.url()), '«Pide una demo gratis» del menú lleva a los contactos de Nosotros', p.url());
+    await espera(900);
+    ok(await p.evaluate(() => { const v = (q) => document.querySelector(q).getBoundingClientRect(), cab = document.querySelector('.barra').getBoundingClientRect().bottom, t = v('#contactoT'), w = v('#cWa'); return t.top >= cab && w.bottom <= innerHeight && w.height >= 48 && document.elementFromPoint(w.left + w.width / 2, w.top + w.height / 2)?.closest('#cWa'); }) && !(await seVe(p, '#menu')), 'y ve, sin bajar más, qué hacer y el botón de WhatsApp, sin nada delante');
+    const k = await contactos(p);
+    ok(/wa\.me\/34699416366\?text=Hola, quiero una demo gratis/.test(k.wa) && /^mailto:impactwere@gmail\.com\?subject=/.test(k.correo) && k.tel === 'tel:+34699416366', 'los tres contactos llevan a donde dicen, con el mensaje empezado', JSON.stringify(k));
+    ok(!k.campos && !k.lleva, 'no hay ningún formulario que rellenar');
+    ok(await p.evaluate(() => !!document.querySelector('#contacto a[href*="legal.html#privacidad"]') && document.querySelectorAll('.p-directo a').length === 2 && [...document.querySelectorAll('.p-directo a')].every((a) => a.getBoundingClientRect().height >= 44)), 'el teléfono y el correo son grandes para el dedo, con la privacidad al lado');
+    await foto(p, '2-contacto');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda a lo ancho');
-    await foto(p, '3-borrador'); sinErrores(p, 'en todo el recorrido'); await p.close();
+    sinErrores(p, 'en todo el recorrido'); await p.close();
   }],
 
   // ---------------------------------------------------------------------------------------------
@@ -181,7 +169,7 @@ const PERSONAS = {
     await p.evaluate(() => scrollTo(0, 0)); await espera(500);
     await foto(p, '3-contratar');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.b-hero a.boton.p')]); await espera(900);
-    ok(/nosotros\.html/.test(p.url()), '«Pide tu demo gratuita» lleva al formulario', p.url());
+    ok(/nosotros\.html/.test(p.url()), '«Pide tu demo gratuita» lleva a los contactos', p.url());
     await p.goBack({ waitUntil: 'load' }); await espera(1500);
     ok(/contratar\.html/.test(p.url()) && await seVe(p, 'h1') && await portada(p), 'al volver atrás la página sigue entera, con su calle');
     sinErrores(p, 'en todo el recorrido'); await p.close();
@@ -209,61 +197,26 @@ const PERSONAS = {
     }
     ok(!sinFoco.length, 'el foco se ve en todos los enlaces, botones y campos', [...new Set(sinFoco)].slice(0, 6).join(' | '));
     await abre(p, 'nosotros', '#contacto');
-    await rellena(p, { nombre: 'Lucía Sanz', negocio: 'Academia', contacto: 'lucia@ejemplo.es' }, true);
-    await p.keyboard.down('Control'); await p.keyboard.press('Enter'); await p.keyboard.up('Control'); await espera(300);
-    await p.focus('#fEnviar'); await p.keyboard.press('Enter');
-    await espera(1500);
-    ok(/Lucía Sanz/.test(await texto(p, '#mensaje')) && await p.evaluate(() => document.activeElement.id === 'resultado'), 'prepara el mensaje y enfoca la vista previa solo con teclado');
+    const orden = []; await p.$eval('#contactoT', (e) => { e.tabIndex = -1; e.focus({ preventScroll: true }); });
+    for (let n = 0; n < 4; n++) { await p.keyboard.press('Tab'); orden.push(await p.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('href'))); }
+    ok(orden.join() === 'cWa,tel:+34699416366,cCorreo,cCopia', 'con el tabulador pasa por WhatsApp, teléfono, correo y «Copiar», en ese orden', orden.join());
     sinErrores(p, 'con teclado'); await p.close();
   }],
 
   // ---------------------------------------------------------------------------------------------
-  despistado: ['Andrés se equivoca al rellenar: deja huecos, escribe mal el contacto, corrige y prepara el mensaje dos veces', async (b) => {
+  despistado: ['Andrés llega a los contactos con enlaces raros y con el nombre de su bar', async (b) => {
     const p = await pestana(b, { ancho: 390, alto: 844 });
-    await abre(p, 'nosotros', '#contacto');
-    await p.$eval('#formSol', (e) => e.scrollIntoView({ block: 'center' })); await espera(300);
-    await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(400);
-    ok(await p.evaluate(() => { const e = document.querySelector('.paso.activo .error'); return e && !e.hidden && e.getBoundingClientRect().height > 0; }), 'si no pone el nombre, se lo dicen al lado del campo');
-    ok(await p.$eval('.paso.activo', (e) => e.dataset.p === 'nombre'), 'y no le dejan seguir sin nombre');
-    await p.type('#fNombre', '<img src=x onerror=alert(1)> Andrés'); await toca(p, '.paso.activo .sig'); await espera(750);
-    ok(await p.evaluate(() => !document.querySelector('#hiloC img')), 'un nombre con código no se ejecuta ni rompe la conversación');
-    await p.type('#fNegocio', 'Bar 🍺 El Rincón'); await toca(p, '.paso.activo .sig'); await espera(750);
-    await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(750);
-    await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(750);
-    await p.type('#fContacto', 'andres'); await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(500);
-    ok(await p.evaluate(() => { const e = document.querySelector('.paso[data-p="contacto"] .error'); return e && !e.hidden; }), 'un contacto que no es teléfono ni correo se avisa');
-    await p.$eval('#fContacto', (e) => { e.value = ''; }); await p.type('#fContacto', '61122'); await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(400);
-    ok(await p.$eval('.paso.activo', (e) => e.dataset.p === 'contacto'), 'un teléfono con pocas cifras tampoco pasa');
-    await p.$eval('#fContacto', (e) => { e.value = ''; }); await p.type('#fContacto', '+34 611 22 33 44'); await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(750);
-    // corrige el nombre tocando su respuesta
-    await toca(p, '#hiloC [data-vuelve="0"]'); await espera(500);
-    ok(await p.$eval('.paso.activo', (e) => e.dataset.p === 'nombre'), 'tocando una respuesta anterior vuelve a esa pregunta');
-    await p.$eval('#fNombre', (e) => { e.value = ''; }); await p.type('#fNombre', 'Andrés');
-    for (let n = 0; n < 5; n++) { await toca(p, '.paso.activo .sig, .paso.activo .sig-l'); await espera(650); }
-    ok(await p.$eval('#fNegocio', (e) => e.value === 'Bar 🍺 El Rincón') && await p.$eval('#fContacto', (e) => /611/.test(e.value)), 'al corregir no pierde lo que ya había escrito');
-    ok(await p.evaluate(() => !sessionStorage.getItem('iw-solicitud')), 'sin marcar guardar, el borrador no persiste');
-    await toca(p, '#guardarBorrador');
-    ok(await p.evaluate(() => JSON.parse(sessionStorage.getItem('iw-solicitud') || '{}').solicitado === true), 'guarda solo si se le pide');
-    await p.reload({ waitUntil: 'load' }); await espera(1200);
-    ok(await p.$eval('#fNombre', (e) => e.value === 'Andrés') && await p.$eval('#fNegocio', (e) => e.value === 'Bar 🍺 El Rincón') && await p.$eval('.paso.activo', (e) => e.dataset.p === 'mensaje'),
-      'si recarga la página sin querer, no pierde lo contestado y sigue donde estaba', await p.evaluate(() => `paso «${document.querySelector('.paso.activo')?.dataset.p}», nombre «${document.querySelector('#fNombre').value}»`));
-    await p.$eval('#fEnviar', (e) => { e.click(); e.click(); }); await espera(1600);
-    ok(!p.fuera.some(u => /formsubmit|Andr/.test(u)), 'preparar un mensaje dos veces no lo transmite');
-    ok(/Andrés/.test(await texto(p, '#mensaje')), 'mantiene una vista previa');
-    await toca(p, '#borrarBorrador');
-    ok(await p.evaluate(() => !sessionStorage.getItem('iw-solicitud') && !document.querySelector('#fNombre').value && !document.querySelector('#mensaje').textContent && document.querySelector('#resultado').hidden && !document.querySelector('#abrirWa').hasAttribute('href')), 'borrar elimina también el enlace, el nombre y la vista previa');
-    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nada se desborda con textos raros');
-    sinErrores(p, 'equivocándose'); await p.close();
-
-    // Solo se verifican los destinos preparados. No abrir las aplicaciones externas.
-    const q = await pestana(b, { ancho: 390, alto: 844 });
-    await abre(q, 'nosotros', '#contacto'); await rellena(q, { nombre: 'Andrés', negocio: 'Bar' }); await toca(q, '#fEnviar'); await espera(1500);
-    ok(await q.$eval('#resultado', (e) => !e.hidden), 'el visitante puede elegir WhatsApp, correo o copiar');
-    ok(await q.$eval('#abrirWa', (e) => /wa\.me\/34699416366\?text=Hola/.test(e.href)), 'el botón de WhatsApp lleva el mensaje ya escrito');
-    ok(await q.$eval('#abrirCorreo', (e) => /^mailto:impactwere@gmail\.com\?subject=/.test(e.href)), 'y el del correo también');
-    ok(/Andrés/.test(await texto(q, '#mensaje')), 'el mensaje se ve para poder copiarlo');
-    ok(await q.$eval('#fEnviar', (e) => !e.disabled), 'se puede volver a preparar el mensaje');
-    await q.close();
+    await abre(p, 'nosotros', `#contacto?negocio=${encodeURIComponent('<img src=x onerror=alert(1)> Bar 🍺 El Rincón')}`);
+    let k = await contactos(p);
+    ok(/para mi negocio: img src=x onerror=alert\(1\) Bar 🍺 El Rincón\.$/.test(k.wa) && await p.evaluate(() => !document.querySelector('#contacto img')), 'un nombre con código se queda en texto y no se ejecuta', k.wa);
+    ok(/Bar 🍺 El Rincón/.test(k.lleva) && /Bar 🍺 El Rincón/.test(k.correo), 've qué dirá su mensaje antes de abrir nada', k.lleva);
+    ok(await p.evaluate(() => location.hash === '#contacto'), 'y la dirección queda limpia');
+    ok(!p.fuera.length && await p.evaluate(() => !Object.keys(sessionStorage).some((x) => /solicitud/.test(x)) && !JSON.stringify(sessionStorage).includes('Rincón')), 'nada sale de la página ni se guarda', p.fuera.join(' '));
+    await abre(p, 'nosotros', `#contacto?negocio=${'Peluquería'.repeat(40)}`); k = await contactos(p);
+    ok(k.lleva.length < 180 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'un nombre larguísimo se recorta y no desborda', String(k.lleva.length));
+    await abre(p, 'contacto'); await espera(900);
+    ok(/nosotros\.html#contacto/.test(p.url()) && await seVe(p, '#cWa'), 'los enlaces viejos a contacto.html siguen llegando', p.url());
+    sinErrores(p, 'con enlaces raros'); await p.close();
   }],
 
   // ---------------------------------------------------------------------------------------------
@@ -328,8 +281,7 @@ const PERSONAS = {
       ok(r.h1 && r.menu >= 8 && !r.n && r.ancho <= 391, `${pag}: se lee entera sin JavaScript`, `titular ${r.h1}, menú ${r.menu}, ${r.n} textos ocultos (${r.ocultos.join(' / ')}), ancho ${r.ancho}`);
     }
     await abre(p, 'nosotros', '#contacto');
-    const f = await p.evaluate(() => { const f = document.querySelector('#formSol'); const campos = [...f.querySelectorAll('input:not([type=hidden]):not(.miel),textarea')].filter((e) => e.getBoundingClientRect().height > 0 && e.tabIndex >= 0).length; return { accion: f.getAttribute('action') || '', metodo: f.method, campos, enviar: !!f.querySelector('[type=submit]') && f.querySelector('[type=submit]').getBoundingClientRect().height > 0 }; });
-    ok(!f.accion && !f.campos && !f.enviar && await p.evaluate(() => Array.from(document.querySelectorAll('noscript a[href^="mailto:"]')).some(e => e.getBoundingClientRect().height > 0)), 'sin JavaScript no hay envío accidental y queda disponible el correo', JSON.stringify(f));
+    ok(await p.evaluate(() => ['#cWa', '#cCorreo', '#contacto a[href^="tel:"]'].every((q) => document.querySelector(q).getBoundingClientRect().height >= 44) && document.querySelector('#cCopia').hidden), 'sin JavaScript funcionan los tres contactos');
     ok(await p.evaluate(() => [...document.querySelectorAll('a[href^="tel:"], a[href^="https://wa.me"]')].some((e) => e.getBoundingClientRect().height > 0)), 'y siempre hay un teléfono o WhatsApp que pulsar');
     await p.close();
   }],
@@ -450,10 +402,10 @@ const PERSONAS = {
     await abre(p, 'index', `#negocio=${encodeURIComponent('Óptica Núñez & Hijos')}`);
     ok(await p.$$eval('[data-minombre]', (x) => x.length > 3 && x.every((e) => e.textContent === 'Óptica Núñez & Hijos')), 'su nombre sale en el rótulo, la furgoneta, el panel y el amanecer');
     ok(await p.$$eval('.c-rotulo', (x) => x.every((r) => { const a = r.getBoundingClientRect(), t = r.firstElementChild.getBoundingClientRect(); return t.left >= a.left - 1 && t.right <= a.right + 1; })), 'y cabe entero en todos los rótulos');
-    ok(await p.$eval('.c-amanecer .boton', (e) => { const u = new URL(e.href); return !u.search && u.hash === `#contacto?negocio=${encodeURIComponent('Óptica Núñez & Hijos')}`; }), 'el botón de la demo se lleva el nombre al formulario, sin mandarlo al servidor');
+    ok(await p.$eval('.c-amanecer .boton', (e) => { const u = new URL(e.href); return !u.search && u.hash === `#contacto?negocio=${encodeURIComponent('Óptica Núñez & Hijos')}`; }), 'el botón de la demo se lleva el nombre al mensaje, sin mandarlo al servidor');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '.c-amanecer .boton')]); await espera(1500);
-    ok(await p.evaluate(() => [...document.querySelectorAll('#contacto input')].some((e) => e.value === 'Óptica Núñez & Hijos')), 'y el formulario ya lo trae escrito');
-    ok(await p.waitForFunction(() => location.hash === '#contacto' && document.getElementById('contacto').getBoundingClientRect().top < innerHeight / 2, { timeout: 6000 }).catch(() => null), 'y se llega al formulario, con la dirección limpia', await p.evaluate(() => location.href));
+    ok(/negocio: Óptica Núñez & Hijos\.$/.test((await contactos(p)).wa), 'y el mensaje de WhatsApp ya lo trae escrito');
+    ok(await p.waitForFunction(() => location.hash === '#contacto' && document.getElementById('contacto').getBoundingClientRect().top < innerHeight / 2, { timeout: 6000 }).catch(() => null), 'y se llega a los contactos, con la dirección limpia', await p.evaluate(() => location.href));
     await abre(p, 'index', '#negocio=Bar 100%');
     ok(await texto(p, '.c-calle .c-rotulo') === 'Bar 100%', 'un enlace escrito a mano, con un % suelto, también vale', await texto(p, '.c-calle .c-rotulo'));
     await p.goto('about:blank'); await abre(p, 'index', `#negocio=${encodeURIComponent('<img src=x onerror=alert(1)>Bar con un nombre larguísimo de verdad')}`);
@@ -522,7 +474,7 @@ const PERSONAS = {
     await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded' }), p.click('#menu a[data-p="servicios"]')]);
     ok(await portada(p) && await p.evaluate(() => scrollY === 0 && /enciende/.test(window.mueve) && !/calle\)(sale|entra)/.test(window.mueve)), 'desde mitad de una página, la siguiente se enciende arriba del todo, sin que la calle cruce la pantalla', await p.evaluate(() => `${scrollY} · ${window.mueve}`));
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), p.click('.cab .boton')]); await espera(900);
-    ok(await p.evaluate(() => { const t = document.querySelector('#contacto').getBoundingClientRect().top; return t > -40 && t < innerHeight / 2; }), 'quien va directo al formulario llega a él');
+    ok(await p.evaluate(() => { const t = document.querySelector('#contacto').getBoundingClientRect().top; return t > -40 && t < innerHeight / 2; }), 'quien pide una demo llega a los contactos');
     sinErrores(p, 'paseando'); await p.close();
     const r = await pestana(b, { ancho: 1366, alto: 768, movimientoReducido: true }); await r.evaluateOnNewDocument(apunta); await abre(r, 'servicios');
     await Promise.all([r.waitForNavigation({ waitUntil: 'load' }), r.click('#menu a[data-p="calidad"]')]);
@@ -752,9 +704,9 @@ const PERSONAS = {
     await p.evaluate(() => document.querySelector('#plInfo').scrollIntoView({ behavior: 'instant' })); await espera(300);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= screen.width), 'la escena cabe a lo ancho');
     await foto(p, 'escena');
-    ok(/negocio=Fisioterapia/.test(await p.$eval('#plInfo .b-nota a', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio al formulario');
+    ok(/negocio=Fisioterapia/.test(await p.$eval('#plInfo .b-nota a', (a) => a.href)), '«La quiero para mi negocio» lleva el oficio a los contactos');
     await Promise.all([p.waitForNavigation({ waitUntil: 'load' }), toca(p, '#plInfo .b-nota a')]); await espera(1500);
-    ok(/nosotros\.html/.test(p.url()) && await p.$eval('#fNegocio', (e) => /fisio/i.test(e.value)).catch(() => false), 'y en el formulario aparece ya su negocio', p.url());
+    ok(/nosotros\.html/.test(p.url()) && /negocio: Fisio/.test((await contactos(p)).wa), 'y el mensaje de WhatsApp dice ya su negocio', p.url());
     ok(!p.errores.length, 'sin errores de JavaScript', p.errores.join(' | '));
     await p.close();
   }],

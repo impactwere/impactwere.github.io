@@ -1,6 +1,7 @@
 # Páginas legales de una tienda online en España: aviso legal (LSSI), privacidad (RGPD y LOPDGDD), cookies,
 # condiciones de compra (Ley General de Consumidores: desistimiento de 14 días, garantía de 3 años) y formulario
 # de desistimiento. Los datos que solo puede dar la empresa (razón social, NIF, registro) van marcados para completar.
+import re
 from html import escape as e
 
 def _falta(t): return f'<mark class="falta" title="Dato que tiene que facilitar la empresa">{e(t)}</mark>'
@@ -37,13 +38,15 @@ def _aviso_demo(c):
     return (f'<p class="lg-demo"><b>Tienda de ejemplo de ImpactWere.</b> {nom} es un negocio inventado y estos textos legales son un modelo: los datos de '
             f'la empresa, los productos y los pedidos no son reales y aquí no se compra nada. El titular de esta web es ImpactWere ({ley}).</p>')
 
-# el correo y el teléfono de un negocio de verdad se pueden pulsar; los de las tiendas de ejemplo son inventados y no llevan a ningún sitio
-def _correo(c): m = e(c.get("email", "")); return f'<a href="mailto:{m}">{m}</a>' if m and c.get("propuesta") else m
-def _tel(c):
-    t = e(c.get("telefono", "")); n = "".join(x for x in t if x.isdigit())
-    return f'<a href="tel:+34{n}">{t}</a>' if len(n) == 9 and c.get("propuesta") else t
+# en una tienda de verdad el teléfono y el correo se pulsan (los de las tiendas de ejemplo son inventados: no se enlazan)
+def _pulsable(c, t):
+    if not c.get("propuesta"): return t
+    m, tel = e(c.get("email", "")), e(c.get("telefono", ""))
+    if m: t = t.replace(m, f'<a href="mailto:{m}">{m}</a>')
+    if tel: t = t.replace(tel, f'<a href="tel:+34{re.sub(chr(92) + "D", "", tel)}">{tel}</a>')
+    return t
 
-def _pagina(c, prof, titulo, cuerpo, actual):
+def _pagina(c, prof, titulo, cuerpo, actual, fecha="26 de diciembre de 2026"):
     enlaces = [("aviso-legal.html", "Aviso legal"), ("privacidad.html", "Privacidad"), ("cookies.html", "Cookies"), ("condiciones.html", "Condiciones de compra"), ("desistimiento.html", "Desistir del contrato aquí")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == actual else ""}>{t}</a>' for h, t in enlaces)
     logo = f'<img src="{e(c["logo"])}" alt="" width="40" height="40">' if c.get("logo") else ""
@@ -61,14 +64,14 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
 </head>
 <body>
-<a class="lg-saltar" href="#contenido">Saltar al contenido</a>
+<a class="lg-salta" href="#texto">Saltar al contenido</a>
 <header class="lg-cab"><a class="lg-marca" href="./">{logo}<span>{e(c["nombre"])}</span></a><a class="lg-volver" href="./">Volver a la tienda</a></header>
 <nav class="lg-nav" aria-label="Textos legales">{nav}</nav>
-<main class="lg-cuerpo" id="contenido" tabindex="-1"><h1>{e(titulo)}</h1><p class="lg-fecha">Última actualización: 26 de diciembre de 2026</p>
+<main class="lg-cuerpo" id="texto" tabindex="-1"><h1>{e(titulo)}</h1><p class="lg-fecha">Última actualización: {fecha}</p>
 {_aviso_demo(c)}
-{cuerpo}
+{_pulsable(c, cuerpo)}
 </main>
-<footer class="lg-pie"><span>{e(c["nombre"])} · {e(c["direccion"])}</span><span>{" · ".join(x for x in (_correo(c), _tel(c) if c.get("propuesta") else "") if x)}</span></footer>
+<footer class="lg-pie"><span>{e(c["nombre"])} · {e(c["direccion"])}</span><span>{_pulsable(c, e(c.get("email", "")) + (" · " + e(c["telefono"]) if c.get("propuesta") and c.get("telefono") else ""))}</span></footer>
 <script src="{prof}tiendas/motor/cookies.js" defer></script>
 </body>
 </html>
@@ -112,7 +115,7 @@ def _pagos_txt(c):
 def paginas_legales(c, prof):
     titular, nif, reg = _datos(c)
     L = c.get("legal", {})  # cortafuegos / servidoresUE: solo se cuentan si de verdad se publica así
-    nom = e(c["nombre"]); dire = e(c["direccion"]); mail = _correo(c); tel = _tel(c)
+    nom = e(c["nombre"]); dire = e(c["direccion"]); mail = e(c.get("email", "")); tel = e(c.get("telefono", ""))
     env = c["envio"]; gr = f'{env["gratisDesde"]:.2f}'.replace(".", ",").replace(",00", ""); co = f'{env["coste"]:.2f}'.replace(".", ",")
     complementos = c.get("complementos", False)
     F = c.get("fidelidad") or {}
@@ -197,10 +200,10 @@ def paginas_legales(c, prof):
 <tr><td>cookies-{e(c["id"])}</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
 {f'<tr><td>movil-{e(c["id"])}</td><td>Recordar si has añadido el icono de la tienda a tu móvil o has dicho «Ahora no»</td><td>Técnica, propia</td><td>90 días si dices que no; si lo añades, hasta que lo borres</td></tr>' if c.get("iconoMovil") else ""}{'<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>' if L.get('cortafuegos') else ''}
 {('<tr><td>Script de Google (accounts.google.com)</td><td>Solo si pulsas «Continuar con Google»: abre el inicio de sesión de Google</td><td>De terceros (Google), necesaria para lo que pides</td><td>Según la política de Google</td></tr>' if c.get("cuentas") else '')}{('<tr><td>Cloudflare Turnstile (challenges.cloudflare.com)</td><td>Solo si se hacen demasiados intentos: comprobar que eres una persona</td><td>De terceros (Cloudflare), técnica de seguridad</td><td>Lo que dura la comprobación</td></tr>' if srv else '')}
-<tr><td>Google Maps</td><td>Mostrar el mapa de la tienda física</td><td>De terceros (Google). <b>Solo si aceptas</b></td><td>Según la política de Google</td></tr>
+{'<tr><td>aj7_acceso, aj7_pedido</td><td>Solo mientras la tienda es privada: recordar que has entrado con el enlace que te enviamos o con el de tu pedido</td><td>Técnica, propia</td><td>90 días</td></tr>' if c["id"] == "aj7" else ''}<tr><td>Google Maps</td><td>Mostrar el mapa de la tienda física</td><td>De terceros (Google). <b>Solo si aceptas</b></td><td>Según la política de Google</td></tr>
 </tbody></table></div>
 <h2>Cómo cambiar tu elección</h2>
-<p>Puedes aceptar o rechazar las cookies opcionales en el aviso que aparece al entrar, y cambiar de opinión cuando quieras aquí: <button class="lg-btn" data-cookies-config>Configurar cookies</button>. También puedes borrarlas desde los ajustes de tu navegador.</p>""", "cookies.html")
+<p>Puedes aceptar o rechazar las cookies opcionales en el aviso que aparece al entrar, y cambiar de opinión cuando quieras aquí: <button class="lg-btn" data-cookies-config>Configurar cookies</button>. También puedes borrarlas desde los ajustes de tu navegador.</p>""", "cookies.html", "26 de diciembre de 2026" if c["id"] == "aj7" else "23 de diciembre de 2026")
 
     salud = """<h2>Sobre los complementos alimenticios</h2>
 <p>Los complementos alimenticios no deben utilizarse como sustituto de una dieta equilibrada y un estilo de vida saludable. No superes la dosis diaria recomendada en la etiqueta y mantén los productos fuera del alcance de los niños. Si estás embarazada, en periodo de lactancia, tomas medicación o tienes alguna enfermedad, consulta antes con tu médico.</p>""" if complementos else ""

@@ -1286,4 +1286,9 @@ body.sin-scroll #avisoCookies,body:has(#carro.abierto) #avisoCookies,body:has(#c
 /* ---- repaso del 26-12-2026 (catálogo de 480 casos de context/) */
 @media (min-width:1101px){.con-escap:has(#avisoCookies) #flot{bottom:76px}}   /* el aviso de cookies tapaba media altura de los botones de ayuda */
 html:has(#avisoCookies){scroll-padding-bottom:110px}   /* con el aviso abierto, lo que se elige con el teclado no queda debajo de él */
-@media (forced-colors:active){button,.btn,[role=button]{outline:1px solid ButtonText;outline-offset:-1px}}   /* alto contraste de Windows: sin fondo de color, un botón sin borde no se ve */
+/* móvil tumbado: la cabecera en una sola fila, para que quede pantalla para los productos */
+@media (max-height:520px) and (min-width:641px){.cab-f{flex-wrap:nowrap;padding-block:6px}#fBusca{order:0;flex:1 1 0;max-width:420px}.logo{flex:none}.cats.compacto button{padding-block:7px;min-height:44px}}
+@media (max-width:700px){.modal-c:has(.ficha.f2){padding:18px}.ficha .compra{bottom:-18px;margin-inline:-18px;padding-inline:18px}} /* la barra de compra, pegada al borde: por debajo asomaban los sabores */
+.error.no-pago:not([hidden]){margin:0 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--oferta) 9%,var(--fondo));border:1px solid color-mix(in srgb,var(--oferta) 35%,transparent);line-height:1.45}
+.compra-m #mTit{scroll-margin-top:16px}
+@media (forced-colors:active){button,.btn{border:1px solid ButtonText}button svg,.btn svg{color:ButtonText}.ico{forced-color-adjust:none;background-color:ButtonText!important}} /* alto contraste de Windows: los botones conservan su borde y sus dibujos */
