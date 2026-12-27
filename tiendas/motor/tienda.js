@@ -504,7 +504,7 @@
     $('fCuenta')?.querySelector('input')?.focus();
   }
   /* «Continuar con Google»: con servidor y su ID de Google Cloud, botón oficial de Google; el servidor comprueba el token y abre la sesión.
-     Sin servidor (la demo en GitHub Pages) queda el formulario de demostración. */
+     Sin servidor, en un dominio autorizado (googleWeb), también es el botón oficial y la cuenta queda en este navegador; en el resto, el formulario de demostración. */
   let gid = CU?.googleClientId || ''; let gListo = null;
   const cargaGoogle = () => gListo || (gListo = new Promise((ok) => {
     if (window.google?.accounts?.id) return ok(true);
@@ -519,14 +519,18 @@
       if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
       entraCon({ nombre: cs.nombre, email: cs.email, via: 'google' }); return;
     }
-    err('El inicio con Google necesita la tienda conectada a su servidor.');
+    // sin servidor: la cuenta solo vive en este navegador, así que basta con leer la respuesta de Google y comprobar que es para esta tienda y no ha caducado
+    let g = {}; try { g = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { /* respuesta rota */ }
+    if (g.aud !== gid || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss || '') || !(g.exp * 1000 > Date.now()) || !g.email || g.email_verified !== true) return err('Google no ha confirmado tu cuenta. Inténtalo de nuevo.');
+    entraCon({ nombre: String(g.name || g.email.split('@')[0]).slice(0, 80), email: g.email, via: 'google' });
   }
   async function abreGoogle() {
     if (!gid && TO.servidor().api) gid = await TO.googleId();
+    if (!gid && !TO.servidor().api && CU?.googleWeb?.dominios.includes(location.hostname)) gid = CU.googleWeb.id;
     if (gid && await cargaGoogle()) {
       modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
         <p class="cu-aviso">Elige tu cuenta de Google. La tienda solo recibe tu nombre y tu correo; no ve tu contraseña.</p>
-        <div id="gBoton" class="g-boton"></div><p id="eGoogle" class="error" role="alert" hidden></p>
+        <div id="gBoton" class="g-boton"></div><p id="eGoogle" class="error" role="alert" hidden></p>${TO.servidor().api ? '' : '<p class="cu-mini">Demostración: tu cuenta se guarda solo en este navegador.</p>'}
         <p class="cu-mini">Al continuar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p></div>`, 'mTit');
       window.google.accounts.id.initialize({ client_id: gid, callback: alVolverDeGoogle, ux_mode: 'popup', context: 'signin', itp_support: true });
       window.google.accounts.id.renderButton($('gBoton'), { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 300 });
