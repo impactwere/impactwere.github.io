@@ -116,7 +116,8 @@
   function cuentaRebaja() {
     const f = $('fRebaja'); if (!f) return; const a = f.ambito.value; const n = Number(f.pct.value);
     const l = C.todos.filter(filtroAmbito(a)); const conOferta = l.filter((p) => p.antes).length;
-    $('rebCuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}${n > 0 && n < 91 ? `: un ${n} % menos sobre su precio normal` : ''}${conOferta ? ` · ${conOferta} ya tienen oferta (se recalcula sobre el precio normal)` : ''}.`;
+    const cr = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`; // «143 productos: un 10 % menos» se leía como una rebaja ya puesta
+    $('rebCuenta').textContent = n > 0 && n < 91 ? `Al aplicarla, ${cr} ${l.length === 1 ? 'pasará' : 'pasarán'} a costar un ${n} % menos que su precio normal${conOferta ? `, ${conOferta === 1 ? 'incluido 1 que ya tiene' : `incluidos ${conOferta} que ya tienen`} oferta` : ''}.` : `${cr}.`;
   }
 
   // ---------------------------------------------------------------- editor (panel lateral)

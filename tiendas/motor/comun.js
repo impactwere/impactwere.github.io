@@ -371,6 +371,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
   }
+  // corregir el número de seguimiento de un pedido que ya salió (se escribe con prisa y el cliente lo ve en su cuenta)
+  function seguimientoPedido(id, num) {
+    const p = E.pedidos.find((x) => x.id === id); const sg = String(num || '').trim().slice(0, 40); if (!p || (p.seguimiento || '') === sg) return;
+    if (sg) p.seguimiento = sg; else delete p.seguimiento; mover(`Pedido ${p.id}: seguimiento ${sg || 'quitado'}`, { tipo: 'estado', pedido: p.id }); cambio();
+  }
   function ponerStock(id, n) {
     const s = E.productos[id]; if (!s) return; const v = Math.max(0, Math.round(Number(n) || 0)); if (v === s.stock) return [];
     if (v > s.stock) return entrada(id, v - s.stock, 'recuento');
@@ -1569,7 +1574,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, nutriDe: NU, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
+  window.TO = { C, nutriDe: NU, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, seguimientoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
