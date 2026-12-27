@@ -24,7 +24,7 @@ const foto = async (pg, nom) => { if (salida) await pg.screenshot({ path: path.j
 // ---- carrito: un producto normal y uno de oferta
 const [normal, oferta] = await ev(t, () => [TO.C.productos.find((p) => !p.antes && !p.servicio && !p.variantes && p.precio > 20 && TO.stock(p.id) > 5).id, TO.C.productos.find((p) => p.antes && !p.servicio && TO.stock(p.id) > 5).id]);
 const [pn, po] = await ev(t, (a, c) => [TO.prodCfg(a).precio, TO.prodCfg(c).precio], normal, oferta);
-for (const id of [normal, oferta]) await ev(t, (i) => { const x = document.createElement('button'); x.dataset.add = i; x.hidden = true; document.body.append(x); x.click(); x.remove(); }, id);
+for (const id of [normal, oferta]) await ev(t, (i) => { const x = document.createElement('button'); x.dataset.add = i; x.hidden = true; document.body.append(x); x.click(); x.remove(); document.querySelector('.ficha [data-add]')?.click(); }, id);
 await espera(300); await ev(t, () => document.querySelector('#modal [data-cerrar]')?.click());
 await ev(t, () => document.getElementById('carro').classList.add('abierto'));
 ok(await t.$('#fCupon'), 'el carrito tiene el campo «Código de descuento»');

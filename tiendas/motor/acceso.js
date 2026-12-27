@@ -23,6 +23,7 @@
   const dispositivo = () => { const u = navigator.userAgent; return `${/Mobile|Android|iPhone/.test(u) ? 'Móvil' : 'Ordenador'} · ${/Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador'}`; };
   function registra(correo, resultado) {
     if (!['ok', 'fallo', 'bloqueado', 'invitado', 'copia-restaura'].includes(resultado)) window.TO?.cuentaLog?.(`Portal: ${(RES[resultado] || [resultado])[0].toLowerCase()}`, { correo, disp: dispositivo() }); /* con servidor, lo que hace el portal queda en el servidor; las entradas las apunta él */
+    if (window.TO?.servidor?.().api) { localStorage.removeItem(LOG); return; } /* con servidor, los accesos están en el servidor: en este equipo no se queda la lista de correos de quien entra */
     const l = leer(LOG) || semillaLog(); l.unshift({ ts: Date.now(), correo, resultado, disp: dispositivo() }); localStorage.setItem(LOG, JSON.stringify(l.slice(0, 40)));
   }
   // con servidor, «Accesos al panel» sale de lo que apunta el servidor (todas las personas y equipos), nunca de ejemplos
@@ -123,7 +124,7 @@
       caja.addEventListener('click', async (e) => { const a = e.target.closest('[data-cod]')?.dataset.cod; if (!a) return;
         if (a === 'volver') { d.remove(); document.body.classList.remove('con-acceso'); pantalla(); return; }
         if (r0.demo) { r0.demo = nuevoDemo(); caja.querySelector('#accDemo b').textContent = r0.demo; f2.codigo.value = ''; f2.codigo.focus(); m2('Código nuevo generado. El anterior ya no vale.', 'ok'); return; }
-        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave }); b.disabled = false;
+        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave, anterior: r0.paso2 }); b.disabled = false;
         if (r.paso2) { r0 = r; f2.codigo.value = ''; f2.codigo.focus(); m2(`Te hemos enviado un código nuevo a ${r.enviadoA}. El anterior ya no vale.`, 'ok'); } else m2(r.msg || 'No se ha podido enviar otro código.'); });
       f2.addEventListener('submit', async (e) => { e.preventDefault(); const cod = f2.codigo.value.trim(); if (!/^\d{6}$/.test(cod)) { m2('Escribe las 6 cifras del código.'); f2.codigo.focus(); return; }
         const b = f2.querySelector('.acc-entrar'); if (b.disabled) return; b.disabled = true; b.textContent = 'Comprobando…';
@@ -329,6 +330,11 @@
   { const INACT = 20 * 60e3; let ultimo = Date.now(); let tViva = 0; const toca = () => { ultimo = Date.now(); if (ultimo - tViva > 15e3) { tViva = ultimo; marcaViva(); } };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
     setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
+  // con servidor: si la sesión deja de valer (contraseña del portal cambiada, pase caducado) se vuelve a pedir, y detrás no queda ningún dato a la vista
+  window.TO?.alCaducar?.(() => {
+    const pide = () => { ses = null; for (const k of [CLAVE, KVIVA]) localStorage.removeItem(k); sessionStorage.removeItem(CLAVE); pintaUsuario(); if (!document.getElementById('acceso')) pantalla(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Tu sesión se ha cerrado. Vuelve a entrar.'; } };
+    if (SIN) window.TO.gestorServidor('').then((r) => { if (!r.ok) pide(); }); else if (ses) pide(); // el portal sin contraseña (pruebas) vuelve a entrar solo
+  });
   window.ACCESO = { invitado: () => ['invitado', 'revisor'].includes(ses?.rol), revisor: () => ses?.rol === 'revisor' };
 
   const arranca = () => {

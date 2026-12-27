@@ -23,7 +23,7 @@ for (const pago of cfg.pagos) for (const envio of cfg.tienda ? ['mrw', 'tienda']
 for (const c of casos) {
   const nombre = `${c.pago} · ${c.envio === 'tienda' ? 'recogida' : 'a domicilio'} · ${c.prod === cfg.barato ? 'pedido pequeño' : 'pedido con envío gratis'}`;
   const antes = await p.evaluate((id) => ({ stock: TO.stock(id), precio: TO.prodCfg(id).precio, pedidos: TO.E().pedidos.length }), c.prod);
-  await p.evaluate((id) => { document.querySelector('#modal [data-cerrar]')?.click(); const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); }, c.prod); await espera(250);
+  await p.evaluate((id) => { document.querySelector('#modal [data-cerrar]')?.click(); const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); document.querySelector('.ficha [data-add]')?.click(); }, c.prod); await espera(250);
   await p.evaluate(() => document.querySelector('[data-comprar]').click()); await espera(250);
   await p.evaluate(() => { (() => { const x = document.createElement('button'); x.dataset.ejemplo = ''; x.hidden = true; document.body.append(x); x.click(); x.remove(); })(); }); await espera(150);
   await p.evaluate(() => document.querySelector('#fDatos .btn').click()); await espera(250);

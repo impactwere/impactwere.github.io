@@ -37,6 +37,9 @@ for (const [ruta, c] of TIENDAS.filter(([r]) => !solo.length || solo.some((s) =>
   await p.evaluate(() => document.querySelector('#grid .prod:not(.agotado) [data-ver]').click()); await espera(400);
   ok(await p.$('.ficha'), 'se abre la ficha de producto');
   await p.screenshot({ path: path.join(salida, `${id}-3-ficha.png`) });
+  if (await p.evaluate(() => /talla/i.test(document.querySelector('.ficha .f-vars legend')?.textContent || ''))) { // la talla no viene elegida: sin ella no entra, y lo dice
+    await p.evaluate(() => document.querySelector('.ficha [data-add]').click()); await espera(300); ok(await p.evaluate(() => !!document.querySelector('.ficha .f-vars.falta')) && await p.$eval('#nCarro', (e) => e.textContent) !== '1', 'sin elegir la talla no entra en el carrito, y se marca');
+    await p.evaluate(() => document.querySelector('.ficha .f-vars input, .ficha .f-vars [data-var]').click()); await espera(200); }
   await p.evaluate(() => document.querySelector('.ficha [data-add]').click()); await espera(500);
   ok(await p.$eval('#nCarro', (e) => e.textContent) === '1', 'el producto entra en el carrito');
   await p.screenshot({ path: path.join(salida, `${id}-4-carrito.png`) });
@@ -62,7 +65,7 @@ for (const [ruta, c] of TIENDAS.filter(([r]) => !solo.length || solo.some((s) =>
   ok(despues.chat >= 1, 'el asistente confirma el pedido por el chat');
   await p.evaluate(() => document.querySelector('[data-cierra-modal]').click()); await espera(200);
   // asistente
-  await p.evaluate(() => scrollTo(0, 0)); await espera(300); await p.click(await p.$('.en-portada') ? '.hero [data-abre-chat]' : '#chatBtn'); await espera(300);
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await espera(300); /* sin el desplazamiento suave: a medio camino, en el sitio del botón hay otra cosa */ await p.click(await p.$('.en-portada') ? '.hero [data-abre-chat]' : '#chatBtn'); await espera(300);
   const decir = async (t) => { await p.type('#chatTexto', t); await p.keyboard.press('Enter'); await espera(300); return p.$eval('#chatCuerpo', (e) => [...e.querySelectorAll('.m.out')].at(-1).innerText); };
   ok(c.re.test(await decir(c.pregunta)), 'el asistente contesta por un producto con precio y stock');
   if (c.objetivo) ok(/•/.test(await decir(c.objetivo)), 'recomienda según el objetivo');

@@ -11,7 +11,7 @@ const n0 = await p.evaluate(() => window.TO.E().pedidos.length);
 await btn({ add: 'p182' }); await btn({ add: 'p182' }); await e(200);
 await p.evaluate(() => window.TO.ponerStock('p182', 1)); await e(300);
 await btn({ comprar: '' }); await e(400);
-ok(await p.evaluate(() => JSON.parse(localStorage.getItem('carro-aj7')).find((l) => l.id === 'p182')?.cant === 1 && /solo quedan 1/.test(document.getElementById('toast').textContent)), 'si baja el stock con el producto en la bolsa, se ajusta y avisa al tramitar');
+ok(await p.evaluate(() => JSON.parse(localStorage.getItem('carro-aj7')).find((l) => l.id === 'p182')?.cant === 1 && /solo queda(n)? 1/i.test(document.getElementById('toast').textContent + document.getElementById('carroAviso').textContent)), 'si baja el stock con el producto en la bolsa, se ajusta y avisa al tramitar');
 // el stock se agota mientras paga
 await btn({ comprar: '' }); await e(300);
 await p.evaluate(() => { const f = document.getElementById('fDatos'); Object.assign(f.elements, {}); f.nombre.value = 'Ana Pruebas'; f.email.value = 'ana@correo.es'; f.tel.value = '600111222'; f.dir.value = 'Calle 1'; f.cp.value = '19005'; f.ciudad.value = 'Guadalajara'; f.requestSubmit(); }); await e(300);

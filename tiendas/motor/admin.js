@@ -233,7 +233,14 @@
     foto = sinFoto(p) ? '' : (p.grande || p.img || ''); fotoIni = foto; fotosIni = { img: p.img || null, grande: p.grande || p.img || null }; f.url.value = /^https?:/.test(foto) ? foto : ''; /* la ruta interna de la foto no se enseña */
     f.querySelector('[data-adm=borrar]').hidden = !id; f.querySelector('[data-adm=duplicar]').hidden = !id;
     f.querySelector('[data-adm=borrar]').textContent = 'Eliminar'; delete f.querySelector('[data-adm=borrar]').dataset.seguro;
-    previa(); delete dlg.dataset.sucio; dlg.showModal(); dlg.querySelector('.ed-cuerpo').scrollTop = 0; (id ? f.precio : f.nombre).focus();
+    previa(); delete dlg.dataset.sucio; dlg.showModal(); dlg.querySelector('.ed-cuerpo').scrollTop = 0; inicial = id ? leer() : null; (id ? f.precio : f.nombre).focus();
+  }
+  // Se guarda solo lo que se ha tocado: con la ficha abierta, otra persona del equipo puede haber cambiado el precio y no hay que devolverlo al de antes
+  let inicial = null;
+  function tocado(d) {
+    if (!inicial) return d; const igual = (k) => JSON.stringify(d[k] ?? null) === JSON.stringify(inicial[k] ?? null); const r = {};
+    for (const l of [['nombre'], ['marca'], ['cat'], ['precio', 'antes'], ['minimo'], ['detalle'], ['variantes'], ['objetivos'], ['oculto'], ['destacado'], ['nuevo'], ['img', 'grande']]) if (!l.every(igual)) for (const k of l) r[k] = d[k]; // el precio y el anterior van juntos
+    if ('stock' in d) { r.stock = d.stock; r.stockDe = Number($('fProd').stock.dataset.abierto); } return r;
   }
   function leer() {
     const f = $('fProd'); const vs = vars.map((v) => ({ ...v, n: v.n.trim(), info: v.info.trim() })).filter((v) => v.n); const dic = (k) => { const o = {}; for (const v of vs) if (v[k]) o[v.n] = v[k]; return Object.keys(o).length ? o : null; }; const fotos = dic('foto'); const info = dic('info'); const agotadas = vs.filter((v) => v.ag).map((v) => v.n);
@@ -282,8 +289,9 @@
     if (!(d.precio > 0)) return error('El precio tiene que ser mayor que 0.');
     if (d.antes != null && d.antes <= d.precio) return error('El precio anterior tiene que ser mayor que el de venta (o déjalo vacío si no está rebajado).');
     if (d.stock < 0 || d.minimo < 0) return error('El stock no puede ser negativo.');
-    const nuevo = !actual; const id = TO.guardarProducto({ ...d, id: actual });
-    dlg.close(); toast(nuevo ? `«${d.nombre}» añadido${d.oculto ? ' (oculto)' : ': ya está en la tienda'}.` : `Guardado. ${d.oculto ? 'El producto está oculto en la tienda.' : 'La tienda ya lo muestra así.'}`);
+    const nuevo = !actual; const c = nuevo ? d : tocado(d); const habia = actual ? E().productos[actual]?.stock : 0; const id = TO.guardarProducto({ ...c, id: actual });
+    const movido = c.stockDe != null && habia !== c.stockDe ? ` Mientras lo editabas las unidades han pasado de ${c.stockDe} a ${habia}: quedan ${E().productos[id].stock}.` : '';
+    dlg.close(); toast(nuevo ? `«${d.nombre}» añadido${d.oculto ? ' (oculto)' : ': ya está en la tienda'}.` : `Guardado. ${d.oculto ? 'El producto está oculto en la tienda.' : 'La tienda ya lo muestra así.'}${movido}`);
     const fila = document.querySelector(`[data-adm=editar][data-id="${CSS.escape(id)}"]`)?.closest('tr'); if (fila) { fila.classList.add('recien'); fila.scrollIntoView({ block: 'nearest' }); }
   }
 
@@ -322,7 +330,7 @@
   document.addEventListener('change', (e) => {
     const i = e.target.closest?.('[data-uds]'); if (!i) return; const p = TO.prodCfg(i.dataset.uds); const n = Number(i.value);
     if (!(n >= 0) || i.value === '') { i.value = i.defaultValue; return; }
-    const av = TO.ponerStock(p.id, n) || []; toast(`«${p.nombre}»: ${Math.round(n)} unidades.${av.length ? ` Avisados${window.TIENDA.contactoWhatsapp ? ' por correo' : ' por WhatsApp'}: ${av.join(', ')}.` : ''}`);
+    const de = Number(i.defaultValue); const habia = E().productos[p.id].stock; const av = TO.ponerStock(p.id, n, i.defaultValue) || []; toast(`«${p.nombre}»: ${E().productos[p.id].stock} unidades${habia !== de ? ` (mientras lo cambiabas pasaron de ${de} a ${habia})` : ''}.${av.length ? ` Avisados${window.TIENDA.contactoWhatsapp ? ' por correo' : ' por WhatsApp'}: ${av.join(', ')}.` : ''}`);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-uds]')) { e.preventDefault(); e.target.blur(); } });
   document.addEventListener('submit', async (e) => {
