@@ -9,7 +9,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless:
 await p.goto(`${U}/propuestas/aj7/`, { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' }); await e(600);
 
 const boton = (k, v) => p.evaluate((k, v) => { const t = document.createElement('button'); t.dataset[k] = v; t.hidden = true; document.body.append(t); t.click(); t.remove(); }, k, v);
-const anade = async (id) => { await boton('add', id); await e(450); };
+const anade = async (id) => { await boton('add', id); await e(150); await p.evaluate(() => document.querySelector('.ficha [data-add]')?.click()); await e(300); }; // si lleva sabor, se abre su ficha: se queda con el que viene marcado
 const carro = () => p.$eval('#carroCuerpo', (x) => x.innerText);
 const cierra = async () => { await p.evaluate(() => { document.querySelector('[data-cierra-modal]')?.click(); document.getElementById('carro')?.classList.remove('abierto'); document.getElementById('velo')?.classList.remove('ver'); }); await e(300); };
 const saldo = (mail) => p.evaluate((m) => window.TO.puntosDe(m).saldo, mail);

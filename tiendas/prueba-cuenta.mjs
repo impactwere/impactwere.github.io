@@ -13,9 +13,9 @@ const err1 = await p.$eval('#eCuenta', (x) => x.textContent);
 await p.evaluate(() => { const f = document.getElementById('fCuenta'); f.clave.value = 'Gimnasio2026'; f.marketing.checked = true; f.requestSubmit(); }); await e(600);
 const btn = await p.$eval('#cuentaBtn', (x) => x.textContent.trim());
 // carrito por debajo y por encima de 50
-await p.evaluate(() => { const t = document.createElement('button'); t.dataset.add = 'p399'; t.hidden = true; document.body.append(t); t.click(); t.remove(); }); await e(500);
+await p.evaluate(() => { const t = document.createElement('button'); t.dataset.add = 'p399'; t.hidden = true; document.body.append(t); t.click(); t.remove(); document.querySelector('.ficha [data-add]')?.click(); }); await e(500);
 const bajo = await p.$eval('#carroCuerpo', (x) => x.querySelector('.regalo-b')?.innerText || '');
-await p.evaluate(() => { const t = document.createElement('button'); t.dataset.add = 'p396'; t.hidden = true; document.body.append(t); t.click(); t.remove(); }); await e(500);
+await p.evaluate(() => { const t = document.createElement('button'); t.dataset.add = 'p396'; t.hidden = true; document.body.append(t); t.click(); t.remove(); document.querySelector('.ficha [data-add]')?.click(); }); await e(500);
 
 await p.evaluate(() => document.querySelector('[data-regalo="p236"]')?.click()); await e(300);
 const stockAntes = await p.evaluate(() => window.TO.stock('p236'));

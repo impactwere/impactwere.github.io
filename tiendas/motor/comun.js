@@ -21,8 +21,17 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // azar con semilla, para que los datos de ejemplo sean siempre los mismos
   function azarDe(semilla) { let x = [...String(semilla)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 
-  const PAGOS = { tarjeta: 'Tarjeta (TPV Redsys)', bizum: 'Bizum', movil: 'Google Pay / Apple Pay', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'En tienda' };
+  const PAGOS = { tarjeta: 'Tarjeta', bizum: 'Bizum', movil: 'Google Pay / Apple Pay', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'Pago en la tienda' };
   const ESTADOS = { pendiente: 'Pendiente de pago', pagado: 'Pagado', preparado: 'Preparado', enviado: 'Enviado', listo: 'Listo para recoger', entregado: 'Entregado', anulado: 'Anulado' };
+  // «Contra reembolso» con recogida es pagar en la tienda. Y lo que se paga al recibirlo o al recogerlo no está cobrado hasta entonces, aunque por
+  // dentro el pedido nazca «pagado» (listo para preparar): al cliente y al equipo se les dice «Confirmado»
+  const nombrePago = (p) => (p.pago === 'reembolso' && p.envio === 'tienda' ? PAGOS.tienda : PAGOS[p.pago] || p.pago || '—');
+  const porCobrar = (p) => ['reembolso', 'tienda'].includes(p.pago) && !['entregado', 'anulado'].includes(p.estado);
+  const cuandoPaga = (p) => (p.envio === 'tienda' ? 'al recogerlo' : 'al recibirlo');
+  const nombreEstado = (p) => (p.estado === 'pagado' && porCobrar(p) ? 'Confirmado' : p.estado === 'entregado' && p.envio === 'tienda' ? 'Recogido' : ESTADOS[p.estado] || p.estado);
+  // talla, sabor o tamaño: qué falta por elegir en una línea ('' = nada). 63 productos de AJ7 lo llevan, y desde la lista se añadían sin elegirlo
+  const faltaElegir = (l) => { const p = prodCfg(l.id); const o = p?.variantes?.opciones || []; if (!p || l.regalo || l.canje || (o.length ? o.includes(l.var || '') : !l.var)) return ''; return o.length ? `${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${p.variantes.nombre.toLowerCase()}` : 'la opción'; };
+  const nombreLinea = (l) => `${l.cant} × ${prodCfg(l.id)?.nombre || l.id}${l.var ? ` (${l.var})` : ''}${l.regalo ? ' · regalo' : l.canje ? ' · premio por puntos' : ''}`;
   const EN_LINEA = ['tarjeta', 'bizum', 'movil', 'paypal']; // se pagan en el momento, en la página del banco
   // clave de cada compra: la misma si se pulsa dos veces o se reintenta (un pedido, nunca dos) y nadie puede adivinarla
   const claveNueva = () => { const az = new Uint8Array(16); (globalThis.crypto || {}).getRandomValues?.(az); return `${Date.now().toString(36)}-${[...az].map((x) => x.toString(16).padStart(2, '0')).join('')}`; };
@@ -65,48 +74,82 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   let E;
   let recienCreado = false; // la primera copia de la demo no es un cambio de nadie: no se sube encima del servidor
-  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); recienCreado = true; guardar(); } aplicaCatalogo(); cupones(); return E; }
+  // lo guardado puede venir roto o a medias (otra versión, una extensión, el disco lleno): lo que se puede se completa; si no hay productos, se empieza de cero
+  function repara(x) {
+    if (!x || x.v !== 4 || !x.productos || typeof x.productos !== 'object' || Array.isArray(x.productos)) return null;
+    for (const k of ['pedidos', 'espera', 'avisos', 'mov']) if (!Array.isArray(x[k])) x[k] = []; for (const k of ['chats', 'sesion']) if (!x[k] || typeof x[k] !== 'object') x[k] = {};
+    for (const k of ['clientes', 'planes', 'cupones', 'intentos', 'notas', 'desistimientos']) if (k in x && !Array.isArray(x[k])) delete x[k];
+    if (x.cat && !(x.cat.mod && typeof x.cat.mod === 'object' && Array.isArray(x.cat.nuevos) && Array.isArray(x.cat.borrados))) delete x.cat;
+    return x;
+  }
+  function cargar() {
+    let x = null; try { x = JSON.parse(localStorage.getItem(CLAVE)); } catch { /* rota: se empieza de cero */ } const m = x?._m; if (x) delete x._m; E = repara(x);
+    if (API) { marca = E && m && m === sync.m ? m : ''; if (!marca) { sync = { ver: 0, sucio: false }; ver = 0; vista = 0; tras = []; } }
+    if (!E) { E = inicial(); recienCreado = true; guardar(); } aplicaCatalogo(); cupones();
+    if (API) { const g = lee(KBASE) || ''; const i = g.indexOf('|'); const suya = sync.sucio && i > 0 && g.slice(0, i) === String(vista); conBase = suya; copiaBase = suya ? g.slice(i + 1) : sync.sucio || !marca ? null : loMio(); } return E; }
   const chatDe = (c = canalWeb) => (E.chats[c] ||= []);
   let canalAct = 'web';
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } if (API) { if (recienCreado) { recienCreado = false; return; } marcaSync(true); programaSubida(); } }
+  // La copia de este navegador. Con servidor lleva una marca, y la ficha de sincronización dice de qué marca habla: si no casan (escribió otra pestaña, se
+  // cortó a medias) o si la copia no cupo entera (unos 5 MB: miles de pedidos), no vale y se baja otra vez. Antes se quedaba la copia vieja con el número
+  // de la nueva, y lo siguiente que se tocaba en el portal deshacía todo lo que había entre las dos (visto el 26-12-2026).
+  let marca = '';
+  function guardaCopia() {
+    const txt = JSON.stringify(E); if (!API) { pon(CLAVE, txt); return txt; }
+    marca = Math.random().toString(36).slice(2, 12); const con = `{"_m":"${marca}",${txt.slice(1)}`;
+    try { localStorage.setItem(CLAVE, con); } catch { pon(KBASE, null); conBase = false; try { localStorage.setItem(CLAVE, con); } catch { marca = ''; pon(CLAVE, null); /* no cabe: se sigue en memoria, y al volver a abrir se baja del servidor */ } }
+    return txt;
+  }
+  function guardar() { guardaCopia(); if (API) { if (recienCreado) { recienCreado = false; return; } if (copiaBase && copiaBase.length < 1e6) apuntaBase(); marcaSync(true); programaSubida(); } }
   // ---- modo servidor: la web, el portal y la app comparten el mismo estado (TIENDA_API = '/api/<tienda>')
   const API = (typeof window !== 'undefined' && window.TIENDA_API) || null; let tSubida = null; let enVuelo = false; let nCambios = 0;
   // versión del servidor en la que se basa la copia local y si hay cambios sin subir (sobrevive a cerrar la app o recargar)
-  const KSYNC = `${CLAVE}-sync`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
+  const KSYNC = `${CLAVE}-sync`; const KBASE = `${CLAVE}-base`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
   let ver = sync.ver || 0; let primera = true;
+  // Cada envío lleva su número. Si la respuesta se pierde, o si mientras viajaba se tocó algo más, el siguiente dice de cuáles viene («tras») y
+  // el servidor calcula lo nuevo desde ahí: antes un «+10» se sumaba dos veces y dos cambios seguidos del portal borraban el pedido que entraba en medio.
+  let tras = Array.isArray(sync.tras) ? sync.tras : []; let vista = 'vista' in sync ? sync.vista : ver; // «vista»: versión de la que sale esta copia (null = ya hay otra y aún no se ha recogido)
+  // «copiaBase»: la última copia que coincidía con el servidor. Los cambios se calculan desde ella; se le manda al servidor si ya no la tiene (se reinició)
+  let copiaBase = null; let conBase = false; let pideBase = false;
+  const esMio = () => 'hayCupones' in E; // así recibe la tienda un cliente: solo manda lo suyo, que el catálogo, los precios y el stock los lleva el servidor
+  function loMio() { if (!esMio()) return JSON.stringify(E); const { productos, cat, precios, fidelidad, cupones: _, ...mio } = E; return JSON.stringify(mio); }
+  function apuntaBase() { if (conBase || !copiaBase) return; conBase = true; pon(KBASE, `${vista}|${copiaBase}`); }
+  const paraSubir = (envio, previos, base, txt = loMio()) => `{"base":${JSON.stringify(vista)},"envio":"${envio}","tras":${JSON.stringify(previos)},${base ? `"desde":${copiaBase || 'null'},` : ''}"E":${txt}}`;
+  let turno = 0; // cambia al entrar y al salir: lo que conteste el servidor a la sesión de antes ya no se guarda
   // con servidor, cada visitante solo recibe lo suyo: su sesión (ficha firmada) y sus canales de chat (uno por dispositivo)
   const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; const pon = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* nada */ } };
   const KFICHA = `${CLAVE}-ficha`; const KCANALES = `${CLAVE}-canales`; let fichaSes = (API && lee(KFICHA)) || '';
-  const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { const az = new Uint8Array(26); (globalThis.crypto || {}).getRandomValues?.(az); /* 26 caracteres en base 36: unos 134 bits */ c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
+  const canalNuevo = () => { const az = new Uint8Array(26); (globalThis.crypto || {}).getRandomValues?.(az); /* 26 caracteres en base 36: unos 134 bits */ const c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); return c; };
+  let canalWeb = API ? (() => { const c = lee(`${CLAVE}-canal-web`); return /^web-[a-z0-9]{6,40}$/.test(c || '') ? c : canalNuevo(); })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
   const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
   let cobrosCache = null; let humanoTok = null;
   const cabeceras = () => ({ 'Content-Type': 'application/json', ...(humanoTok ? { 'X-Turnstile': humanoTok } : {}), ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
   function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
   function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
-  function marcaSync(sucio) { sync = { ver, sucio }; try { localStorage.setItem(KSYNC, JSON.stringify(sync)); } catch { /* nada */ } }
+  function marcaSync(sucio) { if (!sucio) { tras = []; vista = ver; if (conBase) { conBase = false; pon(KBASE, null); } } sync = { ver, sucio, vista, ...(tras.length ? { tras } : {}) }; pon(KSYNC, JSON.stringify(marca ? { ...sync, m: marca } : { ver: 0, sucio: false, vista: 0 })); }
   const conectado = { ok: !API, ultima: 0 };
-  function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
+  function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); const txt = guardaCopia(); copiaBase = esMio() ? loMio() : txt; pideBase = false; externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
   function programaSubida() { nCambios++; clearTimeout(tSubida); tSubida = setTimeout(sube, 120); }
   async function sube() {
     tSubida = null; if (E && E.soloLectura) return; // cuenta de revisión: nada de lo que se toque aquí sube al servidor
     if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
     if (primera && !ver) { await baja(); if (primera) { tSubida = setTimeout(sube, 3000); return; } } // un navegador nuevo primero lee la tienda: sus datos de ejemplo no se suben a una tienda de verdad
-    enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
+    enVuelo = true; const n = nCambios; const mio = turno; const enviado = JSON.stringify(E); const mia = esMio() ? loMio() : enviado; const envio = claveNueva(); const previos = tras; tras = [...previos, envio].slice(-8); marcaSync(true); // hasta que conteste no se sabe si ha llegado
     try {
-      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
-      const d = await r.json(); caducada(d);
-      if (r.status === 428 && d.humano) { humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
+      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: paraSubir(envio, previos, pideBase || esMio(), mia) });
+      const d = await r.json(); if (mio !== turno) return; caducada(d);
+      if (r.status === 428 && d.humano) { tras = previos; /* ese no ha entrado */ humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
+      if (r.status === 412 && d.falta === 'desde' && !pideBase) { pideBase = true; tras = previos; tSubida = setTimeout(sube, 0); return; } // el servidor se ha reiniciado y no sabe de qué copia sale este cambio: se le manda
       if ((r.status === 409 || r.status === 429) && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
-      if (!r.ok) throw new Error(d.error || r.status); humanoTok = null; if (d.ficha) ponFicha(d.ficha); /* contraseña o correo cambiados: las demás sesiones se cierran y esta sigue con un pase nuevo */ ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
-      if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
-    } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
+      if (!r.ok) throw new Error(d.error || r.status); humanoTok = null; if (d.ficha) ponFicha(d.ficha); /* contraseña o correo cambiados: las demás sesiones se cierran y esta sigue con un pase nuevo */ ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); copiaBase = mia; pideBase = false; if (conBase) { conBase = false; pon(KBASE, null); } if (n !== nCambios) { tras = [envio]; vista = null; if (mia.length < 1e6) apuntaBase(); } marcaSync(n !== nCambios);
+      if (n === nCambios && JSON.stringify(d.E) !== enviado) { adopta(d.E); marcaSync(!!tSubida); } // otro sitio cambió algo a la vez: se queda la mezcla
+    } catch { conectado.ok = false; if (mio === turno) { apuntaBase(); tSubida = setTimeout(sube, 3000); } } finally { enVuelo = false; }
   }
   async function baja() {
     if (!API || enVuelo || tSubida && nCambios) { /* hay cambios propios por subir: primero se suben */ }
-    if (!API || enVuelo) return;
+    if (!API || enVuelo) return; const mio = turno;
     try {
-      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); caducada(d); conectado.ok = true; conectado.ultima = Date.now();
+      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno) return; caducada(d); conectado.ok = true; conectado.ultima = Date.now();
       if (primera) { primera = false; if (sync.sucio && d.E) { programaSubida(); return; } } // al abrir: lo que quedó sin subir se sube primero (el servidor lo mezcla)
       if (d.E === null) { programaSubida(); return; } // servidor vacío: esta copia crea la tienda
       if (d.E && d.v !== ver && !enVuelo && !tSubida) { ver = d.v; adopta(d.E); marcaSync(false); } else if (d.v && !d.E) ver = d.v;
@@ -115,7 +158,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // deja en el servidor todo lo pendiente (como mucho 12 s). Si ya había una subida en camino, se espera y luego se manda lo nuevo: antes se
   // salía sin mandarlo, y a quien creaba su cuenta con mala conexión se le decía que ese correo ya tenía cuenta
   async function subeYa() { const t0 = Date.now(); while ((tSubida || enVuelo) && Date.now() - t0 < 12e3) { if (enVuelo) { await new Promise((r) => setTimeout(r, 50)); continue; } clearTimeout(tSubida); tSubida = null; await sube(); if (!conectado.ok) break; } }
-  async function bajaYa() { const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } }
+  async function bajaYa(limpia) { const mio = turno; const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno || !d.E) return;
+    if (!limpia && (tSubida || enVuelo)) return subeYa(); // se ha tocado algo mientras tanto: se sube, y la respuesta trae la mezcla (antes ese cambio se perdía)
+    ver = d.v; adopta(d.E); marcaSync(false); }
+  // otra sesión (entrar o salir): lo que quedaba por subir era de la de antes, y sus respuestas tampoco valen ya
+  function otraSesion(f) { turno++; clearTimeout(tSubida); tSubida = null; ponFicha(f); }
   // anti-bots (Cloudflare Turnstile): solo cuando el servidor lo pide (428, tras fallos o varias cuentas seguidas); se muestra el reto y se reintenta
   function cargaTurnstile() { if (typeof window === 'undefined' || window.turnstile) return Promise.resolve(); return new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = () => ok(); sc.onerror = () => ok(); document.head.append(sc); }); }
   async function tokenHumano(sitio) {
@@ -132,7 +179,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       await subeYa(); let r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
       if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
       if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
-      ponFicha(d.ficha); await bajaYa(); return { ok: true };
+      otraSesion(d.ficha); await bajaYa(true); return { ok: true };
     } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
   }
   if (API && typeof setInterval === 'function') { setTimeout(baja, 0); const iv = setInterval(baja, 2000); iv?.unref?.(); }
@@ -140,10 +187,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const alCambiar = (f) => oyentes.push(f);
   const cambio = () => { guardar(); oyentes.forEach((f) => f()); };
   let externo = false; // true mientras se avisa de un cambio que viene de otra pestaña
-  addEventListener('storage', (e) => { if (e.key === CLAVE) { cargar(); externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } } });
+  // con servidor, lo que hace otra pestaña llega por el servidor (mezclar aquí su copia contaba dos veces sus cambios); si allí se cierra la sesión, aquí también
+  addEventListener('storage', (e) => { if (API) { if (e.key === KFICHA && fichaSes && !e.newValue) location.reload(); return; } if (e.key === CLAVE && e.newValue) { cargar(); externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } } });
   let ultimaLectura = Date.now(); let firma = '';
   const firmaDe = () => { try { return localStorage.getItem(CLAVE)?.length + ':' + (E.seq || 0) + ':' + Object.values(E.chats || {}).reduce((t, l) => t + l.length, 0); } catch { return ''; } };
-  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.addEventListener) setInterval(() => { if (document.hidden) return; ultimaLectura = Date.now(); const f = firmaDe(); if (firma && f !== firma) { cargar(); externo = true; try { oyentes.forEach((x) => x()); } finally { externo = false; } } firma = firmaDe(); }, 4000)?.unref?.(); // en Node (simulaciones) no mantiene vivo el proceso
+  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.addEventListener) setInterval(() => { if (document.hidden) return; ultimaLectura = Date.now(); if (API) return; const f = firmaDe(); if (firma && f !== firma) { cargar(); externo = true; try { oyentes.forEach((x) => x()); } finally { externo = false; } } firma = firmaDe(); }, 4000)?.unref?.(); // en Node (simulaciones) no mantiene vivo el proceso
   cargar();
   firma = firmaDe(); // vigilar desde el principio: un cambio hecho por fuera en los primeros segundos también cuenta
 
@@ -254,13 +302,13 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (!c.activo) return { ok: false, msg: 'Ese código ya no está activo.' };
     if (c.caduca && Date.now() > new Date(`${c.caduca}T23:59:59`).getTime()) return { ok: false, msg: 'Ese código ha caducado.' };
     if (c.max && c.usos >= c.max) return { ok: false, msg: 'Ese código ya se ha usado todas las veces permitidas.' };
-    if (c.para) { const quien = norm(`${cliente.email || ''} ${cliente.tel || ''}`).replace(/\s/g, ''); const para = norm(c.para).replace(/\s/g, ''); if (quien && !quien.includes(para)) return { ok: false, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
+    if (c.para) { const quien = norm(`${cliente.email || ''} ${cliente.tel || ''}`).replace(/\s/g, ''); const para = norm(c.para).replace(/\s/g, ''); if (quien && !quien.includes(para)) return { ok: false, espera: true, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
     const lin = lineas.map((l) => ({ ...l, p: prodCfg(l.id) })).filter((l) => l.p);
     const sub = lin.reduce((t, l) => t + l.precio * l.cant, 0);
-    if (c.minimo && sub < c.minimo) return { ok: false, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
+    if (c.minimo && sub < c.minimo) return { ok: false, espera: true, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
     const valen = lin.filter((l) => c.acumulable || !l.p.antes);
     const base = valen.reduce((t, l) => t + l.precio * l.cant, 0);
-    if (!base) return { ok: false, msg: 'Todo lo del carrito ya está de oferta, y este código no se acumula con otras ofertas.' };
+    if (!base) return { ok: false, espera: true, msg: 'Todo lo del carrito ya está de oferta, y este código no se acumula con otras ofertas.' };
     const descuento = redondea(base * c.pct / 100);
     const parte = valen.length < lin.length;
     return { ok: true, cupon: c, base, descuento, msg: `Código ${c.codigo}: −${c.pct} %${parte ? ' (solo en lo que no está de oferta: no se acumula)' : ''}.` };
@@ -294,6 +342,16 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   const rellenaFid = (tx) => String(tx).replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }); // {premios} y {porEuro} con lo que haya puesto en el portal
   const premios = () => (FID()?.catalogo || []).filter((x) => x && x.id && x.puntos > 0 && (x.tipo === 'descuento' ? x.valor > 0 : prodCfg(x.producto)));
+  // contra reembolso se paga en efectivo al repartidor, y a un comercio no se le pueden pagar en efectivo 1.000 € o más (art. 7 de la Ley 7/2012)
+  const sinEfectivo = (total, envio) => envio !== 'tienda' && total >= 1000;
+  /** Por qué no se puede hacer esta compra, con el nombre del producto o del premio ('' si se puede). */
+  function porQueNo({ lineas, canje, cliente }) {
+    const l = (lineas || []).filter((x) => prodCfg(x.id) && Number.isInteger(x.cant) && x.cant > 0 && !x.canje); if (!l.some((x) => !x.regalo)) return 'Lo que tenías en la bolsa ya no está a la venta. Revísala, por favor.';
+    const cj = canje ? premios().find((x) => x.id === canje) : null; if (canje && (!cj || puntosDe(cliente?.email).saldo < cj.puntos)) return 'El premio que habías elegido ya no se puede canjear. Quítalo de la bolsa y vuelve a intentarlo.';
+    const pide = {}; for (const x of cj?.tipo === 'producto' ? [...l, { id: cj.producto, cant: 1 }] : l) if (!prodCfg(x.id)?.servicio) pide[x.id] = (pide[x.id] || 0) + x.cant;
+    for (const [id, n] of Object.entries(pide)) { const q = E.productos[id]?.stock ?? 0; if (q < n) return q > 0 ? `De ${prodCfg(id).nombre} ${q === 1 ? 'solo queda 1 unidad' : `solo quedan ${q} unidades`}. Cambia la cantidad en la bolsa.` : `${prodCfg(id).nombre} se acaba de agotar. Quítalo de la bolsa para seguir.`; }
+    return '';
+  }
   // la compra calculada, sin tocar nada: es lo que se manda al servidor y lo que crearPedido() apunta cuando no hay servidor
   function preparaPedido({ origen, cliente, lineas, envio, pago, cupon, clave, canje, empiezaYa }) {
     lineas = (lineas || []).filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0 && l.precio >= 0 && !l.canje); if (!lineas.some((l) => !l.regalo)) return null;
@@ -386,7 +444,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const frasePagos = () => { const l = C.pagos.flatMap((k) => ({ tarjeta: ['tarjeta'], movil: ['Google Pay', 'Apple Pay'], reembolso: ['contra reembolso'], transferencia: ['transferencia'] }[k] || [PAGOS[k]])).map((x) => `*${x}*`); return l.length > 1 ? `${l.slice(0, -1).join(', ')} o ${l.at(-1)}` : l[0] || 'en la tienda'; };
   const rellena = (t) => String(t || '').replace(/\{pagos\}/g, frasePagos).replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; });
   const B = (texto, botones = []) => ({ texto: limpiaEquipo(rellena(texto)) || 'Cuéntame un poco más y te ayudo 🙂', botones: botones.filter(([id]) => id !== 'm_humano') });
-  const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
+  const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}${/\*$/.test(k) ? '\\w*' : '(e?s)?'}\\b`); // «devol*»: devolver, devolución, devolvéis…
   const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
   function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t)) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
   let frecCache = null, frecDe = null;
@@ -768,14 +826,36 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const todos = C.productos.filter((p) => p.cat === cat.id); const l = todos.slice(0, 7);
     return { accion: { miraCat: cat.id }, ...B(`*${cat.nombre}*\n${l.map(linea).join('\n')}${todos.length > l.length ? `\n…y ${todos.length - l.length} más en la web.` : ''}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]) };
   }
+  // qué viene ahora, para no dejar a nadie con un «Pagado» a secas
+  const ahoraToca = (p) => (p.desiste ? `Nos has pedido desistir de esta compra el ${fechaCorta(p.desiste.ts)}: el equipo te escribe por correo con lo que toca hacer.` : p.servicio && p.estado !== 'anulado' ? 'El equipo te escribe para preparar tu plan.' : ({
+    pendiente: p.pago === 'transferencia' ? 'En cuanto veamos la transferencia, lo preparamos.' : 'Está pendiente de pago.', pagado: p.envio === 'tienda' ? 'Lo estamos preparando: te avisamos por correo cuando puedas recogerlo.' : `Lo estamos preparando y sale con ${C.envio.empresa}: te avisamos por correo.`, preparado: p.envio === 'tienda' ? 'Ya está montado: te avisamos en cuanto puedas recogerlo.' : 'Ya está montado y sale muy pronto.',
+    enviado: `Va con ${C.envio.empresa}; suele tardar ${C.envio.plazo}.`, listo: `Te espera en ${C.direccion}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`, entregado: 'Ya lo tienes. Si algo no está bien, dímelo.', anulado: 'Si lo habías pagado, te devolvemos el importe por el mismo medio de pago.' }[p.estado] || ''));
+  const contactoTxt = () => [C.telefono && `llama al *${C.telefono}*`, C.email && `escribe a *${C.email}*`].filter(Boolean).join(' o ');
+  const ANULA = /\b(cancel(a|o|ar|arlo|arla|arlos|arlas|ame|alo|en|ad|eis|acion)|anul(a|o|ar|arlo|arla|arlos|arlas|ame|alo|en|ad|eis|acion)|ya no (lo|la|los|las) quiero|me (he|e) arrepentid[oa]|me arrepiento)\b/;
+  const DEVUELVE = /\b(devolver\w*|devuelv\w*|devolucion\w*|devolv\w*|reembols\w*|desist\w*)\b/;
+  // el asistente no anula nada: explica cómo se hace, según por dónde va el pedido
+  function comoAnular(p) {
+    if (p.estado === 'anulado') return 'No tienes que hacer nada más.'; if (p.desiste) return '';
+    const pulsa = 'pulsa *«Desistir del contrato aquí»*, al pie de la web, con este número y el correo de la compra'; const dinero = p.estado === 'pendiente' || porCobrar(p) ? 'Como no lo has pagado, no tienes que pagar nada.' : 'Te devolvemos lo pagado por el mismo medio de pago, en un máximo de 14 días.';
+    if (p.estado === 'entregado') return `Para devolverlo tienes *14 días* desde que lo recibiste${C.categorias.some((c) => c.id === 'ropa') ? ' (la ropa, sin usar y con etiqueta)' : ''}, y lo que va precintado, sin abrir: ${pulsa}. ${dinero} El porte de vuelta lo pagas tú, salvo que el fallo sea nuestro.`;
+    if (p.estado === 'enviado') return `Ya ha salido, así que no se puede parar por aquí. Cuando te llegue tienes *14 días* para devolverlo, con el precinto sin abrir: ${pulsa}. ${dinero}`;
+    return `*Para anularlo* estás a tiempo, porque aún no ${p.servicio ? 'se te ha entregado' : 'ha salido'}: ${pulsa}; te llega el acuse al momento. ${dinero}${contactoTxt() ? ` Si prefieres hablarlo, ${contactoTxt()}.` : ''}`;
+  }
   function estadoDe(t, queja = false) {
+    const anula = ANULA.test(norm(t)) || DEVUELVE.test(norm(t));
+    const nums = [...new Set([...t.toUpperCase().matchAll(new RegExp(`\\b${C.prefijo}[- ]?(\\d{3,6})((?:(?:\\s*,\\s*|\\s+(?:Y|E|O)\\s+)(?:EL\\s+)?\\d{3,6}\\b(?!\\s*(?:€|EUR|G|KG|ML)))*)`, 'g'))].flatMap((x) => [x[1], ...(x[2].match(/\d{3,6}/g) || [])]).map((x) => `${C.prefijo}-${x}`))];
+    if (nums.length > 1) { // «¿cómo van mis pedidos AJ-1222 y AJ-1229?»: se contesta por todos, no solo por el primero
+      const mios = nums.map((id) => E.pedidos.find((p) => p.id === id && p.cliente.canal === canalAct)).filter(Boolean).slice(0, 5); const resto = nums.filter((id) => !mios.some((p) => p.id === id)).slice(0, 5);
+      return B([...mios.map((p) => `*${p.id}* · ${fechaCorta(p.ts)} · ${euro(p.total)} · *${nombreEstado(p)}*${porCobrar(p) ? ` (pagas ${cuandoPaga(p)})` : ''}${p.seguimiento ? ` (${p.seguimiento})` : ''}. ${ahoraToca(p)}${anula ? ` ${comoAnular(p)}` : ''}`),
+        resto.length ? `De ${resto.map((x) => `*${x}*`).join(' y ')} no veo nada hecho desde aquí, y por seguridad los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos*, con la cuenta de la compra, o en su correo de confirmación.${anula ? ' Para anularlo, pulsa *«Desistir del contrato aquí»*, al pie de la web, con ese número y el correo de la compra.' : ''}` : ''].filter(Boolean).join('\n\n'));
+    }
     const m = t.toUpperCase().match(new RegExp(`${C.prefijo}[- ]?(\\d{3,6})`));
     const ped = m ? E.pedidos.find((p) => p.id === `${C.prefijo}-${m[1]}`) : E.pedidos.find((p) => p.cliente.canal === canalAct);
     const ses = (E.sesion[canalAct] ||= {});
-    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número: viene en el correo de confirmación y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*. Si lo has revisado y sigue sin salir, pulsa «Hablar con nosotros» o llama al *${C.telefono || ''}* y lo buscamos.`, [['m_humano', 'Hablar con nosotros']]); }
+    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número: viene en el correo de confirmación y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*. Si lo has revisado y sigue sin salir, ${contactoTxt() || 'pregunta en la tienda'} y lo buscamos.`); }
     if (m && ped.cliente.canal !== canalAct) { // el número solo no basta: los detalles se dan desde el contacto que hizo el pedido
       aviso('humano', `Preguntan por el pedido ${ped.id} desde otro número. Comprobar quién es antes de dar datos.`); ses.pedidoConsultado = ped.id;
-      return B(`Por seguridad, los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos* (con la cuenta de la compra) o en el correo de confirmación. Si necesitas cambiar algo, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número *${ped.id}*.`, [['m_cat', 'Ver productos']]);
+      return B(`Por seguridad, los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos* (con la cuenta de la compra) o en el correo de confirmación. ${anula ? 'Para anularlo, pulsa *«Desistir del contrato aquí»*, al pie de la web, con ese número y el correo de la compra. Si prefieres hablarlo' : 'Si necesitas cambiar algo'}, ${contactoTxt()} con el número *${ped.id}*.`, [['m_cat', 'Ver productos']]);
     }
     if (!ped && ses.pedidoConsultado) { if (queja) aviso('humano', `Reclamación: dicen que el pedido ${ses.pedidoConsultado} no ha llegado (consultado desde otro número).`); return B(`${queja ? 'Lo siento 😕 ' : ''}El estado de *${ses.pedidoConsultado}* lo ves en *Mi cuenta › Mis pedidos* o en el correo de confirmación. ${queja ? 'Si no te ha llegado y han pasado más de 2 días laborables desde que salió, ' : 'Si necesitas algo de ese pedido, '}${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con su número.`); }
     if (!ped) {
@@ -784,7 +864,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       return B(`${queja ? 'Vaya, lo siento 😕 Vamos a mirarlo ya. ' : ''}Dime el número de tu pedido (empieza por *${C.prefijo}-*, viene en el correo de confirmación) y te digo cómo va. Si no lo tienes a mano, búscalo en el correo de confirmación (asunto «Tu pedido ${C.prefijo}-…») o, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*.`, queja ? [['m_humano', 'Hablar con nosotros']] : []);
     }
     if (queja) aviso('humano', `Reclamación: el cliente dice que el pedido ${ped.id} no ha llegado.`);
-    return B(`${queja ? 'Siento el retraso 😕 Así está tu pedido:\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${l.cant} × ${prodCfg(l.id)?.nombre}`).join('\n')}\nTotal: ${euro(ped.total)} · ${PAGOS[ped.pago]}\nEstado: *${ESTADOS[ped.estado]}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${ped.estado === 'pendiente' ? '\nEn cuanto veamos la transferencia, sale.' : ''}${queja ? `\nSi ya salió hace más de 2 días laborables, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número del pedido.` : ''}`);
+    return B(`${queja ? 'Siento el retraso 😕 Así está tu pedido:\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${nombreLinea(l)}`).join('\n')}\nTotal: ${euro(ped.total)} · ${nombrePago(ped)}${porCobrar(ped) ? ` (pagas ${cuandoPaga(ped)})` : ''}\nEstado: *${nombreEstado(ped)}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}. ${anula && comoAnular(ped) ? comoAnular(ped) : ahoraToca(ped)}${queja ? `\nSi ya salió hace más de 2 días laborables, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número del pedido.` : ''}`);
   }
   // ---------------------------------------------------------------- búsqueda tolerante a errores y filtros (marca, sabor, precio, ofertas)
   let vocCache = null, vocDe = null;
@@ -860,7 +940,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     let mejor = null; let palabraMejor = '';
     for (const w of t.split(' ')) {
       if (w.length < 5 || COMUNES.has(w) || evita.has(w)) continue;
-      const l = C.productos.filter((p) => norm(p.nombre).split(' ').some((x) => x === w || x === `${w}s` || `${x}s` === w));
+      let l = C.productos.filter((p) => norm(p.nombre).split(' ').some((x) => x === w || x === `${w}s` || `${x}s` === w));
+      if (l.length > 1 && !/\bpacks?\b/.test(t)) { const sueltos = l.filter((p) => !/^pack\b/.test(norm(p.nombre))); if (sueltos.length) l = sueltos; } // «3 shakers» es el shaker, no el pack que lo lleva
       if (l.length && l.length <= 4 && (!mejor || l.length < mejor.length)) { mejor = l; palabraMejor = w; }
     }
     // «qué gainer tenéis»: si la palabra es el nombre de una categoría más completa, se enseña la categoría entera
@@ -1007,7 +1088,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
         const ped = crearPedido({ origen: 'whatsapp', cliente: yo, lineas: [{ id: p.id, cant: Math.min(s.cant || 1, stock(p.id)), precio: p.precio, ...(s.sabor?.id === p.id ? { var: s.sabor.var } : {}) }], envio: 'tienda', pago: 'tienda' });
         if (!ped) return B(`Vaya, *${p.nombre}* se acaba de agotar 😕 ¿Te aviso cuando vuelva?`, [[`esp_${p.id}`, 'Avísame cuando llegue']]);
         s.cant = 1; s.apartado = ped.id; s.prod = p.id; delete s.sabor;
-        return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre}${ped.lineas[0].var ? ` (${ped.lineas[0].var})` : ''} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.${s.apartaTarde ? `\nOjo: el apartado dura 48 h. Si vas a venir más tarde, llámanos al *${C.telefono}* y lo hablamos.` : ''}\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando'], [`can_${ped.id}`, 'Cancelar el apartado']]);
+        return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre}${ped.lineas[0].var ? ` (${ped.lineas[0].var})` : ''} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.${faltaElegir(ped.lineas[0]) ? ` Allí eliges ${faltaElegir(ped.lineas[0])}.` : ''}${s.apartaTarde ? `\nOjo: el apartado dura 48 h. Si vas a venir más tarde, llámanos al *${C.telefono}* y lo hablamos.` : ''}\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando'], [`can_${ped.id}`, 'Cancelar el apartado']]);
       }
       if (id.startsWith('can_')) { // el cliente cancela su propio apartado (solo los suyos y sin recoger)
         const ped = E.pedidos.find((x) => x.id === id.slice(4) && x.cliente.canal === canalAct && x.envio === 'tienda' && ['listo', 'pendiente'].includes(x.estado));
@@ -1052,7 +1133,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       [/\b(xq|pq|porq|xk)\b/g, 'porque'], [/\b(tb|tmb|tbn)\b/g, 'tambien'], [/\b(xfa|porfa|xfavor)\b/g, 'por favor'], [/\b(k|q|ke)\b/g, 'que'], [/\bkiero\b/g, 'quiero'], [/\baber\b/g, 'a ver'], [/\btng\b/g, 'tengo'], [/\bd\b(?= [a-z])/g, 'de'], [/\bx\b(?= [a-z])/g, 'por'],
       [/\b(la |el |de )?crea\b/g, '$1creatina'], [/\b(proteina )?de suero\b/g, 'whey'], [/\b(el|un|algun|del) pre\b/g, '$1 preentreno'], [/\bpre ?workout\b/g, 'preentreno'],
       [/\b(estar|ponerme|quiero estar|quedarme) (mazado|mazada|tocho|tocha|fuerte)\b/g, 'ganar musculo'], [/\bmazarme\b/g, 'ganar musculo'], [/\b(bulk|bulking|hacer volumen|etapa de volumen|en volumen|volumen)\b/g, 'ganar masa'],
-      [/\b(cutting|cut|secarme|marcarme|definirme)\b/g, 'definir'], [/\b(mas|dar|el|buen) pump\b/g, '$1 congestion preentreno'],
+      [/\b(cutting|cut|secarme|marcarme|definirme)\b/g, 'definir'], [/\b(mas|dar|el|buen) pump\b/g, '$1 congestion preentreno'], [/\bque (significan?|quieren? decir)( (la palabra|la sigla|las siglas|eso de|lo de))?\b/g, 'que es'],
     ].reduce((y, [a, b]) => y.replace(a, b), x);
     let base = jerga(norm(crudo2));
     { // «pedido 4521» sin el prefijo de la tienda
@@ -1111,6 +1192,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
         if (/\b(quemador\w*|pre ?entreno\w*|preentreno\w*|pre workout|cafeina|estimulante\w*|termogenic\w*|energetic\w*|bebida\w* energetic\w*)\b/.test(t)) return B('No 🙅 A menores *nunca* les recomendamos pre-entrenos, quemadores ni nada con cafeína o estimulantes: a tu edad pueden afectar al corazón y al sueño. Lo que de verdad funciona es entrenar con constancia, comer bien y dormir. Si quieres, el equipo te orienta con tus padres delante.', [['m_humano', 'Hablar con nosotros']]);
         if (/\b(padres|padre|madre|mis viejos|tutor\w*)\b/.test(t)) return B('Sí: siendo menor, lo mejor es que tus padres lo sepan y que lo veáis con el pediatra o el médico de cabecera antes de tomar nada. Si os apetece, podéis venir juntos a la tienda o escribirnos y os orientamos.', [['m_humano', 'Hablar con nosotros']]);
       }
+      { const cosa = s.delicado === 'salud' && /\b(teneis|tienes|tienen|hay|vendeis)\b/.test(t) && t.split(' ').find((w) => w.length >= 5 && !COMUNES.has(w) && !marcasTienda().some((x) => norm(x).split(' ').includes(w)) && C.productos.some((x) => !x.servicio && !x.oculto && norm(x.nombre).split(' ').includes(w)));
+        if (cosa) { guardar(); return B(`Sí, en la tienda hay productos de *${cosa === 'colageno' ? 'colágeno' : cosa}*: los ves escribiéndolo en el buscador. Si te conviene tomarlo con lo que me cuentas, eso tiene que decírtelo tu médico o tu farmacéutico, no yo 🙏`); } }
       if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Sigue preguntando por productos tras una consulta delicada (${s.delicado}): «${ent.texto}»`); } guardar(); return B(C.bot.delicado || 'Por lo que me has contado, prefiero no recomendarte productos por este chat 🙏 Eso tiene que verlo antes tu médico, y el equipo ya tiene tu consulta para orientarte después.', [['m_humano', 'Hablar con nosotros']]); };
     if (s.delicado === 'menor de edad' && /\b(padres|padre|madre|mis viejos|tutor\w*|quemador\w*|pre ?entreno\w*|preentreno\w*|cafeina|estimulante\w*)\b/.test(t)) return noRecomiendo();
     if (s.delicado === 'menor de edad' && /\b(tribulus|aspartic\w*|daa|testosteron\w*|hormon\w*|anabol\w*|prohormon\w*|maca|zma|cuanta proteina|cuantos gramos|cuantos cacitos|dosis|cacitos?|cuanto tomo)\b/.test(t)) { if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Menor pregunta por algo hormonal o por dosis: «${ent.texto}»`); } guardar(); return B('A tu edad no te vamos a recomendar nada hormonal (tribulus, D-aspártico, «potenciadores de testosterona») ni dosis de suplementos 🙏 Lo que de verdad funciona es entrenar con constancia, comer bien (la proteína se cubre con la comida) y dormir. Si quieres, el equipo os orienta a ti y a tus padres, mejor con el pediatra o el médico.', [['m_humano', 'Hablar con nosotros']]); } /* menores: nada hormonal ni dosis */
@@ -1242,7 +1325,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
     { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
       if (misAp.length && !numPed && /\b(cancela\w*|anula\w*|ya no lo quiero|ya no la quiero|quita el apartado|borra el apartado)\b/.test(t)) { if (misAp.length === 1) return responder({ id: `can_${misAp[0].id}` }); return B(`Tienes ${misAp.length} apartados. ¿Cuál cancelo?\n${misAp.map((x) => `• *${x.id}*: ${x.lineas.map((l) => prodCfg(l.id)?.nombre).join(', ')}`).join('\n')}`, misAp.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])); }
-      if (/\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !/\b(donde|como) (veo|ver|miro|estan|puedo ver|consulto)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
+      { const mios = !numPed && ANULA.test(t) && !/\b(cuenta|boletin|newsletter|suscripcion|correos?|cupon|codigo|puntos|cita|direccion|talla|sabor)\b/.test(t) ? E.pedidos.filter((x) => x.cliente.canal === canalAct && x.estado !== 'anulado' && Date.now() - x.ts < 45 * 864e5).slice(0, 4) : []; if (mios.length) return estadoDe(`${mios.map((x) => x.id).join(' y ')} anular`); }
+      if (!numPed && /\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !/\b(donde|como) (veo|ver|miro|estan|puedo ver|consulto)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
     if (s.delicado && /\b(compar\w*|vs|versus|frente a)\b/.test(t) && /\b(precio|kilo|kg|barat\w*|cuesta|tamano|grande|pequen\w*|\d+ ?(kg|g|gr))\b/.test(t)) { const nn = productosNombrados(corrige(norm(String(ent.texto || '').replace(/[,;+/]/g, ' y ')))); if (nn.length >= 2) { const o = [...nn].sort((x, y) => (porKg(x) ?? 999) - (porKg(y) ?? 999)); return B(`Solo en precio (qué te conviene tomar lo tiene que ver tu médico 🙏):\n${o.map((x) => `• ${x.nombre}: ${euro(x.precio)}${porKg(x) ? ` · ${eurKg(x)}` : ''}`).join('\n')}${porKg(o[0]) ? `\n\nPor kilo sale mejor *${o[0].nombre}*.` : ''}`, [['m_humano', 'Hablar con nosotros']]); } }
     if (!s.delicado && /\b(compar\w*|vs|versus|cual (me )?(conviene|es mejor|sale mejor|elijo|compro)|con cual me quedo)\b/.test(t)) { const nn = productosNombrados(corrige(norm(String(ent.texto || '').replace(/[,;+/]/g, ' y ')))); if (nn.length >= 2) return comparaVarios(nn, s); }
     { const m = String(ent.texto || '').match(/(\d{2,3}) ?(?:euros|eur|€|pavos)/i); if (m && /\b(regal\w*|presupuesto|tengo|gastar\w*|maximo|max|hasta|menos de|no mas de)\b/.test(t)) { s.tope = Number(m[1]); s.topeTs = Date.now(); guardar(); } } /* el presupuesto se recuerda aunque responda otra cosa (p. ej. la guía de regalos) */
@@ -1288,7 +1372,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     }
     const conComas = corrige(norm(String(ent.texto || '').replace(/[,;+/]/g, ' y ')));
     { const nn = productosNombrados(conComas); if (nn.length >= 2 && /\b(en total|el total|total\?|todo junto|cuanto (es|sale|seria|me sale|cuesta) (todo|en total|todo junto)|cuanto es|suma\w*)\b/.test(`${t}${/total\s*\?\s*$/i.test(String(ent.texto || '')) ? '?' : ''}`)) { const sub = nn.reduce((a, x) => a + x.precio, 0); const gratis = sub >= C.envio.gratisDesde; const reg = C.cuentas?.regaloDesde && sub >= C.cuentas.regaloDesde;
-      return B(`Una unidad de cada:\n${nn.map((x) => `• ${x.nombre}: ${euro(x.precio)}${stock(x.id) > 0 ? '' : ' · *agotado ahora mismo*'}`).join('\n')}\n\nTotal: *${euro(sub)}*${gratis ? ' · *envío gratis*' : ` + ${euro(C.envio.coste)} de envío (gratis desde ${euro(C.envio.gratisDesde)})`}${reg ? `. Y con cuenta, *regalo* por pasar de ${euro(C.cuentas.regaloDesde)} 🎁` : ''}. Con un cupón, se descuenta en la bolsa.`, nn.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])); } }
+      return B(`Una unidad de cada:\n${nn.map((x) => `• ${x.nombre}: ${euro(x.precio)}${stock(x.id) > 0 ? '' : ' · *agotado ahora mismo*'}`).join('\n')}\n\nTotal: *${euro(sub)}*${gratis ? ' · *envío gratis*' : ` + ${euro(C.envio.coste)} de envío (gratis desde ${euro(C.envio.gratisDesde)})`}${reg ? `. Y con cuenta, *regalo* por llegar a ${euro(C.cuentas.regaloDesde)} 🎁` : ''}. Con un cupón, se descuenta en la bolsa.`, nn.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])); } }
     { const pp = p || prodCfg(s.prod); const o = pp && (pp.variantes?.opciones || []).filter((x) => new RegExp(`\\b${norm(x)}\\b`).test(t)).sort((a, b) => b.length - a.length)[0]; if (o) { s.sabor = { id: pp.id, var: o }; guardar(); if (s.pideCarro === pp.id && /^(web|app)/.test(canalAct)) { delete s.pideCarro; const cn = s.cant || 1; guardar(); return { accion: { carro: { id: pp.id, cant: cn, var: o } }, ...B(alCarroTxt(pp, cn, o)) }; } } }
     { const NUM = { una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 }; const mq = t.match(/^(?:no,? |vale,? |mejor,? )?(?:mejor|que sean|que sea|pon|ponme|ponlo a|cambialo a|cambia a|deja(?:lo)? en|solo|al final)\s+(\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/); /* «mejor 2» justo después de apartar: se cambia la cantidad */
       const apq = mq && s.apartado && E.pedidos.find((x) => x.id === s.apartado && x.cliente.canal === canalAct && x.envio === 'tienda' && ['listo', 'pendiente'].includes(x.estado));
@@ -1495,15 +1579,42 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const SENSIBLE = { tarjeta: /\b(?:\d[ -]?){13,19}\b/g, cvv: /\b(cvv|cvc|codigo de seguridad)\W{0,3}\d{3,4}\b/gi, iban: /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}\b/gi, dni: /\b(\d{8}|[XYZ]\d{7})[- ]?[A-Z]\b/gi, clave: /\b(contraseña|contrasena|password|clave|pin)( es| :|:)\s*\S+/gi };
   const tapa = (txt) => String(txt || '').replace(SENSIBLE.clave, (m, a, b) => `${a}${b} ••••••`).replace(SENSIBLE.cvv, (m, a) => `${a} •••`).replace(SENSIBLE.iban, (m) => `${m.slice(0, 4)} •••• (oculto)`).replace(SENSIBLE.tarjeta, (m) => `•••• ${m.replace(/\D/g, '').slice(-4)} (oculto)`).replace(SENSIBLE.dni, '•••••••• (oculto)');
   const traeSensible = (txt) => Object.values(SENSIBLE).some((re) => { re.lastIndex = 0; const x = re.test(String(txt || '')); re.lastIndex = 0; return x; });
+  // URGENCIAS, en todas las tiendas y antes que nada: alguien que no respira, que se ha tragado algo o que piensa en hacerse daño. Sin esto, «mi hija se ha
+  // tragado medio bote de pastillas de cafeína» sacaba la ficha del producto para comprarlo y «no respira» era «no he entendido tu pregunta» (26-12-2026).
+  // Teléfonos comprobados: 112; Información Toxicológica 91 562 04 20, 24 h (Ministerio de Justicia); 024, gratis y 24 h (Ministerio de Sanidad).
+  const U_CHICO = /\b(mi|mis|el|la|un|una|los|las) (hij[oa]s?|nin[oa]s?|bebes?|niet[oa]s?|sobrin[oa]s?|peque\w*|perr[oa]s?|gat[oa]s?|mascota|cachorro)\b/;
+  const U_QUIEN = /\b(mi (padre|madre|marido|mujer|pareja|novi[oa]|amig[oa]|herman[oa]|abuel[oa]|companer[oa]|compi|prim[oa]|cunad[oa]|suegr[oa])|(un|el) (chico|senor|hombre|chaval)|(una|la) (chica|senora|mujer)|alguien|labios)\b/;
+  function urgencia(t) {
+    if (/\b(suicid\w*|(quitar(me|se)|quitarle) la vida|acabar con (mi|su) vida|no quier[oe] (seguir )?(vivir|viviendo)|hacerme dano a mi mism[oa]|autolesion\w*|cortarme las venas)\b/.test(t) || (/\b((me )?quiero (morir|morirme|matarme)|ganas de (morir|morirme|matarme))\b(?! de\b)/.test(t) && !/\b(pedido|talla|bote|paquete|agujetas|verguenza|risa|calor|hambre|sueno|gym|gimnasio|entren\w*|precio\w*|envio)\b/.test(t))) return 'vida';
+    const mucho = /\b((el|un|medio|todo el) (bote|frasco|tarro)|(la|una|media|toda la) (botella|caja)|(bote|frasco|tarro) enter[oa]|(todas|un monton de|muchas) (las )?(pastillas|capsulas)|de golpe|por error|sin querer|sin darse cuenta)\b/.test(t);
+    const cosa = /\b(pastillas?|capsulas?|comprimidos?|cafeina|pre ?entreno\w*|quemador\w*|energetic\w*|estimulante\w*|creatina|colonia|perfume|crema|jabon|gel|desodorante|champu|locion|serum|aceite esencial|ambientador|mikado|lejia|alcohol|medicament\w*|bolsita|botone?s?|pilas?|iman\w*|envase|tapon)\b/.test(t); const contento = /\b(encant\w*|gust\w*|quieren? mas|repon\w*|ric[oa]s?|buenisim\w*|genial|muy bien)\b/.test(t);
+    if (/\b(intoxicad\w*|(tiene|tengo|es|una|por) intoxicacion|envenena\w*|sobredosis)\b/.test(t) || (U_CHICO.test(t) && !contento && (/\b(ha|han) (tragado|ingerido|chupado)\b/.test(t) || (/\b(ha|han) (comido|bebido|tomado)\b/.test(t) && (mucho || cosa || /\b(perr|gat|mascot|cachorr)/.test(t))))) || (/\b(me he|se ha|nos hemos) (tragado|ingerido|bebido)\b/.test(t) && cosa && !contento && !/\b(pre ?entreno\w*|creatina)\b/.test(t)) || (/\b(me he|se ha) (tomado|comido|bebido)\b/.test(t) && mucho && !contento) || /\bme he pasado (con|de) (el |la |los |las )?(dosis|pre ?entreno\w*|cafeina|pastillas|capsulas|cacitos)\b/.test(t)) return 'toxico';
+    if (/\b((le|me) cuesta (mucho )?respirar|(se|me) (esta|estoy) ahogando|se ahoga|(se|me) (ha|he|esta|estoy) (atragantad\w*|atragantando)|convulsiona\w*|(tiene|teniendo|dado|dando) (una |unas )?convulsion\w*|(esta|quedado|quedo|encontrado) inconsciente|perdido (el conocimiento|la conciencia)|se (ha desmayado|desmayo|acaba de desmayar)|paro cardiaco|(le|me) (ha|esta) (dado|dando) un (infarto|ictus|ataque al corazon)|shock anafilactico|(hincha\w*|cerrando|cierra) (la )?(garganta|lengua)|(garganta|lengua) (se )?(me |le )?(esta )?(hincha\w*|cierra|cerrando)|vomit\w* (con )?(mucha )?sangre|no (para|deja) de sangrar|(sangra|sangrando) mucho|(llam\w*|necesit\w*|pid\w*|pedir|mand\w*|envi\w*) (a )?(una |la )?ambulancia|(emergencia|urgencia) medica)\b/.test(t)
+      || (/\b(no (puede |puedo |esta |estoy )?respir\w*|respira (mal|fatal|raro|con dificultad))\b/.test(t) && !/\b(tela|tejido|camiset\w*|zapat\w*|prenda\w*|algodon|poliester|pantalon\w*|material|ropa|sudader\w*|leggin\w*|calcetin\w*|poros?)\b/.test(t)) || (/\bpuesto (muy )?(azul|morad[oa]|gris)\b/.test(t) && (U_CHICO.test(t) || U_QUIEN.test(t))) || (/\bno (reacciona|se despierta|despierta)\b/.test(t) && (U_CHICO.test(t) || U_QUIEN.test(t)))) return 'ya';
+    if (/\b(can t breathe|cannot breathe|not breathing|unconscious|overdose|poisoned|suicide|kill myself|heart attack|choking)\b/.test(t)) return 'ingles';
+    if (/\b(dado|dando|tenido|tengo|tuve|dio|provocado|causado|hecho) (una )?reaccion( alergica)?\b|\b(ha|han) (salido|provocado|causado|dado) (una |un |unas |unos )?(alergia|ronchas|sarpullido|urticaria|habones|erupcion)\b|\bse (me|le) (ha |han |esta |estan )?hinchad?\w* (la |los |el )?(cara|labios|ojos?)\b/.test(t) || ((C.bot.cuidado || []).length && ((/\b(ha|han) sentado (muy |fatal|mal|regular)/.test(t) && !/\bsentado (muy |fatal|mal|regular)( mal)? que\b/.test(t)) || /\b((he|ha|hemos) vomitado|(estoy|esta|paro de|para de|dejo de|deja de) vomitar?(ndo)?|(tengo|tiene|con) vomitos)\b/.test(t)))) return 'mal';
+    return null;
+  }
+  const U_TXT = {
+    vida: 'Siento mucho que estés pasando por algo así 💙 No tienes por qué llevarlo a solas: llama ahora al *024* (atención a la conducta suicida: gratis, confidencial y a cualquier hora). Si hay peligro ya, al *112*. Si puedes, quédate con alguien de confianza. Yo soy un asistente automático y no puedo ayudarte con esto; ellos sí.',
+    toxico: '⚠️ Llama ahora al *91 562 04 20* (Información Toxicológica, 24 horas): te dicen qué hacer según lo que sea y la cantidad. Si le cuesta respirar, no responde o está muy mal, al *112*. Ten el envase a mano y no provoques el vómito si no te lo dicen ellos. Si es un animal, llama a un veterinario de urgencias. Yo soy un asistente automático: no esperes a que te contesten por aquí.',
+    ya: '🚨 Llama ahora mismo al *112*. Diles qué pasa y dónde estás, y haz lo que te digan: te guían por teléfono hasta que llegue la ayuda. Yo soy un asistente automático: no esperes a que te contesten por aquí.',
+    ingles: '🚨 Call *112* now (emergency number in Spain). Tell them where you are and do what they say. For poisoning you can also call *+34 91 562 04 20* (24 h). I am an automatic assistant: please do not wait for an answer here.',
+    mal: 'Siento que te haya pasado 🙏 Deja de usarlo y guarda el envase, con el número de lote. ⚠️ Si te cuesta respirar, se te hincha la cara o la garganta, o te mareas, llama ahora al *112*. Si no, que lo vea hoy tu médico o pregunta en tu farmacia. Cuéntaselo también a la tienda, para que revisen ese lote',
+  };
+  function atiendeUrgencia(u) { if (C.bot.delicado) { const s = (E.sesion[canalAct] ||= {}); s.delicado = 'salud'; s.delicadoTs = Date.now(); /* en ese chat ya no se recomienda nada */ }
+    return B(u === 'mal' ? `${U_TXT.mal}${[C.telefono && ` llama al *${C.telefono}*`, C.email && ` escribe a *${C.email}*`].filter(Boolean).join(' o').replace(/^ /, ': ') || ''}.` : U_TXT[u]); }
   function recibir(ent, titulo, canal = canalWeb) {
     const sensible = !ent.id && traeSensible(ent.texto); if (sensible) ent = { ...ent, texto: tapa(ent.texto), sensible: true };
     usaCanal(canal); canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
-    let r; try { r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent); }
+    const urge = ent.id ? null : urgencia(norm(ent.texto));
+    let r; try { r = urge ? atiendeUrgencia(urge) : ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent); }
     catch (e) { try { console.error('asistente:', e); } catch { /* nada */ } aviso('humano', `El asistente falló con: «${String(ent.texto || ent.id || '').slice(0, 100)}»`); r = B('Perdona, no he podido responder a eso 🙏 Prueba a decírmelo con otras palabras o elige una de estas:', ejemplosChat('')); } // un fallo nunca deja el chat colgado
     if (r && (!r.accion || (r.accion.mira && !r.accion.marca)) && /\n• \*/.test(r.texto)) { const ids = [...new Set([...r.texto.matchAll(/\n• \*([^*\n]+)\*/g)].map((m) => (C.todos || C.productos).find((p) => p.nombre === m[1] && !p.oculto)?.id).filter(Boolean))]; if (ids.length >= 2) r = { ...r, accion: { marca: ids }, botones: (r.botones || []).filter(([id]) => id !== 'm_humano') }; else if (ids.length === 1 && !r.accion) r = { ...r, accion: { mira: ids[0] } }; } // lista de productos: los marca todos y lleva al primero, sin «hablar con nosotros»
+    if (r && !urge && (E.sesion[canal] || {}).delicado === 'salud' && /\n• \*?/.test(r.texto) && /€/.test(r.texto) && !/médico/.test(r.texto) && [...r.texto.matchAll(/\n• \*?([^*\n]+?)\*?: /g)].some((m) => { const x = C.productos.find((p) => p.nombre === m[1]); return x && x.cat !== 'ropa' && !x.servicio; })) r = { ...r, texto: `${r.texto}\n\nℹ️ Por lo que me contaste antes, consúltalo con tu médico antes de tomar nada.` };
     { const dd = norm(String(ent.texto || '')).match(/\bhace (\d+) dias\b/); if (dd && +dd[1] > 14 && /devol|devuelv/.test(norm(String(ent.texto))) && r.texto.includes('14 días')) r = { ...r, texto: `${r.texto}\n\nOjo: el plazo es de 14 días desde que lo recibes; con ${dd[1]} días ya ha pasado, salvo que el producto tenga un defecto.` }; }
     { const tx0 = String(ent.texto || ''); const npal = tx0.split(/\s+/).length; var varias = ent.texto && ((tx0.match(/\?/g) || []).length >= 2 || npal >= 20 || (/ y si | y cuanto | y cuánto /i.test(tx0) && npal >= 8) || (npal >= 9 && /\?/.test(tx0) && (tx0.match(/[,;]| y (?:el|la|los|las|de|si|cuanto|cuánto|a que|a qué|se puede|puedo|me) /gi) || []).length >= 1)); } /* varias preguntas en un mensaje, también separadas por comas o «y» */
-    if (varias && !(E.sesion[canal] || {}).delicado) {
+    if (varias && !urge && !(E.sesion[canal] || {}).delicado) {
       const extra = [];
       for (const fr of String(ent.texto).split(/[?¿.!\n;,:]+| tambien | también | ademas | además | y si | y cuanto | y cuánto | y a que | y a qué | y se puede | y puedo /i).map((x) => x.trim()).filter((x) => x.split(/\s+/).length >= 2 && !/^(sin |que no |no |soy |pero |para ir |aunque |porque |es que )/i.test(x))) { /* los trozos que solo matizan («sin lactosa», «soy vegano») no son otra pregunta */
         const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const fq = mejorFaq(tf); const f = fq && { ...fq, texto: rellena(fq.texto) }; // con las formas de pago y los precios ya puestos
@@ -1545,9 +1656,9 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
+  window.TO = { C, E: () => E, EN_LINEA, claveNueva, preparaPedido, porQueNo, sinEfectivo, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, nombrePago, nombreEstado, nombreLinea, faltaElegir, porCobrar, cuandoPaga, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
     esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
-    reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
+    reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; vista = 0; tras = []; copiaBase = null; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
     canalWeb: () => canalWeb, usaCanal,
     async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor; null = no hay servidor
@@ -1557,7 +1668,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     // qué formas de pago tiene la tienda ahora mismo ({ real, pruebas, pagos }); null = no contesta
     async cobros() { if (!API) return { real: false, pagos: C.pagos }; if (cobrosCache) return cobrosCache; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); cobrosCache = { real: d.pagoReal === 'redsys', pruebas: !!d.pagoPruebas, pagos: Array.isArray(d.pagos) ? C.pagos.filter((k) => d.pagos.includes(k)) : C.pagos }; } catch { return null; } return cobrosCache; },
     async compraServidor(ruta, datos, extra = {}) { // ruta: «pedido» (contra reembolso, transferencia…) o «pago» (en la página del banco)
-      if (!API) return { ok: false, msg: 'Sin servidor no se puede comprar.' }; const pr = preparaPedido(datos); if (!pr) return { ok: false, revisa: true, msg: 'No se ha podido hacer el pedido: revisa tu bolsa.' };
+      if (!API) return { ok: false, msg: 'Sin servidor no se puede comprar.' }; const pr = preparaPedido(datos); if (!pr) return { ok: false, revisa: true, msg: porQueNo(datos) || 'No se ha podido hacer el pedido: revisa tu bolsa.' };
       try { await subeYa(); const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ pedido: pr.ped, ...extra }) }); const d = await r.json().catch(() => ({}));
         if (!r.ok) { cobrosCache = null; if (r.status === 409) await bajaYa().catch(() => {}); return { ok: false, revisa: r.status === 409, msg: d.error || 'La tienda no ha podido hacer el pedido. Inténtalo de nuevo en un momento.' }; }
         if (d.id) { await bajaYa().catch(() => {}); return { ok: true, id: d.id, ped: E.pedidos.find((x) => x.id === d.id) || { ...pr.ped, id: d.id } }; } return { ok: true, ...d };
@@ -1579,7 +1690,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
     // «¿olvidaste la contraseña?»: el servidor manda un enlace de un solo uso (sin servidor no se puede)
     async olvidoServidor(email) { if (!API) return { ok: false, sinServidor: true }; try { const r = await fetch(`${API}/olvido`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email }) }); const d = await r.json().catch(() => ({})); return r.ok ? { ok: true } : { ok: false, msg: d.error || 'No se ha podido enviar. Inténtalo de nuevo en un momento.' }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
-    async restablecerServidor(token, clave) { if (!API) return { ok: false, msg: 'Sin conexión con la tienda.' }; try { const r = await fetch(`${API}/restablecer`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ token, clave }) }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido cambiar.' }; ponFicha(d.ficha); await bajaYa(); return { ok: true, email: d.email }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
+    async restablecerServidor(token, clave) { if (!API) return { ok: false, msg: 'Sin conexión con la tienda.' }; try { const r = await fetch(`${API}/restablecer`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ token, clave }) }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido cambiar.' }; otraSesion(d.ficha); await bajaYa(true); return { ok: true, email: d.email }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     googleServidor: (credential) => sesionServidor('google', { credential }), // cuenta de cliente con Google (el servidor comprueba el token con Google)
     async googleId() { if (!API) return ''; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); return d.google || ''; } catch { return ''; } },
     // portal con cuentas y dos pasos: {correo, clave} → {paso2, enviadoA}; {paso2, codigo} → sesión con su rol
@@ -1588,14 +1699,19 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
         if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
         if (r.ok && d.paso2) return { ok: true, paso2: d.paso2, enviadoA: d.enviadoA, minutos: d.minutos };
         if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
-        ponFicha(d.ficha); await bajaYa(); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
+        otraSesion(d.ficha); await bajaYa(true); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
       } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
     gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
     async modoPrueba() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).prueba; } catch { return false; } },
-    async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); try { await fetch(`${API}/salir`, { method: 'POST', headers: cabeceras() }); } catch { /* sin conexión: caducará sola */ } ponFicha('');
-      // en este equipo no se queda nada de los clientes, haya conexión o no
-      E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; pon(CLAVE, JSON.stringify(E)); marcaSync(false); try { await bajaYa(); } catch { /* ya está limpio */ } },
+    async salirServidor() { if (!API || !fichaSes) return;
+      // Lo primero, limpiar este equipo: el pase y los datos de los clientes se borran ya, sin esperar al servidor (con la conexión atascada se
+      // quedaban aquí, con la pantalla diciendo que se había salido). Lo que faltaba por subir y el aviso de salida van después, con el pase de antes.
+      const cab = cabeceras(); const queda = !E.soloLectura && (tSubida || enVuelo || sync.sucio) ? paraSubir(claveNueva(), tras, true) : null; const manda = (ruta, metodo, cuerpo) => fetch(`${API}/${ruta}`, { method: metodo, headers: cab, body: cuerpo, keepalive: !cuerpo || cuerpo.length < 6e4 });
+      otraSesion(''); E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], intentos: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; guardaCopia(); copiaBase = null; pon(KBASE, null); marcaSync(false);
+      canalWeb = canalNuevo(); misCanales.clear(); misCanales.add(canalWeb); pon(KCANALES, null); // quien use después este equipo no ve el chat ni los pedidos de la persona anterior
+      const despide = (async () => { for (const t0 = Date.now(); enVuelo && Date.now() - t0 < 12e3;) await new Promise((r) => { setTimeout(r, 50); }); /* lo que ya iba en camino, primero */ if (queda) await manda('estado', 'PUT', queda).catch(() => {}); await manda('salir', 'POST').catch(() => {}); /* sin conexión: caducará sola */ })();
+      await Promise.race([despide, new Promise((r) => { setTimeout(r, 4000); })]); try { await bajaYa(true); } catch { /* ya está limpio */ } },
     cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)
     ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },
     estadoPlan(id, estado) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl || pl.estado === estado) return; pl.estado = estado; pl[`ts_${estado}`] = Date.now(); mover(`Plan ${pl.nombre} (${pl.cliente.nombre}): ${({ nuevo: 'por escribirle', contacto: 'ya hablando con el cliente', entregado: 'plan entregado' })[estado] || estado}`, { tipo: 'estado', pedido: pl.pedido }); cambio(); },

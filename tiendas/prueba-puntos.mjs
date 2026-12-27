@@ -8,7 +8,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless:
 const errs = []; p.on('pageerror', (x) => errs.push(x.message));
 let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}`); };
 await p.goto(`${base}/propuestas/aj7/`, { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' });
-const anade = (id) => p.evaluate((id) => { const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); }, id);
+const anade = (id) => p.evaluate((id) => { const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); document.querySelector('.ficha [data-add]')?.click(); }, id);
 const abreCarro = () => p.evaluate(() => document.getElementById('carroBtn')?.click() || document.querySelector('[data-abre-carro]')?.click());
 // sin cuenta: solo informa
 await anade('p396'); await e(500);

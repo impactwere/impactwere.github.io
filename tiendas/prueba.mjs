@@ -62,7 +62,7 @@ for (const [ruta, c] of TIENDAS.filter(([r]) => !solo.length || solo.some((s) =>
   ok(despues.chat >= 1, 'el asistente confirma el pedido por el chat');
   await p.evaluate(() => document.querySelector('[data-cierra-modal]').click()); await espera(200);
   // asistente
-  await p.evaluate(() => scrollTo(0, 0)); await espera(300); await p.click(await p.$('.en-portada') ? '.hero [data-abre-chat]' : '#chatBtn'); await espera(300);
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await espera(300); /* sin el desplazamiento suave: a medio camino, en el sitio del botón hay otra cosa */ await p.click(await p.$('.en-portada') ? '.hero [data-abre-chat]' : '#chatBtn'); await espera(300);
   const decir = async (t) => { await p.type('#chatTexto', t); await p.keyboard.press('Enter'); await espera(300); return p.$eval('#chatCuerpo', (e) => [...e.querySelectorAll('.m.out')].at(-1).innerText); };
   ok(c.re.test(await decir(c.pregunta)), 'el asistente contesta por un producto con precio y stock');
   if (c.objetivo) ok(/•/.test(await decir(c.objetivo)), 'recomienda según el objetivo');

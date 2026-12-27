@@ -23,6 +23,7 @@
   const dispositivo = () => { const u = navigator.userAgent; return `${/Mobile|Android|iPhone/.test(u) ? 'Móvil' : 'Ordenador'} · ${/Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador'}`; };
   function registra(correo, resultado) {
     if (!['ok', 'fallo', 'bloqueado', 'invitado', 'copia-restaura'].includes(resultado)) window.TO?.cuentaLog?.(`Portal: ${(RES[resultado] || [resultado])[0].toLowerCase()}`, { correo, disp: dispositivo() }); /* con servidor, lo que hace el portal queda en el servidor; las entradas las apunta él */
+    if (window.TO?.servidor?.().api) { localStorage.removeItem(LOG); return; } /* con servidor, los accesos están en el servidor: en este equipo no se queda la lista de correos de quien entra */
     const l = leer(LOG) || semillaLog(); l.unshift({ ts: Date.now(), correo, resultado, disp: dispositivo() }); localStorage.setItem(LOG, JSON.stringify(l.slice(0, 40)));
   }
   // con servidor, «Accesos al panel» sale de lo que apunta el servidor (todas las personas y equipos), nunca de ejemplos
@@ -123,7 +124,7 @@
       caja.addEventListener('click', async (e) => { const a = e.target.closest('[data-cod]')?.dataset.cod; if (!a) return;
         if (a === 'volver') { d.remove(); document.body.classList.remove('con-acceso'); pantalla(); return; }
         if (r0.demo) { r0.demo = nuevoDemo(); caja.querySelector('#accDemo b').textContent = r0.demo; f2.codigo.value = ''; f2.codigo.focus(); m2('Código nuevo generado. El anterior ya no vale.', 'ok'); return; }
-        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave }); b.disabled = false;
+        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave, anterior: r0.paso2 }); b.disabled = false;
         if (r.paso2) { r0 = r; f2.codigo.value = ''; f2.codigo.focus(); m2(`Te hemos enviado un código nuevo a ${r.enviadoA}. El anterior ya no vale.`, 'ok'); } else m2(r.msg || 'No se ha podido enviar otro código.'); });
       f2.addEventListener('submit', async (e) => { e.preventDefault(); const cod = f2.codigo.value.trim(); if (!/^\d{6}$/.test(cod)) { m2('Escribe las 6 cifras del código.'); f2.codigo.focus(); return; }
         const b = f2.querySelector('.acc-entrar'); if (b.disabled) return; b.disabled = true; b.textContent = 'Comprobando…';

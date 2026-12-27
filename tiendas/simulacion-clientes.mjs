@@ -11,7 +11,7 @@ const p = await b.newPage(); await p.setViewport({ width: 1366, height: 860 }); 
 await p.goto('http://localhost:8766/propuestas/aj7/', { waitUntil: 'networkidle0' }); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() })); }); await p.reload({ waitUntil: 'networkidle0' }); await e(500);
 let fallos = 0; const fallo = (u, t) => { fallos++; console.log(`✗ cliente ${u}: ${t}`); };
 const ev = (f, ...a) => p.evaluate(f, ...a); const clic = (sel) => ev((s) => { const x = document.querySelector(s); if (x) x.click(); return !!x; }, sel);
-const boton = (ds) => ev((ds) => { const x = document.createElement('button'); Object.assign(x.dataset, ds); x.hidden = true; document.body.append(x); x.click(); x.remove(); }, ds);
+const boton = (ds) => ev((ds) => { const x = document.createElement('button'); Object.assign(x.dataset, ds); x.hidden = true; document.body.append(x); x.click(); x.remove(); if (ds.add) document.querySelector('.ficha [data-add]')?.click(); }, ds); // si lleva sabor o talla se abre su ficha: se queda con el que viene marcado
 const envia = (id, v) => ev((id, v) => { const f = document.getElementById(id); if (!f) return false; for (const [k, x] of Object.entries(v)) { const el = f.elements[k]; if (!el) continue; if (el.type === 'checkbox') el.checked = x; else el.value = x; } f.requestSubmit(); return true; }, id, v);
 const NOM = ['Ana', 'Luis', 'Marta', 'Jorge', 'Sara', 'Pablo', 'Elena', 'Diego', 'Nuria', 'Iván', 'Clara', 'Raúl'];
 const resumen = { pedidos: 0, planes: 0, regalos: 0, favs: 0, avisos: 0, cambiosCorreo: 0, cambiosClave: 0, pagos: {} };

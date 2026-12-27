@@ -239,7 +239,7 @@ caso('h30a', 'si hago un pedido de 60 € cuantos puntos son', /60 puntos/);
 caso('h30b', 'con 120 puntos q me puedo llevar', /Barrita proteica/, /10 € de descuento\* \(/);
 caso('h30b', 'tengo 60 puntos me llega para algo', /Te faltan 40/);
 caso('h30c', 'cuantos puntos dais por euro', /1 punto por euro/);
-caso('h30d', 'mi pedido es el AJ-9999 y no llega', /Hablar con nosotros/);
+caso('h30d', 'mi pedido es el AJ-9999 y no llega', /No encuentro el pedido[\s\S]*949 028 282[\s\S]*info@aj7fitness\.com/, /Hablar con nosotros/); /* el botón «Hablar con nosotros» ya no existe */
 // devoluciones sin perder el hilo, presupuesto con seguimiento y preguntas sueltas (6-12-2026, tercera ronda con Haiku)
 caso('h31a', 'abri el bote de proteina y no me gusta el sabor, puedo devolverlo?', /ya abierto no se puede devolver/, /barritas proteicas/);
 caso('h31a', 'cuantos dias tengo para devolverlo', /14 días/, /primero de la lista/);

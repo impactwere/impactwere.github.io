@@ -37,6 +37,12 @@ def _aviso_demo(c):
     return (f'<p class="lg-demo"><b>Tienda de ejemplo de ImpactWere.</b> {nom} es un negocio inventado y estos textos legales son un modelo: los datos de '
             f'la empresa, los productos y los pedidos no son reales y aquí no se compra nada. El titular de esta web es ImpactWere ({ley}).</p>')
 
+# el correo y el teléfono de un negocio de verdad se pueden pulsar; los de las tiendas de ejemplo son inventados y no llevan a ningún sitio
+def _correo(c): m = e(c.get("email", "")); return f'<a href="mailto:{m}">{m}</a>' if m and c.get("propuesta") else m
+def _tel(c):
+    t = e(c.get("telefono", "")); n = "".join(x for x in t if x.isdigit())
+    return f'<a href="tel:+34{n}">{t}</a>' if len(n) == 9 and c.get("propuesta") else t
+
 def _pagina(c, prof, titulo, cuerpo, actual):
     enlaces = [("aviso-legal.html", "Aviso legal"), ("privacidad.html", "Privacidad"), ("cookies.html", "Cookies"), ("condiciones.html", "Condiciones de compra"), ("desistimiento.html", "Desistir del contrato aquí")]
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == actual else ""}>{t}</a>' for h, t in enlaces)
@@ -45,7 +51,7 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob: https:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' data: blob:; frame-src https://www.google.com https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)} · {e(c["nombre"])}</title>
@@ -55,13 +61,14 @@ def _pagina(c, prof, titulo, cuerpo, actual):
 <link rel="stylesheet" href="{prof}tiendas/motor/legal.css">
 </head>
 <body>
+<a class="lg-saltar" href="#contenido">Saltar al contenido</a>
 <header class="lg-cab"><a class="lg-marca" href="./">{logo}<span>{e(c["nombre"])}</span></a><a class="lg-volver" href="./">Volver a la tienda</a></header>
 <nav class="lg-nav" aria-label="Textos legales">{nav}</nav>
-<main class="lg-cuerpo"><h1>{e(titulo)}</h1><p class="lg-fecha">Última actualización: 23 de diciembre de 2026</p>
+<main class="lg-cuerpo" id="contenido" tabindex="-1"><h1>{e(titulo)}</h1><p class="lg-fecha">Última actualización: 26 de diciembre de 2026</p>
 {_aviso_demo(c)}
 {cuerpo}
 </main>
-<footer class="lg-pie"><span>{e(c["nombre"])} · {e(c["direccion"])}</span><span>{e(c.get("email", ""))}</span></footer>
+<footer class="lg-pie"><span>{e(c["nombre"])} · {e(c["direccion"])}</span><span>{" · ".join(x for x in (_correo(c), _tel(c) if c.get("propuesta") else "") if x)}</span></footer>
 <script src="{prof}tiendas/motor/cookies.js" defer></script>
 </body>
 </html>
@@ -105,7 +112,7 @@ def _pagos_txt(c):
 def paginas_legales(c, prof):
     titular, nif, reg = _datos(c)
     L = c.get("legal", {})  # cortafuegos / servidoresUE: solo se cuentan si de verdad se publica así
-    nom = e(c["nombre"]); dire = e(c["direccion"]); mail = e(c.get("email", "")); tel = e(c.get("telefono", ""))
+    nom = e(c["nombre"]); dire = e(c["direccion"]); mail = _correo(c); tel = _tel(c)
     env = c["envio"]; gr = f'{env["gratisDesde"]:.2f}'.replace(".", ",").replace(",00", ""); co = f'{env["coste"]:.2f}'.replace(".", ",")
     complementos = c.get("complementos", False)
     F = c.get("fidelidad") or {}
@@ -183,7 +190,10 @@ def paginas_legales(c, prof):
 <tr><td>carro-{e(c["id"])}, canje-{e(c["id"])}</td><td>Recordar lo que llevas en el carrito y el premio de puntos elegido</td><td>Técnica, propia (no necesita consentimiento)</td><td>Hasta que la borres</td></tr>
 <tr><td>tienda-{e(c["id"])}-v4 (y sus variantes -ficha, -canales, -sync)</td><td>Guardar en tu navegador la conversación con el asistente, tus pedidos de este dispositivo y, si entras en tu cuenta, tu sesión</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que la borres o cierres sesión</td></tr>
 {('<tr><td>cuenta-…, regalo-…</td><td>Mantener abierta tu sesión de cliente y recordar el regalo elegido</td><td>Técnica, propia (necesaria para el servicio que pides)</td><td>Hasta que cierres sesión</td></tr>' if c.get("cuentas") else '')}<tr><td>sesión del panel</td><td>Mantener la sesión del personal de la tienda</td><td>Técnica, propia</td><td>Hasta cerrar sesión</td></tr>
-<tr><td>cupon-{e(c["id"])}, pago-{e(c["id"])}, cu-int-{e(c["id"])}, cupon-intentos</td><td>Recordar el código de descuento que has escrito, los datos de la compra mientras vas al banco y vuelves, y frenar los intentos seguidos</td><td>Técnica, propia</td><td>El código, hasta que compres o lo quites; lo demás, hasta cerrar la pestaña</td></tr>
+<tr><td>cupon-{e(c["id"])}</td><td>Recordar el código de descuento que has escrito</td><td>Técnica, propia</td><td>Hasta que compres o lo quites</td></tr>
+<tr><td>compra-{e(c["id"])}</td><td>Guardar lo que has escrito en el formulario de compra (nombre, correo, teléfono y dirección) por si recargas la página o vas al banco y vuelves</td><td>Técnica, propia</td><td>Hasta que termines la compra, cierres sesión o cierres la pestaña</td></tr>
+<tr><td>pago-{e(c["id"])}</td><td>Saber qué compra estabas pagando en el banco, para no cobrártela dos veces. No lleva tus datos</td><td>Técnica, propia</td><td>Hasta que se sepa si el pago ha salido, y como mucho 24 horas</td></tr>
+<tr><td>cu-int-{e(c["id"])}, cupon-intentos</td><td>Frenar los intentos seguidos</td><td>Técnica, propia</td><td>Hasta cerrar la pestaña</td></tr>
 <tr><td>cookies-{e(c["id"])}</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
 {f'<tr><td>movil-{e(c["id"])}</td><td>Recordar si has añadido el icono de la tienda a tu móvil o has dicho «Ahora no»</td><td>Técnica, propia</td><td>90 días si dices que no; si lo añades, hasta que lo borres</td></tr>' if c.get("iconoMovil") else ""}{'<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>' if L.get('cortafuegos') else ''}
 {('<tr><td>Script de Google (accounts.google.com)</td><td>Solo si pulsas «Continuar con Google»: abre el inicio de sesión de Google</td><td>De terceros (Google), necesaria para lo que pides</td><td>Según la política de Google</td></tr>' if c.get("cuentas") else '')}{('<tr><td>Cloudflare Turnstile (challenges.cloudflare.com)</td><td>Solo si se hacen demasiados intentos: comprobar que eres una persona</td><td>De terceros (Cloudflare), técnica de seguridad</td><td>Lo que dura la comprobación</td></tr>' if srv else '')}
@@ -202,7 +212,7 @@ def paginas_legales(c, prof):
 <p>Añades los productos al carrito, rellenas tus datos, eliges envío y forma de pago y confirmas con el botón de pago. Antes de pagar ves el resumen con el precio total, los gastos de envío y los descuentos. Te enviamos la confirmación del pedido por correo, con estas condiciones. Puedes corregir cualquier dato antes de pagar con el botón «Volver».</p>
 <h2>Precios, cupones y pagos</h2>
 {('<h2>Regalo con cuenta</h2><p>Con una cuenta de cliente, en los pedidos de ' + str(c["cuentas"]["regaloDesde"]) + ' € o más (después de descuentos) eliges un regalo de la lista que aparece en el carrito, mientras haya existencias. El regalo no tiene valor en dinero ni se puede cambiar por otro producto; si devuelves el pedido, se devuelve también el regalo.</p>' if c.get("cuentas") else '')}
-<p>Todos los precios incluyen el IVA. Los gastos de envío se indican antes de pagar. Los códigos de descuento valen uno por pedido y no se suman a productos que ya estén de oferta, salvo que el código diga lo contrario. Puedes pagar con {_pagos_txt(c)}. Nunca vemos ni guardamos los datos de tu tarjeta.</p>
+<p>Todos los precios incluyen el IVA. Los gastos de envío se indican antes de pagar. Los códigos de descuento valen uno por pedido y no se suman a productos que ya estén de oferta, salvo que el código diga lo contrario. Puedes pagar con {_pagos_txt(c)}. {"Contra reembolso se paga en efectivo al repartidor, así que no está disponible en pedidos de 1.000 € o más: la ley no permite pagar esos importes en efectivo a un comercio (art. 7 de la Ley 7/2012). " if "reembolso" in c.get("pagos", []) else ""}Nunca vemos ni guardamos los datos de tu tarjeta.</p>
 <h2 id="envio">Envío y entrega</h2>
 <p>Enviamos{" a " + e(env["zona"]) if env.get("zona") else ""} con {e(env["empresa"])} en {e(env["plazo"])} desde que sale el pedido (los pedidos hechos antes de las 18:00 salen el mismo día laborable). Los pedidos por transferencia salen cuando recibimos el ingreso. Si eliges recogida en tienda, te avisamos cuando esté listo. El plazo máximo legal de entrega es de 30 días; si no pudiéramos cumplirlo, te avisaríamos y podrías cancelar el pedido con reembolso completo.</p>
 <h2>Derecho de desistimiento: 14 días</h2>
@@ -220,12 +230,12 @@ def paginas_legales(c, prof):
 <p>Estas condiciones se rigen por la ley española. Nada de lo que dicen limita los derechos que te da la ley como consumidor.</p>""", "condiciones.html")
 
     p["desistimiento.html"] = _pagina(c, prof, "Desistir del contrato y devoluciones", f"""
-<p class="lg-resumen">Tienes <b>14 días</b> desde que recibes el pedido para desistir sin dar explicaciones. Escribe tu nombre, el número de pedido y tu correo y pulsa «Confirmar desistimiento»: al momento te mandamos un acuse de recibo con lo que nos has comunicado, la fecha y la hora, y después te decimos cómo devolverlo. También puedes escribirnos a {mail}. Los productos precintados que se hayan abierto no se pueden devolver por motivos de salud e higiene, salvo que estén defectuosos.</p>
+<p class="lg-resumen">Tienes <b>14 días</b> desde que recibes el pedido para desistir sin dar explicaciones. Escribe tu nombre, el número de pedido y tu correo y pulsa «Confirmar desistimiento»: al momento te mandamos un acuse de recibo con lo que nos has comunicado, la fecha y la hora; después comprobamos el pedido y te decimos cómo devolverlo. También puedes escribirnos a {mail}. Los productos precintados que se hayan abierto no se pueden devolver por motivos de salud e higiene, salvo que estén defectuosos.</p>
 <form class="lg-form" id="fDesist" novalidate>
   <p class="lg-a">A la atención de {_ident(c, False)}, {dire}, {mail}:</p>
   <p>Por la presente comunico que desisto del contrato de compra de este pedido:</p>
   <div class="lg-dos"><label>Nombre y apellidos<input name="nombre" required autocomplete="name" maxlength="120"></label><label>Número de pedido<input name="pedido" required maxlength="30" placeholder="{e(c["prefijo"])}-1234"></label></div>
-  <label>Correo para el acuse de recibo<input name="correo" type="email" required autocomplete="email" maxlength="160"></label>
+  <label>Correo para el acuse de recibo (mejor el mismo de la compra)<input name="correo" type="email" required autocomplete="email" maxlength="160"></label>
   <label>Si solo devuelves una parte, dinos qué productos (opcional)<textarea name="productos" rows="2" maxlength="1000"></textarea></label>
   <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
   <p class="lg-nota">Usamos estos datos solo para gestionar tu devolución (más información en la <a href="privacidad.html">política de privacidad</a>).</p>
