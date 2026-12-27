@@ -21,8 +21,8 @@
   });
   addEventListener('pageshow', () => raiz.classList.remove('sin-calle'));   // al volver atrás, la página sigue como estaba
   // la foto de cada edificio se pide al acercarse a su enlace, para que esté puesta al llegar
-  const FOTO = { servicios: 'servicios', plantillas: 't-gimnasio', mantenimiento: 'mantenimiento', seguridad: 'seguridad', calidad: 'calidad', contratar: 'contratar', nosotros: 'nosotros' };
-  const dePie = matchMedia('(max-width:760px),(max-width:1100px) and (orientation:portrait)'), pedidas = new Set();
+  const FOTO = { servicios: 'servicios', plantillas: 't-gimnasio', mantenimiento: 'mantenimiento', seguridad: 'seguridad', calidad: 'calidad', nosotros: 'nosotros' };
+  const dePie = matchMedia('(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:1100px) and (orientation:portrait)'), pedidas = new Set();
   const pide = (a) => {
     const f = FOTO[a?.dataset?.p]; if (!f || pedidas.has(f)) return; pedidas.add(f);
     const r = `/render/barrio/${f}`, i = new Image(), s = document.createElement('source'); i.fetchPriority = 'low';
@@ -60,18 +60,6 @@
       va[cual]?.removeAttribute('aria-current'); cual = n; if (n < 0) return;
       va[n].setAttribute('aria-current', 'location');
       caja.scrollTo({ left: va[n].offsetLeft - (caja.clientWidth - va[n].offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
-    });
-  }
-
-  // ---------- las escenas que siguen a lo que se lee: los cerrojos de Seguridad y el local de Contratar ----------
-  for (const fig of q('[data-sigue]')) {
-    const pasos = q(fig.dataset.sigue); if (!pasos.length) continue;
-    const fotos = q('img', fig), pon1 = (n) => fotos.forEach((f, i) => f.classList.toggle('puesta', i === Math.min(n, fotos.length - 1)));
-    const mas = fotos.length > pasos.length ? 1 : 0;   // con una foto de más, la primera es «antes de empezar»
-    const [cuenta, dice] = q('figcaption > *', fig);
-    alBajar(() => { let n = -1; pasos.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .62) n = i; }); pon1(Math.max(0, n + mas));
-      // donde la cámara no acompaña (en el móvil se queda arriba), «1 de 7» no diría nada: se deja su rótulo
-      if (cuenta && n >= 0 && getComputedStyle(fig).position === 'sticky') { cuenta.textContent = `${n + 1} de ${pasos.length}`; dice.textContent = pasos[n].querySelector('h2,h3').textContent; }
     });
   }
 

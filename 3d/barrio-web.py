@@ -90,7 +90,12 @@ def casa_suelo(im, meta):
 
 
 TIENDAS = sorted(DE.glob('t-*.png'))
-SUELO = np.mean([b for f in TIENDAS for b in bordes(Image.open(f))], 0) if TIENDAS else None
+# si solo se rehacen unos pocos, la luz de la acera es la de los que ya están en la web (sin volver a medir los que se rehacen)
+_medidos = TIENDAS if len(TIENDAS) > 9 else [f for f in sorted(A.glob('t-*.webp')) if f.stem not in {x.stem for x in TIENDAS}]
+def _a_medida(f):
+    im = Image.open(f)
+    return im if len(TIENDAS) > 9 else im.resize(Image.open(TIENDAS[0]).size, Image.LANCZOS)
+SUELO = np.mean([b for f in _medidos for b in bordes(_a_medida(f))], 0) if TIENDAS else None
 
 
 def convierte(f):
@@ -138,7 +143,7 @@ if not (DE / 's-mantenimiento.png').exists():
 PPM, Z0, Z1 = 38, -.62, 7.7
 noche = Image.open(CALLE / 'noche1.avif').convert('RGBA')
 piezas = [('inicio', noche, 0, ANCHO, 0, 7.4), ('servicios', 's', 0, 0, 0, 16.2), ('plantillas', abre('t-gimnasio'), 0, 7, 0, 7)]
-piezas += [(k, 's', 0, 0, 0, w) for k, w in (('mantenimiento', 9.6), ('seguridad', 12.0), ('calidad', 9.6), ('contratar', 7.4), ('nosotros', 10.4))]
+piezas += [(k, 's', 0, 0, 0, w) for k, w in (('mantenimiento', 9.6), ('seguridad', 12.0), ('calidad', 9.6), ('nightwere', 7.4), ('nosotros', 10.4))]
 pie, x, css = Image.new('RGBA', (round(sum(p[5] for p in piezas) * PPM), round((Z1 - Z0) * PPM))), 0, []
 for nombre, im, centro, ancho, _, w in piezas:
     if im == 's':
@@ -151,7 +156,7 @@ for nombre, im, centro, ancho, _, w in piezas:
 CIELO = {'inicio': [(0, .26, 4.9, 4.9), (.26, 7.1, 5.33, 5.33), (7.1, 7.4, 4.9, 4.9)], 'servicios': [(0, .06, 4.86, 4.86), (15.92, 16.2, 4.86, 4.86)],
          'mantenimiento': [(0, .5, 5.16, 5.16), (9.02, 9.6, 5.16, 5.16)], 'seguridad': [(0, .76, 5.05, 5.36), (11.28, 12, 5.36, 5.05)],
          'calidad': [(0, .26, 5.79, 5.79), (.26, .56, 6.03, 6.03), (9.04, 9.32, 6.03, 6.03), (9.32, 9.6, 5.79, 5.79)],
-         'contratar': [(0, .29, 4.94, 4.94), (.29, .45, 5.31, 5.31), (6.98, 7.14, 5.31, 5.31), (7.14, 7.4, 4.94, 4.94)],
+         'nightwere': [(0, .42, 4.6, 4.6), (6.98, 7.4, 4.6, 4.6)],
          'nosotros': [(0, .29, 6.48, 6.48), (.29, .62, 6.71, 6.71), (9.8, 10.1, 6.71, 6.71), (10.1, 10.4, 6.48, 6.48)]}
 hueco, x = ImageDraw.Draw(tapa := Image.new('L', pie.size, 255)), 0
 for nombre, *_, w in piezas:

@@ -1,4 +1,4 @@
-/* Plantillas (plantillas.html). Diecisiete locales en fila, los de la calle: se pasea por ellos con el dedo, las flechas o el desplegable
+/* Plantillas (plantillas.html). Diecinueve locales en fila, los de la calle: se pasea por ellos con el dedo, las flechas o el desplegable
    y el del centro es el elegido. Todo lo de abajo se adapta a él:
    - la web entera (una captura y, si se puede, un paseo grabado) y, delante, la portada del móvil. Con el teléfono de pie, en su lugar,
      tres pantallas que se pasan con el dedo (.pantallas). Las dos flechas (.pl-otro) pasan a otro negocio sin subir a la calle;
@@ -12,13 +12,13 @@
   const info = $('plInfo'), mas = $('plMas'), foto = $('plWeb'), paseo = $('plPasea'), movil = $('plMovil'), cristal = $('plCristal'), sel = $('plSel');
   const v = $('plVideo'), panel = $('plPanel');
 
-  // ---------- los negocios: los 13 oficios (PLANTILLAS, en js/comun.js) y las 4 tiendas de ejemplo ----------
-  const MARCA = { gym: 'Atalaya', auto: 'Rotonda', rest: 'Casa Encina', pelu: 'Malva', este: 'Lirio', fisio: 'Henares', dental: 'Sonrisa Alcarria', vet: 'Huellas', clin: 'Alcarria', acad: 'Alcázar', opt: 'Mirada Clara', taller: 'Motor Henares', escuela: 'Pequeñines' };
+  // ---------- los negocios: los 15 oficios (PLANTILLAS, en js/comun.js) y las 4 tiendas de ejemplo ----------
+  const MARCA = { gym: 'Atalaya', auto: 'Rotonda', rest: 'Casa Encina', pelu: 'Malva', este: 'Lirio', fisio: 'Henares', dental: 'Sonrisa Alcarria', vet: 'Huellas', clin: 'Alcarria', acad: 'Alcázar', opt: 'Mirada Clara', taller: 'Motor Henares', escuela: 'Pequeñines', inmo: 'Portal 9', ases: 'Matriz' };
   const PUNTOS_TIENDA = ['Catálogo con buscador y categorías', 'Carrito y pago de prueba: no se cobra nada', 'Un asistente que recomienda y resuelve dudas', 'Panel de gestión con pedidos y stock'];
   const TIENDA = (ruta, nombre, marca, color) => ({ nombre, marca, color, tienda: true, clave: `tienda-${ruta}`, video: `tienda-${ruta}`, que: 'el escaparate, una compra pagada desde el móvil y el pedido en su panel, con el stock ya descontado', quien: 'Vende por la web y por WhatsApp del mismo almacén', palabra: 'tu tienda',
     web: `tiendas/${ruta}/`, panelUrl: `tiendas/${ruta}/gestion/`, captura: `previa/tienda-${ruta}`, puntos: PUNTOS_TIENDA });
   const N = {};
-  for (const k of ORDEN) { const p = PLANTILLAS[k]; N[k] = { ...p, marca: MARCA[k], clave: p.video, panelUrl: `${p.web}panel/`, captura: `previa/${p.video}`, puntos: p.puntos.map(([, x]) => x) }; }
+  for (const k of OFICIOS) { const p = PLANTILLAS[k]; N[k] = { ...p, marca: MARCA[k], clave: p.video, panelUrl: `${p.web}panel/`, captura: `previa/${p.video}`, puntos: p.puntos.map(([, x]) => x) }; }
   const TIENDAS = {
     suplementos: TIENDA('suplementos', 'Tienda de suplementos', 'Forja Nutrición', '--t-suple'),
     moda: TIENDA('moda', 'Tienda de moda', 'Lona & Hilo', '--t-moda'),
@@ -42,6 +42,8 @@
     opt: [['h01-02', '¿Están mis gafas?', 'Rosa · encargó progresivas hace 8 días', 'Contestar', 'Le contestas tú: sus gafas llegan el jueves'], ['h02-15', 'Revisión de vista', 'Manuel · pide graduarse el sábado', 'Darle hora', 'Manuel recibe su cita con el optometrista'], ['h01-11', 'Cita anulada', 'Viernes 17:30 · adaptación de lentillas', 'Ofrecer el hueco', 'Ofrecido a quien lo esperaba'], ['h01-16', 'Pregunta que el bot no supo', '«¿tenéis gafas de natación graduadas?»', 'Enseñar respuesta', 'Hecho: la próxima vez contesta él solo']],
     taller: [['h01-02', '¿Está mi coche?', 'Óscar · dejó el coche ayer para la revisión', 'Contestar', 'Le contestas tú: lo tiene listo a las 13:00'], ['h03-01', 'Presupuesto por aprobar', 'Seat Ibiza · pastillas y discos delanteros', 'Enviar presupuesto', 'El cliente lo recibe y lo acepta por el chat'], ['h01-11', 'Cita anulada', 'Martes 8:00 · cambio de aceite', 'Ofrecer el hueco', 'Ofrecido a quien lo esperaba'], ['h01-16', 'Pregunta que el bot no supo', '«¿me dejáis coche de sustitución?»', 'Enseñar respuesta', 'Hecho: la próxima vez contesta él solo']],
     escuela: [['h01-02', 'Ausencia', 'Familia de Lola · hoy no viene, tiene fiebre', 'Apuntar', 'Apuntado en el aula de Lola'], ['h02-15', 'Visita a la escuela', 'Familia de Leo · quiere verla el viernes', 'Darle hora', 'La familia recibe su visita confirmada'], ['h03-01', 'Duda del cheque guardería', 'Familia de Nora · pregunta cómo pedirlo', 'Contestar', 'Le contestas tú desde aquí'], ['h01-11', 'Plaza libre', 'Aula de 1 a 2 años · 1 plaza desde enero', 'Avisar a la lista', 'Aviso enviado a la primera familia de la lista']],
+    inmo: [['h01-02', 'Quiere hacer una oferta', 'Teresa · vio el ático del Olmo y ofrece 182.000 €', 'Llamarle', 'La llamas tú: el precio lo habla una persona'], ['h02-15', 'Visita nueva', 'Andrés · casa del Molino · sábado a las 11:00', 'Confirmar', 'Andrés recibe la dirección y la hora'], ['h01-11', 'Visita anulada', 'Jueves 18:00 · piso del Río · hueco libre', 'Ofrecer el hueco', 'Ofrecido a quien quería verlo'], ['h01-16', 'Pregunta que el bot no supo', '«¿el garaje va incluido?» · 2 veces esta semana', 'Enseñar respuesta', 'Desde ahora lo contesta el bot']],
+    ases: [['h01-02', 'Carta de Hacienda', 'Rubén · le ha llegado un requerimiento', 'Llamarle', 'Le llamas tú: su caso lo ve una persona'], ['h02-15', 'Consulta nueva', 'Sonia · quiere darse de alta de autónoma', 'Darle hora', 'Sonia recibe su cita y qué papeles traer'], ['h01-11', 'Cita anulada', 'Martes 10:00 · declaración de la renta', 'Ofrecer el hueco', 'Ofrecido a quien esperaba cita'], ['h01-16', 'Pregunta que el bot no supo', '«¿lleváis comunidades de vecinos?» · 2 veces esta semana', 'Enseñar respuesta', 'Desde ahora lo contesta el bot']],
   };
   const AVISOS_TIENDA = {
     suplementos: [['h03-11', 'Pedido nuevo', 'Marcos · Isolate Zero y creatina · pagado con Bizum', 'Preparar', 'Marcos recibe: «Estamos preparando tu pedido»'], ['h03-10', 'Queda poco stock', 'Barritas, caja de 12 · quedan 2', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Duda de salud', 'Irene · toma medicación y pregunta por la cafeína', 'Contestar', 'Le contestas tú: lo de salud lo lleva una persona'], ['h03-01', 'Cambio pedido', 'Raúl · quiere chocolate en vez de vainilla', 'Aceptar', 'Raúl recibe cómo hacer el cambio']],
@@ -49,15 +51,15 @@
     perfumeria: [['h03-11', 'Pedido nuevo', 'Laura · Rosa de Damasco, para regalo · pagado con tarjeta', 'Preparar', 'Laura recibe: «Estamos envolviendo tu pedido»'], ['h03-10', 'Queda poco stock', 'Neroli de Sevilla, 50 ml · quedan 2', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Alergia en una consulta', 'Carmen · alérgica a la lavanda, duda entre dos perfumes', 'Contestar', 'Le contestas tú: lo de salud lo lleva una persona'], ['h01-07', 'Han llegado las muestras', 'Estuche de seis · 3 clientas lo esperaban', 'Avisar a las 3', '3 avisos enviados']],
     alimentacion: [['h03-11', 'Pedido nuevo', 'Jorge · lote Picoteo y miel · envío refrigerado', 'Preparar', 'Jorge recibe: «Estamos preparando tu pedido»'], ['h03-10', 'Queda poco stock', 'Queso de cabra con pimentón · quedan 3', 'Reponer', 'Apuntado para el próximo pedido al proveedor'], ['h01-02', 'Alergia en una consulta', 'Marta · celíaca, pregunta por los embutidos', 'Contestar', 'Le contestas tú: lo de salud lo lleva una persona'], ['h02-15', 'Pedido grande', '12 lotes para una empresa · pide factura', 'Contestar', 'Le contestas desde aquí y le llega por el mismo chat']],
   };
-  for (const k of ORDEN) N[k].tareas = T(k, AVISOS[k]);
+  for (const k of OFICIOS) N[k].tareas = T(k, AVISOS[k]);
   for (const k of Object.keys(TIENDAS)) N[k].tareas = T(k, AVISOS_TIENDA[k]);
-  const LISTA = [...ORDEN, ...Object.keys(TIENDAS)];
+  const LISTA = [...OFICIOS, ...Object.keys(TIENDAS)];
   const t2s = (t) => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-  const una = (n) => `${/^(clínica|academia|autoescuela|peluquería|perfumería|óptica|escuela|tienda|estética|fisioterapia|veterinaria)/i.test(n.nombre) ? 'una' : 'un'} ${n.nombre.toLowerCase()}`;
+  const una = (n) => `${/^(clínica|academia|autoescuela|peluquería|perfumería|óptica|escuela|tienda|inmobiliaria|asesoría|estética|fisioterapia|veterinaria)/i.test(n.nombre) ? 'una' : 'un'} ${n.nombre.toLowerCase()}`;
 
-  // ---------- la fila: 17 locales y, a los lados, tres repetidos para que la calle no se acabe ----------
+  // ---------- la fila: 19 locales y, a los lados, tres repetidos para que la calle no se acabe ----------
   const REP = 3, locales = [...fila.children], pone = (g, ks) => `<optgroup label="${g}">${ks.map((k) => `<option value="${k}">${esc(N[k].nombre)}</option>`).join('')}</optgroup>`;
-  sel.innerHTML = pone('Plantillas', ORDEN) + pone('Tiendas online', Object.keys(TIENDAS));
+  sel.innerHTML = pone('Plantillas', OFICIOS) + pone('Tiendas online', Object.keys(TIENDAS));
   let actual = null, reloj = 0;
   const centro = (i) => locales[i].offsetLeft - (fila.clientWidth - locales[i].offsetWidth) / 2;
   const delCentro = () => Math.round((fila.scrollLeft + fila.clientWidth / 2) / locales[0].offsetWidth - .5);

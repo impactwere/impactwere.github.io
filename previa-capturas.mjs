@@ -14,7 +14,7 @@ import { requiere, espera } from './pruebas/barrido.mjs';
 
 const [BASE, AQUI, ...resto] = process.argv.slice(2);
 const video = resto.includes('--video'), soloMovil = resto.includes('--movil'), solo = resto.filter((x) => !x.startsWith('--'));
-const OFICIOS = ['gimnasio', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela-infantil'];
+const OFICIOS = ['gimnasio', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela-infantil', 'inmobiliaria', 'asesoria'];
 const WEBS = [...OFICIOS.map((o) => [o, `${BASE}/oficios-web/${o}/`]), ['dental', `${BASE}/dental-web/`], ['autoescuela', `${BASE}/autoescuela-web/`],
   ...['suplementos', 'moda', 'perfumeria', 'alimentacion'].map((t) => [`tienda-${t}`, `${AQUI}/tiendas/${t}/`])].filter(([n]) => !solo.length || solo.includes(n));
 const chrome = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find((x) => fs.existsSync(x));
@@ -24,7 +24,7 @@ const webp = (de, a, ancho) => execFileSync('python', ['-c', `import sys;from PI
 const abre = async (url, w, h, movil) => {
   const p = await nav.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: movil ? 2 : 1, isMobile: movil, hasTouch: movil });
   if (movil) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);   // así las escenas ancladas se ven seguidas, sin huecos
-  await p.goto(url, { waitUntil: 'load', timeout: 60000 }); await p.evaluate(() => document.fonts.ready); await espera(1200);
+  await p.goto(url, { waitUntil: 'load', timeout: 60000 }); await p.evaluate(() => document.fonts.ready); await espera(url.includes("asesoria") ? 7000 : 1200);   // en Matriz, los tiques tienen que caer
   // se quita lo que taparía la web: el aviso de cookies de las tiendas y el juego de graduar la vista de la óptica
   await p.evaluate(() => { for (const b of document.querySelectorAll('button, a')) if (/^(rechazar opcionales|ya lo veo bien)$/i.test(b.textContent.trim())) b.click(); document.activeElement?.blur(); }); await espera(900); return p;
 };
