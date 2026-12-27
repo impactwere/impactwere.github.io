@@ -36,8 +36,8 @@
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 3200); };
 
   // ---------------------------------------------------------------- catálogo
-  function lista() {
-    const base = C.productos.filter((p) => enCat(p, F.cat) && (!F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!F.sabor || window.TO.tieneSabor(p, F.sabor)) && (!F.max || p.precio <= F.max) && (!F.min || p.precio >= F.min) && (!F.oferta || p.antes));
+  function lista(todasMarcas) {
+    const base = C.productos.filter((p) => enCat(p, F.cat) && (todasMarcas || !F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!F.sabor || window.TO.tieneSabor(p, F.sabor)) && (!F.max || p.precio <= F.max) && (!F.min || p.precio >= F.min) && (!F.oferta || p.antes));
     const texto = (p) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')} ${(p.variantes?.opciones || []).join(' ')}${' '}${window.TO.catDe(p)?.nombre || ''}`);
     const busca = (q) => base.filter((p) => !q || q.split(' ').every((w) => texto(p).includes(w.replace(/e?s$/, '')) || texto(p).includes(w)));
     let q = norm(F.q); let l = busca(q);
@@ -96,7 +96,7 @@
   }
   function pintaMarcas() {
     const el = $('marcas'); if (!el) return;
-    const base = C.productos.filter((p) => enCat(p, F.cat) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)));
+    const qc = F.qCorregida; const base = lista(true); F.qCorregida = qc; // cuántos hay de cada marca en lo que se está viendo: con una búsqueda puesta decía «6» y al pulsar salían 0
     const n = {}; for (const p of base) if (p.marca) n[p.marca] = (n[p.marca] || 0) + 1;
     const l = Object.entries(n).filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]).slice(0, 9);
     el.hidden = l.length < 2 && !F.marca;
@@ -715,6 +715,8 @@
       <div class="acciones"><button type="button" class="enlace" data-paso="2">Volver</button><button class="btn grande" id="btnPagar">${etqPagar(D.pago, total)}</button></div></form>`;
     modal(`<div class="compra-m">${pasos}<div class="compra-g">${cuerpo}${resumen}</div></div>`, 'mTit', true); VJ?.avanza($('modal'));
   }
+  // lo escrito se recuerda mientras la página siga abierta: cerrar la compra sin querer y volver a entrar obligaba a escribirlo todo otra vez
+  document.addEventListener('input', (e) => { const n = e.target.name; if (e.target.closest?.('#fDatos') && ['nombre', 'email', 'tel', 'dir', 'cp', 'ciudad'].includes(n)) D[n] = e.target.value; });
   document.addEventListener('input', (e) => { const c = e.target.closest?.('#fDatos [aria-invalid]'); if (!c) return; c.removeAttribute('aria-invalid'); const er = document.getElementById('eDatos'); if (er) er.hidden = true; });
   // el botón final dice lo que va a pasar: con contra reembolso o transferencia no se paga ahora
   const etqPagar = (pago, total) => (pago === 'reembolso' ? `Comprar y pagar ${euro(total)} al recibirlo` : pago === 'transferencia' ? `Comprar y pagar ${euro(total)} por transferencia` : pago === 'tienda' ? `Comprar y pagar ${euro(total)} en tienda` : `Pagar ${euro(total)}`) /* el botón dice por sí solo que hay obligación de pago (TJUE C-249/21) */;

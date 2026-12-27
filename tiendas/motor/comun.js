@@ -78,9 +78,10 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const API = (typeof window !== 'undefined' && window.TIENDA_API) || null; let tSubida = null; let enVuelo = false; let nCambios = 0;
   // versión del servidor en la que se basa la copia local y si hay cambios sin subir (sobrevive a cerrar la app o recargar)
   const KSYNC = `${CLAVE}-sync`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
-  let ver = sync.ver || 0; let primera = true;
+  let ver = sync.ver || 0; let primera = true; let partida = null; // la última copia que dio el servidor, tal cual: si él ya no la recuerda, se le manda para que sepa qué se ha cambiado aquí
   // con servidor, cada visitante solo recibe lo suyo: su sesión (ficha firmada) y sus canales de chat (uno por dispositivo)
   const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; const pon = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* nada */ } };
+  if (API && ver && !sync.sucio) partida = lee(CLAVE); // al recargar sin nada pendiente, lo guardado es justo lo último que dio el servidor (y si no hay novedades, él no lo repite)
   const KFICHA = `${CLAVE}-ficha`; const KCANALES = `${CLAVE}-canales`; let fichaSes = (API && lee(KFICHA)) || '';
   const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { const az = new Uint8Array(26); (globalThis.crypto || {}).getRandomValues?.(az); /* 26 caracteres en base 36: unos 134 bits */ c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
@@ -91,7 +92,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
   function marcaSync(sucio) { sync = { ver, sucio }; try { localStorage.setItem(KSYNC, JSON.stringify(sync)); } catch { /* nada */ } }
   const conectado = { ok: !API, ultima: 0 };
-  function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
+  function adopta(nuevo) { partida = JSON.stringify(nuevo); E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
   function programaSubida() { nCambios++; clearTimeout(tSubida); tSubida = setTimeout(sube, 120); }
   async function sube() {
     tSubida = null; if (E && E.soloLectura) return; // cuenta de revisión: nada de lo que se toque aquí sube al servidor
@@ -99,12 +100,12 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (primera && !ver) { await baja(); if (primera) { tSubida = setTimeout(sube, 3000); return; } } // un navegador nuevo primero lee la tienda: sus datos de ejemplo no se suben a una tienda de verdad
     enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
     try {
-      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
-      const d = await r.json(); caducada(d);
+      const manda = (mas) => fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, sabe: 1, ...mas, E: JSON.parse(enviado) }) });
+      let r = await manda(); let d = await r.json(); if (r.status === 409 && d.falta === 'partida') { r = await manda({ partida: partida ? JSON.parse(partida) : null }); d = await r.json(); } caducada(d);
       if (r.status === 428 && d.humano) { humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
       if ((r.status === 409 || r.status === 429) && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
       if (!r.ok) throw new Error(d.error || r.status); humanoTok = null; if (d.ficha) ponFicha(d.ficha); /* contraseña o correo cambiados: las demás sesiones se cierran y esta sigue con un pase nuevo */ ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
-      if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
+      if (d.E) partida = JSON.stringify(d.E); if (n === nCambios && partida !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
     } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
   }
   async function baja() {
@@ -398,7 +399,10 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const B = (texto, botones = []) => ({ texto: limpiaEquipo(rellena(texto)) || 'Cuéntame un poco más y te ayudo 🙂', botones: botones.filter(([id]) => id !== 'm_humano') });
   const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
   const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
-  function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t)) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
+  // está dando sus datos (correo o teléfono) o comprando, no preguntando qué se hace con ellos
+  const daDatos = (t) => /\b(\d{9}|\d{3} \d{3} \d{3}|\d{3} \d{2} \d{2} \d{2})\b/.test(t) && !/\b(borr\w*|elimin\w*|baja|guard\w*|vend\w*|us[ao]is|proteccion|rgpd|privacidad)\b/.test(t);
+  const compraYa = (t) => /\b(quiero|quisiera|querria|me gustaria|necesito) (comprar\w*|pedir\w*|encargar\w*|llevarme|hacer un pedido)\b/.test(t);
+  function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t) && !(k === 'mis datos' && (daDatos(t) || compraYa(t) || /\bmis datos (son )?[a-z]+ [a-z]+ \d/.test(t)))) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
   let frecCache = null, frecDe = null;
   const frecClave = () => { if (frecDe !== C.productos) { frecCache = {}; for (const p of C.productos) for (const k of new Set((p.claves || []).map(norm))) frecCache[k] = (frecCache[k] || 0) + 1; frecDe = C.productos; } return frecCache; };
   function buscarProducto(t) {
@@ -1157,6 +1161,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     // 4) pedidos y reclamaciones
     const ordenApartar = /\b(apart\w*|reserv\w*)\b/.test(t) && !/\b(como|cuanto|cuantos|tiempo|dias|horas|hasta cuando|se puede|podeis|puedo)\b/.test(t); // «apártame ese»: es una orden, no una pregunta frecuente
     let faq = ordenApartar ? null : mejorFaq(t);
+    // deja sus datos para que le hagamos el pedido por el chat: se le dice dónde se compra (y que aquí no hace falta mandarlos)
+    if (!ordenApartar && daDatos(t) && /\b(calle|avda|avenida|plaza|paseo|bulevar|codigo postal)\b/.test(t) && !/\b(aj ?\d{3,}|mi pedido|avis\w+|factura|cambi\w+|al por mayor)\b/.test(t)) {
+      const pe = buscarProducto(t) || (['prod', 'var'].includes(s.ultimo) ? prodCfg(s.prod) : null); if (pe) { s.prod = pe.id; s.ultimo = 'prod'; } guardar();
+      return B(`Por el chat no hacemos pedidos, así que no hace falta que me mandes tus datos 🙂 Para comprar${pe ? ` *${pe.nombre}* (${euro(pe.precio)})` : ''}: pulsa «Añadir al carrito», abre el carrito (arriba) y dale a «Tramitar pedido». Ahí escribes tus datos y eliges envío a casa o recoger en la tienda, y cómo pagar${C.pagos.includes('reembolso') ? ' (también al recibirlo)' : ''}.`, pe && stock(pe.id) > 0 ? [[`ver_${pe.id}`, 'Ver el producto']] : undefined);
+    }
     if (C.bot.envios && /\b(cuanto tarda|cuantos dias tarda|cuando llega|cuando me llega|plazo de envio|tarda el envio|tarda en llegar)\b/.test(t) && /\benvi(o|os|ar|armelo|armela)\b/.test(t) && !/\b(reembolso|devolucion|devolver|bizum|transferencia|notar\w*|efecto)\b/.test(t) && !/\b(aj ?\d{3,}|mi pedido|mi paquete|el pedido que hice|ya he pedido|ya pedi|ya lo pedi|lo pedi)\b/.test(t)) { /* con su pedido ya hecho va al seguimiento, no al plazo general */ const pe = buscarProducto(t); if (pe) { s.prod = pe.id; s.ultimo = 'prod'; } guardar(); return B(`${pe ? `*${pe.nombre}*: ${euro(pe.precio)} · ${stock(pe.id) > 0 ? 'en stock' : 'agotado ahora'}.\n\n` : ''}${C.bot.envios}`); } /* «me llevo X, ¿cuánto tarda el envío?»: el plazo, no la explicación del producto */
     { const my = t.replace(/\b(dos|tres|cuatro|cinco|seis)\b/g, (w) => ({ dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 })[w]).match(/^(?:y |y si son |y si fueran |y si fuesen |y si pido |y con |y para )?(\d{1,3})(?: unidades| botes| uds)?\s*\??$/); const pu = s.totalDe && Date.now() - (s.totalTs || 0) < 15 * 60e3 && prodCfg(s.totalDe);
       const ltot = !pu && my && (s.totalLista || []).length && Date.now() - (s.totalTs || 0) < 15 * 60e3 ? s.totalLista.map(prodCfg).filter(Boolean) : null; if (ltot && Number(my[1]) >= 1) { const n = Number(my[1]); s.totalTs = Date.now(); guardar(); return B(`${n} unidades, según cuál elijas:\n${ltot.map((x) => `• *${x.nombre}*: ${n} × ${euro(x.precio)} = *${euro(n * x.precio)}*`).join('\n')}\nEl envío es gratis desde 29,90 € (si no, 5,50 €).`); } /* «¿y 3?» después de un total: recalcula (C0913) */

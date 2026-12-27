@@ -1295,3 +1295,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (forced-colors:active){button,.btn{border:1px solid ButtonText}button svg,.btn svg{color:ButtonText}.ico{forced-color-adjust:none;background-color:ButtonText!important}} /* alto contraste de Windows: los botones conservan su borde y sus dibujos */
 #carroPie [data-comprar]{margin-top:12px}
 .ficha.f2 .ficha-img{width:100%}/* una foto pequeña no encoge el marco en el móvil */
+/* móvil tumbado: la cabecera ocupa casi un tercio del alto; se va al bajar */
+@media (orientation:landscape) and (max-height:480px){.cab{position:relative}}

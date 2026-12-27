@@ -1028,7 +1028,7 @@ body.app .pest button.sel{background:color-mix(in srgb,var(--marca) 10%,var(--ca
 .ev-c>input{font-weight:700}.ev-c>textarea{resize:vertical;line-height:1.4;min-height:38px}
 .ev-a{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ev-a button,.ed-mas button,.ed-etq button{border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.ed-mas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ed-mas-t{display:block;font-weight:700;font-size:13.5px;margin:4px 0 6px}.ed-mas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .ed-etq{display:grid;grid-template-columns:64px auto auto;justify-content:start;gap:8px;align-items:center}.ed-etq .btn-f{padding:8px 14px}.ed-etq-f{width:64px;height:64px;border-radius:9px;border:1px solid var(--linea);display:grid;place-items:center;overflow:hidden}.ed-etq-f img{width:100%;height:100%;object-fit:contain;background:#fff}
 .ed-nu{width:100%;border-collapse:collapse;font-size:13.5px}.ed-nu th{text-align:left;font-weight:600;padding:3px 8px 3px 0}.ed-nu td{padding:3px 0 3px 6px;width:27%}.ed-nu input{padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums}
 [hidden].campo,[hidden].grupo{display:none}
@@ -1052,3 +1052,6 @@ dialog.pide.usu-f{width:min(560px,calc(100vw - 28px));max-height:min(86dvh,760px
   /* en el móvil, de cada usuario se ve quién es y «Ver»; el resto está en su ficha */
   .usu-t{width:100%;table-layout:fixed}.usu-t th:not(:first-child):not(:last-child),.usu-t td:not(:first-child):not(:last-child):not([colspan]){display:none}.usu-t th:last-child{width:76px}.usu-t td:first-child{overflow-wrap:anywhere}.usu-t td.acc button{min-height:44px}
 }
+#toast.ver:has(.deshaz){pointer-events:auto}#toast .deshaz{flex:none;margin-left:auto;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:10px 6px;margin-block:-10px;min-height:40px;cursor:pointer}
+.cup-form .cup-tit{grid-column:1/-1;margin:0;font-size:15px}
+.uds-ll{display:block;margin:6px auto 0;border:0;background:none;color:var(--suave);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 6px;cursor:pointer}.uds-ll:hover{color:var(--tinta)}@media (max-width:760px){.uds-ll{min-height:40px;margin:0}}

@@ -25,8 +25,9 @@
     const caducado = (x) => x.caduca && Date.now() > new Date(`${x.caduca}T23:59:59`).getTime();
     return `<div class="bloque adm-cup"><div class="cup-cab"><div><h3>Códigos de descuento</h3><p class="intro">El cliente los escribe en el carrito. Vale uno por pedido.</p></div></div>
       <form id="fCuponAdm" class="cup-form" data-borrador="cupon" novalidate>
+        <h4 class="cup-tit">${cupEdit ? `Cambiar el código ${esc(cupEdit)}` : 'Código nuevo'}</h4>
         <label>Código<input name="codigo" value="${esc(c.codigo || '')}" maxlength="24" autocomplete="off" placeholder="VERANO10" required></label>
-        <label>Descuento<span class="con-ud"><input name="pct" type="number" min="1" max="90" step="1" value="${esc(c.pct ?? 10)}" inputmode="numeric"><span>%</span></span></label>
+        <label>Descuento<span class="con-ud"><input name="pct" type="number" min="1" max="90" step="1" value="${esc(c.pct ?? '')}" placeholder="10" inputmode="numeric"><span>%</span></span></label>
         <label>Solo para <small>(correo o teléfono, opcional)</small><input name="para" value="${esc(c.para || '')}" autocomplete="off" placeholder="Cualquier cliente"></label>
         <label>Usos máximos<input name="max" type="number" min="1" step="1" value="${esc(c.max || '')}" placeholder="Sin límite" inputmode="numeric"></label>
         <label>Caduca<input name="caduca" type="date" value="${esc(c.caduca || '')}"></label>
@@ -46,8 +47,11 @@
   function guardaCupon(f) {
     if (Number.isNaN(leeEuros(f.minimo.value))) { const e = $('cupErr'); e.textContent = 'El pedido mínimo no es un importe válido. Escríbelo así: 30 o 29,90.'; e.hidden = false; return; }
     const d = { codigo: f.codigo.value, pct: Math.round(Number(f.pct.value)), para: f.para.value.trim(), max: f.max.value ? Math.round(Number(f.max.value)) : null, caduca: f.caduca.value || null, minimo: leeEuros(f.minimo.value) || 0, acumulable: f.acumulable.checked, nota: f.nota.value.trim() };
+    if (!f.pct.value) { const e = $('cupErr'); e.textContent = f.codigo.value.trim() ? 'Escribe cuánto descuento hace, por ejemplo 10.' : 'Escribe el código y cuánto descuento hace.'; e.hidden = false; (f.codigo.value.trim() ? f.pct : f.codigo).focus(); return; }
     delete f.dataset.sucio; const err = TO.guardarCupon(d, cupEdit); if (err) { f.dataset.sucio = '1'; const e = $('cupErr'); e.textContent = err; e.hidden = false; return; }
-    toast(cupEdit ? `Cupón ${d.codigo.toUpperCase()} guardado.` : `Cupón ${d.codigo.toUpperCase()} creado: ya se puede usar en la tienda.`); cupEdit = null; window.ADMIN.repinta();
+    // se repite lo guardado: así se ve al momento si algo no era lo que se quería
+    const pide = [`−${d.pct} %`, d.minimo ? `desde ${euro(d.minimo)}` : '', d.max ? `${d.max} ${d.max === 1 ? 'uso' : 'usos'}` : '', d.caduca ? `hasta el ${fechaC(d.caduca)}` : '', d.para ? `solo ${d.para}` : ''].filter(Boolean).join(', ');
+    toast(`${d.codigo.toUpperCase()} ${cupEdit ? 'guardado' : 'creado'}: ${pide}.`); cupEdit = null; window.ADMIN.repinta();
   }
 
   // búsqueda: nombre, marca, categoría, sabores/tallas, palabras clave, descripción y referencia; aguanta faltas («protiena», «saucero»)
@@ -84,7 +88,7 @@
         <select id="ordenProd" class="sel-c" aria-label="Ordenar">${[['recientes', 'Recientes primero'], ['nombre', 'Nombre (A-Z)'], ['precio', 'Precio: de menor a mayor'], ['precio-desc', 'Precio: de mayor a menor'], ['stock', 'Menos stock primero']].map(([k, t]) => `<option value="${k}" ${orden === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <select id="fCatProd" class="sel-c" aria-label="Categoría"><option value="">Todas las categorías</option>${C.categorias.map((c) => `<option value="${esc(c.id)}" ${fCat === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
       <div class="filtros">${chips.map(([k, t]) => `<button class="chip ${filtro === k ? 'sel' : ''}" data-fprod="${k}">${t}</button>`).join('')}</div>
-      <p class="res-busca" aria-live="polite">${q || fMarca || fCat || filtro !== 'todos' ? `<b>${l.length}</b> ${l.length === 1 ? 'producto' : 'productos'}${q ? ` para «${esc(q)}»` : ''}${corregida ? ` · buscando «<b>${esc(corregida)}</b>» (corregido)` : ''} <button class="enl-limpia" data-adm="limpia-busca">Quitar filtros</button>` : `${T.length} productos en el catálogo`}</p>
+      <p class="res-busca" aria-live="polite">${q || fMarca || fCat || filtro !== 'todos' ? `<b>${l.length}</b> ${l.length === 1 ? 'producto' : 'productos'}${q ? ` para «${esc(q)}»` : ''}${corregida ? ` · buscando «<b>${esc(corregida)}</b>» (corregido)` : ''} <button class="enl-limpia" data-adm="limpia-busca">Quitar filtros</button>${!q && filtro === 'todos' && !!fCat !== !!fMarca ? ' <button class="enl-limpia" data-adm="rebaja-grupo">Rebajarlos todos</button>' : ''}` : `${T.length} productos en el catálogo`}</p>
       ${l.length ? `<div class="tabla"><table class="adm-t"><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">Stock</th><th>En la tienda</th><th></th></tr></thead><tbody>
       ${l.slice(0, limite).map(fila).join('')}</tbody></table></div>${l.length > limite ? `<p class="mas-p"><button data-adm="mas">Ver ${Math.min(60, l.length - limite)} más (quedan ${l.length - limite})</button></p>` : ''}`
       : `<div class="vacio">No hay productos con ese filtro.${q ? ' Prueba con otra palabra.' : ''}</div>`}`;
@@ -93,7 +97,7 @@
     const [c, tx] = estadoStock(p.id); const s = E().productos[p.id] || { stock: 0 };
     return `<tr class="${p.oculto ? 'oculto' : ''}"><td class="con-img"><span class="mini">${imagen(p)}</span><span><b>${esc(p.nombre)}</b><small>${esc([p.marca, nombreCat(p.cat)].filter(Boolean).join(' · '))}${p.nuevo ? ' · <em class="et">Novedad</em>' : ''}${p.destacado ? ' · <em class="et">Destacado</em>' : ''}${sinFoto(p) ? ' · <em class="et aviso">Sin foto</em>' : ''}</small></span></td>
       <td class="n"><b>${euro(p.precio)}</b>${p.antes ? `<small><s>${euro(p.antes)}</s> <span class="pill s-oferta">−${pct(p)} %</span></small>` : ''}</td>
-      <td class="n">${p.servicio ? '<small>Servicio</small>' : `<span class="uds-c"><button class="uds-b" data-a="menos" data-id="${esc(p.id)}" aria-label="Una menos de ${esc(p.nombre)}">−</button><input class="uds" type="number" min="0" step="1" inputmode="numeric" value="${s.stock}" data-uds="${esc(p.id)}" aria-label="Unidades de ${esc(p.nombre)}"><button class="uds-b" data-a="mas" data-id="${esc(p.id)}" aria-label="Una más de ${esc(p.nombre)}">+</button></span><div class="medidor ${c}"><i style="width:${Math.min(100, (s.stock / Math.max((s.minimo || 1) * 3, 1)) * 100)}%"></i></div><small class="st-${c}">${c === 'ok' ? 'en stock' : c === 'bajo' ? 'bajo mínimo' : tx.toLowerCase()} · aviso al quedar ${s.minimo ?? 0}${(() => { const n = E().espera.filter((x) => x.producto === p.id).length; return n ? ` · <b>${n} ${n === 1 ? 'espera' : 'esperan'}</b>` : ''; })()}</small>${s.stock > 0 ? `<button class="sin-st" data-adm="sin-stock" data-id="${esc(p.id)}" title="Dejar a 0 unidades">Poner sin stock</button>` : ''}`}</td>
+      <td class="n">${p.servicio ? '<small>Servicio</small>' : `<span class="uds-c"><button class="uds-b" data-a="menos" data-id="${esc(p.id)}" aria-label="Una menos de ${esc(p.nombre)}">−</button><input class="uds" type="number" min="0" step="1" inputmode="numeric" value="${s.stock}" data-uds="${esc(p.id)}" aria-label="Unidades de ${esc(p.nombre)}"><button class="uds-b" data-a="mas" data-id="${esc(p.id)}" aria-label="Una más de ${esc(p.nombre)}">+</button></span><button class="uds-ll" data-a="llega" data-id="${esc(p.id)}" aria-label="Han llegado unidades de ${esc(p.nombre)}">Han llegado…</button><div class="medidor ${c}"><i style="width:${Math.min(100, (s.stock / Math.max((s.minimo || 1) * 3, 1)) * 100)}%"></i></div><small class="st-${c}">${c === 'ok' ? 'en stock' : c === 'bajo' ? 'bajo mínimo' : tx.toLowerCase()} · aviso al quedar ${s.minimo ?? 0}${(() => { const n = E().espera.filter((x) => x.producto === p.id).length; return n ? ` · <b>${n} ${n === 1 ? 'espera' : 'esperan'}</b>` : ''; })()}</small>${s.stock > 0 ? `<button class="sin-st" data-adm="sin-stock" data-id="${esc(p.id)}" title="Dejar a 0 unidades">Poner sin stock</button>` : ''}`}</td>
       <td><button class="interr" role="switch" aria-checked="${!p.oculto}" data-adm="visible" data-id="${esc(p.id)}" aria-label="${p.oculto ? 'Mostrar' : 'Ocultar'} ${esc(p.nombre)} en la tienda"><i></i><span>${p.oculto ? 'Oculto' : 'Visible'}</span></button></td>
       <td class="acc">${!p.servicio && c !== 'ok' ? `<button class="llega" data-a="llega" data-id="${esc(p.id)}">Ha llegado</button>` : ''}<a class="enl" href="${C._tienda || './'}#p=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" ${p.oculto ? 'hidden' : ''}>Ver</a><button class="p" data-adm="editar" data-id="${esc(p.id)}">Editar</button></td></tr>`;
   }
@@ -143,7 +147,7 @@
           <fieldset class="grupo" id="edOpc"><legend>Sabores, tallas o formatos</legend>
             <label class="campo">¿Qué elige el cliente?<select name="varNombre"></select></label>
             <div id="edVarsC" hidden><ul class="ed-vars" id="edVars"></ul>
-              <div class="ed-mas"><input name="varOps" autocomplete="off" placeholder="Escribe uno, o varios separados por comas" aria-label="Añadir opciones"><button type="button" data-adm="var-mas">Añadir</button></div></div>
+              <label class="ed-mas-t" for="edOps" id="edOpsT">¿Qué sabores hay?</label><div class="ed-mas"><input id="edOps" name="varOps" autocomplete="off" placeholder="Escribe uno, o varios separados por comas"><button type="button" data-adm="var-mas">Añadir</button></div></div>
           </fieldset>
           <details class="grupo ed-det"><summary>Más información del producto</summary>
             <label class="campo">Cómo se toma o se usa<textarea name="uso" rows="2" maxlength="700" placeholder="Ej.: 1 cacito con 250 ml de agua, después de entrenar"></textarea></label>
@@ -182,16 +186,17 @@
       if (e.target.name === 'varNombre') { pintaVars(); if (e.target.value && !vars.length) $('fProd').varOps.focus(); }
       if (e.target.type === 'file') e.target.value = ''; /* para poder elegir otra vez la misma foto */ if (e.target.name === 'url') { foto = e.target.value.trim(); previa(); } });
     dlg.addEventListener('submit', (e) => { e.preventDefault(); guarda(); });
+    dlg.addEventListener('cancel', (e) => { if (e.target !== dlg || !dlg.dataset.sucio) return; e.preventDefault(); cierra(); }); // Escape con cambios a medias
     // «actual» solo se fija al abrir: el aviso de cierre del navegador llega con retraso y podía borrar el producto en edición
   }
   function leeVar(li) { const v = vars[Number(li.dataset.var)]; if (!v) return; v.n = li.querySelector('[data-v=n]').value; v.info = li.querySelector('[data-v=info]').value; v.ag = !li.querySelector('[data-v=hay]').checked; li.classList.toggle('agot', v.ag); }
   function pintaVars() {
-    const f = $('fProd'); const t = f.varNombre.value; $('edVarsC').hidden = !t; if (!t) return; const min = t.toLowerCase();
+    const f = $('fProd'); const t = f.varNombre.value; $('edVarsC').hidden = !t; if (!t) return; const min = t.toLowerCase(); { const l = /[aeiou]$/.test(min) ? `${min}s` : `${min}es`; $('edOpsT').textContent = vars.length ? `Añadir más ${l}` : `¿Qué ${l} hay?`; }
     $('edVars').innerHTML = vars.map((v, i) => `<li data-var="${i}" class="${v.ag ? 'agot' : ''}">
       <label class="ev-foto" title="Foto de este ${esc(min)}">${v.foto ? `<img src="${esc(v.foto)}" alt="">` : '<span>+ foto</span>'}<input type="file" data-v="foto" accept="image/*" class="vh-i" aria-label="Foto de ${esc(v.n || min)}"></label>
       <div class="ev-c"><input data-v="n" value="${esc(v.n)}" maxlength="60" autocomplete="off" aria-label="Nombre">
         <textarea data-v="info" rows="1" maxlength="600" placeholder="Información solo de este ${esc(min)} (opcional)" aria-label="Información de ${esc(v.n || min)}">${esc(v.info)}</textarea>
-        <div class="ev-a"><label class="chk"><input type="checkbox" data-v="hay" ${v.ag ? '' : 'checked'}><span>Disponible</span></label>${i ? `<button type="button" data-adm="var-sube" data-i="${i}" aria-label="Mover ${esc(v.n)} hacia arriba">Mover arriba</button>` : ''}${v.foto ? `<button type="button" data-adm="var-sinfoto" data-i="${i}">Quitar foto</button>` : ''}<button type="button" data-adm="var-quita" data-i="${i}" aria-label="Quitar ${esc(v.n)}">Quitar</button></div></div></li>`).join('');
+        <div class="ev-a"><label class="chk"><input type="checkbox" data-v="hay" aria-label="${esc(v.n || min)}: disponible" ${v.ag ? '' : 'checked'}><span>Disponible</span></label>${i ? `<button type="button" data-adm="var-sube" data-i="${i}" aria-label="Mover ${esc(v.n)} hacia arriba">Mover arriba</button>` : ''}${v.foto ? `<button type="button" data-adm="var-sinfoto" data-i="${i}">Quitar foto</button>` : ''}<button type="button" data-adm="var-quita" data-i="${i}" aria-label="Quitar ${esc(v.n)}">Quitar</button></div></div></li>`).join('');
   }
   function masVars() { const f = $('fProd'); let rep = ''; for (const n of f.varOps.value.split(',').map((x) => x.trim()).filter(Boolean)) { if (vars.some((v) => norm(v.n) === norm(n))) { rep = n; continue; } vars.push({ n: n.slice(0, 60), foto: '', info: '', ag: false }); } f.varOps.value = ''; pintaVars(); previa(); if (rep) error(`«${rep}» ya estaba en la lista.`); }
   function pintaEtq() { $('edEtq').innerHTML = etiq ? `<img src="${esc(etiq)}" alt="Etiqueta">` : '<small>Sin foto</small>'; $('fProd').querySelector('[data-adm=quitar-etq]').hidden = !etiq; }
@@ -227,7 +232,7 @@
     foto = sinFoto(p) ? '' : (p.grande || p.img || ''); fotoIni = foto; fotosIni = { img: p.img || null, grande: p.grande || p.img || null }; f.url.value = /^https?:/.test(foto) ? foto : ''; /* la ruta interna de la foto no se enseña */
     f.querySelector('[data-adm=borrar]').hidden = !id; f.querySelector('[data-adm=duplicar]').hidden = !id;
     f.querySelector('[data-adm=borrar]').textContent = 'Eliminar'; delete f.querySelector('[data-adm=borrar]').dataset.seguro;
-    previa(); dlg.showModal(); dlg.querySelector('.ed-cuerpo').scrollTop = 0; (id ? f.precio : f.nombre).focus();
+    previa(); delete dlg.dataset.sucio; dlg.showModal(); dlg.querySelector('.ed-cuerpo').scrollTop = 0; (id ? f.precio : f.nombre).focus();
   }
   function leer() {
     const f = $('fProd'); const vs = vars.map((v) => ({ ...v, n: v.n.trim(), info: v.info.trim() })).filter((v) => v.n); const dic = (k) => { const o = {}; for (const v of vs) if (v[k]) o[v.n] = v[k]; return Object.keys(o).length ? o : null; }; const fotos = dic('foto'); const info = dic('info'); const agotadas = vs.filter((v) => v.ag).map((v) => v.n);
@@ -238,7 +243,10 @@
       variantes, uso: f.uso.value.trim(), ingredientes: f.ingredientes.value.trim(), ...(etiq !== etiqIni ? { etiqueta: etiq } : {}), ...($('edNutri').dataset.tocada ? { nutri: leeNutri() } : {}), objetivos: [...f.querySelectorAll('[name=obj]:checked')].map((x) => x.value),
       oculto: !f.visible.checked, destacado: f.destacado.checked, nuevo: f.nuevo.checked, ...(foto === fotoIni ? (actual ? {} : fotosIni) : { img: foto || null, grande: foto || null }) }; /* sin foto nueva no se toca: la miniatura y la grande pueden ser distintas */
   }
+  // cerrar con cambios sin guardar los tiraba sin decir nada: ahora se pregunta
+  async function cierra() { if (!dlg.dataset.sucio || await window.PIDE({ titulo: '¿Salir sin guardar?', texto: 'Has cambiado cosas de este producto y no se han guardado.', ok: 'Salir sin guardar' })) dlg.close(); }
   function previa() {
+    if (dlg) dlg.dataset.sucio = '1'; // todo lo que cambia algo pasa por aquí
     const d = leer(); if (d.stock == null) d.stock = Number($('fProd').stock.value) || 0; /* leer() no manda el stock si no se tocó: la vista previa lo necesita igual */ const img = foto || C.sinFoto;
     $('edFoto').innerHTML = img ? `<img src="${esc(img)}" alt="">` : '<span class="sec">Sin foto</span>';
     $('edFoto').classList.toggle('vacia', !foto);
@@ -284,6 +292,7 @@
     if (d.fprod) { filtro = d.fprod; limite = 60; window.ADMIN.repinta(); return true; }
     if (d.rapida != null) { const f = $('fProd'); const n = Number(d.rapida); const base = leeEuros(f.antes.value) || leeEuros(f.precio.value); if (!(base > 0)) return true;
       if (n) { f.antes.value = ponEuros(base); f.precio.value = ponEuros(Math.round(base * (1 - n / 100) * 100) / 100); } else if (f.antes.value) { f.precio.value = ponEuros(leeEuros(f.antes.value)); f.antes.value = ''; } previa(); return true; }
+    if (d.adm === 'rebaja-grupo') { const g = fCat ? `cat:${fCat}` : `marca:${fMarca}`; document.querySelector('#pest [data-p="ofertas"]')?.click(); const f = $('fRebaja'); if (f && [...f.ambito.options].some((o) => o.value === g)) { f.ambito.value = g; cuentaRebaja(); f.scrollIntoView({ block: 'center' }); f.pct.focus(); f.pct.select?.(); } return true; }
     if (!d.adm) return false;
     const a = d.adm;
     if (a === 'var-mas') { masVars(); $('fProd').varOps.focus(); return true; }
@@ -296,10 +305,10 @@
     if (a === 'cup-editar') { cupEdit = d.cod; window.ADMIN.repinta(); document.querySelector('#fCuponAdm [name=codigo]')?.focus(); return true; }
     if (a === 'cup-activo') { const x = TO.cupones().find((c) => c.codigo === d.cod); TO.guardarCupon({ ...x, activo: !x.activo }, x.codigo); toast(x.activo ? `Cupón ${x.codigo} desactivado.` : `Cupón ${x.codigo} activo.`); return true; }
     if (a === 'cup-borrar') { if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro?'; return true; } TO.borrarCupon(d.cod); toast(`Cupón ${d.cod} borrado.`); return true; }
-    if (a === 'sin-stock') { const p = TO.prodCfg(d.id); TO.ponerStock(d.id, 0); toast(`«${p.nombre}» sin stock: en la tienda sale agotado y se puede pedir aviso.`); return true; }
+    if (a === 'sin-stock') { const p = TO.prodCfg(d.id); TO.ponerStock(d.id, 0); toast(`«${p.nombre}» sin stock: en la tienda sale agotado y se puede pedir aviso.${p.variantes ? ` Si solo falta un ${p.variantes.nombre.toLowerCase()}, pulsa «Editar» y quítale «Disponible».` : ''}`); return true; }
     if (a === 'nuevo') abre(null);
     else if (a === 'editar') abre(d.id);
-    else if (a === 'cerrar') dlg.close();
+    else if (a === 'cerrar') cierra();
     else if (a === 'duplicar') { const id = actual; dlg.close(); abre(null, id); toast('Copia lista para editar: el stock no se copia, pon sus unidades antes de guardar.'); }
     else if (a === 'borrar') { if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Pulsa otra vez'; return true; } const p = TO.prodCfg(actual); TO.borrarProducto(actual); dlg.close(); toast(`«${p.nombre}» eliminado de la tienda.`); }
     else if (a === 'quitar-foto') { foto = ''; $('fProd').url.value = ''; previa(); }

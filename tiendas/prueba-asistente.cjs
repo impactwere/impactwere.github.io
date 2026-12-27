@@ -330,5 +330,11 @@ caso('h37h', 'caducan?', null, /puntos/);
 // un producto con «mujer» en el nombre que no es ropa (la sonda de NightWere, A9): no se contesta como ropa aunque antes se hablara de camisetas
 di('h38', '¿Tenéis Camiseta ONE MORE REP AJ7FITNESS Negra?'); caso('h38', '¿Tenéis Rutina de Entrenamiento Mujer? ¿Me lo enseñas?', /Rutina de Entrenamiento Mujer/, /En ropa no tenemos/);
 caso('h38b', 'que camisetas teneis'); caso('h38b', 'y de mujer?', /mujer/, null);
+// quien deja sus datos para comprar no pregunta por la privacidad (persona simulada, 27/12)
+caso('d1', 'Hola, quiero comprar la Whey Matrix 50/50 chocolate y pagarla al recibirla en casa. Mis datos: Marcos Inventado, 600 111 222, marcos@example.com, Calle Inventada 3', /Matrix[\s\S]*Tramitar pedido/, /Puedes ver, corregir|No los vendemos/);
+caso('d2', 'Sonia Inventada, 600 111 222, sonia@example.com, Calle Inventada 3, 19001 Guadalajara. Recoger en tienda, sin tarjeta', /Tramitar pedido/, /Bulevar/);
+caso('d3', 'quiero comprar una creatina, te dejo mis datos', /Creatina/, /Puedes ver, corregir/);
+caso('d4', 'quiero borrar mis datos, soy marcos@example.com, 600 111 222', /borrar/i, /Tramitar pedido/);
+caso('d5', '¿qué hacéis con mis datos?', /No los vendemos|Puedes ver, corregir/, /Tramitar/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);
