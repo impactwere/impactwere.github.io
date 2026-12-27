@@ -1054,4 +1054,4 @@ dialog.pide.usu-f{width:min(560px,calc(100vw - 28px));max-height:min(86dvh,760px
 }
 #toast.ver:has(.deshaz){pointer-events:auto}#toast .deshaz{flex:none;margin-left:auto;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:10px 6px;margin-block:-10px;min-height:40px;cursor:pointer}
 .cup-form .cup-tit{grid-column:1/-1;margin:0;font-size:15px}
-.uds-ll{display:block;margin:6px auto 0;border:0;background:none;color:var(--suave);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 6px;cursor:pointer}.uds-ll:hover{color:var(--tinta)}@media (max-width:760px){.uds-ll{min-height:40px;margin:0}}
+.uds-ll{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--suave);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}.uds-ll:hover{color:var(--tinta)}@media (max-width:760px){.uds-ll{min-height:40px;margin:0}}
