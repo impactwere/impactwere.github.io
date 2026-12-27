@@ -1297,3 +1297,5 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 .ficha.f2 .ficha-img{width:100%}/* una foto pequeña no encoge el marco en el móvil */
 /* móvil tumbado: la cabecera ocupa casi un tercio del alto; se va al bajar */
 @media (orientation:landscape) and (max-height:480px){.cab{position:relative}}
+/* con el carrito o una ventana abierta, el aviso de cookies espera: en el móvil tapaba el total y «Tramitar pedido». Vuelve al cerrarla (y mientras no se acepta no se carga nada) */
+@media (max-width:1000px){body:has(#carro.abierto) #avisoCookies,body:has(#modal.ver) #avisoCookies{display:none}}
