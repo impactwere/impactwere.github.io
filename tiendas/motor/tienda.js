@@ -305,7 +305,7 @@
       </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
-        <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
+        ${vars}<p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>
         ${p.servicio && C.serviciosWhatsapp ? `<div class="compra serv-wa">${btnServ(p)}</div><p class="serv-nota">Los planes no se compran en la web: se hablan con Chechu por WhatsApp.</p>` : c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
         <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span data-pagos-txt>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
         ${masInfo}<button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
