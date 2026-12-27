@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 TMP = pathlib.Path(sys.argv[1]); H = json.loads((TMP / 'hoja.json').read_text(encoding='utf8')); O, FPS = H['oficio'], H['fps']
 BANDA = pathlib.Path(os.environ.get('BANDA', '../../Plantillas/BASE_plantilla-citas'))
-FILA = ['suplementos', 'moda', 'gimnasio', 'autoescuela', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'dental', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela', 'alimentacion', 'perfumeria']
+FILA = ['suplementos', 'moda', 'gimnasio', 'autoescuela', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'dental', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela', 'inmobiliaria', 'asesoria', 'alimentacion', 'perfumeria']
 LOCAL = {'escuela-infantil': 'escuela'}.get(O, O).removeprefix('tienda-')
 TITULO, NORMAL, NEGRITA = 'fonts/bfdc8b35737e.woff2', 'fonts/320109902245.woff2', 'fonts/05dadf003f27.woff2'
 CREMA, TINTA, CLARO, LILA = (255, 248, 239), (26, 18, 48), (246, 243, 255), (217, 207, 240)

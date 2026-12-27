@@ -10,12 +10,12 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 |---|---|---|
 | Inicio | el local del visitante | la noche entera (apartado siguiente) |
 | Servicios | el mercado | seis puestos, uno por servicio, y la carta de funciones |
-| Plantillas | diecisiete locales en fila, con el nombre de cada plantilla y tienda | la web de verdad, entera y a lo ancho, con la del móvil delante; su vídeo y su panel |
+| Plantillas | diecinueve locales en fila, con el nombre de cada plantilla y tienda | la web de verdad, entera y a lo ancho, con la del móvil delante; su vídeo y su panel |
 | Mantenimiento | la relojería (el reloj da la hora de verdad) | un día de vigilancia: cinco servicios y sus 24 comprobaciones, con el aviso de una caída |
-| Seguridad | el banco | la cámara acorazada: un cerrojo se cierra con cada apartado |
+| Seguridad | el banco | las siete medidas, con el título quieto a un lado (la cámara de los cerrojos se quitó: era un dibujo que no explicaba nada) |
 | Calidad | la sastrería | el probador: una sastra y el robot miden una web en su caballete |
-| Contratar | un local en obras | el mismo local en cuatro fases, de vacío a abierto, y el recibo |
-| Nosotros y Aviso legal | la oficina de ImpactWere | el equipo y cómo escribirnos, en una sola sección |
+| NightWere | su casa azul, con el nombre en la azotea y él en la puerta; la portada es él, sentado en otra azotea con la luna | su noche en cuatro escenas, el vídeo, la calle de los cinco fallos, el informe, sus listas y cómo se añade |
+| Nosotros y Aviso legal | la oficina de ImpactWere | el equipo, cómo se contrata (el mismo local en cuatro fases), cómo se paga y, abajo del todo, pedir la demo |
 | Webs por sector | el local de ese oficio, entre sus vecinos | |
 | Error 404 | el solar | |
 
@@ -90,9 +90,13 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
   - *El oficio elegido trabaja*: gira el poste del barbero, el perro mueve la cola, baja el elevador… Solo el elegido, cinco segundos como
     mucho, y vuelve a su foto. Con ratón, se repite al pasar por encima.
   - *El amanecer*: sube la persiana del visitante y el robot saluda, una vez.
-- **El morado es del visitante y de ImpactWere.** En la calle solo lo llevan su local, su furgoneta, el local en obras de Contratar y nuestra oficina; en la página, los botones.
-- **Lo que se puede explicar tocando, se toca.** Tres piezas, una por página: el día de revisiones (Mantenimiento), «Monta tu web» (Servicios: la muestra
-  se construye al encender cada pieza y lo elegido llega al mensaje de contacto; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final) e «Intenta hacer trampa» (Seguridad: el truco, el sello y lo que hace el servidor). Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
+- **El morado es del visitante y de ImpactWere.** En la calle solo lo llevan su local, su furgoneta, y nuestra oficina; en la página, los botones.
+- **NightWere tiene sus propios colores**: azul de noche, luna y el ámbar de su farol (`.ambar`). Solo él lleva ámbar, y así se sabe dónde se habla de él. **Habla en primera persona**
+  («Soy NightWere…», «Yo intento abrirla»); los avisos serios (que es un ejemplo, que no bloquea ataques) van en tercera.
+- **La franja de NightWere** (`.f-nw` en `css/barrio.css`): a sangre, con su fondo, lo último de Mantenimiento, Seguridad y Calidad antes de la tarjeta de la demo. Una frase suya distinta en cada una y un
+  botón a su página. Allí no se cuenta nada más de él.
+- **Lo que se puede explicar tocando, se toca.** Dos piezas, una por página: el día de revisiones (Mantenimiento), «Monta tu web» (Servicios: la muestra
+  se construye al encender cada pieza y lo elegido llega al mensaje de contacto; lo que se enciende le hace sitio a lo demás y nunca lo tapa: el aviso del panel baja la web, el globo del asistente se enseña al final). «Intenta hacer trampa» (Seguridad) la quitó el CEO: sobraba. Todas dicen lo mismo sin JavaScript, con teclado y con «reducir movimiento». Una por página como mucho; lo que
   enseñan es un ejemplo y lo dicen. HTML en cada página, estilos en `css/paginas.css`, lo poco de JavaScript en `js/extras.js` y su prueba en `recorridos.mjs --solo piezas`.
 - **Una acción principal por pantalla.** En la primera, encender el rótulo; al final, pedir la demo. «Pide una demo» está siempre en la cabecera.
 - Titular, una frase y un enlace por escena. Sin antetítulos, sin tarjetas, sin rejillas de iconos.
@@ -100,7 +104,7 @@ Sirve para enseñársela a un negocio concreto (a quien haya aceptado que le esc
 - «Reducir movimiento»: la calle se queda en una pantalla, el botón la enciende sin recorrido y todo lo demás sale ya encendido.
 - Sin JavaScript: la calle de día, el formulario (que lleva el nombre a Nosotros) y todas las escenas con sus enlaces.
 - **Bordes redondeados: 6, 12, 16 y 20 px** (y 50 % o 99 px para círculos y píldoras). Los del móvil dibujado van aparte: son los del aparato.
-- **Los PDF se enseñan** (Seguridad, Calidad y Contratar): qué son a un lado y tres hojas de verdad al otro (`.p-doc`), con «Leer el PDF» y «Descargarlo».
+- **Los PDF se enseñan** (Seguridad, Calidad, NightWere y Nosotros): qué son a un lado y tres hojas de verdad al otro (`.p-doc`), con «Leer el PDF» y «Descargarlo».
 
 ## Colores
 
@@ -153,7 +157,7 @@ de la luna, al azul marino. Es solo el rótulo y el toldo; el resto de la imagen
 
 `3d/piezas.py` tiene lo que se repite en toda la calle: las casas (balcones, contraventanas, tejas, canalones), los árboles, las personas y
 el robot. `3d/tiendas.py`, lo de los locales: toldo, escaparate, puerta, el interior y sus muebles (`surtido`, `mostrador`, `cuadro`, `globo`).
-`3d/barrio.py` tiene los edificios de cada página, los diecisiete locales y las escenas de cerca. `3d/detalle.py`, el acabado: materiales
+`3d/barrio.py` tiene los edificios de cada página, los diecinueve locales y las escenas de cerca. `3d/detalle.py`, el acabado: materiales
 con grano, manchas y rincones oscuros, telas, piel, metales, y los objetos con pantalla (móvil, monitor, bolsa, paquete). `calle.py` carga los cuatro.
 
 - **El acabado sale solo** (24 dic. 2026): cualquier `mat()` lleva grano, brillo desigual y sombra en los rincones; `veta()` pone la madera en su sentido,
@@ -199,8 +203,7 @@ Seguridad tenía 11 pantallas y 1.457 palabras, y Calidad, 10 y 1.216. Lo pidió
 
 - **Una fila por tema** (`.p-fila` en `css/paginas.css`): el nombre y, al lado, dos o tres frases con lo que significa para quien contrata. Menos de 45 palabras, sin
   desplegables ni rejillas. La usan Seguridad, Calidad y Nosotros. El detalle completo está en los PDF, que se enseñan al final.
-- **Cada cosa se cuenta una vez.** La calle de noche de NightWere y su informe están solo en `nightwere.html`; Seguridad y Calidad enseñan su lista de casos, que es
-  lo suyo, y enlazan. La ronda de cinco puertas que había en las dos se quitó (sus renders siguen en `render/nightwere/` y su código, en el historial: 280fe11;
+- **Cada cosa se cuenta una vez.** Todo lo de NightWere (la calle, el informe y las dos listas de casos) está solo en `nightwere.html`; Mantenimiento, Seguridad y Calidad llevan su franja. La ronda de cinco puertas que había en las dos se quitó (sus renders siguen en `render/nightwere/` y su código, en el historial: 280fe11;
   `3d/ronda-web.py` escribía sus medidas en `css/nightwere.css`, así que hay que recuperar las dos cosas a la vez).
 - **La web de ejemplo es la protagonista de Plantillas**: a 1440×900 cabe entera debajo de su nombre, sin marco de madera ni focos. Las flechas para cambiar de negocio
   van justo encima, en el ordenador y en el móvil.
@@ -210,7 +213,8 @@ Seguridad tenía 11 pantallas y 1.457 palabras, y Calidad, 10 y 1.216. Lo pidió
 
 ### NightWere, su página: los cinco fallos
 
-`nightwere.html` empieza con una calle a oscuras (`3d/fallos.py`, VISTA=sitio:fallos) y un farol: la luz va con el ratón, con el dedo o con el
+La página abre con él en la azotea (`render/nightwere/azotea`, un fotograma del vídeo sin letras; en el teléfono va en espejo, para que los botones redondos no le tapen) y sigue con cuatro
+escenas de su noche (`puerta`, `precios`, `asistente` y `ventana`). Las saca `node herramientas/fotos.mjs` en `Marca/videos/nightwere`. Después del vídeo viene una calle a oscuras (`3d/fallos.py`, VISTA=sitio:fallos) y un farol: la luz va con el ratón, con el dedo o con el
 tabulador, y dentro del círculo se ven cinco fallos que son cinco fallos de una web. Es «encender la luz» en manos de quien visita.
 
 | En la calle | En la web |
@@ -227,19 +231,19 @@ tabulador, y dentro del círculo se ven cinco fallos que son cinco fallos de una
 - Lo que se encuentra se lee arriba, junto al título, nunca encima del dibujo. «Enséñamelos» es para quien no quiera buscar.
 - Sin guion, la calle sale encendida con los cinco marcados. En el teléfono se desliza y la luz se queda en el centro.
 - En el teléfono, los botones de WhatsApp y del asistente se apartan mientras tienen la calle debajo: taparían un fallo que hay que tocar (`estorba`, en `js/comun.js`).
-- Debajo, el informe con esos mismos cinco, la lista, el vídeo y cómo se añade al mantenimiento. Lo que entra en la cuota y lo que suma NightWere se
-  compara en `mantenimiento.html#compara`: si cambia una cosa, se cambia ahí, en `contratar.html`, en `js/asistente.js` y en el PDF.
+- Debajo, el informe con esos mismos cinco, la lista y cómo se añade al mantenimiento. Lo que entra en la cuota está en `mantenimiento.html#compara`: si cambia una cosa, se cambia ahí,
+  en las preguntas de `nosotros.html`, en `js/asistente.js` y en el PDF.
 
 ### NightWere, el personaje: la lista de casos
 
-Debajo de la calle, NightWere repasa **la lista de verdad** (`casos/seguridad.json` y `casos/calidad.json`, que escribe `python casos/crear.py`
+Debajo del informe, NightWere repasa **la lista de verdad** (`casos/seguridad.json` y `casos/calidad.json`, que escribe `python casos/crear.py`
 desde `context/02_Seguridad/ataques/casos`; después, `python construir.py`). Los números no se escriben a mano en ningún sitio.
 
 - Es un solo robot en 3D (`3d/nightwere.glb`, `js/nightwere3d.js`) al lado de una hoja de papel. Mira la fila que toca, la repasa y asiente. No habla,
   no da saltos y no tiene bocadillos: lo que dice lo dice la hoja. Sin WebGL se queda `render/nightwere/vivo.webp`, con la misma postura.
 - `js/nightwere-lista.js` avanza solo un caso cada 2,6 s, únicamente a la vista, y se para con «Parar» o al pulsar un caso. Con movimiento reducido la
   lista sale repasada y no se mueve nada. Sin guion se ve el primer apartado, ya repasado.
-- En cada apartado de la página hay una línea con su cara y cuántos casos hay detrás. Solo donde los hay: si un apartado no tiene casos, no lleva línea.
+- Son dos listas, Seguridad y Calidad, con un botón cada una (`#sDos`). En la página va escrito solo el primer apartado de Seguridad; lo demás llega al acercarse.
 - Es un ejemplo y lo dice. No se pone que bloquee ataques, que vigile las 24 horas ni que una web sea invulnerable.
 - El vídeo (`video/nightwere*.mp4`) sale de `Marca/videos/nightwere` del repositorio común.
 

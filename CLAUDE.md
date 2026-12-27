@@ -61,14 +61,18 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - El MP4 de la intro sale de esta misma escena: `Recursos_ImpactWere/Marca/videos/intro-logotipo/`. Si cambia la escena, hay que volver a grabarlo.
 - **No escribir a mano entre `<!-- comun:… -->`**: `construir.py` lo sustituye por `partes/`. Pasó con los enlaces del dossier y con la sección
   «Pruébalas tú» de Plantillas (dic. 2026). Ahora avisa con «SE PIERDE»; una línea para una sola página se pone en `partes/` con `data-solo="plantillas"`.
-- **Plantillas** (22 dic. 2026): diecisiete locales en fila y el del centro manda en toda la página. Los datos de cada negocio salen de
+- **Plantillas** (22 dic. 2026): diecinueve locales en fila y el del centro manda en toda la página. Los datos de cada negocio salen de
   `PLANTILLAS` (js/comun.js); las tiendas, los avisos y la marca de cada ejemplo, de `js/plantillas.js`. Si se añade un oficio: su local en
   `3d/barrio.py`, su clave en `TIENDAS` y `NOMBRE` de `construir.py`, sus `previa/` (`previa-capturas.mjs`) y sus avisos en `AVISOS`.
   Al cambiar las fotos de una plantilla, sus créditos en `legal.html` tienen que ser los de su propia página legal (salen en las capturas).
-- **Nosotros y contacto son una sola sección** (`nosotros.html#contacto`; lo pidió el CEO el 26 dic. 2026): quiénes somos y, al lado, WhatsApp, teléfono y correo. **Sin formulario ni borrador**: «Pide una demo» lleva a
-  escribirnos. `js/contacto.js` solo pone en el mensaje el negocio o las piezas con que se llega. `contacto.html` redirige, para no romper enlaces viejos; no añadir nada allí. Lo que se dice del equipo sale del dossier (`../Documentos/dossier.md`).
+  Inmobiliaria y asesoría (27 dic. 2026) están en `OFICIOS` y no en `ORDEN`: `ORDEN` son los trece locales de la calle de Inicio. En `3d/barrio.py` van en `SUELTAS`, no en `TIENDAS`: metidas
+  ahí moverían los metros de toda la calle y las portadas de las demás páginas. Sus webs viven en `oficios-web`: publicar **antes** ese repositorio o sus enlaces dan 404.
+- **Nosotros, contratar y contacto son una sola página** (lo pidió el CEO el 26 dic. 2026): quiénes somos, cómo se contrata, cómo se paga, preguntas, dossier y, **abajo del todo, `#contacto`**, que es adonde lleva
+  «Pide una demo» desde toda la web. No hay «Contratar» en el menú y nada va detrás de `#contacto`. **Sin formulario ni borrador**. `js/contacto.js` solo pone en el mensaje el negocio o las piezas con que se llega. `contacto.html` y `contratar.html` redirigen, para no romper enlaces viejos; no añadir nada allí. Lo que se dice del equipo sale del dossier (`../Documentos/dossier.md`).
 - **Al grano** (26 dic. 2026, lo pidió el CEO): un tema, una fila (`.p-fila`: nombre y dos o tres frases, menos de 45 palabras) en Seguridad, Calidad y Nosotros; el detalle, en los PDF. Cada cosa se cuenta en una sola
-  página: la calle de noche y el informe de NightWere, solo en `nightwere.html`. En Plantillas manda la web de ejemplo, entera y a lo ancho. Lo vigila `recorridos.mjs --solo medidas`; las reglas, en `DESIGN.md` («Al grano»).
+  página: todo lo de NightWere, solo en `nightwere.html`. En Plantillas manda la web de ejemplo, entera y a lo ancho. Lo vigila `recorridos.mjs --solo medidas`; las reglas, en `DESIGN.md` («Al grano»).
+- **NightWere es un producto con página propia, entre Calidad y Nosotros** (26 dic. 2026, lo pidió el CEO): habla en primera persona y lleva sus colores (noche, luna y ámbar, `.ambar`). Mantenimiento, Seguridad y
+  Calidad lo anuncian con una franja a sangre (`.f-nw`), siempre lo último de `main`; la frase, distinta en cada una. En Seguridad se quitaron la cámara acorazada e «Intenta hacer trampa»: no volver a ponerlos.
 - El botón del vídeo de la portada necesita `js/presenta.js` en `index.html`: estuvo sin cargar y el vídeo no arrancaba (lo pilla recorridos).
 - **Seguridad** (dic. 2026): `node pruebas/seguridad.mjs` (código) y `node pruebas/seguridad.mjs https://impactwere.com` (además la web
   publicada), junto a las otras tres pruebas. Comprueba CSP y protección contra marcos en cada página, que nada se cargue de otro servidor
@@ -131,9 +135,9 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **La gente es de juguete** (`persona()` en `3d/piezas.py`): cabeza grande, ojos pequeños y nada de facetas. Para cambiar solo a la gente de una portada no hace falta rehacerla: se
   renderiza su franja (`ZONA=x0,x1,z0,z1`, varias con «;») y se pega encima con el borde difuminado.
 - **Los botones de WhatsApp y del asistente nunca pisan el texto**: a 1366 px caben justo en el margen; por debajo de 1360 se apartan al bajar (`css/muelle.css`).
-- **El vídeo de Inicio** sale de `Recursos_ImpactWere/Marca/videos/presentacion-impactwere/` (HyperFrames) y usa los renders de esta web: si cambia la calle o la gente, `herramientas/preparar.py`,
-  `herramientas/escenas.py` y volver a grabarlo.
-- **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios) e «Intenta hacer trampa» (Seguridad, solo CSS). Estilos en `css/paginas.css`, código en `js/extras.js`;
+- **El vídeo de Inicio** (27 dic. 2026) es una escena 3D, `../Marca/videos/presentacion-3d/` (su `LEEME.md` dice cómo cambiarlo; `para-web.sh` deja aquí `video/presentacion*`). Comparte motor, robot y ciudad con el de NightWere
+  (`../nightwere/herramientas/motor.js` y `mundo.js`): si se toca uno, mirar los dos. El anterior, de HyperFrames, sigue en `../Marca/videos/presentacion-impactwere/`, de donde sale la música.
+- **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios) y el día de Mantenimiento. Estilos en `css/paginas.css`, código en `js/extras.js`;
   las prueba `recorridos.mjs --solo piezas,piezaspc`. Si una de ellas cuenta algo, se quita de la lista de debajo. En Calidad hubo una panadería «con ruido y sin él»: el CEO la quitó por poco seria.
 - **Vídeos de Seguridad y Calidad** (24 dic. 2026): serios y divulgativos, con pantallas reales de las webs y la tienda de ejemplo, siete secciones y una barra arriba. Se hacen en
   `../Marca/videos/seguridad-calidad-profesional/` (guion en `herramientas/escenas.py`). La barra va grabada y la web pone siete botones encima (`#presentaCaps`; debajo, si se toca con el dedo): si
@@ -158,6 +162,9 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **Los botones flotantes no vuelven sobre lo que se toca** (las tres pantallas, el panel, los contactos): la lista está en `js/comun.js` (clase `estorba`). En «Monta tu web», desde que se mueve un interruptor: antes tienen que estar, que es donde más se pregunta.
 - **El panel de ejemplo, con el dedo, está quieto**: no hay cursor que lo haga solo y el aviso nuevo entra en el sitio del resuelto, con su mismo alto (`js/panel.js`, `alDedo`).
 - **Imágenes pequeñas**: `render/barrio/p-*`, `f-*` y `c-*` tienen su `-400.webp` para el teléfono, donde se ven a unos 120 px (`srcset`; las escribe `3d/barrio-web.py`).
+- **El corte «de pie» de las portadas** es `(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:1100px) and (orientation:portrait)` y está escrito en cinco sitios (`css/barrio.css`, `css/fallos.css`,
+  `css/plantillas.css`, `js/barrio.js` y `DE_PIE` de `construir.py`): cambiarlo en los cinco. Sin el `min-height`, en un iPhone pequeño tumbado (667×331) el texto caía encima de las casas (27 dic. 2026).
+- **`node ../../context/04_Pruebas_y_simulaciones/movil.mjs . <páginas> --capturas <carpeta>`** mide cada página en nueve tamaños y deja su foto. Mirar también las fotos: lo de arriba no lo mide, se vio en ellas.
 - **El móvil tumbado también cuenta** (844×340, 932×430, 667×331): en Inicio los tejados se funden con el cielo (`mask` en `.c-plano`) para que el titular no caiga encima de las casas; en las
   tiendas de ejemplo la cabecera se aparta al bajar y el aviso de cookies va en una fila. Lo vigila `recorridos.mjs --solo apretado`.
 - **Lo que está en `#escenario` cambia de sitio al pasar a 3D**: `js/movil3d.js` saca `.pantalla` de `.movil`, así que dentro no valen las variables de `.movil` (`--tel`). El nombre del negocio se
@@ -171,7 +178,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   procesador (un solo Blender a la vez): conviene probar antes la pieza suelta. Las tiras `m-*` solo encajan si se rehacen con la misma versión del código que su foto quieta (`o-*`).
 - **Safari se prueba con WebKit, no con Chrome** (25 dic. 2026): `npm i playwright` y `npx playwright install webkit` en una carpeta temporal. En local no vale `http://127.0.0.1` (la CSP pasa todo a https y WebKit
   no carga nada): abrir `https://impactwere.com/` y servir los archivos de la rama con `route.fulfill`. Nada de `(?<=` ni `(?<!` en el JavaScript: antes de iOS 16.4 apagan el archivo entero (lo vigila `revisar.mjs`).
-- **El vídeo de NightWere y su avance** (26 dic. 2026, lo pidió el CEO): el vídeo sale en Inicio (`#nightwere`, entre la ronda y el amanecer), en Mantenimiento y en `nightwere.html`, justo después de la calle. Antes de
+- **El vídeo de NightWere y su avance** (26 dic. 2026, lo pidió el CEO): el vídeo sale en Inicio (`#nightwere`, entre la ronda y el amanecer) y en `nightwere.html`, después de las cuatro escenas. Antes de
   pulsarlo se enseñan solos sus primeros 8 segundos, sin sonido (`.presenta-avance`, con botón de parar: dura más de cinco segundos). Todo sale de `../Marca/videos/nightwere/` con `para-web.sh`, también
   `marca/compartir-nightwere.jpg` y los cortos para redes. Lo vigila `recorridos.mjs --solo avance`.
   El Safari de prueba (WebKit) pide los vídeos a la web publicada aunque se le dé la rama con `route.fulfill`: uno que aún no esté subido da 404 y parece un fallo. Para probarlo, un servidor local que quite `upgrade-insecure-requests` de la página (con `blob:` no arranca ninguno).

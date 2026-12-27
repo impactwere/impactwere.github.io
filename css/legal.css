@@ -34,3 +34,5 @@
 .legal-creditos summary::-webkit-details-marker{display:none}
 .legal-creditos summary::before{content:"\25B8";margin-right:8px}
 .legal-creditos[open] summary::before{content:"\25BE"}
+/* correo y teléfono, con sitio para el dedo */
+.legal-bloque li>a[href^="mailto"],.legal-bloque li>a[href^="tel"]{display:inline-block;padding-block:9px;margin-block:-4px}

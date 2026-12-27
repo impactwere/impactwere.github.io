@@ -62,7 +62,8 @@ for (const pag of paginas) {
   const locales = new Set();
   const revisa = (url, de) => {
     if (!url || /^(https?:|mailto:|tel:|data:|blob:|javascript:|\/\/)/i.test(url)) return;
-    const [ruta0, ancla] = url.split('#'); const ruta = ruta0.split('?')[0];
+    const [ruta0, ancla0] = url.split('#'), ancla = ancla0?.split('?')[0];   // #contacto?monta=… lo lee js/contacto.js
+    const ruta = ruta0.split('?')[0];
     const destino = ruta === '' ? pag : path.posix.normalize(ruta.replace(/^\//, ''));
     let enDisco = path.join(RAIZ, destino);
     // una ruta desde la raíz del sitio («/propuestas/aj7/arte/…») en una web que vive en una subcarpeta: se busca subiendo carpetas

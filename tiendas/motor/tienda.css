@@ -1300,3 +1300,7 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 /* con el carrito o una ventana abierta, el aviso de cookies espera: en el móvil tapaba el total y «Tramitar pedido». Vuelve al cerrarla (y mientras no se acepta no se carga nada) */
 body:has(#carro.abierto) #avisoCookies,body:has(#modal.ver) #avisoCookies{display:none} /* en cualquier tamaño: en ordenador la barra tapaba «Comprar y pagar» */
 .env-l small{color:var(--suave);font-size:13px;margin-left:4px}
+/* con el dedo: el nombre de un producto, «Ver todas las ofertas» y los enlaces del pie miden al menos 24 px (WCAG 2.5.8) */
+.con-escap .prod h3 button{padding-block:3px;margin-block:-3px}
+.con-escap .enlace{min-height:26px}
+.con-escap .pie a,.con-escap .enlace-pie{display:inline-block;padding-block:4px}

@@ -834,6 +834,31 @@ def local_fase(bx, fase, txt=None):
         maceta(bx - 3.35, F - .5, ACERA, .24, HOJA2)
 
 
+def guarida(bx):
+    """la casa de NightWere: fachada azul noche, su nombre encendido en la azotea y él en la puerta, con el farol"""
+    w, h = 7.2, 4.75
+    random.seed(90)
+    azul, borde = mat('nwpared', '#2B3270', varia=.05), mat('nwborde', '#4A549C', rug=.8, grano=.1)
+    muro(w, h, [(-1.75, 1.0, 1.35, 1.7), (1.75, 1.0, 1.35, 1.7), (0, .1, 1.5, 2.6)], (bx, F, 0), azul)
+    cuerpo(bx, F, w, h, 6, azul)
+    caja((w + .02, .12, .42), (bx, F - .04, 0), borde, .015)
+    cornisa(bx, F, h - .12, w + .1, borde, .34, .3)
+    for l in (-1, 1):
+        ventana(bx, F, l * 1.75, 1.0, 1.35, 1.7, BLANCO(), alfeizar=borde, encendida=True)
+        farolillo(bx + l * .98, F, 2.2, 30)
+    porton(bx, F, 0, 1.5, 2.6, mat('nwpuerta', '#1B1636', rug=.45, grano=.05))
+    letras('NightWere', (bx, F + .12, h + .82), .98, lucido('#FFE9C4', 2.6), 'Bricolage', .1, 1.0, 6.5)
+    for x in (-2.6, -.9, .9, 2.6):
+        caja((.06, .06, .5), (bx + x, F + .2, h + .02), HIERRO(), .006)
+    caja((6.2, .06, .06), (bx, F + .2, h + .36), HIERRO(), .006)
+    antes = set(bpy.data.objects)
+    nightwere(math.radians(14), 'D', math.radians(28), math.radians(-62))       # 3d/ronda.py
+    bpy.context.view_layer.update()
+    from mathutils import Matrix
+    for o in [o for o in bpy.data.objects if o not in antes]:
+        o.matrix_world = Matrix.Translation((bx + 1.75, F - 1.75, .1)) @ Matrix.Scale(1.25, 4) @ o.matrix_world
+
+
 def obra(bx):
     local_fase(bx, 2)
     letras('CONTRATAR', (bx, F - .2, 3.78), .6, lucido('#FFFFFF', 1.8), 'Bricolage', .06, 1.04, 5.1)
@@ -1403,8 +1428,95 @@ def of_alimentacion():  # La Despensa de Olmo
     persona(.62, F + 1.9, '#26603A', pelo='#8C8790', falda='#FFF3D6', oficio='delantal')
 
 
+def pisito(x, y, z, k, am, ne):
+    """la maqueta de Portal 9: un piso sin techo, con sus muebles"""
+    bl, su = mat('pared_mq', '#E9E3D8', rug=.8, grano=.05), mat('suelo_mq', '#D9A671', rug=.6, grano=.1)
+    caja((2.5 * k, 1.7 * k, .06), (x, y, z), ne, .01)
+    caja((2.36 * k, 1.56 * k, .03), (x, y, z + .06), su, 0)
+    h = .52 * k
+    for a, b, cx, cy in ((2.4, .07, 0, .78), (.07, 1.6, -1.17, 0), (.07, 1.6, 1.17, 0), (.07, .8, -.25, .38), (.9, .07, .72, .05), (.55, .07, -.9, .05)):
+        caja((a * k, b * k, h), (x + cx * k, y + cy * k, z + .06), bl, .004)
+        caja((a * k + .012, b * k + .012, .02), (x + cx * k, y + cy * k, z + .06 + h), ne, .003)
+    caja((.62 * k, .5 * k, .16 * k), (x + .72 * k, y + .46 * k, z + .09), am, .015)          # la cama
+    caja((.62 * k, .12 * k, .2 * k), (x + .72 * k, y + .66 * k, z + .09), BLANCO(), .015)
+    caja((.7 * k, .26 * k, .2 * k), (x - .72 * k, y + .55 * k, z + .09), ne, .015)            # el sofá
+    caja((.5 * k, .34 * k, .16 * k), (x + .1 * k, y - .38 * k, z + .09), MADERA(), .01)       # la mesa
+    for l in (-1, 1):
+        caja((.14 * k, .14 * k, .12 * k), (x + (.1 + l * .42) * k, y - .38 * k, z + .09), am, .01)
+        esfera(.13 * k, (x + l * .98 * k, y - .56 * k, z + .09 + .16 * k), mat('hoja_mq', '#4F8F4A', rug=.8, grano=.2), sub=3)
+
+
+def of_inmobiliaria():   # Portal 9: el amarillo y el negro de un cartel de «Se vende»
+    am, ne = PLANO('amarillo_p9', '#FFD400'), PLANO('negro_p9', '#171611')
+    local(C('fachada_p9', '#FFD21A', varia=.03), 6.6, ('Portal 9', 'Anybody', .46, mat('amar_l', '#FFD400', rug=.45, grano=0), 5), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), [(-1.9, 4.15, 1.15, 1.7), (1.9, 4.15, 1.15, 1.7)],
+          tipo='balcon', marco=ne, marco_v=ne, fondo_rot=ne, pared='#F4EFE4', suelo='#B98B5E', remate='peto', zocalo=(ne, .34), focos=0)
+    # el cartel, colgado entre los dos balcones
+    caja((1.75, .07, 1.5), (0, F - .16, 4.4), ne, .02)
+    letras('SE', (0, F - .21, 5.5), .36, lucido('#FFD400', 1.5), 'Anybody', .02, 1)
+    letras('VENDE', (0, F - .21, 4.98), .36, lucido('#FFD400', 1.5), 'Anybody', .02, 1, 1.5)
+    caja((1.2, .02, .05), (0, F - .2, 4.62), lucido('#FFD400', 1.5), 0)
+    # las fichas de cada casa, colgadas en el escaparate
+    for i in range(5):
+        for k in range(2):
+            x, z = -2.6 + i * .8, 1.68 + k * .5
+            if k == 0 and i in (1, 2, 3):
+                continue
+            caja((.62, .03, .42), (x, F + .55, z), lucido('#FFFFFF', 1.1), .006)
+            caja((.54, .02, .22), (x, F + .53, z + .16), mat('casa%d' % ((i + k * 2) % 4), ['#D9A671', '#7FA8C9', '#8FB07A', '#C9736A'][(i + k * 2) % 4], rug=.6, grano=0), 0)
+            caja((.34, .02, .05), (x - .08, F + .53, z + .06), ne, 0)
+    caja((3.3, 1.0, .5), (-1.05, F + 1.15, .4), ne, .03)
+    pisito(-1.05, F + 1.05, .9, 1.12, am, ne)
+    persona(2.42, F + 1.7, '#171611', pelo='#7A3B1E', falda='#FFD400', oficio='dentro')
+    # las llaves, en la acera: un llavero con forma de casa
+    maceta(-3.05, F - .5, ACERA, .22, HOJA2)
+
+
+def of_asesoria():       # Matriz: papel autocopiativo y un tique que no se acaba
+    az, ro = PLANO('azul_mz', '#1F35B5'), C('rosa_mz', '#F4B9C7', varia=.03)
+    local(ro, 6.3, ('Matriz', 'Schibsted', .56, mat('rosa_l', '#FBD3DC', rug=.45, grano=0), 4.6), (-1.0, 3.9, .4, 2.3), (2.4, 1.35, 2.5), marco=az, fondo_rot=az, pared='#FFF1F4', suelo='#C7A98C', remate='peto', zocalo=(az, .34), focos=0)
+    pa, am, ne = lucido('#FFFDF6', .95), lucido('#FFF1A8', .95), PLANO('tinta_mz', '#1B1B1F')
+    def tique(x, z, a, h, giro, m, y=F - .1):
+        """un tique: papel con el borde de sierra, tres renglones, el total y el código de barras"""
+        o = []
+        n = 9
+        pts = [(-a / 2, 0)] + [(-a / 2 + a * (i + .5) / n, -.05 if i % 2 == 0 else .0) for i in range(n)] + [(a / 2, 0), (a / 2, h)] + [(a / 2 - a * (i + .5) / n, h + (.05 if i % 2 == 0 else 0)) for i in range(n)] + [(-a / 2, h)]
+        c, s = math.cos(giro), math.sin(giro)
+        g = lambda u, w: (x + u * c - (w - h / 2) * s, z + u * s + (w - h / 2) * c)
+        prisma([(g(u, w)[0] - x, g(u, w)[1] - z) for u, w in pts], .03, (x, y, z), m, eje='y', bisel=.004)
+        def tira(u, w, b, e):
+            q = g(u, w); k = caja((b, .012, e), (q[0], y - .024, q[1] - e / 2), ne, 0); k.rotation_euler.y = -giro
+        for j, b in enumerate((.62, .8, .5)):
+            tira(-a * (.8 - b) / 2, h * (.86 - j * .11), a * b, h * .035)
+        q = 0
+        for j in range(17):
+            b = (.012, .024, .016, .034)[(j * 7) % 4] * a / .8
+            tira(-a * .36 + q + b / 2, h * .13, b, h * .17); q += b + .018 * a / .8
+        return g
+    for x, z, a, h, giro, m, t in ((-1.95, 5.0, 1.0, 1.55, .16, pa, '21,30 €'), (-.1, 4.95, 1.05, 1.7, -.07, am, '58,70 €'), (1.8, 5.02, 1.0, 1.5, .1, pa, '96,80 €')):
+        g = tique(x, z, a, h, giro, m)
+        q = g(0, h * .42)
+        o = letras(t, (q[0], F - .13, q[1]), .24, ne, 'Schibsted', .008, 1, a * .84)
+        o.rotation_euler.y = -giro
+    # dentro: archivadores por colores, la mesa y la caja de zapatos llena de papeles
+    for k in range(3):
+        balda(-1.3, F + 2.9, 1.0 + k * .58, 3.0, [libro(c, .42, .15) for c in ('#1F35B5', '#F4B9C7', '#1F35B5', '#FFF1A8', '#1F35B5', '#FFFFFF', '#F4B9C7', '#1F35B5', '#FFF1A8', '#1F35B5')[k:k + 8]], BLANCO())
+    caja((2.5, .75, .08), (-1.4, F + 1.4, .86), veta(MADERA(), 'x'), .02)
+    for l in (-1, 1):
+        caja((.08, .6, .72), (-1.4 + l * 1.1, F + 1.4, .16), az, .01)
+    caja((.62, .4, .24), (-2.15, F + 1.3, .94), mat('zapatos', '#C98A5A', rug=.8, grano=.15), .015)
+    for i in range(6):
+        k = caja((.13, .01, .24), (-2.36 + i * .085, F + 1.24 + (i % 3) * .06, 1.08), pa if i % 2 else am, 0)
+        k.rotation_euler.y = (i - 2.5) * .12
+    persona(-1.15, F + 1.95, '#1F35B5', pelo='#8C8790', falda='#1B1B1F', oficio='dentro')
+    caja((.42, .06, .3), (-.75, F + 1.3, .96), ne, .012)
+    maceta(.62, F + .75, .16, .2, HOJA)
+    maceta(-3.05, F - .5, ACERA, .22, HOJA)
+
+
 TIENDAS = ['gimnasio', 'autoescuela', 'restaurante', 'peluqueria', 'estetica', 'fisioterapia', 'dental', 'veterinaria', 'clinica', 'academia', 'optica', 'taller', 'escuela',
            'suplementos', 'moda', 'perfumeria', 'alimentacion']
+# los que solo salen en la fila de Plantillas (dic. 2026): aquí no, que moverían los metros de toda la calle y las portadas de las demás páginas
+SUELTAS = ['inmobiliaria', 'asesoria']
 
 # lo que se mueve en los dos oficios que faltan en calle.py: el lirio se abre y el pie se dibuja
 _mueve = mueve
@@ -1435,12 +1547,12 @@ X_TIENDAS = 48.2      # donde empieza la fila de tiendas
 CALLE_ENTERA = [(13.35, 6.6, gimnasio), (20.0, 6.4, optica), (32.4, 16.0, mercado), (44.8, 6.4, CASAS['c1'])]
 CALLE_ENTERA += [(X_TIENDAS + 3.5 + 7 * i, 7.0, (lambda n: lambda x: en(x, globals()['of_' + n]))(n)) for i, n in enumerate(TIENDAS)]
 _x = X_TIENDAS + 7 * len(TIENDAS) + .2
-for ancho, pieza in ((6.4, CASAS['c2']), (9.4, relojeria), (7.2, CASAS['c3']), (11.8, banco), (6.8, CASAS['c4']), (9.4, sastreria), (7.0, CASAS['c5']), (7.2, obra), (6.6, CASAS['c6']), (10.2, oficina),
+for ancho, pieza in ((6.4, CASAS['c2']), (9.4, relojeria), (7.2, CASAS['c3']), (11.8, banco), (6.8, CASAS['c4']), (9.4, sastreria), (7.0, CASAS['c5']), (7.2, guarida), (6.6, CASAS['c6']), (10.2, oficina),
                      (6.8, CASAS['c7']), (7.0, CASAS['c8']), (11.0, solar), (6.6, CASAS['c6']), (6.8, CASAS['c7'])):
     CALLE_ENTERA.append((_x + ancho / 2, ancho, pieza))
     _x += ancho + .2
 _c = {f.__name__: x for x, _, f in CALLE_ENTERA}
-SITIOS = {'servicios': _c['mercado'], 'mantenimiento': _c['relojeria'], 'seguridad': _c['banco'], 'calidad': _c['sastreria'], 'contratar': _c['obra'], 'nosotros': _c['oficina'], 'solar': _c['solar']}
+SITIOS = {'servicios': _c['mercado'], 'mantenimiento': _c['relojeria'], 'seguridad': _c['banco'], 'calidad': _c['sastreria'], 'nightwere': _c['guarida'], 'nosotros': _c['oficina'], 'solar': _c['solar']}
 # lo que se cruza delante: farolas, árboles y bancos, también en metros de la calle
 X_FAROLAS = [16.6, 24.1, 40.7, 160.6 + 7.0]
 if CLASE == 'sitio' or CLASE == 'mapa':
@@ -1469,12 +1581,12 @@ def monta_sitio(nombre):
     for l in (-1, 1):
         if nombre not in ('mantenimiento',) or l > 0:
             farola(l * (medio + .35), F - 2.75)
-        arbol(l * (medio + (4.0 if nombre == 'contratar' else 5.6)), F - 2.55, 3.9, 1.15, HOJA if l < 0 else HOJA2)
+        arbol(l * (medio + (4.0 if nombre == 'nightwere' else 5.6)), F - 2.55, 3.9, 1.15, HOJA if l < 0 else HOJA2)
     if nombre == 'mantenimiento':
         farola(-5.75, F - 2.75)
     if nombre in ('servicios', 'seguridad', 'calidad'):
         banco_calle(-(medio + 3.2))
-    if GENTE and nombre != 'contratar':
+    if GENTE and nombre != 'nightwere':
         random.seed(nombre)
         ropa = random.sample(['#D99A55', '#B93A32', '#7FB7BE', '#2F5A86', '#E2628F', '#2E9C98'], 3)
         if nombre != 'mantenimiento':
