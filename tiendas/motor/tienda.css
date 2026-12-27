@@ -1299,3 +1299,4 @@ body.sin-scroll #flot,body:has(#carro.abierto) #flot{opacity:0;pointer-events:no
 @media (orientation:landscape) and (max-height:480px){.cab{position:relative}}
 /* con el carrito o una ventana abierta, el aviso de cookies espera: en el móvil tapaba el total y «Tramitar pedido». Vuelve al cerrarla (y mientras no se acepta no se carga nada) */
 @media (max-width:1000px){body:has(#carro.abierto) #avisoCookies,body:has(#modal.ver) #avisoCookies{display:none}}
+.env-l small{color:var(--suave);font-size:13px;margin-left:4px}

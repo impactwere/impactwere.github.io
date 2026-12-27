@@ -265,7 +265,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (!c.activo) return { ok: false, msg: 'Ese código ya no está activo.' };
     if (c.caduca && Date.now() > new Date(`${c.caduca}T23:59:59`).getTime()) return { ok: false, msg: 'Ese código ha caducado.' };
     if (c.max && c.usos >= c.max) return { ok: false, msg: 'Ese código ya se ha usado todas las veces permitidas.' };
-    if (c.para) { const quien = norm(`${cliente.email || ''} ${cliente.tel || ''}`).replace(/\s/g, ''); const para = norm(c.para).replace(/\s/g, ''); if (quien && !quien.includes(para)) return { ok: false, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
+    if (c.para) { if ((cliente.email || cliente.tel) && !esPara(c.para, cliente)) return { ok: false, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
     const lin = lineas.map((l) => ({ ...l, p: prodCfg(l.id) })).filter((l) => l.p);
     const sub = lin.reduce((t, l) => t + l.precio * l.cant, 0);
     if (c.minimo && sub < c.minimo) return { ok: false, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
@@ -276,9 +276,13 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const parte = valen.length < lin.length;
     return { ok: true, cupon: c, base, descuento, msg: `Código ${c.codigo}: −${c.pct} %${parte ? ' (solo en lo que no está de oferta: no se acumula)' : ''}.` };
   }
+  // un código personal es de un correo o de un teléfono, enteros: «contiene» dejaba pasar a juana@ con el de ana@, y el prefijo +34 echaba a su dueño
+  const nueve = (x) => { const n = String(x || '').replace(/\D/g, ''); return n.length >= 9 ? n.slice(-9) : ''; };
+  const esPara = (para, cl) => (/@/.test(para) ? String(para).trim().toLowerCase() === String(cl?.email || '').trim().toLowerCase() : !!nueve(para) && nueve(para) === nueve(cl?.tel));
   function guardarCupon(d, original) {
     const l = cupones(); const cod = normCod(d.codigo);
     if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.';
+    if (d.para && !(/@/.test(d.para) ? /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(d.para) : /^[+\d\s().-]+$/.test(d.para) && nueve(d.para))) return 'En «Solo para» va un correo o un teléfono completo. Si el código es para todos, déjalo vacío.';
     if (l.some((x) => x.codigo === cod && x.codigo !== original)) return 'Ya hay un cupón con ese código.';
     const viejo = l.find((x) => x.codigo === original); const nuevo = { usos: 0, activo: true, acumulable: false, ...(viejo || {}), ...d, codigo: cod };
     const soloActivo = !!viejo && !!viejo.activo !== !!nuevo.activo && JSON.stringify({ ...viejo, activo: null }) === JSON.stringify({ ...nuevo, activo: null }); /* activar o desactivar se dice tal cual */
