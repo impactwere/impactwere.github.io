@@ -98,6 +98,7 @@ caso('m3', 'cuanto tarda el envio', /24-48/);
 caso('a1', 'mi novio es alergico a frutos secos, la crema de cacahuete la puede tomar?', /etiqueta/, /€|Apártamelo/);
 caso('a1', 'entonces un snack sin gluten ni frutos secos', null, /€|Peanut/);
 caso('a2', 'soy celiaco, la avena es sin gluten?', /etiqueta/, /€/);
+caso('a4x', 'No me has aclarado si la creatina Crealuxe lleva gluten. ¿Me puede contestar una persona, por favor?', /etiqueta[\s\S]*949 028 282[\s\S]*info@aj7fitness\.com/, /€/); // con alergia de por medio también se dice cómo hablar con una persona
 // envíos fuera de península, pedidos sin número, errores y precios
 caso('x1', 'envian a canarias? cuanto cuesta', /península[\s\S]*info@aj7fitness\.com/, /Gratis desde/);
 caso('x1', 'cuanto cuesta el envio a Portugal?', /otros países|península/);
