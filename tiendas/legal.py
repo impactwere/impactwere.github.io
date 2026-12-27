@@ -34,7 +34,7 @@ def _aviso_demo(c):
     nom = e(c["nombre"]); ley = '<a href="https://impactwere.com/legal.html">aviso legal de ImpactWere</a>'
     if c.get("propuesta"):
         return (f'<p class="lg-demo"><b>Propuesta de ImpactWere para {nom}.</b> Es una versión de prueba de su futura tienda online: aquí no se '
-                f'puede comprar y estos textos son un borrador hasta que la tienda se publique en su dominio. El titular de esta web de prueba es ImpactWere ({ley}).</p>')
+                f'cobra ni se envía nada, y estos textos son un borrador hasta que la tienda se publique en su dominio. El titular de esta web de prueba es ImpactWere ({ley}).</p>')
     return (f'<p class="lg-demo"><b>Tienda de ejemplo de ImpactWere.</b> {nom} es un negocio inventado y estos textos legales son un modelo: los datos de '
             f'la empresa, los productos y los pedidos no son reales y aquí no se compra nada. El titular de esta web es ImpactWere ({ley}).</p>')
 

@@ -27,6 +27,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // dentro el pedido nazca «pagado» (listo para preparar): al cliente y al equipo se les dice «Confirmado»
   const nombrePago = (p) => (p.pago === 'reembolso' && p.envio === 'tienda' ? PAGOS.tienda : PAGOS[p.pago] || p.pago || '—');
   const porCobrar = (p) => ['reembolso', 'tienda'].includes(p.pago) && !['entregado', 'anulado'].includes(p.estado);
+  const devuelto = (p) => !!p.desiste && !p.desiste.productos && !p.desiste.fueraDePlazo; // ha desistido del pedido entero
   const cuandoPaga = (p) => (p.envio === 'tienda' ? 'al recogerlo' : 'al recibirlo');
   const nombreEstado = (p) => (p.estado === 'pagado' && porCobrar(p) ? 'Confirmado' : p.estado === 'entregado' && p.envio === 'tienda' ? 'Recogido' : ESTADOS[p.estado] || p.estado);
   // talla, sabor o tamaño: qué falta por elegir en una línea ('' = nada). 63 productos de AJ7 lo llevan, y desde la lista se añadían sin elegirlo
@@ -125,7 +126,15 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   let cobrosCache = null; let humanoTok = null;
   const cabeceras = () => ({ 'Content-Type': 'application/json', ...(humanoTok ? { 'X-Turnstile': humanoTok } : {}), ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
   function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
-  function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
+  // el servidor dice que esta sesión ya no vale: se sale también aquí, sin dejar los datos de esa persona en el aparato, y se avisa a la pantalla
+  const caducan = []; const alCaducar = (f) => caducan.push(f);
+  let aMedias = null; // portal: lo último que se tocó cuando el pase ya había caducado (dura 12 horas). Se manda al volver a entrar; solo en memoria y media hora
+  function vaciaEquipo() {
+    otraSesion(''); E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], intentos: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; guardaCopia(); copiaBase = null; pon(KBASE, null); marcaSync(false);
+    canalWeb = canalNuevo(); misCanales.clear(); misCanales.add(canalWeb); pon(KCANALES, null); // quien use después este equipo no ve el chat ni los pedidos de la persona anterior
+  }
+  function caducada(d) { if (!d || d.sesion !== 'caducada' || !fichaSes) return false;
+    if (sync.sucio && copiaBase && !esMio() && !E.soloLectura) aMedias = { desde: copiaBase, tras, E: JSON.stringify(E), hasta: Date.now() + 30 * 60e3 }; vaciaEquipo(); caducan.forEach((f) => { try { f(); } catch { /* la pantalla se repinta igual */ } }); setTimeout(() => bajaYa(true).catch(() => {}), 0); return true; }
   function marcaSync(sucio) { if (!sucio) { tras = []; vista = ver; if (conBase) { conBase = false; pon(KBASE, null); } } sync = { ver, sucio, vista, ...(tras.length ? { tras } : {}) }; pon(KSYNC, JSON.stringify(marca ? { ...sync, m: marca } : { ver: 0, sucio: false, vista: 0 })); }
   const conectado = { ok: !API, ultima: 0 };
   function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); const txt = guardaCopia(); copiaBase = esMio() ? loMio() : txt; pideBase = false; externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
@@ -137,7 +146,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     enVuelo = true; const n = nCambios; const mio = turno; const enviado = JSON.stringify(E); const mia = esMio() ? loMio() : enviado; const envio = claveNueva(); const previos = tras; tras = [...previos, envio].slice(-8); marcaSync(true); // hasta que conteste no se sabe si ha llegado
     try {
       const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: paraSubir(envio, previos, pideBase || esMio(), mia) });
-      const d = await r.json(); if (mio !== turno) return; caducada(d);
+      const d = await r.json(); if (mio !== turno || caducada(d)) return;
       if (r.status === 428 && d.humano) { tras = previos; /* ese no ha entrado */ humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
       if (r.status === 412 && d.falta === 'desde' && !pideBase) { pideBase = true; tras = previos; tSubida = setTimeout(sube, 0); return; } // el servidor se ha reiniciado y no sabe de qué copia sale este cambio: se le manda
       if ((r.status === 409 || r.status === 429) && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
@@ -149,7 +158,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (!API || enVuelo || tSubida && nCambios) { /* hay cambios propios por subir: primero se suben */ }
     if (!API || enVuelo) return; const mio = turno;
     try {
-      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno) return; caducada(d); conectado.ok = true; conectado.ultima = Date.now();
+      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno || caducada(d)) return; conectado.ok = true; conectado.ultima = Date.now();
       if (primera) { primera = false; if (sync.sucio && d.E) { programaSubida(); return; } } // al abrir: lo que quedó sin subir se sube primero (el servidor lo mezcla)
       if (d.E === null) { programaSubida(); return; } // servidor vacío: esta copia crea la tienda
       if (d.E && d.v !== ver && !enVuelo && !tSubida) { ver = d.v; adopta(d.E); marcaSync(false); } else if (d.v && !d.E) ver = d.v;
@@ -158,8 +167,10 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // deja en el servidor todo lo pendiente (como mucho 12 s). Si ya había una subida en camino, se espera y luego se manda lo nuevo: antes se
   // salía sin mandarlo, y a quien creaba su cuenta con mala conexión se le decía que ese correo ya tenía cuenta
   async function subeYa() { const t0 = Date.now(); while ((tSubida || enVuelo) && Date.now() - t0 < 12e3) { if (enVuelo) { await new Promise((r) => setTimeout(r, 50)); continue; } clearTimeout(tSubida); tSubida = null; await sube(); if (!conectado.ok) break; } }
-  async function bajaYa(limpia) { const mio = turno; const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno || !d.E) return;
-    if (!limpia && (tSubida || enVuelo)) return subeYa(); // se ha tocado algo mientras tanto: se sube, y la respuesta trae la mezcla (antes ese cambio se perdía)
+  async function bajaYa(limpia) { const mio = turno; const n = nCambios; const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno || !d.E) return;
+    // se ha tocado algo mientras tanto: se sube, y la respuesta trae la mezcla (antes ese cambio se perdía). Recién entrado («limpia») solo cuenta lo que
+    // la persona ha hecho desde que entró: lo que quedara de antes era de la otra sesión
+    if ((tSubida || enVuelo) && (!limpia || (tSubida && n !== nCambios && copiaBase && esMio() && 'hayCupones' in d.E))) return subeYa();
     ver = d.v; adopta(d.E); marcaSync(false); }
   // otra sesión (entrar o salir): lo que quedaba por subir era de la de antes, y sus respuestas tampoco valen ya
   function otraSesion(f) { turno++; clearTimeout(tSubida); tSubida = null; ponFicha(f); }
@@ -179,8 +190,13 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       await subeYa(); let r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
       if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
       if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
-      otraSesion(d.ficha); await bajaYa(true); return { ok: true };
+      otraSesion(d.ficha); await bajaYa(true); if (ruta === 'gestor' && !cuerpo.invitado) await terminaLoDeAntes(); return { ok: true };
     } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
+  }
+  // el servidor calcula qué se había cambiado («desde» → «E») y lo aplica sobre lo que haya ahora: no pisa lo que entró entre medias
+  async function terminaLoDeAntes() {
+    const g = aMedias; aMedias = null; if (!g || g.hasta < Date.now() || esMio() || E.soloLectura) return; const mio = turno;
+    try { const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: `{"base":null,"envio":"${claveNueva()}","tras":${JSON.stringify(g.tras)},"desde":${g.desde},"E":${g.E}}` }); const d = await r.json(); if (mio === turno && r.ok && d.E) { ver = d.v; adopta(d.E); marcaSync(false); } } catch { if (mio === turno) aMedias = g; /* sin conexión: queda para la próxima entrada */ }
   }
   if (API && typeof setInterval === 'function') { setTimeout(baja, 0); const iv = setInterval(baja, 2000); iv?.unref?.(); }
   const oyentes = [];
@@ -239,7 +255,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     }
     if (d.stock != null || d.minimo != null) {
       const s = (E.productos[id] ||= { stock: 0, minimo: 3 });
-      if (d.stock != null && Number(d.stock) !== s.stock) { if (antes) mover(`Stock corregido: ${limpio.nombre || antes.nombre} ${s.stock} → ${Number(d.stock)}`, { tipo: 'stock', delta: Number(d.stock) - s.stock, stock: Number(d.stock) }); s.stock = Math.max(0, Math.round(Number(d.stock))); }
+      if (d.stock != null && !antes) s.stock = Math.max(0, Math.round(Number(d.stock)));
       if (d.minimo != null) s.minimo = Math.max(0, Math.round(Number(d.minimo)));
     }
     if (antes) {
@@ -252,7 +268,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       const otros = Object.keys(limpio).some((k) => !['precio', 'oculto', 'nombre', 'img', 'detalle'].includes(k) && JSON.stringify(limpio[k] ?? null) !== JSON.stringify(antes[k] ?? null));
       if (cambios.length || otros) mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`, { tipo: 'producto' }); /* «Guardar» sin tocar nada no ensucia la Actividad */
     }
-    aplicaCatalogo(); cambio(); return id;
+    aplicaCatalogo(); if (antes && d.stock != null) ponerStock(id, d.stock, d.stockDe); /* por aquí también se avisa a quien esperaba que volviera */ cambio(); return id;
   }
   function borrarProducto(id) {
     const p = prodCfg(id); if (!p) return; const k = E.cat;
@@ -331,14 +347,16 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // ---- programa de puntos: los puntos salen de los pedidos de cada cliente (no hay un saldo guardado que se pueda tocar)
   const FID = () => { const f = E.fidelidad || C.fidelidad; return f && f.activo ? f : null; };
   function puntosDe(email) {
-    const f = FID(); const e = String(email || '').trim().toLowerCase(); if (!f || !e) return { saldo: 0, ganados: 0, gastados: 0, mov: [] };
+    const f = FID(); const e = String(email || '').trim().toLowerCase(); if (!f || !e) return { saldo: 0, ganados: 0, gastados: 0, pendientes: 0, enEspera: 0, mov: [] };
     const cl = (E.clientes || []).find((c) => c.email === e || (c.alias || []).includes(e)); const mails = new Set(cl ? [cl.email, ...(cl.alias || [])] : [e]);
-    let ganados = 0, gastados = 0; const mov = [];
+    let ganados = 0, gastados = 0, pendientes = 0, enEspera = 0; const mov = [];
     for (const p of [...E.pedidos].filter((x) => mails.has(String(x.cliente?.email || '').toLowerCase()) && x.estado !== 'anulado').sort((a, b) => a.ts - b.ts)) {
-      const g = p.estado === 'pendiente' ? 0 : Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); ganados += g; /* sin pagar todavía: aún no da puntos */ if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
+      // Lo que aún no se ha pagado (transferencia sin recibir, contra reembolso, pago en la tienda) da los puntos al pagarse; y un pedido del que se desiste entero, ninguno.
+      // Antes bastaba con pedir algo contra reembolso y no recogerlo para gastar esos puntos en un premio (visto el 26-12-2026).
+      const da = Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); const debe = p.estado === 'pendiente' || porCobrar(p); const g = debe || devuelto(p) ? 0 : da; ganados += g; if (debe && da && !devuelto(p)) { pendientes += da; enEspera++; } if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
       if (p.canje?.puntos) { gastados += p.canje.puntos; mov.push({ ts: p.ts, n: -p.canje.puntos, txt: `Canje: ${p.canje.nombre}` }); }
     }
-    return { saldo: ganados - gastados, ganados, gastados, mov: mov.reverse() };
+    return { saldo: ganados - gastados, ganados, gastados, pendientes, enEspera, mov: mov.reverse() };
   }
   const rellenaFid = (tx) => String(tx).replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }); // {premios} y {porEuro} con lo que haya puesto en el portal
   const premios = () => (FID()?.catalogo || []).filter((x) => x && x.id && x.puntos > 0 && (x.tipo === 'descuento' ? x.valor > 0 : prodCfg(x.producto)));
@@ -414,8 +432,10 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
   }
-  function ponerStock(id, n) {
-    const s = E.productos[id]; if (!s) return; const v = Math.max(0, Math.round(Number(n) || 0)); if (v === s.stock) return [];
+  // «de»: las unidades que había en la pantalla al empezar a escribir. Si mientras tanto se ha vendido algo, se suma o se resta lo que ha cambiado la persona:
+  // antes, 30 → 40 con dos ventas por medio dejaba 40, y dos unidades que no existían volvían a estar a la venta (visto el 26-12-2026)
+  function ponerStock(id, n, de) {
+    const s = E.productos[id]; if (!s) return; const n0 = de == null || de === '' ? NaN : Number(de); const v = Math.max(0, Math.round((Number(n) || 0) + (Number.isFinite(n0) ? s.stock - n0 : 0))); if (v === s.stock) return [];
     if (v > s.stock) return entrada(id, v - s.stock, 'recuento');
     mover(`Stock corregido: ${prodCfg(id).nombre} ${s.stock} → ${v}`, { tipo: 'stock', prod: id, delta: v - s.stock, stock: v }); s.stock = v; cambio(); return [];
   }
@@ -1567,7 +1587,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     return `${base}#${h.toString()}`;
   }
   function conEnlace(r, canal) {
-    if (canal === 'web' || !r.accion) return r;
+    if (/^(web|app)(-|$)/.test(canal) || !r.accion) return r; // con servidor el canal es «web-…»: el cliente acababa en otra dirección al pulsarlo
     const u = enlaceWeb(r.accion); if (!u) return r;
     const uno = !!(r.accion.producto || r.accion.mira);
     const texto = r.texto.replace('Te lo abro en la tienda 👇', 'Aquí lo tienes 👇').replace('Te los enseño en la tienda 👇', 'Aquí los tienes 👇');
@@ -1657,7 +1677,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
   window.TO = { C, E: () => E, EN_LINEA, claveNueva, preparaPedido, porQueNo, sinEfectivo, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, nombrePago, nombreEstado, nombreLinea, faltaElegir, porCobrar, cuandoPaga, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
+    esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, alCaducar, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
     reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; vista = 0; tras = []; copiaBase = null; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
     canalWeb: () => canalWeb, usaCanal,
@@ -1702,7 +1722,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
         if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
         if (r.ok && d.paso2) return { ok: true, paso2: d.paso2, enviadoA: d.enviadoA, minutos: d.minutos };
         if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
-        otraSesion(d.ficha); await bajaYa(true); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
+        otraSesion(d.ficha); await bajaYa(true); await terminaLoDeAntes(); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
       } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
     gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
@@ -1711,8 +1731,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       // Lo primero, limpiar este equipo: el pase y los datos de los clientes se borran ya, sin esperar al servidor (con la conexión atascada se
       // quedaban aquí, con la pantalla diciendo que se había salido). Lo que faltaba por subir y el aviso de salida van después, con el pase de antes.
       const cab = cabeceras(); const queda = !E.soloLectura && (tSubida || enVuelo || sync.sucio) ? paraSubir(claveNueva(), tras, true) : null; const manda = (ruta, metodo, cuerpo) => fetch(`${API}/${ruta}`, { method: metodo, headers: cab, body: cuerpo, keepalive: !cuerpo || cuerpo.length < 6e4 });
-      otraSesion(''); E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], intentos: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; guardaCopia(); copiaBase = null; pon(KBASE, null); marcaSync(false);
-      canalWeb = canalNuevo(); misCanales.clear(); misCanales.add(canalWeb); pon(KCANALES, null); // quien use después este equipo no ve el chat ni los pedidos de la persona anterior
+      vaciaEquipo();
       const despide = (async () => { for (const t0 = Date.now(); enVuelo && Date.now() - t0 < 12e3;) await new Promise((r) => { setTimeout(r, 50); }); /* lo que ya iba en camino, primero */ if (queda) await manda('estado', 'PUT', queda).catch(() => {}); await manda('salir', 'POST').catch(() => {}); /* sin conexión: caducará sola */ })();
       await Promise.race([despide, new Promise((r) => { setTimeout(r, 4000); })]); try { await bajaYa(true); } catch { /* ya está limpio */ } },
     cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)

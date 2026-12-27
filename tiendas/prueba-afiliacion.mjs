@@ -14,11 +14,11 @@ const carro = () => p.$eval('#carroCuerpo', (x) => x.innerText);
 const cierra = async () => { await p.evaluate(() => { document.querySelector('[data-cierra-modal]')?.click(); document.getElementById('carro')?.classList.remove('abierto'); document.getElementById('velo')?.classList.remove('ver'); }); await e(300); };
 const saldo = (mail) => p.evaluate((m) => window.TO.puntosDe(m).saldo, mail);
 const pedidosDe = (mail) => p.evaluate((m) => window.TO.E().pedidos.filter((x) => x.cliente?.email === m).map((x) => ({ id: x.id, estado: x.estado, total: x.total, gastos: x.gastos, envio: x.envio, canje: x.canje || null, lineas: x.lineas })), mail);
-async function compra({ envio = '', pago = 'reembolso' } = {}) {   // por la interfaz, como un cliente
+async function compra({ envio = '', pago = 'tarjeta' } = {}) {   // por la interfaz, como un cliente. Con tarjeta queda pagado: los puntos se dan al pagar
   await p.evaluate(() => document.querySelector('[data-comprar]').click()); await e(500);
   await p.evaluate(() => { const f = document.getElementById('fDatos'); if (!f.tel.value) f.tel.value = '612 345 678'; if (!f.dir.value) f.dir.value = 'Calle Mayor 12'; if (!f.cp.value) f.cp.value = '19001'; if (!f.ciudad.value) f.ciudad.value = 'Guadalajara'; f.requestSubmit(); }); await e(450);
   await p.evaluate((en) => { const f = document.getElementById('fEnvio'); if (en) f.querySelector(`[value="${en}"]`)?.click(); f.requestSubmit(); }, envio); await e(450);
-  await p.evaluate((pg) => { const f = document.getElementById('fPago'); f.querySelector(`[value="${pg}"]`).click(); f.legal.checked = true; f.requestSubmit(); }, pago); await e(900);
+  await p.evaluate((pg) => { const f = document.getElementById('fPago'); f.querySelector(`[value="${pg}"]`).click(); f.legal.checked = true; f.requestSubmit(); }, pago); await e(900); if (pago === 'tarjeta') { await p.evaluate(() => document.querySelector('[data-pagar]')?.click()); await e(1700); }
   const ganados = await p.evaluate(() => document.querySelector('.gracias .pts-ganados b')?.textContent.replace(/\D/g, '') || '');
   const ped = await p.evaluate(() => { const x = window.TO.E().pedidos[0]; return { id: x.id, total: x.total, gastos: x.gastos, estado: x.estado, lineas: x.lineas, canje: x.canje || null, envio: x.envio }; });
   await e(1500); const ganadosFin = await p.evaluate(() => document.querySelector('.gracias .pts-ganados b')?.textContent.replace(/\D/g, '') || '');

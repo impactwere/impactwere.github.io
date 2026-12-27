@@ -1009,7 +1009,7 @@ def pagina_tienda(c, prof):
 </main>
 {pie}
 <div id="velo" data-cierra-velo></div>
-<aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
+<aside id="carro" aria-label="Carrito"><div class="carro-cab"><h2>Tu carrito</h2><button class="cerrar" data-cierra aria-label="Cerrar el carrito"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="carroAviso" role="alert" hidden></div><div id="carroCuerpo"></div><div id="carroPie"></div></aside>
 <div id="modal"></div>
 {ubi}
 {flot_ini}{(f'<button class="wa-btn" id="waBtn" aria-expanded="false" aria-controls="waPop" aria-label="WhatsApp de {e(c["nombre"])}">' + WA_SVG + '</button>') if c.get("contactoWhatsapp") and c.get("whatsapp") else ""}<button id="chatBtn" aria-expanded="false" aria-controls="chat" aria-label="¿Te ayudo? Abrir el chat del asistente"><span>¿Te ayudo?</span></button>{flot_fin}

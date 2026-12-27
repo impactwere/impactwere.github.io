@@ -31,11 +31,14 @@
   if (codigo) window.TO.buscaCupon?.(codigo).then(() => pintaCarro()); // el código que quedó puesto se vuelve a comprobar al abrir
   const descuento = () => { const v = cuponAct(); return v?.ok ? v.descuento : 0; };
   const bloqueCupon = () => { if (!window.TO.validarCupon || !(C.cuponesEnTienda ?? window.TO.hayCupones())) return ''; const v = cuponAct();
-    return `<form class="cupon" id="fCupon"><label for="cuponCod">Código de descuento</label><div><input id="cuponCod" value="${esc(codigo || codMalo?.cod || '')}" autocomplete="off" autocapitalize="characters" placeholder="Escribe tu código"><button class="btn sec">${codigo ? 'Cambiar' : 'Aplicar'}</button></div>${codigo ? `<p class="cupon-msg ${v?.ok ? 'ok tique' : 'mal'}" role="status"><span>${v?.ok ? `<b class="tq-cod">${esc(codigo)}</b> ` : ''}${esc(v?.msg || '')}</span>${v?.ok ? ` <b class="tq-eur">−${euro(v.descuento)}</b>` : ''} <button type="button" class="enlace" data-quita-cupon>Quitar</button></p>` : codMalo ? `<p class="cupon-msg mal" role="status"><span>${esc(codMalo.msg)}</span></p>` : ''}</form>`; };
+    return `<form class="cupon" id="fCupon"><label for="cuponCod">Código de descuento</label><div><input id="cuponCod" value="${esc(codMalo?.cod || codigo || '')}" autocomplete="off" autocapitalize="characters" placeholder="Escribe tu código"><button class="btn sec">${codigo ? 'Cambiar' : 'Aplicar'}</button></div>${codigo ? `<p class="cupon-msg ${v?.ok ? 'ok tique' : 'mal'}" role="status"><span>${v?.ok ? `<b class="tq-cod">${esc(codigo)}</b> ` : ''}${esc(v?.msg || '')}</span>${v?.ok ? ` <b class="tq-eur">−${euro(v.descuento)}</b>` : ''} <button type="button" class="enlace" data-quita-cupon>Quitar</button></p>` : ''}${codMalo ? `<p class="cupon-msg mal" role="status"><span>${esc(codMalo.msg)}</span></p>` : ''}</form>`; };
   const VJ = window.TO.viaje || null; // dibujos y animaciones del pedido (viaje.js)
   const unidades = () => carro.reduce((t, l) => t + l.cant, 0);
   const IC = (n) => (C.icoBase ? `<i class="ico ic-${n}" style="--ico:url(${C.icoBase}${n}.png)" aria-hidden="true"></i>` : ''); // iconos de silueta (encargo 04), del color del texto
   const IL = (n, alt = '') => ((C.ilus || []).includes(n) && C.icoBase ? `<img class="cu-ilu" src="${C.icoBase.replace('/i/', '/guia/')}${n}.webp" alt="" loading="lazy">` : alt); // ilustraciones 3D (Blender) de los estados vacíos
+  // lo que ha cambiado en la bolsa sin que la persona lo pidiera (se agotó mientras compraba, un código ya gastado) se queda escrito hasta que siga: con un
+  // aviso de tres segundos había quien no sabía si había comprado o no (visto el 26-12-2026 con dos personas compitiendo por la última unidad)
+  function avisaBolsa(t = '') { const b = $('carroAviso'); if (!b) { if (t) toast(t); return; } b.innerHTML = t ? `<p>${esc(t)}</p><button type="button" class="enlace" data-bolsa-vista>Entendido</button>` : ''; b.hidden = !t; }
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 3200); };
 
   // ---------------------------------------------------------------- catálogo
@@ -225,7 +228,7 @@
     const r = e.target.closest?.('.ficha input[name="var"]'); if (!r) return;
     const fi = r.closest('.ficha'); const p = prodCfg(fi.dataset.prod); const v = r.value; const f = fotoVar(p, v); const img = fi.querySelector('.ficha-img img');
     if (img) { if (f) { img.src = f; img.alt = `${p.nombre} · ${v}`; } else if (p.grande) { img.src = p.grande; img.alt = p.nombre; } }
-    fi.querySelectorAll('[data-var-txt]').forEach((x) => { x.textContent = v; });
+    fi.querySelector('.f-vars.falta')?.classList.remove('falta'); fi.querySelectorAll('[data-var-txt]').forEach((x) => { x.textContent = v; });
     fi.querySelectorAll('[data-var-tono]').forEach((x) => { x.style.setProperty('--t', tono(v)); const im = x.querySelector('.f-sabor-ico'); const ic = icoSab(v); if (im) { im.hidden = !ic; if (ic) im.src = ic; x.classList.toggle('con-ico', !!ic); } });
     const ref = fi.querySelector('.f-ref'); if (ref) ref.hidden = !!f;
     const caja = fi.querySelector('.ficha-img'); caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
@@ -288,10 +291,10 @@
     zoomFuera();
     const p = prodCfg(id); if (!p) return;
     const [c, tx] = estadoStock(id); const s = stock(id); const cat = C.categorias.find((x) => x.id === p.cat);
-    const ops = p.variantes?.opciones || []; const o0 = ops[0] || '';
+    const ops = p.variantes?.opciones || []; const pideVar = ops.length > 1 && /talla/i.test(p.variantes.nombre); /* la talla la elige la persona: con la S ya marcada, a quien no se fijaba le llegaba una S */ const o0 = pideVar ? '' : ops[0] || '';
     const conFoto = !!(p.grande || p.img || C.sinFoto);
     const pct = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
-    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0)}</b></legend>${ops.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 ? 'checked' : ''}><span>${/sabor/i.test(p.variantes.nombre) ? muestra(o, 'tono') : ''}${esc(o)}</span></label>`).join('')}</fieldset>` : '';
+    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0 || 'elige la tuya')}</b></legend>${ops.map((o, i) => `<label><input type="radio" name="var" value="${esc(o)}" ${i === 0 && !pideVar ? 'checked' : ''}><span>${/sabor/i.test(p.variantes.nombre) ? muestra(o, 'tono') : ''}${esc(o)}</span></label>`).join('')}</fieldset>` : '';
     const salud = C.complementos && !['ropa', 'planes'].includes(p.cat) ? '<p class="aviso-salud">Complemento alimenticio. No sustituye una dieta variada y equilibrada ni un estilo de vida saludable. No superes la dosis diaria recomendada y mantenlo fuera del alcance de los niños. Si estás embarazada, das el pecho, tomas medicación o tienes una enfermedad, consulta antes con tu médico.</p>' : '';
     const ventajas = p.servicio ? (C.serviciosWhatsapp ? '<li><b>Sin compromiso</b><span>Pregunta y Chechu te cuenta cómo funciona</span></li>' : '<li><b>Empezamos en 24 h</b><span>Te escribimos para arrancar</span></li>') : `<li><b>Envío ${esc(C.envio.plazo)}</b><span>${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</span></li>${C.tiendaFisica ? `<li><b>Recogida gratis</b><span>${esc(C.direccion)}</span></li>` : ''}`;
     const rel = C.productos.filter((x) => x.cat === p.cat && x.id !== id && stock(x.id) > 0).slice(0, 4);
@@ -303,12 +306,12 @@
 
         </div>
         ${tablaNutri(p)}
-        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">${IC('info')} La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
+        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">${IC('info')} La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas${pideVar ? '' : `, <b data-var-txt>${esc(o0)}</b>`}.</p>` : ''}
       </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
         <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
-        ${p.servicio && C.serviciosWhatsapp ? `<div class="compra serv-wa">${btnServ(p)}</div><p class="serv-nota">Los planes no se compran en la web: se hablan con Chechu por WhatsApp.</p>` : c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
+        ${p.servicio && C.serviciosWhatsapp ? `<div class="compra serv-wa">${btnServ(p)}</div><p class="serv-nota">Los planes no se compran en la web: se hablan con Chechu por WhatsApp.</p>` : c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0 || `elige ${p.variantes.nombre.toLowerCase()}`)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
         <ul class="f-ventajas">${ventajas}${p.servicio && C.serviciosWhatsapp ? '' : `<li><b>Pago seguro</b><span data-pagos-txt>${C.pagos.map((x) => PAGOS[x]).join(', ')}</span></li>`}</ul>
         <button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
         ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
@@ -325,7 +328,7 @@
     const ya = carro.filter((x) => x.id === id).reduce((t, x) => t + x.cant, 0);
     if (ya + cant > max) { toast(max ? `Solo quedan ${max} de ${p.nombre}` : `${p.nombre} está agotado`); return false; }
     if (l) l.cant += cant; else carro.push({ id, cant, var: variante });
-    anade.ult = id + '|' + variante; guardaCarro(); pintaCarro(); anade.ult = '';
+    anade.ult = id + '|' + variante; avisaBolsa(); guardaCarro(); pintaCarro(); anade.ult = '';
     { const n = $('nCarro'); n.classList.remove('salto'); void n.offsetWidth; n.classList.add('salto'); } // la línea recién añadida se ilumina y el contador da un salto
     return true;
   }
@@ -347,11 +350,28 @@
   const dtoCanje = () => { const it = canjeActual(); return it?.tipo === 'descuento' ? Math.min(it.valor, Math.max(0, neto())) : 0; };
   // al salir, el formulario de compra tampoco recuerda a la persona anterior (se quedaban su teléfono y su dirección hasta recargar)
   const olvidaDatos = () => { Object.assign(D, { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '' }); olvidaD(); try { localStorage.removeItem(KP); } catch { /* nada */ } };
+  // El permiso de publicidad solo lo mueve la persona con su casilla. Antes lo reescribía cualquier guardado: quien se daba de baja en el móvil y luego
+  // compraba en el ordenador, que aún tenía la copia de antes, quedaba apuntado otra vez sin haberlo pedido (visto el 26-12-2026)
+  function ponPublicidad(si) {
+    cuenta.marketing = si; const c = yoCli(); if (!c) return; const { baja, ...cs } = c.consentimiento || {}; c.marketing = si; if (!si) delete c.marketingPide;
+    if (si && (!cs.ofertas || baja)) c.consentimiento = { ...cs, ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'web' }; else if (!si && cs.ofertas && !baja) c.consentimiento = { ...cs, baja: Date.now() };
+  }
+  // …y lo que se cambie en otro aparato (la dirección, el nombre, esa casilla) llega aquí: manda lo que tiene la tienda, no la copia de este navegador
+  function traeCuenta() {
+    const c = yoCli(); if (!c) return; const n = { ...cuenta, nombre: c.nombre || cuenta.nombre, marketing: !!(c.marketing || c.marketingPide), datos: c.datos || cuenta.datos || null };
+    if (JSON.stringify(n) === JSON.stringify(cuenta)) return; const otro = n.nombre !== cuenta.nombre; cuenta = n; localStorage.setItem(KCU, JSON.stringify(cuenta)); if (otro) pintaCuenta();
+  }
   function guardaCuenta() {
-    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) { const cs = c.consentimiento || {}; if (cuenta.marketing && (!cs.ofertas || cs.baja)) c.consentimiento = { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'web' }; else if (!cuenta.marketing && cs.ofertas && !cs.baja) c.consentimiento = { ...cs, baja: Date.now() }; } if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
+    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const c = yoCli(); if (c) Object.assign(c, { nombre: cuenta.nombre, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
     else { localStorage.removeItem(KCU); TO.salirServidor?.(); }
     pintaCuenta(); pintaCarro(); pintaFavs();
   }
+  // La sesión ya no vale (se ha cambiado la contraseña en otro aparato, se ha borrado la cuenta o ha caducado): aquí tampoco queda nada de esa persona.
+  // Antes el otro aparato seguía saludando por su nombre, con sus pedidos y su dirección, y «Guardar» no guardaba nada (visto el 26-12-2026)
+  window.TO.alCaducar?.(() => {
+    if (!cuenta) return; cuenta = null; localStorage.removeItem(KCU); olvidaDatos(); pintaCuenta(); pintaCarro(); pintaFavs(); refrescaTarjetas();
+    const t = 'Tu sesión se ha cerrado en este aparato. Vuelve a entrar para ver tu cuenta.'; if (document.querySelector('.cuenta-m')) abreCuenta('entrar', t); else toast(t);
+  });
   function pintaCuenta() {
     const b = $('cuentaBtn'); if (!b) return;
     b.querySelector('span').textContent = cuenta ? cuenta.nombre.split(' ')[0] : 'Entrar';
@@ -387,7 +407,7 @@
     window.TO.guardar(); refrescaTarjetas(); document.querySelectorAll('.ficha [data-avisa]').forEach((b) => { b.outerHTML = botonAviso(id); }); rePerfil();
   }
   // lo que el cliente lee de su pedido: solo «Pedido realizado» (lo pidió AJ7); los estados se llevan en el panel. Uno anulado sí se dice
-  const textoPed = (p) => (p.estado === 'anulado' ? 'Pedido anulado' : 'Pedido realizado');
+  const textoPed = (p) => (p.estado === 'anulado' ? 'Pedido anulado' : p.desiste && !p.desiste.productos ? 'Has desistido' : 'Pedido realizado');
   const avisoAnulado = (p) => (p.estado === 'anulado' ? '<p class="cu-anul">Pedido anulado · si pagaste, el dinero vuelve a tu cuenta en unos días</p>' : '');
   // «Ver mi pedido», desde el correo: la dirección trae un pase firmado y el servidor devuelve ese pedido (sin datos personales)
   let pasePedido = '';
@@ -411,7 +431,7 @@
     if (!cuenta) return abreCuenta('entrar');
     const c = yoCli() || {}; const S = window.TO.E(); const dt = cuenta.datos || c.datos || {};
     const mios = S.pedidos.filter((p) => (p.cliente?.email || '').toLowerCase() === cuenta.email).sort((a, b) => b.ts - a.ts);
-    const vivos = mios.filter((p) => !['entregado', 'anulado'].includes(p.estado)); const gastado = mios.filter((p) => p.estado !== 'anulado').reduce((t, p) => t + p.total, 0);
+    const vivos = mios.filter((p) => !['entregado', 'anulado'].includes(p.estado) && !p.desiste); const gastado = mios.filter((p) => p.estado !== 'anulado').reduce((t, p) => t + p.total, 0);
     const favs = (c.favoritos || []).map(prodCfg).filter(Boolean); const avs = (c.avisos || []).map(prodCfg).filter(Boolean); const lleg = (c.llegados || []).filter((x) => prodCfg(x.prod)).slice(0, 6);
     const vacio = (i, t, b = '') => `<div class="cu-vacio2"><span aria-hidden="true">${i}</span><p>${t}</p>${b}</div>`;
     const fecha = (ts) => new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -419,7 +439,7 @@
     let cuerpo = '';
     if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e">${textoPed(p)}</em><b class="cu-tot">${euro(p.total)}</b></div>${VJ && !p.servicio && vivos.indexOf(p) >= 0 && vivos.indexOf(p) < 3 ? VJ.escena(p, 'pagado') : ''}${avisoAnulado(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(nombreLinea(l))}" aria-label="${esc(nombreLinea(l))}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">' + IC('regalo') + '</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => esc(nombreLinea(l))).join('<br>')}</p></div>${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}${p.desiste ? `<p class="cu-des si"><b>Desistimiento recibido el ${fecha(p.desiste.ts)}</b> (referencia ${esc(p.desiste.ref)})${p.estado === 'anulado' ? '.' : ': te escribimos por correo con lo que toca hacer.'}</p>` : p.estado === 'anulado' ? '' : `<p class="cu-des"><a href="desistimiento.html?pedido=${encodeURIComponent(p.id)}">Desistir del contrato aquí</a></p>`}</li>`).join('')}</ul>` : vacio(IL('pedidos', IC('perfil-pedidos')), 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí lo tendrás guardado.', '<button class="btn" data-cierra-modal>Ver productos</button>');
     else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">${etqAdd(q, true)}</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio(IL('favoritos', IC('perfil-favoritos')), 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
-    else if (tab === 'puntos' && misPuntos()) { const pt = misPuntos(); const F = window.TO.FID(); const sig = window.TO.premios().filter((x) => x.puntos > pt.saldo).sort((x, y) => x.puntos - y.puntos)[0]; cuerpo = `<div class="cu-card pts-cu"><div class="pts-hero"><span class="medalla">${IC('perfil-puntos')}</span><b><span data-cuenta="${pt.saldo}">${pt.saldo}</span><small>puntos</small></b><p>Cada compra suma ${F.porEuro === 1 ? '1 punto' : `${F.porEuro} puntos`} por euro (sin contar el envío). Se canjean en el carrito, al hacer un pedido: un premio por pedido.</p><div class="pts-sig">${sig ? `<span><b style="font-size:12px">Próximo premio: ${esc(sig.nombre)}</b><em style="font-style:normal">te faltan ${sig.puntos - pt.saldo}</em></span><div class="pts-barra"><i data-w="${Math.round(100 * pt.saldo / sig.puntos)}"></i></div>` : '<span><b style="font-size:12px">Ya puedes canjear cualquier premio</b></span><div class="pts-barra"><i data-w="100"></i></div>'}</div></div><h4>Tu camino de premios</h4><ul class="pts-prem camino">${window.TO.premios().slice().sort((a, b) => a.puntos - b.puntos).map((x, i, l) => { const de = i ? l[i - 1].puntos : 0; const ok = pt.saldo >= x.puntos; const hay = x.tipo !== 'producto' || stock(x.producto) > 0; const el = canjeSel === x.id; return `<li class="${ok ? 'si' : ''}" style="--k:${Math.max(0, Math.min(1, (pt.saldo - de) / (x.puntos - de || 1))).toFixed(3)};--i:${i}"><i class="hito" aria-hidden="true">${ok ? ICO.ok : IC('premio')}</i><div><b>${esc(x.nombre)}</b><span>${x.puntos} puntos${ok ? ' · ya puedes' : ` · te faltan ${x.puntos - pt.saldo}`}</span></div>${ok ? (hay ? `<button class="btn ${el ? '' : 'sec'}" data-canje="${esc(x.id)}" aria-pressed="${el}">${el ? 'Elegido' : 'Usar'}</button>` : '<span>Agotado</span>') : ''}</li>`; }).join('')}</ul>${pt.mov.length ? `<h4>Movimientos</h4><ul class="pts-mov">${pt.mov.slice(0, 12).map((m) => `<li><span>${fecha(m.ts)} · ${esc(m.txt)}</span><b class="${m.n > 0 ? 'mas' : 'menos'}">${m.n > 0 ? '+' : ''}${m.n}</b></li>`).join('')}</ul>` : '<p class="cu-nota">Aún no tienes movimientos: tu primera compra empieza a sumar.</p>'}</div>`; }
+    else if (tab === 'puntos' && misPuntos()) { const pt = misPuntos(); const F = window.TO.FID(); const sig = window.TO.premios().filter((x) => x.puntos > pt.saldo).sort((x, y) => x.puntos - y.puntos)[0]; cuerpo = `<div class="cu-card pts-cu"><div class="pts-hero"><span class="medalla">${IC('perfil-puntos')}</span><b><span data-cuenta="${pt.saldo}">${pt.saldo}</span><small>${pt.saldo === 1 ? 'punto' : 'puntos'}</small></b><p>${pt.pendientes ? `<b class="pts-esp">+${pt.pendientes} ${pt.pendientes === 1 ? 'punto' : 'puntos'} en camino: se ${pt.pendientes === 1 ? 'suma' : 'suman'} cuando pagues ${pt.enEspera === 1 ? 'ese pedido' : 'esos pedidos'}.</b> ` : ''}Cada compra suma ${F.porEuro === 1 ? '1 punto' : `${F.porEuro} puntos`} por euro (sin contar el envío). Se canjean en el carrito, al hacer un pedido: un premio por pedido.</p><div class="pts-sig">${sig ? `<span><b style="font-size:12px">Próximo premio: ${esc(sig.nombre)}</b><em style="font-style:normal">te faltan ${sig.puntos - pt.saldo}</em></span><div class="pts-barra"><i data-w="${Math.round(100 * pt.saldo / sig.puntos)}"></i></div>` : '<span><b style="font-size:12px">Ya puedes canjear cualquier premio</b></span><div class="pts-barra"><i data-w="100"></i></div>'}</div></div><h4>Tu camino de premios</h4><ul class="pts-prem camino">${window.TO.premios().slice().sort((a, b) => a.puntos - b.puntos).map((x, i, l) => { const de = i ? l[i - 1].puntos : 0; const ok = pt.saldo >= x.puntos; const hay = x.tipo !== 'producto' || stock(x.producto) > 0; const el = canjeSel === x.id; return `<li class="${ok ? 'si' : ''}" style="--k:${Math.max(0, Math.min(1, (pt.saldo - de) / (x.puntos - de || 1))).toFixed(3)};--i:${i}"><i class="hito" aria-hidden="true">${ok ? ICO.ok : IC('premio')}</i><div><b>${esc(x.nombre)}</b><span>${x.puntos} puntos${ok ? ' · ya puedes' : ` · te faltan ${x.puntos - pt.saldo}`}</span></div>${ok ? (hay ? `<button class="btn ${el ? '' : 'sec'}" data-canje="${esc(x.id)}" aria-pressed="${el}">${el ? 'Elegido' : 'Usar'}</button>` : '<span>Agotado</span>') : ''}</li>`; }).join('')}</ul>${pt.mov.length ? `<h4>Movimientos</h4><ul class="pts-mov">${pt.mov.slice(0, 12).map((m) => `<li><span>${fecha(m.ts)} · ${esc(m.txt)}</span><b class="${m.n > 0 ? 'mas' : 'menos'}">${m.n > 0 ? '+' : ''}${m.n}</b></li>`).join('')}</ul>` : '<p class="cu-nota">Aún no tienes movimientos: tu primera compra empieza a sumar.</p>'}</div>`; }
     else if (tab === 'avisos') cuerpo = `<p class="cu-nota">${IC('perfil-avisos')} Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
       + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">${IC('ok')} Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">${etqAdd(q, true)}</button>`}`)).join('')}</ul>` : '')
       + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio(IL('avisos', IC('perfil-avisos')), 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
@@ -436,7 +456,7 @@
           <label class="ancho">Dirección<input name="dir" autocomplete="street-address" value="${esc(dt.dir || '')}"></label><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" value="${esc(dt.cp || '')}"></label><label>Ciudad<input name="ciudad" autocomplete="address-level2" value="${esc(dt.ciudad || '')}"></label></div>
           <p class="error" id="ePerfilDatos" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn">Guardar dirección</button></div></form>
         <div class="cu-card"><div class="cu-card-t"><h3>Correos de la tienda</h3></div>
-          <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>Como mucho un par de correos al mes. Te das de baja cuando quieras.</small></span></label>
+          <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>${c.marketingPide ? 'Falta confirmarlo: pulsa el botón del correo que te hemos mandado.' : 'Como mucho un par de correos al mes. Te das de baja cuando quieras.'}</small></span></label>
           <p class="cu-mini">Los avisos de reposición y los de tus pedidos te llegan siempre, aunque no aceptes ofertas.</p></div>
         <div class="cu-card cu-peligro"><div class="cu-card-t"><h3>Borrar la cuenta</h3></div>
           <div class="cu-card-acc"><span class="cu-mini">Si la borras, se borran tus favoritos, avisos y datos guardados.</span><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
@@ -445,7 +465,7 @@
       ['pedidos', 'Mis pedidos', vivos.length ? `${vivos.length} en curso` : mios.length ? `${mios.length} ${mios.length === 1 ? 'hecho' : 'hechos'}` : 'Aún ninguno', IC('perfil-pedidos'), vivos.length],
       ['favoritos', 'Favoritos', favs.length ? `${favs.length} ${favs.length === 1 ? 'guardado' : 'guardados'}` : 'Pulsa ★ en un producto', IC('perfil-favoritos'), 0],
       ['avisos', 'Avisos de stock', avs.length ? `${avs.length} esperando` : lleg.length ? 'Ya han llegado' : 'Ninguno activo', IC('perfil-avisos'), avs.length]];
-    if (misPuntos()) tabs.push(['puntos', 'Mis puntos', `${misPuntos().saldo} puntos`, IC('perfil-puntos'), 0]);
+    if (misPuntos()) tabs.push(['puntos', 'Mis puntos', misPuntos().saldo === 1 ? '1 punto' : `${misPuntos().saldo} puntos`, IC('perfil-puntos'), 0]);
     const icP = (k, emo) => (C.icoBase ? IC(k) : emo);
     for (const t of tabs) t[3] = icP(`perfil-${t[0]}`, t[3]);
     const ini = (cuenta.nombre || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
@@ -518,7 +538,7 @@
   }
   function entraCon({ nombre, email, via, marketing }) {
     email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email || (x.alias || []).includes(email)); if (c) email = c.email;
-    const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
+    const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing, ...(marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
     window.TO.cuentaLog?.(`${nuevoCli ? 'Cuenta nueva' : 'Inicio de sesión'}: ${cuenta.nombre} (${cuenta.email}) · web · ${via === 'google' ? 'Google' : 'correo'}`);
     guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]}. ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
@@ -659,9 +679,9 @@
   function bloquePuntos() {
     const F = window.TO.FID?.(); if (!F || !carro.length) return '';
     const gana = Math.floor(Math.max(0, neto() - dtoCanje()) * (F.porEuro || 1));
-    if (!cuenta) return `<p class="regalo-n">${IC('puntos')} Con cuenta, este pedido te da <b>${gana} puntos</b> para canjear por premios.</p>`;
+    if (!cuenta) return `<p class="regalo-n">${IC('puntos')} Con cuenta, este pedido te da <b>${gana === 1 ? '1 punto' : `${gana} puntos`}</b> para canjear por premios.</p>`;
     const pt = misPuntos(); const l = window.TO.premios(); const sel = canjeActual();
-    return `<div class="puntos-b"><div class="pts-t">${IC('puntos')}<b>Tienes ${pt.saldo} puntos</b><small>Con este pedido sumas <span class="pts-mas">+${gana}</span></small></div>${l.length ? `<div class="pts-l" role="radiogroup" aria-label="Canjear puntos">${l.map((x) => { const ok = pt.saldo >= x.puntos && (x.tipo !== 'producto' || stock(x.producto) > 0); return `<button type="button" role="radio" aria-checked="${sel?.id === x.id}" data-canje="${esc(x.id)}"${ok ? '' : ' disabled'}><b>${esc(x.nombre)}</b><small>${x.puntos} puntos</small></button>`; }).join('')}</div><small class="pts-n">${sel ? `Canjeas <b>${esc(sel.nombre)}</b> en este pedido.` : 'Toca un premio para canjearlo en este pedido.'}</small>` : ''}</div>`;
+    return `<div class="puntos-b"><div class="pts-t">${IC('puntos')}<b>Tienes ${pt.saldo === 1 ? '1 punto' : `${pt.saldo} puntos`}</b><small>Con este pedido sumas <span class="pts-mas">+${gana}</span></small></div>${l.length ? `<div class="pts-l" role="radiogroup" aria-label="Canjear puntos">${l.map((x) => { const ok = pt.saldo >= x.puntos && (x.tipo !== 'producto' || stock(x.producto) > 0); return `<button type="button" role="radio" aria-checked="${sel?.id === x.id}" data-canje="${esc(x.id)}"${ok ? '' : ' disabled'}><b>${esc(x.nombre)}</b><small>${x.puntos} puntos</small></button>`; }).join('')}</div><small class="pts-n">${sel ? `Canjeas <b>${esc(sel.nombre)}</b> en este pedido.` : 'Toca un premio para canjearlo en este pedido.'}</small>` : ''}</div>`;
   }
   function bloqueRegalo() {
     if (!CU || !carro.length) return ''; const falta = CU.regaloDesde - neto(); const l = regalosDisp(); if (!l.length) return '';
@@ -703,9 +723,9 @@
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
   const resumenCompra = () => { const d = document.createElement('div'); d.innerHTML = pasoCompra('resumen') || ''; return d.firstElementChild || d; };
   function pasoCompra(n = 1) {
-    if (!carro.length) return;
+    if (!carro.length) return; avisaBolsa();
     if (soloServ()) { D.envio = 'servicio'; if (D.pago === 'reembolso') D.pago = C.pagos.find((k) => k !== 'reembolso') || D.pago; } else if (D.envio === 'servicio') D.envio = 'mrw';
-    if (cuenta && n === 1 && !D.nombre && !D.email) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email });
+    if (cuenta && n === 1 && !D.nombre && !D.email) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email }); // también lo que guardó la cuenta en otro aparato
     const bruto = subtotal(); const dto = descuento(); const cjx = canjeActual(); const dcj = dtoCanje(); const sub = bruto - dto - dcj; const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
     const quita = (k) => k === 'reembolso' && (D.envio === 'servicio' || window.TO.sinEfectivo(total, D.envio)); if (quita(D.pago)) D.pago = C.pagos.find((k) => !quita(k)) || D.pago;
     const pasos = `<ol class="pasos">${(soloServ() ? [[1, 'Datos'], [3, 'Pago']] : [[1, 'Datos'], [2, 'Envío'], [3, 'Pago']]).map(([k, t], i) => `<li class="${k === n ? 'act' : k < n ? 'hecho' : ''}"><span>${k < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>${VJ && !soloServ() ? VJ.paso(n) : ''}`;
@@ -760,19 +780,21 @@
     document.querySelector('[data-pagar]').onclick = (e) => { e.target.disabled = true; e.target.textContent = 'Autorizando con el banco…'; setTimeout(hecho, 1300); };
   }
   // antes de pagar: la bolsa no puede pedir más de lo que queda (el stock pudo bajar mientras tanto)
-  function revisaStock() {
+  function revisaStock(alPagar = false) {
     { const i = carro.findIndex((l) => prodCfg(l.id) && !prodCfg(l.id).servicio && faltaElegir(l)); if (i >= 0) { const [l] = carro.splice(i, 1); const p = prodCfg(l.id); guardaCarro(); pintaCarro(); cierraModal(); abreCarro(false); if ((p.variantes?.opciones || []).length) { anade(l.id, l.cant, ''); toast(`Falta elegir ${faltaElegir(l)} de ${p.nombre}. Elígelo y vuelve a añadirlo.`); } else { anade(l.id, l.cant, ''); return revisaStock(); } return false; } } // bolsas de antes, o el portal ha cambiado las opciones
     const cambios = []; const usado = {};
-    carro = carro.filter((l) => { const p = prodCfg(l.id); if (!p || !(l.cant > 0)) return false; if (p.servicio) return true; const queda = stock(l.id) - (usado[l.id] || 0); if (queda <= 0) { cambios.push(`${p.nombre} se ha agotado`); return false; } if (l.cant > queda) { cambios.push(`de ${p.nombre} solo quedan ${queda}`); l.cant = queda; } usado[l.id] = (usado[l.id] || 0) + l.cant; return true; });
+    carro = carro.filter((l) => { const p = prodCfg(l.id); if (!p || !(l.cant > 0)) return false; if (p.servicio) return true; const queda = stock(l.id) - (usado[l.id] || 0); if (queda <= 0) { cambios.push(`${p.nombre} se ha agotado`); return false; } if (l.cant > queda) { cambios.push(`de ${p.nombre} solo ${queda === 1 ? 'queda 1' : `quedan ${queda}`}`); l.cant = queda; } usado[l.id] = (usado[l.id] || 0) + l.cant; return true; });
     if (!cambios.length) return true;
-    guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); toast(`He ajustado tu bolsa: ${cambios.join('; ')}.`); return false;
+    guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); const t = cambios.join('; '); avisaBolsa(`${alPagar ? 'No se ha hecho el pedido ni se ha cobrado nada. ' : ''}${t.charAt(0).toUpperCase()}${t.slice(1)}.${alPagar && carro.length ? ' Hemos ajustado tu carrito: revísalo y, si te va bien, vuelve a tramitarlo.' : ''}`); return false;
   }
   let comprando = false;
   async function terminaCompra() {
-    if (comprando || !revisaStock()) return; comprando = true; const b = $('btnPagar'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
+    if (comprando || !revisaStock(true)) return; comprando = true; const b = $('btnPagar'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
     const sub = subtotal() - descuento() - dtoCanje(); const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     if (!D.clave) D.clave = window.TO.claveNueva(); const datos = datosPedido(D.clave); // un pedido por compra aunque se pulse dos veces o se reintente
-    const noVa = (r) => { comprando = false; if (b?.isConnected) { b.disabled = false; b.textContent = txt; } if (r.revisa) { cierraModal(); pintaCarro(); pintaCatalogo(); if (revisaStock()) { abreCarro(); toast(r.msg); } return; } if (!$('fPago')) pasoCompra(3); const e = $('ePago'); if (e) { e.hidden = false; e.textContent = r.msg; e.classList.add('no-pago'); $('mTit')?.after(e); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); /* arriba, junto a las formas de pago: al final del formulario no se veía en el móvil */ } else toast(r.msg); };
+    const noVa = async (r) => { comprando = false; if (b?.isConnected) { b.disabled = false; b.textContent = txt; } if (r.revisa) {
+      if (codigo) { await window.TO.buscaCupon(codigo); const v = cuponAct(); if (!v?.ok && !v?.espera) { codMalo = { cod: codigo, msg: v?.msg || 'Ese código ya no vale.' }; codigo = ''; localStorage.removeItem(`cupon-${C.id}`); } } // gastado mientras compraba: seguía puesto y cada intento volvía al carrito
+      cierraModal(); pintaCarro(); pintaCatalogo(); if (revisaStock(true)) { abreCarro(); avisaBolsa(/no se ha cobrado|no se ha hecho/i.test(r.msg) ? r.msg : `No se ha hecho el pedido ni se ha cobrado nada. ${codMalo ? codMalo.msg : r.msg}`); } return; } if (!$('fPago')) pasoCompra(3); const e = $('ePago'); if (e) { e.hidden = false; e.textContent = r.msg; e.classList.add('no-pago'); $('mTit')?.after(e); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); /* arriba, junto a las formas de pago: al final del formulario no se veía en el móvil */ } else toast(r.msg); };
     try {
       const enBanco = window.TO.EN_LINEA.includes(D.pago); const cb = window.TIENDA_API ? await cobros : null;
       if (window.TIENDA_API && enBanco && cb?.real !== false) { // se paga en la página del banco: el pedido lo crea el servidor cuando el banco confirma el cobro
@@ -794,12 +816,12 @@
   // el pedido ya existe y tiene su número definitivo
   function pedidoHecho(ped, soloLoComprado = false) {
     const cl = ped.cliente || {}; const nombre = String(cl.nombre || D.nombre || '').trim(); const email = cl.email || D.email; const alDom = !['tienda', 'servicio'].includes(ped.envio); comprando = false; localStorage.removeItem(KP); const dicho = window.TO.chatDe().some((m) => m.dir === 'out' && /^¡Gracias/.test(m.txt || '') && m.txt.includes(`*${ped.id}*`)); // al recargar la vuelta del banco no se dan las gracias otra vez
-    if (cuenta) { const datos = { nombre: D.nombre || nombre, tel: D.tel || cl.tel, dir: D.dir, cp: D.cp, ciudad: D.ciudad }; if (D.nombre) cuenta.datos = datos; const c = clientes().find((x) => x.email === cuenta.email); if (c) { if (D.nombre) c.datos = datos; if (!dicho) c.pedidos = (c.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
+    if (cuenta) { const de = D.dir ? D : cuenta.datos || {}; /* recoger en tienda no borra la dirección guardada */ const datos = { nombre: D.nombre || nombre, tel: D.tel || cl.tel, dir: de.dir || '', cp: de.cp || '', ciudad: de.ciudad || '' }; if (D.nombre) cuenta.datos = datos; const c = clientes().find((x) => x.email === cuenta.email); if (c) { if (D.nombre) c.datos = datos; if (!dicho) c.pedidos = (c.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
     if (nombre) (window.TO.E().sesion[window.TO.canalWeb()] ||= {}).nombre = nombre; if (!dicho) window.TO.chatDe().push({ dir: 'out', ts: Date.now(), txt: `¡Gracias${nombre ? `, ${nombre.split(' ')[0]}` : ''}! 🙌 Hemos recibido tu pedido *${ped.id}*${ped.total ? ` (${euro(ped.total)})` : ''}.${ped.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : ped.envio === 'servicio' ? ' Te escribimos para preparar tu plan.' : ped.envio === 'tienda' ? ' Te aviso por aquí cuando esté listo para recoger.' : ` Te aviso por aquí cuando salga con ${C.envio.empresa}.`}` }); window.TO.cambio();
     if (!dicho) vaciaBolsa(soloLoComprado ? ped.lineas : null); // si otra pestaña ya lo contó, lo que haya ahora en la bolsa es de después
     const ganados = cuenta && window.TO.FID?.() ? Math.floor(Math.max(0, (ped.total || 0) - (ped.gastos || 0)) * (window.TO.FID().porEuro || 1))  /* igual que puntosDe(): el total ya lleva restado el canje */ : 0;
     const conViaje = VJ && ped.envio !== 'servicio' && ped.lineas?.length;
-    modal(`<div class="gracias">${conViaje ? VJ.escena(ped, ped.pago === 'transferencia' ? 'pendiente' : 'hecho', { fotos: ped.lineas.map((l) => prodCfg(l.id)).filter(Boolean).slice(0, 4).map((p) => imagen(p)) }) : `<span class="check-g">${ICO.ok}</span>`}<h2 id="mTit">Pedido realizado</h2><p class="num">${esc(ped.id)}</p>${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>puntos ganados con este pedido</small></div></div>` : ''}
+    modal(`<div class="gracias">${conViaje ? VJ.escena(ped, ped.pago === 'transferencia' ? 'pendiente' : 'hecho', { fotos: ped.lineas.map((l) => prodCfg(l.id)).filter(Boolean).slice(0, 4).map((p) => imagen(p)) }) : `<span class="check-g">${ICO.ok}</span>`}<h2 id="mTit">Pedido realizado</h2><p class="num">${esc(ped.id)}</p>${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>${ganados === 1 ? 'punto' : 'puntos'} ${ped.pago === 'transferencia' ? 'que sumas en cuanto recibamos tu transferencia' : porCobrar(ped) ? `que sumas ${cuandoPaga(ped)}` : `${ganados === 1 ? 'ganado' : 'ganados'} con este pedido`}</small></div></div>` : ''}
         <p>${ped.envio === 'servicio' ? (ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. En cuanto la recibamos, el equipo te escribe para preparar tu plan.' : `¡Plan contratado! En menos de 24 h el equipo de ${esc(C.nombre)} te escribe ${cl.tel ? `al ${esc(cl.tel)} (WhatsApp) o ` : ''}a tu correo para conocerte y preparar tu rutina contigo.`) : ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. El pedido sale al recibir el ingreso.' : ped.envio === 'tienda' ? `Te avisamos por correo cuando esté listo para recoger en ${esc(C.direccion)}.` : `${CORTE ? `Sale el mismo día si lo has pedido antes de las ${CORTE} en día laborable; si no, el siguiente. ` : ''}Llega en ${esc(C.envio.plazo)}.`}</p>
         ${ped.lineas?.length ? `<dl class="gr-res"><dt>Pedido</dt><dd>${ped.lineas.map((l) => esc(nombreLinea(l))).join('<br>')}</dd><dt>Total</dt><dd><b>${euro(ped.total)}</b>${porCobrar(ped) ? ` · lo pagas ${cuandoPaga(ped)}` : ped.pago === 'transferencia' ? ' · pendiente de la transferencia' : ''}</dd><dt>Pago</dt><dd>${esc(nombrePago(ped))}</dd>${ped.envio === 'servicio' ? '' : `<dt>Entrega</dt><dd>${alDom ? `${esc(C.envio.empresa)} ${esc(C.envio.plazo)}${cl.dir ? ` · ${esc(cl.dir)}` : ''}` : `Recogida en tienda · ${esc(C.direccion)}`}</dd>`}</dl>` : ''}
         <p class="nota">${window.TIENDA_API ? `${email ? `Te llegará la confirmación a <b>${esc(email)}</b>; si no la ves en unos minutos, mira en spam. ` : ''}${cuenta ? 'Lo tienes guardado en «Mi cuenta › Mis pedidos».' : 'Guarda el número de pedido: con él te decimos cómo va.'}` : 'Esto es una demostración: no se ha cobrado nada. El pedido ya aparece en el portal de la tienda, con el stock descontado.'}</p>
@@ -813,8 +835,8 @@
   // cifras que cuentan desde 0 y barras que se rellenan cuando aparecen (respeta «reducir movimiento»)
   function animaCifras(raiz) {
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    raiz.querySelectorAll('[data-cuenta]').forEach((d) => { const n = Number(d.dataset.cuenta) || 0; if (quieto || !n) { d.textContent = n; return; } const t0 = performance.now(), dur = Math.min(1400, 500 + n * 3);
-      const paso = (t) => { const k = Math.min(1, (t - t0) / dur); d.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); }; d.textContent = 0; requestAnimationFrame(paso); delete d.dataset.cuenta; });
+    raiz.querySelectorAll('[data-cuenta]').forEach((d) => { const n = Number(d.dataset.cuenta) || 0; delete d.dataset.cuenta; /* lo primero: escribir la cifra vuelve a llamar aquí, y con 0 puntos o sin animaciones no acababa nunca (la página se congelaba, visto el 26-12-2026) */ if (quieto || !n) { d.textContent = n; return; } const t0 = performance.now(), dur = Math.min(1400, 500 + n * 3);
+      const paso = (t) => { const k = Math.min(1, (t - t0) / dur); d.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); }; d.textContent = 0; requestAnimationFrame(paso); });
     raiz.querySelectorAll('.pts-barra i[data-w]').forEach((b) => { const w = b.dataset.w; delete b.dataset.w; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = `${w}%`; })); });
   }
   new MutationObserver(() => animaCifras($('modal'))).observe($('modal'), { childList: true, subtree: true });
@@ -1024,7 +1046,7 @@
     else if (d.ver) { abreProducto(d.ver); $('modal').scrollTop = 0; }
     else if (d.pasoMas) { const ult = [...carro].reverse().find((l) => l.id === d.pasoMas); if (anade(d.pasoMas, 1, ult?.var || '')) VJ?.vuela(t.closest('.prod')?.querySelector('img'), [document.getElementById('nCarroB')?.closest('button,a'), $('carroBtn')].find((x) => x?.offsetWidth)); }
     else if (d.pasoMenos) quitaUno(d.pasoMenos);
-    else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; if (anade(d.add, q, 'desdeFicha' in d ? v : '')) { if ('desdeFicha' in d || t.closest('.cuenta-m')) cierraModal(); abreCarro(); } }
+    else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; { const fv = 'desdeFicha' in d && !v ? document.querySelector('.f-vars') : null; if (fv) { fv.classList.add('falta'); fv.querySelector('input').focus({ preventScroll: true }); fv.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(`Elige ${window.TO.faltaElegir({ id: d.add })} para añadirlo.`); return; } } if (anade(d.add, q, 'desdeFicha' in d ? v : '')) { if ('desdeFicha' in d || t.closest('.cuenta-m')) cierraModal(); abreCarro(); } }
     else if (d.q) { const o = $('qty'); const p = prodCfg(t.closest('.ficha')?.dataset.prod); const tope = p?.servicio ? 9 : Math.min(20, Math.max(1, p ? stock(p.id) : 20)); const n = Number(o.textContent) + Number(d.q); if (n > tope) toast(tope < 20 ? `Solo ${tope === 1 ? 'queda 1' : `quedan ${tope}`}` : 'Como mucho 20 de una vez. Si necesitas más, escríbenos.'); o.textContent = Math.max(1, Math.min(tope, n)); }
     else if (d.avisa) { if (C.cuentas) toggleAviso(d.avisa); else { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); } }
     else if (d.pregunta) { cierraModal(); abreChat(); dice({ id: `pq_${d.pregunta}` }, `Dudas sobre ${prodCfg(d.pregunta).nombre}`); }
@@ -1039,6 +1061,7 @@
     else if (d.canje) { canjeSel = canjeSel === d.canje ? '' : d.canje; localStorage.setItem(KCJ, canjeSel); pintaCarro(); if (t.closest('.cuenta-m')) { perfil('puntos'); document.querySelector(`#modal [data-canje="${CSS.escape(d.canje)}"]`)?.focus({ preventScroll: true }); toast(!canjeSel ? 'Premio quitado de tu pedido.' : carro.length ? 'Premio puesto en tu carrito.' : 'Premio elegido: se aplica en cuanto añadas algo al carrito.'); } }
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
+    else if (t.hasAttribute('data-bolsa-vista')) avisaBolsa();
     else if (t.hasAttribute('data-quita-cupon')) { codigo = ''; codMalo = null; localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); }
     else if (d.quita !== undefined) { carro.splice(Number(d.quita), 1); guardaCarro(); pintaCarro(); }
     else if ('comprar' in d) { if (!revisaStock()) return; abreCarro(false); pasoCompra(1); }
@@ -1058,7 +1081,7 @@
     ev.preventDefault(); const f = ev.target;
     if (f.id === 'fBoletin') { if (f.web?.value) return; if (f.consiente && !f.consiente.checked) { toast('Marca la casilla para aceptar recibir ofertas.'); return; } f.reset(); toast('Casi listo: te hemos enviado un correo para confirmar la suscripción.'); }
     if (f.id === 'fCupon') { const ic = JSON.parse(sessionStorage.getItem('cupon-intentos') || '{"n":0,"t":0}'); if (ic.t > Date.now()) { toast(`Demasiados códigos probados. Espera ${Math.ceil((ic.t - Date.now()) / 1000)} segundos.`); return; }
-      const cod = $('cuponCod').value.trim().toUpperCase().replace(/\s+/g, ''); if (cod) await window.TO.buscaCupon(cod); codigo = cod; codMalo = null; const v = cuponAct(); if (cod && !v?.ok && !v?.espera) { codMalo = { cod, msg: v?.msg || 'Ese código no vale.' }; codigo = ''; } if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); if (cod) $('fCupon')?.classList.add(v?.ok ? 'estrena' : 'sacude'); if (cod && v?.ok) VJ?.papelillos($('carroPie'), { n: 26, y: 0.25, fuerza: 0.75 }); if (cod && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); if (!cod) toast('Código quitado.'); return; /* el tique, o el aviso en rojo, ya lo dicen al lado del campo */ }
+      const cod = $('cuponCod').value.trim().toUpperCase().replace(/\s+/g, ''); const antes = codigo; if (cod) await window.TO.buscaCupon(cod); codigo = cod; codMalo = null; const v = cuponAct(); if (cod && !v?.ok && !v?.espera) { codMalo = { cod, msg: v?.msg || 'Ese código no vale.' }; codigo = antes !== cod ? antes : ''; if (codigo && !cuponAct()?.ok) codigo = ''; if (codigo) codMalo.msg += ` Sigue puesto ${codigo}.`; } if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); if (cod) $('fCupon')?.classList.add(v?.ok ? 'estrena' : 'sacude'); if (cod && v?.ok) VJ?.papelillos($('carroPie'), { n: 26, y: 0.25, fuerza: 0.75 }); if (cod && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); if (!cod) toast('Código quitado.'); return; /* el tique, o el aviso en rojo, ya lo dicen al lado del campo */ }
     if (f.id === 'fPerfilDatos') { guardaDatos(f); return; }
     if (f.id === 'fPerfilCuenta') { guardaPerfilCuenta(f); return; }
     if (f.id === 'fPerfilClave') { cambiaClave(f); return; }
@@ -1073,7 +1096,7 @@
   });
   $('orden').addEventListener('change', (e) => filtra({ orden: e.target.value }, false));
   document.addEventListener('input', (e) => { if (e.target.name === 'email' && e.target.form?.id === 'fPerfilCuenta') { const cc = e.target.form.querySelector('.cu-solo-correo'); if (cc) cc.hidden = e.target.value.trim().toLowerCase() === cuenta?.email; } });
-  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
+  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { ponPublicidad(e.target.checked); guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
   function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); const caja = el.closest('[data-escap],section'); if (!p || p.oculto) { caja?.setAttribute('hidden', ''); return; } caja?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
@@ -1081,7 +1104,7 @@
   const firmaCatalogo = () => { const S = window.TO.E(); return JSON.stringify([C.productos.length, S.productos, S.cat || null]); };
   firmaCat = firmaCatalogo();
   let firmaBolsa = ''; // precio y stock de lo que hay en la bolsa: si cambian en el portal, la bolsa se vuelve a pintar con lo nuevo
-  alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id)); if (carro.length !== antes) { guardaCarro(); pintaCarro(); }
+  alCambiar(() => { if (cuenta) traeCuenta(); const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id)); if (carro.length !== antes) { guardaCarro(); pintaCarro(); }
     { const fb = carro.map((l) => `${l.id}:${prodCfg(l.id)?.precio}:${stock(l.id)}`).join('|'); if (fb !== firmaBolsa) { firmaBolsa = fb; if (carro.length) pintaCarro(); } } const fc = firmaCatalogo(); if (fc !== firmaCat) { firmaCat = fc; const y = scrollY; const sx = [...document.querySelectorAll('.carril,.carril-f,.cats .env')].map((x) => x.scrollLeft); preciosFijos(); pintaCatalogo(); pintaInicio(); [...document.querySelectorAll('.carril,.carril-f,.cats .env')].forEach((x, k) => { if (sx[k]) x.scrollLeft = sx[k]; }); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); } else refrescaTarjetas(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe().at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe().at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
 
   // ---------------------------------------------------------------- arranque

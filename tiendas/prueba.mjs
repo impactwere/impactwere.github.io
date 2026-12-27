@@ -37,6 +37,9 @@ for (const [ruta, c] of TIENDAS.filter(([r]) => !solo.length || solo.some((s) =>
   await p.evaluate(() => document.querySelector('#grid .prod:not(.agotado) [data-ver]').click()); await espera(400);
   ok(await p.$('.ficha'), 'se abre la ficha de producto');
   await p.screenshot({ path: path.join(salida, `${id}-3-ficha.png`) });
+  if (await p.evaluate(() => /talla/i.test(document.querySelector('.ficha .f-vars legend')?.textContent || ''))) { // la talla no viene elegida: sin ella no entra, y lo dice
+    await p.evaluate(() => document.querySelector('.ficha [data-add]').click()); await espera(300); ok(await p.evaluate(() => !!document.querySelector('.ficha .f-vars.falta')) && await p.$eval('#nCarro', (e) => e.textContent) !== '1', 'sin elegir la talla no entra en el carrito, y se marca');
+    await p.evaluate(() => document.querySelector('.ficha .f-vars input, .ficha .f-vars [data-var]').click()); await espera(200); }
   await p.evaluate(() => document.querySelector('.ficha [data-add]').click()); await espera(500);
   ok(await p.$eval('#nCarro', (e) => e.textContent) === '1', 'el producto entra en el carrito');
   await p.screenshot({ path: path.join(salida, `${id}-4-carrito.png`) });

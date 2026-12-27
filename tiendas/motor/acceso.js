@@ -339,6 +339,11 @@
   { const INACT = 20 * 60e3; let ultimo = Date.now(); let tViva = 0; const toca = () => { ultimo = Date.now(); if (ultimo - tViva > 15e3) { tViva = ultimo; marcaViva(); } };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
     setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
+  // con servidor: si la sesión deja de valer (contraseña del portal cambiada, pase caducado) se vuelve a pedir, y detrás no queda ningún dato a la vista
+  window.TO?.alCaducar?.(() => {
+    const pide = () => { ses = null; for (const k of [CLAVE, KVIVA]) localStorage.removeItem(k); sessionStorage.removeItem(CLAVE); pintaUsuario(); if (!document.getElementById('acceso')) pantalla(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Tu sesión se ha cerrado. Vuelve a entrar.'; } };
+    if (SIN) window.TO.gestorServidor('').then((r) => { if (!r.ok) pide(); }); else if (ses) pide(); // el portal sin contraseña (pruebas) vuelve a entrar solo
+  });
   window.ACCESO = { invitado: () => ['invitado', 'revisor'].includes(ses?.rol), revisor: () => ses?.rol === 'revisor' };
 
   const arranca = () => {

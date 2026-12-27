@@ -19,14 +19,17 @@ const correo = `puntos${Date.now() % 100000}@correo.es`;
 await p.evaluate(() => document.getElementById('cuentaBtn').click()); await e(400); await p.evaluate(() => document.querySelector('[data-cu-modo="crear"]').click()); await e(300);
 await p.evaluate((c) => { const f = document.getElementById('fCuenta'); f.nombre.value = 'Pedro Puntos'; f.email.value = c; f.clave.value = 'Puntos2026'; f.legal.checked = true; f.requestSubmit(); }, correo); await e(900);
 await p.evaluate(() => document.querySelector('[data-cierra-modal]')?.click()); await e(200);
-const compra = async (pago = 'reembolso') => { await p.evaluate(() => document.querySelector('[data-comprar]').click()); await e(400);
+const compra = async (pago = 'tarjeta') => { await p.evaluate(() => document.querySelector('[data-comprar]').click()); await e(400);
   await p.evaluate(() => { const f = document.getElementById('fDatos'); f.tel.value = '612 345 678'; f.dir.value = 'Calle Mayor 12'; f.cp.value = '19001'; f.ciudad.value = 'Guadalajara'; f.requestSubmit(); }); await e(300);
   await p.evaluate(() => document.querySelector('#fEnvio')?.requestSubmit()); await e(300);
   const res = await p.$eval('.resumen', (x) => x.innerText).catch(() => '');
-  await p.evaluate((pago) => { const f = document.getElementById('fPago'); f.querySelector(`[value=${pago}]`).click(); f.legal.checked = true; f.requestSubmit(); }, pago); await e(900);
+  await p.evaluate((pago) => { const f = document.getElementById('fPago'); f.querySelector(`[value=${pago}]`).click(); f.legal.checked = true; f.requestSubmit(); }, pago); await e(900); if (pago === 'tarjeta') { await p.evaluate(() => document.querySelector('[data-pagar]')?.click()); await e(1700); }
   const ped = await p.evaluate(() => window.TO.E().pedidos[0]); await p.evaluate(() => document.querySelector('[data-cierra-modal]')?.click()); await e(200); return { res, ped }; };
 await anade('p396'); await anade('p396'); await anade('p396'); await anade('p396'); await e(300); // 5 × 56,90 = 284,50 €
-const c1 = await compra();
+const c1 = await compra('reembolso');
+{ const x = await p.evaluate((c) => window.TO.puntosDe(c), correo); const da = Math.floor(c1.ped.total - c1.ped.gastos); ok(x.saldo === 0 && x.pendientes === da, `contra reembolso, sin pagar todavía: 0 puntos para gastar y ${x.pendientes} en camino`);
+  await p.evaluate(() => document.getElementById('cuentaBtn').click()); await e(500); await p.evaluate(() => document.querySelector('[data-cu-tab="puntos"]')?.click()); await e(400); const t = await p.evaluate(() => document.querySelector('.pts-esp')?.innerText || ''); ok(t.includes(`+${da} puntos en camino`) && /cuando pagues ese pedido/.test(t), 'y «Mis puntos» lo explica', t); await p.evaluate(() => document.querySelector('[data-cierra-modal]')?.click()); await e(200);
+  await p.evaluate((id) => window.TO.estadoPedido(id, 'entregado'), c1.ped.id); await e(300); } // el repartidor lo cobra al entregarlo
 const pt1 = await p.evaluate((c) => window.TO.puntosDe(c), correo);
 ok(pt1.saldo === Math.floor(c1.ped.total - c1.ped.gastos), `la compra suma 1 punto por euro (${pt1.saldo} puntos por ${c1.ped.total} €)`);
 // canje de un descuento en la siguiente compra
