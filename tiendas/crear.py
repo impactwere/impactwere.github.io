@@ -130,7 +130,8 @@ def aj7_productos():
 AJ7 = {
     "id": "aj7", "carpeta": "propuestas/aj7", "gestion": "propuestas/aj7-gestion", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
     "logo": "", "propuesta": True, "noindex": True,
-    "iconoMovil": "/propuestas/aj7/arte/icono",  # icono propio y «Añadir al móvil»: hecho con la letra de la tienda; cambiarlo por su logotipo cuando lo manden en grande
+    "iconoMovil": "/propuestas/aj7/arte/icono-logo",  # su logotipo (el espartano de las camisetas); en 32 px, solo el casco
+    "compartir": {"tienda": "/propuestas/aj7/arte/compartir-tienda.jpg", "panel": "/propuestas/aj7/arte/compartir-panel.jpg"},  # imagen al pegar el enlace en WhatsApp: 1200x630, con el logo en el cuadrado central porque a veces la recorta
     "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva en 24-48 h",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
     "marca": True,
@@ -849,6 +850,15 @@ def manifiesto(c):
             "background_color": "#04060c", "theme_color": c["tema"].get("--cab-fondo", "#04060c"),
             "icons": [{"src": f"{i}/{t}.png", "sizes": f"{t}x{t}", "type": "image/png", "purpose": "any"} for t in (192, 512)] + [{"src": f"{i}/512-recorte.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
 
+def imagen_compartir(c, cual):
+    u = (c.get("compartir") or {}).get(cual)
+    return f'<meta property="og:site_name" content="{e(c["nombre"])}">\n<meta property="og:image" content="https://impactwere.com{u}">\n<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Logotipo de {e(c["nombre"])}">' if u else ""
+
+def compartir_portal(html, c):
+    """Título, texto e imagen del portal al pegar su enlace en un chat."""
+    im = imagen_compartir(c, "panel")
+    return html.replace("</title>", f'</title>\n<meta property="og:type" content="website">\n<meta property="og:title" content="Portal de gestión · {e(c["nombre"])}">\n<meta property="og:description" content="Pedidos, productos, stock y clientes de la tienda.">\n{im}\n<meta name="twitter:card" content="summary_large_image">', 1) if im else html
+
 def hacia_tienda(c): return c.get("_tienda") or "./"
 
 def privacidad_portal(c, prof):
@@ -892,7 +902,7 @@ def privacidad_portal(c, prof):
 """
 
 def cfg_js(c):
-    quita = {"iconoMovil", "bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
+    quita = {"iconoMovil", "compartir", "bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
     d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.com/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
     carp = os.path.join(RAIZ, c["carpeta"], "arte", "correo"); dib = sorted(f[:-4] for f in os.listdir(carp) if f.endswith(".png")) if os.path.isdir(carp) else []
     if dib: d["dibujosCorreo"] = dib  # los del camión que llevan los correos (tiendas/dibujos-correo.mjs)
@@ -980,7 +990,7 @@ def pagina_tienda(c, prof):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(c["titulo"])}">
 <meta property="og:description" content="{e(c["desc"])}">
-<meta property="og:image" content="{e(c["logo"]) if c.get("propuesta") and c.get("logo") else "https://impactwere.com/marca/logo-horizontal.jpg"}">
+{imagen_compartir(c, "tienda") or f'<meta property="og:image" content="{e(c["logo"]) if c.get("propuesta") and c.get("logo") else "https://impactwere.com/marca/logo-horizontal.jpg"}">'}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#fff")}">
 <link rel="icon" href="{ICONO(c, prof)}">{movil_cab(c)}
@@ -1182,7 +1192,7 @@ for c in TODAS:
         if c.get("iconosSabor"): cp["iconosSabor"] = {k: pre(v) for k, v in c["iconosSabor"].items()}
         if c.get("etiquetas"): cp["etiquetas"] = {k: pre(v) for k, v in c["etiquetas"].items()}
         for nombre, texto in (("index.html", sin_wa(pagina_demo(cp, gprof), cp)), ("panel.html", pagina_panel(cp, gprof)), ("privacidad.html", privacidad_portal(cp, gprof)), ("404.html", pagina_404(cp, gprof, g, portal=True))):
-            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(conecta(texto, c, portal=True) if nombre in ("index.html", "panel.html") else texto))
+            with open(os.path.join(gdest, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(conecta(compartir_portal(texto, c), c, portal=True) if nombre in ("index.html", "panel.html") else texto))
         rel = "../" * len(c["carpeta"].split("/")) + g + "/"
         c["panelUrl"] = rel + "panel.html"
         for nombre, dst in (("panel.html", "panel.html"), ("asistente.html", "index.html")):
