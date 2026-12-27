@@ -503,9 +503,15 @@
       window.google.accounts.id.renderButton($('gBoton'), { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 300 });
       return;
     }
+    if (TO.servidor().api) { // tienda real y Google no carga (bloqueador, corte): se dice y se ofrece el correo; nunca el formulario de demostración
+      modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
+        <p id="eGoogle" class="error" role="alert">No se ha podido abrir Google. Si usas un bloqueador de anuncios, desactívalo en esta página y vuelve a intentarlo.</p>
+        <button class="btn ancho grande" data-cu-google>Volver a intentarlo</button><p class="cu-cambia">También puedes <button class="enlace" data-cu-modo="entrar">entrar con tu correo</button></p></div>`, 'mTit');
+      return;
+    }
     modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
-      <p class="cu-aviso">Modo demostración: en la tienda real aquí se abre la ventana oficial de Google para elegir tu cuenta, y la tienda solo recibe tu nombre y tu correo.</p>
-      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required value="Lucía Martín"></label><label>Correo de Google<input name="email" type="email" required value="lucia.martin@correo.example"></label>
+      <p class="cu-aviso">Esta copia de muestra no está conectada con Google: escribe un nombre y un correo para probarla. En la tienda publicada se abre la ventana oficial de Google, y la tienda solo recibe tu nombre y tu correo.</p>
+      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required autocomplete="name"></label><label>Correo de Google<input name="email" type="email" required autocomplete="email"></label>
       <label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional).</span></label>
       <button class="btn ancho grande">Continuar</button></form></div>`, 'mTit');
   }
@@ -702,7 +708,7 @@
       <div class="dos"><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" value="${esc(D.cp)}"></label><label>Población<input name="ciudad" autocomplete="address-level2" required value="${esc(D.ciudad)}"></label></div>`}
       <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="error" id="eDatos" role="alert" hidden></p>
-      <div class="acciones">${window.TIENDA_API ? '' : '<button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button>'}<button class="btn grande">Continuar</button></div></form>`;
+      <div class="acciones">${window.TIENDA_API || C.propuesta ? '' : '<button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button>'}<button class="btn grande">Continuar</button></div></form>`;
     if (n === 2) cuerpo = `<form id="fEnvio" class="form"><h2 id="mTit">¿Cómo lo quieres recibir?</h2>
       <label class="opcion"><input type="radio" name="envio" value="mrw" ${D.envio === 'mrw' ? 'checked' : ''}>${icoOp('mrw')}<span><b>${esc(C.envio.empresa)} a domicilio · ${esc(C.envio.plazo)}</b><small>${esc(C.envio.nota)}</small></span><em>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</em></label>
       ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. Te avisamos por WhatsApp cuando esté listo.</small></span><em>Gratis</em></label>` : ''}

@@ -38,7 +38,7 @@ ok((await t.$eval('#carroPie', (e) => e.innerText)).includes(dtoEsperado.toFixed
 await foto(t, '1-carrito');
 // ---- compra con cupón
 await ev(t, () => document.querySelector('[data-comprar]').click()); await espera(250);
-await ev(t, () => document.querySelector('[data-ejemplo]').click()); await espera(100);
+await ev(t, () => (() => { const x = document.createElement('button'); x.dataset.ejemplo = ''; x.hidden = true; document.body.append(x); x.click(); x.remove(); })()); await espera(100);
 await ev(t, () => document.querySelector('#fDatos .btn').click()); await espera(250);
 await ev(t, () => { document.querySelector('#fEnvio [name=envio][value=mrw]').click(); document.querySelector('#fEnvio .btn').click(); }); await espera(250);
 const sub = pn + po - dtoEsperado; const total = sub + (sub >= 29.9 ? 0 : 5.5);

@@ -25,7 +25,7 @@ for (const c of casos) {
   const antes = await p.evaluate((id) => ({ stock: TO.stock(id), precio: TO.prodCfg(id).precio, pedidos: TO.E().pedidos.length }), c.prod);
   await p.evaluate((id) => { document.querySelector('#modal [data-cerrar]')?.click(); const t = document.createElement('button'); t.dataset.add = id; t.hidden = true; document.body.append(t); t.click(); t.remove(); }, c.prod); await espera(250);
   await p.evaluate(() => document.querySelector('[data-comprar]').click()); await espera(250);
-  await p.evaluate(() => { document.querySelector('[data-ejemplo]')?.click(); }); await espera(150);
+  await p.evaluate(() => { (() => { const x = document.createElement('button'); x.dataset.ejemplo = ''; x.hidden = true; document.body.append(x); x.click(); x.remove(); })(); }); await espera(150);
   await p.evaluate(() => document.querySelector('#fDatos .btn').click()); await espera(250);
   await p.evaluate((e) => { document.querySelector(`#fEnvio [name=envio][value=${e}]`).click(); document.querySelector('#fEnvio .btn').click(); }, c.envio); await espera(250);
   // sin aceptar las condiciones no se puede pagar

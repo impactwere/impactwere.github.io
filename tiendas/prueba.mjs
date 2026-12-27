@@ -45,7 +45,7 @@ for (const [ruta, c] of TIENDAS.filter(([r]) => !solo.length || solo.some((s) =>
   await p.evaluate(() => document.querySelector('[data-comprar]').click()); await espera(300);
   await p.evaluate(() => document.querySelector('#fDatos .btn').click()); await espera(200);
   ok(await p.$eval('#eDatos', (e) => !e.hidden && /Falta/.test(e.textContent)), 'sin datos no deja seguir y dice qué falta');
-  await p.evaluate(() => document.querySelector('[data-ejemplo]').click()); await espera(200);
+  await p.evaluate(() => (() => { const x = document.createElement('button'); x.dataset.ejemplo = ''; x.hidden = true; document.body.append(x); x.click(); x.remove(); })()); await espera(200);
   await p.evaluate(() => document.querySelector('#fDatos .btn').click()); await espera(300);
   ok(await p.$('#fEnvio'), 'paso de envío');
   await p.evaluate(() => document.querySelector('#fEnvio .btn').click()); await espera(300);
