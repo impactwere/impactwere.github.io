@@ -877,10 +877,10 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 .copias-f .campo small{font-weight:400;color:var(--suave)}
 
 /* ================= barra superior grande (8-12): secciones en baldosas arriba, con icono de color, nombre y contador ================= */
-.barra{padding:16px 26px;gap:16px}
-.barra .logo{width:50px;height:50px;border-radius:13px}
-.barra h1{font-size:21px}
-.barra p{font-size:13.5px}
+.barra{padding:7px 26px;gap:12px}
+.barra .logo{width:36px;height:36px;border-radius:10px;font-size:12px}
+.barra h1{font-size:17px;line-height:1.2}
+.barra p{font-size:12px;line-height:1.3}
 .pest .t-ico{flex:none}
 @media (min-width:1000px){
   body.app .cuerpo{grid-template-columns:minmax(0,1fr);gap:14px}
