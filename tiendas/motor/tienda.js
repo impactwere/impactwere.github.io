@@ -1051,7 +1051,7 @@
   });
   $('orden').addEventListener('change', (e) => filtra({ orden: e.target.value }, false));
   document.addEventListener('input', (e) => { if (e.target.name === 'email' && e.target.form?.id === 'fPerfilCuenta') { const cc = e.target.form.querySelector('.cu-solo-correo'); if (cc) cc.hidden = e.target.value.trim().toLowerCase() === cuenta?.email; } });
-  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
+  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(!cuenta.marketing ? 'Ya no te enviaremos ofertas.' : window.TO.servidor().api && !(yoCli()?.verif || []).includes(cuenta.email) ? `Te hemos mandado un correo a ${cuenta.email}: confírmalo ahí y te avisaremos de las ofertas.` : 'Te avisaremos de ofertas por correo.'); } });
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
   function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); const caja = el.closest('[data-escap],section'); if (!p || p.oculto) { caja?.setAttribute('hidden', ''); return; } caja?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
