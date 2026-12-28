@@ -31,6 +31,9 @@ DETALLES = (
     'web-autoescuelas.html',
     'web-estetica.html',
     'web-fisioterapia.html',
+    'web-dentistas.html',
+    'web-talleres.html',
+    'web-academias.html',
 )
 PAGINAS.update({archivo: 'detalle' for archivo in DETALLES})
 
@@ -100,7 +103,7 @@ def calle(que):
         plano = f'<div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio">{"".join(map(adorno, claves[-3:]))}{"".join(map(local, claves))}{"".join(map(adorno, claves[:3]))}</div></div>'
     elif nombre == 'tiendas':
         alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'perfumeria': 'una perfumería', 'rest': 'un restaurante',
-               'auto': 'una autoescuela', 'este': 'un centro de estética', 'fisio': 'una clínica de fisioterapia'}
+               'auto': 'una autoescuela', 'este': 'un centro de estética', 'fisio': 'una clínica de fisioterapia', 'dental': 'una clínica dental', 'taller': 'un taller mecánico', 'acad': 'una academia'}
         fila = cuales.split(',')
         medio = fila[len(fila) // 2]
         plano = f'<div class="c-plano"><div class="b-fila">{"".join("<div>" + foto(k, "Maqueta de " + alt[k] if k == medio else "") + "</div>" for k in fila)}</div></div>'
@@ -188,7 +191,7 @@ DOMINIO = 'https://impactwere.com'
 # El catálogo de oficios se publica desde otro repositorio bajo el mismo dominio.
 # lastmod: solo la fecha en que cambió de verdad el texto de una página (Google deja de hacer caso si se pone por poner). Se cambia a mano aquí.
 CAMBIO = dict.fromkeys(('', 'servicios.html', 'plantillas.html', 'tienda-online.html', 'asistente-whatsapp.html', 'nosotros.html', 'mantenimiento.html', 'diseno-web-guadalajara.html', 'web-peluquerias.html',
-                        'web-clinicas.html', 'web-gimnasios.html', 'web-restaurantes.html', 'web-autoescuelas.html', 'web-estetica.html', 'web-fisioterapia.html'), '2026-12-28')
+                        'web-clinicas.html', 'web-gimnasios.html', 'web-restaurantes.html', 'web-autoescuelas.html', 'web-estetica.html', 'web-fisioterapia.html', 'web-dentistas.html', 'web-talleres.html', 'web-academias.html'), '2026-12-28')
 urls = [a.removesuffix('index.html') for a in PAGINAS if a not in ('404.html', 'legal.html')]  # legal.html lleva noindex
 urls.append('oficios-web/')
 NL = chr(10)

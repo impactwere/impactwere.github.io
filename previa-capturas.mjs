@@ -29,8 +29,9 @@ const abre = async (url, w, h, movil) => {
   await p.evaluate(() => { for (const b of document.querySelectorAll('button, a')) if (/^(rechazar opcionales|ya lo veo bien)$/i.test(b.textContent.trim())) b.click(); document.activeElement?.blur(); }); await espera(900); return p;
 };
 if (resto.includes('--compartir')) {
+  const solo = resto.filter((r) => !r.startsWith('--'));   // nombres de página sin .html; ninguno, todas
   const LOGO = `data:image/png;base64,${fs.readFileSync('marca/icono-192.png').toString('base64')}`;
-  for (const n of fs.readdirSync('.').filter((f) => f.endsWith('.html') && !/^(404|contacto|legal)\./.test(f) && /class="b-hero|id="calle"/.test(fs.readFileSync(f, 'utf8')))) {
+  for (const n of fs.readdirSync('.').filter((f) => f.endsWith('.html') && !/^(404|contacto|legal)\./.test(f) && /class="b-hero|id="calle"/.test(fs.readFileSync(f, 'utf8')) && (!solo.length || solo.includes(f.replace('.html', ''))))) {
     const p = await nav.newPage(); await p.setBypassCSP(true); await p.setViewport({ width: 1200, height: 630 });
     const inicio = n === 'index.html'; await p.goto(`${AQUI}/${n}${inicio ? '?sinintro' : ''}`, { waitUntil: 'load', timeout: 90000 }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await espera(1800);
     if (inicio) { await p.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: 'instant' })); await espera(7000); }   // la de Inicio, a las 23:40 y con la conversación
