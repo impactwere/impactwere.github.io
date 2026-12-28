@@ -31,5 +31,5 @@ try {
     const o = await p.evaluate(() => { const c = document.getElementById('chat').getBoundingClientRect(), x = document.getElementById('chatCierra').getBoundingClientRect(); const e = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return { cabe: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth, cierra: !!e?.closest('#chatCierra'), letra: Math.min(...[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select,textarea')].filter((y) => y.getClientRects().length).map((y) => parseFloat(getComputedStyle(y).fontSize))) }; });
     ok(o.cabe && o.cierra, `el chat cabe y se puede cerrar en ${w}×${h}`, JSON.stringify(o)); ok(o.letra >= 16, `los campos no provocan zoom en ${w}×${h}`, o.letra); await p.close(); } }
   ok(!errs.length, 'sin errores de JavaScript ni de seguridad (CSP)', errs.join(' | '));
-} catch (x) { ok(false, 'la prueba ha llegado al final', x.message); } finally { await b.close(); }
+} catch (x) { ok(false, 'la prueba ha llegado al final', x.message); } finally { await Promise.race([b.close(), e(5000)]); try { b.process()?.kill(); } catch { /* ya cerrado */ } }
 console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

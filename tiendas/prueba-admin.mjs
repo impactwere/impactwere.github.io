@@ -79,11 +79,13 @@ await panel.$eval('[data-p="productos"]', (e) => e.click()); await espera(300);
 ok(await tienda.evaluate((i) => TO.prodCfg(i).precio, id) === 19.92, 'la rebaja puesta a mano (−20 %) se mantiene: era mejor que la del 15 %');
 
 // ocultar
-await panel.$eval(`[data-adm="visible"][data-id="${id}"]`, (e) => e.click()); await espera(400);
+await panel.evaluate((i) => document.querySelector(`[data-adm="visible"][data-id="${i}"]`).click(), id); await espera(400);
+ok(/oculto: ya no sale/.test(await panel.$eval('#toast', (e) => e.textContent)), 'y el aviso dice que está oculto (en un producto creado en el panel decía lo contrario)');
 ok(await tienda.evaluate((i) => !TO.C.productos.some((p) => p.id === i), id), 'ocultar lo quita de la tienda');
 const bot2 = await tienda.evaluate(() => { TO.recibir({ texto: '¿tenéis creatina glaciar?' }, undefined, 'web'); return TO.chatDe('web').at(-1).txt; });
 ok(!/Glaciar/.test(bot2), 'y el asistente deja de ofrecerlo');
-await panel.$eval(`[data-adm="visible"][data-id="${id}"]`, (e) => e.click()); await espera(300);
+await panel.evaluate((i) => document.querySelector(`[data-adm="visible"][data-id="${i}"]`).click(), id); await espera(300);
+ok(/vuelve a verse/.test(await panel.$eval('#toast', (e) => e.textContent)), 'al mostrarlo otra vez, el aviso dice que vuelve a verse');
 
 // pedido de la web con el producto nuevo y stock
 const pedido = await tienda.evaluate((i) => TO.crearPedido({ origen: 'web', cliente: { nombre: 'Prueba', tel: '600000000' }, lineas: [{ id: i, cant: 2, precio: TO.prodCfg(i).precio }], envio: 'mrw', pago: 'tarjeta' }).id, id);

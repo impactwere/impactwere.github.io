@@ -3,6 +3,7 @@
 .viaje svg{display:block;width:100%;height:auto}
 .viaje g{transform-box:fill-box}
 .vj-rot{font-family:var(--f-titulo);font-size:19px;letter-spacing:.03em}.vj-rot.p{font-size:12px;letter-spacing:.05em}
+.vj-aj7{font-family:var(--f-titulo);font-size:38px;letter-spacing:.01em}.vj-fit{font-family:var(--f-titulo);font-size:12.5px;letter-spacing:.09em}.vj-sello{font-family:var(--f-titulo);font-size:12px;letter-spacing:.04em}
 .vj-sol{transition:none}.vj-sol.i{transform-origin:0% 100%}.vj-sol.d{transform-origin:100% 100%}
 .vj-caja{transform-origin:50% 100%}.vj-caja.chica{transform:scale(.62)}
 .vj-luz{opacity:0}

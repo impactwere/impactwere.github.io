@@ -23,6 +23,7 @@
   const dispositivo = () => { const u = navigator.userAgent; return `${/Mobile|Android|iPhone/.test(u) ? 'Móvil' : 'Ordenador'} · ${/Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navegador'}`; };
   function registra(correo, resultado) {
     if (!['ok', 'fallo', 'bloqueado', 'invitado', 'copia-restaura'].includes(resultado)) window.TO?.cuentaLog?.(`Portal: ${(RES[resultado] || [resultado])[0].toLowerCase()}`, { correo, disp: dispositivo() }); /* con servidor, lo que hace el portal queda en el servidor; las entradas las apunta él */
+    if (window.TO?.servidor?.().api) { localStorage.removeItem(LOG); return; } /* con servidor, los accesos están en el servidor: en este equipo no se queda la lista de correos de quien entra */
     const l = leer(LOG) || semillaLog(); l.unshift({ ts: Date.now(), correo, resultado, disp: dispositivo() }); localStorage.setItem(LOG, JSON.stringify(l.slice(0, 40)));
   }
   // con servidor, «Accesos al panel» sale de lo que apunta el servidor (todas las personas y equipos), nunca de ejemplos
@@ -37,7 +38,7 @@
 
   // ---------------------------------------------------------------- pantalla de acceso
   let reloj = null;
-  function pantalla() {
+  function pantalla() { document.querySelectorAll('dialog[open]').forEach((d) => { /* sin sesión no se queda abierto ningún cuadro con datos de clientes */ if (d.id === 'pideDlg') d.dispatchEvent(new Event('cancel', { cancelable: true })); else d.close(); }); { const t = document.getElementById('toast'); if (t) { t.classList.remove('ver'); t.textContent = ''; } }
     const SRV = !!window.TO?.servidor?.().api; // con servidor: la contraseña del portal la comprueba el servidor (AJ7_GESTOR_CLAVE)
     const d = document.createElement('div'); d.id = 'acceso'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'accTit');
     d.innerHTML = `<div class="acc-caja">
@@ -123,7 +124,7 @@
       caja.addEventListener('click', async (e) => { const a = e.target.closest('[data-cod]')?.dataset.cod; if (!a) return;
         if (a === 'volver') { d.remove(); document.body.classList.remove('con-acceso'); pantalla(); return; }
         if (r0.demo) { r0.demo = nuevoDemo(); caja.querySelector('#accDemo b').textContent = r0.demo; f2.codigo.value = ''; f2.codigo.focus(); m2('Código nuevo generado. El anterior ya no vale.', 'ok'); return; }
-        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave }); b.disabled = false;
+        const b = e.target.closest('button'); b.disabled = true; const r = await window.TO.portalServidor({ correo, clave, anterior: r0.paso2 }); b.disabled = false;
         if (r.paso2) { r0 = r; f2.codigo.value = ''; f2.codigo.focus(); m2(`Te hemos enviado un código nuevo a ${r.enviadoA}. El anterior ya no vale.`, 'ok'); } else m2(r.msg || 'No se ha podido enviar otro código.'); });
       f2.addEventListener('submit', async (e) => { e.preventDefault(); const cod = f2.codigo.value.trim(); if (!/^\d{6}$/.test(cod)) { m2('Escribe las 6 cifras del código.'); f2.codigo.focus(); return; }
         const b = f2.querySelector('.acc-entrar'); if (b.disabled) return; b.disabled = true; b.textContent = 'Comprobando…';
@@ -271,7 +272,7 @@
   let copiaLeida = null; let ultimoMsg = null; // el mensaje se conserva aunque el panel se refresque solo
   function bloqueCopias() {
     const u = Number(localStorage.getItem(ULT)) || 0; const dias = u ? Math.floor((Date.now() - u) / 864e5) : null;
-    return `<div class="bloque" id="copias"><h3>Copias de seguridad <span class="sec">cifradas con contraseña</span></h3>
+    return `<div class="bloque" id="copias" data-entero><h3>Copias de seguridad <span class="sec">cifradas con contraseña</span></h3>
       <p class="intro">Descarga una copia de todos los datos (pedidos, productos, stock, cupones y chats) cifrada: sin la contraseña no se puede abrir. Guárdala fuera del ordenador de la tienda (por ejemplo, en el Drive de la empresa) y comprueba de vez en cuando que se puede restaurar.</p>
       <ol class="cop-pasos"><li>Escribe una contraseña para la copia y <b>apúntala</b> en un sitio seguro.</li><li>Pulsa <b>«Descargar copia cifrada»</b>: se guarda un archivo en Descargas.</li><li>Sube ese archivo al <b>Drive</b> o cópialo a un USB (fuera del ordenador de la tienda).</li><li>Una vez al mes, abajo en <b>«Comprobar que una copia se abre bien»</b>, elige el archivo y pon la contraseña.</li></ol>
       <p class="${dias == null || dias > 7 ? 'seg-alerta' : 'seg-bien'}">${u ? `Última copia descargada: ${fecha(u)}${dias > 7 ? ` (hace ${dias} días: toca hacer otra)` : ''}.` : 'Aún no se ha descargado ninguna copia desde este equipo.'}</p>
@@ -292,14 +293,14 @@
         const copia = await cifra(clave); const blob = new Blob([JSON.stringify(copia)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `copia-${C.id}-${copia.fecha.slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         localStorage.setItem(ULT, String(Date.now())); registra(ses.correo || ses.nombre, 'copia-baja'); window.SEGURIDAD.ultimaCopia = copia;
-        window.TO?.cambio?.(); cpMsg('Copia descargada y cifrada. Guárdala fuera de este ordenador.', true);
+        delete b.closest('[data-entero]')?.dataset.medio; window.TO?.cambio?.(); cpMsg('Copia descargada y cifrada. Guárdala fuera de este ordenador.', true);
       } else if (accion === 'prueba') {
         const f = document.getElementById('cpArchivo').files?.[0]; const clave = document.getElementById('cpClave2').value;
         if (!f) { cpMsg('Elige el archivo de la copia.'); return; }
         const copia = JSON.parse(await f.text()); const { d, txt } = await descifra(copia, clave);
         copiaLeida = { txt, fecha: copia.fecha }; registra(ses.correo || ses.nombre, 'copia-prueba');
         const m = resumen(d, copia.fecha) + ' Se puede restaurar.';
-        window.TO?.cambio?.(); setTimeout(() => cpMsg(m, true), 50);
+        delete b.closest('[data-entero]')?.dataset.medio; window.TO?.cambio?.(); setTimeout(() => cpMsg(m, true), 50);
       } else if (accion === 'restaura' && copiaLeida) {
         if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Sustituye los datos actuales'; return; }
         b.disabled = true; b.textContent = 'Restaurando…'; const rs = window.TO?.restauraServidor ? await window.TO.restauraServidor(copiaLeida.txt, copiaLeida.fecha) : { ok: true }; if (!rs.ok) { b.disabled = false; delete b.dataset.seguro; b.textContent = 'Restaurar esta copia'; cpMsg(rs.msg); return; }
@@ -329,6 +330,11 @@
   { const INACT = 20 * 60e3; let ultimo = Date.now(); let tViva = 0; const toca = () => { ultimo = Date.now(); if (ultimo - tViva > 15e3) { tViva = ultimo; marcaViva(); } };
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, toca, { passive: true }));
     setInterval(() => { if (!SIN && ses && !leer(CLAVE)?.recordar && Date.now() - ultimo > INACT) { registra(ses.correo || ses.nombre, 'Sesión cerrada por inactividad'); sale(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Por seguridad se ha cerrado la sesión tras 20 minutos sin uso. Vuelve a entrar.'; } } }, 30e3); }
+  // con servidor: si la sesión deja de valer (contraseña del portal cambiada, pase caducado) se vuelve a pedir, y detrás no queda ningún dato a la vista
+  window.TO?.alCaducar?.(() => {
+    const pide = () => { ses = null; for (const k of [CLAVE, KVIVA]) localStorage.removeItem(k); sessionStorage.removeItem(CLAVE); pintaUsuario(); if (!document.getElementById('acceso')) pantalla(); const m = document.getElementById('accMsg'); if (m) { m.hidden = false; m.textContent = 'Tu sesión se ha cerrado. Vuelve a entrar.'; } };
+    if (SIN) window.TO.gestorServidor('').then((r) => { if (!r.ok) pide(); }); else if (ses) pide(); // el portal sin contraseña (pruebas) vuelve a entrar solo
+  });
   window.ACCESO = { invitado: () => ['invitado', 'revisor'].includes(ses?.rol), revisor: () => ses?.rol === 'revisor' };
 
   const arranca = () => {

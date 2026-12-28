@@ -518,13 +518,13 @@ dialog.editor .ed-cuerpo{overscroll-behavior:contain}
 .pill.p-entregado{background:color-mix(in srgb,var(--suave) 20%,transparent);color:color-mix(in srgb,var(--suave) 62%,var(--tinta))}
 
 /* programa de puntos y boletín (Usuarios) */
-.fid-b .fid-cab{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}.fid-b .fid-cab input[type=number]{width:80px;margin-left:6px}
+.fid-b .fid-cab{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}.fid-b .fid-cab input[name=fidPorEuro]{width:80px;margin-left:6px}
 .fid-t input,.fid-t select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit;max-width:220px}.fid-t input[data-k=puntos],.fid-t input[data-k=valor]{width:80px}
 .fid-acc{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .bol-b label{display:block;margin:8px 0;font-size:13px}.bol-b input,.bol-b textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit;box-sizing:border-box}
 .fid-b button.b2,.bol-b button.b2{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--linea,#3a4658);background:transparent;color:inherit;cursor:pointer}.fid-b button.b2:hover,.bol-b button.b2:hover{border-color:var(--marca)}
 .tabla button.b2.baja{font:inherit;font-size:11.5px;font-weight:600;padding:3px 9px;margin-left:4px;border-radius:999px;border:1px solid var(--linea,#3a4658);background:transparent;color:inherit;cursor:pointer}@media (hover:hover){.tabla button.b2.baja:hover{border-color:var(--marca)}}
-.fid-b .fid-cab input[type=number]{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit}
+.fid-b .fid-cab input[name=fidPorEuro]{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--linea,#d6dbe3);background:transparent;color:inherit}
 
 .humano-velo{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,12,20,.55)}.humano-caja{background:#fff;color:#111;border-radius:16px;padding:18px 20px;max-width:340px;text-align:center}.humano-caja p{margin:0 0 12px;font-size:14px}
 
@@ -781,6 +781,7 @@ dialog.pide button{transition:transform .12s ease-out,border-color .15s ease-out
   #imprime th{background:#eee;font-size:9pt;text-transform:uppercase;letter-spacing:.06em}
   #imprime th:first-child,#imprime td.imp-c{width:9mm}#imprime td:nth-child(2){width:14mm;text-align:center;font-size:13pt}
   #imprime .imp-tot{font-size:12pt;margin-bottom:3mm}
+  #imprime .imp-nota{border:1px dashed #000;padding:2.5mm;margin:3mm 0;font-size:11.5pt;overflow-wrap:anywhere}
   #imprime .imp-cobro{border:2px solid #000;padding:3mm;font-weight:800;font-size:15pt;text-align:center;margin:3mm 0}
   #imprime footer{margin-top:10mm;font-size:10.5pt;color:#333}
   @page{size:A5;margin:8mm}
@@ -876,10 +877,10 @@ body.app .pest button.sel .t-ico{color:var(--sec,var(--marca))}
 .copias-f .campo small{font-weight:400;color:var(--suave)}
 
 /* ================= barra superior grande (8-12): secciones en baldosas arriba, con icono de color, nombre y contador ================= */
-.barra{padding:16px 26px;gap:16px}
-.barra .logo{width:50px;height:50px;border-radius:13px}
-.barra h1{font-size:21px}
-.barra p{font-size:13.5px}
+.barra{padding:7px 26px;gap:12px}
+.barra .logo{width:36px;height:36px;border-radius:10px;font-size:12px}
+.barra h1{font-size:17px;line-height:1.2}
+.barra p{font-size:12px;line-height:1.3}
 .pest .t-ico{flex:none}
 @media (min-width:1000px){
   body.app .cuerpo{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -988,6 +989,7 @@ fieldset[hidden]{display:none!important}
 .sin-fin li>div{flex:1 1 260px;min-width:0}.sin-fin li small{display:block;font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
 .sin-fin .nota{margin:8px 0 0;font-size:13px;color:var(--suave)}@media (max-width:600px){.sin-fin summary::after{order:1}.sin-fin summary small{order:2;flex-basis:100%}}
 .ped-notas .ped-ojo{color:color-mix(in srgb,var(--suave) 62%,var(--tinta));font-weight:600}
+.ped-notas .ped-nota{flex-basis:100%;display:flex;gap:6px;align-items:flex-start;color:var(--tinta);overflow-wrap:anywhere}.ped-nota svg,.ped-nota .ico{width:16px;height:16px;flex:none;margin-top:1px}
 @media (max-width:560px),(min-width:1000px) and (max-width:1500px){.barra .chip-demo.corto{display:none}} /* dejaba el nombre de la tienda en una letra; la tira de arriba ya dice que es un ejemplo */
 @media (min-width:1000px){body:not(.sin-wa) .barra :is(a,button,p){white-space:nowrap}}
 /* con el WhatsApp al lado, el panel se queda en la mitad: la fila de producto va en dos pisos para que el nombre se lea */
@@ -1028,7 +1030,7 @@ body.app .pest button.sel{background:color-mix(in srgb,var(--marca) 10%,var(--ca
 .ev-c>input{font-weight:700}.ev-c>textarea{resize:vertical;line-height:1.4;min-height:38px}
 .ev-a{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ev-a button,.ed-mas button,.ed-etq button{border:1px solid var(--linea);background:var(--fondo);color:var(--tinta);border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.ed-mas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ed-mas-t{display:block;font-weight:700;font-size:13.5px;margin:4px 0 6px}.ed-mas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .ed-etq{display:grid;grid-template-columns:64px auto auto;justify-content:start;gap:8px;align-items:center}.ed-etq .btn-f{padding:8px 14px}.ed-etq-f{width:64px;height:64px;border-radius:9px;border:1px solid var(--linea);display:grid;place-items:center;overflow:hidden}.ed-etq-f img{width:100%;height:100%;object-fit:contain;background:#fff}
 .ed-nu{width:100%;border-collapse:collapse;font-size:13.5px}.ed-nu th{text-align:left;font-weight:600;padding:3px 8px 3px 0}.ed-nu td{padding:3px 0 3px 6px;width:27%}.ed-nu input{padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums}
 [hidden].campo,[hidden].grupo{display:none}
@@ -1052,7 +1054,18 @@ dialog.pide.usu-f{width:min(560px,calc(100vw - 28px));max-height:min(86dvh,760px
   /* en el móvil, de cada usuario se ve quién es y «Ver»; el resto está en su ficha */
   .usu-t{width:100%;table-layout:fixed}.usu-t th:not(:first-child):not(:last-child),.usu-t td:not(:first-child):not(:last-child):not([colspan]){display:none}.usu-t th:last-child{width:76px}.usu-t td:first-child{overflow-wrap:anywhere}.usu-t td.acc button{min-height:44px}
 }
+#toast.ver:has(.deshaz){pointer-events:auto}#toast .deshaz{flex:none;margin-left:auto;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:10px 6px;margin-block:-10px;min-height:40px;cursor:pointer}
+.cup-form .cup-tit{grid-column:1/-1;margin:0;font-size:15px}
+.uds-ll{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--suave);font:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0;cursor:pointer}.uds-ll:hover{color:var(--tinta)}@media (max-width:760px){.uds-ll{min-height:40px;margin:0}}
+.ped-corrige{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-4px 0 14px}.ped-corrige button{min-height:32px;font-size:13.5px}
+.fid-b .fid-cab input[name=fidPorEuro]{flex:none;width:72px;margin-left:0;text-align:center}
 /* tableta: la barra de arriba, en dos filas si no cabe; y la letra al escribir, de 16 px, para que el iPhone no amplíe la página */
 @media (min-width:701px) and (max-width:1180px){.barra{flex-wrap:wrap}}
 @media (pointer:coarse),(max-width:1180px){#fMovil #texto{font-size:16px}}
 .aviso-demo>a{display:inline-block;padding-block:4px}
+/* La ficha de un pedido en el móvil: sus cuatro botones en fila la hacían más ancha que la pantalla y se cortaban el número, el estado y «Marcar preparado» (28-12-2026) */
+.peds,.ped{grid-template-columns:minmax(0,1fr)}.peds>*,.ped>*{min-width:0}
+@media (max-width:760px){.ped footer{flex-wrap:wrap}.ped footer .acc{flex:1 1 100%;flex-wrap:wrap;gap:8px;min-width:0}.ped footer .acc button{flex:1 1 auto}.ped footer .acc button.p{flex:1 1 100%;order:-1;min-height:46px}.ped-pasos li{min-width:0}.ped-pasos li{font-size:11px}.ped-pasos li span{hyphens:auto;overflow-wrap:break-word}}
+/* Sin conexión: el aviso de arriba dejaba puesto «En directo» (28-12-2026) */
+.vivo.sin-red{color:var(--mal);border-color:currentColor;font-weight:700}.vivo.sin-red i{background:currentColor;animation:none;box-shadow:none}
+@media (max-width:760px){.barra .vivo.sin-red:not(.tono)::after{content:"Sin conexión"}}

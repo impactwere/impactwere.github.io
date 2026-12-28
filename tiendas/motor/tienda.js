@@ -1,7 +1,7 @@
 /* La tienda: catálogo con filtros, ficha de producto, carrito, compra con pasarelas en modo prueba y el asistente. */
 (() => {
   const TEXTO_OFERTAS = 'Quiero recibir ofertas y novedades por correo (opcional; te puedes dar de baja cuando quieras).';
-  const { C, esc, euro, fmt, hora, PAGOS, prodCfg, stock, estadoStock, crearPedido, recibir, alCambiar, imagen, norm } = window.TO;
+  const { C, esc, euro, fmt, hora, PAGOS, prodCfg, stock, estadoStock, crearPedido, recibir, alCambiar, imagen, norm, nombrePago, nombreEstado, nombreLinea, faltaElegir, porCobrar, cuandoPaga } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
   // imagen que falta: prueba la de repuesto (data-otra) sin onerror= en el HTML, que la CSP estricta bloquea
@@ -18,34 +18,38 @@
   const guardaCarro = () => { D.clave = ''; localStorage.setItem(`carro-${C.id}`, JSON.stringify(carro)); }; // otra bolsa, otra compra: la clave del intento anterior ya no vale
   // compra (3 pasos y pago)
   const D = { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '', envio: 'mrw', pago: C.pagos[0], clave: '' };
+  const KD = `compra-${C.id}`; const KP = `pago-${C.id}`; const DE_D = ['nombre', 'email', 'tel', 'dir', 'cp', 'ciudad', 'envio', 'pago'];
+  try { const g = JSON.parse(sessionStorage.getItem(KD) || '{}'); for (const k of DE_D) if (typeof g?.[k] === 'string' && g[k]) D[k] = g[k]; if (!C.pagos.includes(D.pago)) D.pago = C.pagos[0]; if (!['mrw', 'tienda', 'servicio'].includes(D.envio)) D.envio = 'mrw'; } catch { /* nada */ }
+  const guardaD = () => { try { sessionStorage.setItem(KD, JSON.stringify(Object.fromEntries(DE_D.map((k) => [k, D[k]])))); } catch { /* nada: si se recarga, habrá que escribirlos otra vez */ } };
+  const olvidaD = () => { try { sessionStorage.removeItem(KD); } catch { /* nada */ } };
   // el menú puede agrupar categorías (p. ej. «Proteínas y gainers»): una entrada filtra todas las suyas
   const enCat = (p, id) => !id || p.cat === id || !!(C.menu || []).find((g) => g.id === id)?.cats.includes(p.cat);
   const subtotal = () => carro.reduce((t, l) => t + prodCfg(l.id).precio * l.cant, 0);
-  let codigo = localStorage.getItem(`cupon-${C.id}`) || '';
+  let codigo = localStorage.getItem(`cupon-${C.id}`) || ''; let codMalo = null; // el último que no valió: se enseña el motivo, pero no se queda puesto
   const lineasCarro = () => carro.map((l) => ({ id: l.id, cant: l.cant, precio: prodCfg(l.id).precio }));
   const cuponAct = () => (codigo && window.TO.validarCupon ? window.TO.validarCupon(codigo, lineasCarro(), { email: D.email, tel: D.tel }) : null);
   if (codigo) window.TO.buscaCupon?.(codigo).then(() => pintaCarro()); // el código que quedó puesto se vuelve a comprobar al abrir
   const descuento = () => { const v = cuponAct(); return v?.ok ? v.descuento : 0; };
   const bloqueCupon = () => { if (!window.TO.validarCupon || !(C.cuponesEnTienda ?? window.TO.hayCupones())) return ''; const v = cuponAct();
-    return `<details class="cupon-d"${codigo || cuponAb ? ' open' : ''}${v?.ok ? ' data-puesto' : ''}><summary>¿Tienes un código de descuento?</summary><form class="cupon" id="fCupon"><label for="cuponCod" class="vh">Código de descuento</label><div><input id="cuponCod" value="${esc(codigo)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Escribe tu código"><button class="btn sec">${codigo ? 'Cambiar' : 'Aplicar'}</button></div>${codigo ? `<p class="cupon-msg ${v?.ok ? 'ok tique' : 'mal'}" role="status"><span>${v?.ok ? `<b class="tq-cod">${esc(codigo)}</b> ${v.cupon?.pct ? `${v.cupon.pct} % menos` : ''}${/no se acumula/.test(v.msg) ? ' en lo que no está de oferta (no se acumula)' : ''}` : esc(v?.msg || '')}</span>${v?.ok ? ` <b class="tq-eur">−${euro(v.descuento)}</b>` : ''} <button type="button" class="enlace" data-quita-cupon>Quitar</button></p>` : ''}</form></details>`; };
+    return `<details class="cupon-d"${codigo || codMalo || cuponAb ? ' open' : ''}${v?.ok ? ' data-puesto' : ''}><summary>¿Tienes un código de descuento?</summary><form class="cupon" id="fCupon"><label for="cuponCod" class="vh">Código de descuento</label><div><input id="cuponCod" value="${esc(codMalo?.cod || codigo)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Escribe tu código"><button class="btn sec">${codigo && v?.ok ? 'Cambiar' : 'Aplicar'}</button></div>${codigo ? `<p class="cupon-msg ${v?.ok ? 'ok tique' : 'mal'}" role="status"><span>${v?.ok ? `<b class="tq-cod">${esc(codigo)}</b> ${v.cupon?.pct ? `${v.cupon.pct} % menos` : ''}${/no se acumula/.test(v.msg) ? ' en lo que no está de oferta (no se acumula)' : ''}` : esc(v?.msg || '')}</span>${v?.ok ? ` <b class="tq-eur">−${euro(v.descuento)}</b>` : ''} <button type="button" class="enlace" data-quita-cupon>Quitar</button></p>` : ''}${codMalo ? `<p class="cupon-msg mal" role="status"><span>${esc(codMalo.msg)}</span></p>` : ''}</form></details>`; };
   let cuponAb = false; let puntosAb = false; document.addEventListener('toggle', (e) => { const c = e.target.classList; if (c?.contains('cupon-d')) cuponAb = e.target.open; if (c?.contains('puntos-d')) puntosAb = e.target.open; }, true); // lo que la persona ha abierto sigue abierto aunque la bolsa se repinte
   const VJ = window.TO.viaje || null; // dibujos y animaciones del pedido (viaje.js)
   const unidades = () => carro.reduce((t, l) => t + l.cant, 0);
   const IC = (n) => (C.icoBase ? `<i class="ico ic-${n}" style="--ico:url(${C.icoBase}${n}.png)" aria-hidden="true"></i>` : ''); // iconos de silueta (encargo 04), del color del texto
   const IL = (n, alt = '') => ((C.ilus || []).includes(n) && C.icoBase ? `<img class="cu-ilu" src="${C.icoBase.replace('/i/', '/guia/')}${n}.webp" alt="" loading="lazy">` : alt); // ilustraciones 3D (Blender) de los estados vacíos
+  // lo que ha cambiado en la bolsa sin que la persona lo pidiera (se agotó mientras compraba, un código ya gastado) se queda escrito hasta que siga: con un
+  // aviso de tres segundos había quien no sabía si había comprado o no (visto el 26-12-2026 con dos personas compitiendo por la última unidad)
+  function avisaBolsa(t = '') { const b = $('carroAviso'); if (!b) { if (t) toast(t); return; } b.innerHTML = t ? `<p>${esc(t)}</p><button type="button" class="enlace" data-bolsa-vista>Entendido</button>` : ''; b.hidden = !t; }
   const toast = (t) => { const el = $('toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 3200); };
 
   // ---------------------------------------------------------------- catálogo
-  function lista() {
-    const base = C.productos.filter((p) => enCat(p, F.cat) && (!F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!F.sabor || window.TO.tieneSabor(p, F.sabor)) && (!F.max || p.precio <= F.max) && (!F.min || p.precio >= F.min) && (!F.oferta || p.antes));
-    const texto = (p) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')} ${(p.variantes?.opciones || []).join(' ')}${' '}${window.TO.catDe(p)?.nombre || ''}`);
-    const busca = (q) => base.filter((p) => !q || q.split(' ').every((w) => texto(p).includes(w.replace(/e?s$/, '')) || texto(p).includes(w)));
-    let q = norm(F.q); let l = busca(q);
-    if (q && !l.length) { q = window.TO.corrige(q); l = busca(q); F.qCorregida = q; } else F.qCorregida = '';
-    if (F.orden === 'precio') l = [...l].sort((a, b) => a.precio - b.precio);
+  function lista(todasMarcas) {
+    const base = C.productos.filter((p) => enCat(p, F.cat) && (todasMarcas || !F.marca || p.marca === F.marca) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)) && (!F.sabor || window.TO.tieneSabor(p, F.sabor)) && (!F.max || p.precio <= F.max) && (!F.min || p.precio >= F.min) && (!F.oferta || p.antes));
+    const r = window.TO.buscaTienda(F.q, base); let l = r.l; F.qCorregida = r.q !== norm(F.q) ? r.q : ''; F.parecido = !!r.parecido; F.dieta = !!r.dieta;
+    if (F.orden === 'precio' || (r.barato && F.orden === 'destacados')) l = [...l].sort((a, b) => a.precio - b.precio);
     else if (F.orden === 'precio-desc') l = [...l].sort((a, b) => b.precio - a.precio);
     else if (F.orden === 'ofertas') l = [...l].sort((a, b) => (b.antes ? 1 : 0) - (a.antes ? 1 : 0));
-    else l = [...l].sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
+    else if (!r.ordenado) l = [...l].sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
     // los agotados, siempre al final (con cualquier orden; sort es estable y respeta el orden elegido)
     l = [...l].sort((a, b) => (stock(b.id) > 0 || b.servicio ? 1 : 0) - (stock(a.id) > 0 || a.servicio ? 1 : 0));
     return l;
@@ -62,11 +66,12 @@
   // botón de la tarjeta: «Añadir» o, si ya está en el carrito, − unidades +
   const waServ = (p) => `https://wa.me/34${String(C.serviciosWhatsapp).replace(/\D/g, '').replace(/^34(?=\d{9}$)/, '')}?text=${encodeURIComponent(`Hola, Chechu 👋 Me interesa «${p.nombre}» (${euro(p.precio)}). ¿Me cuentas cómo funciona?`)}`;
   const btnServ = (p, cls = 'btn ancho') => `<a class="${cls} btn-wa" href="${waServ(p)}" target="_blank" rel="noopener" data-serv-wa="${esc(p.id)}">${ICO.wa.replace(/width="24" height="24"/, 'width="20" height="20"')}<span>Preguntar por WhatsApp</span></a>`;
+  const etqAdd = (p, corto = false) => ((p.variantes?.opciones || []).length > 1 && !p.servicio ? `Elegir ${esc(p.variantes.nombre.toLowerCase())}` : corto ? 'Añadir' : 'Añadir al carrito'); // con tallas o sabores, primero se elige en su ficha
   const enCarro = (id) => carro.filter((l) => l.id === id).reduce((t, l) => t + l.cant, 0);
   function accion(p) {
     if (estadoStock(p.id)[0] === 'agotado') return C.cuentas ? botonAviso(p.id) : `<button class="btn sec ancho" data-avisa="${esc(p.id)}">Avísame cuando llegue</button>`;
     if (p.servicio && C.serviciosWhatsapp) return btnServ(p);
-    const n = enCarro(p.id); if (!n || p.servicio) return `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : 'Añadir al carrito'}</button>`;
+    const n = enCarro(p.id); if (!n || p.servicio) return `<button class="btn ancho" data-add="${esc(p.id)}">${p.servicio ? 'Contratar' : etqAdd(p)}</button>`;
     const max = stock(p.id);
     return `<div class="paso" role="group" aria-label="${esc(p.nombre)} en el carrito"><button data-paso-menos="${esc(p.id)}" aria-label="${n === 1 ? 'Quitar del carrito' : 'Una menos'}">${n === 1 ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' : '−'}</button><output aria-live="polite"><b>${n}</b><small>en el carrito</small></output><button data-paso-mas="${esc(p.id)}" aria-label="Una más" ${n >= max ? 'disabled' : ''}>+</button></div>`;
   }
@@ -85,18 +90,18 @@
   function pintaCatalogo() {
     const l = lista(); const cat = (C.menu || []).find((g) => g.id === F.cat && g.cats.length > 1) || C.categorias.find((c) => c.id === F.cat); const obj = (C.objetivos || []).find((o) => o.id === F.objetivo);
     if (PEST) { const g = (C.menu || []).find((x) => x.id === F.cat); const libre = F.q || F.marca; const ic = libre ? '' : obj ? obj.icono : g?.icono || cat?.icono || (F.cat ? '' : 'disco'); const ci = $('catIco'); if (ci) { ci.hidden = !ic || !C.icoBase; ci.style.setProperty('--ico', `url(${C.icoBase}${ic}.png)`); } const cd = $('catDesc'); if (cd) cd.textContent = libre ? '' : obj ? obj.resumen || '' : g?.descripcion || cat?.descripcion || ''; }
-    lista(); $('tituloCat').textContent = F.q ? `Resultados para «${F.qCorregida || F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
+    lista(); $('tituloCat').textContent = F.q ? `${F.parecido ? 'Lo más parecido a' : 'Resultados para'} «${F.qCorregida || F.q}»` : F.marca ? F.marca : obj ? obj.nombre : cat ? cat.nombre : C.textos.todo;
     { const g = (C.menu || []).find((x) => x.id === F.cat); const extra = [F.marca && (g || cat) ? `de ${F.marca}` : '', F.saborTxt ? `sabor ${F.saborTxt}` : '', F.min && F.max ? `entre ${euro(F.min)} y ${euro(F.max)}` : F.max ? `hasta ${euro(F.max)}` : F.min ? `desde ${euro(F.min)}` : '', F.oferta ? 'en oferta' : ''].filter(Boolean); if (extra.length) $('tituloCat').textContent = `${F.marca && (g || cat) ? (g?.nombre || cat.nombre) : $('tituloCat').textContent} ${extra.join(' ')}`; }
     pintaMarcas();
     $('cuenta').textContent = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`;
-    $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>No hay nada con ese filtro.</b><p>Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.</p><button class="btn" data-limpia>Ver todo el catálogo</button></div>`;
+    $('grid').innerHTML = l.length ? l.slice(0, F.n).map(tarjeta).join('') + (l.length > F.n ? `<div class="mas"><button class="btn sec grande" data-mas>Ver más productos (${l.length - F.n} más)</button></div>` : '') : `<div class="sin-res"><b>${F.q ? `No encontramos «${esc(F.q)}».` : 'No hay nada con ese filtro.'}</b><p>${F.dieta ? 'Por seguridad, las dietas y alergias se miran producto a producto: pregunta al asistente.' : 'Prueba con otra palabra o pregunta al asistente: te dice si lo tenemos o cuándo llega.'}</p>${F.q ? '<button class="btn" data-pregunta-busca>Preguntar al asistente</button> ' : ''}<button class="btn${F.q ? ' sec' : ''}" data-limpia>Ver todo el catálogo</button></div>`;
     { const serv = l.length > 0 && l.every((p) => p.servicio); $('grid').classList.toggle('servicios', serv); $('catalogo').classList.toggle('rut', serv); if (serv && C.fotoFondo) $('catalogo').style.setProperty('--foto', `url(${C.fotoFondo})`); const ord = $('orden')?.closest('label'); if (ord) ord.hidden = serv; if (serv) { $('grid').innerHTML = servPasos() + l.map(tarjetaServ).join('') + servMedida() + datosServ(); $('marcas').hidden = true; animaDatos(); } }
     marcaNav();
     document.querySelectorAll('[data-obj]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.obj === F.objetivo)));
   }
   function pintaMarcas() {
     const el = $('marcas'); if (!el) return;
-    const base = C.productos.filter((p) => enCat(p, F.cat) && (!F.objetivo || (p.objetivos || []).includes(F.objetivo)));
+    const { qCorregida, parecido, dieta } = F; const base = lista(true); Object.assign(F, { qCorregida, parecido, dieta }); // cuántos hay de cada marca en lo que se está viendo: con una búsqueda puesta decía «6» y al pulsar salían 0
     const n = {}; for (const p of base) if (p.marca) n[p.marca] = (n[p.marca] || 0) + 1;
     const l = Object.entries(n).filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]).slice(0, 9);
     el.hidden = l.length < 2 && !F.marca;
@@ -222,7 +227,7 @@
     const r = e.target.closest?.('.ficha input[name="var"]'); if (!r) return;
     const fi = r.closest('.ficha'); const p = prodCfg(fi.dataset.prod); const v = r.value; const f = fotoVar(p, v); const img = fi.querySelector('.ficha-img img');
     if (img) { if (f) { img.src = f; img.alt = `${p.nombre} · ${v}`; } else if (p.grande) { img.src = p.grande; img.alt = p.nombre; } }
-    fi.querySelectorAll('[data-var-txt]').forEach((x) => { x.textContent = v; }); { const vi = fi.querySelector('[data-var-info]'); if (vi) { vi.textContent = infoVar(p, v); vi.hidden = !vi.textContent; } }
+    fi.querySelector('.f-vars.falta')?.classList.remove('falta'); fi.querySelectorAll('[data-var-txt]').forEach((x) => { x.textContent = v; }); { const vi = fi.querySelector('[data-var-info]'); if (vi) { vi.textContent = infoVar(p, v); vi.hidden = !vi.textContent; } }
     fi.querySelectorAll('[data-var-tono]').forEach((x) => { x.style.setProperty('--t', tono(v)); const im = x.querySelector('.f-sabor-ico'); const ic = icoSab(v); if (im) { im.hidden = !ic; if (ic) im.src = ic; x.classList.toggle('con-ico', !!ic); } });
     const ref = fi.querySelector('.f-ref'); if (ref) ref.hidden = !!f;
     const caja = fi.querySelector('.ficha-img'); caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
@@ -247,7 +252,7 @@
     const tabla = filas.length ? `<table class="fn-tabla"><caption class="vh">Macronutrientes de ${esc(p.nombre)}</caption><thead><tr><th scope="col"></th>${hay100 ? `<th scope="col">Por ${esc(n.base || '100 g')}</th>` : ''}${hayRac ? `<th scope="col">${enc}</th>` : ''}</tr></thead><tbody>${filas.map(([t, k, sub]) => `<tr${sub ? ' class="sub"' : ''}><th scope="row">${t}</th>${hay100 ? `<td>${celdaN(n.p100, k)}</td>` : ''}${hayRac ? `<td>${celdaN(n.prac, k)}</td>` : ''}</tr>`).join('')}</tbody></table>` : (n.tipo === 'macros' ? '<p class="fn-vacio">La marca no publica la tabla de energía y macronutrientes de este producto; mira la etiqueta del envase.</p>' : '');
     const act = (n.activos || []).length ? `<table class="fn-tabla fn-act"><caption class="vh">Composición por toma</caption><thead><tr><th scope="col">${n.tipo === 'dosis' ? `Composición · ${esc(n.racion || 'por toma')}` : 'Activos por ración'}</th><th scope="col">Cantidad</th><th scope="col">% VRN</th></tr></thead><tbody>${n.activos.map((a) => `<tr${/^·/.test(a.n) ? ' class="sub"' : ''}><th scope="row">${esc(a.n.replace(/^·\s*/, ''))}</th><td>${esc(a.c)}</td><td>${esc(a.vrn || '—')}</td></tr>`).join('')}</tbody></table>` : '';
     const fuente = { equipo: `datos de ${C.nombre}`, 'ficha AJ7': 'ficha del producto de AJ7', etiqueta: 'etiqueta del fabricante', 'web de la marca': 'web oficial de la marca', tienda: 'tienda online que publica la etiqueta' }[n.fuente] || n.fuente || '';
-    const pie = `<p class="fn-pie">${n.sabor ? `Valores del sabor ${esc(n.sabor)}. ` : ''}${n.calculado ? 'La columna por ración está calculada a partir de los valores por 100. ' : ''}${n.nota ? esc(String(n.nota).replace(/[.]\s+/g, '.\n').split('\n').filter((f) => !/copiad|dos tiendas|otra tienda|tiendas? [(]/i.test(f)).join(' ')) + ' ' : ''}Fuente: ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(fuente)}</a>` : esc(fuente)}. Ante cualquier duda, manda la etiqueta del envase.</p>`;
+    const pie = `<p class="fn-pie">${n.sabor ? `Valores del sabor ${esc(n.sabor)}. ` : ''}${n.calculado ? 'La columna por ración está calculada a partir de los valores por 100. ' : ''}${n.nota ? esc(String(n.nota).replace(/\s*La columna por ración está calculada\./, '').replace(/[.]\s+/g, '.\n').split('\n').filter((f) => !/copiad|dos tiendas|otra tienda|tiendas? [(]/i.test(f)).join(' ')) + ' ' : ''}Fuente: ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(fuente)}</a>` : esc(fuente)}. Ante cualquier duda, manda la etiqueta del envase.</p>`;
     return `<figure class="f-nutri"><figcaption><b>Información nutricional</b>${n.tipo === 'dosis' ? '<small>Lo que lleva cada toma</small>' : ''}</figcaption>${rac || caz || nr ? `<ul class="fn-racion">${rac}${caz}${nr}</ul>` : ''}${n.como ? `<p class="fn-como"><b>Cómo tomarlo:</b> ${esc(n.como)}</p>` : ''}${tabla}${act}${pie}${foto}</figure>`;
   };
   const abreLupa = (c) => { const img = c.querySelector('img'); if (!img) return; const d = document.createElement('div'); d.id = 'lupa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Foto ampliada'); d.innerHTML = `<img src="${esc(img.currentSrc || img.src)}" alt="${esc(img.alt)}"><button class="cerrar" aria-label="Cerrar foto">${ICO.x}</button><p>${esc(img.alt)}</p>`; d.addEventListener('click', () => { d.remove(); c.focus(); }); document.body.append(d); d.querySelector('button').focus(); };
@@ -285,10 +290,10 @@
     zoomFuera();
     const p = prodCfg(id); if (!p) return;
     const [c, tx] = estadoStock(id); const s = stock(id); const cat = C.categorias.find((x) => x.id === p.cat);
-    const ops = p.variantes?.todas || p.variantes?.opciones || []; const libres = p.variantes?.opciones || []; const o0 = libres[0] || '';
+    const ops = p.variantes?.todas || p.variantes?.opciones || []; const libres = p.variantes?.opciones || []; const pideVar = ops.length > 1 && /talla/i.test(p.variantes.nombre); /* la talla la elige la persona: con la S ya marcada, a quien no se fijaba le llegaba una S */ const o0 = pideVar ? '' : libres[0] || '';
     const conFoto = !!(p.grande || p.img || C.sinFoto);
     const pct = p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0;
-    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0)}</b></legend>${ops.map((o) => { const hay = libres.includes(o); return `<label${hay ? '' : ' class="agot"'}><input type="radio" name="var" value="${esc(o)}" ${o === o0 ? 'checked' : ''}${hay ? '' : ' disabled'}><span>${/sabor/i.test(p.variantes.nombre) ? muestra(o, 'tono') : ''}${esc(o)}${hay ? '' : '<small>agotado</small>'}</span></label>`; }).join('')}${ops.some((o) => infoVar(p, o)) ? `<p class="f-var-info" data-var-info aria-live="polite"${infoVar(p, o0) ? '' : ' hidden'}>${esc(infoVar(p, o0))}</p>` : ''}</fieldset>` : '';
+    const vars = ops.length ? `<fieldset class="vars f-vars"><legend>${esc(p.variantes.nombre)}: <b data-var-txt>${esc(o0 || 'elige la tuya')}</b></legend>${ops.map((o) => { const hay = libres.includes(o); return `<label${hay ? '' : ' class="agot"'}><input type="radio" name="var" value="${esc(o)}" ${o === o0 ? 'checked' : ''}${hay ? '' : ' disabled'}><span>${/sabor/i.test(p.variantes.nombre) ? muestra(o, 'tono') : ''}${esc(o)}${hay ? '' : '<small>agotado</small>'}</span></label>`; }).join('')}${ops.some((o) => infoVar(p, o)) ? `<p class="f-var-info" data-var-info aria-live="polite"${infoVar(p, o0) ? '' : ' hidden'}>${esc(infoVar(p, o0))}</p>` : ''}</fieldset>` : '';
     const masInfo = [['Cómo se toma', p.uso], ['Ingredientes y alérgenos', p.ingredientes]].filter(([, x]) => x).map(([t, x]) => `<div class="f-info"><h3>${p.cat === 'ropa' && t === 'Cómo se toma' ? 'Cómo se usa' : p.cat === 'ropa' ? 'Composición' : t}</h3><p>${esc(x)}</p></div>`).join('');
     const salud = C.complementos && !['ropa', 'planes'].includes(p.cat) ? '<p class="aviso-salud">Complemento alimenticio. No sustituye una dieta variada y equilibrada ni un estilo de vida saludable. No superes la dosis diaria recomendada y mantenlo fuera del alcance de los niños. Si estás embarazada, das el pecho, tomas medicación o tienes una enfermedad, consulta antes con tu médico.</p>' : '';
     const ventajas = p.servicio ? (C.serviciosWhatsapp ? '<li><b>Sin compromiso</b><span>Pregunta y Chechu te cuenta cómo funciona</span></li>' : '<li><b>Empezamos en 24 h</b><span>Te escribimos para arrancar</span></li>') : `<li><b>Envío ${esc(C.envio.plazo)}</b><span>${esc(C.envio.empresa)}${C.envio.gratisDesde ? ` · gratis desde ${euro(C.envio.gratisDesde)}` : ''}</span></li>${C.tiendaFisica ? `<li><b>Recogida gratis</b><span>${esc(C.direccion)}</span></li>` : ''}`;
@@ -301,27 +306,31 @@
 
         </div>
         ${tablaNutri(p)}
-        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">${IC('info')} La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas, <b data-var-txt>${esc(o0)}</b>.</p>` : ''}
+        ${ops.length > 1 && !fotoVar(p, o0) ? `<p class="f-ref">${IC('info')} La foto es de referencia: te llega ${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${esc(p.variantes.nombre.toLowerCase())} que elijas${pideVar ? '' : `, <b data-var-txt>${esc(o0)}</b>`}.</p>` : ''}
       </div>
       <div class="ficha-txt"><span class="marca">${esc(p.marca || cat?.nombre || '')}</span><h2 id="mTit">${esc(p.nombre)}</h2>
         <div class="f-precio"><p class="precio grande">${euro(p.precio)}${p.antes ? `<s>${euro(p.antes)}</s>` : ''}</p>${p.antes ? `<span class="f-ahorro">Ahorras ${euro(p.antes - p.precio)}</span>` : ''}<p class="st ${c}">${tx}${c === 'bajo' ? ` · quedan ${s}` : ''}</p></div>
-        <p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>${vars}
-        ${p.servicio && C.serviciosWhatsapp ? `<div class="compra serv-wa">${btnServ(p)}</div><p class="serv-nota">Los planes no se compran en la web: se hablan con Chechu por WhatsApp.</p>` : c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
-        <ul class="f-ventajas">${ventajas}<li><b>Pago seguro</b><span data-pagos-txt>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li></ul>
+        ${vars}<p class="desc">${esc(p.detalle || cat?.descripcion || '')}</p>
+        ${p.servicio && C.serviciosWhatsapp ? `<div class="compra serv-wa">${btnServ(p)}</div><p class="serv-nota">Los planes no se compran en la web: se hablan con Chechu por WhatsApp.</p>` : c === 'agotado' ? (C.cuentas ? `<div class="compra">${botonAviso(id)}${botonFav(p.id, 'en-ficha')}</div>` : `<button class="btn sec ancho" data-avisa="${esc(id)}">Avísame cuando llegue</button>`) : `<div class="compra"><div class="cant"><button data-q="-1" aria-label="Una menos">−</button><output id="qty">1</output><button data-q="1" aria-label="Una más">+</button></div><button class="btn ancho" data-add="${esc(id)}" data-desde-ficha>${p.servicio ? 'Contratar' : 'Añadir al carrito'}${ops.length ? `<small class="f-btn-var"> · <span data-var-txt>${esc(o0 || `elige ${p.variantes.nombre.toLowerCase()}`)}</span></small>` : ''}</button>${C.cuentas ? botonFav(p.id, 'en-ficha') : ''}</div>`}
+        <ul class="f-ventajas">${ventajas}${p.servicio && C.serviciosWhatsapp ? '' : `<li><b>Pago seguro</b><span data-pagos-txt>${C.pagos.map((x) => PAGOS[x].replace(' (TPV Redsys)', '')).join(', ')}</span></li>`}</ul>
         ${masInfo}<button class="enlace" data-pregunta="${esc(id)}">¿Dudas? Pregunta al asistente por este producto</button>
         ${salud}</div></div>${rel.length >= 2 ? `<div class="rel"><h3>También te puede interesar</h3><div class="rel-f">${rel.map((x) => `<button data-ver="${esc(x.id)}"><span class="mini">${imagen(x)}</span><span><b>${esc(x.nombre)}</b><em>${euro(x.precio)}</em></span></button>`).join('')}</div></div>` : ''}`, 'mTit');
   }
 
 
   // ---------------------------------------------------------------- carrito
+  // una línea vale si el producto sigue a la venta y, si tiene sabores o tallas, lleva uno que exista ahora mismo
+  const lineaVale = (l) => { const p = C.productos.find((x) => x.id === l.id); const op = p?.variantes?.opciones || []; return !!p && (!op.length || op.includes(l.var)); };
   function anade(id, cant = 1, variante = '') {
     const p = prodCfg(id); if (p?.servicio && C.serviciosWhatsapp) { window.open(waServ(p), '_blank', 'noopener'); return false; } /* un plan no va al carrito: se habla por WhatsApp */
+    const ops = p.servicio ? [] : p.variantes?.opciones || []; if (ops.length === 1) variante = ops[0]; const falta = p.servicio ? '' : faltaElegir({ id, var: variante });
+    if (falta) { if (!ops.length) variante = ''; else { abreCarro(false); abreProducto(id); const q = $('qty'); if (q) q.textContent = Math.max(1, Math.min(20, cant)); toast(`Elige ${falta} y pulsa «Añadir al carrito».`); return false; } }
     const max = p.servicio ? 9 : stock(id);
-    const l = carro.find((x) => x.id === id && x.var === variante);
+    const l = carro.find((x) => x.id === id && (x.var || '') === variante);
     const ya = carro.filter((x) => x.id === id).reduce((t, x) => t + x.cant, 0);
     if (ya + cant > max) { toast(max ? `Solo quedan ${max} de ${p.nombre}` : `${p.nombre} está agotado`); return false; }
     if (l) l.cant += cant; else carro.push({ id, cant, var: variante });
-    anade.ult = id + '|' + variante; guardaCarro(); pintaCarro(); anade.ult = '';
+    anade.ult = id + '|' + variante; avisaBolsa(); guardaCarro(); pintaCarro(); anade.ult = '';
     { const n = $('nCarro'); n.classList.remove('salto'); void n.offsetWidth; n.classList.add('salto'); } // la línea recién añadida se ilumina y el contador da un salto
     return true;
   }
@@ -341,11 +350,30 @@
   const misPuntos = () => (cuenta && window.TO.FID?.() ? window.TO.puntosDe(cuenta.email) : null);
   const canjeActual = () => { const pt = misPuntos(); if (!pt || !canjeSel || !carro.length) return null; const it = window.TO.premios().find((x) => x.id === canjeSel); return it && pt.saldo >= it.puntos && (it.tipo !== 'producto' || stock(it.producto) > 0) ? it : null; };
   const dtoCanje = () => { const it = canjeActual(); return it?.tipo === 'descuento' ? Math.min(it.valor, Math.max(0, neto())) : 0; };
+  // al salir, el formulario de compra tampoco recuerda a la persona anterior (se quedaban su teléfono y su dirección hasta recargar)
+  const olvidaDatos = () => { Object.assign(D, { nombre: '', email: '', tel: '', dir: '', cp: '', ciudad: '' }); olvidaD(); try { localStorage.removeItem(KP); } catch { /* nada */ } };
+  // El permiso de publicidad solo lo mueve la persona con su casilla. Antes lo reescribía cualquier guardado: quien se daba de baja en el móvil y luego
+  // compraba en el ordenador, que aún tenía la copia de antes, quedaba apuntado otra vez sin haberlo pedido (visto el 26-12-2026)
+  function ponPublicidad(si) {
+    cuenta.marketing = si; const c = yoCli(); if (!c) return; const { baja, ...cs } = c.consentimiento || {}; c.marketing = si; if (!si) delete c.marketingPide;
+    if (si && (!cs.ofertas || baja)) c.consentimiento = { ...cs, ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'web' }; else if (!si && cs.ofertas && !baja) c.consentimiento = { ...cs, baja: Date.now() };
+  }
+  // …y lo que se cambie en otro aparato (la dirección, el nombre, esa casilla) llega aquí: manda lo que tiene la tienda, no la copia de este navegador
+  function traeCuenta() {
+    const c = yoCli(); if (!c) return; const n = { ...cuenta, nombre: c.nombre || cuenta.nombre, marketing: !!(c.marketing || c.marketingPide), datos: c.datos || cuenta.datos || null };
+    if (JSON.stringify(n) === JSON.stringify(cuenta)) return; const otro = n.nombre !== cuenta.nombre; cuenta = n; localStorage.setItem(KCU, JSON.stringify(cuenta)); if (otro) pintaCuenta();
+  }
   function guardaCuenta() {
-    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const l = clientes(); const c = l.find((x) => x.email === cuenta.email); if (c) { const cs = c.consentimiento || {}; if (cuenta.marketing && (!cs.ofertas || cs.baja)) c.consentimiento = { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'web' }; else if (!cuenta.marketing && cs.ofertas && !cs.baja) c.consentimiento = { ...cs, baja: Date.now() }; } if (c) Object.assign(c, { nombre: cuenta.nombre, marketing: !!cuenta.marketing, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
+    if (cuenta) { localStorage.setItem(KCU, JSON.stringify(cuenta)); const c = yoCli(); if (c) Object.assign(c, { nombre: cuenta.nombre, via: cuenta.via, datos: cuenta.datos || c.datos || null, ultima: Date.now() }); window.TO.guardar(); }
     else { localStorage.removeItem(KCU); TO.salirServidor?.(); }
     pintaCuenta(); pintaCarro(); pintaFavs();
   }
+  // La sesión ya no vale (se ha cambiado la contraseña en otro aparato, se ha borrado la cuenta o ha caducado): aquí tampoco queda nada de esa persona.
+  // Antes el otro aparato seguía saludando por su nombre, con sus pedidos y su dirección, y «Guardar» no guardaba nada (visto el 26-12-2026)
+  window.TO.alCaducar?.(() => {
+    if (!cuenta) return; cuenta = null; localStorage.removeItem(KCU); olvidaDatos(); pintaCuenta(); pintaCarro(); pintaFavs(); refrescaTarjetas();
+    const t = 'Tu sesión se ha cerrado en este aparato. Vuelve a entrar para ver tu cuenta.'; if (document.querySelector('.cuenta-m')) abreCuenta('entrar', t); else toast(t);
+  });
   function pintaCuenta() {
     const b = $('cuentaBtn'); if (!b) return;
     b.querySelector('span').textContent = cuenta ? cuenta.nombre.split(' ')[0] : 'Entrar';
@@ -381,7 +409,7 @@
     window.TO.guardar(); refrescaTarjetas(); document.querySelectorAll('.ficha [data-avisa]').forEach((b) => { b.outerHTML = botonAviso(id); }); rePerfil();
   }
   // lo que el cliente lee de su pedido: solo «Pedido realizado» (lo pidió AJ7); los estados se llevan en el panel. Uno anulado sí se dice
-  const textoPed = (p) => (p.estado === 'anulado' ? 'Pedido anulado' : 'Pedido realizado');
+  const textoPed = (p) => (p.estado === 'anulado' ? 'Pedido anulado' : p.desiste && !p.desiste.productos ? 'Has desistido' : 'Pedido realizado');
   const avisoAnulado = (p) => (p.estado === 'anulado' ? '<p class="cu-anul">Pedido anulado · si pagaste, el dinero vuelve a tu cuenta en unos días</p>' : '');
   // «Ver mi pedido», desde el correo: la dirección trae un pase firmado y el servidor devuelve ese pedido (sin datos personales)
   let pasePedido = '';
@@ -394,8 +422,8 @@
     modal(`<div class="gracias seg-p" data-estado="${esc(p.estado)}">${VJ && vivo && !p.servicio ? VJ.escena(p, 'pagado') : ''}<h2 id="mTit">${textoPed(p)}</h2><p class="num">${esc(p.id)}</p>
       <p class="nota">Pedido del ${new Date(p.ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? `recogida en ${esc(C.direccion)}` : `envío con ${esc(C.envio.empresa)}, ${esc(C.envio.plazo)}`}</p>${avisoAnulado(p)}
       ${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}
-      <ul class="seg-l">${p.lineas.map((l) => { const q = prodCfg(l.id); const n = esc(q?.nombre || l.id); return `<li>${q ? `<button class="mini" data-ver="${esc(q.id)}" aria-label="Ver ${n}">${imagenVar(q, l.var)}</button><button class="cu-pn" data-ver="${esc(q.id)}">${n}</button>` : `<span class="mini"></span><span>${n}</span>`}<small>${l.cant} ${l.cant === 1 ? 'unidad' : 'unidades'}${l.var ? ` · ${esc(l.var)}` : ''}</small><b>${l.regalo || !l.precio ? 'Gratis' : euro(l.precio * l.cant)}</b></li>`; }).join('')}</ul>
-      <div class="seg-t">${dto ? `<div class="tot dto"><span>Descuentos</span><b>−${euro(dto)}</b></div>` : ''}${p.servicio ? '' : `<div class="tot"><span>${p.envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${p.gastos ? euro(p.gastos) : 'Gratis'}</b></div>`}<div class="tot fin"><span>Total</span><b>${euro(p.total)}</b></div><p class="nota">${esc(String(PAGOS[p.pago] || p.pago).replace(' (TPV Redsys)', ''))}${p.pago === 'reembolso' && vivo && p.estado !== 'entregado' ? ' · lo pagas al recibirlo' : ''}</p></div>
+      <ul class="seg-l">${p.lineas.map((l) => { const q = prodCfg(l.id); const n = esc(window.TO.nombreDe(l.id)); return `<li>${q ? `<button class="mini" data-ver="${esc(q.id)}" aria-label="Ver ${n}">${imagenVar(q, l.var)}</button><button class="cu-pn" data-ver="${esc(q.id)}">${n}</button>` : `<span class="mini"></span><span>${n}</span>`}<small>${l.cant} ${l.cant === 1 ? 'unidad' : 'unidades'}${l.var ? ` · ${esc(l.var)}` : ''}</small><b>${l.regalo || !l.precio ? 'Gratis' : euro(l.precio * l.cant)}</b></li>`; }).join('')}</ul>
+      <div class="seg-t">${dto ? `<div class="tot dto"><span>Descuentos</span><b>−${euro(dto)}</b></div>` : ''}${p.servicio ? '' : `<div class="tot"><span>${p.envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${p.gastos ? euro(p.gastos) : 'Gratis'}</b></div>`}<div class="tot fin"><span>Total</span><b>${euro(p.total)}</b></div><p class="nota">${esc(String(p.pago === 'reembolso' && p.envio === 'tienda' ? 'Pago en la tienda' : PAGOS[p.pago] || p.pago).replace(' (TPV Redsys)', ''))}${p.pago === 'reembolso' && vivo && p.estado !== 'entregado' ? ` · lo pagas al ${p.envio === 'tienda' ? 'recogerlo' : 'recibirlo'}` : ''}</p></div>
       ${contacto ? `<p class="gr-ayuda">¿Dudas con tu pedido? Escríbenos: ${contacto}.</p>` : ''}
       <div class="acciones centro">${vivo ? `<a class="btn sec" href="desistimiento.html?pedido=${encodeURIComponent(p.id)}">Desistir del contrato aquí</a>` : ''}<button class="btn" data-cierra-modal>Ir a la tienda</button></div></div>`, 'mTit');
   }
@@ -405,17 +433,17 @@
     if (!cuenta) return abreCuenta('entrar');
     const c = yoCli() || {}; const S = window.TO.E(); const dt = cuenta.datos || c.datos || {};
     const mios = S.pedidos.filter((p) => (p.cliente?.email || '').toLowerCase() === cuenta.email).sort((a, b) => b.ts - a.ts);
-    const vivos = mios.filter((p) => !['entregado', 'anulado'].includes(p.estado)); const gastado = mios.filter((p) => p.estado !== 'anulado').reduce((t, p) => t + p.total, 0);
+    const vivos = mios.filter((p) => !['entregado', 'anulado'].includes(p.estado) && !p.desiste); const gastado = mios.filter((p) => p.estado !== 'anulado').reduce((t, p) => t + p.total, 0);
     const favs = (c.favoritos || []).map(prodCfg).filter(Boolean); const avs = (c.avisos || []).map(prodCfg).filter(Boolean); const lleg = (c.llegados || []).filter((x) => prodCfg(x.prod)).slice(0, 6);
     const vacio = (i, t, b = '') => `<div class="cu-vacio2"><span aria-hidden="true">${i}</span><p>${t}</p>${b}</div>`;
     const fecha = (ts) => new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
     const fila = (p, acc) => { const ag = stock(p.id) <= 0; return `<li class="cu-prod"><button class="mini" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${imagen(p)}</button><div class="cu-pt"><button class="cu-pn" data-ver="${esc(p.id)}">${esc(p.nombre)}</button><span>${euro(p.precio)} · <em class="${ag ? 'ag' : 'ok'}">${ag ? 'Agotado' : 'En stock'}</em></span></div><div class="cu-pa">${acc(p, ag)}</div></li>`; };
     let cuerpo = '';
-    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e">${textoPed(p)}</em><b class="cu-tot">${euro(p.total)}</b></div>${VJ && !p.servicio && vivos.indexOf(p) >= 0 && vivos.indexOf(p) < 3 ? VJ.escena(p, 'pagado') : ''}${avisoAnulado(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(`${l.cant} × ${q.nombre}`)}" aria-label="${esc(`${l.cant} × ${q.nombre}`)}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">' + IC('regalo') + '</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}`).join(' · ')}</p></div>${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}${p.estado === 'anulado' ? '' : `<p class="cu-des"><a href="desistimiento.html?pedido=${encodeURIComponent(p.id)}">Desistir del contrato aquí</a></p>`}</li>`).join('')}</ul>` : vacio(IL('pedidos', IC('perfil-pedidos')), 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí lo tendrás guardado.', '<button class="btn" data-cierra-modal>Ver productos</button>');
-    else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio(IL('favoritos', IC('perfil-favoritos')), 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
-    else if (tab === 'puntos' && misPuntos()) { const pt = misPuntos(); const F = window.TO.FID(); const sig = window.TO.premios().filter((x) => x.puntos > pt.saldo).sort((x, y) => x.puntos - y.puntos)[0]; cuerpo = `<div class="cu-card pts-cu"><div class="pts-hero"><span class="medalla">${IC('perfil-puntos')}</span><b><span data-cuenta="${pt.saldo}">${pt.saldo}</span><small>puntos</small></b><p>Cada compra suma ${F.porEuro === 1 ? '1 punto' : `${F.porEuro} puntos`} por euro (sin contar el envío). Se canjean en el carrito, al hacer un pedido: un premio por pedido.</p><div class="pts-sig">${sig ? `<span><b style="font-size:12px">Próximo premio: ${esc(sig.nombre)}</b><em style="font-style:normal">te faltan ${sig.puntos - pt.saldo}</em></span><div class="pts-barra"><i data-w="${Math.round(100 * pt.saldo / sig.puntos)}"></i></div>` : '<span><b style="font-size:12px">Ya puedes canjear cualquier premio</b></span><div class="pts-barra"><i data-w="100"></i></div>'}</div></div><h4>Tu camino de premios</h4><ul class="pts-prem camino">${window.TO.premios().slice().sort((a, b) => a.puntos - b.puntos).map((x, i, l) => { const de = i ? l[i - 1].puntos : 0; const ok = pt.saldo >= x.puntos; const hay = x.tipo !== 'producto' || stock(x.producto) > 0; const el = canjeSel === x.id; return `<li class="${ok ? 'si' : ''}" style="--k:${Math.max(0, Math.min(1, (pt.saldo - de) / (x.puntos - de || 1))).toFixed(3)};--i:${i}"><i class="hito" aria-hidden="true">${ok ? ICO.ok : IC('premio')}</i><div><b>${esc(x.nombre)}</b><span>${x.puntos} puntos${ok ? ' · ya puedes' : ` · te faltan ${x.puntos - pt.saldo}`}</span></div>${ok ? (hay ? `<button class="btn ${el ? '' : 'sec'}" data-canje="${esc(x.id)}" aria-pressed="${el}">${el ? 'Elegido' : 'Usar'}</button>` : '<span>Agotado</span>') : ''}</li>`; }).join('')}</ul>${pt.mov.length ? `<h4>Movimientos</h4><ul class="pts-mov">${pt.mov.slice(0, 12).map((m) => `<li><span>${fecha(m.ts)} · ${esc(m.txt)}</span><b class="${m.n > 0 ? 'mas' : 'menos'}">${m.n > 0 ? '+' : ''}${m.n}</b></li>`).join('')}</ul>` : '<p class="cu-nota">Aún no tienes movimientos: tu primera compra empieza a sumar.</p>'}</div>`; }
+    if (tab === 'pedidos') cuerpo = mios.length ? `<ul class="cu-peds2">${mios.map((p) => `<li><div class="cu-ph"><b>Pedido ${esc(p.id)}</b><span>${fecha(p.ts)} · ${p.servicio ? 'plan personalizado' : p.envio === 'tienda' ? 'recogida en tienda' : 'envío a casa'}</span><em class="cu-e">${textoPed(p)}</em><b class="cu-tot">${euro(p.total)}</b></div>${VJ && !p.servicio && vivos.indexOf(p) >= 0 && vivos.indexOf(p) < 3 ? VJ.escena(p, 'pagado') : ''}${avisoAnulado(p)}<div class="cu-mins">${p.lineas.slice(0, 5).map((l) => { const q = prodCfg(l.id); return q ? `<button class="mini" data-ver="${esc(q.id)}" title="${esc(nombreLinea(l))}" aria-label="${esc(nombreLinea(l))}">${imagen(q)}${l.cant > 1 ? `<b>×${l.cant}</b>` : ''}${l.regalo ? '<b class="rg">' + IC('regalo') + '</b>' : ''}</button>` : ''; }).join('')}<p class="cu-lin">${p.lineas.map((l) => esc(nombreLinea(l))).join('<br>')}</p></div>${p.seguimiento ? `<p class="cu-seg">${IC('seguimiento')} Seguimiento: <b>${esc(p.seguimiento)}</b></p>` : ''}${p.desiste ? `<p class="cu-des si"><b>Desistimiento recibido el ${fecha(p.desiste.ts)}</b> (referencia ${esc(p.desiste.ref)})${p.estado === 'anulado' ? '.' : ': te escribimos por correo con lo que toca hacer.'}</p>` : p.estado === 'anulado' ? '' : `<p class="cu-des">¿Has cambiado de idea? Puedes anularlo o devolverlo hasta 14 días después de recibirlo. <a href="desistimiento.html?pedido=${encodeURIComponent(p.id)}">Desistir del contrato aquí</a></p>`}</li>`).join('')}</ul>` : vacio(IL('pedidos', IC('perfil-pedidos')), 'Todavía no has hecho ningún pedido con esta cuenta. Cuando lo hagas, aquí lo tendrás guardado.', '<button class="btn" data-cierra-modal>Ver productos</button>');
+    else if (tab === 'favoritos') cuerpo = favs.length ? `<ul class="cu-lista">${favs.map((p) => fila(p, (q, ag) => `${ag ? botonAviso(q.id, true) : `<button class="btn" data-add="${esc(q.id)}">${etqAdd(q, true)}</button>`}${botonFav(q.id, 'en-lista')}`)).join('')}</ul>` : vacio(IL('favoritos', IC('perfil-favoritos')), 'Pulsa la estrella de cualquier producto y lo tendrás aquí a mano para la próxima compra.', '<button class="btn sec" data-cierra-modal>Explorar la tienda</button>');
+    else if (tab === 'puntos' && misPuntos()) { const pt = misPuntos(); const F = window.TO.FID(); const sig = window.TO.premios().filter((x) => x.puntos > pt.saldo).sort((x, y) => x.puntos - y.puntos)[0]; cuerpo = `<div class="cu-card pts-cu"><div class="pts-hero"><span class="medalla">${IC('perfil-puntos')}</span><b><span data-cuenta="${pt.saldo}">${pt.saldo}</span><small>${pt.saldo === 1 ? 'punto' : 'puntos'}</small></b><p>${pt.pendientes ? `<b class="pts-esp">+${pt.pendientes} ${pt.pendientes === 1 ? 'punto' : 'puntos'} en camino: se ${pt.pendientes === 1 ? 'suma' : 'suman'} cuando pagues ${pt.enEspera === 1 ? 'ese pedido' : 'esos pedidos'}.</b> ` : ''}Cada compra suma ${F.porEuro === 1 ? '1 punto' : `${F.porEuro} puntos`} por euro (sin contar el envío). Se canjean en el carrito, al hacer un pedido: un premio por pedido.</p><div class="pts-sig">${sig ? `<span><b style="font-size:12px">Próximo premio: ${esc(sig.nombre)}</b><em style="font-style:normal">te faltan ${sig.puntos - pt.saldo}</em></span><div class="pts-barra"><i data-w="${Math.round(100 * pt.saldo / sig.puntos)}"></i></div>` : '<span><b style="font-size:12px">Ya puedes canjear cualquier premio</b></span><div class="pts-barra"><i data-w="100"></i></div>'}</div></div><h4>Tu camino de premios</h4><ul class="pts-prem camino">${window.TO.premios().slice().sort((a, b) => a.puntos - b.puntos).map((x, i, l) => { const de = i ? l[i - 1].puntos : 0; const ok = pt.saldo >= x.puntos; const hay = x.tipo !== 'producto' || stock(x.producto) > 0; const el = canjeSel === x.id; return `<li class="${ok ? 'si' : ''}" style="--k:${Math.max(0, Math.min(1, (pt.saldo - de) / (x.puntos - de || 1))).toFixed(3)};--i:${i}"><i class="hito" aria-hidden="true">${ok ? ICO.ok : IC('premio')}</i><div><b>${esc(x.nombre)}</b><span>${x.puntos} puntos${ok ? ' · ya puedes' : ` · te faltan ${x.puntos - pt.saldo}`}</span></div>${ok ? (hay ? `<button class="btn ${el ? '' : 'sec'}" data-canje="${esc(x.id)}" aria-pressed="${el}">${el ? 'Elegido' : 'Usar'}</button>` : '<span>Agotado</span>') : ''}</li>`; }).join('')}</ul>${pt.mov.length ? `<h4>Movimientos</h4><ul class="pts-mov">${pt.mov.slice(0, 12).map((m) => `<li><span>${fecha(m.ts)} · ${esc(m.txt)}</span><b class="${m.n > 0 ? 'mas' : 'menos'}">${m.n > 0 ? '+' : ''}${m.n}</b></li>`).join('')}</ul>` : '<p class="cu-nota">Aún no tienes movimientos: tu primera compra empieza a sumar.</p>'}</div>`; }
     else if (tab === 'avisos') cuerpo = `<p class="cu-nota">${IC('perfil-avisos')} Te escribimos a <b>${esc(cuenta.email)}</b> en cuanto vuelva a haber stock. Puedes quitar un aviso cuando quieras.</p>`
-      + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">${IC('ok')} Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">Añadir</button>`}`)).join('')}</ul>` : '')
+      + (lleg.length ? `<h3>Ya han llegado</h3><ul class="cu-lista">${lleg.map((x) => fila(prodCfg(x.prod), (q, ag) => `<small class="cu-ok">${IC('ok')} Avisado el ${fecha(x.ts)}</small>${ag ? '' : `<button class="btn" data-add="${esc(q.id)}">${etqAdd(q, true)}</button>`}`)).join('')}</ul>` : '')
       + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio(IL('avisos', IC('perfil-avisos')), 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
     else cuerpo = `<form id="fPerfilCuenta" class="cu-card form" novalidate><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · desde ${fecha(c.alta)}` : ''}</small></div>
           <div class="cu-grid"><label>Tu nombre<input name="nombre" autocomplete="name" required value="${esc(cuenta.nombre || '')}"></label><label>Correo electrónico<input name="email" type="email" autocomplete="email" required value="${esc(cuenta.email)}"></label>
@@ -430,7 +458,7 @@
           <label class="ancho">Dirección<input name="dir" autocomplete="street-address" value="${esc(dt.dir || '')}"></label><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" value="${esc(dt.cp || '')}"></label><label>Ciudad<input name="ciudad" autocomplete="address-level2" value="${esc(dt.ciudad || '')}"></label></div>
           <p class="error" id="ePerfilDatos" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn">Guardar dirección</button></div></form>
         <div class="cu-card"><div class="cu-card-t"><h3>Correos de la tienda</h3></div>
-          <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>Como mucho un par de correos al mes. Te das de baja cuando quieras.</small></span></label>
+          <label class="cu-switch"><input type="checkbox" data-cu-marketing ${cuenta.marketing ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span><b>Ofertas y novedades</b><small>${c.marketingPide ? 'Falta confirmarlo: pulsa el botón del correo que te hemos mandado.' : 'Como mucho un par de correos al mes. Te das de baja cuando quieras.'}</small></span></label>
           <p class="cu-mini">Los avisos de reposición y los de tus pedidos te llegan siempre, aunque no aceptes ofertas.</p></div>
         <div class="cu-card cu-peligro"><div class="cu-card-t"><h3>Borrar la cuenta</h3></div>
           <div class="cu-card-acc"><span class="cu-mini">Si la borras, se borran tus favoritos, avisos y datos guardados.</span><button class="enlace peligro" data-cu-borra>Borrar mi cuenta</button></div></div>`;
@@ -439,7 +467,7 @@
       ['pedidos', 'Mis pedidos', vivos.length ? `${vivos.length} en curso` : mios.length ? `${mios.length} ${mios.length === 1 ? 'hecho' : 'hechos'}` : 'Aún ninguno', IC('perfil-pedidos'), vivos.length],
       ['favoritos', 'Favoritos', favs.length ? `${favs.length} ${favs.length === 1 ? 'guardado' : 'guardados'}` : 'Pulsa ★ en un producto', IC('perfil-favoritos'), 0],
       ['avisos', 'Avisos de stock', avs.length ? `${avs.length} esperando` : lleg.length ? 'Ya han llegado' : 'Ninguno activo', IC('perfil-avisos'), avs.length]];
-    if (misPuntos()) tabs.push(['puntos', 'Mis puntos', `${misPuntos().saldo} puntos`, IC('perfil-puntos'), 0]);
+    if (misPuntos()) tabs.push(['puntos', 'Mis puntos', misPuntos().saldo === 1 ? '1 punto' : `${misPuntos().saldo} puntos`, IC('perfil-puntos'), 0]);
     const icP = (k, emo) => (C.icoBase ? IC(k) : emo);
     for (const t of tabs) t[3] = icP(`perfil-${t[0]}`, t[3]);
     const ini = (cuenta.nombre || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
@@ -458,7 +486,7 @@
     const crear = modo === 'crear';
     modal(`<div class="cuenta-m"><h2 id="mTit">${crear ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h2>
       ${aviso ? `<p class="cu-aviso">${esc(aviso)}</p>` : ''}
-      <ul class="cu-ventajas"><li>${IC('regalo')}<span>Un <b>regalo</b> en los pedidos desde ${euro(CU?.regaloDesde || 50)}</span></li><li>${IC('cuenta')}<span>Tus datos guardados para comprar en un momento</span></li><li>${IC('perfil-pedidos')}<span>Tus pedidos y en qué estado están</span></li></ul>
+      <ul class="cu-ventajas"><li>${IC('regalo')}<span>Un <b>regalo</b> en los pedidos desde ${euro(CU?.regaloDesde || 50)}</span></li><li>${IC('cuenta')}<span>Tus datos guardados para comprar en un momento</span></li><li>${IC('perfil-pedidos')}<span>Tus pedidos, siempre a mano</span></li></ul>
       <form id="fCuenta" class="form" novalidate data-modo="${crear ? 'crear' : 'entrar'}">
         ${crear ? '<label>Nombre<input name="nombre" autocomplete="name" required></label>' : ''}
         <label>Correo<input name="email" type="email" autocomplete="email" required></label>
@@ -476,7 +504,7 @@
     $('fCuenta')?.querySelector('input')?.focus();
   }
   /* «Continuar con Google»: con servidor y su ID de Google Cloud, botón oficial de Google; el servidor comprueba el token y abre la sesión.
-     Sin servidor (la demo en GitHub Pages) queda el formulario de demostración. */
+     Sin servidor (una copia suelta de la web) queda el formulario de demostración. */
   let gid = CU?.googleClientId || ''; let gListo = null;
   const cargaGoogle = () => gListo || (gListo = new Promise((ok) => {
     if (window.google?.accounts?.id) return ok(true);
@@ -504,18 +532,24 @@
       window.google.accounts.id.renderButton($('gBoton'), { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 300 });
       return;
     }
+    if (TO.servidor().api) { // tienda real y Google no carga (bloqueador, corte): se dice y se ofrece el correo; nunca el formulario de demostración
+      modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
+        <p id="eGoogle" class="error" role="alert">No se ha podido abrir Google. Si usas un bloqueador de anuncios, desactívalo en esta página y vuelve a intentarlo.</p>
+        <button class="btn ancho grande" data-cu-google>Volver a intentarlo</button><p class="cu-cambia">También puedes <button class="enlace" data-cu-modo="entrar">entrar con tu correo</button></p></div>`, 'mTit');
+      return;
+    }
     modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
-      <p class="cu-aviso">Modo demostración: en la tienda real aquí se abre la ventana oficial de Google para elegir tu cuenta, y la tienda solo recibe tu nombre y tu correo.</p>
-      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required value="Lucía Martín"></label><label>Correo de Google<input name="email" type="email" required value="lucia.martin@correo.example"></label>
+      <p class="cu-aviso">Esta copia de muestra no está conectada con Google: escribe un nombre y un correo para probarla. En la tienda publicada se abre la ventana oficial de Google, y la tienda solo recibe tu nombre y tu correo.</p>
+      <form id="fGoogle" class="form"><label>Nombre<input name="nombre" required autocomplete="name"></label><label>Correo de Google<input name="email" type="email" required autocomplete="email"></label>
       <label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional).</span></label>
       <button class="btn ancho grande">Continuar</button></form></div>`, 'mTit');
   }
-  function entraCon({ nombre, email, via, marketing }) {
+  function entraCon({ nombre, email, via, marketing, creada }) {
     email = String(email).trim().toLowerCase(); const l = clientes(); let c = l.find((x) => x.email === email || (x.alias || []).includes(email)); if (c) email = c.email;
-    const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing }; l.push(c); }
+    const nuevoCli = !c || !c.ultima; if (!c) { c = { email, nombre, via, alta: Date.now(), marketing: !!marketing, ...(marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }; l.push(c); }
     cuenta = { email, nombre: c.nombre || nombre, via, marketing: c.marketing, datos: c.datos || null };
     window.TO.cuentaLog?.(`${nuevoCli ? 'Cuenta nueva' : 'Inicio de sesión'}: ${cuenta.nombre} (${cuenta.email}) · web · ${via === 'google' ? 'Google' : 'correo'}`);
-    guardaCuenta(); cierraModal(); toast(`Hola, ${cuenta.nombre.split(' ')[0]}. ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
+    guardaCuenta(); cierraModal(); toast(`${creada ? 'Cuenta creada. ' : ''}Hola, ${cuenta.nombre.split(' ')[0]}. ${conRegalo() ? 'Ya puedes elegir tu regalo en el carrito.' : CU ? `Regalo en los pedidos desde ${euro(CU.regaloDesde)}.` : ''}`);
     if (pendiente) { const f = pendiente; pendiente = null; setTimeout(f, 60); return; }
     if (carro.length && $('carro').classList.contains('abierto') === false && conRegalo()) abreCarro();
   }
@@ -524,13 +558,14 @@
     const nombre = String(v.nombre || '').trim().replace(/\s+/g, ' '); const email = String(v.email || '').trim().toLowerCase();
     if (nombre.length < 2) return err('Escribe tu nombre.');
     if (!CORREO_OK.test(email)) return err('Escribe un correo válido.');
-    const c = yoCli(); const antes = cuenta.email;
+    let c = yoCli(); const antes = cuenta.email;
     if (email !== antes) {
       if (clientes().some((x) => x !== c && (x.email === email || (x.alias || []).includes(email)))) return err('Ese correo ya lo usa otra cuenta.');
       if (cuenta.via !== 'google') {
         const cc = f.querySelector('.cu-solo-correo'); if (cc?.hidden) { cc.hidden = false; cc.querySelector('input').focus(); return err('Para cambiar el correo, escribe tu contraseña actual.'); }
-        if (!c?.clave || !(await claveBuena(c, antes, v.clave || ''))) return err('La contraseña no es correcta.');
-        c.clave = await hash(`${email}:${v.clave}`);
+        const bien = c?.clave ? await claveBuena(c, antes, v.clave || '') : false; if (bien !== true) return err(bien?.msg || 'La contraseña no es correcta.');
+        const h = await hash(`${email}:${v.clave}`); c = yoCli(); if (!c) return err('No se ha podido cambiar. Vuelve a entrar en tu cuenta e inténtalo de nuevo.'); /* tras esperar, la ficha de ahora: la de antes puede ser una copia vieja */
+        c.clave = h;
       }
       if (c) { c.alias = [...new Set([...(c.alias || []), antes])].filter((x) => x !== email); c.email = email; }
       const S = window.TO.E();
@@ -560,35 +595,46 @@
   async function vueltaDelBanco() {
     const q = new URLSearchParams(location.search); const pg = q.get('pago'); if (!pg || !window.TIENDA_API) return; const clave = q.get('clave') || '';
     const firmado = Object.fromEntries(['Ds_SignatureVersion', 'Ds_MerchantParameters', 'Ds_Signature'].map((k) => [k, (q.get(k) || '').replace(/ /g, '+')])); history.replaceState(null, '', location.pathname + location.hash);
-    let guard = null; try { guard = JSON.parse(sessionStorage.getItem(`pago-${C.id}`) || 'null'); } catch { /* nada */ } sessionStorage.removeItem(`pago-${C.id}`); if (guard?.D) Object.assign(D, guard.D);
+    const pend = leePago(); const igual = !pend || pend.clave !== clave || pend.carro === JSON.stringify(carro);
     modal('<div class="gracias espera-b"><span class="gira" aria-hidden="true"></span><h2 id="mTit">Comprobando tu pago…</h2><p role="status">Estamos preguntando al banco. Son unos segundos.</p></div>', 'mTit');
     const r = await window.TO.trasElBanco(clave, firmado, pg !== 'ok');
-    if (r.estado === 'hecho') return pedidoHecho(r.ped || { id: r.id, lineas: [], total: 0, cliente: { ...D }, envio: D.envio, pago: D.pago });
+    if (r.estado === 'hecho') return pedidoHecho(r.ped || { id: r.id, lineas: [], total: 0, cliente: { ...D }, envio: D.envio, pago: D.pago }, !igual);
     const contacto = [C.telefono && `el ${esc(C.telefono)}`, C.email && esc(C.email)].filter(Boolean).join(' o ');
     if (pg === 'ok' || r.estado === 'red') { // el banco dice que sí, pero su aviso aún no ha llegado (o no hay conexión)
-      if (pg === 'ok') vaciaBolsa(); return modal(`<div class="gracias"><h2 id="mTit">${pg === 'ok' ? 'Tu banco está terminando de confirmar el pago' : 'No hay conexión con la tienda'}</h2><p>${pg === 'ok' ? `En cuanto lo haga te llega un correo${D.email ? ` a <b>${esc(D.email)}</b>` : ''} con tu número de pedido. No hace falta que pagues otra vez.` : 'Si has pagado, te llegará un correo con tu número de pedido. Si no, tu bolsa sigue aquí.'}</p>${contacto ? `<p class="nota">Si en unos minutos no te llega, escríbenos: ${contacto}.</p>` : ''}<div class="acciones centro"><button class="btn" data-cierra-modal>Entendido</button></div></div>`, 'mTit');
+      vigilaPago(); if (pg === 'ok') vaciaBolsa(); return modal(`<div class="gracias"><h2 id="mTit">${pg === 'ok' ? 'Tu banco está terminando de confirmar el pago' : 'No hay conexión con la tienda'}</h2><p>${pg === 'ok' ? `En cuanto lo haga te llega un correo${D.email ? ` a <b>${esc(D.email)}</b>` : ''} con tu número de pedido. No hace falta que pagues otra vez.` : 'Si has pagado, te llegará un correo con tu número de pedido. Si no, tu bolsa sigue aquí.'}</p>${contacto ? `<p class="nota">Si en unos minutos no te llega, escríbenos: ${contacto}.</p>` : ''}<div class="acciones centro"><button class="btn" data-cierra-modal>Entendido</button></div></div>`, 'mTit');
     }
-    if (guard?.D && carro.length) D.clave = clave; // mismo intento de compra: si el primero acabara cobrándose, no habría dos pedidos
-    modal(`<div class="gracias"><h2 id="mTit">El pago no se ha completado</h2><p>No se ha hecho ningún pedido${r.estado === 'denegado' && r.motivo ? `: ${esc(r.motivo)}` : ' ni se ha cobrado nada'}.${carro.length ? ' Tu bolsa sigue aquí.' : ''}</p><div class="acciones centro">${carro.length ? `<button class="btn sec" data-cierra-modal>Volver a la tienda</button><button class="btn" data-paso="${guard?.D ? 3 : 1}">Elegir cómo pagar</button>` : '<button class="btn" data-cierra-modal>Volver a la tienda</button>'}</div></div>`, 'mTit');
+    localStorage.removeItem(KP); if (igual && carro.length) D.clave = clave; // mismo intento de compra: si el primero acabara cobrándose, no habría dos pedidos
+    modal(`<div class="gracias"><h2 id="mTit">El pago no se ha completado</h2><p>No se ha hecho ningún pedido${r.estado === 'denegado' && r.motivo ? `: ${esc(r.motivo)}` : ' ni se ha cobrado nada'}.${carro.length ? ' Tu bolsa sigue aquí.' : ''}</p><div class="acciones centro">${carro.length ? `<button class="btn sec" data-cierra-modal>Volver a la tienda</button><button class="btn" data-paso="${D.nombre && D.email ? 3 : 1}">Elegir cómo pagar</button>` : '<button class="btn" data-cierra-modal>Volver a la tienda</button>'}</div></div>`, 'mTit');
   }
-  setTimeout(vueltaDelBanco, 0); // con la página ya montada
+  // Se cerró la página del banco, o se volvió atrás: el servidor sabe en qué quedó. Antes la bolsa seguía llena después de haber pagado, y era fácil pagarla dos veces
+  const leePago = () => { try { const p = JSON.parse(localStorage.getItem(KP) || 'null'); if (p && typeof p.clave === 'string' && Date.now() - p.ts < 24 * 36e5) return p; if (p) localStorage.removeItem(KP); } catch { /* nada */ } return null; };
+  async function pagoPendiente() {
+    const p = leePago(); if (!p || !window.TIENDA_API) return ''; const r = await window.TO.trasElBanco(p.clave, {}, false, 0); const igual = p.carro === JSON.stringify(carro); if (leePago()?.clave !== p.clave) return ''; // otra pestaña ya lo ha contado
+    if (r.estado === 'hecho') { pedidoHecho(r.ped || { id: r.id, lineas: [], total: 0, cliente: { ...D }, envio: D.envio, pago: D.pago }, !igual); return 'hecho'; }
+    if (r.estado === 'abierto' || r.estado === 'red') { if (igual && carro.length && !D.clave) D.clave = p.clave; return r.estado; } // sigue a medias: si vuelve a comprar lo mismo, es el mismo intento y no dos pedidos
+    localStorage.removeItem(KP); return r.estado;
+  }
+  let vigias = 0; async function vigilaPago() { clearTimeout(vigilaPago.t); if (!leePago()) return; const r = document.hidden ? 'abierto' : await pagoPendiente().catch(() => 'red'); if (['abierto', 'red'].includes(r) && ++vigias < 60) vigilaPago.t = setTimeout(vigilaPago, vigias < 24 ? 5000 : 30000); }
+  addEventListener('pageshow', async (e) => { if (!e.persisted || !document.querySelector('#modal .espera-b')) return; comprando = false; const r = await pagoPendiente().catch(() => 'red'); if (r !== 'hecho' && document.querySelector('#modal .espera-b')) { if (carro.length) pasoCompra(3); else cierraModal(); vigias = 0; vigilaPago(); } }); // «atrás» desde el banco: la página vuelve tal como se dejó
+  setTimeout(() => { if (new URLSearchParams(location.search).get('pago')) vueltaDelBanco(); else vigilaPago(); }, 0); // con la página ya montada
   // contraseñas de cliente: 10 caracteres, letras y números, y ninguna de las que se prueban primero (la misma regla que el servidor)
   const MAL_CLAVE = 'La contraseña necesita 10 caracteres o más, con letras y números, y no puede ser de las más usadas.';
   const claveFuerte = (c) => String(c).length >= 10 && /\p{L}/u.test(c) && /\d/.test(c) && !/^(contrase|password|qwerty|abcd?1234|123456|aj7fitness)/i.test(c);
   async function claveBuena(c, email, clave) { const s = await window.TO.claveServidor?.(email, clave); return s == null ? c.clave === await hash(`${email}:${clave}`) : s; }
   async function cambiaClave(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilClave'); const err = (t) => { e.hidden = false; e.textContent = t; }; const c = yoCli();
-    if (!c?.clave || !(await claveBuena(c, cuenta.email, v.actual || ''))) return err('La contraseña actual no es correcta.');
+    const bien = c?.clave ? await claveBuena(c, cuenta.email, v.actual || '') : false; if (bien !== true) return err(bien?.msg || 'La contraseña actual no es correcta.');
     if (!claveFuerte(v.nueva)) return err(MAL_CLAVE);
     if (v.nueva !== v.repite) return err('Las dos contraseñas nuevas no coinciden.');
     if (v.nueva === v.actual) return err('La nueva tiene que ser distinta de la actual.');
-    c.clave = await hash(`${cuenta.email}:${v.nueva}`); window.TO.cuentaLog?.(`Cambio de contraseña: ${cuenta.email} · web`); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
+    const h = await hash(`${cuenta.email}:${v.nueva}`); const ya = yoCli(); if (!ya) return err('No se ha podido cambiar. Vuelve a entrar en tu cuenta e inténtalo de nuevo.'); /* la ficha se vuelve a coger: mientras se comprobaba la actual la tienda ha podido refrescarse, y se escribía en una copia que ya no valía */
+    ya.clave = h; window.TO.cuentaLog?.(`Cambio de contraseña: ${cuenta.email} · web`); if (!(await window.TO.subidoTodo())) return err('No hay conexión con la tienda. Se guardará en cuanto vuelva; no cierres esta página.'); f.reset(); e.hidden = true; toast('Contraseña cambiada.');
   }
   function guardaDatos(f) {
     const v = Object.fromEntries(new FormData(f)); const e = $('ePerfilDatos');
     if (v.cp && !/^\d{5}$/.test(v.cp.trim())) { e.hidden = false; e.textContent = 'El código postal tiene 5 números.'; return; }
     if (v.tel && !/^[+\d][\d\s]{8,14}$/.test(v.tel.trim())) { e.hidden = false; e.textContent = 'Revisa el teléfono.'; return; }
-    cuenta.datos = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x).trim()])); D.nombre = ''; guardaCuenta(); toast('Dirección guardada. La próxima compra irá más rápida.'); perfil('datos');
+    cuenta.datos = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x).trim()])); Object.assign(D, { nombre: '', email: '' }); olvidaD(); guardaCuenta(); toast('Dirección guardada. La próxima compra irá más rápida.'); perfil('datos');
   }
   const CORREO_OK = /^[^\s@<>"'(),;:\[\]]+@[^\s@<>"'(),;:\[\]]+\.[a-z]{2,}$/i;
   let enviandoCuenta = false;
@@ -602,17 +648,17 @@
     if (crear && String(v.nombre || '').trim().length < 2) return err('Escribe tu nombre.');
     if (!CORREO_OK.test(email)) return err('Escribe un correo válido.');
     if (crear && !claveFuerte(v.clave)) return err(MAL_CLAVE);
-    if (crear && !v.legal) return err('Marca la casilla de la política de privacidad.');
+    if (crear && !v.legal) { /* quien toca el texto abre la política y vuelve creyendo que la ha marcado: se le señala la casilla, como al pagar */ const ch = f.legal.closest('label'); ch.classList.add('falta'); f.legal.setAttribute('aria-invalid', 'true'); f.legal.addEventListener('change', () => { ch.classList.remove('falta'); f.legal.removeAttribute('aria-invalid'); $('eCuenta').hidden = true; }, { once: true }); f.legal.focus(); return err('Marca la casilla de la política de privacidad.'); }
     const k = `cu-int-${C.id}`; const it = JSON.parse(sessionStorage.getItem(k) || '{"n":0,"t":0}'); if (it.t > Date.now()) return err(`Demasiados intentos. Espera ${Math.ceil((it.t - Date.now()) / 1000)} segundos.`);
     if (!crear && TO.servidor().api) { // con servidor, la contraseña la comprueba él (aquí no están las cuentas de los demás)
-      const r = await TO.entrarServidor(email, v.clave); if (!r.ok) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(r.msg); }
+      const r = await TO.entrarServidor(email, v.clave); if (!r.ok) { if (r.red) return err(r.msg); /* sin conexión no se ha probado ninguna contraseña */ it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(r.msg); }
       const cs = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); if (!cs) return err('No se ha podido abrir tu cuenta. Inténtalo de nuevo.');
-      sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo' }); return;
+      sessionStorage.removeItem(k); entraCon({ nombre: cs.nombre, email: cs.email, via: 'correo', creada: crear }); return;
     }
     const l = clientes(); const c = l.find((x) => x.email === email || (x.alias || []).includes(email)); const h = await hash(`${c && !crear ? c.email : email}:${v.clave}`);
-    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); l.push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing }); }
+    if (crear) { const ya = clientes().find((x) => x.email === email || (x.alias || []).includes(email)); /* se vuelve a mirar tras el await: nada de cuentas duplicadas */ if (ya) return err(ya.via === 'google' && !ya.clave ? 'Ya hay una cuenta con ese correo creada con Google: entra con «Continuar con Google».' : 'Ya hay una cuenta con ese correo. Entra con tu contraseña.'); clientes().push({ email, nombre: v.nombre.trim(), via: 'correo', alta: Date.now(), clave: h, marketing: !!v.marketing, ...(v.marketing ? { consentimiento: { ofertas: Date.now(), texto: TEXTO_OFERTAS, via: 'alta' } } : {}) }); window.TO.guardar(); if (TO.servidor().api) { const r = await TO.entrarServidor(email, v.clave); if (!r.ok) return err(/incorrect/.test(r.msg) ? 'Ya hay una cuenta con ese correo. Entra con tu contraseña.' : r.msg); } return entraCon({ nombre: v.nombre.trim(), email, via: 'correo', marketing: !!v.marketing, creada: true }); }
     if (!c || c.clave !== h) { it.n++; if (it.n >= 5) { it.t = Date.now() + 60e3; it.n = 0; } sessionStorage.setItem(k, JSON.stringify(it)); return err(c && !c.clave ? 'Esa cuenta se creó con Google: entra con «Continuar con Google».' : 'Correo o contraseña incorrectos.'); }
-    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo' });
+    sessionStorage.removeItem(k); entraCon({ nombre: c.nombre, email: c.email, via: 'correo', creada: crear });
   }
   // ¿olvidaste la contraseña?: con servidor llega un enlace por correo; sin él (demo), se explica a quién escribir
   document.addEventListener('click', async (ev) => { const b = ev.target.closest('[data-cu-olvido]'); if (!b) return; const f = $('fCuenta'); const e = $('eCuenta'); if (!f || !e) return;
@@ -651,7 +697,7 @@
     if (!CU || !carro.length || neto() < CU.regaloDesde) return ''; const l = regalosDisp(); if (!l.length) return '';
     if (!cuenta) return `<p class="regalo-n">Tu pedido lleva un regalo si entras en tu cuenta. <button class="enlace" data-cu-abre>Entrar</button></p>`;
     const sel = regaloActual(); const abre = bloqueRegalo.antes === false;
-    return `<div class="regalo-b si${abre ? ' abre' : ''}"><div class="reg-t"><span class="reg-i">${VJ ? VJ.tapa : IC('regalo')}</span><b>Elige tu regalo</b><small>Gratis por tu pedido de más de ${euro(CU.regaloDesde)}</small></div><div class="reg-l" role="radiogroup" aria-label="Elige tu regalo">${l.map((p) => `<button role="radio" aria-checked="${p.id === sel.id}" data-regalo="${esc(p.id)}"><span class="mini">${imagen(p)}</span><span>${esc(p.nombre.replace(/\s*[·(].*$/, ''))}</span></button>`).join('')}</div></div>`;
+    return `<div class="regalo-b si${abre ? ' abre' : ''}"><div class="reg-t"><span class="reg-i">${VJ ? VJ.tapa : IC('regalo')}</span><b>Elige tu regalo</b><small>Gratis en los pedidos desde ${euro(CU.regaloDesde)}</small></div><div class="reg-l" role="radiogroup" aria-label="Elige tu regalo">${l.map((p) => `<button role="radio" aria-checked="${p.id === sel.id}" data-regalo="${esc(p.id)}"><span class="mini">${imagen(p)}</span><span>${esc(p.nombre.replace(/\s*[·(].*$/, ''))}</span></button>`).join('')}</div></div>`;
   }
   function pintaCarro() {
     queueMicrotask(refrescaTarjetas);
@@ -665,7 +711,7 @@
       : `<div class="carro-vacio">${C.icoBase ? `<img src="${esc(C.icoBase.replace('/i/', '/guia/'))}pedidos.webp" alt="" width="220" loading="lazy" data-otra="proteinas">` : ''}<b>Tu carrito está vacío</b><p>Añade algo del catálogo o pregunta al asistente qué te conviene.</p><button class="btn" data-cierra>Ver productos</button></div>`;
     if (carro.length) $('carroCuerpo').insertAdjacentHTML('beforeend', `<div class="carro-extra">${bloqueRegalo()}${bloquePuntos()}${bloqueCupon()}</div>`);
     const dto = descuento();
-    $('carroPie').innerHTML = carro.length ? `${dto || canjeActual() ? `<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>` : ''}${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${canjeActual() ? `<div class="tot dto"><span>${IC('premio')} ${esc(canjeActual().nombre)}</span><b>${dtoCanje() ? `−${euro(dtoCanje())}` : 'Gratis'}</b></div>` : ''}<div class="tot env-l"><span>Envío</span><b>${falta <= 0 ? 'Gratis' : euro(C.envio.coste)}</b></div><div class="tot tot-c"><span>Total</span><b data-euros="${paga + (falta <= 0 ? 0 : C.envio.coste)}">${euro(paga + (falta <= 0 ? 0 : C.envio.coste))}</b></div><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
+    $('carroPie').innerHTML = carro.length ? `${dto || canjeActual() ? `<div class="tot"><span>Subtotal</span><b>${euro(sub)}</b></div>` : ''}${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${canjeActual() ? `<div class="tot dto"><span>${IC('premio')} ${esc(canjeActual().nombre)}</span><b>${dtoCanje() ? `−${euro(dtoCanje())}` : 'Gratis'}</b></div>` : ''}<div class="tot env-l"><span>Envío${falta > 0 && C.tiendaFisica ? ' <small>gratis si lo recoges en la tienda</small>' : ''}</span><b>${falta <= 0 ? 'Gratis' : euro(C.envio.coste)}</b></div><div class="tot tot-c"><span>Total</span><b data-euros="${paga + (falta <= 0 ? 0 : C.envio.coste)}">${euro(paga + (falta <= 0 ? 0 : C.envio.coste))}</b></div><button class="btn ancho grande" data-comprar>Tramitar pedido</button>` : '';
     if ($('carro').classList.contains('abierto')) mueveCarro();
   }
   // lo que se mueve en la bolsa: el camión del envío, el total y la caja del regalo. Solo con la bolsa a la vista, para que se vea
@@ -680,31 +726,45 @@
 
   // ---------------------------------------------------------------- compra (3 pasos y pasarela en modo prueba)
   // solo se ofrecen las formas de pago que la tienda tiene conectadas ahora mismo (lo dice el servidor); sin servidor, las de la demostración
-  const cobros = window.TIENDA_API ? window.TO.cobros().then((r) => { if (!r) return r; if (r.pagos.length && r.pagos.length !== C.pagos.length) { C.pagos = r.pagos; if (!C.pagos.includes(D.pago)) D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k].replace(' (TPV Redsys)', '')).join(', '); }); if (document.getElementById('fPago')) pasoCompra(3); } return r; }) : null;
+  const cobros = window.TIENDA_API ? window.TO.cobros().then((r) => { if (!r) return r; if (r.pagos.length && r.pagos.length !== C.pagos.length) { C.pagos = r.pagos; if (!C.pagos.includes(D.pago)) D.pago = C.pagos[0]; document.querySelectorAll('[data-pagos-txt]').forEach((x) => { x.textContent = C.pagos.map((k) => PAGOS[k]).join(', '); }); if (document.getElementById('fPago')) pasoCompra(3); } return r; }) : null;
+  // mientras el banco esté en pruebas, se dice antes de pedir los datos y al terminar: nadie debe creer que ha pagado o que le va a llegar algo
+  let enPruebas = false; const avisoPruebas = () => `<p class="cu-aviso" data-pruebas ${enPruebas ? '' : 'hidden'}><b>Tienda en pruebas.</b> El pago no es real y el pedido no se envía. No escribas una tarjeta de verdad.</p>`;
+  cobros?.then((r) => { if (r?.pruebas) { enPruebas = true; document.querySelectorAll('[data-pruebas]').forEach((x) => { x.hidden = false; }); } });
+  const CORTE = (String(C.envio?.nota || '').match(/antes de las (\d{1,2}:\d{2})/) || [])[1] || ''; // hora hasta la que sale el mismo día, según lo que diga la tienda
   const icoOp = (k) => (C.iconosPago?.[k] && C.icoBase ? `<i class="ico op-i" style="--ico:url(${C.icoBase}${C.iconosPago[k]}.png)" aria-hidden="true"></i>` : '');
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
+  let resumenEnvio = () => {};
+  let totalVisto = null; /* lo que dice el botón de pagar */ const totalAhora = () => { const s = subtotal() - descuento() - dtoCanje(); return s + (D.envio === 'tienda' || D.envio === 'servicio' || s >= C.envio.gratisDesde ? 0 : C.envio.coste); };
+  let lineasVistas = 0; let extraVisto = ''; const extraAhora = () => [canjeActual()?.nombre, regaloActual()?.nombre].filter(Boolean).join('|'); /* el premio y el regalo que enseña el resumen */
+  const resumenCompra = () => { const d = document.createElement('div'); d.innerHTML = pasoCompra('resumen') || ''; return d.firstElementChild || d; };
   function pasoCompra(n = 1) {
-    if (!carro.length) return;
+    if (!carro.length) return; avisaBolsa();
     if (soloServ()) { D.envio = 'servicio'; if (D.pago === 'reembolso') D.pago = C.pagos.find((k) => k !== 'reembolso') || D.pago; } else if (D.envio === 'servicio') D.envio = 'mrw';
-    if (cuenta && n === 1 && !D.nombre) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email });
+    if (cuenta && n === 1 && !D.nombre && !D.email) Object.assign(D, cuenta.datos || {}, { nombre: cuenta.datos?.nombre || cuenta.nombre, email: cuenta.email }); // también lo que guardó la cuenta en otro aparato
     const bruto = subtotal(); const dto = descuento(); const cjx = canjeActual(); const dcj = dtoCanje(); const sub = bruto - dto - dcj; const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const total = sub + gastos;
+    const quita = (k) => k === 'reembolso' && (D.envio === 'servicio' || window.TO.sinEfectivo(total, D.envio)); if (quita(D.pago)) D.pago = C.pagos.find((k) => !quita(k)) || D.pago;
     const pasos = `<ol class="pasos">${(soloServ() ? [[1, 'Datos'], [3, 'Pago']] : [[1, 'Datos'], [2, 'Envío'], [3, 'Pago']]).map(([k, t], i) => `<li class="${k === n ? 'act' : k < n ? 'hecho' : ''}"><span>${k < n ? ICO.ok : i + 1}</span>${t}</li>`).join('')}</ol>${VJ && !soloServ() ? VJ.paso(n) : ''}`;
-    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>${IC('regalo')} Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>${IC('puntos')} Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot"><span>${D.envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin"><span>Total</span><b>${euro(total)}</b></div><p class="nota">${ivaTexto(sub, bruto, gastos)}</p></aside>`;
+    const rg = regaloActual(); const resumen = `<aside class="resumen"><h3>Tu pedido</h3><ul>${carro.map((l) => `<li><span>${l.cant} × ${esc(prodCfg(l.id).nombre)}${l.var ? ` <small class="res-var">${esc(l.var)}</small>` : ''}</span><b>${euro(prodCfg(l.id).precio * l.cant)}</b></li>`).join('')}${rg ? `<li class="reg"><span>${IC('regalo')} Regalo: ${esc(rg.nombre)}</span><b>Gratis</b></li>` : ''}</ul><div class="tot"><span>Subtotal</span><b>${euro(bruto)}</b></div>${dto ? `<div class="tot dto"><span>Descuento (${esc(codigo)})</span><b>−${euro(dto)}</b></div>` : ''}${cjx ? `<div class="tot dto"><span>${IC('puntos')} Puntos: ${esc(cjx.nombre)}</span><b>${dcj ? `−${euro(dcj)}` : 'Gratis'}</b></div>` : ''}<div class="tot" data-res="envio"><span>${D.envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${gastos ? euro(gastos) : 'Gratis'}</b></div><div class="tot fin" data-res="total" aria-live="polite"><span>Total</span><b>${euro(total)}</b></div><p class="nota" data-res="iva">${ivaTexto(sub, bruto, gastos)}</p></aside>`; if (n === 'resumen') return resumen;
+    // al elegir entre envío y recogida, el resumen cambia en el acto (antes, hasta el paso del pago parecía que se cobraba igual)
+    resumenEnvio = (envio) => { const g = envio === 'tienda' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste; const q = (k) => document.querySelector(`#modal [data-res="${k}"]`); if (!q('envio')) return; q('envio').innerHTML = `<span>${envio === 'tienda' ? 'Recogida en tienda' : 'Envío'}</span><b>${g ? euro(g) : 'Gratis'}</b>`; q('total').querySelector('b').textContent = euro(sub + g); q('iva').innerHTML = ivaTexto(sub, bruto, g); };
     let cuerpo = '';
-    if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>
-      <label>Nombre y apellidos<input name="nombre" autocomplete="name" required value="${esc(D.nombre)}"></label>
-      <div class="dos dos-contacto"><label>Correo<input name="email" type="email" autocomplete="email" required value="${esc(D.email)}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" required value="${esc(D.tel)}"></label></div>
-      ${soloServ() ? '<p class="nota serv-nota">' + IC('panel-planes') + ' Es un plan personalizado: no hay nada que enviar. Tras el pago, el equipo te escribe a este teléfono (WhatsApp) o correo para conocer tu nivel, tu objetivo y tus días, y preparar tu rutina contigo.</p>' : `<label>Dirección<input name="dir" autocomplete="street-address" required value="${esc(D.dir)}"></label>
-      <div class="dos"><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" value="${esc(D.cp)}"></label><label>Población<input name="ciudad" autocomplete="address-level2" required value="${esc(D.ciudad)}"></label></div>`}
+    if (n === 1) cuerpo = `<form id="fDatos" class="form" novalidate><h2 id="mTit">Tus datos</h2>${avisoPruebas()}
+      <label>Nombre y apellidos<input name="nombre" autocomplete="name" required maxlength="120" value="${esc(D.nombre)}"></label>
+      <div class="dos dos-contacto"><label>Correo<input name="email" type="email" autocomplete="email" required maxlength="160" value="${esc(D.email)}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" required maxlength="30" value="${esc(D.tel)}"></label></div>
+      ${soloServ() ? '<p class="nota serv-nota">' + IC('panel-planes') + ' Es un plan personalizado: no hay nada que enviar. Tras el pago, el equipo te escribe a este teléfono (WhatsApp) o correo para conocer tu nivel, tu objetivo y tus días, y preparar tu rutina contigo.</p>' : `${C.tiendaFisica ? `<label class="check"><input type="checkbox" name="recoge" ${D.envio === 'tienda' ? 'checked' : ''}><span>Lo recojo en la tienda, gratis <small>(${esc(C.direccion)})</small></span></label>` : ''}
+      <div id="dirEnvio" ${C.tiendaFisica && D.envio === 'tienda' ? 'hidden' : ''}><label>Dirección<input name="dir" autocomplete="street-address" required maxlength="200" value="${esc(D.dir)}"></label>
+      <div class="dos"><label>Código postal<input name="cp" inputmode="numeric" autocomplete="postal-code" required pattern="[0-9]{5}" maxlength="5" value="${esc(D.cp)}"></label><label>Población<input name="ciudad" autocomplete="address-level2" required maxlength="80" value="${esc(D.ciudad)}"></label></div></div>`}
       <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="error" id="eDatos" role="alert" hidden></p>
-      <div class="acciones">${window.TIENDA_API ? '' : '<button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button>'}<button class="btn grande">Continuar</button></div></form>`;
+      <div class="acciones">${window.TIENDA_API || C.propuesta ? '' : '<button type="button" class="enlace" data-ejemplo>Rellenar con datos de ejemplo</button>'}<button class="btn grande">Continuar</button></div></form>`;
     if (n === 2) cuerpo = `<form id="fEnvio" class="form"><h2 id="mTit">¿Cómo lo quieres recibir?</h2>
       <label class="opcion"><input type="radio" name="envio" value="mrw" ${D.envio === 'mrw' ? 'checked' : ''}>${icoOp('mrw')}<span><b>${esc(C.envio.empresa)} a domicilio · ${esc(C.envio.plazo)}</b><small>${esc(C.envio.nota)}</small></span><em>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</em></label>
-      ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. Te avisamos por WhatsApp cuando esté listo.</small></span><em>Gratis</em></label>` : ''}
+      ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. ${C.contactoWhatsapp ? 'Verás cuándo está listo en el enlace de tu correo.' : 'Te avisamos por WhatsApp cuando esté listo.'}</small></span><em>Gratis</em></label>` : ''}
       <div class="acciones"><button type="button" class="enlace" data-paso="1">Volver</button><button class="btn grande">Continuar</button></div></form>`;
-    if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>
-      ${C.pagos.filter((k) => !(k === 'reembolso' && D.envio === 'servicio')).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${k === 'reembolso' && D.envio === 'tienda' ? 'Pago en la tienda' : PAGOS[k].replace(' (TPV Redsys)', '')}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? 'Pagas al recogerlo, en efectivo o con tarjeta.' : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', movil: 'Con la tarjeta que ya tienes guardada en el móvil.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
+    if (n === 3) { totalVisto = total; extraVisto = extraAhora(); lineasVistas = carro.length; }
+    if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>${avisoPruebas()}
+      ${C.pagos.filter((k) => !quita(k)).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${nombrePago({ pago: k, envio: D.envio })}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? `Pagas al recogerlo, ${total >= 1000 ? 'con tarjeta (desde 1.000 € no se puede en efectivo)' : 'en efectivo o con tarjeta'}.` : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', movil: 'Con la tarjeta que ya tienes guardada en el móvil.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
+      ${C.pagos.includes('reembolso') && window.TO.sinEfectivo(total, D.envio) && D.envio !== 'servicio' ? '<p class="nota">En pedidos de 1.000 € o más no hay contra reembolso: la ley no permite pagar esos importes en efectivo.</p>' : ''}
       <label class="check"><input type="checkbox" name="legal" required><span>He leído y acepto las <a href="condiciones.html" target="_blank" rel="noopener">condiciones de compra</a> (14 días para desistir, 3 años de garantía).</span></label>
       ${carro.some((l) => prodCfg(l.id)?.servicio) ? '<label class="check"><input type="checkbox" name="empiezaYa"><span>Quiero que empecéis mi plan antes de que pasen los 14 días para desistir, y sé que cuando me lo entreguéis completo ya no podré desistir de él. <small>Si no la marcas, lo empezamos al pasar esos 14 días.</small></span></label>' : ''}
       <p class="nota">Tienes 14 días para desistir: basta con pulsar «Desistir del contrato aquí», al pie de la página o en tu cuenta. Los productos con precinto no se devuelven si lo has abierto.</p>
@@ -713,9 +773,20 @@
       <div class="acciones"><button type="button" class="enlace" data-paso="2">Volver</button><button class="btn grande" id="btnPagar">${etqPagar(D.pago, total)}</button></div></form>`;
     modal(`<div class="compra-m">${pasos}<div class="compra-g">${cuerpo}${resumen}</div></div>`, 'mTit', true); VJ?.avanza($('modal'));
   }
-  document.addEventListener('input', (e) => { const c = e.target.closest?.('#fDatos [aria-invalid]'); if (!c) return; c.removeAttribute('aria-invalid'); const er = document.getElementById('eDatos'); if (er) er.hidden = true; });
+  // lo escrito se recuerda mientras la página siga abierta: cerrar la compra sin querer y volver a entrar obligaba a escribirlo todo otra vez
+  document.addEventListener('input', (e) => { const n = e.target.name; if (e.target.closest?.('#fDatos') && ['nombre', 'email', 'tel', 'dir', 'cp', 'ciudad'].includes(n)) D[n] = e.target.value; });
+  // la dirección no se guarda en el navegador mientras se rellena: solo al ir al banco, para no pedirla otra vez a la vuelta (guardaD)
+  function leeDatos(f) { const v = Object.fromEntries(new FormData(f)); const recoge = !soloServ() && !!v.recoge; for (const k of ['nombre', 'email', 'tel', 'dir', 'cp', 'ciudad']) if (typeof v[k] === 'string') D[k] = v[k].trim(); if (!soloServ()) D.envio = recoge ? 'tienda' : D.envio === 'tienda' ? 'mrw' : D.envio; return recoge; }
+  function faltaDatos(f, recoge, antesDe = 'Falta ') {
+    const mal = [['nombre', 'tu nombre', D.nombre.length > 1], ['email', 'un correo válido', CORREO_OK.test(D.email)], ['tel', 'un teléfono de 9 cifras', D.tel.replace(/\D/g, '').length >= 9], ...(soloServ() || recoge ? [] : [['dir', 'la dirección', !!D.dir], ['cp', 'un código postal de 5 cifras', /^\d{5}$/.test(D.cp)], ['ciudad', 'la población', !!D.ciudad]])].filter((x) => !x[2]); if (!mal.length) return false;
+    const e = $('eDatos'); const txt = mal.map((x) => x[1]); e.hidden = false; e.textContent = `${antesDe}${txt.length > 1 ? `${txt.slice(0, -1).join(', ')} y ${txt.at(-1)}` : txt[0]}.`;
+    for (const [k] of mal) { f[k].setAttribute('aria-invalid', 'true'); f[k].setAttribute('aria-describedby', 'eDatos'); } const c = f[mal[0][0]]; (c.closest('.dos') || c.closest('label'))?.after(e); c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true;
+  }
+  document.addEventListener('input', (e) => { const c = e.target.closest?.('#fDatos [aria-invalid]'); if (!c) return; c.removeAttribute('aria-invalid'); const er = document.getElementById('eDatos'); if (er && !document.querySelector('#fDatos [aria-invalid]')) er.hidden = true; });
+  document.addEventListener('change', (e) => { const f = e.target.closest?.('#fDatos'); if (!f) return; const recoge = leeDatos(f); if (e.target.name !== 'recoge') return; $('dirEnvio').hidden = recoge; $('eDatos').hidden = true; f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); $('modal').querySelector('.resumen')?.replaceWith(resumenCompra()); });
   // el botón final dice lo que va a pasar: con contra reembolso o transferencia no se paga ahora
-  const etqPagar = (pago, total) => (pago === 'reembolso' ? `Comprar y pagar ${euro(total)} al recibirlo` : pago === 'transferencia' ? `Comprar y pagar ${euro(total)} por transferencia` : pago === 'tienda' ? `Comprar y pagar ${euro(total)} en tienda` : `Pagar ${euro(total)}`) /* el botón dice por sí solo que hay obligación de pago (TJUE C-249/21) */;
+  document.addEventListener('change', (e) => { const x = e.target.closest?.('#fEnvio [name=envio]'); if (x) resumenEnvio(x.value); });
+  const etqPagar = (pago, total) => (pago === 'reembolso' ? `Comprar y pagar ${euro(total)} ${cuandoPaga(D)}` : pago === 'transferencia' ? `Comprar y pagar ${euro(total)} por transferencia` : pago === 'tienda' ? `Comprar y pagar ${euro(total)} en tienda` : `Pagar ${euro(total)}`) /* el botón dice por sí solo que hay obligación de pago (TJUE C-249/21) */;
   document.addEventListener('change', (e) => { const r = e.target.closest?.('#fPago [name=pago]'); const b = document.getElementById('btnPagar'); if (r && b) { const m = b.textContent.match(/[\d.,]+\s?€/); b.textContent = etqPagar(r.value, 0).replace(/[\d.,]+\s?€/, m ? m[0] : ''); } });
   function pasarela(total, hecho, falla) {
     const tel = D.tel || '600 111 222';
@@ -730,47 +801,55 @@
     document.querySelector('[data-pagar]').onclick = (e) => { e.target.disabled = true; e.target.textContent = 'Autorizando con el banco…'; setTimeout(hecho, 1300); };
   }
   // antes de pagar: la bolsa no puede pedir más de lo que queda (el stock pudo bajar mientras tanto)
-  function revisaStock() {
+  function revisaStock(alPagar = false) {
+    { const i = carro.findIndex((l) => prodCfg(l.id) && !prodCfg(l.id).servicio && faltaElegir(l)); if (i >= 0) { const [l] = carro.splice(i, 1); const p = prodCfg(l.id); guardaCarro(); pintaCarro(); cierraModal(); abreCarro(false); if ((p.variantes?.opciones || []).length) { anade(l.id, l.cant, ''); toast(`Falta elegir ${faltaElegir(l)} de ${p.nombre}. Elígelo y vuelve a añadirlo.`); } else { anade(l.id, l.cant, ''); return revisaStock(); } return false; } } // bolsas de antes, o el portal ha cambiado las opciones
     const cambios = []; const usado = {};
-    carro = carro.filter((l) => { const p = prodCfg(l.id); if (!p || !(l.cant > 0)) return false; if (p.servicio) return true; const queda = stock(l.id) - (usado[l.id] || 0); if (queda <= 0) { cambios.push(`${p.nombre} se ha agotado`); return false; } if (l.cant > queda) { cambios.push(`de ${p.nombre} solo quedan ${queda}`); l.cant = queda; } usado[l.id] = (usado[l.id] || 0) + l.cant; return true; });
+    carro = carro.filter((l) => { const p = prodCfg(l.id); if (!p || !(l.cant > 0)) return false; if (p.servicio) return true; const queda = stock(l.id) - (usado[l.id] || 0); if (queda <= 0) { cambios.push(`${p.nombre} se ha agotado`); return false; } if (l.cant > queda) { cambios.push(`de ${p.nombre} solo ${queda === 1 ? 'queda 1' : `quedan ${queda}`}`); l.cant = queda; } usado[l.id] = (usado[l.id] || 0) + l.cant; return true; });
     if (!cambios.length) return true;
-    guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); toast(`He ajustado tu bolsa: ${cambios.join('; ')}.`); return false;
+    guardaCarro(); pintaCarro(); cierraModal(); abreCarro(); const t = cambios.join('; '); avisaBolsa(`${alPagar ? 'No se ha hecho el pedido ni se ha cobrado nada. ' : ''}${t.charAt(0).toUpperCase()}${t.slice(1)}.${alPagar && carro.length ? ' Hemos ajustado tu carrito: revísalo y, si te va bien, vuelve a tramitarlo.' : ''}`); return false;
   }
   let comprando = false;
   async function terminaCompra() {
-    if (comprando || !revisaStock()) return; comprando = true; const b = $('btnPagar'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
+    if (comprando || !revisaStock(true)) return;
+    // el portal ha cambiado un precio (o ha caducado el código) con el cliente ya en este paso: no se cobra otra cantidad que la del botón (28-12-2026)
+    if (!carro.length) { cierraModal(); pintaCarro(); abreCarro(); avisaBolsa('Lo que ibas a comprar ya no está disponible. No se ha hecho el pedido ni se ha cobrado nada.'); return; } // retirado de la venta con el cliente aquí
+    { const menos = carro.length < lineasVistas; const t = totalAhora(); const cuesta = totalVisto != null && Math.abs(t - totalVisto) > 0.004; const ex = extraAhora(); if (cuesta || (totalVisto != null && ex !== extraVisto)) { const era = totalVisto; const tenia = extraVisto; pasoCompra(3); const x = $('ePago'); if (x) { x.hidden = false; x.classList.add('no-pago'); x.textContent = `${cuesta ? `${menos ? 'Algo de tu pedido ya no está disponible y lo hemos quitado' : 'El precio ha cambiado mientras comprabas'}: eran ${euro(era)} y ahora son ${euro(t)}.` : ''}${ex !== tenia ? `${cuesta ? ' ' : ''}${((a, b) => { const y = (l) => l.join(' y '); const se = a.filter((n) => !b.includes(n)); const nu = b.filter((n) => !a.includes(n)); return [se.length ? `Ya no puedes llevarte: ${y(se)}.` : '', nu.length ? `Ahora llevas: ${y(nu)}.` : ''].filter(Boolean).join(' '); })(tenia.split('|').filter(Boolean), ex.split('|').filter(Boolean))}` : ''} No se ha hecho el pedido ni se ha cobrado nada. Si te va bien, acepta las condiciones y vuelve a pulsar.`; $('mTit')?.after(x); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); } return; } }
+    comprando = true; const b = $('btnPagar'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
     const sub = subtotal() - descuento() - dtoCanje(); const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     if (!D.clave) D.clave = window.TO.claveNueva(); const datos = datosPedido(D.clave); // un pedido por compra aunque se pulse dos veces o se reintente
-    const noVa = (r) => { comprando = false; if (b?.isConnected) { b.disabled = false; b.textContent = txt; } if (r.revisa) { cierraModal(); pintaCarro(); pintaCatalogo(); if (revisaStock()) { abreCarro(); toast(r.msg); } return; } if (!$('fPago')) pasoCompra(3); const e = $('ePago'); if (e) { e.hidden = false; e.textContent = r.msg; e.classList.add('no-pago'); $('mTit')?.after(e); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); /* arriba, junto a las formas de pago: al final del formulario no se veía en el móvil */ } else toast(r.msg); };
+    const noVa = async (r) => { comprando = false; if (b?.isConnected) { b.disabled = false; b.textContent = txt; } if (r.revisa) {
+      if (codigo) { await window.TO.buscaCupon(codigo); const v = cuponAct(); if (!v?.ok && !v?.espera) { codMalo = { cod: codigo, msg: v?.msg || 'Ese código ya no vale.' }; codigo = ''; localStorage.removeItem(`cupon-${C.id}`); } } // gastado mientras compraba: seguía puesto y cada intento volvía al carrito
+      cierraModal(); pintaCarro(); pintaCatalogo(); if (revisaStock(true)) { abreCarro(); avisaBolsa(/no se ha cobrado|no se ha hecho/i.test(r.msg) ? r.msg : `No se ha hecho el pedido ni se ha cobrado nada. ${codMalo ? codMalo.msg : r.msg}`); } return; } if (!$('fPago')) pasoCompra(3); const e = $('ePago'); if (e) { e.hidden = false; e.textContent = r.msg; e.classList.add('no-pago'); $('mTit')?.after(e); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); /* arriba, junto a las formas de pago: al final del formulario no se veía en el móvil */ } else toast(r.msg); };
     try {
       const enBanco = window.TO.EN_LINEA.includes(D.pago); const cb = window.TIENDA_API ? await cobros : null;
       if (window.TIENDA_API && enBanco && cb?.real !== false) { // se paga en la página del banco: el pedido lo crea el servidor cuando el banco confirma el cobro
-        const { clave: _, ...mis } = D; try { sessionStorage.setItem(`pago-${C.id}`, JSON.stringify({ D: mis })); } catch { /* nada: al volver habrá que escribir los datos otra vez */ }
-        const r = await window.TO.compraServidor('pago', datos, { vuelta: `${location.origin}${location.pathname}` }); if (!r.ok) return noVa(r); if (r.ped) return pedidoHecho(r.ped);
+        guardaD(); const r = await window.TO.compraServidor('pago', datos, { vuelta: `${location.origin}${location.pathname}` }); if (!r.ok) return noVa(r); if (r.ped) return pedidoHecho(r.ped);
+        try { localStorage.setItem(KP, JSON.stringify({ clave: D.clave, ts: Date.now(), carro: JSON.stringify(carro) })); } catch { /* nada: si cierra el banco, la bolsa seguirá llena */ }
         modal(`<div class="gracias espera-b"><span class="gira" aria-hidden="true"></span><h2 id="mTit">Te llevamos al banco…</h2><p>Vas a pagar ${euro(sub + gastos)} en la página segura del banco (Redsys). Al terminar, vuelves aquí con tu número de pedido.</p></div>`, 'mTit');
         const f = document.createElement('form'); f.method = 'POST'; f.action = r.url; for (const [k, v] of Object.entries(r.campos || {})) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); } document.body.append(f); f.submit(); comprando = false; return;
       }
       pasarela(sub + gastos, async () => {
         try { if (window.TIENDA_API) { const r = await window.TO.compraServidor('pedido', datos); return r.ok ? pedidoHecho(r.ped) : noVa(r); }
-          const ped = crearPedido(datos); if (!ped) return noVa({ revisa: true, msg: 'No se ha podido hacer el pedido: revisa tu bolsa.' }); pedidoHecho(ped); // stock agotado mientras pagaba: no se cobra ni se crea
+          const ped = crearPedido(datos); if (!ped) return noVa({ revisa: true, msg: window.TO.porQueNo(datos) || 'No se ha podido hacer el pedido: revisa tu bolsa.' }); pedidoHecho(ped); // stock agotado mientras pagaba: no se cobra ni se crea
         } finally { comprando = false; }
       }, window.TIENDA_API ? null : () => { comprando = false; window.TO.apuntaIntento(datos, 'no hay saldo suficiente (prueba)'); noVa({ msg: 'El banco no ha autorizado el pago: no hay saldo suficiente. No se ha hecho ningún pedido ni se ha cobrado nada. Puedes probar con otra tarjeta u otra forma de pago.' }); });
       if (enBanco) comprando = false; // la pasarela de demostración espera a que se pulse «Pagar»: si se cierra, se puede volver a empezar
     } catch { noVa({ msg: 'Algo ha fallado al hacer el pedido. Vuelve a intentarlo: si ya había entrado, no se repite.' }); }
   }
-  function vaciaBolsa() { carro = []; guardaCarro(); pintaCarro(); pintaCatalogo(); codigo = ''; localStorage.removeItem(`cupon-${C.id}`); canjeSel = ''; localStorage.removeItem(KCJ); }
+  // con las líneas del pedido, solo se quita lo comprado: lo que se añadió después (en otra pestaña, o al volver) sigue en la bolsa
+  function vaciaBolsa(lineas) { if (lineas?.length) for (const l of lineas) { const i = l.regalo || l.canje ? -1 : carro.findIndex((x) => x.id === l.id && (x.var || '') === (l.var || '')); if (i >= 0 && (carro[i].cant -= l.cant) <= 0) carro.splice(i, 1); } else carro = []; D.envio = 'mrw'; D.pago = C.pagos[0]; D.empiezaYa = false; codMalo = null; olvidaD(); guardaCarro(); pintaCarro(); pintaCatalogo(); codigo = ''; localStorage.removeItem(`cupon-${C.id}`); canjeSel = ''; localStorage.removeItem(KCJ); }
   // el pedido ya existe y tiene su número definitivo
-  function pedidoHecho(ped) {
-    const cl = ped.cliente || {}; const nombre = String(cl.nombre || D.nombre || '').trim(); const email = cl.email || D.email; const alDom = !['tienda', 'servicio'].includes(ped.envio); comprando = false;
-    if (cuenta) { const datos = { nombre: D.nombre || nombre, tel: D.tel || cl.tel, dir: D.dir, cp: D.cp, ciudad: D.ciudad }; if (D.nombre) cuenta.datos = datos; const c = clientes().find((x) => x.email === cuenta.email); if (c) { if (D.nombre) c.datos = datos; c.pedidos = (c.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
-    if (nombre) (window.TO.E().sesion[window.TO.canalWeb()] ||= {}).nombre = nombre; window.TO.chatDe().push({ dir: 'out', ts: Date.now(), txt: `¡Gracias${nombre ? `, ${nombre.split(' ')[0]}` : ''}! 🙌 Hemos recibido tu pedido *${ped.id}*${ped.total ? ` (${euro(ped.total)})` : ''}.${ped.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : ped.envio === 'servicio' ? ' Te escribimos para preparar tu plan.' : ''}` }); window.TO.cambio();
-    vaciaBolsa(); const forma = PAGOS[ped.pago] || ped.pago;
+  function pedidoHecho(ped, soloLoComprado = false) {
+    const cl = ped.cliente || {}; const nombre = String(cl.nombre || D.nombre || '').trim(); const email = cl.email || D.email; const alDom = !['tienda', 'servicio'].includes(ped.envio); comprando = false; localStorage.removeItem(KP); const dicho = window.TO.chatDe().some((m) => m.dir === 'out' && /^¡Gracias/.test(m.txt || '') && m.txt.includes(`*${ped.id}*`)); // al recargar la vuelta del banco no se dan las gracias otra vez
+    if (cuenta) { const de = D.dir ? D : cuenta.datos || {}; /* recoger en tienda no borra la dirección guardada */ const datos = { nombre: D.nombre || nombre, tel: D.tel || cl.tel, dir: de.dir || '', cp: de.cp || '', ciudad: de.ciudad || '' }; if (D.nombre) cuenta.datos = datos; const c = clientes().find((x) => x.email === cuenta.email); if (c) { if (D.nombre) c.datos = datos; if (!dicho) c.pedidos = (c.pedidos || 0) + 1; } localStorage.setItem(KCU, JSON.stringify(cuenta)); }
+    if (nombre) (window.TO.E().sesion[window.TO.canalWeb()] ||= {}).nombre = nombre; if (!dicho) window.TO.chatDe().push({ dir: 'out', ts: Date.now(), txt: `¡Gracias${nombre ? `, ${nombre.split(' ')[0]}` : ''}! 🙌 Hemos recibido tu pedido *${ped.id}*${ped.total ? ` (${euro(ped.total)})` : ''}.${ped.pago === 'transferencia' ? ' Sale en cuanto veamos la transferencia.' : ped.envio === 'servicio' ? ' Te escribimos para preparar tu plan.' : ''}` }); window.TO.cambio();
+    if (!dicho) vaciaBolsa(soloLoComprado ? ped.lineas : null); // si otra pestaña ya lo contó, lo que haya ahora en la bolsa es de después
     const ganados = cuenta && window.TO.FID?.() ? Math.floor(Math.max(0, (ped.total || 0) - (ped.gastos || 0)) * (window.TO.FID().porEuro || 1))  /* igual que puntosDe(): el total ya lleva restado el canje */ : 0;
     const conViaje = VJ && ped.envio !== 'servicio' && ped.lineas?.length;
-    modal(`<div class="gracias">${conViaje ? VJ.escena(ped, ped.pago === 'transferencia' ? 'pendiente' : 'hecho', { fotos: ped.lineas.map((l) => prodCfg(l.id)).filter(Boolean).slice(0, 4).map((p) => imagen(p)) }) : `<span class="check-g">${ICO.ok}</span>`}<h2 id="mTit">Pedido realizado</h2><p class="num">${esc(ped.id)}</p>${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>puntos ganados con este pedido</small></div></div>` : ''}
-        <p>${ped.envio === 'servicio' ? (ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. En cuanto la recibamos, el equipo te escribe para preparar tu plan.' : `¡Plan contratado! En menos de 24 h el equipo de ${esc(C.nombre)} te escribe ${cl.tel ? `al ${esc(cl.tel)} (WhatsApp) o ` : ''}a tu correo para conocerte y preparar tu rutina contigo.`) : ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. El pedido sale al recibir el ingreso.' : ped.envio === 'tienda' ? `Te avisamos${C.contactoWhatsapp ? '' : ' por WhatsApp'} cuando esté listo para recoger en ${esc(C.direccion)}.` : `Sale hoy si lo has pedido antes de las 18:00 y llega en ${esc(C.envio.plazo)}.`}</p>
-        ${ped.lineas?.length ? `<dl class="gr-res"><dt>Pedido</dt><dd>${ped.lineas.map((l) => `${l.cant} × ${esc(prodCfg(l.id)?.nombre || l.id)}${l.var ? ` (${esc(l.var)})` : ''}`).join('<br>')}</dd><dt>Total</dt><dd><b>${euro(ped.total)}</b>${ped.pago === 'reembolso' ? ' · lo pagas al recibirlo' : ped.pago === 'transferencia' ? ' · pendiente de la transferencia' : ''}</dd><dt>Pago</dt><dd>${esc(String(forma).replace(' (TPV Redsys)', ''))}</dd>${ped.envio === 'servicio' ? '' : `<dt>Entrega</dt><dd>${alDom ? `${esc(C.envio.empresa)} ${esc(C.envio.plazo)}${cl.dir ? ` · ${esc(cl.dir)}` : ''}` : `Recogida en tienda · ${esc(C.direccion)}`}</dd>`}</dl>` : ''}
-        <p class="nota">${window.TIENDA_API ? `${email ? `Te llegará la confirmación a <b>${esc(email)}</b>; si no la ves en unos minutos, mira en spam. ` : ''}${cuenta ? 'Lo tienes guardado en «Mi cuenta › Mis pedidos».' : 'Guarda el número de pedido: con él te decimos cómo va.'}` : 'Esto es una demostración: no se ha cobrado nada. El pedido ya aparece en el portal de la tienda, con el stock descontado.'}</p>
+    modal(`<div class="gracias">${conViaje ? VJ.escena(ped, ped.pago === 'transferencia' ? 'pendiente' : 'hecho', { fotos: ped.lineas.map((l) => prodCfg(l.id)).filter(Boolean).slice(0, 4).map((p) => imagen(p)) }) : `<span class="check-g">${ICO.ok}</span>`}<h2 id="mTit">Pedido realizado</h2><p class="num">${esc(ped.id)}</p>${window.TIENDA_API ? avisoPruebas() : '<p class="cu-aviso">Tienda de muestra: no se cobra, no se envía nada y <b>no llega ningún correo</b>.</p>'}${ganados ? `<div class="pts-ganados" role="status"><span class="medalla">${IC('puntos')}</span><div><b>+<span data-cuenta="${ganados}">${ganados}</span></b><small>${ganados === 1 ? 'punto' : 'puntos'} ${ped.pago === 'transferencia' ? 'que sumas en cuanto recibamos tu transferencia' : porCobrar(ped) ? `que sumas ${cuandoPaga(ped)}` : `${ganados === 1 ? 'ganado' : 'ganados'} con este pedido`}</small></div></div>` : ''}
+        <p>${ped.envio === 'servicio' ? (ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. En cuanto la recibamos, el equipo te escribe para preparar tu plan.' : `¡Plan contratado! En menos de 24 h el equipo de ${esc(C.nombre)} te escribe ${cl.tel ? `al ${esc(cl.tel)} (WhatsApp) o ` : ''}a tu correo para conocerte y preparar tu rutina contigo.`) : ped.pago === 'transferencia' ? 'Te mandamos por correo los datos para la transferencia. El pedido sale al recibir el ingreso.' : ped.envio === 'tienda' ? (C.contactoWhatsapp ? `En el enlace de tu correo y en «Mis pedidos» verás cuándo está listo para recoger en ${esc(C.direccion)}.` : `Te avisamos por WhatsApp cuando esté listo para recoger en ${esc(C.direccion)}.`) : `${CORTE ? `Sale el mismo día si lo has pedido antes de las ${CORTE} en día laborable; si no, el siguiente. ` : ''}Llega en ${esc(C.envio.plazo)}.`}</p>
+        ${ped.lineas?.length ? `<dl class="gr-res"><dt>Pedido</dt><dd>${ped.lineas.map((l) => esc(nombreLinea(l))).join('<br>')}</dd><dt>Total</dt><dd><b>${euro(ped.total)}</b>${porCobrar(ped) ? ` · lo pagas ${cuandoPaga(ped)}` : ped.pago === 'transferencia' ? ' · pendiente de la transferencia' : ''}</dd><dt>Pago</dt><dd>${esc(nombrePago(ped))}</dd>${ped.envio === 'servicio' ? '' : `<dt>Entrega</dt><dd>${alDom ? `${esc(C.envio.empresa)} ${esc(C.envio.plazo)}${cl.dir ? ` · ${esc(cl.dir)}` : ''}` : `Recogida en tienda · ${esc(C.direccion)}`}</dd>`}</dl>` : ''}
+        <p class="nota">${window.TIENDA_API ? `${email ? `Te llegará la confirmación a <b>${esc(email)}</b>; si no la ves en unos minutos, mira en spam. ` : ''}${cuenta ? 'Lo tienes guardado en «Mi cuenta › Mis pedidos».' : 'Guarda el número de pedido: con él te decimos cómo va.'}` : 'El pedido ya aparece en el portal de la tienda, con el stock descontado.'}</p>
         ${C.whatsapp || C.telefono ? `<p class="gr-ayuda">¿Dudas con tu pedido? ${C.whatsapp ? `WhatsApp <b>${esc(C.whatsapp)}</b>` : ''}${C.whatsapp && C.telefono ? ' · ' : ''}${C.telefono ? `teléfono <b>${esc(C.telefono)}</b>` : ''}. Tienes 14 días para devolverlo.</p>` : ''}
         <div class="acciones centro">${window.TIENDA_API ? '' : `<a class="btn sec" href="${esc(C.panelUrl || 'panel.html')}" target="_blank" rel="noopener">Verlo en el portal (demo)</a>`}<button class="btn" data-cierra-modal>Seguir comprando</button></div></div>`, 'mTit');
     VJ?.estrena($('modal')); pintaChat(); $('chatBtn').classList.add('nuevo');
@@ -781,8 +860,8 @@
   // cifras que cuentan desde 0 y barras que se rellenan cuando aparecen (respeta «reducir movimiento»)
   function animaCifras(raiz) {
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    raiz.querySelectorAll('[data-cuenta]').forEach((d) => { const n = Number(d.dataset.cuenta) || 0; if (quieto || !n) { d.textContent = n; return; } const t0 = performance.now(), dur = Math.min(1400, 500 + n * 3);
-      const paso = (t) => { const k = Math.min(1, (t - t0) / dur); d.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); }; d.textContent = 0; requestAnimationFrame(paso); delete d.dataset.cuenta; });
+    raiz.querySelectorAll('[data-cuenta]').forEach((d) => { const n = Number(d.dataset.cuenta) || 0; delete d.dataset.cuenta; /* lo primero: escribir la cifra vuelve a llamar aquí, y con 0 puntos o sin animaciones no acababa nunca (la página se congelaba, visto el 26-12-2026) */ if (quieto || !n) { d.textContent = n; return; } const t0 = performance.now(), dur = Math.min(1400, 500 + n * 3);
+      const paso = (t) => { const k = Math.min(1, (t - t0) / dur); d.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); }; d.textContent = 0; requestAnimationFrame(paso); });
     raiz.querySelectorAll('.pts-barra i[data-w]').forEach((b) => { const w = b.dataset.w; delete b.dataset.w; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = `${w}%`; })); });
   }
   new MutationObserver(() => animaCifras($('modal'))).observe($('modal'), { childList: true, subtree: true });
@@ -905,6 +984,15 @@
     Object.assign(F, { n: 20, cat: cat && cat !== 'todo' ? cat : '', objetivo: h.get('obj') || '', q: h.get('q') || '', marca: h.get('marca') || '', sabor: norm(h.get('sabor') || ''), saborTxt: h.get('sabor') || '', min: Number(h.get('min')) || 0, max: Number(h.get('max')) || 0, oferta: h.get('oferta') === '1' });
     pintaCatalogo(); ver(enCat ? 'catalogo' : 'inicio', false);
   }
+  // «Atrás» en el móvil: con un producto, la bolsa, la cuenta, el pago o el chat abiertos, cierra eso (o vuelve al paso anterior del pago). Antes sacaba de la
+  // tienda (visto el 28-12-2026). Al abrir algo se añade una entrada al historial, «capa»; si se cerró con la X, esa entrada sobra y «atrás» la pasa de largo.
+  const abierta = () => ($('modal').classList.contains('ver') ? 'modal' : $('chat')?.classList.contains('abierto') && innerWidth <= 760 ? 'chat' : $('carro').classList.contains('abierto') ? 'carro' : '');
+  let enCapa = !!history.state?.capa; let dirCapa = location.href; const ponCapa = () => { if (abierta() && !history.state?.capa) { history.pushState({ capa: 1 }, ''); enCapa = true; dirCapa = location.href; } };
+  for (const id of ['modal', 'carro', 'chat']) if ($(id)) new MutationObserver(ponCapa).observe($(id), { attributes: true, attributeFilter: ['class'] });
+  addEventListener('popstate', (ev) => {
+    const venia = enCapa; enCapa = !!history.state?.capa; if (enCapa) dirCapa = location.href; if (!venia || enCapa || location.href !== dirCapa) return; /* a otra dirección: es un enlace de la tienda, no «atrás» */ ev.stopImmediatePropagation(); const que = abierta(); if (!que) return history.back();
+    const antesPaso = $('modal').querySelector('.compra-m .enlace[data-paso]'); if (que === 'modal' && antesPaso) antesPaso.click(); else if (que === 'modal') cierraModal(); else if (que === 'chat') abreChat(false); else abreCarro(false); ponCapa(); // si debajo queda otra cosa abierta, o el paso anterior, «atrás» sigue sirviendo
+  });
   if (PEST) addEventListener('popstate', aplicaHash);
 
   // ---------------------------------------------------------------- portada: carrusel (más vendidos, pack, asesoramiento, ofertas)
@@ -985,6 +1073,7 @@
     else if ('ofertas' in d) { $('orden').value = 'ofertas'; filtra({ cat: '', objetivo: '', q: '', marca: '', orden: 'ofertas' }); }
     else if (d.obj !== undefined) filtra({ objetivo: F.objetivo === d.obj ? '' : d.obj, cat: '', q: '' });
     else if ('mas' in d) { F.n += 20; pintaCatalogo(); }
+    else if ('preguntaBusca' in d) { const q = F.q; abreChat(true); setTimeout(() => dice({ texto: `¿Tenéis ${q}?` }), 300); }
     else if ('limpia' in d) { $('busca').value = ''; filtra({ cat: '', objetivo: '', q: '', marca: '' }); }
     else if (d.fav) toggleFav(d.fav);
     else if (d.cuTab) perfil(d.cuTab);
@@ -993,8 +1082,8 @@
     else if (d.pasoMas) { const ult = [...carro].reverse().find((l) => l.id === d.pasoMas); if (anade(d.pasoMas, 1, ult?.var || '')) VJ?.vuela(t.closest('.prod')?.querySelector('img'), [document.getElementById('nCarroB')?.closest('button,a'), $('carroBtn')].find((x) => x?.offsetWidth)); }
     else if (d.pasoMenos) quitaUno(d.pasoMenos);
     else if (d.add && !('desdeFicha' in d) && (prodCfg(d.add)?.variantes?.opciones || []).length > 1) { if ($('carro').classList.contains('abierto')) abreCarro(false); abreProducto(d.add); $('modal').scrollTop = 0; } /* con sabores o tallas, primero se elige */
-    else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; if (anade(d.add, q, 'desdeFicha' in d ? v : prodCfg(d.add)?.variantes?.opciones?.[0] || '')) { if ('desdeFicha' in d || t.closest('.cuenta-m')) cierraModal(); abreCarro(); } }
-    else if (d.q) { const o = $('qty'); o.textContent = Math.max(1, Math.min(20, Number(o.textContent) + Number(d.q))); }
+    else if (d.add) { const q = 'desdeFicha' in d ? Number($('qty').textContent) : 1; const v = document.querySelector('input[name="var"]:checked')?.value || ''; { const fv = 'desdeFicha' in d && !v ? document.querySelector('.f-vars') : null; if (fv) { fv.classList.add('falta'); fv.querySelector('input').focus({ preventScroll: true }); fv.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(`Elige ${window.TO.faltaElegir({ id: d.add })} para añadirlo.`); return; } } if (anade(d.add, q, 'desdeFicha' in d ? v : '')) { if ('desdeFicha' in d || t.closest('.cuenta-m')) cierraModal(); abreCarro(); } }
+    else if (d.q) { const o = $('qty'); const p = prodCfg(t.closest('.ficha')?.dataset.prod); const tope = p?.servicio ? 9 : Math.min(20, Math.max(1, p ? stock(p.id) : 20)); const n = Number(o.textContent) + Number(d.q); if (n > tope) toast(tope < 20 ? `Solo ${tope === 1 ? 'queda 1' : `quedan ${tope}`}` : 'Como mucho 20 de una vez. Si necesitas más, escríbenos.'); o.textContent = Math.max(1, Math.min(tope, n)); }
     else if (d.avisa) { if (C.cuentas) toggleAviso(d.avisa); else { cierraModal(); abreChat(); dice({ id: `esp_${d.avisa}` }, `Avísame cuando llegue ${prodCfg(d.avisa).nombre}`); } }
     else if (d.pregunta) { cierraModal(); abreChat(); dice({ id: `pq_${d.pregunta}` }, `Dudas sobre ${prodCfg(d.pregunta).nombre}`); }
     else if (d.bot === 'm_whatsapp' && C.whatsapp) { const l = window.TO.chatDe().filter((m) => m.dir === 'in' && m.txt && !/hablar con|persona|whatsapp/i.test(m.txt)); const duda = l.at(-1)?.txt || ''; const txt = `Hola, vengo de la web de ${C.nombre}.${duda ? ` Tengo una duda: ${duda}` : ''}`; window.open(`https://wa.me/34${String(C.whatsapp).replace(/\D/g, '').replace(/^34(?=\d{9}$)/, '')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); return; }
@@ -1002,13 +1091,15 @@
     else if (t.id === 'cuentaBtn' || 'cuAbre' in d) { pendiente = null; abreCarro(false); abreCuenta(cuenta ? '' : 'entrar', 'cuAbre' in d && !cuenta ? 'Entra o crea tu cuenta para elegir tu regalo.' : ''); }
     else if (d.cuModo) abreCuenta(d.cuModo);
     else if ('cuGoogle' in d) abreGoogle();
-    else if ('cuSale' in d) { if (cuenta) window.TO.cuentaLog?.(`Cierre de sesión: ${cuenta.email} · web`); pendiente = null; cuenta = null; D.nombre = ''; guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
-    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; const S = window.TO.E(); const yo = clientes().find((x) => x.email === em); const suyos = [em, ...(yo?.alias || [])]; S.clientes = clientes().filter((x) => x.email !== em); window.TO.cuentaLog?.(`Cuenta borrada: ${em} · web`); S.espera = S.espera.filter((x) => !suyos.includes(x.correo)); window.TO.guardar(); cuenta = null; guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
+    else if ('cuSale' in d) { if (cuenta) window.TO.cuentaLog?.(`Cierre de sesión: ${cuenta.email} · web`); pendiente = null; cuenta = null; olvidaDatos(); guardaCuenta(); cierraModal(); toast('Has cerrado sesión.'); }
+    else if ('cuBorra' in d) { if (t.dataset.seguro) { const em = cuenta.email; const S = window.TO.E(); const yo = clientes().find((x) => x.email === em); const suyos = [em, ...(yo?.alias || [])]; S.clientes = clientes().filter((x) => x.email !== em); window.TO.cuentaLog?.(`Cuenta borrada: ${em} · web`); S.espera = S.espera.filter((x) => !suyos.includes(x.correo)); window.TO.guardar(); t.disabled = true; t.textContent = 'Borrando…';
+      window.TO.subidoTodo().then((ok) => { /* no se dice «borrada» hasta que el servidor la ha quitado */ if (!ok) { if (yo && !clientes().includes(yo)) window.TO.E().clientes.push(yo); window.TO.guardar(); delete t.dataset.seguro; t.disabled = false; t.textContent = 'Borrar mi cuenta'; toast('No hay conexión con la tienda: tu cuenta no se ha borrado. Inténtalo de nuevo en un momento.'); return; } cuenta = null; olvidaDatos(); guardaCuenta(); cierraModal(); toast('Cuenta borrada. Tus pedidos se guardan solo lo que exige la ley.'); }); } else { t.dataset.seguro = '1'; t.textContent = 'Pulsa otra vez para borrarla para siempre'; } }
     else if (d.regalo) { regaloSel = d.regalo; localStorage.setItem(KREG, regaloSel); pintaCarro(); }
     else if (d.canje) { canjeSel = canjeSel === d.canje ? '' : d.canje; localStorage.setItem(KCJ, canjeSel); pintaCarro(); if (t.closest('.cuenta-m')) { perfil('puntos'); document.querySelector(`#modal [data-canje="${CSS.escape(d.canje)}"]`)?.focus({ preventScroll: true }); toast(!canjeSel ? 'Premio quitado de tu pedido.' : carro.length ? 'Premio puesto en tu carrito.' : 'Premio elegido: se aplica en cuanto añadas algo al carrito.'); } }
     else if ('cierra' in d || t.id === 'velo') { abreCarro(false); }
     else if (d.c !== undefined) { const l = carro[Number(d.c)]; const p = prodCfg(l.id); const n = l.cant + Number(d.d); if (n <= 0) carro.splice(Number(d.c), 1); else if (n > (p.servicio ? 9 : stock(l.id))) toast(`Solo quedan ${stock(l.id)}`); else l.cant = n; guardaCarro(); pintaCarro(); }
-    else if (t.hasAttribute('data-quita-cupon')) { codigo = ''; localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); }
+    else if (t.hasAttribute('data-bolsa-vista')) avisaBolsa();
+    else if (t.hasAttribute('data-quita-cupon')) { codigo = ''; codMalo = null; localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); }
     else if (d.quita !== undefined) { carro.splice(Number(d.quita), 1); guardaCarro(); pintaCarro(); }
     else if ('comprar' in d) { if (!revisaStock()) return; abreCarro(false); pasoCompra(1); }
     else if (d.paso) pasoCompra(Number(d.paso));
@@ -1027,7 +1118,7 @@
     ev.preventDefault(); const f = ev.target;
     if (f.id === 'fBoletin') { if (f.web?.value) return; if (f.consiente && !f.consiente.checked) { toast('Marca la casilla para aceptar recibir ofertas.'); return; } f.reset(); toast('Casi listo: te hemos enviado un correo para confirmar la suscripción.'); }
     if (f.id === 'fCupon') { const ic = JSON.parse(sessionStorage.getItem('cupon-intentos') || '{"n":0,"t":0}'); if (ic.t > Date.now()) { toast(`Demasiados códigos probados. Espera ${Math.ceil((ic.t - Date.now()) / 1000)} segundos.`); return; }
-      codigo = $('cuponCod').value.replace(/\s+/g, ''); if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); if (codigo) await window.TO.buscaCupon(codigo); pintaCarro(); const v = cuponAct(); if (codigo) $('fCupon')?.classList.add(v?.ok ? 'estrena' : 'sacude'); if (codigo && v?.ok) VJ?.papelillos($('carroPie'), { n: 26, y: 0.25, fuerza: 0.75 }); if (codigo && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); if (!codigo) toast('Código quitado.'); return; /* el tique, o el aviso en rojo, ya lo dicen al lado del campo */ }
+      const cod = $('cuponCod').value.trim().replace(/\s+/g, ''); const antes = codigo; if (cod) await window.TO.buscaCupon(cod); codigo = cod; codMalo = null; const v = cuponAct(); if (cod && !v?.ok && !v?.espera) { codMalo = { cod, msg: v?.msg || 'Ese código no vale.' }; codigo = antes !== cod ? antes : ''; if (codigo && !cuponAct()?.ok) codigo = ''; if (codigo) codMalo.msg += ` Sigue puesto ${codigo}.`; } if (codigo) localStorage.setItem(`cupon-${C.id}`, codigo); else localStorage.removeItem(`cupon-${C.id}`); pintaCarro(); if (cod) $('fCupon')?.classList.add(v?.ok ? 'estrena' : 'sacude'); if (cod && v?.ok) VJ?.papelillos($('carroPie'), { n: 26, y: 0.25, fuerza: 0.75 }); if (cod && !v?.ok) { ic.n++; if (ic.n >= 5) { ic.n = 0; ic.t = Date.now() + 60e3; } } else ic.n = 0; sessionStorage.setItem('cupon-intentos', JSON.stringify(ic)); if (!cod) toast('Código quitado.'); return; /* el tique, o el aviso en rojo, ya lo dicen al lado del campo */ }
     if (f.id === 'fPerfilDatos') { guardaDatos(f); return; }
     if (f.id === 'fPerfilCuenta') { guardaPerfilCuenta(f); return; }
     if (f.id === 'fPerfilClave') { cambiaClave(f); return; }
@@ -1036,13 +1127,13 @@
     if (f.id === 'fGoogle') { const v = Object.fromEntries(new FormData(f)); entraCon({ nombre: String(v.nombre).trim(), email: v.email, via: 'google', marketing: !!v.marketing }); return; }
     if (f.id === 'fBusca') { filtra({ q: $('busca').value.trim(), cat: '', objetivo: '' }); }
     if (f.id === 'fChat') { const t = $('chatTexto').value.trim(); if (!t) { toast('Escribe primero tu pregunta.'); $('chatTexto').focus(); return; } $('chatTexto').value = ''; dice({ texto: t }); }
-    if (f.id === 'fDatos') { const v = Object.fromEntries(new FormData(f)); if (v.web) return; delete v.web; Object.assign(D, v); const falta = !v.nombre.trim() ? 'tu nombre' : !/^\S+@\S+\.\S+$/.test(v.email) ? 'un correo válido' : v.tel.replace(/\D/g, '').length < 9 ? 'un teléfono de 9 cifras' : soloServ() ? '' : !v.dir.trim() ? 'la dirección' : !/^\d{5}$/.test(v.cp) ? 'un código postal de 5 cifras' : !v.ciudad.trim() ? 'la población' : ''; f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); if (falta) { const e = $('eDatos'); e.hidden = false; e.textContent = `Falta ${falta}.`; const campo = f[{ 'tu nombre': 'nombre', 'un correo válido': 'email', 'un teléfono de 9 cifras': 'tel', 'la dirección': 'dir', 'un código postal de 5 cifras': 'cp', 'la población': 'ciudad' }[falta]]; if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.setAttribute('aria-describedby', 'eDatos'); (campo.closest('.dos') || campo.closest('label'))?.after(e); campo.focus({ preventScroll: true }); campo.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; } pasoCompra(soloServ() ? 3 : 2); }
-    if (f.id === 'fEnvio') { D.envio = new FormData(f).get('envio'); if (D.envio === 'tienda' && D.pago === 'reembolso') D.pago = C.pagos[0]; pasoCompra(3); }
-    if (f.id === 'fPago') { const v = new FormData(f); D.pago = v.get('pago'); D.empiezaYa = !!v.get('empiezaYa'); if (!v.get('legal')) { const e = $('ePago'); e.hidden = false; e.textContent = 'Marca la casilla de condiciones para continuar.'; const ch = f.legal.closest('label'); ch.classList.add('falta'); f.legal.setAttribute('aria-invalid', 'true'); f.legal.addEventListener('change', () => { ch.classList.remove('falta'); f.legal.removeAttribute('aria-invalid'); e.hidden = true; }, { once: true }); ch.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.legal.focus({ preventScroll: true }); return; } terminaCompra(); }
+    if (f.id === 'fDatos') { if (f.web?.value) return; const recoge = leeDatos(f); f.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); if (faltaDatos(f, recoge)) return; pasoCompra(soloServ() || recoge ? 3 : 2); }
+    if (f.id === 'fEnvio') { D.envio = new FormData(f).get('envio') || D.envio; if (D.envio === 'mrw' && !(D.dir.trim() && /^\d{5}$/.test(D.cp) && D.ciudad.trim())) { pasoCompra(1); faltaDatos($('fDatos'), false, 'Para enviártelo a casa falta '); return; } pasoCompra(3); }
+    if (f.id === 'fPago') { const v = new FormData(f); D.pago = v.get('pago') || D.pago; D.empiezaYa = !!v.get('empiezaYa'); if (!v.get('legal')) { const e = $('ePago'); e.hidden = false; e.textContent = 'Marca la casilla de condiciones para continuar.'; const ch = f.legal.closest('label'); ch.classList.add('falta'); f.legal.setAttribute('aria-invalid', 'true'); f.legal.addEventListener('change', () => { ch.classList.remove('falta'); f.legal.removeAttribute('aria-invalid'); e.hidden = true; }, { once: true }); ch.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.legal.focus({ preventScroll: true }); return; } terminaCompra(); }
   });
   $('orden').addEventListener('change', (e) => filtra({ orden: e.target.value }, false));
   document.addEventListener('input', (e) => { if (e.target.name === 'email' && e.target.form?.id === 'fPerfilCuenta') { const cc = e.target.form.querySelector('.cu-solo-correo'); if (cc) cc.hidden = e.target.value.trim().toLowerCase() === cuenta?.email; } });
-  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { cuenta.marketing = e.target.checked; guardaCuenta(); toast(cuenta.marketing ? 'Te avisaremos de ofertas por correo.' : 'Ya no te enviaremos ofertas.'); } });
+  document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { ponPublicidad(e.target.checked); guardaCuenta(); toast(!cuenta.marketing ? 'Ya no te enviaremos ofertas.' : window.TO.servidor().api && !(yoCli()?.verif || []).includes(cuenta.email) ? `Te hemos mandado un correo a ${cuenta.email}: confírmalo ahí y te avisaremos de las ofertas.` : 'Te avisaremos de ofertas por correo.'); } });
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
   function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); const caja = el.closest('[data-escap],section'); if (!p || p.oculto) { caja?.setAttribute('hidden', ''); return; } caja?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
@@ -1053,7 +1144,7 @@
   function menuPropio() { const env = document.querySelector('.cats .env'); if (!env) return; const l = (C.menu || []).filter((g) => g.propia && C.productos.some((p) => p.cat === g.id)); const f = l.map((g) => g.id + g.nombre).join('|'); if (env.dataset.propias === f) return; env.dataset.propias = f; env.querySelectorAll('[data-propia]').forEach((x) => x.remove()); for (const g of l) { const b = document.createElement('button'); b.dataset.cat = g.id; b.dataset.propia = ''; b.innerHTML = `<span>${esc(g.nombre)}</span>`; env.append(b); } }
   menuPropio();
   let firmaBolsa = ''; // precio y stock de lo que hay en la bolsa: si cambian en el portal, la bolsa se vuelve a pintar con lo nuevo
-  alCambiar(() => { const antes = carro.length; carro = carro.filter((l) => C.productos.some((p) => p.id === l.id && (!l.var || !p.variantes || p.variantes.opciones.includes(l.var)))); if (carro.length !== antes) { guardaCarro(); pintaCarro(); toast('Hemos quitado de tu bolsa algo que se acaba de agotar.'); } menuPropio();
+  alCambiar(() => { if (cuenta) traeCuenta(); const antes = carro.length; carro = carro.filter(lineaVale); if (carro.length !== antes) { guardaCarro(); pintaCarro(); toast('Hemos quitado de tu bolsa algo que ya no está disponible.'); } menuPropio();
     { const fb = carro.map((l) => `${l.id}:${prodCfg(l.id)?.precio}:${stock(l.id)}`).join('|'); if (fb !== firmaBolsa) { firmaBolsa = fb; if (carro.length) pintaCarro(); } } const fc = firmaCatalogo(); if (fc !== firmaCat) { firmaCat = fc; const y = scrollY; const sx = [...document.querySelectorAll('.carril,.carril-f,.cats .env')].map((x) => x.scrollLeft); preciosFijos(); pintaCatalogo(); pintaInicio(); [...document.querySelectorAll('.carril,.carril-f,.cats .env')].forEach((x, k) => { if (sx[k]) x.scrollLeft = sx[k]; }); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); } else refrescaTarjetas(); if ($('chat').classList.contains('abierto')) pintaChat(); else if (window.TO.chatDe().at(-1)?.dir === 'out' && Date.now() - window.TO.chatDe().at(-1).ts < 2500) $('chatBtn').classList.add('nuevo'); });
 
   // ---------------------------------------------------------------- arranque
@@ -1065,7 +1156,7 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-portada', x.isIntersecting || x.boundingClientRect.top > 0)).observe(visual.querySelector('.escap-p'));
   } else if (PEST && visual && montaCarrusel(visual)) preciosFijos();
   const h = new URLSearchParams(location.hash.slice(1)); if (h.get('cat')) F.cat = h.get('cat');
-  carro = carro.filter((l) => C.productos.some((p) => p.id === l.id));
+  carro = carro.filter(lineaVale);
   // móvil: barra de abajo con lo que más se usa (inicio, categorías, buscar, carrito y cuenta), siempre al alcance del pulgar
   // y los botones flotantes esperan a que se pase la portada: en pantallas cortas tapaban «¿Qué tomar según tu meta?» (que abre el mismo chat)
   { const bt = document.querySelector('.hero.portada-m .botones'); if (bt && 'IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-botones', x.isIntersecting)).observe(bt); }

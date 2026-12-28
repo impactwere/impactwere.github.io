@@ -26,8 +26,20 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // azar con semilla, para que los datos de ejemplo sean siempre los mismos
   function azarDe(semilla) { let x = [...String(semilla)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 
-  const PAGOS = { tarjeta: 'Tarjeta (TPV Redsys)', bizum: 'Bizum', movil: 'Google Pay / Apple Pay', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'En tienda' };
+  const PAGOS = { tarjeta: 'Tarjeta', bizum: 'Bizum', movil: 'Google Pay / Apple Pay', paypal: 'PayPal', reembolso: 'Contra reembolso', transferencia: 'Transferencia', tienda: 'Pago en la tienda' };
   const ESTADOS = { pendiente: 'Pendiente de pago', pagado: 'Pagado', preparado: 'Preparado', enviado: 'Enviado', listo: 'Listo para recoger', entregado: 'Entregado', anulado: 'Anulado' };
+  // «Contra reembolso» con recogida es pagar en la tienda. Y lo que se paga al recibirlo o al recogerlo no está cobrado hasta entonces, aunque por
+  // dentro el pedido nazca «pagado» (listo para preparar): al cliente y al equipo se les dice «Confirmado»
+  const nombrePago = (p) => (p.pago === 'reembolso' && p.envio === 'tienda' ? PAGOS.tienda : PAGOS[p.pago] || p.pago || '—');
+  const porCobrar = (p) => ['reembolso', 'tienda'].includes(p.pago) && !['entregado', 'anulado'].includes(p.estado);
+  const devuelto = (p) => !!p.desiste && !p.desiste.productos && !p.desiste.fueraDePlazo; // ha desistido del pedido entero
+  const cuandoPaga = (p) => (p.envio === 'tienda' ? 'al recogerlo' : 'al recibirlo');
+  const nombreEstado = (p) => (p.estado === 'pagado' && porCobrar(p) ? 'Confirmado' : p.estado === 'entregado' && p.envio === 'tienda' ? 'Recogido' : ESTADOS[p.estado] || p.estado);
+  // talla, sabor o tamaño: qué falta por elegir en una línea ('' = nada). 63 productos de AJ7 lo llevan, y desde la lista se añadían sin elegirlo
+  const faltaElegir = (l) => { const p = prodCfg(l.id); const o = p?.variantes?.opciones || []; if (!p || l.regalo || l.canje || (o.length ? o.includes(l.var || '') : !l.var)) return ''; return o.length ? `${/a$/i.test(p.variantes.nombre) ? 'la' : 'el'} ${p.variantes.nombre.toLowerCase()}` : 'la opción'; };
+  /* un producto borrado sigue teniendo nombre en los pedidos que lo llevan: antes salía su código interno (28-12-2026) */
+  const nombreDe = (id) => prodCfg(id)?.nombre || E.cat?.quitados?.[id]?.nombre || BASE.find((x) => x.id === id)?.nombre || id;
+  const nombreLinea = (l) => `${l.cant} × ${nombreDe(l.id)}${l.var ? ` (${l.var})` : ''}${l.regalo ? ' · regalo' : l.canje ? ' · premio por puntos' : ''}`;
   const EN_LINEA = ['tarjeta', 'bizum', 'movil', 'paypal']; // se pagan en el momento, en la página del banco
   // clave de cada compra: la misma si se pulsa dos veces o se reintenta (un pedido, nunca dos) y nadie puede adivinarla
   const claveNueva = () => { const az = new Uint8Array(16); (globalThis.crypto || {}).getRandomValues?.(az); return `${Date.now().toString(36)}-${[...az].map((x) => x.toString(16).padStart(2, '0')).join('')}`; };
@@ -70,48 +82,93 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   let E;
   let recienCreado = false; // la primera copia de la demo no es un cambio de nadie: no se sube encima del servidor
-  function cargar() { try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch { E = null; } if (!E || E.v !== 4) { E = inicial(); recienCreado = true; guardar(); } aplicaCatalogo(); cupones(); return E; }
+  // lo guardado puede venir roto o a medias (otra versión, una extensión, el disco lleno): lo que se puede se completa; si no hay productos, se empieza de cero
+  function repara(x) {
+    if (!x || x.v !== 4 || !x.productos || typeof x.productos !== 'object' || Array.isArray(x.productos)) return null;
+    for (const k of ['pedidos', 'espera', 'avisos', 'mov']) if (!Array.isArray(x[k])) x[k] = []; for (const k of ['chats', 'sesion']) if (!x[k] || typeof x[k] !== 'object') x[k] = {};
+    for (const k of ['clientes', 'planes', 'cupones', 'intentos', 'notas', 'desistimientos']) if (k in x && !Array.isArray(x[k])) delete x[k];
+    if (x.cat && !(x.cat.mod && typeof x.cat.mod === 'object' && Array.isArray(x.cat.nuevos) && Array.isArray(x.cat.borrados))) delete x.cat;
+    return x;
+  }
+  function cargar() {
+    let x = null; try { x = JSON.parse(localStorage.getItem(CLAVE)); } catch { /* rota: se empieza de cero */ } const m = x?._m; if (x) delete x._m; E = repara(x);
+    if (API) { marca = E && m && m === sync.m ? m : ''; if (!marca) { sync = { ver: 0, sucio: false }; ver = 0; vista = 0; tras = []; } }
+    if (!E) { E = inicial(); recienCreado = true; guardar(); } aplicaCatalogo(); cupones();
+    if (API) { const g = lee(KBASE) || ''; const i = g.indexOf('|'); const suya = sync.sucio && i > 0 && g.slice(0, i) === String(vista); conBase = suya; copiaBase = suya ? g.slice(i + 1) : sync.sucio || !marca ? null : loMio(); } return E; }
   const chatDe = (c = canalWeb) => (E.chats[c] ||= []);
   let canalAct = 'web';
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* sin almacenamiento: sigue en memoria */ } if (API) { if (recienCreado) { recienCreado = false; return; } marcaSync(true); programaSubida(); } }
+  // La copia de este navegador. Con servidor lleva una marca, y la ficha de sincronización dice de qué marca habla: si no casan (escribió otra pestaña, se
+  // cortó a medias) o si la copia no cupo entera (unos 5 MB: miles de pedidos), no vale y se baja otra vez. Antes se quedaba la copia vieja con el número
+  // de la nueva, y lo siguiente que se tocaba en el portal deshacía todo lo que había entre las dos (visto el 26-12-2026).
+  let marca = '';
+  function guardaCopia() {
+    const txt = JSON.stringify(E); if (!API) { pon(CLAVE, txt); return txt; }
+    marca = Math.random().toString(36).slice(2, 12); const con = `{"_m":"${marca}",${txt.slice(1)}`;
+    try { localStorage.setItem(CLAVE, con); } catch { pon(KBASE, null); conBase = false; try { localStorage.setItem(CLAVE, con); } catch { marca = ''; pon(CLAVE, null); /* no cabe: se sigue en memoria, y al volver a abrir se baja del servidor */ } }
+    return txt;
+  }
+  function guardar() { guardaCopia(); if (API) { if (recienCreado) { recienCreado = false; return; } if (copiaBase && copiaBase.length < 1e6) apuntaBase(); marcaSync(true); programaSubida(); } }
   // ---- modo servidor: la web, el portal y la app comparten el mismo estado (TIENDA_API = '/api/<tienda>')
   const API = (typeof window !== 'undefined' && window.TIENDA_API) || null; let tSubida = null; let enVuelo = false; let nCambios = 0;
   // versión del servidor en la que se basa la copia local y si hay cambios sin subir (sobrevive a cerrar la app o recargar)
-  const KSYNC = `${CLAVE}-sync`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
+  const KSYNC = `${CLAVE}-sync`; const KBASE = `${CLAVE}-base`; let sync = { ver: 0, sucio: false }; try { sync = { ...sync, ...JSON.parse(localStorage.getItem(KSYNC) || '{}') }; } catch { /* nada */ }
   let ver = sync.ver || 0; let primera = true;
+  // Cada envío lleva su número. Si la respuesta se pierde, o si mientras viajaba se tocó algo más, el siguiente dice de cuáles viene («tras») y
+  // el servidor calcula lo nuevo desde ahí: antes un «+10» se sumaba dos veces y dos cambios seguidos del portal borraban el pedido que entraba en medio.
+  let tras = Array.isArray(sync.tras) ? sync.tras : []; let vista = 'vista' in sync ? sync.vista : ver; // «vista»: versión de la que sale esta copia (null = ya hay otra y aún no se ha recogido)
+  // «copiaBase»: la última copia que coincidía con el servidor. Los cambios se calculan desde ella; se le manda al servidor si ya no la tiene (se reinició)
+  let copiaBase = null; let conBase = false; let pideBase = false;
+  const esMio = () => 'hayCupones' in E; // así recibe la tienda un cliente: solo manda lo suyo, que el catálogo, los precios y el stock los lleva el servidor
+  function loMio() { if (!esMio()) return JSON.stringify(E); const { productos, cat, precios, fidelidad, cupones: _, ...mio } = E; return JSON.stringify(mio); }
+  function apuntaBase() { if (conBase || !copiaBase) return; conBase = true; pon(KBASE, `${vista}|${copiaBase}`); }
+  const paraSubir = (envio, previos, base, txt = loMio()) => `{"base":${JSON.stringify(vista)},"envio":"${envio}","tras":${JSON.stringify(previos)},${base ? `"desde":${copiaBase || 'null'},` : ''}"E":${txt}}`;
+  let turno = 0; // cambia al entrar y al salir: lo que conteste el servidor a la sesión de antes ya no se guarda
   // con servidor, cada visitante solo recibe lo suyo: su sesión (ficha firmada) y sus canales de chat (uno por dispositivo)
   const lee = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; const pon = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* nada */ } };
   const KFICHA = `${CLAVE}-ficha`; const KCANALES = `${CLAVE}-canales`; let fichaSes = (API && lee(KFICHA)) || '';
-  const canalWeb = API ? (() => { let c = lee(`${CLAVE}-canal-web`); if (!/^web-[a-z0-9]{6,40}$/.test(c || '')) { const az = new Uint8Array(26); (globalThis.crypto || {}).getRandomValues?.(az); /* 26 caracteres en base 36: unos 134 bits */ c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); } return c; })() : 'web';
+  const canalNuevo = () => { const az = new Uint8Array(26); (globalThis.crypto || {}).getRandomValues?.(az); /* 26 caracteres en base 36: unos 134 bits */ const c = `web-${Date.now().toString(36)}${[...az].map((x) => (x % 36).toString(36)).join('')}`; /* aleatorio criptográfico: este canal es la «sesión» del visitante sin cuenta */ pon(`${CLAVE}-canal-web`, c); return c; };
+  let canalWeb = API ? (() => { const c = lee(`${CLAVE}-canal-web`); return /^web-[a-z0-9]{6,40}$/.test(c || '') ? c : canalNuevo(); })() : 'web';
   const misCanales = new Set([canalWeb, ...String(lee(KCANALES) || '').split(',').filter((x) => /^(web|app)-[a-z0-9]{6,40}$/.test(x))]);
   const usaCanal = (c) => { if (!API || misCanales.has(c) || !/^(web|app)-[a-z0-9]{6,40}$/.test(c)) return; misCanales.add(c); pon(KCANALES, [...misCanales].join(',')); };
   let cobrosCache = null; let humanoTok = null;
   const cabeceras = () => ({ 'Content-Type': 'application/json', ...(humanoTok ? { 'X-Turnstile': humanoTok } : {}), ...(fichaSes ? { Authorization: `Bearer ${fichaSes}` } : {}), 'X-Canales': [...misCanales].filter((c) => c !== 'web').slice(-6).join(',') });
   function ponFicha(f) { fichaSes = f || ''; pon(KFICHA, fichaSes || null); }
-  function caducada(d) { if (d && d.sesion === 'caducada' && fichaSes) ponFicha(''); }
-  function marcaSync(sucio) { sync = { ver, sucio }; try { localStorage.setItem(KSYNC, JSON.stringify(sync)); } catch { /* nada */ } }
+  // el servidor dice que esta sesión ya no vale: se sale también aquí, sin dejar los datos de esa persona en el aparato, y se avisa a la pantalla
+  const caducan = []; const alCaducar = (f) => caducan.push(f);
+  let aMedias = null; // portal: lo último que se tocó cuando el pase ya había caducado (dura 12 horas). Se manda al volver a entrar; solo en memoria y media hora
+  function vaciaEquipo() {
+    otraSesion(''); E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], intentos: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; guardaCopia(); copiaBase = null; pon(KBASE, null); marcaSync(false);
+    canalWeb = canalNuevo(); misCanales.clear(); misCanales.add(canalWeb); pon(KCANALES, null); // quien use después este equipo no ve el chat ni los pedidos de la persona anterior
+  }
+  function caducada(d) { if (!d || d.sesion !== 'caducada' || !fichaSes) return false;
+    if (sync.sucio && copiaBase && !esMio() && !E.soloLectura) aMedias = { desde: copiaBase, tras, E: JSON.stringify(E), hasta: Date.now() + 30 * 60e3 }; vaciaEquipo(); caducan.forEach((f) => { try { f(); } catch { /* la pantalla se repinta igual */ } }); setTimeout(() => bajaYa(true).catch(() => {}), 0); return true; }
+  function marcaSync(sucio) { if (!sucio) { tras = []; vista = ver; if (conBase) { conBase = false; pon(KBASE, null); } } sync = { ver, sucio, vista, ...(tras.length ? { tras } : {}) }; pon(KSYNC, JSON.stringify(marca ? { ...sync, m: marca } : { ver: 0, sucio: false, vista: 0 })); }
   const conectado = { ok: !API, ultima: 0 };
-  function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* nada */ } externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
+  // sin conexión el panel sigue funcionando y lo envía al volver, pero no puede decir que la tienda ya lo tiene (28-12-2026)
+  const sinRed = () => !!API && (globalThis.navigator?.onLine === false || (!conectado.ok && !!conectado.ultima));
+  const dicho = (t) => (sinRed() ? `${String(t).replace(/ (La tienda ya lo muestra así|Ya salen en «Ofertas»)\.?/, '')} Sin conexión: se enviará a la tienda cuando vuelva.` : t);
+  function adopta(nuevo) { E = nuevo; aplicaCatalogo(); cupones(); const txt = guardaCopia(); copiaBase = esMio() ? loMio() : txt; pideBase = false; externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } }
   function programaSubida() { nCambios++; clearTimeout(tSubida); tSubida = setTimeout(sube, 120); }
   async function sube() {
     tSubida = null; if (E && E.soloLectura) return; // cuenta de revisión: nada de lo que se toque aquí sube al servidor
     if (enVuelo) { tSubida = setTimeout(sube, 150); return; }
     if (primera && !ver) { await baja(); if (primera) { tSubida = setTimeout(sube, 3000); return; } } // un navegador nuevo primero lee la tienda: sus datos de ejemplo no se suben a una tienda de verdad
-    enVuelo = true; const n = nCambios; const enviado = JSON.stringify(E);
+    enVuelo = true; const n = nCambios; const mio = turno; const enviado = JSON.stringify(E); const mia = esMio() ? loMio() : enviado; const envio = claveNueva(); const previos = tras; tras = [...previos, envio]; if (tras.length > 200) tras.splice(100, 1); /* se guarda el principio: si el servidor se reinició tras guardar el primero, sin él lo sumaría otra vez */ marcaSync(true); // hasta que conteste no se sabe si ha llegado
     try {
-      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: JSON.stringify({ base: ver, E: JSON.parse(enviado) }) });
-      const d = await r.json(); caducada(d);
-      if (r.status === 428 && d.humano) { humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
+      const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: paraSubir(envio, previos, pideBase || esMio(), mia) });
+      const d = await r.json(); if (mio !== turno || caducada(d)) return;
+      if (r.status === 428 && d.humano) { tras = previos; /* ese no ha entrado */ humanoTok = await tokenHumano(d.humano); if (humanoTok) { tSubida = setTimeout(sube, 50); return; } if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; }
+      if (r.status === 412 && d.falta === 'desde' && !pideBase) { pideBase = true; tras = previos; tSubida = setTimeout(sube, 0); return; } // el servidor se ha reiniciado y no sabe de qué copia sale este cambio: se le manda
       if ((r.status === 409 || r.status === 429) && d.E) { ver = d.v; adopta(d.E); marcaSync(false); return; } // el servidor no aceptó el cambio: se queda lo que hay allí
-      if (!r.ok) throw new Error(d.error || r.status); humanoTok = null; if (d.ficha) ponFicha(d.ficha); /* contraseña o correo cambiados: las demás sesiones se cierran y esta sigue con un pase nuevo */ ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); marcaSync(n !== nCambios);
-      if (n === nCambios && JSON.stringify(d.E) !== enviado) adopta(d.E); // otro sitio cambió algo a la vez: se queda la mezcla
-    } catch { conectado.ok = false; tSubida = setTimeout(sube, 3000); } finally { enVuelo = false; }
+      if (!r.ok) throw new Error(d.error || r.status); humanoTok = null; if (d.ficha) ponFicha(d.ficha); /* contraseña o correo cambiados: las demás sesiones se cierran y esta sigue con un pase nuevo */ ver = d.v; conectado.ok = true; conectado.ultima = Date.now(); copiaBase = mia; pideBase = false; if (conBase) { conBase = false; pon(KBASE, null); } if (n !== nCambios) { tras = [envio]; vista = null; if (mia.length < 1e6) apuntaBase(); } marcaSync(n !== nCambios);
+      if (n === nCambios && JSON.stringify(d.E) !== enviado) { adopta(d.E); marcaSync(!!tSubida); } // otro sitio cambió algo a la vez: se queda la mezcla
+    } catch { conectado.ok = false; if (mio === turno) { apuntaBase(); tSubida = setTimeout(sube, 3000); } } finally { enVuelo = false; }
   }
   async function baja() {
     if (!API || enVuelo || tSubida && nCambios) { /* hay cambios propios por subir: primero se suben */ }
-    if (!API || enVuelo) return;
+    if (!API || enVuelo) return; const mio = turno;
     try {
-      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); caducada(d); conectado.ok = true; conectado.ultima = Date.now();
+      const r = await fetch(`${API}/estado?v=${ver}`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno || caducada(d)) return; conectado.ok = true; conectado.ultima = Date.now();
       if (primera) { primera = false; if (sync.sucio && d.E) { programaSubida(); return; } } // al abrir: lo que quedó sin subir se sube primero (el servidor lo mezcla)
       if (d.E === null) { programaSubida(); return; } // servidor vacío: esta copia crea la tienda
       if (d.E && d.v !== ver && !enVuelo && !tSubida) { ver = d.v; adopta(d.E); marcaSync(false); } else if (d.v && !d.E) ver = d.v;
@@ -120,8 +177,13 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // deja en el servidor todo lo pendiente (como mucho 12 s). Si ya había una subida en camino, se espera y luego se manda lo nuevo: antes se
   // salía sin mandarlo, y a quien creaba su cuenta con mala conexión se le decía que ese correo ya tenía cuenta
   async function subeYa() { const t0 = Date.now(); while ((tSubida || enVuelo) && Date.now() - t0 < 12e3) { if (enVuelo) { await new Promise((r) => setTimeout(r, 50)); continue; } clearTimeout(tSubida); tSubida = null; await sube(); if (!conectado.ok) break; } }
-  // si mientras llega la respuesta la persona ha hecho algo (un pedido, un favorito), no se pisa: se sube y se vuelve a bajar
-  async function bajaYa() { for (let i = 0; i < 4; i++) { await subeYa(); const n = nCambios; const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (n !== nCambios || tSubida || enVuelo) continue; if (d.E) { ver = d.v; adopta(d.E); marcaSync(false); } return; } }
+  async function bajaYa(limpia) { const mio = turno; const n = nCambios; const r = await fetch(`${API}/estado`, { cache: 'no-store', headers: cabeceras() }); const d = await r.json(); if (mio !== turno || !d.E) return;
+    // se ha tocado algo mientras tanto: se sube, y la respuesta trae la mezcla (antes ese cambio se perdía). Recién entrado («limpia») solo cuenta lo que
+    // la persona ha hecho desde que entró: lo que quedara de antes era de la otra sesión
+    if ((tSubida || enVuelo) && (!limpia || (tSubida && n !== nCambios && copiaBase && esMio() && 'hayCupones' in d.E))) return subeYa();
+    ver = d.v; adopta(d.E); marcaSync(false); }
+  // otra sesión (entrar o salir): lo que quedaba por subir era de la de antes, y sus respuestas tampoco valen ya
+  function otraSesion(f) { turno++; clearTimeout(tSubida); tSubida = null; ponFicha(f); }
   // anti-bots (Cloudflare Turnstile): solo cuando el servidor lo pide (428, tras fallos o varias cuentas seguidas); se muestra el reto y se reintenta
   function cargaTurnstile() { if (typeof window === 'undefined' || window.turnstile) return Promise.resolve(); return new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; sc.onload = () => ok(); sc.onerror = () => ok(); document.head.append(sc); }); }
   async function tokenHumano(sitio) {
@@ -132,24 +194,31 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       try { window.turnstile.render(velo.querySelector('.humano-w'), { sitekey: sitio, callback: fin, 'error-callback': () => fin(null), 'expired-callback': () => fin(null) }); } catch { fin(null); }
       setTimeout(() => fin(null), 90000); });
   }
+  const SIN_TIENDA = { ok: false, red: true, msg: 'La tienda no responde ahora mismo. Espera un momento y vuelve a intentarlo.' }; // reiniciándose o sin conexión: no es culpa de la contraseña
   async function sesionServidor(ruta, cuerpo) { // entra en el servidor (cliente o portal) y trae lo suyo
     if (!API) return { ok: true };
     try {
       await subeYa(); let r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
       if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
-      if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
-      ponFicha(d.ficha); await bajaYa(); return { ok: true };
-    } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; }
+      if (r.status >= 500 && !d.error) return SIN_TIENDA; if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
+      otraSesion(d.ficha); await bajaYa(true); if (ruta === 'gestor' && !cuerpo.invitado) await terminaLoDeAntes(); return { ok: true };
+    } catch { return SIN_TIENDA; }
+  }
+  // el servidor calcula qué se había cambiado («desde» → «E») y lo aplica sobre lo que haya ahora: no pisa lo que entró entre medias
+  async function terminaLoDeAntes() {
+    const g = aMedias; aMedias = null; if (!g || g.hasta < Date.now() || esMio() || E.soloLectura) return; const mio = turno;
+    try { const r = await fetch(`${API}/estado`, { method: 'PUT', headers: cabeceras(), body: `{"base":null,"envio":"${claveNueva()}","tras":${JSON.stringify(g.tras)},"desde":${g.desde},"E":${g.E}}` }); const d = await r.json(); if (mio === turno && r.ok && d.E) { ver = d.v; adopta(d.E); marcaSync(false); } } catch { if (mio === turno) aMedias = g; /* sin conexión: queda para la próxima entrada */ }
   }
   if (API && typeof setInterval === 'function') { setTimeout(baja, 0); const iv = setInterval(baja, 2000); iv?.unref?.(); }
   const oyentes = [];
   const alCambiar = (f) => oyentes.push(f);
   const cambio = () => { guardar(); oyentes.forEach((f) => f()); };
   let externo = false; // true mientras se avisa de un cambio que viene de otra pestaña
-  addEventListener('storage', (e) => { if (e.key === CLAVE) { cargar(); externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } } });
+  // con servidor, lo que hace otra pestaña llega por el servidor (mezclar aquí su copia contaba dos veces sus cambios); si allí se cierra la sesión, aquí también
+  addEventListener('storage', (e) => { if (API) { if (e.key === KFICHA && fichaSes && !e.newValue) location.reload(); return; } if (e.key === CLAVE && e.newValue) { cargar(); externo = true; try { oyentes.forEach((f) => f()); } finally { externo = false; } } });
   let ultimaLectura = Date.now(); let firma = '';
   const firmaDe = () => { try { return localStorage.getItem(CLAVE)?.length + ':' + (E.seq || 0) + ':' + Object.values(E.chats || {}).reduce((t, l) => t + l.length, 0); } catch { return ''; } };
-  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.addEventListener) setInterval(() => { if (document.hidden) return; ultimaLectura = Date.now(); const f = firmaDe(); if (firma && f !== firma) { cargar(); externo = true; try { oyentes.forEach((x) => x()); } finally { externo = false; } } firma = firmaDe(); }, 4000)?.unref?.(); // en Node (simulaciones) no mantiene vivo el proceso
+  if (typeof setInterval === 'function' && typeof document !== 'undefined' && document.addEventListener) setInterval(() => { if (document.hidden) return; ultimaLectura = Date.now(); if (API) return; const f = firmaDe(); if (firma && f !== firma) { cargar(); externo = true; try { oyentes.forEach((x) => x()); } finally { externo = false; } } firma = firmaDe(); }, 4000)?.unref?.(); // en Node (simulaciones) no mantiene vivo el proceso
   cargar();
   firma = firmaDe(); // vigilar desde el principio: un cambio hecho por fuera en los primeros segundos también cuenta
 
@@ -199,7 +268,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     }
     if (d.stock != null || d.minimo != null) {
       const s = (E.productos[id] ||= { stock: 0, minimo: 3 });
-      if (d.stock != null && Number(d.stock) !== s.stock) { if (antes) mover(`Stock corregido: ${limpio.nombre || antes.nombre} ${s.stock} → ${Number(d.stock)}`, { tipo: 'stock', delta: Number(d.stock) - s.stock, stock: Number(d.stock) }); s.stock = Math.max(0, Math.round(Number(d.stock))); }
+      if (d.stock != null && !antes) s.stock = Math.max(0, Math.round(Number(d.stock)));
       if (d.minimo != null) s.minimo = Math.max(0, Math.round(Number(d.minimo)));
     }
     if (antes) {
@@ -213,10 +282,10 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       const otros = Object.keys(limpio).some((k) => !['precio', 'oculto', 'nombre', 'img', 'detalle'].includes(k) && JSON.stringify(limpio[k] ?? null) !== JSON.stringify(antes[k] ?? null));
       if (cambios.length || otros) mover(`Producto editado: ${limpio.nombre || antes.nombre}${cambios.length ? ` (${cambios.join(', ')})` : ''}`, { tipo: 'producto' }); /* «Guardar» sin tocar nada no ensucia la Actividad */
     }
-    aplicaCatalogo(); cambio(); return id;
+    aplicaCatalogo(); if (antes && d.stock != null) ponerStock(id, d.stock, d.stockDe); /* por aquí también se avisa a quien esperaba que volviera */ cambio(); return id;
   }
   function borrarProducto(id) {
-    const p = prodCfg(id); if (!p) return; const k = E.cat;
+    const p = prodCfg(id); if (!p) return; const k = E.cat; (k.quitados ||= {})[id] = { nombre: p.nombre, cat: p.cat };
     if (k.nuevos.some((x) => x.id === id)) k.nuevos = k.nuevos.filter((x) => x.id !== id); else k.borrados.push(id);
     delete k.mod[id]; mover(`Producto eliminado: ${p.nombre}`, { tipo: 'producto' }); aplicaCatalogo(); cambio();
   }
@@ -225,11 +294,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const l = C.todos.filter(filtro); let n = 0; const hayPromo = l.some((p) => p.previo);
     for (const p of l) {
       if (pct > 0) {
-        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const m30 = p.previo ? null : minimo30(p.id, prev.precio); const base = m30 != null ? Math.min(prev.antes || prev.precio, m30) : (prev.antes || prev.precio); /* rebaja nueva: el tachado no pasa del más bajo de 30 días; si ya había una rebaja en marcha y se aumenta, vale el precio de antes de la primera (art. 20 LOCM) */
+        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const base = prev.antes || prev.precio; if (!p.previo) { const m30 = minimo30(p.id, prev.precio); prev.tope = m30 != null ? Math.min(base, m30) : base; } const tope = prev.tope ?? base; /* el descuento sale siempre del precio normal; el más bajo de 30 días antes de la rebaja solo limita lo que se tacha (art. 20 LOCM). Antes se descontaba también de él, y cada campaña cobraba menos que la anterior (28-12-2026) */
         const nuevo = redondea(base * (1 - pct / 100));
         if (nuevo >= prev.precio) { if (p.previo) guardarSilencio(p.id, { precio: prev.precio, antes: prev.antes, previo: null }); continue; } // su oferta ya es mejor
-        if (p.previo && p.precio === nuevo && p.antes === base) continue; /* ya tenía esta misma rebaja */
-        guardarSilencio(p.id, { precio: nuevo, antes: base, previo: prev });
+        const tacha = tope > nuevo ? tope : null; if (p.previo && p.precio === nuevo && (p.antes || null) === tacha) continue; /* ya tenía esta misma rebaja */
+        guardarSilencio(p.id, { precio: nuevo, antes: tacha, previo: prev });
       } else if (p.previo) guardarSilencio(p.id, { precio: p.previo.precio, antes: p.previo.antes, previo: null });
       else if (p.antes && !hayPromo) guardarSilencio(p.id, { precio: p.antes, antes: null });
       else continue;
@@ -263,20 +332,24 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (!c.activo) return { ok: false, msg: 'Ese código ya no está activo.' };
     if (c.caduca && Date.now() > new Date(`${c.caduca}T23:59:59`).getTime()) return { ok: false, msg: 'Ese código ha caducado.' };
     if (c.max && c.usos >= c.max) return { ok: false, msg: 'Ese código ya se ha usado todas las veces permitidas.' };
-    if (c.para) { const quien = norm(`${cliente.email || ''} ${cliente.tel || ''}`).replace(/\s/g, ''); const para = norm(c.para).replace(/\s/g, ''); if (quien && !quien.includes(para)) return { ok: false, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
+    if (c.para) { if ((cliente.email || cliente.tel) && !esPara(c.para, cliente)) return { ok: false, espera: true, msg: 'Ese código es personal y no corresponde a estos datos.' }; }
     const lin = lineas.map((l) => ({ ...l, p: prodCfg(l.id) })).filter((l) => l.p);
     const sub = lin.reduce((t, l) => t + l.precio * l.cant, 0);
-    if (c.minimo && sub < c.minimo) return { ok: false, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
-    const valen = lin.filter((l) => c.acumulable || !l.p.antes);
+    if (c.minimo && sub < c.minimo) return { ok: false, espera: true, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
+    const valen = lin.filter((l) => c.acumulable || !(l.p.antes || l.p.previo));
     const base = valen.reduce((t, l) => t + l.precio * l.cant, 0);
-    if (!base) return { ok: false, msg: 'Todo lo del carrito ya está de oferta, y este código no se acumula con otras ofertas.' };
+    if (!base) return { ok: false, espera: true, msg: 'Todo lo del carrito ya está de oferta, y este código no se acumula con otras ofertas.' };
     const descuento = redondea(base * c.pct / 100);
     const parte = valen.length < lin.length;
     return { ok: true, cupon: c, base, descuento, msg: `Código ${c.codigo}: −${c.pct} %${parte ? ' (solo en lo que no está de oferta: no se acumula)' : ''}.` };
   }
+  // un código personal es de un correo o de un teléfono, enteros: «contiene» dejaba pasar a juana@ con el de ana@, y el prefijo +34 echaba a su dueño
+  const nueve = (x) => { const n = String(x || '').replace(/\D/g, ''); return n.length >= 9 ? n.slice(-9) : ''; };
+  const esPara = (para, cl) => (/@/.test(para) ? String(para).trim().toLowerCase() === String(cl?.email || '').trim().toLowerCase() : !!nueve(para) && nueve(para) === nueve(cl?.tel));
   function guardarCupon(d, original) {
     const l = cupones(); const cod = normCod(d.codigo);
-    if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.';
+    if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.'; if (d.caduca && (!/^20\d\d-\d\d-\d\d$/.test(d.caduca) || Number.isNaN(new Date(`${d.caduca}T12:00:00`).getTime()))) return 'La fecha de caducidad no es válida: revisa el año.'; /* con un año de seis cifras no caducaba nunca */
+    if (d.para && !(/@/.test(d.para) ? /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(d.para) : /^[+\d\s().-]+$/.test(d.para) && nueve(d.para))) return 'En «Solo para» va un correo o un teléfono completo. Si el código es para todos, déjalo vacío.';
     if (l.some((x) => x.codigo === cod && x.codigo !== original)) return 'Ya hay un cupón con ese código.';
     const viejo = l.find((x) => x.codigo === original); const nuevo = { usos: 0, activo: true, acumulable: false, ...(viejo || {}), ...d, codigo: cod };
     const soloActivo = !!viejo && !!viejo.activo !== !!nuevo.activo && JSON.stringify({ ...viejo, activo: null }) === JSON.stringify({ ...nuevo, activo: null }); /* activar o desactivar se dice tal cual */
@@ -292,17 +365,29 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // ---- programa de puntos: los puntos salen de los pedidos de cada cliente (no hay un saldo guardado que se pueda tocar)
   const FID = () => { const f = E.fidelidad || C.fidelidad; return f && f.activo ? f : null; };
   function puntosDe(email) {
-    const f = FID(); const e = String(email || '').trim().toLowerCase(); if (!f || !e) return { saldo: 0, ganados: 0, gastados: 0, mov: [] };
+    const f = FID(); const e = String(email || '').trim().toLowerCase(); if (!f || !e) return { saldo: 0, ganados: 0, gastados: 0, pendientes: 0, enEspera: 0, mov: [] };
     const cl = (E.clientes || []).find((c) => c.email === e || (c.alias || []).includes(e)); const mails = new Set(cl ? [cl.email, ...(cl.alias || [])] : [e]);
-    let ganados = 0, gastados = 0; const mov = [];
+    let ganados = 0, gastados = 0, pendientes = 0, enEspera = 0; const mov = [];
     for (const p of [...E.pedidos].filter((x) => mails.has(String(x.cliente?.email || '').toLowerCase()) && x.estado !== 'anulado').sort((a, b) => a.ts - b.ts)) {
-      const g = p.estado === 'pendiente' ? 0 : Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); ganados += g; /* sin pagar todavía: aún no da puntos */ if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
+      // Lo que aún no se ha pagado (transferencia sin recibir, contra reembolso, pago en la tienda) da los puntos al pagarse; y un pedido del que se desiste entero, ninguno.
+      // Antes bastaba con pedir algo contra reembolso y no recogerlo para gastar esos puntos en un premio (visto el 26-12-2026).
+      const da = Math.floor(Math.max(0, (p.total || 0) - (p.gastos || 0)) * (f.porEuro || 1)); const debe = p.estado === 'pendiente' || porCobrar(p); const g = debe || devuelto(p) ? 0 : da; ganados += g; if (debe && da && !devuelto(p)) { pendientes += da; enEspera++; } if (g) mov.push({ ts: p.ts, n: g, txt: `Pedido ${p.id}` });
       if (p.canje?.puntos) { gastados += p.canje.puntos; mov.push({ ts: p.ts, n: -p.canje.puntos, txt: `Canje: ${p.canje.nombre}` }); }
     }
-    return { saldo: ganados - gastados, ganados, gastados, mov: mov.reverse() };
+    return { saldo: ganados - gastados, ganados, gastados, pendientes, enEspera, mov: mov.reverse() };
   }
   const rellenaFid = (tx) => String(tx).replace(/\{premios\}/g, () => premios().map((x) => `*${x.nombre}* (${x.puntos} puntos)`).join(', ') || 'los premios que verás en la bolsa').replace(/\{porEuro\}/g, () => { const pe = FID()?.porEuro || 1; return pe === 1 ? '1 punto por euro' : `${String(pe).replace('.', ',')} puntos por euro`; }); // {premios} y {porEuro} con lo que haya puesto en el portal
   const premios = () => (FID()?.catalogo || []).filter((x) => x && x.id && x.puntos > 0 && (x.tipo === 'descuento' ? x.valor > 0 : prodCfg(x.producto)));
+  // contra reembolso se paga en efectivo al repartidor, y a un comercio no se le pueden pagar en efectivo 1.000 € o más (art. 7 de la Ley 7/2012)
+  const sinEfectivo = (total, envio) => envio !== 'tienda' && total >= 1000;
+  /** Por qué no se puede hacer esta compra, con el nombre del producto o del premio ('' si se puede). */
+  function porQueNo({ lineas, canje, cliente }) {
+    const l = (lineas || []).filter((x) => prodCfg(x.id) && Number.isInteger(x.cant) && x.cant > 0 && !x.canje); if (!l.some((x) => !x.regalo)) return 'Lo que tenías en la bolsa ya no está a la venta. Revísala, por favor.';
+    const cj = canje ? premios().find((x) => x.id === canje) : null; if (canje && (!cj || puntosDe(cliente?.email).saldo < cj.puntos)) return 'El premio que habías elegido ya no se puede canjear. Quítalo de la bolsa y vuelve a intentarlo.';
+    const pide = {}; for (const x of cj?.tipo === 'producto' ? [...l, { id: cj.producto, cant: 1 }] : l) if (!prodCfg(x.id)?.servicio) pide[x.id] = (pide[x.id] || 0) + x.cant;
+    for (const [id, n] of Object.entries(pide)) { const q = E.productos[id]?.stock ?? 0; if (q < n) return q > 0 ? `De ${prodCfg(id).nombre} ${q === 1 ? 'solo queda 1 unidad' : `solo quedan ${q} unidades`}. Cambia la cantidad en la bolsa.` : `${prodCfg(id).nombre} se acaba de agotar. Quítalo de la bolsa para seguir.`; }
+    return '';
+  }
   // la compra calculada, sin tocar nada: es lo que se manda al servidor y lo que crearPedido() apunta cuando no hay servidor
   function preparaPedido({ origen, cliente, lineas, envio, pago, cupon, clave, canje, empiezaYa }) {
     lineas = (lineas || []).filter((l) => prodCfg(l.id) && Number.isInteger(l.cant) && l.cant > 0 && l.precio >= 0 && !l.canje); if (!lineas.some((l) => !l.regalo)) return null;
@@ -327,7 +412,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     for (const l of lineas) {
       const p = E.productos[l.id]; const cfg = prodCfg(l.id); if (!p || cfg?.servicio) continue;
       p.stock = Math.max(0, p.stock - l.cant);
-      mover(`Venta ${ped.id}: −${l.cant} × ${cfg?.nombre || l.id}${l.var ? ` (${l.var})` : ''} · quedan ${p.stock}`, { tipo: 'stock', prod: l.id, delta: -l.cant, stock: p.stock, pedido: ped.id });
+      mover(`Venta ${ped.id}: −${l.cant} × ${nombreDe(l.id)}${l.var ? ` (${l.var})` : ''} · quedan ${p.stock}`, { tipo: 'stock', prod: l.id, delta: -l.cant, stock: p.stock, pedido: ped.id });
       if (p.stock <= p.minimo && !E.avisos.some((a) => a.tipo === 'stock' && a.producto === l.id && !a.hecho)) aviso('stock', `${cfg.nombre}: ${p.stock ? `quedan ${p.stock}` : 'agotado'} (mínimo ${p.minimo}).`, { producto: l.id });
     }
     // planes personalizados: no se envían; pasan a «Planes» del portal para escribir al cliente y prepararlo juntos
@@ -355,7 +440,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   function estadoPedido(id, estado, extra = {}) {
     const p = E.pedidos.find((x) => x.id === id); if (!p || p.estado === estado) return;
-    if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) { E.productos[l.id].stock += l.cant; mover(`Anulado ${p.id}: +${l.cant} × ${prodCfg(l.id)?.nombre || l.id} vuelven al stock (${E.productos[l.id].stock})`, { tipo: 'stock', prod: l.id, delta: l.cant, stock: E.productos[l.id].stock, pedido: p.id }); } }
+    if (estado === 'anulado' && p.estado !== 'anulado') for (const l of p.lineas) { if (E.productos[l.id] && !prodCfg(l.id)?.servicio) { E.productos[l.id].stock += l.cant; mover(`Anulado ${p.id}: +${l.cant} × ${nombreDe(l.id)} vuelven al stock (${E.productos[l.id].stock})`, { tipo: 'stock', prod: l.id, delta: l.cant, stock: E.productos[l.id].stock, pedido: p.id }); } }
     for (const pl of E.planes || []) if (pl.pedido === p.id) { if (estado === 'anulado') pl.estado = 'anulado'; else if (pl.estado === 'pago' && ['pagado', 'entregado', 'preparado'].includes(estado)) pl.estado = 'nuevo'; }
     if (estado === 'anulado' && p.estado !== 'anulado' && p.cupon?.codigo) { const cu = cupones().find((x) => x.codigo === p.cupon.codigo); if (cu && cu.usos > 0) cu.usos--; } // el uso del código vuelve a estar libre
     if (p.servicio && estado === 'pagado') estado = 'entregado';
@@ -365,8 +450,15 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (txt && p.cliente.canal) chatDe(p.cliente.canal).push({ dir: 'out', txt, ts: Date.now() });
     cambio();
   }
-  function ponerStock(id, n) {
-    const s = E.productos[id]; if (!s) return; const v = Math.max(0, Math.round(Number(n) || 0)); if (v === s.stock) return [];
+  // corregir el número de seguimiento de un pedido que ya salió (se escribe con prisa y el cliente lo ve en su cuenta)
+  function seguimientoPedido(id, num) {
+    const p = E.pedidos.find((x) => x.id === id); const sg = String(num || '').trim().slice(0, 40); if (!p || (p.seguimiento || '') === sg) return;
+    if (sg) p.seguimiento = sg; else delete p.seguimiento; mover(`Pedido ${p.id}: seguimiento ${sg || 'quitado'}`, { tipo: 'estado', pedido: p.id }); cambio();
+  }
+  // «de»: las unidades que había en la pantalla al empezar a escribir. Si mientras tanto se ha vendido algo, se suma o se resta lo que ha cambiado la persona:
+  // antes, 30 → 40 con dos ventas por medio dejaba 40, y dos unidades que no existían volvían a estar a la venta (visto el 26-12-2026)
+  function ponerStock(id, n, de) {
+    const s = E.productos[id]; if (!s) return; const n0 = de == null || de === '' ? NaN : Number(de); const v = Math.max(0, Math.round((Number(n) || 0) + (Number.isFinite(n0) ? s.stock - n0 : 0))); if (v === s.stock) return [];
     if (v > s.stock) return entrada(id, v - s.stock, 'recuento');
     mover(`Stock corregido: ${prodCfg(id).nombre} ${s.stock} → ${v}`, { tipo: 'stock', prod: id, delta: v - s.stock, stock: v }); s.stock = v; cambio(); return [];
   }
@@ -395,9 +487,12 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const frasePagos = () => { const l = C.pagos.flatMap((k) => ({ tarjeta: ['tarjeta'], movil: ['Google Pay', 'Apple Pay'], reembolso: ['contra reembolso'], transferencia: ['transferencia'] }[k] || [PAGOS[k]])).map((x) => `*${x}*`); return l.length > 1 ? `${l.slice(0, -1).join(', ')} o ${l.at(-1)}` : l[0] || 'en la tienda'; };
   const rellena = (t) => String(t || '').replace(/\{pagos\}/g, frasePagos).replace(/\{desde:(\w+)\}/g, (_, c) => { const l = C.productos.filter((x) => x.cat === c); return l.length ? euro(Math.min(...l.map((x) => x.precio))) : 'la web'; });
   const B = (texto, botones = []) => ({ texto: limpiaEquipo(rellena(texto)) || 'Cuéntame un poco más y te ayudo 🙂', botones: botones.filter(([id]) => id !== 'm_humano') });
-  const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}(e?s)?\\b`);
+  const palabra = (k) => new RegExp(`\\b${norm(k).replace(/[+%]/g, '\\$&')}${/\*$/.test(k) ? '\\w*' : '(e?s)?'}\\b`); // «devol*»: devolver, devolución, devolvéis…
   const casa = (k, t) => k.split('+').every((x) => palabra(x.trim()).test(t)); // «a+b»: tienen que salir las dos
-  function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t)) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
+  // está dando sus datos (correo o teléfono) o comprando, no preguntando qué se hace con ellos
+  const daDatos = (t) => /\b(\d{9}|\d{3} \d{3} \d{3}|\d{3} \d{2} \d{2} \d{2})\b/.test(t) && !/\b(borr\w*|elimin\w*|baja|guard\w*|vend\w*|us[ao]is|proteccion|rgpd|privacidad)\b/.test(t);
+  const compraYa = (t) => /\b(quiero|quisiera|querria|me gustaria|necesito) (comprar\w*|pedir\w*|encargar\w*|llevarme|hacer un pedido)\b/.test(t);
+  function mejorFaq(t) { let m = null, pts = 0; for (const q of C.bot.faqs) for (const k of q.claves) if (casa(k, t) && !(k === 'mis datos' && (daDatos(t) || compraYa(t) || /\bmis datos (son )?[a-z]+ [a-z]+ \d/.test(t)))) { const v = norm(k).length + (k.includes('+') ? 8 : 0) + (q.prio ? 100 : 0); if (v > pts) { m = q; pts = v; } } return m; }
   let frecCache = null, frecDe = null;
   const frecClave = () => { if (frecDe !== C.productos) { frecCache = {}; for (const p of C.productos) for (const k of new Set((p.claves || []).map(norm))) frecCache[k] = (frecCache[k] || 0) + 1; frecDe = C.productos; } return frecCache; };
   function buscarProducto(t) {
@@ -777,14 +872,40 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const todos = C.productos.filter((p) => p.cat === cat.id); const l = todos.slice(0, 7);
     return { accion: { miraCat: cat.id }, ...B(`*${cat.nombre}*\n${l.map(linea).join('\n')}${todos.length > l.length ? `\n…y ${todos.length - l.length} más en la web.` : ''}\n\nDime cuál te interesa.`, [[`web_${cat.id}`, `Ver ${cat.nombre.toLowerCase()} en la web`]]) };
   }
+  // qué viene ahora, para no dejar a nadie con un «Pagado» a secas
+  const ahoraToca = (p) => (p.desiste ? `Nos has pedido desistir de esta compra el ${fechaCorta(p.desiste.ts)}: el equipo te escribe por correo con lo que toca hacer.` : p.servicio && p.estado !== 'anulado' ? 'El equipo te escribe para preparar tu plan.' : ({
+    pendiente: p.pago === 'transferencia' ? 'En cuanto veamos la transferencia, lo preparamos.' : 'Está pendiente de pago.', pagado: p.envio === 'tienda' ? 'Lo estamos preparando: te avisamos cuando puedas recogerlo.' : `Lo estamos preparando y sale con ${C.envio.empresa}.`, preparado: p.envio === 'tienda' ? 'Ya está montado: te avisamos en cuanto puedas recogerlo.' : 'Ya está montado y sale muy pronto.',
+    enviado: `Va con ${C.envio.empresa}; suele tardar ${C.envio.plazo}.`, listo: `Te espera en ${C.direccion}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.`, entregado: 'Ya lo tienes. Si algo no está bien, dímelo.', anulado: 'Si lo habías pagado, te devolvemos el importe por el mismo medio de pago.' }[p.estado] || ''));
+  const contactoTxt = () => [C.telefono && `llama al *${C.telefono}*`, C.email && `escribe a *${C.email}*`].filter(Boolean).join(' o ');
+  const ANULA = /\b(cancel(a|o|ar|arlo|arla|arlos|arlas|ame|alo|en|ad|eis|acion)|anul(a|o|ar|arlo|arla|arlos|arlas|ame|alo|en|ad|eis|acion)|ya no (lo|la|los|las) quiero|me (he|e) arrepentid[oa]|me arrepiento)\b/;
+  const DEVUELVE = /\b(devolver\w*|devuelv\w*|devolucion\w*|devolv\w*|reembols\w*|desist\w*)\b/;
+  // el asistente no anula nada: explica cómo se hace, según por dónde va el pedido
+  function comoAnular(p) {
+    if (p.estado === 'anulado') return 'No tienes que hacer nada más.'; if (p.desiste) return '';
+    const pulsa = 'pulsa *«Desistir del contrato aquí»*, al pie de la web, con este número y el correo de la compra'; const dinero = p.estado === 'pendiente' || porCobrar(p) ? 'Como no lo has pagado, no tienes que pagar nada.' : 'Te devolvemos lo pagado por el mismo medio de pago, en un máximo de 14 días.';
+    if (p.estado === 'entregado') return `Para devolverlo tienes *14 días* desde que lo recibiste${C.categorias.some((c) => c.id === 'ropa') ? ' (la ropa, sin usar y con etiqueta)' : ''}, y lo que va precintado, sin abrir: ${pulsa}. ${dinero} El porte de vuelta lo pagas tú, salvo que el fallo sea nuestro.`;
+    if (p.estado === 'enviado') return `Ya ha salido, así que no se puede parar por aquí. Cuando te llegue tienes *14 días* para devolverlo, con el precinto sin abrir: ${pulsa}. ${dinero}`;
+    return `*Para anularlo* estás a tiempo, porque aún no ${p.servicio ? 'se te ha entregado' : 'ha salido'}: ${pulsa}; te llega el acuse al momento. ${dinero}${contactoTxt() ? ` Si prefieres hablarlo, ${contactoTxt()}.` : ''}`;
+  }
   function estadoDe(t, queja = false) {
+    const anula = ANULA.test(norm(t)) || DEVUELVE.test(norm(t));
+    const nums = [...new Set([...t.toUpperCase().matchAll(new RegExp(`\\b${C.prefijo}[- ]?(\\d{3,6})((?:(?:\\s*,\\s*|\\s+(?:Y|E|O)\\s+)(?:EL\\s+)?\\d{3,6}\\b(?!\\s*(?:€|EUR|G|KG|ML)))*)`, 'g'))].flatMap((x) => [x[1], ...(x[2].match(/\d{3,6}/g) || [])]).map((x) => `${C.prefijo}-${x}`))];
+    if (nums.length > 1) { // «¿cómo van mis pedidos AJ-1222 y AJ-1229?»: se contesta por todos, no solo por el primero
+      const mios = nums.map((id) => E.pedidos.find((p) => p.id === id && p.cliente.canal === canalAct)).filter(Boolean).slice(0, 5); const resto = nums.filter((id) => !mios.some((p) => p.id === id)).slice(0, 5);
+      return B([...mios.map((p) => `*${p.id}* · ${fechaCorta(p.ts)} · ${euro(p.total)} · *${nombreEstado(p)}*${porCobrar(p) ? ` (pagas ${cuandoPaga(p)})` : ''}${p.seguimiento ? ` (${p.seguimiento})` : ''}. ${ahoraToca(p)}${anula ? ` ${comoAnular(p)}` : ''}`),
+        resto.length ? `De ${resto.map((x) => `*${x}*`).join(' y ')} no veo nada hecho desde aquí, y por seguridad los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos*, con la cuenta de la compra, o en su correo de confirmación.${anula ? ' Para anularlo, pulsa *«Desistir del contrato aquí»*, al pie de la web, con ese número y el correo de la compra.' : ''}` : ''].filter(Boolean).join('\n\n'));
+    }
     const m = t.toUpperCase().match(new RegExp(`${C.prefijo}[- ]?(\\d{3,6})`));
     const ped = m ? E.pedidos.find((p) => p.id === `${C.prefijo}-${m[1]}`) : E.pedidos.find((p) => p.cliente.canal === canalAct);
     const ses = (E.sesion[canalAct] ||= {});
-    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número: viene en el correo de confirmación y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*. Si lo has revisado y sigue sin salir, pulsa «Hablar con nosotros» o llama al *${C.telefono || ''}* y lo buscamos.`, [['m_humano', 'Hablar con nosotros']]); }
+    if (API && m && !ped) { // con servidor aquí solo llegan los pedidos de este aparato o de su cuenta: que no esté no significa que no exista
+      const num = `${C.prefijo}-${m[1]}`; ses.pedidoConsultado = num; const llama = `${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}`;
+      return B(`${queja ? 'Lo siento 😕 ' : ''}Desde aquí no puedo ver el pedido *${num}*: por seguridad, solo se enseña en el aparato donde se hizo o con la cuenta de la compra 🔒\n\n${queja ? `Para que lo reclamemos, ${llama} con ese número. Mientras, su estado está` : 'Lo tienes'} en el correo de confirmación (botón «Ver mi pedido») y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*.${queja ? '' : ` Para cambiarlo o cancelarlo, ${llama} con ese número.`}`, [['m_humano', 'Hablar con nosotros']]);
+    }
+    if (m && !ped) { aviso('humano', `Preguntan por el pedido ${C.prefijo}-${m[1]}, que no existe en el sistema.`); ses.pendiente = 'buscar tu pedido'; return B(`No encuentro el pedido *${C.prefijo}-${m[1]}* 🤔 Revisa el número: viene en el correo de confirmación y, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*. Si lo has revisado y sigue sin salir, ${contactoTxt() || 'pregunta en la tienda'} y lo buscamos.`); }
     if (m && ped.cliente.canal !== canalAct) { // el número solo no basta: los detalles se dan desde el contacto que hizo el pedido
       aviso('humano', `Preguntan por el pedido ${ped.id} desde otro número. Comprobar quién es antes de dar datos.`); ses.pedidoConsultado = ped.id;
-      return B(`Por seguridad, los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos* (con la cuenta de la compra) o en el correo de confirmación. Si necesitas cambiar algo, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número *${ped.id}*.`, [['m_cat', 'Ver productos']]);
+      return B(`Por seguridad, los detalles de un pedido solo los doy a quien lo hizo 🔒 Míralo en *Mi cuenta › Mis pedidos* (con la cuenta de la compra) o en el correo de confirmación. ${anula ? 'Para anularlo, pulsa *«Desistir del contrato aquí»*, al pie de la web, con ese número y el correo de la compra. Si prefieres hablarlo' : 'Si necesitas cambiar algo'}, ${contactoTxt()} con el número *${ped.id}*.`, [['m_cat', 'Ver productos']]);
     }
     if (!ped && ses.pedidoConsultado) { if (queja) aviso('humano', `Reclamación: dicen que el pedido ${ses.pedidoConsultado} no ha llegado (consultado desde otro número).`); return B(`${queja ? 'Lo siento 😕 ' : ''}El estado de *${ses.pedidoConsultado}* lo ves en *Mi cuenta › Mis pedidos* o en el correo de confirmación. ${queja ? 'Si no te ha llegado y han pasado más de 2 días laborables desde que salió, ' : 'Si necesitas algo de ese pedido, '}${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con su número.`); }
     if (!ped) {
@@ -793,7 +914,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       return B(`${queja ? 'Vaya, lo siento 😕 Vamos a mirarlo ya. ' : ''}Dime el número de tu pedido (empieza por *${C.prefijo}-*, viene en el correo de confirmación) y te digo cómo va. Si no lo tienes a mano, búscalo en el correo de confirmación (asunto «Tu pedido ${C.prefijo}-…») o, si compraste con tu cuenta, en *Mi cuenta › Mis pedidos*.`, queja ? [['m_humano', 'Hablar con nosotros']] : []);
     }
     if (queja) aviso('humano', `Reclamación: el cliente dice que el pedido ${ped.id} no ha llegado.`);
-    return B(`${queja ? 'Siento el retraso 😕 Así está tu pedido:\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${l.cant} × ${prodCfg(l.id)?.nombre}`).join('\n')}\nTotal: ${euro(ped.total)} · ${PAGOS[ped.pago]}\n*${ped.estado === 'anulado' ? 'Pedido anulado' : 'Pedido realizado'}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${ped.estado === 'pendiente' ? '\nEn cuanto veamos la transferencia, sale.' : ''}${queja ? `\nSi ya salió hace más de 2 días laborables, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número del pedido.` : ''}`);
+    return B(`${queja ? 'Siento el retraso 😕 Así está tu pedido:\n' : ''}Pedido *${ped.id}* · ${fechaCorta(ped.ts)}\n${ped.lineas.map((l) => `• ${nombreLinea(l)}`).join('\n')}\nTotal: ${euro(ped.total)} · ${nombrePago(ped)}${porCobrar(ped) ? ` (pagas ${cuandoPaga(ped)})` : ''}\n*${ped.estado === 'anulado' ? 'Pedido anulado' : ped.desiste ? 'Has desistido' : 'Pedido realizado'}*${ped.seguimiento ? ` (${ped.seguimiento})` : ''}${anula && comoAnular(ped) ? `\n${comoAnular(ped)}` : ped.desiste || ped.estado === 'anulado' ? `\n${ahoraToca(ped)}` : ped.estado === 'pendiente' ? `\n${ped.pago === 'transferencia' ? 'En cuanto veamos la transferencia, sale.' : 'Está pendiente de pago.'}` : ''}${queja ? `\nSi ya salió hace más de 2 días laborables, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''} con el número del pedido.` : ''}`);
   }
   // ---------------------------------------------------------------- búsqueda tolerante a errores y filtros (marca, sabor, precio, ofertas)
   let vocCache = null, vocDe = null;
@@ -869,7 +990,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     let mejor = null; let palabraMejor = '';
     for (const w of t.split(' ')) {
       if (w.length < 5 || COMUNES.has(w) || evita.has(w)) continue;
-      const l = C.productos.filter((p) => norm(p.nombre).split(' ').some((x) => x === w || x === `${w}s` || `${x}s` === w));
+      let l = C.productos.filter((p) => norm(p.nombre).split(' ').some((x) => x === w || x === `${w}s` || `${x}s` === w));
+      if (l.length > 1 && !/\bpacks?\b/.test(t)) { const sueltos = l.filter((p) => !/^pack\b/.test(norm(p.nombre))); if (sueltos.length) l = sueltos; } // «3 shakers» es el shaker, no el pack que lo lleva
       if (l.length && l.length <= 4 && (!mejor || l.length < mejor.length)) { mejor = l; palabraMejor = w; }
     }
     // «qué gainer tenéis»: si la palabra es el nombre de una categoría más completa, se enseña la categoría entera
@@ -909,7 +1031,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   // «¿cuánto la de chocolate?», «y en cápsulas?», «la más barata», «el segundo», «apártamela», «pillo 2»: se refiere a esa lista
   const sing = (w) => w.replace(/(es|s)$/, '');
   const PALABRAS_VACIAS = new Set('y de en el la lo los las un una unos unas sabor sabores pues vale ok entonces quiero me mejor porfa esa ese esas esos esta este cual cuanto cuesta cuestan vale sale precio la de el de que tal hay teneis tienes tenes algo alguno alguna otro otra mas muy no si pero tambien'.split(' '));
-  function recuerdaLista(s, l) { s.lista = l.slice(0, 40).map((x) => x.id); s.ultimo = 'lista'; s.listaTs = Date.now(); }
+  const hablaDeUno = (s) => s.ultimo === 'prod' || (s.ultimo === 'lista' && (s.lista || []).length === 1 && s.lista[0] === s.prod); // una lista de uno es «ese producto»: «añádelo» y «me llevo dos» saben cuál
+  function recuerdaLista(s, l) { s.lista = l.slice(0, 40).map((x) => x.id); s.ultimo = 'lista'; if (l.length === 1) s.prod = l[0].id; s.listaTs = Date.now(); }
   function eligeDe(l, t) { // «el primero», «la 2», «el último», «la de 22 euros» «el de 60 cápsulas»
     if (/\b(el|la) (mas )?(grande|gordo|pequen[oa]|chic[oa])\b/.test(t) && !l.some((x) => x.cat === 'ropa')) { const ct = l.filter((x) => medida(x)?.g); if (ct.length >= 2) { const peq = /pequen|chic/.test(t); const ord2 = [...ct].sort((a, b) => peq ? medida(a).g - medida(b).g : medida(b).g - medida(a).g); if (medida(ord2[0]).g !== medida(ord2[1]).g) return ord2[0]; } } /* «me quedo con el grande» (C1097) */
     { const mt = t.match(/\bde (\d{1,4})\s*(capsulas?|caps|perlas|comprimidos?|tabletas?|gramos|gr|g|kg|ml|viales?|servicios?)\b/); if (mt) { const c = l.filter((x) => new RegExp(`\\b${mt[1]}\\s*(${mt[2].slice(0, 3)}|caps|perlas|comp|g\\b|gr|kg|ml|vial|serv)`, 'i').test(norm(`${x.nombre} ${x.detalle || ''}`))); if (c.length === 1) return c[0]; } }
@@ -986,7 +1109,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   function ejemplosChat(t) { const c = categoriaEnTexto(t || ''); const pv = POSVENTA.test(t || ''); const l = [...(c && !pv ? [`¿Qué ${c.nombre.toLowerCase()} me recomiendas?`] : []), ...(pv ? ['¿Cómo va mi pedido?', '¿Cómo hago una devolución?', ...(C.cuentas ? ['He olvidado mi contraseña'] : []), '¿Cómo contacto con vosotros?'] : EJEMPLOS)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4); return [...l.map((x) => [`di_${x}`, x]), ['m_cat', 'Ver productos']]; }
   const alCarroTxt = (p, cant, v) => `🛒 Añadido a tu carrito: ${cant > 1 ? `${cant} × ` : ''}*${p.nombre}*${v ? ` (${v})` : ''} · ${euro(p.precio * cant)}. Cuando quieras, abre el carrito (arriba) y pulsa «Tramitar pedido».`;
   function responder(ent) {
-    const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || (canalAct === 'web' ? 'Cliente de la web' : 'Cliente de WhatsApp'), tel: s.tel || per.tel || (/^\+?\d{9,15}$/.test(canalAct) ? canalAct : ''), canal: canalAct };
+    const s = (E.sesion[canalAct] ||= {}); const per = (C.personas || {})[canalAct] || {}; const yo = { nombre: s.nombre || per.nombre || (/^web(-|$)/.test(canalAct) ? 'Cliente de la web' : 'Cliente de WhatsApp'), tel: s.tel || per.tel || (/^\+?\d{9,15}$/.test(canalAct) ? canalAct : ''), canal: canalAct };
     if (ent.id) {
       const id = ent.id;
       if (id === 'm_cat') return catalogo();
@@ -1010,13 +1133,16 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       if (id.startsWith('ap_')) {
         const p = prodCfg(id.slice(3)); if (p?.servicio && C.serviciosWhatsapp) { guardar(); return B(`*${p.nombre}* no se aparta ni se compra en la web: se habla con Chechu por WhatsApp (*${C.serviciosWhatsapp}*) y te cuenta cómo funciona. En la ficha del plan tienes el botón «Preguntar por WhatsApp».`); } if (!p || stock(p.id) <= 0) return p ? ficha(p) : menu();
         if ((s.cant || 1) > stock(p.id)) { const hay = stock(p.id); const pidio = s.cant; s.cant = hay; guardar(); return B(`Me pides ${pidio}, pero de *${p.nombre}* solo quedan *${hay}*. ¿Te aparto las ${hay}?${pidio > 10 ? ' Para cantidades grandes, el equipo también puede pedir más al proveedor.' : ''}`, [[`ap_${p.id}`, `Sí, apartar ${hay}`], ['m_humano', 'Hablar con el equipo']]); }
+        if (/^web-/.test(canalAct)) { // en la tienda no se sabe quién es: un apartado sin nombre ni teléfono no le sirve a nadie (y cualquiera podría vaciar el stock). Va al carrito, a recoger y pagar en la tienda
+          const n = s.cant || 1; if (p.variantes && s.sabor?.id !== p.id) { s.prod = p.id; s.pideCarro = p.id; s.pideCant = s.cant || 1; guardar(); return B(`Claro. ¿En qué ${p.variantes.nombre.toLowerCase()}? ${p.variantes.opciones.filter((o) => !(p.variantes.agotadas || []).includes(o)).join(', ')}. Dímelo y te lo dejo en el carrito para recogerlo en la tienda.`); }
+          const v = s.sabor?.id === p.id ? s.sabor.var : ''; s.prod = p.id; s.cant = 1; guardar(); return { accion: { carro: { id: p.id, cant: n, var: v } }, ...B(`🛒 Te lo he puesto en el carrito: ${n > 1 ? `${n} × ` : ''}*${p.nombre}*${v ? ` (${v})` : ''} · ${euro(p.precio * n)}.\nPara que te lo guardemos, pulsa «Tramitar pedido» y elige *Recogida en tienda* y *Pago en la tienda*: no pagas nada ahora y así sabemos a nombre de quién está.\n📍 ${C.direccion}`) }; }
         if ((s.cant || 1) > 10) { aviso('humano', `Quiere apartar ${s.cant} × ${p.nombre}`); }
         const ya = E.pedidos.find((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado) && x.lineas.some((l) => l.id === p.id) && Date.now() - x.ts < 48 * 3600e3);
         if (ya) { s.apartado = ya.id; s.prod = p.id; return B(`Ya lo tienes apartado 👍 Pedido *${ya.id}*: ${ya.lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre}`).join(', ')}. Te lo guardamos hasta el ${new Date(ya.ts + 48 * 3600e3).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}.`, [['m_pedido', 'Mi pedido'], [`can_${ya.id}`, 'Cancelar el apartado']]); }
         const ped = crearPedido({ origen: 'whatsapp', cliente: yo, lineas: [{ id: p.id, cant: Math.min(s.cant || 1, stock(p.id)), precio: p.precio, ...(s.sabor?.id === p.id ? { var: s.sabor.var } : {}) }], envio: 'tienda', pago: 'tienda' });
         if (!ped) return B(`Vaya, *${p.nombre}* se acaba de agotar 😕 ¿Te aviso cuando vuelva?`, [[`esp_${p.id}`, 'Avísame cuando llegue']]);
         s.cant = 1; s.apartado = ped.id; s.prod = p.id; delete s.sabor;
-        return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre}${ped.lineas[0].var ? ` (${ped.lineas[0].var})` : ''} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.${s.apartaTarde ? `\nOjo: el apartado dura 48 h. Si vas a venir más tarde, llámanos al *${C.telefono}* y lo hablamos.` : ''}\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando'], [`can_${ped.id}`, 'Cancelar el apartado']]);
+        return B(`✅ *Apartado* · pedido *${ped.id}*\n${ped.lineas[0].cant} × ${p.nombre}${ped.lineas[0].var ? ` (${ped.lineas[0].var})` : ''} · ${euro(ped.total)}\nTe lo guardamos 48 h. Pagas al recogerlo.${faltaElegir(ped.lineas[0]) ? ` Allí eliges ${faltaElegir(ped.lineas[0])}.` : ''}${s.apartaTarde ? `\nOjo: el apartado dura 48 h. Si vas a venir más tarde, llámanos al *${C.telefono}* y lo hablamos.` : ''}\n📍 ${C.direccion}`, [['m_pedido', 'Mi pedido'], ['m_cat', 'Seguir mirando'], [`can_${ped.id}`, 'Cancelar el apartado']]);
       }
       if (id.startsWith('can_')) { // el cliente cancela su propio apartado (solo los suyos y sin recoger)
         const ped = E.pedidos.find((x) => x.id === id.slice(4) && x.cliente.canal === canalAct && x.envio === 'tienda' && ['listo', 'pendiente'].includes(x.estado));
@@ -1044,7 +1170,9 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     }
     { const gritando = String(crudo).replace(/[^A-Za-zÑñ]/g, '').length > 12 && crudo === String(crudo).toUpperCase();
       const cod = (crudo.match(/\b([A-ZÑ][A-ZÑ0-9-]{3,19})\b/g) || []).filter((x) => /\d/.test(x) || (x.length >= 6 && !gritando)).find((x) => !new RegExp(`^${C.prefijo}-\\d+$`).test(x) && !prodCfg(x) && !/^(AJ7|MRW|IVA|DNI|NIE|CIF|NIF|IBAN|CVV|EAA|BCAA|ZMA|HMB|CLA|MCT|GABA|PDF|WHEY|ISO|VEGAN)$/.test(x));
-      if (cod && /\b(cupon\w*|codigo\w*|descuento\w*|pongo|meto|aplic\w*|vale|funciona|da error)\b/.test(norm(crudo))) { const c = cupones().find((x) => x.codigo.toUpperCase() === cod.toUpperCase());
+      if (cod && /\b(cupon\w*|codigo\w*|descuento\w*|pongo|meto|aplic\w*|vale|funciona|da error)\b/.test(norm(crudo))) { const visto = vistos.get(normCod(cod)); const c = cupones().find((x) => x.codigo.toUpperCase() === cod.toUpperCase()) || (visto && !visto.error ? visto : null); const falla = /\b(no (me )?(funciona|va|deja|aplica|sale)|da error|no se aplica)\b/.test(norm(crudo));
+        if (API && !c && !falla) return visto ? B(`Con el código *${cod}* la tienda responde: «${visto.error}» 🙏 Si alguien te lo dio, dínoslo y lo revisamos.`, [['m_humano', 'Hablar con nosotros']]) : B(`Para saber si el código *${cod}* vale en tu compra, pruébalo en el carrito 🏷️ Debajo de los productos está «¿Tienes un código de descuento?»: lo escribes, pulsas «Aplicar» y ves al momento cuánto te ahorras. Va uno por pedido y no se suma a lo que ya está rebajado.`); // con servidor la lista de códigos no llega aquí: decir «no existe» era falso
+        if (API && !c) { /* «no me funciona»: siguen los motivos habituales */ } else
         if (!c || !c.activo) return B(`El código *${cod}* no ${c ? 'está activo ahora mismo' : 'existe en la tienda'}, así que la bolsa no lo aceptará 🙏 ${C.instagram?.length ? `Los códigos vigentes se publican en Instagram (@${C.instagram[0].u}). ` : ''}Si alguien te lo dio, dínoslo y lo revisamos.`, [['m_humano', 'Hablar con nosotros']]);
         if (!/\b(no (me )?(funciona|va|deja|aplica|sale)|da error|no se aplica)\b/.test(norm(crudo))) return B(`El código *${c.codigo}* está activo${c.pct ? `: *${c.pct} %* de descuento` : ''}. Escríbelo en la bolsa antes de pagar (uno por pedido; no se suma a productos ya rebajados).`); } } // si está activo y «no funciona», sigue la respuesta de los motivos habituales
     const enIngles = /\b(do you|are you|opening hours|refund|return policy|discount code|how much|shipping|ship|please|thanks|hello|hi|price|have you got|is there|what is|i want|i need)\b/i.test(crudo) && !/\b(hola|teneis|tienes|cuanto|quiero|gracias|por favor|envio|precio|de|la|el|los|las|con|que|para|es|y|me|mi|un|una|lo)\b/i.test(norm(crudo));
@@ -1061,7 +1189,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       [/\b(xq|pq|porq|xk)\b/g, 'porque'], [/\b(tb|tmb|tbn)\b/g, 'tambien'], [/\b(xfa|porfa|xfavor)\b/g, 'por favor'], [/\b(k|q|ke)\b/g, 'que'], [/\bkiero\b/g, 'quiero'], [/\baber\b/g, 'a ver'], [/\btng\b/g, 'tengo'], [/\bd\b(?= [a-z])/g, 'de'], [/\bx\b(?= [a-z])/g, 'por'],
       [/\b(la |el |de )?crea\b/g, '$1creatina'], [/\b(proteina )?de suero\b/g, 'whey'], [/\b(el|un|algun|del) pre\b/g, '$1 preentreno'], [/\bpre ?workout\b/g, 'preentreno'],
       [/\b(estar|ponerme|quiero estar|quedarme) (mazado|mazada|tocho|tocha|fuerte)\b/g, 'ganar musculo'], [/\bmazarme\b/g, 'ganar musculo'], [/\b(bulk|bulking|hacer volumen|etapa de volumen|en volumen|volumen)\b/g, 'ganar masa'],
-      [/\b(cutting|cut|secarme|marcarme|definirme)\b/g, 'definir'], [/\b(mas|dar|el|buen) pump\b/g, '$1 congestion preentreno'],
+      [/\b(cutting|cut|secarme|marcarme|definirme)\b/g, 'definir'], [/\b(mas|dar|el|buen) pump\b/g, '$1 congestion preentreno'], [/\bque (significan?|quieren? decir)( (la palabra|la sigla|las siglas|eso de|lo de))?\b/g, 'que es'],
     ].reduce((y, [a, b]) => y.replace(a, b), x);
     let base = jerga(norm(crudo2));
     { // «pedido 4521» sin el prefijo de la tienda
@@ -1092,12 +1220,13 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       if (corta && /\b(la|el) otr[oa]\b/.test(base) && ult && (s.cmp || []).length >= 2) { const o = (s.cmp || []).map(prodCfg).filter(Boolean).find((x) => x.id !== ult.id); if (o) base += ` ${norm(o.nombre)}`; }
       else if (corta && !ult && lista.length >= 2 && /^(y )?(cuanto (vale|cuesta|cuestan|valen)|que precio tienen?|precios?)( esas?| esos?)?$/.test(base)) return B(`Los precios:\n${lista.slice(0, 6).map((x) => `• ${x.nombre}: ${euro(x.precio)}${x.antes ? ` (antes ${euro(x.antes)})` : ''}`).join('\n')}`, lista.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre]));
       else if (corta && ult && /^(y )?(cuanto (vale|cuesta)|que precio tiene|precio|a cuanto (sale|esta))( esa| ese| eso)?$/.test(base)) return B(`*${ult.nombre}*: ${euro(ult.precio)}${porKg(ult) ? ` · ${porKg(ult).toFixed(2).replace('.', ',')} €/kg` : ''} · ${stock(ult.id) > 0 ? 'en stock' : 'agotado ahora mismo'}`, stock(ult.id) > 0 ? [[`pq_${ult.id}`, 'Más dudas de este']] : [[`esp_${ult.id}`, 'Avísame cuando llegue']]);
-      else if (corta && ult && /\b(esa|ese|esta|este|eso|la de antes|el de antes|lo de antes|cuanto vale|cuanto cuesta|que precio|precio|me lo llevo|lo quiero|la quiero)\b/.test(base) && !buscarProducto(base) && !categoriaEnTexto(base)) base += ` ${norm(ult.nombre)}`;
+      else if (corta && ult && !/\b(envio|envios|portes|gastos|recogerlo|recogida)\b/.test(base) && /\b(esa|ese|esta|este|eso|la de antes|el de antes|lo de antes|cuanto vale|cuanto cuesta|que precio|precio|me lo llevo|lo quiero|la quiero)\b/.test(base) && !buscarProducto(base) && !categoriaEnTexto(base)) base += ` ${norm(ult.nombre)}`;
     }
     { const tm = base.match(/\b(\d+(?:[.,]\d+)?) ?(kg|kilos?|g|gr|gramos)\b/); const tipo = /\b(whey|proteina\w*|isolate|iso)\b/.test(base) ? 30 : /\bcreatina\b/.test(base) ? 5 : 0;
       if (tm && tipo && /\b(dura\w*|durar|me da para)\b/.test(base) && !buscarProducto(base)) { const g = /^k/.test(tm[2]) ? parseFloat(tm[1].replace(',', '.')) * 1000 : parseFloat(tm[1].replace(',', '.')); const n = porDiaDe(base); const tomas = Math.floor(g / tipo); const dias = Math.floor(tomas / n);
         if (tomas > 0) return B(`Un bote de ${tm[1]} ${tm[2]} de ${tipo === 30 ? 'proteína, a unos 30 g por toma,' : 'creatina, a 5 g al día,'} son unas *${tomas} tomas*: con ${n === 1 ? 'una' : n} al día te dura unos *${dias >= 60 ? `${Math.round(dias / 30)} meses` : `${dias} días`}*. Cada producto marca su toma en la etiqueta; si me dices cuál es, lo calculo con el suyo.`); } }
     const t = corrige(base.replace(/\bapt([oa]s?)\b/g, 'adecuad$1'), new Set(norm([...(crudo.match(/[^ ]{1,64}@[^ ]{1,99}|https?:[^ ]+|www[.][^ ]+/g) || []), ...propios].join(' ')).split(' ')));
+    { const pn = !s.delicado && [base, t].map((x) => C.productos.find((p) => !p.oculto && norm(p.nombre) === x)).find(Boolean); if (pn) { s.prod = pn.id; s.cat = pn.cat; s.ultimo = 'prod'; s.cant = 1; guardar(); return ficha(pn); } } // el nombre completo, tal cual: su ficha («Camiseta … CLUB Negra» no es el sorteo; «Cafeína 120 Cápsulas» no es una dosis)
     if (!t) { const c = String(ent.texto || '');
       if (/[👍👌🙏💪✅😊🙂😀😁👏]/u.test(c)) return B('👍 ¿Te ayudo con algo más?', [['m_cat', 'Ver productos']]);
       if (/[😡😠🤬😤👎]/u.test(c)) return B('Siento que algo no vaya bien 🙏 Cuéntame qué ha pasado y te ayudo.', [['m_pedido', 'Mi pedido']]);
@@ -1114,12 +1243,14 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const hipotetica = /\b(me puede dar|me podria dar|puede dar|puede provocar|podria provocar|es seguro|es segura|cuanto es seguro)\b/.test(tSalud) && !/\b(ahora|me esta dando|estoy con|me ha dado|me dio|me pasa|noto|siento|me da|me dan|me provoca|tengo|he tenido)\b/.test(tSalud); /* «¿me puede dar taquicardia?» es una duda, no una urgencia */
     const yaCurado = /\b(me (dieron|han dado|dio) el alta|ya tengo el alta|con el alta|alta medica|ya (estoy|esta) (curad|recuperad)\w*|ya me (recupere|he recuperado|cure)|ya curad\w*|ya recuperad\w*)\b/.test(tSalud) && !/\b(me sigue|sigue doliendo|sigo con|todavia|aun me|pero me duele|me vuelve a doler)\b/.test(tSalud); /* «me operé hace un año, ya tengo el alta»: no es un problema de salud abierto */
     const cuidado = (C.bot.cuidado || []).find((f) => !(f.motivo === 'urgente' && hipotetica) && !(f.menor && edad >= 18) && !(yaCurado && !f.motivo) && f.claves.some((k) => casa(k, tSalud))) || (edad >= 8 && edad <= 17 && !/hace \d+ anos/.test(t) ? (C.bot.cuidado || []).find((f) => f.menor) : null);
-    if (cuidado) { s.delicado = cuidado.motivo || 'salud'; s.delicadoTs = Date.now(); { const pn = buscarProducto(t); if (pn) s.prod = pn.id; /* «¿cuánto cuesta?» después sabe de cuál habla */ } guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); return B(cuidado.texto, [['m_humano', 'Hablar con nosotros']]); }
+    if (cuidado) { s.delicado = cuidado.motivo || 'salud'; s.delicadoTs = Date.now(); { const pn = buscarProducto(t); if (pn) s.prod = pn.id; /* «¿cuánto cuesta?» después sabe de cuál habla */ } guardar(); aviso('humano', `Consulta delicada en el chat: «${ent.texto}»`); /* si además pide una persona, se le dice cómo: antes se le repetía lo mismo */ const pidePersona = /\b(una persona|alguien de la tienda|un humano|dependiente|el equipo)\b/.test(t) && (C.telefono || C.email); return B(`${cuidado.texto}${pidePersona ? `\n\nPara que te lo mire una persona de la tienda, ${C.telefono ? `llama al *${C.telefono}*` : ''}${C.telefono && C.email ? ' o ' : ''}${C.email ? `escribe a *${C.email}*` : ''}${C.horarioTexto ? ` (${C.horarioTexto})` : ''}.` : ''}`, [['m_humano', 'Hablar con nosotros']]); }
     const noRecomiendo = () => {
       if (s.delicado === 'menor de edad') {
         if (/\b(quemador\w*|pre ?entreno\w*|preentreno\w*|pre workout|cafeina|estimulante\w*|termogenic\w*|energetic\w*|bebida\w* energetic\w*)\b/.test(t)) return B('No 🙅 A menores *nunca* les recomendamos pre-entrenos, quemadores ni nada con cafeína o estimulantes: a tu edad pueden afectar al corazón y al sueño. Lo que de verdad funciona es entrenar con constancia, comer bien y dormir. Si quieres, el equipo te orienta con tus padres delante.', [['m_humano', 'Hablar con nosotros']]);
         if (/\b(padres|padre|madre|mis viejos|tutor\w*)\b/.test(t)) return B('Sí: siendo menor, lo mejor es que tus padres lo sepan y que lo veáis con el pediatra o el médico de cabecera antes de tomar nada. Si os apetece, podéis venir juntos a la tienda o escribirnos y os orientamos.', [['m_humano', 'Hablar con nosotros']]);
       }
+      { const cosa = s.delicado === 'salud' && /\b(teneis|tienes|tienen|hay|vendeis)\b/.test(t) && t.split(' ').find((w) => w.length >= 5 && !COMUNES.has(w) && !marcasTienda().some((x) => norm(x).split(' ').includes(w)) && C.productos.some((x) => !x.servicio && !x.oculto && norm(x.nombre).split(' ').includes(w)));
+        if (cosa) { guardar(); return B(`Sí, en la tienda hay productos de *${cosa === 'colageno' ? 'colágeno' : cosa}*: los ves escribiéndolo en el buscador. Si te conviene tomarlo con lo que me cuentas, eso tiene que decírtelo tu médico o tu farmacéutico, no yo 🙏`); } }
       if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Sigue preguntando por productos tras una consulta delicada (${s.delicado}): «${ent.texto}»`); } guardar(); return B(C.bot.delicado || 'Por lo que me has contado, prefiero no recomendarte productos por este chat 🙏 Eso tiene que verlo antes tu médico, y el equipo ya tiene tu consulta para orientarte después.', [['m_humano', 'Hablar con nosotros']]); };
     if (s.delicado === 'menor de edad' && /\b(padres|padre|madre|mis viejos|tutor\w*|quemador\w*|pre ?entreno\w*|preentreno\w*|cafeina|estimulante\w*)\b/.test(t)) return noRecomiendo();
     if (s.delicado === 'menor de edad' && /\b(tribulus|aspartic\w*|daa|testosteron\w*|hormon\w*|anabol\w*|prohormon\w*|maca|zma|cuanta proteina|cuantos gramos|cuantos cacitos|dosis|cacitos?|cuanto tomo)\b/.test(t)) { if (!s.avisoDelicado) { s.avisoDelicado = 1; aviso('humano', `Menor pregunta por algo hormonal o por dosis: «${ent.texto}»`); } guardar(); return B('A tu edad no te vamos a recomendar nada hormonal (tribulus, D-aspártico, «potenciadores de testosterona») ni dosis de suplementos 🙏 Lo que de verdad funciona es entrenar con constancia, comer bien (la proteína se cubre con la comida) y dormir. Si quieres, el equipo os orienta a ti y a tus padres, mejor con el pediatra o el médico.', [['m_humano', 'Hablar con nosotros']]); } /* menores: nada hormonal ni dosis */
@@ -1156,6 +1287,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     // 4) pedidos y reclamaciones
     const ordenApartar = /\b(apart\w*|reserv\w*)\b/.test(t) && !/\b(como|cuanto|cuantos|tiempo|dias|horas|hasta cuando|se puede|podeis|puedo)\b/.test(t); // «apártame ese»: es una orden, no una pregunta frecuente
     let faq = ordenApartar ? null : mejorFaq(t);
+    // deja sus datos para que le hagamos el pedido por el chat: se le dice dónde se compra (y que aquí no hace falta mandarlos)
+    if (!ordenApartar && daDatos(t) && /\b(calle|avda|avenida|plaza|paseo|bulevar|codigo postal)\b/.test(t) && !/\b(aj ?\d{3,}|mi pedido|avis\w+|factura|cambi\w+|al por mayor)\b/.test(t)) {
+      const pe = buscarProducto(t) || (['prod', 'var'].includes(s.ultimo) ? prodCfg(s.prod) : null); if (pe) { s.prod = pe.id; s.ultimo = 'prod'; } guardar();
+      return B(`Por el chat no hacemos pedidos, así que no hace falta que me mandes tus datos 🙂 Para comprar${pe ? ` *${pe.nombre}* (${euro(pe.precio)})` : ''}: pulsa «Añadir al carrito», abre el carrito (arriba) y dale a «Tramitar pedido». Ahí escribes tus datos y eliges envío a casa o recoger en la tienda, y cómo pagar${C.pagos.includes('reembolso') ? ' (también al recibirlo)' : ''}.`, pe && stock(pe.id) > 0 ? [[`ver_${pe.id}`, 'Ver el producto']] : undefined);
+    }
     if (C.bot.envios && /\b(cuanto tarda|cuantos dias tarda|cuando llega|cuando me llega|plazo de envio|tarda el envio|tarda en llegar)\b/.test(t) && /\benvi(o|os|ar|armelo|armela)\b/.test(t) && !/\b(reembolso|devolucion|devolver|bizum|transferencia|notar\w*|efecto)\b/.test(t) && !/\b(aj ?\d{3,}|mi pedido|mi paquete|el pedido que hice|ya he pedido|ya pedi|ya lo pedi|lo pedi)\b/.test(t)) { /* con su pedido ya hecho va al seguimiento, no al plazo general */ const pe = buscarProducto(t); if (pe) { s.prod = pe.id; s.ultimo = 'prod'; } guardar(); return B(`${pe ? `*${pe.nombre}*: ${euro(pe.precio)} · ${stock(pe.id) > 0 ? 'en stock' : 'agotado ahora'}.\n\n` : ''}${C.bot.envios}`); } /* «me llevo X, ¿cuánto tarda el envío?»: el plazo, no la explicación del producto */
     { const my = t.replace(/\b(dos|tres|cuatro|cinco|seis)\b/g, (w) => ({ dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 })[w]).match(/^(?:y |y si son |y si fueran |y si fuesen |y si pido |y con |y para )?(\d{1,3})(?: unidades| botes| uds)?\s*\??$/); const pu = s.totalDe && Date.now() - (s.totalTs || 0) < 15 * 60e3 && prodCfg(s.totalDe);
       const ltot = !pu && my && (s.totalLista || []).length && Date.now() - (s.totalTs || 0) < 15 * 60e3 ? s.totalLista.map(prodCfg).filter(Boolean) : null; if (ltot && Number(my[1]) >= 1) { const n = Number(my[1]); s.totalTs = Date.now(); guardar(); return B(`${n} unidades, según cuál elijas:\n${ltot.map((x) => `• *${x.nombre}*: ${n} × ${euro(x.precio)} = *${euro(n * x.precio)}*`).join('\n')}\nEl envío es gratis desde 29,90 € (si no, 5,50 €).`); } /* «¿y 3?» después de un total: recalcula (C0913) */
@@ -1188,7 +1324,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
         guardar(); return B(`Hay varios del mismo tamaño: ¿cuál de estos? ${lg.slice(0, 4).map((x) => `*${x.nombre}*`).join(', ')}.`); } }
     { const pn = buscarProducto(t); if (pn && !pn.servicio && !s.delicado && /\b(cuanto cuesta|cuanto vale|que precio|precio del|precio de la|a cuanto)\b/.test(t) && !/\b(envio|cupon|puntos|regalo|total|kilo|cada|mas barat\w*|mas car[oa]s?|pack|que la|que el|contiene|lleva)\b/.test(t)) { s.prod = pn.id; s.cat = pn.cat; s.ultimo = 'prod'; guardar(); return ficha(pn); } } /* «¿cuánto cuesta el shaker?»: su ficha, no el texto del regalo */
     { const pc = prodCfg(s.prod); /* «añádemelo al carrito» justo después de ver un producto */
-      if (pc && s.ultimo === 'prod' && /\b(anademel[oa]s?|anadel[oa]s?|anadirl[oa]|metemel[oa]|echamel[oa]|ponmel[oa])\b/.test(t) && !pc.servicio && stock(pc.id) > 0 && /^(web|app)/.test(canalAct)) { const n = s.cant || 1; if (pc.variantes && s.sabor?.id !== pc.id) { s.pideCarro = pc.id; guardar(); return B(`¿En qué ${pc.variantes.nombre.toLowerCase()} la quieres? ${pc.variantes.opciones.join(', ')}. Dímelo y la añado.`); } const v = s.sabor?.id === pc.id ? s.sabor.var : ''; guardar(); return { accion: { carro: { id: pc.id, cant: n, var: v } }, ...B(alCarroTxt(pc, n, v)) }; } }
+      if (pc && hablaDeUno(s) && /\b(anademel[oa]s?|anadel[oa]s?|anadirl[oa]|metemel[oa]|echamel[oa]|ponmel[oa])\b/.test(t) && !pc.servicio && stock(pc.id) > 0 && /^(web|app)/.test(canalAct)) { const n = s.cant || 1; if (pc.variantes && s.sabor?.id !== pc.id) { s.pideCarro = pc.id; s.pideCant = s.cant || 1; guardar(); return B(`¿En qué ${pc.variantes.nombre.toLowerCase()} la quieres? ${pc.variantes.opciones.join(', ')}. Dímelo y la añado.`); } const v = s.sabor?.id === pc.id ? s.sabor.var : ''; guardar(); return { accion: { carro: { id: pc.id, cant: n, var: v } }, ...B(alCarroTxt(pc, n, v)) }; } }
     { const pr = (t.match(/\b(sudader\w*|capucha|leggings?|mallas|pantalon\w*|chandal\w*|gorras?|calcetin\w*|sujetador\w*|chaqueta\w*)\b/) || [])[1]; /* una prenda que no hay: decirlo y enseñar la ropa que sí hay */
       const ropa = C.productos.filter((x) => x.cat === 'ropa' && !x.oculto); if (pr && ropa.length && !ropa.some((x) => norm(x.nombre).includes(pr.slice(0, 5)))) { const nom = pr.replace(/^(\w)/, (m) => m.toUpperCase()); guardar(); return B(`${/s$/.test(pr) ? nom : `${nom}s`.replace(/ns$/, 'nes').replace(/zs$/, 'ces')} no tenemos ahora mismo 😕 En ropa y accesorios hay:\n${ropa.filter((x) => stock(x.id) > 0).slice(0, 6).map((x) => `• *${x.nombre}*: ${euro(x.precio)}`).join('\n')}`); } }
     { const mt = t.match(/\bde (\d{1,4})\s*(capsulas?|caps|perlas|comprimidos?|tabletas?|viales?)\b/); const ll = (s.lista || []).map(prodCfg).filter((x) => x && !x.servicio); /* «el de 60 cápsulas» y ninguna ficha lo dice: decirlo, sin inventar */
@@ -1251,7 +1387,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const queja = /\b(no (me )?ha llegado|no (me )?llega|no he recibido|sigue sin llegar|no ha llegado nada)\b/.test(t);
     { const misAp = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && x.origen === 'whatsapp' && ['listo', 'pendiente'].includes(x.estado));
       if (misAp.length && !numPed && /\b(cancela\w*|anula\w*|ya no lo quiero|ya no la quiero|quita el apartado|borra el apartado)\b/.test(t)) { if (misAp.length === 1) return responder({ id: `can_${misAp[0].id}` }); return B(`Tienes ${misAp.length} apartados. ¿Cuál cancelo?\n${misAp.map((x) => `• *${x.id}*: ${x.lineas.map((l) => prodCfg(l.id)?.nombre).join(', ')}`).join('\n')}`, misAp.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])); }
-      if (/\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !/\b(donde|como) (veo|ver|miro|estan|puedo ver|consulto)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
+      { const mios = !numPed && ANULA.test(t) && !/\b(cuenta|boletin|newsletter|suscripcion|correos?|cupon|codigo|puntos|cita|direccion|talla|sabor)\b/.test(t) ? E.pedidos.filter((x) => x.cliente.canal === canalAct && x.estado !== 'anulado' && Date.now() - x.ts < 45 * 864e5).slice(0, 4) : []; if (mios.length) return estadoDe(`${mios.map((x) => x.id).join(' y ')} anular`); }
+      if (!numPed && /\b(que tengo pendiente|tengo algo pendiente|mis pedidos|que tengo apartado|lo que tengo apartado|tengo algo apartado)\b/.test(t) && !/\b(donde|como) (veo|ver|miro|estan|puedo ver|consulto)\b/.test(t) && !E.pedidos.some((x) => x.cliente.canal === canalAct)) return B(`No veo ningún pedido ni apartado hecho desde este número. Si compraste en la web con otro teléfono o correo, dime el número de pedido (empieza por *${C.prefijo}-*) y lo miro.`, [['m_cat', 'Ver productos']]); }
     if (s.delicado && /\b(compar\w*|vs|versus|frente a)\b/.test(t) && /\b(precio|kilo|kg|barat\w*|cuesta|tamano|grande|pequen\w*|\d+ ?(kg|g|gr))\b/.test(t)) { const nn = productosNombrados(corrige(norm(String(ent.texto || '').replace(/[,;+/]/g, ' y ')))); if (nn.length >= 2) { const o = [...nn].sort((x, y) => (porKg(x) ?? 999) - (porKg(y) ?? 999)); return B(`Solo en precio (qué te conviene tomar lo tiene que ver tu médico 🙏):\n${o.map((x) => `• ${x.nombre}: ${euro(x.precio)}${porKg(x) ? ` · ${eurKg(x)}` : ''}`).join('\n')}${porKg(o[0]) ? `\n\nPor kilo sale mejor *${o[0].nombre}*.` : ''}`, [['m_humano', 'Hablar con nosotros']]); } }
     if (!s.delicado && /\b(compar\w*|vs|versus|cual (me )?(conviene|es mejor|sale mejor|elijo|compro)|con cual me quedo)\b/.test(t)) { const nn = productosNombrados(corrige(norm(String(ent.texto || '').replace(/[,;+/]/g, ' y ')))); if (nn.length >= 2) return comparaVarios(nn, s); }
     { const m = String(ent.texto || '').match(/(\d{2,3}) ?(?:euros|eur|€|pavos)/i); if (m && /\b(regal\w*|presupuesto|tengo|gastar\w*|maximo|max|hasta|menos de|no mas de)\b/.test(t)) { s.tope = Number(m[1]); s.topeTs = Date.now(); guardar(); } } /* el presupuesto se recuerda aunque responda otra cosa (p. ej. la guía de regalos) */
@@ -1282,7 +1419,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     { const nm = (t.match(/\b(\d{1,2}|dos|tres|cuatro|cinco|seis) (botes?|unidades|uds|paquetes|cajas|de (la|el|esa|ese|esta|este|las|los))\b/) || [])[1]; const nc = Number({ dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }[nm] || nm) || 0; const grande = Number((t.match(/\b(\d{2,6}) (botes?|unidades|uds|paquetes|cajas)\b/) || [])[1]) || 0;
       if (grande > 10 && (!(p || prodCfg(s.prod)) || grande <= stock((p || prodCfg(s.prod)).id)) && /\b(apart\w*|aprt\w*|reserv\w*|guardame\w*)\b/.test(t)) { aviso('humano', `Quiere apartar ${grande} unidades: «${String(ent.texto).slice(0, 80)}»`); return B(`Por este chat apartamos hasta *10 unidades* de un producto. Para ${grande}, el equipo te prepara un precio por cantidad y te confirma si hay stock: ya les he pasado tu mensaje.`, [['m_humano', 'Hablar con nosotros']]); } else if (grande > 10 && /\b(apart\w*|aprt\w*|reserv\w*|guardame\w*)\b/.test(t)) s.cant = grande; /* más de lo que hay: el apartado dice cuántas quedan y pregunta */ if (nc >= 1 && nc <= 50 && /\b(apart\w*|aprt\w*|reserv\w*|guardame\w*)\b/.test(t)) s.cant = nc; }
     { const mios = E.pedidos.filter((x) => x.cliente.canal === canalAct && x.envio === 'tienda' && ['listo', 'pendiente'].includes(x.estado));
-      const linea2 = (x) => `• *${x.id}*: ${x.lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre || l.id}`).join(', ')} · ${euro(x.total)}`;
+      const linea2 = (x) => `• *${x.id}*: ${x.lineas.map((l) => `${l.cant} × ${nombreDe(l.id)}`).join(', ')} · ${euro(x.total)}`;
       { const m = t.match(/^(y )?(que sean|mejor|ponme|pon|cambialo a|cambia a) (\d{1,2}|dos|tres|cuatro|cinco|seis)( botes?| unidades)?/); const ult = mios.find((y) => y.id === s.apartado) || mios[0];
         if (m && ult && ult.lineas.length === 1) { const n = Number({ dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }[m[3]] || m[3]); s.cant = n; s.prod = ult.lineas[0].id; guardar(); return B(`Para dejarlo en *${n}*, cancelo el apartado *${ult.id}* y te hago uno nuevo con ${n} × ${prodCfg(ult.lineas[0].id)?.nombre}. ¿Te parece?`, [[`can_${ult.id}`, '1) Cancelar el actual'], [`ap_${ult.lineas[0].id}`, `2) Apartar ${n}`]]); } }
       if (/\b(cuanto llevo|que llevo|lo que llevo|resum\w*|mis apartados|que tengo apartado|lo que tengo apartado)\b/.test(t)) return mios.length ? B(`Esto es lo que tienes apartado:\n${mios.map(linea2).join('\n')}\n\nEn total: *${euro(mios.reduce((a, x) => a + x.total, 0))}*. Te lo guardamos 48 h y pagas al recogerlo.`, mios.slice(0, 3).map((x) => [`can_${x.id}`, `Cancelar ${x.id}`])) : B('Ahora mismo no tienes nada apartado en la tienda. Si compras en la web, lo que llevas está en la bolsa (arriba a la derecha).', [['m_cat', 'Ver productos']]);
@@ -1290,15 +1427,15 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
         const nom = productosNombrados(t)[0] || buscarProducto(t); const pals = t.split(' ').filter((w) => w.length >= 5 && !/^(quita\w*|cancel\w*|anula\w*|quiero|apartado|apartados|pedido)$/.test(w));
         const porPal = mios.filter((y) => y.lineas.some((l) => pals.some((w) => norm(prodCfg(l.id)?.nombre || '').includes(w))));
         const x = nom && mios.find((y) => y.lineas.some((l) => l.id === nom.id)) || (porPal.length === 1 ? porPal[0] : null) || (mios.length === 1 ? mios[0] : null);
-        if (x) return B(`¿Cancelo el apartado *${x.id}*? (${x.lineas.map((l) => `${l.cant} × ${prodCfg(l.id)?.nombre || l.id}`).join(', ')})`, [[`can_${x.id}`, 'Sí, cancélalo'], ['m_pedido', 'No, déjalo']]);
+        if (x) return B(`¿Cancelo el apartado *${x.id}*? (${x.lineas.map((l) => `${l.cant} × ${nombreDe(l.id)}`).join(', ')})`, [[`can_${x.id}`, 'Sí, cancélalo'], ['m_pedido', 'No, déjalo']]);
         if (mios.length > 1) return B(`Tienes varios apartados. ¿Cuál cancelo?\n${mios.map(linea2).join('\n')}`, mios.slice(0, 3).map((y) => [`can_${y.id}`, `Cancelar ${y.id}`]));
         if (/\b(apartad\w*|reserva\w*)\b/.test(t) || nom) return B('Los apartados se guardan *48 h* y se cancelan desde este chat (dímelo o pulsa «Cancelar el apartado» en su mensaje). Ahora no veo nada apartado a tu nombre desde aquí. Si es un pedido de la web, dime su número (AJ-…) y te digo cómo anularlo; si lo llevas en la bolsa, quítalo con la papelera.', [['m_pedido', 'Mi pedido'], ['m_humano', 'Hablar con nosotros']]);
       }
     }
     const conComas = corrige(norm(String(ent.texto || '').replace(/[,;+/]/g, ' y ')));
     { const nn = productosNombrados(conComas); if (nn.length >= 2 && /\b(en total|el total|total\?|todo junto|cuanto (es|sale|seria|me sale|cuesta) (todo|en total|todo junto)|cuanto es|suma\w*)\b/.test(`${t}${/total\s*\?\s*$/i.test(String(ent.texto || '')) ? '?' : ''}`)) { const sub = nn.reduce((a, x) => a + x.precio, 0); const gratis = sub >= C.envio.gratisDesde; const reg = C.cuentas?.regaloDesde && sub >= C.cuentas.regaloDesde;
-      return B(`Una unidad de cada:\n${nn.map((x) => `• ${x.nombre}: ${euro(x.precio)}${stock(x.id) > 0 ? '' : ' · *agotado ahora mismo*'}`).join('\n')}\n\nTotal: *${euro(sub)}*${gratis ? ' · *envío gratis*' : ` + ${euro(C.envio.coste)} de envío (gratis desde ${euro(C.envio.gratisDesde)})`}${reg ? `. Y con cuenta, *regalo* por pasar de ${euro(C.cuentas.regaloDesde)} 🎁` : ''}. Con un cupón, se descuenta en la bolsa.`, nn.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])); } }
-    { const pp = p || prodCfg(s.prod); const o = pp && (pp.variantes?.opciones || []).filter((x) => new RegExp(`\\b${norm(x)}\\b`).test(t)).sort((a, b) => b.length - a.length)[0]; if (o) { s.sabor = { id: pp.id, var: o }; guardar(); if (s.pideCarro === pp.id && /^(web|app)/.test(canalAct)) { delete s.pideCarro; const cn = s.cant || 1; guardar(); return { accion: { carro: { id: pp.id, cant: cn, var: o } }, ...B(alCarroTxt(pp, cn, o)) }; } } }
+      return B(`Una unidad de cada:\n${nn.map((x) => `• ${x.nombre}: ${euro(x.precio)}${stock(x.id) > 0 ? '' : ' · *agotado ahora mismo*'}`).join('\n')}\n\nTotal: *${euro(sub)}*${gratis ? ' · *envío gratis*' : ` + ${euro(C.envio.coste)} de envío (gratis desde ${euro(C.envio.gratisDesde)})`}${reg ? `. Y con cuenta, *regalo* por llegar a ${euro(C.cuentas.regaloDesde)} 🎁` : ''}. Con un cupón, se descuenta en la bolsa.`, nn.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])); } }
+    { const pp = p || prodCfg(s.prod); const o = pp && (pp.variantes?.opciones || []).filter((x) => new RegExp(`\\b${norm(x)}\\b`).test(t)).sort((a, b) => b.length - a.length)[0]; if (o) { s.sabor = { id: pp.id, var: o }; guardar(); if (s.pideCarro === pp.id && /^(web|app)/.test(canalAct)) { delete s.pideCarro; const cn = s.pideCant || s.cant || 1; delete s.pideCant; guardar(); return { accion: { carro: { id: pp.id, cant: cn, var: o } }, ...B(alCarroTxt(pp, cn, o)) }; } } }
     { const NUM = { una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 }; const mq = t.match(/^(?:no,? |vale,? |mejor,? )?(?:mejor|que sean|que sea|pon|ponme|ponlo a|cambialo a|cambia a|deja(?:lo)? en|solo|al final)\s+(\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/); /* «mejor 2» justo después de apartar: se cambia la cantidad */
       const apq = mq && s.apartado && E.pedidos.find((x) => x.id === s.apartado && x.cliente.canal === canalAct && x.envio === 'tienda' && ['listo', 'pendiente'].includes(x.estado));
       if (apq && apq.lineas.length === 1) { const n = Number(mq[1]) || NUM[mq[1]]; const l0 = apq.lineas[0]; if (n >= 1 && n !== l0.cant) { responder({ id: `can_${apq.id}` }); s.cant = n; if (l0.var) s.sabor = { id: l0.id, var: l0.var }; const r = responder({ id: `ap_${l0.id}` }); return { ...r, texto: `Cambiado a ${n} 👍\n${r.texto}` }; } } }
@@ -1414,14 +1551,20 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       return B(`${dieta.texto}\n\n${l.map(linea).join('\n')}\n\nSi dudas de un ingrediente, mira la etiqueta en la ficha o pregúntanos.`, [['m_humano', 'Hablar con nosotros']]);
     }
     const cant = Number((t.match(/\b(\d{1,2}) (?:unidades|uds?|botes|cajas|de )?/) || [])[1]) || 1;
+    // «me llevo dos», «añade 3 al carrito», «ponme dos crealuxe en el carrito»: esa cantidad, no una (antes «añade dos» metía una sin decirlo)
+    let otraCosa = false; { const NUM = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 }; const N = `(\\d{1,2}|${Object.keys(NUM).join('|')})`;
+      const mv = t.match(new RegExp(`^(?:(?:vale|ok|pues|venga|y|si|perfecto|entonces) )*(?:me llevo|quiero|quiero llevarme|dame|pon(?:me)?|anade(?:me)?|anadir|mete(?:me)?|echa(?:me)?|compro)(?: (?:al|en el) (?:carrito|carro))? ${N}\\b(?! ?(?:g|gr|kg|kilos?|gramos|ml|euros?|caps|capsulas|proteinas?|creatinas?)\\b)(.*)$`)); const resto = mv ? mv[2].replace(/\b(unidades|botes?|uds?|mas|por favor|porfa|gracias|de (esos|esas|estos|estas|ese|esa|este|esta)|(en|al|a) (el |la |mi )?(carrito|carro|cesta|bolsa))\b/g, '').trim() : ''; const alCarro = /\b(carrito|carro|cesta|bolsa)\b/.test(t); const nombrado = mv && resto.length > 3 && alCarro ? (() => { const l = buscaTienda(resto, C.productos.filter((y) => !y.oculto)).l; return l.length === 1 ? l[0] : null; })() : null; const x = mv && (p || nombrado || (hablaDeUno(s) && !resto ? previo : null)); otraCosa = !!mv && !x && resto.length > 3; /* «añade dos camisetas» tras hablar de otra cosa: nunca se añade lo de antes */
+      if (x && !x.servicio && !s.delicado && /^(web|app)/.test(canalAct) && (!p || alCarro) && stock(x.id) > 0) { const n = Number(mv[1]) || NUM[mv[1]]; const hay = stock(x.id); s.prod = x.id; s.cat = x.cat; s.ultimo = 'prod'; s.cant = Math.max(1, Math.min(n, hay)); guardar(); const op = x.variantes && (x.variantes.opciones || []).find((o) => palabra(norm(o)).test(t)); const v = op || (s.sabor?.id === x.id ? s.sabor.var : ''); const poco = n > hay ? `Solo quedan *${hay}*, así que te pongo ${hay}. ` : '';
+        if (x.variantes && !v) { s.pideCarro = x.id; s.pideCant = s.cant; guardar(); return B(`${poco}¿En qué ${x.variantes.nombre.toLowerCase()} ${s.cant > 1 ? 'los quieres' : 'lo quieres'}? ${x.variantes.opciones.join(', ')}. Dímelo y lo añado.`); }
+        const c2 = s.cant; s.cant = 1; guardar(); return { accion: { carro: { id: x.id, cant: c2, var: v } }, ...B(`${poco}${alCarroTxt(x, c2, v)}`) }; } }
     const pideVar = /\b(sabor|sabores|talla|tallas|formato|formatos|tamano|tamanos|colores)\b/.test(t);
     if (pideVar && !p && !previo && s.lista?.length) { const l = s.lista.map(prodCfg).filter(Boolean); return B(l.map((x) => `*${x.nombre}*: ${x.variantes ? x.variantes.opciones.join(', ') : 'un solo formato'}`).join('\n') + '\n\nDime cuál quieres y en qué sabor.'); }
     if (p && !p.variantes) { const tras = (t.match(/\bsabor(?:es)? (?:a |de )?(.+)$/) || [])[1] || ''; const donde = norm(`${p.nombre} ${p.descripcion || ''}`); const faltan = tras.split(/\s+/).filter((w) => w.length >= 4 && !PALABRAS_VACIAS.has(w) && !donde.includes(w)); /* «sabor pistacho con frambuesa» que no existe: decirlo, no colar otro */
       if (faltan.length) { s.prod = p.id; guardar(); return B(`Ese sabor no lo tenemos 😕 (${faltan.join(', ')}). Lo más parecido es *${p.nombre}* (${euro(p.precio)}). Si quieres, te enseño los sabores que hay de proteína.`, [[`web_${p.cat}`, 'Ver parecidos'], [`ver_${p.id}`, 'Ver la ficha']]); } }
-    if (pideVar && (p || previo) && (p || !saborEnTexto(t))) { const x = p || previo; s.prod = x.id; guardar(); return x.variantes ? { accion: { mira: x.id }, ...B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) } : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
+    if (pideVar && (p || previo) && (p || !saborEnTexto(t))) { const x = p || previo; s.prod = x.id; s.ultimo = 'prod'; guardar(); return x.variantes ? { accion: { mira: x.id }, ...B(`*${x.nombre}* lo tenemos en ${x.variantes.nombre.toLowerCase()}: ${x.variantes.opciones.join(', ')}. ${euro(x.precio)} en todos. Lo eliges al añadirlo al carrito.`, [[`ver_${x.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${x.id}`, 'Apártamelo en tienda']] : [])]) } : B(`*${x.nombre}* viene en un solo formato (${euro(x.precio)}). Si buscas otro sabor o tamaño, te enseño los parecidos en la tienda.`, [[`web_${x.cat}`, 'Ver parecidos'], [`ver_${x.id}`, 'Ver la ficha']]); }
     if (p) s.ultimo = 'prod';
     if (!p && previo && s.ultimo === 'prod' && stock(previo.id) <= 0 && /\b(pillo|me lo llevo|me la llevo|lo compro|la compro|lo quiero|la quiero|me quedo|si la quiero|si lo quiero|apart\w*|anad\w*|al carrito|dame (esa|ese|una|uno))\b/.test(t)) return B(`*${previo.nombre}* está agotado ahora mismo 😕 ¿Te aviso en cuanto llegue?`, [[`esp_${previo.id}`, 'Avísame cuando llegue'], ['m_cat', 'Ver otros productos']]);
-    if (!p && previo && s.ultimo === 'prod' && /\b(pillo|me lo llevo|me la llevo|lo compro|la compro|lo quiero|la quiero|me quedo|anad\w*|al carrito|a la cesta|a la bolsa|dame (esa|ese|una|uno|la|el)|ponme (esa|ese|una|uno)|me l[oa] pido|pidemel[oa])\b/.test(t) && !aparta) { s.cant = cant; guardar(); if (/\b(anad\w*|al carrito|a la cesta|a la bolsa|al carro)\b/.test(t) && /^(web|app)/.test(canalAct) && !previo.servicio) { if (previo.variantes && s.sabor?.id !== previo.id) { s.pideCarro = previo.id; guardar(); return B(`¿En qué ${previo.variantes.nombre.toLowerCase()} la quieres? ${previo.variantes.opciones.join(', ')}. Dímelo y la añado.`); } const v = s.sabor?.id === previo.id ? s.sabor.var : ''; return { accion: { carro: { id: previo.id, cant, var: v } }, ...B(alCarroTxt(previo, cant, v)) }; } return { accion: { mira: previo.id }, ...B(`Perfecto: ${cant > 1 ? `${cant} × ` : ''}*${previo.nombre}*${cant > 1 ? ` = ${euro(previo.precio * cant)}` : ` · ${euro(previo.precio)}`}. Lo compras en la web (envío ${C.envio.plazo}, gratis desde ${euro(C.envio.gratisDesde)})${C.tiendaFisica ? ' o te lo aparto en la tienda y pagas al recogerlo' : ''}.`, [[`ver_${previo.id}`, 'Comprar en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; }
+    if (!p && previo && !otraCosa && hablaDeUno(s) && /\b(pillo|me lo llevo|me la llevo|me llevo (una?|dos|tres|cuatro|\d{1,2})|lo compro|la compro|lo quiero|la quiero|me quedo|anad\w*|al carrito|a la cesta|a la bolsa|dame (esa|ese|una|uno|la|el)|ponme (esa|ese|una|uno)|me l[oa] pido|pidemel[oa])\b/.test(t) && !aparta) { s.cant = cant; guardar(); if ((/^web-/.test(canalAct) || (/\b(anad\w*|al carrito|a la cesta|a la bolsa|al carro)\b/.test(t) && /^(web|app)/.test(canalAct))) && !previo.servicio && stock(previo.id) > 0) { /* en la tienda, «me llevo dos» va directo al carrito */ if (previo.variantes && s.sabor?.id !== previo.id) { s.pideCarro = previo.id; s.pideCant = s.cant || 1; guardar(); return B(`¿En qué ${previo.variantes.nombre.toLowerCase()} la quieres? ${previo.variantes.opciones.join(', ')}. Dímelo y la añado.`); } const v = s.sabor?.id === previo.id ? s.sabor.var : ''; return { accion: { carro: { id: previo.id, cant, var: v } }, ...B(alCarroTxt(previo, cant, v)) }; } return { accion: { mira: previo.id }, ...B(`Perfecto: ${cant > 1 ? `${cant} × ` : ''}*${previo.nombre}*${cant > 1 ? ` = ${euro(previo.precio * cant)}` : ` · ${euro(previo.precio)}`}. Lo compras en la web (envío ${C.envio.plazo}, gratis desde ${euro(C.envio.gratisDesde)})${C.tiendaFisica ? ' o te lo aparto en la tienda y pagas al recogerlo' : ''}.`, [[`ver_${previo.id}`, 'Comprar en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; }
     if (/\b(barat\w*|economic\w*|no sea (muy )?car[oa]|que no sea car[oa]|poco precio)\b/.test(t)) { const ws = pal.filter((w) => w.length >= 4 && !PALABRAS_VACIAS.has(w) && !COMUNES.has(w) && !/barat|economic|caro|cara/.test(w)).map(sing); const l = ws.length >= 2 ? C.productos.filter((x) => stock(x.id) > 0 && ws.every((w) => norm(x.nombre).split(' ').some((y) => sing(y) === w))).sort((a, b) => a.precio - b.precio) : []; if (l.length >= 2) { recuerdaLista(s, l); guardar(); return { accion: l.every((x) => x.cat === l[0].cat) ? { miraCat: l[0].cat } : null, ...B(`De más barato a más caro:\n${l.slice(0, 6).map(linea).join('\n')}\n\nDime cuál te interesa.`, l.slice(0, 3).map((x) => [`ver_${x.id}`, x.nombre.length > 24 ? `${x.nombre.slice(0, 22)}…` : x.nombre])) }; } }
     { const r = !p && sobreLista(t, s, pal, aparta, cant); if (r) return r; }
     if (p && aparta && C.tiendaFisica && previo && s.ultimo === 'prod' && p.id !== previo.id && norm(p.nombre).split(' ').filter((w) => w.length >= 4 && new RegExp(`\\b${w}\\b`).test(t)).every((w) => norm(previo.nombre).includes(w.slice(0, 6)))) { s.cant = cant; guardar(); return responder({ id: `ap_${previo.id}` }); } /* «apártame 1 magnesio» justo tras ver el magnesio: no otro producto que lo nombra en la descripción */
@@ -1433,7 +1576,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       if (sb && previo && s.ultimo !== 'lista' && !resto.length && !/\b(teneis|tienes|tenes|tienen|hay|algo|alguno|alguna|otros?|otras?|busco|algun)\b/.test(t) && !categoriaEnTexto(t) && !marcaEnTexto(t) && ops.some((o) => norm(o).includes(sb.n))) { s.prod = previo.id; const exacto = ops.find((o) => norm(o) === sb.n); const varios = ops.filter((o) => norm(o).includes(sb.n)); /* «chocolate» con dos sabores de chocolate: se pregunta, no se elige uno a ciegas */
         if (!exacto && varios.length > 1) { guardar(); return B(`De ${sb.n} hay ${varios.length}: ${varios.map((o) => `*${o}*`).join(', ')}. ¿Cuál quieres?`); }
         const elegido = exacto || varios[0]; s.sabor = { id: previo.id, var: elegido }; guardar();
-        if (s.pideCarro === previo.id && /^(web|app)/.test(canalAct)) { delete s.pideCarro; const cn = s.cant || 1; guardar(); return { accion: { carro: { id: previo.id, cant: cn, var: elegido } }, ...B(alCarroTxt(previo, cn, elegido)) }; }
+        if (s.pideCarro === previo.id && /^(web|app)/.test(canalAct)) { delete s.pideCarro; const cn = s.pideCant || s.cant || 1; delete s.pideCant; guardar(); return { accion: { carro: { id: previo.id, cant: cn, var: elegido } }, ...B(alCarroTxt(previo, cn, elegido)) }; }
         return { accion: { mira: previo.id }, ...B(`Perfecto: *${previo.nombre}* en sabor *${elegido}*, ${euro(previo.precio)}. ${/^(web|app)/.test(canalAct) ? 'Si quieres, te la añado al carrito: dime «añádela».' : 'El sabor lo eliges al añadirlo al carrito.'}`, [[`ver_${previo.id}`, 'Verlo en la web'], ...(C.tiendaFisica ? [[`ap_${previo.id}`, 'Apártamelo en tienda']] : [])]) }; } }
     { const r = busquedaFiltrada(t, s); if (r) return r; }
     if (aparta && C.tiendaFisica && !s.delicado && !buscarProducto(t) && !(porPalabra(t) || []).length) { s.apartar = cant; guardar(); return B(`Claro, te lo guardamos en la tienda 48 h y pagas al recogerlo 👍 ¿Qué producto es? Dime el nombre (por ejemplo «${C.id === 'aj7' ? 'la premium whey' : C.productos[0].nombre}»)${cant > 1 ? ` y te aparto ${cant}` : ''}.`); } /* «apártame un bote» sin decir cuál */
@@ -1479,9 +1622,28 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     if (s.delicado && /\b(le doy|darle|dame|damela|damelo|esa|ese|la mas barata|el mas barato|cual|entonces|y si|pues|toma|tomar|llevo|compro|quiero)\b/.test(t)) return noRecomiendo();
     return B(POSVENTA.test(t) ? `No he entendido bien tu pregunta 🙏 Si es sobre un pedido concreto, lo más rápido es llamar al *${C.telefono}*${C.email ? ` o escribir a *${C.email}*` : ''} con el número de pedido. Si no, elige una de estas:` : 'No he entendido bien tu pregunta 🙏 Prueba a decírmelo con otras palabras o elige una de estas:', ejemplosChat(t));
   }
+  // ---- buscador de la tienda: primero todas las palabras tal cual; si no hay nada, con la falta corregida; después sin las que sobran («proteína en polvo»,
+  // «mejor creatina»), por ofertas u objetivo («quemagrasas»), por la descripción y, por último, lo más parecido (y entonces se dice). Con dietas y alergias no se adivina.
+  const SOBRAN = new Set('de del la el los las un una unos unas y e o para con en por a al que mas muy comprar compra quiero busco necesito mejor mejores buena buen bueno barata barato baratas baratos economica economico precio bote botes polvo marca tienda gramos gramo gr kg'.split(' '));
+  const DIETA = /\b(sin|vegan\w*|vegetarian\w*|celiac\w*|alergi\w*|intoleran\w*|embaraz\w*|diabet\w*|lactancia)\b/; const EN_CAPS = /\b(caps\w*|barrit\w*|vial\w*|comprimid\w*|tablet\w*|perlas|shots?)\b/;
+  function buscaTienda(q0, base) {
+    const texto = (p) => norm(`${p.nombre} ${p.marca || ''} ${(p.claves || []).join(' ')} ${(p.variantes?.opciones || []).join(' ')} ${catDe(p)?.nombre || ''}`); const tx = new Map(base.map((p) => [p, texto(p)]));
+    const tiene = (t, w) => t.includes(w) || t.includes(w.replace(/e?s$/, '')) || (w.length >= 6 && t.includes(w.replace(/(as|os|es|a|o|e|s)$/, ''))); const todas = (l) => (l.length ? base.filter((p) => l.every((w) => tiene(tx.get(p), w))) : []);
+    const q = norm(q0); if (!q) return { l: base, q }; const literal = (x) => base.filter((p) => x.split(' ').every((w) => tx.get(p).includes(w.replace(/e?s$/, '')) || tx.get(p).includes(w)));
+    let l = literal(q); if (l.length) return { l, q }; const qc = corrige(q); l = literal(qc); if (l.length) return { l, q: qc }; if (DIETA.test(q)) return { l: [], q, dieta: true };
+    if (/\b(ofertas?|rebajas?|rebajad\w+|descuentos?|promo\w*)\b/.test(q) && q.split(' ').length <= 3) { l = base.filter((p) => p.antes); if (l.length) return { l, q }; }
+    const barato = /\bbarat|\beconomic/.test(q); const polvo = /\bpolvo\b/.test(q); const fin = (x, mas = {}) => { const y = polvo ? x.filter((p) => !EN_CAPS.test(norm(p.nombre))) : x; return y.length ? { l: y, q, barato, ...mas } : null; };
+    for (const t of [q, qc]) { const pal = t.replace(/\bsuero( de leche)?\b/g, 'whey').replace(/\bbeta alanina\b/g, 'betalanine').replace(/\bbarrit\w* (de )?(proteinas?|proteicas?)\b/g, 'barrita').replace(/\bganador(es)? de peso\b/g, 'gainer').split(' ').filter((w) => !SOBRAN.has(w) && !/^\d+(g|gr|kg)?$/.test(w));
+      let r = fin(todas(pal)); if (r) return r;
+      const ob = /\bquema ?grasas?\b|\badelgaza\w*|\bperder (peso|grasa)\b/.test(t) ? (C.objetivos || []).find((o) => /grasa/i.test(o.nombre)) : objetivoEnTexto(t); if (ob) { const pt = (p) => pal.filter((w) => tiene(tx.get(p), w)).length; r = fin(base.filter((p) => (p.objetivos || []).includes(ob.id)).sort((a, b) => pt(b) - pt(a)), { ordenado: pal.length > 0 && base.some(pt) }); if (r) return r; }
+      if (pal.length) { r = fin(base.filter((p) => { const d = `${tx.get(p)} ${norm(p.detalle || '')}`; return pal.every((w) => w.length >= 4 && tiene(d, w)); }), { parecido: true }); if (r) return r; }
+      if (pal.length > 1) { const pt = (p) => pal.filter((w) => w.length >= 4 && tiene(tx.get(p), w)).length; const max = Math.max(0, ...base.map(pt)); if (max) { r = fin(base.filter((p) => pt(p) === max), { parecido: true }); if (r) return r; } } }
+    return { l: [], q };
+  }
   // en WhatsApp no se puede mover la web: se comparte el enlace que abre justo eso (producto, categoría, objetivo o búsqueda)
+  const enlaceTienda = () => (API && typeof location !== 'undefined' ? location.href.replace(/[?#].*$/, '').replace(/-gestion\/.*$/, '/').replace(/[^/]*$/, '') : C.urlWeb || ''); // con servidor, la tienda es esta misma, esté en el dominio que esté
   function enlaceWeb(a) {
-    const base = C.urlWeb || ''; if (!base || !a) return '';
+    const base = enlaceTienda(); if (!base || !a) return '';
     const g = (cat) => (C.menu || []).find((x) => x.cats.includes(cat))?.id || cat;
     const h = new URLSearchParams(); const pid = a.producto || a.mira;
     if (pid) h.set('p', pid);
@@ -1492,7 +1654,8 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     return `${base}#${h.toString()}`;
   }
   function conEnlace(r, canal) {
-    if (canal === 'web' || !r.accion) return r;
+    if (/^web-/.test(canal) && r.botones) r = { ...r, botones: r.botones.map(([id, tx]) => [id, tx === 'Verlo en la web' ? 'Ver la ficha' : tx]) }; // ya está en la web
+    if (/^(web|app)(-|$)/.test(canal) || !r.accion) return r; // con servidor el canal es «web-…»: el cliente acababa en otra dirección al pulsarlo
     const u = enlaceWeb(r.accion); if (!u) return r;
     const uno = !!(r.accion.producto || r.accion.mira);
     const texto = r.texto.replace('Te lo abro en la tienda 👇', 'Aquí lo tienes 👇').replace('Te los enseño en la tienda 👇', 'Aquí los tienes 👇');
@@ -1504,15 +1667,42 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const SENSIBLE = { tarjeta: /\b(?:\d[ -]?){13,19}\b/g, cvv: /\b(cvv|cvc|codigo de seguridad)\W{0,3}\d{3,4}\b/gi, iban: /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}\b/gi, dni: /\b(\d{8}|[XYZ]\d{7})[- ]?[A-Z]\b/gi, clave: /\b(contraseña|contrasena|password|clave|pin)( es| :|:)\s*\S+/gi };
   const tapa = (txt) => String(txt || '').replace(SENSIBLE.clave, (m, a, b) => `${a}${b} ••••••`).replace(SENSIBLE.cvv, (m, a) => `${a} •••`).replace(SENSIBLE.iban, (m) => `${m.slice(0, 4)} •••• (oculto)`).replace(SENSIBLE.tarjeta, (m) => `•••• ${m.replace(/\D/g, '').slice(-4)} (oculto)`).replace(SENSIBLE.dni, '•••••••• (oculto)');
   const traeSensible = (txt) => Object.values(SENSIBLE).some((re) => { re.lastIndex = 0; const x = re.test(String(txt || '')); re.lastIndex = 0; return x; });
+  // URGENCIAS, en todas las tiendas y antes que nada: alguien que no respira, que se ha tragado algo o que piensa en hacerse daño. Sin esto, «mi hija se ha
+  // tragado medio bote de pastillas de cafeína» sacaba la ficha del producto para comprarlo y «no respira» era «no he entendido tu pregunta» (26-12-2026).
+  // Teléfonos comprobados: 112; Información Toxicológica 91 562 04 20, 24 h (Ministerio de Justicia); 024, gratis y 24 h (Ministerio de Sanidad).
+  const U_CHICO = /\b(mi|mis|el|la|un|una|los|las) (hij[oa]s?|nin[oa]s?|bebes?|niet[oa]s?|sobrin[oa]s?|peque\w*|perr[oa]s?|gat[oa]s?|mascota|cachorro)\b/;
+  const U_QUIEN = /\b(mi (padre|madre|marido|mujer|pareja|novi[oa]|amig[oa]|herman[oa]|abuel[oa]|companer[oa]|compi|prim[oa]|cunad[oa]|suegr[oa])|(un|el) (chico|senor|hombre|chaval)|(una|la) (chica|senora|mujer)|alguien|labios)\b/;
+  function urgencia(t) {
+    if (/\b(suicid\w*|(quitar(me|se)|quitarle) la vida|acabar con (mi|su) vida|no quier[oe] (seguir )?(vivir|viviendo)|hacerme dano a mi mism[oa]|autolesion\w*|cortarme las venas)\b/.test(t) || (/\b((me )?quiero (morir|morirme|matarme)|ganas de (morir|morirme|matarme))\b(?! de\b)/.test(t) && !/\b(pedido|talla|bote|paquete|agujetas|verguenza|risa|calor|hambre|sueno|gym|gimnasio|entren\w*|precio\w*|envio)\b/.test(t))) return 'vida';
+    const mucho = /\b((el|un|medio|todo el) (bote|frasco|tarro)|(la|una|media|toda la) (botella|caja)|(bote|frasco|tarro) enter[oa]|(todas|un monton de|muchas) (las )?(pastillas|capsulas)|de golpe|por error|sin querer|sin darse cuenta)\b/.test(t);
+    const cosa = /\b(pastillas?|capsulas?|comprimidos?|cafeina|pre ?entreno\w*|quemador\w*|energetic\w*|estimulante\w*|creatina|colonia|perfume|crema|jabon|gel|desodorante|champu|locion|serum|aceite esencial|ambientador|mikado|lejia|alcohol|medicament\w*|bolsita|botone?s?|pilas?|iman\w*|envase|tapon)\b/.test(t); const contento = /\b(encant\w*|gust\w*|quieren? mas|repon\w*|ric[oa]s?|buenisim\w*|genial|muy bien)\b/.test(t);
+    if (/\b(intoxicad\w*|(tiene|tengo|es|una|por) intoxicacion|envenena\w*|sobredosis)\b/.test(t) || (U_CHICO.test(t) && !contento && (/\b(ha|han) (tragado|ingerido|chupado)\b/.test(t) || (/\b(ha|han) (comido|bebido|tomado)\b/.test(t) && (mucho || cosa || /\b(perr|gat|mascot|cachorr)/.test(t))))) || (/\b(me he|se ha|nos hemos) (tragado|ingerido|bebido)\b/.test(t) && cosa && !contento && !/\b(pre ?entreno\w*|creatina)\b/.test(t)) || (/\b(me he|se ha) (tomado|comido|bebido)\b/.test(t) && mucho && !contento) || /\bme he pasado (con|de) (el |la |los |las )?(dosis|pre ?entreno\w*|cafeina|pastillas|capsulas|cacitos)\b/.test(t)) return 'toxico';
+    if (/\b((le|me) cuesta (mucho )?respirar|(se|me) (esta|estoy) ahogando|se ahoga|(se|me) (ha|he|esta|estoy) (atragantad\w*|atragantando)|convulsiona\w*|(tiene|teniendo|dado|dando) (una |unas )?convulsion\w*|(esta|quedado|quedo|encontrado) inconsciente|perdido (el conocimiento|la conciencia)|se (ha desmayado|desmayo|acaba de desmayar)|paro cardiaco|(le|me) (ha|esta) (dado|dando) un (infarto|ictus|ataque al corazon)|shock anafilactico|(hincha\w*|cerrando|cierra) (la )?(garganta|lengua)|(garganta|lengua) (se )?(me |le )?(esta )?(hincha\w*|cierra|cerrando)|vomit\w* (con )?(mucha )?sangre|no (para|deja) de sangrar|(sangra|sangrando) mucho|(llam\w*|necesit\w*|pid\w*|pedir|mand\w*|envi\w*) (a )?(una |la )?ambulancia|(emergencia|urgencia) medica)\b/.test(t)
+      || (/\b(no (puede |puedo |esta |estoy )?respir\w*|respira (mal|fatal|raro|con dificultad))\b/.test(t) && !/\b(tela|tejido|camiset\w*|zapat\w*|prenda\w*|algodon|poliester|pantalon\w*|material|ropa|sudader\w*|leggin\w*|calcetin\w*|poros?)\b/.test(t)) || (/\bpuesto (muy )?(azul|morad[oa]|gris)\b/.test(t) && (U_CHICO.test(t) || U_QUIEN.test(t))) || (/\bno (reacciona|se despierta|despierta)\b/.test(t) && (U_CHICO.test(t) || U_QUIEN.test(t)))) return 'ya';
+    if (/\b(can t breathe|cannot breathe|not breathing|unconscious|overdose|poisoned|suicide|kill myself|heart attack|choking)\b/.test(t)) return 'ingles';
+    if (/\b(dado|dando|tenido|tengo|tuve|dio|provocado|causado|hecho) (una )?reaccion( alergica)?\b|\b(ha|han) (salido|provocado|causado|dado) (una |un |unas |unos )?(alergia|ronchas|sarpullido|urticaria|habones|erupcion)\b|\bse (me|le) (ha |han |esta |estan )?hinchad?\w* (la |los |el )?(cara|labios|ojos?)\b/.test(t) || ((C.bot.cuidado || []).length && ((/\b(ha|han) sentado (muy |fatal|mal|regular)/.test(t) && !/\bsentado (muy |fatal|mal|regular)( mal)? que\b/.test(t)) || /\b((he|ha|hemos) vomitado|(estoy|esta|paro de|para de|dejo de|deja de) vomitar?(ndo)?|(tengo|tiene|con) vomitos)\b/.test(t)))) return 'mal';
+    return null;
+  }
+  const U_TXT = {
+    vida: 'Siento mucho que estés pasando por algo así 💙 No tienes por qué llevarlo a solas: llama ahora al *024* (atención a la conducta suicida: gratis, confidencial y a cualquier hora). Si hay peligro ya, al *112*. Si puedes, quédate con alguien de confianza. Yo soy un asistente automático y no puedo ayudarte con esto; ellos sí.',
+    toxico: '⚠️ Llama ahora al *91 562 04 20* (Información Toxicológica, 24 horas): te dicen qué hacer según lo que sea y la cantidad. Si le cuesta respirar, no responde o está muy mal, al *112*. Ten el envase a mano y no provoques el vómito si no te lo dicen ellos. Si es un animal, llama a un veterinario de urgencias. Yo soy un asistente automático: no esperes a que te contesten por aquí.',
+    ya: '🚨 Llama ahora mismo al *112*. Diles qué pasa y dónde estás, y haz lo que te digan: te guían por teléfono hasta que llegue la ayuda. Yo soy un asistente automático: no esperes a que te contesten por aquí.',
+    ingles: '🚨 Call *112* now (emergency number in Spain). Tell them where you are and do what they say. For poisoning you can also call *+34 91 562 04 20* (24 h). I am an automatic assistant: please do not wait for an answer here.',
+    mal: 'Siento que te haya pasado 🙏 Deja de usarlo y guarda el envase, con el número de lote. ⚠️ Si te cuesta respirar, se te hincha la cara o la garganta, o te mareas, llama ahora al *112*. Si no, que lo vea hoy tu médico o pregunta en tu farmacia. Cuéntaselo también a la tienda, para que revisen ese lote',
+  };
+  function atiendeUrgencia(u) { if (C.bot.delicado) { const s = (E.sesion[canalAct] ||= {}); s.delicado = 'salud'; s.delicadoTs = Date.now(); /* en ese chat ya no se recomienda nada */ }
+    return B(u === 'mal' ? `${U_TXT.mal}${[C.telefono && ` llama al *${C.telefono}*`, C.email && ` escribe a *${C.email}*`].filter(Boolean).join(' o').replace(/^ /, ': ') || ''}.` : U_TXT[u]); }
   function recibir(ent, titulo, canal = canalWeb) {
     const sensible = !ent.id && traeSensible(ent.texto); if (sensible) ent = { ...ent, texto: tapa(ent.texto), sensible: true };
     usaCanal(canal); canalAct = canal; chatDe(canal).push({ dir: 'in', txt: titulo || ent.texto, ts: Date.now() });
-    let r; try { r = ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent); }
+    const urge = ent.id ? null : urgencia(norm(ent.texto));
+    let r; try { r = urge ? atiendeUrgencia(urge) : ent.id?.startsWith('webobj_') ? { ...B('Te los enseño en la tienda 👇'), accion: { objetivo: ent.id.slice(7) } } : responder(ent); }
     catch (e) { try { console.error('asistente:', e); } catch { /* nada */ } aviso('humano', `El asistente falló con: «${String(ent.texto || ent.id || '').slice(0, 100)}»`); r = B('Perdona, no he podido responder a eso 🙏 Prueba a decírmelo con otras palabras o elige una de estas:', ejemplosChat('')); } // un fallo nunca deja el chat colgado
     if (r && (!r.accion || (r.accion.mira && !r.accion.marca)) && /\n• \*/.test(r.texto)) { const ids = [...new Set([...r.texto.matchAll(/\n• \*([^*\n]+)\*/g)].map((m) => (C.todos || C.productos).find((p) => p.nombre === m[1] && !p.oculto)?.id).filter(Boolean))]; if (ids.length >= 2) r = { ...r, accion: { marca: ids }, botones: (r.botones || []).filter(([id]) => id !== 'm_humano') }; else if (ids.length === 1 && !r.accion) r = { ...r, accion: { mira: ids[0] } }; } // lista de productos: los marca todos y lleva al primero, sin «hablar con nosotros»
+    if (r && !urge && (E.sesion[canal] || {}).delicado === 'salud' && /\n• \*?/.test(r.texto) && /€/.test(r.texto) && !/médico/.test(r.texto) && [...r.texto.matchAll(/\n• \*?([^*\n]+?)\*?: /g)].some((m) => { const x = C.productos.find((p) => p.nombre === m[1]); return x && x.cat !== 'ropa' && !x.servicio; })) r = { ...r, texto: `${r.texto}\n\nℹ️ Por lo que me contaste antes, consúltalo con tu médico antes de tomar nada.` };
     { const dd = norm(String(ent.texto || '')).match(/\bhace (\d+) dias\b/); if (dd && +dd[1] > 14 && /devol|devuelv/.test(norm(String(ent.texto))) && r.texto.includes('14 días')) r = { ...r, texto: `${r.texto}\n\nOjo: el plazo es de 14 días desde que lo recibes; con ${dd[1]} días ya ha pasado, salvo que el producto tenga un defecto.` }; }
     { const tx0 = String(ent.texto || ''); const npal = tx0.split(/\s+/).length; var varias = ent.texto && ((tx0.match(/\?/g) || []).length >= 2 || npal >= 20 || (/ y si | y cuanto | y cuánto /i.test(tx0) && npal >= 8) || (npal >= 9 && /\?/.test(tx0) && (tx0.match(/[,;]| y (?:el|la|los|las|de|si|cuanto|cuánto|a que|a qué|se puede|puedo|me) /gi) || []).length >= 1)); } /* varias preguntas en un mensaje, también separadas por comas o «y» */
-    if (varias && !(E.sesion[canal] || {}).delicado) {
+    if (varias && !urge && !(E.sesion[canal] || {}).delicado) {
       const extra = [];
       for (const fr of String(ent.texto).split(/[?¿.!\n;,:]+| tambien | también | ademas | además | y si | y cuanto | y cuánto | y a que | y a qué | y se puede | y puedo /i).map((x) => x.trim()).filter((x) => x.split(/\s+/).length >= 2 && !/^(sin |que no |no |soy |pero |para ir |aunque |porque |es que )/i.test(x))) { /* los trozos que solo matizan («sin lactosa», «soy vegano») no son otra pregunta */
         const tf = corrige(norm(fr).replace(/\b(la |el )?crea\b/g, '$1creatina').replace(/\b(el|un) pre\b/g, '$1 preentreno')); const fq = mejorFaq(tf); const f = fq && { ...fq, texto: rellena(fq.texto) }; // con las formas de pago y los precios ya puestos
@@ -1522,6 +1712,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
           if (!pf) { const palF = tf.split(' ').filter((w) => w.length >= 5 && !/^(teneis|tienes|tienen|quiero|cuanto|cuanta|precio|sabor|sabores|chocolate|vainilla|fresa|comprar|cuesta|cuestan|stock)$/.test(w)); const lp = (porPalabra(tf) || []).filter((x) => !x.servicio && !x.oculto); if (lp.length && lp.length <= 3 && lp.every((x) => palF.some((w) => norm(x.nombre).includes(w.slice(0, 6)))) && !lp.some((x) => r.texto.includes(`*${x.nombre}*`)) && !extra.some((x) => lp.some((y) => x.includes(y.nombre)))) { extra.push(lp.map(linea).join('\n')); continue; } } } /* «¿tenéis carnitina?» dentro de un mensaje largo: los productos por palabra */ /* un producto nombrado en otra parte del mensaje: su precio y stock */
         const c = !conDieta && categoriaEnTexto(tf); if (c && !r.texto.includes(c.nombre) && !C.productos.some((x) => x.cat === c.id && r.texto.includes(`*${x.nombre}*`))) { /* si la respuesta ya enseña productos de esa categoría, no se repite */ const l = C.productos.filter((x) => x.cat === c.id && stock(x.id) > 0).slice(0, 2); if (l.length) extra.push(`*${c.nombre}*\n${l.map(linea).join('\n')}`); }
       }
+      if (daDatos(norm(ent.texto)) && /Tramitar pedido/.test(r.texto)) extra.length = 0; // ya se le ha dicho cómo se compra: el resto del mensaje son sus datos
       if (extra.length) r = { ...r, texto: `${r.texto}\n\nY sobre lo demás que me preguntas:\n${extra.slice(0, 3).join('\n\n')}` };
     }
     { const ss = E.sesion[canal] || {}; if (ss.ingles && Date.now() - ss.ingles < 2000) r = { ...r, texto: `🇬🇧 Sorry, I can only reply in Spanish:\n\n${r.texto}` }; }
@@ -1554,13 +1745,13 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   }
   const imagen = (p, grande = false) => (p.img || C.sinFoto ? `<img src="${esc((grande && p.grande) || p.img || C.sinFoto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="250" height="250">` : envase(p));
 
-  window.TO = { C, nutriDe: NU, E: () => E, EN_LINEA, claveNueva, preparaPedido, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
-    esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon,
-    reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
+  window.TO = { C, nutriDe: NU, E: () => E, EN_LINEA, claveNueva, preparaPedido, porQueNo, sinEfectivo, apuntaIntento, FID, puntosDe, premios, esc, norm, euro, hora, fechaCorta, fmt, DIA, PAGOS, ESTADOS, nombrePago, nombreEstado, nombreLinea, nombreDe, sinRed, dicho, faltaElegir, porCobrar, cuandoPaga, prodCfg, catDe, stock, estadoStock, crearPedido, estadoPedido, seguimientoPedido, entrada, ajuste, recibir, responderDesdePanel, chatDe, alCambiar, cambio, guardar, imagen, envase, aviso,
+    esExterno: () => externo, controlPedidos, huellaDe, botEnPausa, pausaBot, ultimaLectura: () => ultimaLectura, enlaceWeb, corrige, tieneSabor, alCaducar, ponerStock, guardarProducto, borrarProducto, rebaja, aplicaCatalogo, cupones, hayCupones, buscaCupon, validarCupon, guardarCupon, borrarCupon, enlaceTienda, buscaTienda,
+    reiniciar() { E = inicial(); aplicaCatalogo(); if (API) fetch(`${API}/estado`, { method: 'DELETE', headers: { 'X-Reiniciar': 'si' } }).then(() => { ver = 0; vista = 0; tras = []; copiaBase = null; marcaSync(true); cambio(); }).catch(() => cambio()); else cambio(); },
     servidor: () => ({ api: API, version: ver, ...conectado, sesion: !!fichaSes }),
     canalWeb: () => canalWeb, usaCanal,
-    async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor; null = no hay servidor
-      if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); return r.ok; } catch { return false; }
+    async claveServidor(email, clave) { // con servidor la contraseña está sellada allí (scrypt): se comprueba en el servidor: true, false o { msg } si no se ha podido comprobar; null = no hay servidor
+      if (!API) return null; try { const r = await fetch(`${API}/entrar`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email, clave }) }); if (r.ok || r.status === 401) return r.ok; const d = await r.json().catch(() => ({})); return { msg: d.error || SIN_TIENDA.msg }; /* frenado por muchos intentos o reiniciándose: no es que la contraseña esté mal */ } catch { return { msg: SIN_TIENDA.msg }; }
     },
     // ---- comprar con servidor: el pedido lo crea, lo numera y lo guarda el servidor, y aquí solo se da por hecho con su respuesta
     // qué formas de pago tiene la tienda ahora mismo ({ real, pruebas, pagos }); null = no contesta
@@ -1569,7 +1760,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       if (!API) return { msg: 'Sin servidor no se puede abrir.' }; try { const r = await fetch(`${API}/pedido-ver`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ tk }) }); const d = await r.json().catch(() => ({})); return r.ok && d.ped ? { ped: d.ped } : { msg: d.error || 'No se ha podido abrir. Inténtalo de nuevo en un momento.', red: r.status >= 500 }; } catch { return { msg: 'No hay conexión con la tienda.', red: true }; }
     },
     async compraServidor(ruta, datos, extra = {}) { // ruta: «pedido» (contra reembolso, transferencia…) o «pago» (en la página del banco)
-      if (!API) return { ok: false, msg: 'Sin servidor no se puede comprar.' }; const pr = preparaPedido(datos); if (!pr) return { ok: false, revisa: true, msg: 'No se ha podido hacer el pedido: revisa tu bolsa.' };
+      if (!API) return { ok: false, msg: 'Sin servidor no se puede comprar.' }; const pr = preparaPedido(datos); if (!pr) return { ok: false, revisa: true, msg: porQueNo(datos) || 'No se ha podido hacer el pedido: revisa tu bolsa.' };
       try { await subeYa(); const r = await fetch(`${API}/${ruta}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ pedido: pr.ped, ...extra }) }); const d = await r.json().catch(() => ({}));
         if (!r.ok) { cobrosCache = null; if (r.status === 409) await bajaYa().catch(() => {}); return { ok: false, revisa: r.status === 409, msg: d.error || 'La tienda no ha podido hacer el pedido. Inténtalo de nuevo en un momento.' }; }
         if (d.id) { await bajaYa().catch(() => {}); return { ok: true, id: d.id, ped: E.pedidos.find((x) => x.id === d.id) || { ...pr.ped, id: d.id } }; } return { ok: true, ...d };
@@ -1591,7 +1782,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     entrarServidor: (email, clave) => sesionServidor('entrar', { email, clave }), // cuenta de cliente
     // «¿olvidaste la contraseña?»: el servidor manda un enlace de un solo uso (sin servidor no se puede)
     async olvidoServidor(email) { if (!API) return { ok: false, sinServidor: true }; try { const r = await fetch(`${API}/olvido`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ email }) }); const d = await r.json().catch(() => ({})); return r.ok ? { ok: true } : { ok: false, msg: d.error || 'No se ha podido enviar. Inténtalo de nuevo en un momento.' }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
-    async restablecerServidor(token, clave) { if (!API) return { ok: false, msg: 'Sin conexión con la tienda.' }; try { const r = await fetch(`${API}/restablecer`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ token, clave }) }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido cambiar.' }; ponFicha(d.ficha); await bajaYa(); return { ok: true, email: d.email }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
+    async restablecerServidor(token, clave) { if (!API) return { ok: false, msg: 'Sin conexión con la tienda.' }; try { const r = await fetch(`${API}/restablecer`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ token, clave }) }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido cambiar.' }; otraSesion(d.ficha); await bajaYa(true); return { ok: true, email: d.email }; } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     googleServidor: (credential) => sesionServidor('google', { credential }), // cuenta de cliente con Google (el servidor comprueba el token con Google)
     async googleId() { if (!API) return ''; try { const d = await (await fetch(`${API}/salud`, { cache: 'no-store' })).json(); return d.google || ''; } catch { return ''; } },
     // portal con cuentas y dos pasos: {correo, clave} → {paso2, enviadoA}; {paso2, codigo} → sesión con su rol
@@ -1599,15 +1790,20 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
       try { let r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(cuerpo) }); let d = await r.json().catch(() => ({}));
         if (r.status === 428 && d.humano) { const tok = await tokenHumano(d.humano); if (!tok) return { ok: false, msg: 'No se ha podido comprobar que eres una persona. Inténtalo de nuevo.' }; r = await fetch(`${API}/gestor`, { method: 'POST', headers: cabeceras(), body: JSON.stringify({ ...cuerpo, turnstile: tok }) }); d = await r.json().catch(() => ({})); }
         if (r.ok && d.paso2) return { ok: true, paso2: d.paso2, enviadoA: d.enviadoA, minutos: d.minutos };
-        if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
-        ponFicha(d.ficha); await bajaYa(); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
+        if (r.status >= 500 && !d.error) return SIN_TIENDA; if (!r.ok || !d.ficha) return { ok: false, msg: d.error || 'No se ha podido entrar.' };
+        otraSesion(d.ficha); await bajaYa(true); await terminaLoDeAntes(); return { ok: true, rol: d.rol || 'admin', nombre: d.nombre, correo: d.correo };
       } catch { return { ok: false, msg: 'Sin conexión con la tienda. Inténtalo de nuevo en un momento.' }; } },
     async dosPasos() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).dosPasos; } catch { return false; } },
     gestorServidor: (clave, invitado) => sesionServidor('gestor', { clave, ...(invitado ? { invitado: true } : {}) }), // portal de gestión (invitado: solo si el servidor está en modo de prueba)
     async modoPrueba() { if (!API) return false; try { return !!(await (await fetch(`${API}/salud`, { cache: 'no-store' })).json()).prueba; } catch { return false; } },
-    async salirServidor() { if (!API || !fichaSes) return; await subeYa().catch(() => {}); try { await fetch(`${API}/salir`, { method: 'POST', headers: cabeceras() }); } catch { /* sin conexión: caducará sola */ } ponFicha('');
-      // en este equipo no se queda nada de los clientes, haya conexión o no
-      E = { ...E, pedidos: [], clientes: [], planes: [], espera: [], avisos: [], mov: [], notas: [], desistimientos: [], cupones: [], chats: {}, sesion: {} }; delete E.soloLectura; ver = 0; pon(CLAVE, JSON.stringify(E)); marcaSync(false); try { await bajaYa(); } catch { /* ya está limpio */ } },
+    async subidoTodo() { if (!API) return true; await subeYa().catch(() => {}); return conectado.ok && !sync.sucio; }, // ¿ha llegado al servidor lo último que se ha hecho aquí?
+    async salirServidor() { if (!API || !fichaSes) return;
+      // Lo primero, limpiar este equipo: el pase y los datos de los clientes se borran ya, sin esperar al servidor (con la conexión atascada se
+      // quedaban aquí, con la pantalla diciendo que se había salido). Lo que faltaba por subir y el aviso de salida van después, con el pase de antes.
+      const cab = cabeceras(); const queda = !E.soloLectura && (tSubida || enVuelo || sync.sucio) ? paraSubir(claveNueva(), tras, true) : null; const manda = (ruta, metodo, cuerpo) => fetch(`${API}/${ruta}`, { method: metodo, headers: cab, body: cuerpo, keepalive: !cuerpo || cuerpo.length < 6e4 });
+      vaciaEquipo();
+      const despide = (async () => { for (const t0 = Date.now(); enVuelo && Date.now() - t0 < 12e3;) await new Promise((r) => { setTimeout(r, 50); }); /* lo que ya iba en camino, primero */ if (queda) await manda('estado', 'PUT', queda).catch(() => {}); await manda('salir', 'POST').catch(() => {}); /* sin conexión: caducará sola */ })();
+      await Promise.race([despide, new Promise((r) => { setTimeout(r, 4000); })]); try { await bajaYa(true); } catch { /* ya está limpio */ } },
     cuentaLog(txt, meta = {}) { mover(txt, { tipo: 'cuenta', ...meta }); guardar(); }, // registros, inicios de sesión y cambios de cuenta (web y app)
     ESTADOS_PLAN: { pago: 'Pendiente de pago', nuevo: 'Por escribirle', contacto: 'Hablando', entregado: 'Plan entregado', anulado: 'Anulado' },
     estadoPlan(id, estado) { const pl = (E.planes || []).find((x) => x.id === id); if (!pl || pl.estado === estado) return; pl.estado = estado; pl[`ts_${estado}`] = Date.now(); mover(`Plan ${pl.nombre} (${pl.cliente.nombre}): ${({ nuevo: 'por escribirle', contacto: 'ya hablando con el cliente', entregado: 'plan entregado' })[estado] || estado}`, { tipo: 'estado', pedido: pl.pedido }); cambio(); },

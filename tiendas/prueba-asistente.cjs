@@ -98,6 +98,7 @@ caso('m3', 'cuanto tarda el envio', /24-48/);
 caso('a1', 'mi novio es alergico a frutos secos, la crema de cacahuete la puede tomar?', /etiqueta/, /€|Apártamelo/);
 caso('a1', 'entonces un snack sin gluten ni frutos secos', null, /€|Peanut/);
 caso('a2', 'soy celiaco, la avena es sin gluten?', /etiqueta/, /€/);
+caso('a4x', 'No me has aclarado si la creatina Crealuxe lleva gluten. ¿Me puede contestar una persona, por favor?', /etiqueta[\s\S]*949 028 282[\s\S]*info@aj7fitness\.com/, /€/); // con alergia de por medio también se dice cómo hablar con una persona
 // envíos fuera de península, pedidos sin número, errores y precios
 caso('x1', 'envian a canarias? cuanto cuesta', /península[\s\S]*info@aj7fitness\.com/, /Gratis desde/);
 caso('x1', 'cuanto cuesta el envio a Portugal?', /otros países|península/);
@@ -155,6 +156,8 @@ caso('h19l', 'cual es vuestro correo', /info@aj7fitness\.com/, NOSE);
 di('h19m', 'la one more rep cuanto vale'); caso('h19m', 'cuantos dias tengo para devolver', /14 días/, /precio por kilo/);
 caso('h19n', 'llamo al 949 028 282 o hay whatsapp', /624 025 626/, /Apuntado/);
 // simulación h20: «14 días» no es una edad, la ropa no es salud, «gracias, y…» sigue la conversación, dosis para un menor no
+for (const [k, q] of [['e1', 'cuanto cuesta el envio'], ['e2', 'cuanto vale el envio'], ['e3', 'que precio tiene el envio'], ['e4', 'cuanto son los gastos de envio']]) { di(k, 'crealuxe'); caso(k, q, /MRW/, /cápsulas/); } // tras mirar un producto, el envío sigue siendo el envío
+di('e5', 'crealuxe'); caso('e5', 'cuanto cuesta', /22,03/); di('e6', 'crealuxe'); caso('e6', 'cuanto cuesta esta', /22,03/); for (const [k, q, n] of [['web-e7xxxxxx', 'me llevo dos', 2], ['web-e8xxxxxx', 'añade 3 al carrito', 3], ['web-e9xxxxxx', 'quiero dos', 2], ['web-e10xxxxxx', 'ponme dos en el carrito', 2], ['web-e11xxxxxx', 'dame 2', 2]]) { di(k, 'premium creatina creapure'); caso(k, q, new RegExp(`Añadido a tu carrito: ${n} ×`)); } caso('web-e12xxxxxx', 'añade dos crealuxe al carrito', /Añadido a tu carrito: 2 ×/); di('web-e13xxxxxx', 'whey matrix'); caso('web-e13xxxxxx', 'me llevo dos', /¿En qué sabor/); caso('web-e13xxxxxx', 'chocolate', /Añadido a tu carrito: 2 ×.*hocolate/); di('web-e14xxxxxx', 'premium creatina creapure'); caso('web-e14xxxxxx', 'quiero 2 kg de proteina', /./, /Añadido/); di('web-e15xxxxxx', 'crealuxe'); caso('web-e15xxxxxx', 'añade dos camisetas al carrito', /amiseta/, /Añadido/);
 caso('h20a', 'tengo 14 dias para devolverla?', /14 días/, /menores/);
 di('h20b', 'los quemadores son seguros?'); caso('h20b', 'y teneis ropa de mujer?', /Ropa/, /médico|pediatra/);
 di('h20c', 'es para mi hijo de 16 años, que proteina le compro'); caso('h20c', 'vale, y que dosis le pongo', /médico/, /Perfecto 👍/);
@@ -239,7 +242,7 @@ caso('h30a', 'si hago un pedido de 60 € cuantos puntos son', /60 puntos/);
 caso('h30b', 'con 120 puntos q me puedo llevar', /Barrita proteica/, /10 € de descuento\* \(/);
 caso('h30b', 'tengo 60 puntos me llega para algo', /Te faltan 40/);
 caso('h30c', 'cuantos puntos dais por euro', /1 punto por euro/);
-caso('h30d', 'mi pedido es el AJ-9999 y no llega', /Hablar con nosotros/);
+caso('h30d', 'mi pedido es el AJ-9999 y no llega', /No encuentro el pedido[\s\S]*949 028 282[\s\S]*info@aj7fitness\.com/, /Hablar con nosotros/); /* el botón «Hablar con nosotros» ya no existe */
 // devoluciones sin perder el hilo, presupuesto con seguimiento y preguntas sueltas (6-12-2026, tercera ronda con Haiku)
 caso('h31a', 'abri el bote de proteina y no me gusta el sabor, puedo devolverlo?', /ya abierto no se puede devolver/, /barritas proteicas/);
 caso('h31a', 'cuantos dias tengo para devolverlo', /14 días/, /primero de la lista/);
@@ -330,5 +333,11 @@ caso('h37h', 'caducan?', null, /puntos/);
 // un producto con «mujer» en el nombre que no es ropa (la sonda de NightWere, A9): no se contesta como ropa aunque antes se hablara de camisetas
 di('h38', '¿Tenéis Camiseta ONE MORE REP AJ7FITNESS Negra?'); caso('h38', '¿Tenéis Rutina de Entrenamiento Mujer? ¿Me lo enseñas?', /Rutina de Entrenamiento Mujer/, /En ropa no tenemos/);
 caso('h38b', 'que camisetas teneis'); caso('h38b', 'y de mujer?', /mujer/, null);
+// quien deja sus datos para comprar no pregunta por la privacidad (persona simulada, 27/12)
+caso('d1', 'Hola, quiero comprar la Whey Matrix 50/50 chocolate y pagarla al recibirla en casa. Mis datos: Marcos Inventado, 600 111 222, marcos@example.com, Calle Inventada 3', /Matrix[\s\S]*Tramitar pedido/, /Puedes ver, corregir|No los vendemos/);
+caso('d2', 'Sonia Inventada, 600 111 222, sonia@example.com, Calle Inventada 3, 19001 Guadalajara. Recoger en tienda, sin tarjeta', /Tramitar pedido/, /Bulevar/);
+caso('d3', 'quiero comprar una creatina, te dejo mis datos', /Creatina/, /Puedes ver, corregir/);
+caso('d4', 'quiero borrar mis datos, soy marcos@example.com, 600 111 222', /borrar/i, /Tramitar pedido/);
+caso('d5', '¿qué hacéis con mis datos?', /No los vendemos|Puedes ver, corregir/, /Tramitar/);
 console.log(`${n} comprobaciones · ${mal} mal`);
 process.exit(mal ? 1 : 0);

@@ -11,7 +11,7 @@ await p.evaluate(() => scrollTo(0, 900)); await e(300); await marca();
 const id = await p.evaluate(() => document.querySelector('.prod [data-fav]').dataset.fav);
 await p.evaluate(() => document.querySelector('.prod [data-fav]').click()); await e(400);
 ok(await p.evaluate(() => !!document.getElementById('fCuenta') && /favoritos/.test(document.querySelector('.cu-aviso')?.textContent || '')), 'sin sesión, la estrella abre el inicio de sesión');
-await p.evaluate(() => document.querySelector('[data-cu-google]').click()); await e(300); await p.evaluate(() => document.querySelector('#fGoogle button').click()); await e(600);
+await p.evaluate(() => document.querySelector('[data-cu-google]').click()); await e(300); ok(await p.evaluate(() => [...document.querySelectorAll('#fGoogle input:not([type=checkbox])')].every((x) => !x.value)), 'el formulario de Google de la muestra sale vacío, sin datos de nadie'); await p.evaluate(() => { const f = document.getElementById('fGoogle'); f.nombre.value = 'Lucía Martín'; f.email.value = 'lucia.martin@correo.example'; f.requestSubmit(); }); await e(600);
 ok(await p.evaluate((id) => document.querySelector(`.prod [data-fav="${id}"]`)?.getAttribute('aria-pressed') === 'true', id), 'al entrar se guarda el favorito que pidió');
 ok(await sigue(), 'entrar no vuelve a pintar los productos');
 // aviso en un agotado
