@@ -182,3 +182,4 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
   pulsarlo se enseñan solos sus primeros 8 segundos, sin sonido (`.presenta-avance`, con botón de parar: dura más de cinco segundos). Todo sale de `../Marca/videos/nightwere/` con `para-web.sh`, también
   `marca/compartir-nightwere.jpg` y los cortos para redes. Lo vigila `recorridos.mjs --solo avance`.
   El Safari de prueba (WebKit) pide los vídeos a la web publicada aunque se le dé la rama con `route.fulfill`: uno que aún no esté subido da 404 y parece un fallo. Para probarlo, un servidor local que quite `upgrade-insecure-requests` de la página (con `blob:` no arranca ninguno).
+- **Iconos de silueta** (28 dic. 2026): `iconos.svg` (28 usados de 33), clase `.sil` (`.ic` ya era de otra cosa). Los dibujó ChatGPT; láminas y SVG sueltos, en `../Marca/iconos/`. Van en listas de solo texto y en botones; en Inicio, ninguno.
