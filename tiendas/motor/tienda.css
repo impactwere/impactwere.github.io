@@ -1329,3 +1329,5 @@ body:has(#carro.abierto) #avisoCookies,body:has(#modal.ver) #avisoCookies{displa
 @media (max-width:760px){.perfil .cu-tabs{flex-direction:row;flex-wrap:wrap;gap:6px;overflow:visible}.perfil .cu-tabs button{flex:1 1 30%;width:auto;min-width:0;min-height:62px;flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;font-size:13px;line-height:1.2;text-align:center;white-space:normal;position:relative}.perfil .cu-tabs button .cu-tt{flex:none;text-align:center}.perfil .cu-tabs button .cu-tt small{display:none}.perfil .cu-tabs button .cu-n{position:absolute;top:5px;right:5px;margin:0}}
 /* Ofertas de la portada en el móvil: dos tarjetas llenaban el ancho justo y no se veía que había más; ahora asoma la tercera (28-12-2026) */
 @media (max-width:760px){.carril-f{margin-right:-20px;padding-right:20px}}
+/* La X de un producto se iba al bajar y, en el móvil, no quedaba cómo cerrarlo: ahora acompaña (28-12-2026) */
+@media (max-width:760px){.modal-c:has(.ficha)>.cerrar{position:sticky;top:10px;right:auto;margin:0 0 -42px auto;z-index:6;box-shadow:0 2px 10px rgb(0 0 0/.22)}}

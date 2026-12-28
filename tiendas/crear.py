@@ -1015,7 +1015,7 @@ def pagina_tienda(c, prof):
   <div>{f'<span class="kicker">{e(h["kicker"])}</span>' if h.get("kicker") else ''}<h1{f' class="eco" data-eco="{e(h["eco"])}"' if h.get("eco") else ''}>{h["h1"]}</h1><p>{e(h["p"])}</p>
     <div class="botones">{f'<button class="btn grande" data-cat="">{e(h["cta"][0])}</button>' if c.get("pestanas") else f'<a class="btn grande" href="{e(h["cta"][1])}">{e(h["cta"][0])}</a>'}<button class="btn sec grande" data-abre-chat>{e(h["cta2"])}</button></div>
     {'<ul class="barras">' + "".join(f"<li>{e(x)}</li>" for x in h["barras"]) + '</ul>' if h.get("barras") else f'<ul class="hero-datos">{datos}</ul>'}</div>
-  {escap or '<div id="heroVisual" aria-label="Productos destacados"></div>'}
+  {escap or '<div id="heroVisual" role="group" aria-label="Productos destacados"></div>'}
 </div></section>
 {cinta_arriba}
 {objs}

@@ -85,7 +85,7 @@
     const dias = []; for (const m of l) { const d = diaDe(m.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(m); }
     return `<div class="kpis">
         <div class="kpi"><b>${euro(hoy.euros)}</b><span>Ventas de hoy · ${hoy.n} ${hoy.n === 1 ? 'pedido' : 'pedidos'} · ${euro(hoy.euros / 1.21)} sin IVA${hoy.falta ? ` · ${euro(hoy.falta)} se cobran al entregar` : ''}</span></div>
-        <div class="kpi"><b>${euro(sem.reduce((t, x) => t + x.euros, 0))}</b><span>Últimos 7 días · ${sem.reduce((t, x) => t + x.n, 0)} pedidos · ${euro(sem.reduce((t, x) => t + x.euros, 0) / 1.21)} sin IVA</span></div>
+        <div class="kpi"><b>${euro(sem.reduce((t, x) => t + x.euros, 0))}</b><span>Últimos 7 días · ${((n) => `${n} ${n === 1 ? 'pedido' : 'pedidos'}`)(sem.reduce((t, x) => t + x.n, 0))} · ${euro(sem.reduce((t, x) => t + x.euros, 0) / 1.21)} sin IVA</span></div>
         <div class="kpi"><b>${hoy.uds}</b><span>Unidades vendidas hoy</span></div>
         <div class="kpi"><b>${todos.filter((m) => m.tipo === 'stock').length}</b><span>Movimientos de stock (${rLog === 'hoy' ? 'hoy' : rLog === '7' ? '7 días' : 'total'})</span></div></div>
       <div class="filtros"><input class="buscar" id="qLog" placeholder="Buscar en la actividad…" value="${esc(qLog)}" aria-label="Buscar en el registro">
