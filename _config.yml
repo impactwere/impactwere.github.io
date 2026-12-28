@@ -94,4 +94,7 @@ exclude:
   - tiendas/simular.cjs
   - tiendas/dibujos-correo.mjs
   - tiendas/prueba-viaje.mjs
+  - tiendas/prueba-anade-chat.cjs
+  - tiendas/prueba-buscador.mjs
+  - tiendas/prueba-sabor.mjs
   - tiendas/video.mjs
