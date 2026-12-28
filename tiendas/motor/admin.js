@@ -6,6 +6,7 @@
   const E = () => TO.E();
   const $ = (id) => document.getElementById(id);
   let q = ''; let filtro = 'todos'; let fCat = ''; let fMarca = ''; let orden = 'recientes'; let limite = 60; let corregida = '';
+  const reb = { ambito: '', pct: 10 }; /* lo elegido en «Rebajar un grupo»: al repintar volvía solo a «Todo el catálogo, 10 %» */
   const pct = (p) => (p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0);
   const nombreCat = (id) => C.categorias.find((c) => c.id === id)?.nombre || '';
   const marcas = () => [...new Set(C.todos.map((p) => p.marca).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -103,18 +104,18 @@
   }
   // pestaña «Ofertas»: rebajas por grupo, códigos de descuento y lo que está rebajado ahora mismo
   function vistaOfertas() {
-    const l = C.todos.filter((p) => p.antes && p.antes > p.precio).sort((a, b) => pct(b) - pct(a));
-    return `${panelRebajas()}${panelCupones()}<div class="bloque of-b"><h3>En oferta ahora <span class="cuenta">${l.length}</span></h3>${l.length ? `<ul class="of-l">${l.map((p) => `<li><span class="mini">${imagen(p)}</span><span><b>${esc(p.nombre)}</b><small>${euro(p.precio)} <s>${euro(p.antes)}</s> · −${pct(p)} %${p.oculto ? ' · oculto' : ''}</small></span><button class="b2" data-adm="editar" data-id="${esc(p.id)}">Editar</button><button class="b2" data-adm="quita-oferta" data-id="${esc(p.id)}">Quitar oferta</button></li>`).join('')}</ul>` : '<div class="vacio">Ningún producto está rebajado.</div>'}</div>`;
+    const l = C.todos.filter((p) => (p.antes && p.antes > p.precio) || p.previo).sort((a, b) => pct(b) - pct(a));
+    return `${panelRebajas()}${panelCupones()}<div class="bloque of-b"><h3>En oferta ahora <span class="cuenta">${l.length}</span></h3>${l.length ? `<ul class="of-l">${l.map((p) => `<li><span class="mini">${imagen(p)}</span><span><b>${esc(p.nombre)}</b><small>${euro(p.precio)} ${p.antes ? `<s>${euro(p.antes)}</s> · −${pct(p)} %` : `· normal ${euro(p.previo?.antes || p.previo?.precio)} · sin tachado: ya estuvo a este precio en los últimos 30 días`}${p.oculto ? ' · oculto' : ''}</small></span><button class="b2" data-adm="editar" data-id="${esc(p.id)}">Editar</button><button class="b2" data-adm="quita-oferta" data-id="${esc(p.id)}">Quitar oferta</button></li>`).join('')}</ul>` : '<div class="vacio">Ningún producto está rebajado.</div>'}</div>`;
   }
   function panelRebajas() {
     return `<form id="fRebaja" class="bloque adm-reb" data-borrador="rebaja"><div><h3>Rebajar un grupo de productos</h3><p class="intro">Baja el precio de una categoría o una marca entera. Al quitar la rebaja vuelven los precios de antes. Para un solo producto, pulsa «Editar» en Productos.</p></div>
-      <label>Aplicar a<select name="ambito">${ambitos().map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></label>
-      <label>Descuento<span class="con-ud"><input name="pct" type="number" min="1" max="90" step="1" value="10" inputmode="numeric"><span>%</span></span></label>
+      <label>Aplicar a<select name="ambito">${ambitos().map(([k, t]) => `<option value="${esc(k)}"${k === reb.ambito ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label>Descuento<span class="con-ud"><input name="pct" type="number" min="1" max="90" step="1" value="${esc(String(reb.pct))}" inputmode="numeric"><span>%</span></span></label>
       <p class="reb-cuenta" id="rebCuenta" aria-live="polite"></p>
       <div class="reb-acc"><button class="p">Aplicar rebaja</button><button type="button" data-adm="quitar-rebajas">Quitar las rebajas de este grupo</button></div></form>`;
   }
   function cuentaRebaja() {
-    const f = $('fRebaja'); if (!f) return; const a = f.ambito.value; const n = Number(f.pct.value);
+    const f = $('fRebaja'); if (!f) return; reb.ambito = f.ambito.value; reb.pct = f.pct.value; const a = f.ambito.value; const n = Number(f.pct.value);
     const l = C.todos.filter(filtroAmbito(a)); const conOferta = l.filter((p) => p.antes).length;
     const cr = `${l.length} ${l.length === 1 ? 'producto' : 'productos'}`; // «143 productos: un 10 % menos» se leía como una rebaja ya puesta
     $('rebCuenta').textContent = n > 0 && n < 91 ? `Al aplicarla, ${cr} ${l.length === 1 ? 'pasará' : 'pasarán'} a costar un ${n} % menos que su precio normal${conOferta ? `, ${conOferta === 1 ? 'incluido 1 que ya tiene' : `incluidos ${conOferta} que ya tienen`} oferta` : ''}.` : `${cr}.`;
@@ -336,7 +337,7 @@
   document.addEventListener('submit', async (e) => {
     if (e.target.id !== 'fRebaja') return; e.preventDefault(); const f = e.target; const n = Math.round(Number(f.pct.value));
     if (!(n >= 1 && n <= 90)) { $('rebCuenta').textContent = 'Pon un descuento entre 1 y 90 %.'; return; }
-    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n, f.ambito.selectedOptions[0]?.textContent || ''); toast(k ? `Rebaja del ${n} % aplicada a ${k} productos. Ya salen en «Ofertas».` : `Ese grupo ya tenía una rebaja del ${n} %: no ha cambiado nada.`);
+    const amb = f.ambito.value; { const cuantos = C.todos.filter(filtroAmbito(amb)).length; if (cuantos > 40 && !(await window.PIDE({ titulo: `¿Rebajar ${cuantos} productos de golpe?`, texto: `Se aplica un ${n} % a todos. Puedes quitar la rebaja después y los precios vuelven a como estaban.`, ok: `Rebajar un ${n} %` }))) return; } const k = TO.rebaja(filtroAmbito(amb), n, f.ambito.selectedOptions[0]?.textContent || ''); toast(k ? `Rebaja del ${n} % aplicada a ${k} productos.${C.todos.some((p) => p.previo && !p.antes) ? ' Los que ya tuvieron este precio hace menos de 30 días van sin tachado: lo pide la ley.' : ' Ya salen en «Ofertas».'}` : `Ese grupo ya tenía una rebaja del ${n} %: no ha cambiado nada.`);
     const g = $('fRebaja'); if (g) { g.ambito.value = amb; g.pct.value = n; cuentaRebaja(); }
   });
   document.addEventListener('input', (e) => {

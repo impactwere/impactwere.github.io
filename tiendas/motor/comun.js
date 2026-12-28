@@ -289,11 +289,11 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const l = C.todos.filter(filtro); let n = 0; const hayPromo = l.some((p) => p.previo);
     for (const p of l) {
       if (pct > 0) {
-        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const m30 = p.previo ? null : minimo30(p.id, prev.precio); const base = m30 != null ? Math.min(prev.antes || prev.precio, m30) : (prev.antes || prev.precio); /* rebaja nueva: el tachado no pasa del más bajo de 30 días; si ya había una rebaja en marcha y se aumenta, vale el precio de antes de la primera (art. 20 LOCM) */
+        const prev = p.previo || { precio: p.precio, antes: p.antes || null }; const base = prev.antes || prev.precio; if (!p.previo) { const m30 = minimo30(p.id, prev.precio); prev.tope = m30 != null ? Math.min(base, m30) : base; } const tope = prev.tope ?? base; /* el descuento sale siempre del precio normal; el más bajo de 30 días antes de la rebaja solo limita lo que se tacha (art. 20 LOCM). Antes se descontaba también de él, y cada campaña cobraba menos que la anterior (28-12-2026) */
         const nuevo = redondea(base * (1 - pct / 100));
         if (nuevo >= prev.precio) { if (p.previo) guardarSilencio(p.id, { precio: prev.precio, antes: prev.antes, previo: null }); continue; } // su oferta ya es mejor
-        if (p.previo && p.precio === nuevo && p.antes === base) continue; /* ya tenía esta misma rebaja */
-        guardarSilencio(p.id, { precio: nuevo, antes: base, previo: prev });
+        const tacha = tope > nuevo ? tope : null; if (p.previo && p.precio === nuevo && (p.antes || null) === tacha) continue; /* ya tenía esta misma rebaja */
+        guardarSilencio(p.id, { precio: nuevo, antes: tacha, previo: prev });
       } else if (p.previo) guardarSilencio(p.id, { precio: p.previo.precio, antes: p.previo.antes, previo: null });
       else if (p.antes && !hayPromo) guardarSilencio(p.id, { precio: p.antes, antes: null });
       else continue;
@@ -331,7 +331,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
     const lin = lineas.map((l) => ({ ...l, p: prodCfg(l.id) })).filter((l) => l.p);
     const sub = lin.reduce((t, l) => t + l.precio * l.cant, 0);
     if (c.minimo && sub < c.minimo) return { ok: false, espera: true, msg: `Este código es para pedidos desde ${euro(c.minimo)}.` };
-    const valen = lin.filter((l) => c.acumulable || !l.p.antes);
+    const valen = lin.filter((l) => c.acumulable || !(l.p.antes || l.p.previo));
     const base = valen.reduce((t, l) => t + l.precio * l.cant, 0);
     if (!base) return { ok: false, espera: true, msg: 'Todo lo del carrito ya está de oferta, y este código no se acumula con otras ofertas.' };
     const descuento = redondea(base * c.pct / 100);
