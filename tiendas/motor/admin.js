@@ -10,7 +10,7 @@
   const pct = (p) => (p.antes ? Math.round((1 - p.precio / p.antes) * 100) : 0);
   const nombreCat = (id) => C.categorias.find((c) => c.id === id)?.nombre || '';
   const marcas = () => [...new Set(C.todos.map((p) => p.marca).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  const toast = (t) => { const el = $('toast'); if (!el) return; el.textContent = t; el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
+  const toast = (t) => { const el = $('toast'); if (!el) return; el.textContent = TO.dicho(t); el.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 4000); };
   const sinFoto = (p) => !p.img || p.img === C.sinFoto;
 
   // precios escritos a mano: «24,90», «24.90», «1.234,50» o «24,90 €». El campo es de texto porque uno de tipo número depende del idioma del
