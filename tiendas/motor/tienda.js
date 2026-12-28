@@ -735,6 +735,7 @@
   const soloServ = () => carro.length > 0 && carro.every((l) => prodCfg(l.id)?.servicio);
   let resumenEnvio = () => {};
   let totalVisto = null; /* lo que dice el botón de pagar */ const totalAhora = () => { const s = subtotal() - descuento() - dtoCanje(); return s + (D.envio === 'tienda' || D.envio === 'servicio' || s >= C.envio.gratisDesde ? 0 : C.envio.coste); };
+  let extraVisto = ''; const extraAhora = () => [canjeActual()?.nombre, regaloActual()?.nombre].filter(Boolean).join(' y '); /* el premio y el regalo que enseña el resumen */
   const resumenCompra = () => { const d = document.createElement('div'); d.innerHTML = pasoCompra('resumen') || ''; return d.firstElementChild || d; };
   function pasoCompra(n = 1) {
     if (!carro.length) return; avisaBolsa();
@@ -760,7 +761,7 @@
       <label class="opcion"><input type="radio" name="envio" value="mrw" ${D.envio === 'mrw' ? 'checked' : ''}>${icoOp('mrw')}<span><b>${esc(C.envio.empresa)} a domicilio · ${esc(C.envio.plazo)}</b><small>${esc(C.envio.nota)}</small></span><em>${sub >= C.envio.gratisDesde ? 'Gratis' : euro(C.envio.coste)}</em></label>
       ${C.tiendaFisica ? `<label class="opcion"><input type="radio" name="envio" value="tienda" ${D.envio === 'tienda' ? 'checked' : ''}>${icoOp('tienda')}<span><b>Recogida en tienda</b><small>${esc(C.direccion)}. ${C.contactoWhatsapp ? 'Verás cuándo está listo en el enlace de tu correo.' : 'Te avisamos por WhatsApp cuando esté listo.'}</small></span><em>Gratis</em></label>` : ''}
       <div class="acciones"><button type="button" class="enlace" data-paso="1">Volver</button><button class="btn grande">Continuar</button></div></form>`;
-    if (n === 3) totalVisto = total;
+    if (n === 3) { totalVisto = total; extraVisto = extraAhora(); }
     if (n === 3) cuerpo = `<form id="fPago" class="form" novalidate><h2 id="mTit">Elige cómo pagar</h2>${avisoPruebas()}
       ${C.pagos.filter((k) => !quita(k)).map((k) => `<label class="opcion"><input type="radio" name="pago" value="${k}" ${D.pago === k ? 'checked' : ''}>${icoOp(k)}<span><b>${nombrePago({ pago: k, envio: D.envio })}</b><small>${k === 'reembolso' && D.envio === 'tienda' ? `Pagas al recogerlo, ${total >= 1000 ? 'con tarjeta (desde 1.000 € no se puede en efectivo)' : 'en efectivo o con tarjeta'}.` : { tarjeta: 'Visa, Mastercard… Pago en la pasarela segura del banco.', bizum: 'Lo confirmas en la app de tu banco, sin tarjeta.', movil: 'Con la tarjeta que ya tienes guardada en el móvil.', paypal: 'Con tu cuenta de PayPal.', reembolso: 'Pagas al repartidor cuando llega.', transferencia: 'El pedido sale al recibir el ingreso.' }[k]}</small></span></label>`).join('')}
       ${C.pagos.includes('reembolso') && window.TO.sinEfectivo(total, D.envio) && D.envio !== 'servicio' ? '<p class="nota">En pedidos de 1.000 € o más no hay contra reembolso: la ley no permite pagar esos importes en efectivo.</p>' : ''}
@@ -811,7 +812,7 @@
   async function terminaCompra() {
     if (comprando || !revisaStock(true)) return;
     // el portal ha cambiado un precio (o ha caducado el código) con el cliente ya en este paso: no se cobra otra cantidad que la del botón (28-12-2026)
-    { const t = totalAhora(); if (totalVisto != null && Math.abs(t - totalVisto) > 0.004) { const era = totalVisto; pasoCompra(3); const x = $('ePago'); if (x) { x.hidden = false; x.classList.add('no-pago'); x.textContent = `El precio ha cambiado mientras comprabas: eran ${euro(era)} y ahora son ${euro(t)}. No se ha hecho el pedido ni se ha cobrado nada. Si te va bien, acepta las condiciones y vuelve a pulsar.`; $('mTit')?.after(x); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); } return; } }
+    { const t = totalAhora(); const cuesta = totalVisto != null && Math.abs(t - totalVisto) > 0.004; const ex = extraAhora(); if (cuesta || (totalVisto != null && ex !== extraVisto)) { const era = totalVisto; const tenia = extraVisto; pasoCompra(3); const x = $('ePago'); if (x) { x.hidden = false; x.classList.add('no-pago'); x.textContent = `${cuesta ? `El precio ha cambiado mientras comprabas: eran ${euro(era)} y ahora son ${euro(t)}.` : ''}${ex !== tenia ? `${cuesta ? ' ' : ''}${tenia ? `Ya no está disponible: ${tenia}.` : ''}${ex ? ` Ahora llevas: ${ex}.` : ''}` : ''} No se ha hecho el pedido ni se ha cobrado nada. Si te va bien, acepta las condiciones y vuelve a pulsar.`; $('mTit')?.after(x); requestAnimationFrame(() => requestAnimationFrame(() => $('mTit')?.scrollIntoView({ block: 'start' }))); } return; } }
     comprando = true; const b = $('btnPagar'); const txt = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
     const sub = subtotal() - descuento() - dtoCanje(); const gastos = D.envio === 'tienda' || D.envio === 'servicio' || sub >= C.envio.gratisDesde ? 0 : C.envio.coste;
     if (!D.clave) D.clave = window.TO.claveNueva(); const datos = datosPedido(D.clave); // un pedido por compra aunque se pulse dos veces o se reintente
