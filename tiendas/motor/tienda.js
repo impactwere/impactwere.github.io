@@ -977,6 +977,15 @@
     Object.assign(F, { n: 20, cat: cat && cat !== 'todo' ? cat : '', objetivo: h.get('obj') || '', q: h.get('q') || '', marca: h.get('marca') || '', sabor: norm(h.get('sabor') || ''), saborTxt: h.get('sabor') || '', min: Number(h.get('min')) || 0, max: Number(h.get('max')) || 0, oferta: h.get('oferta') === '1' });
     pintaCatalogo(); ver(enCat ? 'catalogo' : 'inicio', false);
   }
+  // «Atrás» en el móvil: con un producto, la bolsa, la cuenta, el pago o el chat abiertos, cierra eso (o vuelve al paso anterior del pago). Antes sacaba de la
+  // tienda (visto el 28-12-2026). Al abrir algo se añade una entrada al historial, «capa»; si se cerró con la X, esa entrada sobra y «atrás» la pasa de largo.
+  const abierta = () => ($('modal').classList.contains('ver') ? 'modal' : $('chat')?.classList.contains('abierto') && innerWidth <= 760 ? 'chat' : $('carro').classList.contains('abierto') ? 'carro' : '');
+  let enCapa = !!history.state?.capa; const ponCapa = () => { if (abierta() && !history.state?.capa) { history.pushState({ capa: 1 }, ''); enCapa = true; } };
+  for (const id of ['modal', 'carro', 'chat']) if ($(id)) new MutationObserver(ponCapa).observe($(id), { attributes: true, attributeFilter: ['class'] });
+  addEventListener('popstate', (ev) => {
+    const venia = enCapa; enCapa = !!history.state?.capa; if (!venia || enCapa) return; ev.stopImmediatePropagation(); const que = abierta(); if (!que) return history.back();
+    const antesPaso = $('modal').querySelector('.compra-m .enlace[data-paso]'); if (que === 'modal' && antesPaso) antesPaso.click(); else if (que === 'modal') cierraModal(); else if (que === 'chat') abreChat(false); else abreCarro(false); ponCapa(); // si debajo queda otra cosa abierta, o el paso anterior, «atrás» sigue sirviendo
+  });
   if (PEST) addEventListener('popstate', aplicaHash);
 
   // ---------------------------------------------------------------- portada: carrusel (más vendidos, pack, asesoramiento, ofertas)
