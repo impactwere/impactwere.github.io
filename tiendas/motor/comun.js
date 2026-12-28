@@ -343,7 +343,7 @@ try { window.localStorage.length; window.sessionStorage.length; } catch {
   const esPara = (para, cl) => (/@/.test(para) ? String(para).trim().toLowerCase() === String(cl?.email || '').trim().toLowerCase() : !!nueve(para) && nueve(para) === nueve(cl?.tel));
   function guardarCupon(d, original) {
     const l = cupones(); const cod = normCod(d.codigo);
-    if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.';
+    if (!cod) return 'Ponle un código.'; if (!(d.pct >= 1 && d.pct <= 90)) return 'El descuento tiene que estar entre 1 y 90 %.'; if (d.caduca && (!/^20\d\d-\d\d-\d\d$/.test(d.caduca) || Number.isNaN(new Date(`${d.caduca}T12:00:00`).getTime()))) return 'La fecha de caducidad no es válida: revisa el año.'; /* con un año de seis cifras no caducaba nunca */
     if (d.para && !(/@/.test(d.para) ? /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(d.para) : /^[+\d\s().-]+$/.test(d.para) && nueve(d.para))) return 'En «Solo para» va un correo o un teléfono completo. Si el código es para todos, déjalo vacío.';
     if (l.some((x) => x.codigo === cod && x.codigo !== original)) return 'Ya hay un cupón con ese código.';
     const viejo = l.find((x) => x.codigo === original); const nuevo = { usos: 0, activo: true, acumulable: false, ...(viejo || {}), ...d, codigo: cod };
