@@ -186,12 +186,14 @@ DOMINIO = 'https://impactwere.com'
 
 
 # El catálogo de oficios se publica desde otro repositorio bajo el mismo dominio.
-# No estimamos lastmod con la fecha de compilación o el commit anterior.
+# lastmod: solo la fecha en que cambió de verdad el texto de una página (Google deja de hacer caso si se pone por poner). Se cambia a mano aquí.
+CAMBIO = dict.fromkeys(('', 'servicios.html', 'plantillas.html', 'tienda-online.html', 'asistente-whatsapp.html', 'nosotros.html', 'mantenimiento.html', 'diseno-web-guadalajara.html', 'web-peluquerias.html',
+                        'web-clinicas.html', 'web-gimnasios.html', 'web-restaurantes.html', 'web-autoescuelas.html', 'web-estetica.html', 'web-fisioterapia.html'), '2026-12-28')
 urls = [a.removesuffix('index.html') for a in PAGINAS if a not in ('404.html', 'legal.html')]  # legal.html lleva noindex
 urls.append('oficios-web/')
 NL = chr(10)
 lineas = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-lineas += [f'  <url><loc>{DOMINIO}/{u}</loc></url>' for u in urls]
+lineas += [f'  <url><loc>{DOMINIO}/{u}</loc>' + (f'<lastmod>{CAMBIO[u]}</lastmod>' if u in CAMBIO else '') + '</url>' for u in urls]
 lineas += ['</urlset>', '']
 (AQUI / 'sitemap.xml').write_text(NL.join(lineas), encoding='utf-8', newline=NL)
 (AQUI / 'robots.txt').write_text(NL.join(['User-agent: *', 'Allow: /', '', f'Sitemap: {DOMINIO}/sitemap.xml', '']), encoding='utf-8', newline=NL)
