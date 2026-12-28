@@ -1,7 +1,7 @@
 /* La tienda: catálogo con filtros, ficha de producto, carrito, compra con pasarelas en modo prueba y el asistente. */
 (() => {
   const TEXTO_OFERTAS = 'Quiero recibir ofertas y novedades por correo (opcional; te puedes dar de baja cuando quieras).';
-  const { C, esc, euro, fmt, hora, PAGOS, prodCfg, stock, estadoStock, crearPedido, recibir, alCambiar, imagen, norm, nombrePago, nombreEstado, nombreLinea, faltaElegir, porCobrar, cuandoPaga } = window.TO;
+  const { C, campoClave, esc, euro, fmt, hora, PAGOS, prodCfg, stock, estadoStock, crearPedido, recibir, alCambiar, imagen, norm, nombrePago, nombreEstado, nombreLinea, faltaElegir, porCobrar, cuandoPaga } = window.TO;
   const E = () => window.TO.E();
   const $ = (id) => document.getElementById(id);
   // imagen que falta: prueba la de repuesto (data-otra) sin onerror= en el HTML, que la CSP estricta bloquea
@@ -447,11 +447,11 @@
       + (avs.length ? `<h3>Esperando reposición</h3><ul class="cu-lista">${avs.map((p) => fila(p, () => `<button class="btn sec" data-avisa="${esc(p.id)}">Quitar aviso</button>`)).join('')}</ul>` : (lleg.length ? '' : vacio(IL('avisos', IC('perfil-avisos')), 'Cuando un producto esté agotado, pulsa «Avísame cuando llegue» y te escribimos en cuanto vuelva.')));
     else cuerpo = `<form id="fPerfilCuenta" class="cu-card form" novalidate><div class="cu-card-t"><h3>Tu cuenta</h3><small>${cuenta.via === 'google' ? 'Entras con Google' : 'Entras con tu correo y contraseña'}${c.alta ? ` · desde ${fecha(c.alta)}` : ''}</small></div>
           <div class="cu-grid"><label>Tu nombre<input name="nombre" autocomplete="name" required value="${esc(cuenta.nombre || '')}"></label><label>Correo electrónico<input name="email" type="email" autocomplete="email" required value="${esc(cuenta.email)}"></label>
-          ${cuenta.via === 'google' ? '' : '<label class="ancho cu-solo-correo" hidden>Contraseña actual (para cambiar el correo)<input name="clave" type="password" autocomplete="current-password"></label>'}</div>
+          ${cuenta.via === 'google' ? '' : '<label class="ancho cu-solo-correo" hidden>Contraseña actual (para cambiar el correo)' + campoClave('Contraseña actual', 'name="clave" autocomplete="current-password"') + '</label>'}</div>
           ${cuenta.via === 'google' ? '<p class="cu-mini">Si cambias el correo, entrarás a la tienda con el nuevo; tus pedidos, favoritos y avisos se quedan en tu cuenta.</p>' : ''}
           <p class="error" id="ePerfilCuenta" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn">Guardar cambios</button></div></form>
         ${cuenta.via === 'google' ? '' : `<form id="fPerfilClave" class="cu-card form" novalidate><div class="cu-card-t"><h3>Contraseña</h3><small>Mínimo 10 caracteres, con letras y números</small></div>
-          <div class="cu-grid"><label class="ancho">Contraseña actual<input name="actual" type="password" autocomplete="current-password" required></label><label>Nueva contraseña<input name="nueva" type="password" autocomplete="new-password" required minlength="10"></label><label>Repite la nueva<input name="repite" type="password" autocomplete="new-password" required minlength="10"></label></div>
+          <div class="cu-grid"><label class="ancho">Contraseña actual${campoClave('Contraseña actual', 'name="actual" autocomplete="current-password" required')}</label><label>Nueva contraseña${campoClave('Nueva contraseña', 'name="nueva" autocomplete="new-password" required minlength="10"')}</label><label>Repite la nueva${campoClave('Repite la nueva contraseña', 'name="repite" autocomplete="new-password" required minlength="10"')}</label></div>
           <p class="error" id="ePerfilClave" role="alert" hidden></p><div class="cu-card-acc"><span></span><button class="btn sec">Cambiar contraseña</button></div></form>`}
         <form id="fPerfilDatos" class="cu-card form" novalidate><div class="cu-card-t"><h3>Datos de envío</h3><small>Se rellenan solos al comprar</small></div>
           <div class="cu-grid"><label>Quién lo recibe<input name="nombre" autocomplete="name" value="${esc(dt.nombre || cuenta.nombre || '')}"></label><label>Teléfono<input name="tel" type="tel" autocomplete="tel" value="${esc(dt.tel || '')}"></label>
@@ -490,7 +490,7 @@
       <form id="fCuenta" class="form" novalidate data-modo="${crear ? 'crear' : 'entrar'}">
         ${crear ? '<label>Nombre<input name="nombre" autocomplete="name" required></label>' : ''}
         <label>Correo<input name="email" type="email" autocomplete="email" required></label>
-        <label>Contraseña<input name="clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" required minlength="${crear ? 10 : 8}"></label>
+        <label>Contraseña${campoClave('Contraseña', `name="clave" autocomplete="${crear ? 'new-password' : 'current-password'}" required minlength="${crear ? 10 : 8}"`)}</label>
         ${crear ? '' : '<p class="cu-olv"><button class="enlace" type="button" data-cu-olvido>¿Olvidaste la contraseña?</button></p>'}
         ${crear ? '<p class="nota">Mínimo 10 caracteres, con letras y números.</p><label class="check"><input type="checkbox" name="marketing"><span>Quiero recibir ofertas y novedades por correo (opcional; te puedes dar de baja cuando quieras).</span></label><label class="check"><input type="checkbox" name="legal" required><span>He leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>' : ''}
         <input class="trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -670,8 +670,8 @@
     di(`Si hay una cuenta con ${email}, te acabamos de enviar un enlace para poner una contraseña nueva (vale 30 minutos). Mira también en spam.`, true); });
   function abreRestablecer(token) {
     modal(`<div class="cuenta-m"><h2 id="mTit">Pon una contraseña nueva</h2><form id="fRestablece" class="form" novalidate data-token="${esc(token)}">
-      <label>Contraseña nueva<input name="clave" type="password" autocomplete="new-password" required minlength="10"></label>
-      <label>Repítela<input name="clave2" type="password" autocomplete="new-password" required minlength="10"></label>
+      <label>Contraseña nueva${campoClave('Contraseña nueva', 'name="clave" autocomplete="new-password" required minlength="10"')}</label>
+      <label>Repítela${campoClave('Repite la contraseña nueva', 'name="clave2" autocomplete="new-password" required minlength="10"')}</label>
       <p class="nota">Mínimo 10 caracteres, con letras y números.</p>
       <p class="error" id="eRestablece" role="alert" hidden></p>
       <button class="btn ancho grande">Guardar y entrar</button></form></div>`, 'Contraseña nueva');
@@ -1162,11 +1162,11 @@
   { const bt = document.querySelector('.hero.portada-m .botones'); if (bt && 'IntersectionObserver' in window) new IntersectionObserver(([x]) => document.body.classList.toggle('en-botones', x.isIntersecting)).observe(bt); }
   { const sv = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const bm = document.createElement('nav'); bm.id = 'barraM'; bm.setAttribute('aria-label', 'Accesos rápidos');
-    bm.innerHTML = [['inicio', 'Inicio', sv('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>')], ['cats', 'Categorías', sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')], ['buscar', 'Buscar', ICO.lupa.replace(/width="18" height="18"/, 'width="22" height="22"')], ['carro', 'Carrito', ICO.carro.replace(/width="20" height="20"/, 'width="22" height="22"') + '<b id="nCarroB" hidden>0</b>'], ['cuenta', 'Cuenta', sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')]].map(([k, t, ic]) => `<button type="button" data-barra="${k}">${ic}<span>${t}</span></button>`).join('');
+    bm.innerHTML = [['inicio', 'Inicio', sv('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>')], ['cats', esc(C.textos?.barra || 'Categorías'), sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')], ['buscar', 'Buscar', ICO.lupa.replace(/width="18" height="18"/, 'width="22" height="22"')], ['carro', 'Carrito', ICO.carro.replace(/width="20" height="20"/, 'width="22" height="22"') + '<b id="nCarroB" hidden>0</b>'], ['cuenta', 'Cuenta', sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')]].map(([k, t, ic]) => `<button type="button" data-barra="${k}">${ic}<span>${t}</span></button>`).join('');
     document.body.append(bm); const marcaIni = () => { const enIni = document.querySelector('.cab [data-inicio]')?.getAttribute('aria-current') === 'true'; bm.querySelector('[data-barra="inicio"]').setAttribute('aria-current', String(enIni)); bm.querySelector('[data-barra="cats"]').setAttribute('aria-current', String(!enIni && /(^|[#&])(cat|obj|marca|q)=/.test(location.hash))); }; addEventListener('hashchange', marcaIni); marcaIni(); const ini = document.querySelector('.cab [data-inicio]'); if (ini) new MutationObserver(marcaIni).observe(ini, { attributes: true, attributeFilter: ['aria-current'] }); /* la barra marca dónde estás (Inicio en la portada) */
     bm.addEventListener('click', (ev) => { const b = ev.target.closest('[data-barra]'); if (!b) return; const k = b.dataset.barra; document.body.classList.remove('cab-min');
       if (k === 'inicio') { document.querySelector('.cab [data-inicio]')?.click(); scrollTo({ top: 0, behavior: 'smooth' }); }
-      else if (k === 'cats') { const nv = document.querySelector('.cab nav.cats'); nv?.classList.add('resalta'); setTimeout(() => nv?.classList.remove('resalta'), 1600); nv?.querySelector('button')?.focus({ preventScroll: true }); }
+      else if (k === 'cats') { const nv = document.querySelector('.cab nav.cats'); if (C.textos?.barra) { nv?.querySelector('[data-cat=""]')?.click(); return; } /* «Catálogo» abre el catálogo entero; las categorías quedan arriba para afinar */ nv?.classList.add('resalta'); setTimeout(() => nv?.classList.remove('resalta'), 1600); nv?.querySelector('button')?.focus({ preventScroll: true }); }
       else if (k === 'buscar') { const i = $('busca'); i?.focus(); }
       else if (k === 'carro') $('carroBtn')?.click();
       else if (k === 'cuenta') $('cuentaBtn')?.click(); }); }

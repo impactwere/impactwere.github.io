@@ -130,7 +130,7 @@ ok(/entrar/i.test(await p.$eval('#cuentaBtn', (x) => x.textContent)), 'cerrar se
 await crea('Berto Nuevo', B);
 t = await pestana('pedidos'); ok(!(await p.$('.cu-peds2')) && /ning[uú]n pedido/i.test(t), 'cuenta B: no ve los pedidos de A');
 ok(await p.$eval('#modal .cu-ilu', (x) => x.complete && x.naturalWidth > 0).catch(() => false), 'el estado vacío de pedidos enseña su ilustración');
-t = await pestana('favoritos'); ok(!(await p.$('#modal .cu-lista')) && await p.$eval('#modal .cu-ilu', (x) => x.complete && x.naturalWidth > 0).catch(() => false), 'cuenta B: sin favoritos, con su ilustración');
+t = await pestana('favoritos'); ok(!(await p.$('#modal .cu-lista')) && await p.waitForFunction(() => { const x = document.querySelector('#modal .cu-ilu'); return x && x.complete && x.naturalWidth > 0; }, { timeout: 3000 }).then(() => true, () => false), 'cuenta B: sin favoritos, con su ilustración');
 t = await pestana('avisos'); ok(!(await p.$('#modal .cu-lista')), 'cuenta B: sin avisos');
 ok((await saldo(B)) === 0, 'cuenta B: 0 puntos');
 await cierra(); await sale();

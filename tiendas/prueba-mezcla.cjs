@@ -63,8 +63,8 @@ caso('x32', 'Hice un pedido ayer y me equivoqué de dirección', /dirección bue
 caso('x33', '¿Me guardáis los datos de la tarjeta para la próxima?', /no vemos ni guardamos/, 'no guardamos la tarjeta');
 caso('x34', '¿Qué regalos hay?', /barrita proteica[\s\S]*shaker/, 'qué regalos hay');
 caso('x35', '¿Cuándo me devolvéis el dinero?', /mismo medio de pago/, 'cuándo se devuelve el dinero');
-caso('x36', 'que planes teneis', /Planes personalizados/, 'lista de planes');
-caso('x36', '¿Cuánto cuesta?', /Los precios:[\s\S]*Rutina/, '«¿cuánto cuesta?» tras la lista');
+caso('x36', 'que planes teneis', /no hay rutinas/, 'planes: ya no hay'); caso('x36', 'que creatinas teneis', /[Cc]reatin/, 'lista de creatinas');
+caso('x36', '¿Cuánto cuesta?', /Los precios:[\s\S]*[Cc]reatin/, '«¿cuánto cuesta?» tras la lista');
 caso('x37', 'HOLA!!! TENEIS CREATINA???', /Creatinas/, '«hola, ¿tenéis creatina?» no es solo un saludo');
 caso('x37', 'a k hora cierra', /De lunes a viernes/, '«a qué hora cierra» es el horario, no la dosis');
 caso('x38', '👍', /¿Te ayudo con algo más/, 'emoji de pulgar');

@@ -51,8 +51,8 @@ caso('t1', 'y festivos? el 6 de diciembre', /festivos/, NOSE);
 caso('t1', 'donde estais exactamente', /Alto Tajo/, /versión final/);
 caso('t1', 'y un telefono para llamar', /949 028 282/, NOSE);
 // personas, contacto
-caso('h1', 'quiero hablar con chechu', /WhatsApp|624 025 626|equipo/);
-caso('h1', 'y que incluye, o sea me hacen la dieta tambien?', /rutinas/);
+caso('h1', 'quiero hablar con chechu', /949 028 282[\s\S]*624 025 626/);
+caso('h1', 'y que incluye, o sea me hacen la dieta tambien?', /no hay rutinas, dietas/);
 caso('h1', 'quiero que me llamen. soy Javier y mi numero es 612 345 678', /no hace llamadas[\s\S]*949 028 282/, /te llam|persona del equipo|se lo paso|le paso|te contestan|m_humano/);
 const av = JSON.parse(execFileSync('node', [sim, 'propuestas/aj7', 'h1', '--estado'], { encoding: 'utf8' })).avisos;
 n++; if (av.some((a) => a.tipo === 'humano')) { mal++; console.log('✗ no debe haber avisos para «hablar con una persona» (el asistente atiende solo)', av); }
@@ -85,7 +85,7 @@ caso('c1', 'la proteina en que me ayudaria', /saciado/);
 caso('c1', 'cual es la proteina mas barata', /económico/);
 caso('c1', 'quiero ganar musculo, que me recomiendas', /•/);
 caso('c1', 'cuanto tarda el envio', /24-48/);
-caso('c1', '¿Hacéis rutinas personalizadas?', /€/);
+caso('c1', '¿Hacéis rutinas personalizadas?', /no hay rutinas/);
 // segunda ronda de la simulación: menores, medicación y alergias (ya no se recomienda nada en toda la conversación)
 caso('m1', 'mi hijo tiene 15 años y juega al futbol, que le puedo dar', /pediatra/, /€/);
 caso('m1', 'le doy una proteina?', /médico|pediatra/, /€/);
@@ -116,7 +116,7 @@ caso('q1', 'gainer o proteina?', /hidratos/);
 caso('q1', 'la creatina engorda?', /agua/);
 caso('q1', 'no tomo cafe, hay pre entreno sin cafeina?', /estimulantes/);
 caso('q2', 'quiero apartar 3 botes de whey', /Cuál exactamente/);
-caso('q3', 'quiero un plan con chechu, es online?', /Chechu/);
+caso('q3', 'quiero un plan con chechu, es online?', /no hay rutinas[\s\S]*949 028 282/);
 caso('q3', 'mi telefono es 600 123 456', /600 123 456/, NOSE);
 // tercera ronda: hilo con el último producto, varias categorías, presupuesto, pagos con error, cancelar, mayoristas
 caso('k1', 'premium whey 100', /56,90/);
@@ -310,7 +310,7 @@ caso('h36a', 'quiero que le llegue a otra direccion, no a la mia', /escribes la 
 caso('h36a', 'no tengo pedido todavia, estoy mirando. se puede enviar a otra direccion?', /aunque no sea la tuya/, /Cuanto antes mejor/);
 caso('h36b', 'quiero cambiar la direccion de mi pedido', /Mis datos|cuanto antes/i, /aunque no sea la tuya/);
 caso('h36c', 'y proteina myprotein teneis?', /no la trabajamos/, /Crema de arroz/);
-di('h36d', 'teneis planes de entrenamiento?'); caso('h36d', 'como lo contrato?', /Preguntar por WhatsApp/, /No he entendido/);
+di('h36d', 'teneis planes de entrenamiento?'); caso('h36d', 'como lo contrato?', /no hay rutinas/, /No he entendido/);
 caso('h36e', 'cuanto kilo puedo perder en 2 semanas con eso?', /No te puedo prometer/, /No he entendido/);
 caso('h36f', 'is it possible to send to france?', /mainland Spain/, /No he entendido/);
 caso('h36g', 'y cuando sale? ayer lo pedi', /número de pedido/, /No he entendido/);
@@ -331,7 +331,7 @@ di('h37f', 'info de la whey premium 2kg'); caso('h37f', 'y en otro sabor?', /Vai
 caso('h37g', 'me ha llegado otro sabor', /no te cuesta nada/, null);
 caso('h37h', 'caducan?', null, /puntos/);
 // un producto con «mujer» en el nombre que no es ropa (la sonda de NightWere, A9): no se contesta como ropa aunque antes se hablara de camisetas
-di('h38', '¿Tenéis Camiseta ONE MORE REP AJ7FITNESS Negra?'); caso('h38', '¿Tenéis Rutina de Entrenamiento Mujer? ¿Me lo enseñas?', /Rutina de Entrenamiento Mujer/, /En ropa no tenemos/);
+di('h38', '¿Tenéis Camiseta ONE MORE REP AJ7FITNESS Negra?'); caso('h38', '¿Tenéis Rutina de Entrenamiento Mujer? ¿Me lo enseñas?', /no hay rutinas/, /En ropa no tenemos/);
 caso('h38b', 'que camisetas teneis'); caso('h38b', 'y de mujer?', /mujer/, null);
 // quien deja sus datos para comprar no pregunta por la privacidad (persona simulada, 27/12)
 caso('d1', 'Hola, quiero comprar la Whey Matrix 50/50 chocolate y pagarla al recibirla en casa. Mis datos: Marcos Inventado, 600 111 222, marcos@example.com, Calle Inventada 3', /Matrix[\s\S]*Tramitar pedido/, /Puedes ver, corregir|No los vendemos/);

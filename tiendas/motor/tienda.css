@@ -244,6 +244,10 @@ h1,h2,h3{font-family:var(--f-titulo);font-weight:var(--t-peso);text-transform:va
 .form h2{font-size:24px;margin-bottom:16px;font-family:var(--f-texto);font-weight:800;text-transform:none;letter-spacing:-.01em;font-stretch:normal}
 .form label{display:block;font-size:13.5px;font-weight:700;margin-bottom:12px}
 .form input:not([type=radio]):not([type=checkbox]){display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border-radius:10px;border:1.5px solid var(--linea);background:var(--fondo);color:var(--tinta)}
+/* contraseña con ojito */
+.con-ver{display:block;position:relative;margin-top:5px}.form .con-ver input:not([type=radio]):not([type=checkbox]){margin-top:0;padding-right:50px}
+.ver-clave{position:absolute;inset:0 0 0 auto;width:46px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--suave);cursor:pointer}.ver-clave:hover{color:var(--tinta)}.ver-clave:focus-visible{outline:2px solid var(--marca);outline-offset:-3px}
+.ver-clave .raya{display:none}.ver-clave[aria-pressed=true] .raya{display:block}.con-ver input::-ms-reveal{display:none}
 .form input:focus{outline:none;border-color:var(--marca);box-shadow:0 0 0 3px color-mix(in srgb,var(--marca) 22%,transparent)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .opcion{display:grid!important;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--linea);cursor:pointer;font-weight:400!important}

@@ -202,7 +202,7 @@ caso('x4', '¿Entonces qué hago para no quedarme con el pedido?', /rechazarlo[\
 caso('x5', 'tengo una camiseta que me queda pequeña', /talla|14 días/i, 'camiseta pequeña');
 caso('x5', '¿Me la cambiáis por una talla más?', /^(?![\s\S]*foto del producto)[\s\S]*14 días/, 'cambio de talla: no lo trata como producto roto');
 caso('x6', 'Ya hace 3 días que hice la transferencia', /no veo los cobros por transferencia[\s\S]*justificante/, 'transferencia hecha hace días');
-caso('x7', '¿Me das el número de seguimiento de MRW?', /Tu pedido va de camino/, 'número de seguimiento: en el correo y en Mis pedidos');
+caso('x7', '¿Me das el número de seguimiento de MRW?', /Mis pedidos/, 'número de seguimiento: en Mis pedidos');
 caso('x8', '¿Cada cuánto me escribís?', /boletín[\s\S]*Mis datos/, 'frecuencia del boletín y cómo darse de baja');
 caso('x9', 'He mirado en spam y nada', /info@aj7fitness\.com/, '«en spam y nada»: siguiente paso');
 caso('x10', 'el paquete pone que esta en reparto desde ayer', /949 028 282[\s\S]*di_¿Cómo va mi pedido\?/, '«no he entendido» sobre un pedido: contacto y ejemplos de posventa, no de proteínas');
@@ -228,14 +228,14 @@ caso('z10', 'quiero whey neutro, sin sabor ninguno', /Proteína sin sabor no ten
 caso('z11', 'si hago pedido el sabado, cuando sale?', /sale el \*lunes\*/, 'pedido el sábado');
 caso('z12', 'he olvidado la clave de mi cuenta, como la recupero?', /¿Olvidaste la contraseña\?/, 'olvidé la clave');
 caso('z13', 'como cancelo una compra que hice ayer?', /cancelar/, 'cancelar una compra de ayer');
-caso('z14', 'quiero una rutina personalizada', /WhatsApp/, 'rutina personalizada: por WhatsApp con Chechu');
+caso('z14', 'quiero una rutina personalizada', /no hay rutinas[\s\S]*WhatsApp/, 'rutina personalizada: no hay, y cómo hablar con el equipo');
 caso('z15', 'no quiero mas correos, borradme', /boletín/, 'baja de los correos');
 caso('z16', 'guardadme un par de botes hasta el finde', /¿Qué producto es\?/, '«guardadme» sin decir cuál: pregunta qué producto');
 caso('z16', 'la premium whey', /Apartado[\s\S]*dura 48 h/, 'y al decirlo, aparta y avisa de las 48 h (no llega al finde)');
 // ronda 8 (conversaciones largas)
 caso('web-w1', '¿tenéis planes personalizados?', /./, 'planes');
 caso('web-w1', '¿y cuánto cuesta el de hombre?', /./, 'precio del plan');
-caso('web-w1', 'vale, pues apúntame el de hombre', /WhatsApp/, 'un plan no se aparta en tienda: se habla por WhatsApp');
+caso('web-w1', 'vale, pues apúntame el de hombre', /¿Qué producto es\?/, 'no aparta un plan que no existe: pregunta qué producto');
 caso('web-w2', 'añade la Premium Creatina Creapure al carrito', /Añadido a tu carrito[\s\S]*Creapure/, '«añade X al carrito» con el nombre: lo añade');
 caso('web-w3', 'ponme el Kre-alkalyn en el carrito', /Añadido a tu carrito[\s\S]*Kre-alkalyn/, '«ponme X en el carrito»: lo añade');
 caso('web-w4', 'Compárame la Whey de GN con la Isolate', /./, 'compara tipos');
