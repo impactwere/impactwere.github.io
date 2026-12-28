@@ -1063,3 +1063,6 @@ dialog.pide.usu-f{width:min(560px,calc(100vw - 28px));max-height:min(86dvh,760px
 @media (min-width:701px) and (max-width:1180px){.barra{flex-wrap:wrap}}
 @media (pointer:coarse),(max-width:1180px){#fMovil #texto{font-size:16px}}
 .aviso-demo>a{display:inline-block;padding-block:4px}
+/* La ficha de un pedido en el móvil: sus cuatro botones en fila la hacían más ancha que la pantalla y se cortaban el número, el estado y «Marcar preparado» (28-12-2026) */
+.peds,.ped{grid-template-columns:minmax(0,1fr)}.peds>*,.ped>*{min-width:0}
+@media (max-width:760px){.ped footer{flex-wrap:wrap}.ped footer .acc{flex:1 1 100%;flex-wrap:wrap;gap:8px;min-width:0}.ped footer .acc button{flex:1 1 auto}.ped footer .acc button.p{flex:1 1 100%;order:-1;min-height:46px}.ped-pasos li{min-width:0}.ped-pasos li{font-size:11px}.ped-pasos li span{hyphens:auto;overflow-wrap:break-word}}
