@@ -618,7 +618,7 @@ const PERSONAS = {
     const cajon = (p) => p.evaluate(() => { const c = document.querySelector('.b-indice'); return c && getComputedStyle(c).visibility === 'visible' && c.classList.contains('sale'); });
     for (const [ancho, alto] of [[390, 844], [1366, 768]]) {
       const p = await pestana(b, { ancho, alto }), asoma = [];
-      for (const pag of ['servicios', 'plantillas', 'mantenimiento', 'seguridad', 'calidad', 'nightwere', 'nosotros', 'legal', 'web-peluquerias', 'web-clinicas', 'web-gimnasios', 'diseno-web-guadalajara', 'tienda-online', 'tiendas/index', 'asistente-whatsapp']) {
+      for (const pag of ['servicios', 'plantillas', 'mantenimiento', 'seguridad', 'calidad', 'nightwere', 'nosotros', 'legal', 'web-peluquerias', 'web-clinicas', 'web-gimnasios', 'web-restaurantes', 'web-autoescuelas', 'web-estetica', 'web-fisioterapia', 'diseno-web-guadalajara', 'tienda-online', 'tiendas/index', 'asistente-whatsapp']) {
         await p.goto(`${base}/${pag}.html`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await espera(350);
         for (const [w, h] of ancho === 390 ? [[390, 844], [390, 780], [412, 732], [390, 664], [360, 640]] : [[ancho, alto]]) {   // 664: un iPhone con las barras de Safari puestas
         await p.setViewport({ width: w, height: h, isMobile: ancho === 390, hasTouch: ancho === 390 }); await espera(150);
@@ -627,7 +627,7 @@ const PERSONAS = {
       }
       await p.setViewport({ width: ancho, height: alto, isMobile: ancho === 390, hasTouch: ancho === 390 });
       ok(!asoma.length, `a ${ancho} px, al abrir cada página solo está su portada, con la señal de lo que viene al bajar`, asoma.join(' · '));
-      for (const [pag, sitio] of [['servicios', 'srv-panel'], ['seguridad', 'protocolo'], ['calidad', 'nightwere'], ['nightwere', 'lista'], ['nosotros', 'dudas'], ['plantillas', 'guia'], ['legal', 'cookies']]) {
+      for (const [pag, sitio] of [['servicios', 'srv-panel'], ['seguridad', 'protocolo'], ['calidad', 'nightwere'], ['nightwere', 'lista'], ['nosotros', 'dudas'], ['plantillas', 'guia'], ['legal', 'cookies'], ['diseno-web-guadalajara', 'elegir']]) {
         await abre(p, pag); await p.evaluate(() => document.querySelector('.b-baja a').click());
         const sale = await llega(p, () => document.querySelector('.b-indice').classList.contains('sale')); await espera(700);
         await p.evaluate((s) => document.querySelector(`.b-indice a[href="#${s}"]`).click(), sitio);

@@ -19,6 +19,8 @@
 .p-tramo b{display:block;padding:14px 0 0;font:800 clamp(21px,2.1vw,30px)/1.15 var(--d);letter-spacing:-.02em}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.p-tramo a:hover img{scale:1.02}}
 .p-tramo a:hover b{color:var(--led2)}
+@media (min-width:601px){.p-tramo .ocho{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:981px){.p-tramo .ocho{grid-template-columns:repeat(4,minmax(0,1fr))}.p-tramo .ocho b{font-size:clamp(19px,1.6vw,24px)}}
 /* los documentos: a un lado qué son, al otro tres de sus hojas de verdad (las pone Documentos/generar.py) */
 .p-doc .env{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:0 clamp(28px,5vw,72px)}
 .p-doc .env>div{display:contents}
@@ -237,7 +239,9 @@
 @media (max-width:1100px){.tds li{grid-template-columns:minmax(0,1fr);align-content:center}.tds li>img{order:0;max-width:440px;margin:0 auto}}
 @media (max-width:760px){.tds{grid-template-columns:minmax(0,1fr)}.tds li{min-height:0;padding:26px 20px 34px;gap:14px}}
 .p-grande{margin:0;font-size:clamp(20px,1.7vw,24px);line-height:1.5}
+.p-grande a{color:var(--tinta);text-underline-offset:4px}
 .p-casos{margin-top:var(--aire)}
+#precio .p-casos{margin-top:0}
 .p-casos h3+p{margin:10px 0 0;color:var(--suave);max-width:60ch}
 .p-casos p+h3{margin-top:34px}
 /* con el móvil de pie, la web de ejemplo se ve como en el teléfono: tres pantallas que se pasan con el dedo (.pantallas, css/barrio.css) */

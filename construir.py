@@ -27,12 +27,18 @@ DETALLES = (
     'web-peluquerias.html',
     'web-clinicas.html',
     'web-gimnasios.html',
+    'web-restaurantes.html',
+    'web-autoescuelas.html',
+    'web-estetica.html',
+    'web-fisioterapia.html',
 )
 PAGINAS.update({archivo: 'detalle' for archivo in DETALLES})
 
 
 import base64
 import hashlib
+import json
+from html import unescape
 
 # Política de seguridad (CSP) estricta: solo se ejecuta lo de esta web. Los guiones escritos dentro de la página van con su
 # huella (sha256), que se calcula aquí cada vez: si alguien cambia uno a mano, hay que volver a ejecutar construir.py.
@@ -50,6 +56,21 @@ def csp(html):
     return ("default-src 'self'; script-src " + guiones + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
             "media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'self'; worker-src 'self'; manifest-src 'self'; "
             "object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests")
+
+
+# ---- datos para los buscadores de las páginas de detalle: dónde están (Inicio, Servicios, esta) y sus preguntas frecuentes.
+# Salen de lo que se lee en la página, así que nunca dicen otra cosa: se cambia la pregunta y se vuelve a ejecutar.
+def datos(html):
+    limpio = lambda x: re.sub(r'\s+', ' ', unescape(re.sub(r'<[^>]+>', '', x))).strip()
+    url = re.search(r'<link rel="canonical" href="([^"]+)"', html)[1]
+    migas = [('Inicio', 'https://impactwere.com/'), ('Servicios', 'https://impactwere.com/servicios.html'), (limpio(re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S)[1]), url)]
+    grafo = [{'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in enumerate(migas, 1)]}]
+    dudas = re.findall(r'<details name="dudas"[^>]*><summary>(.*?)</summary>(.*?)</details>', html, re.S)
+    if dudas:
+        grafo.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': limpio(q), 'acceptedAnswer': {'@type': 'Answer', 'text': limpio(a)}} for q, a in dudas]})
+    guion = '<script type="application/ld+json" id="datos">' + json.dumps({'@context': 'https://schema.org', '@graph': grafo}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>\n'
+    html = re.sub(r'<script type="application/ld\+json" id="datos">.*?</script>\n', '', html, flags=re.S)
+    return html.replace('</head>', guion + '</head>', 1)
 
 
 # ---- la calle: cada página empieza en su edificio (renders de 3d/barrio.py, pasados a WebP por 3d/barrio-web.py)
@@ -78,7 +99,8 @@ def calle(que):
         adorno = lambda k: f'<div aria-hidden="true">{foto(k, "", prisa(k, k == claves[-1]))}<span data-k="{k}"></span></div>'
         plano = f'<div class="c-plano pl-calle"><div class="b-fila" id="plFila" role="tablist" aria-label="Tipo de negocio">{"".join(map(adorno, claves[-3:]))}{"".join(map(local, claves))}{"".join(map(adorno, claves[:3]))}</div></div>'
     elif nombre == 'tiendas':
-        alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'perfumeria': 'una perfumería', 'rest': 'un restaurante'}
+        alt = {'pelu': 'una peluquería', 'clin': 'una clínica', 'gym': 'un gimnasio', 'moda': 'una tienda de ropa', 'perfumeria': 'una perfumería', 'rest': 'un restaurante',
+               'auto': 'una autoescuela', 'este': 'un centro de estética', 'fisio': 'una clínica de fisioterapia'}
         fila = cuales.split(',')
         medio = fila[len(fila) // 2]
         plano = f'<div class="c-plano"><div class="b-fila">{"".join("<div>" + foto(k, "Maqueta de " + alt[k] if k == medio else "") + "</div>" for k in fila)}</div></div>'
@@ -146,6 +168,8 @@ for archivo, id_pagina in PAGINAS.items():
             print(f'{archivo}: SE PIERDE de comun:{marca} ->', ', '.join(dict.fromkeys(perdido)))
         html = patron.sub(lambda _: f'<!-- comun:{marca} -->\n{texto}\n<!-- /comun:{marca} -->', html)
     html = re.sub(r'<!-- calle:([^>]+?) -->.*?<!-- /calle -->', lambda m: f'<!-- calle:{m[1]} -->\n{calle(m[1])}\n<!-- /calle -->', html, flags=re.S)
+    if id_pagina == 'detalle':
+        html = datos(html)
     html = re.sub(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")', lambda m: m.group(1) + csp(html) + m.group(2), html, count=1)
     ruta.write_text(html, encoding='utf-8', newline='\n')
     print('ok', archivo)
