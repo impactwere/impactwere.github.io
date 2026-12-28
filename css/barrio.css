@@ -290,3 +290,11 @@ body.pagina-nosotros{--c1:#1D1244;--c2:#7C3C8C;--c3:#FFB47E;--fondo:#100A28}
 /* en un móvil de 320 px lo que viene debajo no cabe en una línea con su flecha: en dos, la de arriba caía sobre el cielo claro */
 @media (max-width:350px){.b-baja a{font-size:16px;white-space:nowrap;text-decoration:underline;text-underline-offset:5px}.b-baja svg{display:none}}
 @media print{.b-ventana,.b-baja,.b-indice{display:none}}
+
+/* Iconos de silueta (iconos.svg): los dibujó ChatGPT y se pasaron a vector. Toman el color del texto que acompañan (--ic para el suyo) */
+.sil{width:1.35em;height:1.35em;flex:none;fill:currentColor}
+.p-fila h3{display:flex;align-items:flex-start;gap:14px}
+.p-fila h3 .sil{width:34px;height:34px;margin-top:-2px;fill:var(--ic,#B79CFF)}
+.b-acc .boton,.b-acc .c-ir{display:inline-flex;align-items:center;gap:10px}
+.b-acc .sil{width:21px;height:21px}
+b>.sil{display:inline-block;width:30px;height:30px;margin-right:12px;vertical-align:-8px;fill:var(--ic,#B79CFF)}
