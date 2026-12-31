@@ -228,6 +228,8 @@ const PERSONAS = {
       await abre(p, 'index');
       const m = await p.$$eval('#mercado a', (l) => l.map((a) => [a.getAttribute('href'), a.innerText.trim(), a.offsetWidth > 100]));
       ok(m.length === 10 && m.every(([h, n, v]) => /^servicios\.html#srv-/.test(h) && n && v), `a ${ancho} px, en Inicio están los diez servicios a la vista`, JSON.stringify(m));
+      await p.$eval('#presentaV', (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.$eval('#presentaPlay', (e) => e.click());
+      ok(await llega(p, () => { const v = document.querySelector('#presentaVideo'); return v.currentTime > .3 && Math.round(v.duration) === 66 && (innerWidth > innerHeight) === (v.videoWidth > v.videoHeight); }, 20000), 'y el vídeo de presentación suena entero, en su formato', await p.$eval('#presentaVideo', (v) => `${v.currentSrc} ${v.duration} ${v.videoWidth}`));
       await abre(p, 'servicios');
       ok(await p.evaluate((l) => l.every((h) => document.querySelector(h.slice(h.indexOf('#')))), m.map((x) => x[0])), 'y cada uno lleva a un puesto que existe');
       await p.$eval('#monta', (e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
