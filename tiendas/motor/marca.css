@@ -570,3 +570,4 @@ body:has(#avisoMovil) #flot{visibility:hidden}
 @media (max-width:700px){.en-app .cab-f{flex-wrap:nowrap;gap:14px}.en-app .cab .logo{flex:none}.en-app .cab-acc{display:none}.en-app #fBusca{order:0;flex:1 1 0;min-width:0}}
 @media (orientation:landscape){.en-app .env{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
 .en-app .promo,.en-app .cab{-webkit-user-select:none;user-select:none}
+.car-s[hidden],.car-tabs [data-car][hidden]{display:none!important}

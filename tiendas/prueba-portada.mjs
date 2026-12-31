@@ -1,0 +1,16 @@
+// Ocultar en el panel el pack de la portada quita solo su diapositiva y su botón; la portada sigue (31-12-2026: desaparecía entera).
+//   CHROME=<ruta> node tiendas/prueba-portada.mjs http://localhost:8766
+import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import path from 'node:path';
+const require = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json')); const pp = require('puppeteer-core');
+const U = `${process.argv[2] || 'http://localhost:8766'}/propuestas/aj7/`; const e = (ms) => new Promise((r) => setTimeout(r, ms)); let n = 0, mal = 0; const ok = (c, t, x = '') => { n++; if (!c) mal++; console.log(`${c ? '✓' : '✗'} ${t}${c ? '' : ` → ${x}`}`); };
+const b = await pp.launch({ executablePath: process.env.CHROME, headless: true, args: ['--no-sandbox'] }); const errs = [];
+const mira = (p) => p.evaluate(() => ({ hero: !!document.querySelector('.hero').getClientRects().length, tabs: [...document.querySelectorAll('[data-car]')].filter((x) => x.getClientRects().length).map((x) => x.textContent), act: document.querySelector('[data-car].act')?.textContent, vacia: !document.querySelector('.car-s.act')?.getClientRects().length }));
+const oculta = (p, si) => p.evaluate((v) => { window.TO.guardarProducto({ id: 'pack-def', oculto: v }); }, si);
+try { for (const [w, m] of [[390, true], [1280, false]]) { const p = await (await b.createBrowserContext()).newPage(); p.on('pageerror', (x) => errs.push(x.message)); await p.setViewport({ width: w, height: 800, isMobile: m, hasTouch: m }); await p.evaluateOnNewDocument(() => localStorage.setItem('cookies-aj7', JSON.stringify({ mapas: false, ts: Date.now() }))); await p.goto(U, { waitUntil: 'load' }); await e(600);
+  let r = await mira(p); ok(r.hero && r.tabs.includes('Pack'), `${w}: con el pack a la venta, está en la portada`, JSON.stringify(r)); await p.evaluate(() => [...document.querySelectorAll('[data-car]')].find((x) => x.textContent === 'Pack').click());
+  await oculta(p, true); await e(500); r = await mira(p); ok(r.hero && !r.tabs.includes('Pack') && r.act !== 'Pack' && !r.vacia, `${w}: al ocultarlo, la portada sigue y pasa a otra diapositiva`, JSON.stringify(r));
+  await p.reload(); await e(800); r = await mira(p); ok(r.hero && !r.tabs.includes('Pack') && !r.vacia, `${w}: al volver a entrar, la portada está`, JSON.stringify(r));
+  const vistas = await p.evaluate(async () => { const v = []; for (const t of document.querySelectorAll('[data-car]:not([hidden])')) { t.click(); v.push(!!document.querySelector('.car-s.act').getClientRects().length); } return v; }); ok(vistas.length > 1 && vistas.every(Boolean), `${w}: ninguna diapositiva en blanco`);
+  await oculta(p, false); await e(500); await p.reload(); await e(800); r = await mira(p); ok(r.hero && r.tabs.includes('Pack'), `${w}: si se vuelve a enseñar, reaparece`, JSON.stringify(r)); }
+  ok(!errs.length, 'sin errores', errs.join(' | ')); } catch (x) { ok(false, 'la prueba ha llegado al final', x.message); } finally { await Promise.race([b.close(), e(4000)]); try { b.process()?.kill(); } catch { /* ya cerrado */ } }
+console.log(`${n} comprobaciones · ${mal} mal`); process.exit(mal ? 1 : 0);

@@ -95,6 +95,7 @@ exclude:
   - tiendas/dibujos-correo.mjs
   - tiendas/prueba-viaje.mjs
   - tiendas/prueba-app.mjs
+  - tiendas/prueba-portada.mjs
   - tiendas/prueba-ojito-catalogo.mjs
   - tiendas/motor/app-sw.js
   - tiendas/prueba-anade-chat.cjs

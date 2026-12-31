@@ -1029,7 +1029,7 @@
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const programa = () => { clearTimeout(reloj); if (!quieto && !dentro && !document.hidden) reloj = setTimeout(() => pon(act + 1), 7000); };
     const pon = (i) => {
-      act = (i + S.length) % S.length;
+      const fuera = (k) => el.querySelector(`.car-s[data-i="${k}"]`)?.hidden; act = (i + S.length) % S.length; for (let n = 0; n < S.length && fuera(act); n++) act = (act + 1) % S.length;
       el.querySelectorAll('.car-s').forEach((x, k) => { x.classList.toggle('act', k === act); x.toggleAttribute('inert', k !== act); });
       el.querySelectorAll('[data-car]').forEach((x, k) => { x.classList.toggle('act', k === act); x.setAttribute('aria-selected', String(k === act)); });
       const cab = el.querySelector('.car-cab'); cab.classList.remove('cambia'); void cab.offsetWidth; cab.classList.add('cambia');
@@ -1139,7 +1139,7 @@
   document.addEventListener('change', (e) => { if (e.target.matches?.('[data-cu-marketing]') && cuenta) { ponPublicidad(e.target.checked); guardaCuenta(); toast(!cuenta.marketing ? 'Ya no te enviaremos ofertas.' : window.TO.servidor().api && !(yoCli()?.verif || []).includes(cuenta.email) ? `Te hemos mandado un correo a ${cuenta.email}: confírmalo ahí y te avisaremos de las ofertas.` : 'Te avisaremos de ofertas por correo.'); } });
   pintaCuenta();
   $('busca').addEventListener('input', (e) => { if (!e.target.value) filtra({ q: '' }, false); });
-  function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); const caja = el.closest('[data-escap],section'); if (!p || p.oculto) { caja?.setAttribute('hidden', ''); return; } caja?.removeAttribute('hidden'); el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
+  function preciosFijos() { const f2 = (n) => euro(n).replace(',00', ''); document.querySelectorAll('[data-precio-de]').forEach((el) => { const p = prodCfg(el.dataset.precioDe); const caja = el.closest('[data-escap],.car-s,section'); /* .car-s: en el carrusel se quita solo esa diapositiva y su botón; ocultar el pack en el panel escondía la portada entera (31-12-2026) */ const fuera = !p || !!p.oculto; caja?.toggleAttribute('hidden', fuera); if (caja?.matches('.car-s')) { const c = caja.closest('.car'); c?.querySelector(`[data-car="${caja.dataset.i}"]`)?.toggleAttribute('hidden', fuera); if (fuera && caja.classList.contains('act')) c?.querySelector('[data-car]:not([hidden])')?.click(); } if (fuera) return; el.innerHTML = `${f2(p.precio)}${p.antes ? `<s>${f2(p.antes)}</s>` : ''}`; }); }
   let firmaCat = '';
   const firmaCatalogo = () => { const S = window.TO.E(); return JSON.stringify([C.productos.length, S.productos, S.cat || null]); };
   firmaCat = firmaCatalogo();
