@@ -186,3 +186,14 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **SEO de las páginas de detalle** (28 dic. 2026): `construir.py` escribe en cada una su `<script id="datos">` (migas y preguntas frecuentes) a partir de lo que se lee en la página: no tocarlo a mano. Una página de sector nueva va en
   `DETALLES`, en los `ul.locales.ocho` (Servicios, Guadalajara, WhatsApp, Tienda online), en Inicio y en Plantillas, y su frase de portada tiene que caber a 390×664 (unos 80 caracteres). Todo lo que diga del asistente se contrasta con el
   README de su bot: el panel del restaurante, por ejemplo, no apunta reservas del teléfono. El `.txt` de 32 letras de la raíz es la clave pública de IndexNow (avisa a Bing y otros de los cambios): no borrarlo. La imagen para compartir de una página suelta: `node previa-capturas.mjs https://impactwere.com <local> --compartir <página>`. Al cambiar de verdad el texto de una página, su fecha en `CAMBIO` (`construir.py`).
+
+### Servicios, salida del cliente y vídeo (31 dic. 2026)
+
+- **Diez servicios**: web, rescate de webs, web como app, tienda, WhatsApp, Instagram, bonos y tarjetas regalo, panel, automatizaciones y mantenimiento.
+  Uno nuevo toca siete sitios: `servicios.html` (puesto e índice), `#mercado` de `index.html`, «Monta tu web» (`servicios.html` y `js/contacto.js`,
+  `?monta=`), `js/asistente.js` (regla y enlace), `3d/barrio.py` (`PUESTOS`: el dibujo), `pruebas/recorridos.mjs` (persona «nuevos») y el vídeo.
+- **Qué se lleva el cliente si se va**: se cuenta entero en `nosotros.html#si-te-vas` y las demás páginas enlazan ahí. La fuente es la guía 12 del equipo
+  (`Información_general/Guías/12-SERVICIOS-Y-SALIDA.md`): si cambia allí, cambia aquí, en `js/asistente.js`, en el JSON-LD y en el dossier.
+- **Los dibujos de los puestos**: `3d/calle.py` con `VISTA=puesto:<nombre>` (órdenes en `DESIGN.md`, «El resto de la calle»); las pantallas que llevan dentro, `python 3d/pantallas.py <nombre>`.
+- **Instagram**: el asistente es el mismo que el de WhatsApp, pero la conexión pide la revisión de Meta y aún no está montado para ningún cliente: no decir que ya lo usa nadie.
+- **Las pruebas de navegador, con `python pruebas/servidor.py . <puerto>`**: con `python -m http.server` fallan los saltos de los vídeos por capítulos (no sirve trozos).

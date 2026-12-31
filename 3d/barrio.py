@@ -1666,14 +1666,113 @@ def puesto_panel():
 
 
 def puesto_app():
-    movil((-.62, .1, 1.0), 2.2, '3d/pantallas/app.png', '#C8568E', .2)
-    # el aviso, que llega solo
-    _placa_redonda(1.72, .62, .1, .16, (.72, -.42, 1.92), mat('aviso_f', '#FFF7FB', rug=.35, grano=0), .03)
-    _placa_redonda(.36, .36, .05, .1, (.09, -.49, 2.05), mat('aviso_i', '#3A0D26', rug=.3, grano=0), .012)
-    letras('M', (.09, -.525, 2.23), .2, mat('aviso_m', '#FBE3EF', rug=.4, grano=0, luz=.3, luzcolor='#FBE3EF'), 'Bricolage', .012)
-    letras('Tu cita, mañana', (.92, -.4715, 2.33), .125, mat('txt#2B0A1C', '#2B0A1C', rug=.5, grano=0), 'Bricolage', .002, 1.02, 1.12)
-    letras('a las 17:30', (.72, -.4715, 2.11), .11, mat('txt#8E5A74', '#8E5A74', rug=.5, grano=0), 'Hanken', .002, 1.0)
-    disco(1.55, -.5, 2.52, .13, mat('aviso', '#F0433A', rug=.3, grano=0, luz=.5, luzcolor='#F0433A'), .1, 32, .02)
+    """tu web, instalada en el móvil: su icono entre los demás y la ventana que lo pregunta"""
+    movil((-.7, .1, 1.0), 2.2, '3d/pantallas/inicio.png', '#C8568E', .2)
+    _placa_redonda(1.86, .98, .1, .16, (.68, -.42, 1.42), mat('aviso_f', '#FFF7FB', rug=.35, grano=0), .03)
+    _placa_redonda(.36, .36, .05, .1, (.03, -.49, 1.92), mat('aviso_i', '#3A0D26', rug=.3, grano=0), .012)
+    letras('M', (.03, -.525, 2.1), .2, mat('aviso_m', '#FBE3EF', rug=.4, grano=0, luz=.3, luzcolor='#FBE3EF'), 'Bricolage', .012)
+    letras('¿Instalar Malva?', (.92, -.4715, 2.1), .13, mat('txt#2B0A1C', '#2B0A1C', rug=.5, grano=0), 'Bricolage', .002, 1.02, 1.16)
+    _placa_redonda(1.56, .3, .05, .15, (.68, -.49, 1.52), mat('boton_i', '#C2347E', rug=.3, grano=0), .012)
+    letras('Instalar', (.68, -.52, 1.67), .14, mat('txt#FFFFFF', '#FFFFFF', rug=.4, grano=0, luz=.3, luzcolor='#FFFFFF'), 'Bricolage', .004, 1.02)
+
+
+def puesto_instagram():
+    """el mismo asistente en los mensajes de Instagram: preguntan por una foto y contesta"""
+    movil((-.98, .15, 1.0), 2.0, '3d/pantallas/dm.png', '#3A1540', .2)
+    bocadillo(.62, -.2, 1.98, 2.0, .78, '#C13584', 1)
+    frase('¿Cuánto cuesta\neste color?', .62, -.51, 2.5, .15, '#FFFFFF')
+    bocadillo(.5, -.42, 1.1, 1.9, .66, '#FFF6F0', -1)
+    frase('Desde 45 €', .3, -.68, 1.45, .16, '#33131F')
+    _corazon(1.12, -.7, 1.47, .15, '#F0354F')
+
+
+def _corazon(x, y, z, r, color):
+    """un corazón de pie, blando"""
+    m = mat('coraz' + color, color, rug=.28, grano=0, luz=.3, luzcolor=color)
+    pts = [(r * 16 * math.sin(t) ** 3 / 16, r * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in [2 * math.pi * i / 40 for i in range(40)]]
+    return prisma(pts, r * .5, (x, y, z), m, eje='y', bisel=r * .16)
+
+
+def _lazo(x, y, z, k, m):
+    """el lazo de un regalo: dos lazadas, dos cabos y el nudo"""
+    for l in (-1, 1):
+        curva([(x, y, z), (x + l * .2 * k, y - .05, z + .17 * k), (x + l * .38 * k, y - .03, z + .1 * k), (x + l * .3 * k, y - .02, z - .06 * k), (x, y, z)], .042 * k, m)
+        curva([(x, y, z), (x + l * .12 * k, y - .03, z - .16 * k), (x + l * .25 * k, y - .01, z - .3 * k)], .036 * k, m)
+    esfera(.075 * k, (x, y - .04, z), m, (1, .8, 1), 3)
+
+
+def puesto_bonos():
+    """la tarjeta regalo con su lazo, el bono con las sesiones que ya se han gastado y la moneda de la cuota"""
+    blanco = mat('txt#FFFFFF', '#FFFFFF', rug=.4, grano=0, luz=.25, luzcolor='#FFFFFF')
+    with _pieza((-.62, .25, 1.0), .16):
+        o = _placa_redonda(1.72, 1.12, .05, .1, (0, 0, .42), mat('regalo', '#C2304A', rug=.3, grano=0), .014)
+        caja((.17, .02, 1.12), (.42, -.032, .42), mat('cinta_r', '#FFD36B', rug=.35, grano=0), .004)
+        caja((1.72, .02, .15), (0, -.03, .6), mat('cinta_r', '#FFD36B', rug=.35, grano=0), .004)
+        _lazo(.42, -.08, .7, 1.05, mat('cinta_r', '#FFD36B', rug=.35, grano=0))
+        letras('Tarjeta', (-.27, -.028, 1.3), .19, blanco, 'Bricolage', .004, 1.0)
+        letras('regalo', (-.3, -.028, 1.05), .19, blanco, 'Bricolage', .004, 1.0)
+        prisma([(-.3, 0), (.3, 0), (.16, .46), (-.16, .46)], .1, (0, .1, 0), MADERA(), eje='y', bisel=.012)
+    with _pieza((.82, -.3, 1.0), -.14):
+        _placa_redonda(1.62, 1.0, .05, .09, (0, 0, 0), mat('bono', '#FFF7E6', rug=.4, grano=0), .014)
+        letras('Bono 10 sesiones', (0, -.028, .82), .13, mat('txt#3B2407', '#3B2407', rug=.5, grano=0), 'Bricolage', .003, 1.02)
+        for i in range(10):
+            x, z = -.58 + (i % 5) * .29, .5 - (i // 5) * .28
+            if i < 4:
+                disco(x, -.05, z, .105, mat('gastada', '#1F9D57', rug=.3, grano=0), .04, 32, .01)
+                curva([(x - .045, -.078, z), (x - .01, -.078, z - .035), (x + .05, -.078, z + .04)], .012, blanco)
+            else:
+                aro(x, -.03, z, .098, .012, mat('hueco_b', '#C9A24E', rug=.4, grano=0), 32)
+    # la cuota de cada mes: una moneda con su flecha que da la vuelta
+    with _pieza((1.22, .1, 2.5), -.1):
+        disco(0, 0, 0, .36, mat('moneda', '#E9B23A', rug=.25, metal=.6, grano=0), .09, 64, .02)
+        aro(0, -.045, 0, .3, .016, mat('moneda_a', '#FFE09A', rug=.25, metal=.5, grano=0), 48)
+        os_ = mat('txt#5A3A05', '#5A3A05', rug=.5, grano=0)
+        curva([(.17 * math.cos(a), -.065, .17 * math.sin(a)) for a in [math.radians(60 + 28 * i) for i in range(11)]], .024, os_)
+        placa([(.17 + .075, .02), (.17 - .075, .02), (.17, .15)], -.065, os_, .04, .006)
+
+
+def puesto_rescate():
+    """la web vieja en su monitor, con un flotador"""
+    monitor((-.3, .25, 1.0), 2.45, '3d/pantallas/vieja.png', '#C9C2B2', .08, prop=.57)
+    ro, bl = mat('flota_r', '#F0483E', rug=.34, grano=0), mat('flota_b', '#FFF8F0', rug=.36, grano=0)
+    with _pieza((.98, -.42, 1.62), -.24):
+        R, g = .46, .155
+        for i in range(8):          # ocho tramos, blancos y rojos
+            a0, a1 = math.pi / 4 * i + math.pi / 8, math.pi / 4 * (i + 1) + math.pi / 8
+            curva([(R * math.cos(a0 + (a1 - a0) * j / 6), 0, R * math.sin(a0 + (a1 - a0) * j / 6)) for j in range(7)], g, ro if i % 2 else bl)
+        cu = mat('cuerda', '#E8C98A', rug=.8, grano=.2, esc_grano=60)
+        for i in range(4):          # la cuerda, cogida en los tramos rojos
+            a = math.pi / 2 * i + math.pi / 4
+            curva([((R + g + d) * math.cos(a + b), -.02, (R + g + d) * math.sin(a + b)) for b, d in ((-.79, -.01), (-.4, .07), (0, .085), (.4, .07), (.79, -.01))], .02, cu)
+
+
+def puesto_automatiza():
+    """una máquina: entra una carta por un lado y sale la hoja ya hecha por el otro"""
+    cuerpo, canto = mat('maq', '#5468A8', rug=.36, grano=.03), mat('maq_c', '#2A3358', rug=.4, grano=0)
+    _placa_redonda(1.75, 1.2, .8, .12, (0, .35, 1.08), cuerpo, .03)
+    caja((1.95, .95, .1), (0, .35, 1.0), canto, .02)
+    caja((1.2, .8, .09), (0, .35, 2.27), canto, .02)
+    with _pieza((.02, -.08, 1.64), 0, .52):
+        tren(0, 0, 0, .8)
+    disco(.66, -.07, 2.1, .06, mat('luz_v', '#5BF08F', rug=.2, grano=0, luz=1.2, luzcolor='#5BF08F'), .05, 24, .01)
+    # la carta que entra
+    for l in (-1, 1):
+        caja((.1, .7, .62), (l * .9, .35, 1.42), canto, .02)
+    caja((.95, .6, .07), (-1.38, .2, 1.36), canto, .015)
+    for x in (-1.72, -1.4, -1.08):
+        torno([(0, -.3), (.05, -.3), (.05, .3), (0, .3)], (x, .2, 1.36), mat('acero_c', '#C9CDD8', rug=.34, metal=.6, grano=0), 20, rot=(math.pi / 2, 0, 0))
+    caja((.12, .4, .36), (-1.4, .2, 1.0), canto, .015)
+    with _pieza((-1.42, .0, 1.43), .1):
+        _placa_redonda(.86, .56, .05, .04, (0, 0, 0), mat('sobre', '#FFF3DC', rug=.5, grano=.04), .01)
+        curva([(-.4, -.035, .52), (0, -.045, .2), (.4, -.035, .52)], .016, mat('sobre_l', '#D9A24A', rug=.5, grano=0))
+        disco(0, -.05, .25, .075, mat('lacre', '#D9343F', rug=.3, grano=0), .04, 28, .012)
+    # y la hoja hecha, con su visto
+    with _pieza((1.42, -.05, 1.12), -.12):
+        _placa_redonda(.8, 1.06, .035, .04, (0, 0, 0), mat('hoja', '#FFFFFF', rug=.5, grano=0), .008)
+        ti = mat('renglon', '#9AA6C9', rug=.6, grano=0)
+        for i in range(4):
+            caja((.52 if i % 2 else .6, .012, .05), (-.02 if i % 2 == 0 else -.06, -.022, .84 - i * .15), ti, .004)
+        visto(.24, -.08, .2, .17)
 
 
 def puesto_mantenimiento():
@@ -1690,6 +1789,10 @@ PUESTOS = {      # color del puesto (el mismo que lleva en el mercado de la port
     'panel': ('#4A24A8', '#6D35D8', puesto_panel),
     'app': ('#A83A72', '#C8568E', puesto_app),
     'mantenimiento': ('#14645A', '#2B7A6B', puesto_mantenimiento),
+    'instagram': ('#B23A2E', '#E0604A', puesto_instagram),
+    'bonos': ('#A56A08', '#E0A126', puesto_bonos),
+    'rescate': ('#0B7488', '#22A3B8', puesto_rescate),
+    'automatiza': ('#39425F', '#6D7CA6', puesto_automatiza),
 }
 
 

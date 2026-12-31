@@ -100,13 +100,13 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
 <!-- /calle -->
     <div class="env b-baja"><a href="#equipo">Quiénes somos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   </section>
-  <nav class="env b-indice" aria-label="En esta página"><div><a href="#equipo">Quiénes somos</a><a href="#pasos">Cómo se contrata</a><a href="#pagos">Cómo se paga</a><a href="#dudas">Preguntas</a><a href="#contacto">Pide tu demo</a></div></nav>
+  <nav class="env b-indice" aria-label="En esta página"><div><a href="#equipo">Quiénes somos</a><a href="#pasos">Cómo se contrata</a><a href="#pagos">Cómo se paga</a><a href="#si-te-vas">Si te vas</a><a href="#dudas">Preguntas</a><a href="#contacto">Pide tu demo</a></div></nav>
 
   <section class="b-sec" id="equipo" aria-labelledby="queT">
     <div class="env p-nos">
       <div>
         <h2 id="queT">Montamos tu web y nos quedamos a cuidarla</h2>
-        <p class="b-dice">Somos un equipo técnico de Guadalajara. Hacemos webs, tiendas online, asistentes de WhatsApp, paneles y apps para negocios de la provincia y del Corredor del Henares.</p>
+        <p class="b-dice">Somos un equipo técnico de Guadalajara. Hacemos webs, tiendas online, apps y asistentes de WhatsApp e Instagram para negocios de la provincia y del Corredor del Henares.</p>
       </div>
         <div class="p-filas">
           <section class="p-fila"><h3><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#manos"/></svg>Hablas con quien lo construye</h3><p>Sin centralita ni intermediarios. Quien prepara tu proyecto es quien te contesta y quien lo mantiene.</p></section>
@@ -114,7 +114,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <section class="p-fila"><h3><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#piezas"/></svg>No partimos de cero</h3><p>Cada sector tiene su base ya probada y la adaptamos a tus horarios, tus servicios y tu forma de hablar. Puedes probar <a href="plantillas.html">15 plantillas y 4&nbsp;tiendas</a>.</p></section>
           <section class="p-fila"><h3><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#charla"/></svg>Se prueba antes de dártelo</h3><p>Cada asistente pasa cientos de conversaciones simuladas y cada web, más de cien comprobaciones. Después la <a href="calidad.html">revisa una persona</a>.</p></section>
           <section class="p-fila"><h3><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#carpeta"/></svg>Tus datos son tuyos</h3><p>No los vendemos ni los usamos para otra cosa que darte el servicio. <a href="seguridad.html">Cómo los cuidamos</a>.</p></section>
-          <section class="p-fila"><h3><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#puerta"/></svg>Te quedas porque quieres</h3><p>La demo es gratis, el presupuesto va cerrado y por escrito, y el mantenimiento se deja avisando con 30&nbsp;días. Si te vas, la web se va contigo.</p></section>
+          <section class="p-fila"><h3><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#puerta"/></svg>Te quedas porque quieres</h3><p>La demo es gratis, el presupuesto va cerrado y por escrito, y el mantenimiento se deja avisando con 30&nbsp;días. <a href="#si-te-vas">Qué te llevas si te vas</a>.</p></section>
         </div>
     </div>
   </section>
@@ -149,8 +149,24 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
           <div><dt>Alta</dt><dd>un solo pago</dd></div>
           <div><dt>Mantenimiento</dt><dd>cuota fija al mes</dd></div>
         </dl>
-        <p>15&nbsp;días de garantía de montaje. Mes a mes: lo dejas avisando con 30&nbsp;días y te quedas con la web, el dominio y tus datos.</p>
+        <p>15&nbsp;días de garantía de montaje. Mes a mes: lo dejas avisando con 30&nbsp;días. La web y su código son tuyos desde el alta.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- la salida, dicha una vez y aquí: las demás páginas enlazan a este apartado. Si cambia, cambia también en js/asistente.js, el dossier y el contrato -->
+  <section class="b-sec" id="si-te-vas" aria-labelledby="vasT">
+    <div class="env p-nos">
+      <div>
+        <h2 id="vasT">Qué te llevas si te vas</h2>
+        <p class="b-dice">Con el primer pago compras la web. Con la cuota pagas lo que la mantiene abierta y cuidada.</p>
+      </div>
+        <div class="p-filas p-vas">
+          <section class="p-fila"><h3>La web y su código<b>Tuyos desde el primer pago</b></h3><p>Con sus textos y sus fotos. Si dejas la cuota te los damos completos, y puedes llevarlos a otro proveedor.</p></section>
+          <section class="p-fila"><h3>Tus datos<b>Tuyos siempre</b></h3><p>Clientes, citas y pedidos, en archivos que puedes abrir y volver a usar. Tu número de WhatsApp y tus cuentas también son tuyos.</p></section>
+          <section class="p-fila"><h3>El dominio y el servidor<b class="tu">Tú decides</b></h3><p>Van en la cuota y están a nuestro nombre. Si al irte los quieres, pasas a pagarlos tú y los ponemos a tu nombre. Si no, se quedan con nosotros y publicas tu web en otro sitio.</p></section>
+          <section class="p-fila"><h3>Un dominio que ya tenías<b>Tuyo siempre</b></h3><p>Si llegaste con él, sigue a tu nombre todo el tiempo.</p></section>
+        </div>
     </div>
   </section>
 
@@ -161,7 +177,7 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
         <details name="dudas" open><summary>¿Cuánto cuesta?</summary><div><p>Depende de las funciones y de los programas con los que haya que conectarlo. Una web con horarios y contacto lleva menos trabajo que una tienda con pagos y control de stock. Después de la demo te enviamos un presupuesto cerrado.</p></div></details>
         <details name="dudas"><summary>¿La demo me compromete a algo?</summary><div><p>No. La pruebas con los datos de tu negocio y, si no te convence, no pagas nada. <a href="#contacto">Pedir la demo</a>.</p></div></details>
         <details name="dudas"><summary>¿Hay permanencia?</summary><div><p>No. El servicio va mes a mes y lo dejas avisando con 30&nbsp;días. Los datos de tu negocio siguen siendo tuyos.</p></div></details>
-        <details name="dudas"><summary>¿Y si un día me voy?</summary><div><p>El código de tu web es tuyo desde el primer pago. La cuota mensual lleva el dominio y el servidor: si la dejas, te quedas con la web y te cedemos el dominio. A partir de ahí, renovar el dominio y contratar un servidor corre de tu cuenta. Tus datos también te los llevas.</p></div></details>
+        <details name="dudas"><summary>¿Y si un día me voy?</summary><div><p>Te llevas la web, su código y tus datos: son tuyos desde el primer pago. El dominio y el servidor van en la cuota y están a nuestro nombre. Si los quieres, pasas a pagarlos tú y los ponemos a tu nombre; si no, se quedan con nosotros. <a href="#si-te-vas">Verlo punto por punto</a>.</p></div></details>
         <details name="dudas"><summary>¿Cobráis comisión por reserva o por pedido?</summary><div><p>No. ImpactWere no se lleva nada de tus reservas ni de tus pedidos. Solo pagas las comisiones de tu banco o de la pasarela de pago y los mensajes de WhatsApp, y te decimos cuánto son antes de empezar.</p></div></details>
         <details name="dudas"><summary>¿Qué entra en la cuota mensual?</summary><div><p>La vigilancia cada hora, el soporte, los arreglos y las actualizaciones de seguridad, tus cambios pequeños, el dominio, el servidor, las copias de seguridad, un repaso de SEO cada mes y tu ficha de Google al día. La revisión de cada noche, NightWere, es opcional y se añade a la cuota. <a href="mantenimiento.html#compara">Ver qué incluye cada cosa</a>.</p></div></details>
         <details name="dudas"><summary>¿Y si algo falla después de entregarlo?</summary><div><p>El montaje tiene 15&nbsp;días de garantía. A partir de ahí lo cubre el mantenimiento: la primera respuesta llega en 24&nbsp;h laborables, antes si fallan la tienda o los pagos.</p></div></details>
@@ -169,14 +185,14 @@ addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/InvalidS
       </div>
     </div>
   </section>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto cuesta?","acceptedAnswer":{"@type":"Answer","text":"Depende de las funciones y de los programas con los que haya que conectarlo. Una web con horarios y contacto lleva menos trabajo que una tienda con pagos y control de stock. Después de la demo te enviamos un presupuesto cerrado."}},{"@type":"Question","name":"¿La demo me compromete a algo?","acceptedAnswer":{"@type":"Answer","text":"No. La pruebas con los datos de tu negocio y, si no te convence, no pagas nada."}},{"@type":"Question","name":"¿Hay permanencia?","acceptedAnswer":{"@type":"Answer","text":"No. El servicio va mes a mes y lo dejas avisando con 30 días. Los datos de tu negocio siguen siendo tuyos."}},{"@type":"Question","name":"¿Y si un día me voy?","acceptedAnswer":{"@type":"Answer","text":"El código de tu web es tuyo desde el primer pago. La cuota mensual lleva el dominio y el servidor: si la dejas, te quedas con la web y te cedemos el dominio. A partir de ahí, renovar el dominio y contratar un servidor corre de tu cuenta. Tus datos también te los llevas."}},{"@type":"Question","name":"¿Cobráis comisión por reserva o por pedido?","acceptedAnswer":{"@type":"Answer","text":"No. ImpactWere no se lleva nada de tus reservas ni de tus pedidos. Solo pagas las comisiones de tu banco o de la pasarela de pago y los mensajes de WhatsApp, y te decimos cuánto son antes de empezar."}},{"@type":"Question","name":"¿Qué entra en la cuota mensual?","acceptedAnswer":{"@type":"Answer","text":"La vigilancia cada hora, el soporte, los arreglos y las actualizaciones de seguridad, tus cambios pequeños, el dominio, el servidor, las copias de seguridad, un repaso de SEO cada mes y tu ficha de Google al día. La revisión de cada noche, NightWere, es opcional y se añade a la cuota."}},{"@type":"Question","name":"¿Y si algo falla después de entregarlo?","acceptedAnswer":{"@type":"Answer","text":"El montaje tiene 15 días de garantía. A partir de ahí lo cubre el mantenimiento: la primera respuesta llega en 24 h laborables, antes si fallan la tienda o los pagos."}},{"@type":"Question","name":"¿Tengo que saber de informática?","acceptedAnswer":{"@type":"Answer","text":"No. La configuración y el mantenimiento son cosa nuestra. A ti te enseñamos a cambiar precios, consultar las citas y preparar pedidos desde el panel."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto cuesta?","acceptedAnswer":{"@type":"Answer","text":"Depende de las funciones y de los programas con los que haya que conectarlo. Una web con horarios y contacto lleva menos trabajo que una tienda con pagos y control de stock. Después de la demo te enviamos un presupuesto cerrado."}},{"@type":"Question","name":"¿La demo me compromete a algo?","acceptedAnswer":{"@type":"Answer","text":"No. La pruebas con los datos de tu negocio y, si no te convence, no pagas nada."}},{"@type":"Question","name":"¿Hay permanencia?","acceptedAnswer":{"@type":"Answer","text":"No. El servicio va mes a mes y lo dejas avisando con 30 días. Los datos de tu negocio siguen siendo tuyos."}},{"@type":"Question","name":"¿Y si un día me voy?","acceptedAnswer":{"@type":"Answer","text":"Te llevas la web, su código y tus datos: son tuyos desde el primer pago. El dominio y el servidor van en la cuota y están a nuestro nombre. Si los quieres, pasas a pagarlos tú y los ponemos a tu nombre; si no, se quedan con nosotros."}},{"@type":"Question","name":"¿Cobráis comisión por reserva o por pedido?","acceptedAnswer":{"@type":"Answer","text":"No. ImpactWere no se lleva nada de tus reservas ni de tus pedidos. Solo pagas las comisiones de tu banco o de la pasarela de pago y los mensajes de WhatsApp, y te decimos cuánto son antes de empezar."}},{"@type":"Question","name":"¿Qué entra en la cuota mensual?","acceptedAnswer":{"@type":"Answer","text":"La vigilancia cada hora, el soporte, los arreglos y las actualizaciones de seguridad, tus cambios pequeños, el dominio, el servidor, las copias de seguridad, un repaso de SEO cada mes y tu ficha de Google al día. La revisión de cada noche, NightWere, es opcional y se añade a la cuota."}},{"@type":"Question","name":"¿Y si algo falla después de entregarlo?","acceptedAnswer":{"@type":"Answer","text":"El montaje tiene 15 días de garantía. A partir de ahí lo cubre el mantenimiento: la primera respuesta llega en 24 h laborables, antes si fallan la tienda o los pagos."}},{"@type":"Question","name":"¿Tengo que saber de informática?","acceptedAnswer":{"@type":"Answer","text":"No. La configuración y el mantenimiento son cosa nuestra. A ti te enseñamos a cambiar precios, consultar las citas y preparar pedidos desde el panel."}}]}</script>
   <section class="b-sec p-doc" id="dossier" aria-labelledby="docT">
     <div class="env">
       <div>
         <h2 id="docT">¿Se lo tienes que enseñar a alguien?</h2>
         <p class="b-dice">El dossier reúne los servicios, los ejemplos, las garantías y las condiciones, con un apartado para ayuntamientos. Está pensado para imprimirlo o llevarlo a una reunión.</p>
         <div class="b-acc"><a class="boton p" href="dossier/ImpactWere-Dossier-corporativo.pdf" target="_blank" rel="noopener"><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#documento"/></svg>Leer el PDF</a><a class="c-ir" href="dossier/ImpactWere-Dossier-corporativo.pdf" download><svg class="sil" viewBox="0 0 24 24" aria-hidden="true"><use href="iconos.svg#descargar"/></svg>Descargarlo</a></div>
-        <p class="p-hojas-n"><span data-doc="dossier">13 páginas · 1,8 MB</span></p>
+        <p class="p-hojas-n"><span data-doc="dossier">14 páginas · 1,8 MB</span></p>
       </div>
       <a class="p-hojas" href="dossier/ImpactWere-Dossier-corporativo.pdf" target="_blank" rel="noopener" tabindex="-1"><img src="dossier/dossier-1.webp" width="512" height="725" alt="Portada y dos páginas del dossier" loading="lazy" decoding="async"><img src="dossier/dossier-2.webp" width="512" height="725" alt="" loading="lazy" decoding="async"><img src="dossier/dossier-3.webp" width="512" height="725" alt="" loading="lazy" decoding="async"></a>
     </div>

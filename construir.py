@@ -24,6 +24,8 @@ DETALLES = (
     'tienda-online.html',
     'tiendas/index.html',       # lleva <base href="/">, como 404.html
     'asistente-whatsapp.html',
+    'app-para-tu-negocio.html',
+    'rescate-de-webs.html',
     'web-peluquerias.html',
     'web-clinicas.html',
     'web-gimnasios.html',
@@ -78,7 +80,7 @@ def datos(html):
 
 # ---- la calle: cada página empieza en su edificio (renders de 3d/barrio.py, pasados a WebP por 3d/barrio-web.py)
 SITIOS = {
-    'servicios': 'Maqueta de una calle: un mercado con seis puestos, uno por servicio, y las casas de al lado',
+    'servicios': 'Maqueta de una calle: un mercado con sus puestos, uno por servicio, y las casas de al lado',
     'mantenimiento': 'Maqueta de una calle: una relojería con un reloj grande en la fachada',
     'seguridad': 'Maqueta de una calle: un banco de piedra con columnas y la puerta de una cámara acorazada',
     'calidad': 'Maqueta de una calle: una sastrería con maniquíes en el escaparate',
@@ -192,6 +194,7 @@ DOMINIO = 'https://impactwere.com'
 # lastmod: solo la fecha en que cambió de verdad el texto de una página (Google deja de hacer caso si se pone por poner). Se cambia a mano aquí.
 CAMBIO = dict.fromkeys(('', 'servicios.html', 'plantillas.html', 'tienda-online.html', 'asistente-whatsapp.html', 'nosotros.html', 'mantenimiento.html', 'diseno-web-guadalajara.html', 'web-peluquerias.html',
                         'web-clinicas.html', 'web-gimnasios.html', 'web-restaurantes.html', 'web-autoescuelas.html', 'web-estetica.html', 'web-fisioterapia.html', 'web-dentistas.html', 'web-talleres.html', 'web-academias.html'), '2026-12-28')
+CAMBIO.update(dict.fromkeys(('', 'servicios.html', 'asistente-whatsapp.html', 'app-para-tu-negocio.html', 'rescate-de-webs.html', 'nosotros.html', 'mantenimiento.html', 'tienda-online.html', 'diseno-web-guadalajara.html'), '2026-12-31'))
 urls = [a.removesuffix('index.html') for a in PAGINAS if a not in ('404.html', 'legal.html')]  # legal.html lleva noindex
 urls.append('oficios-web/')
 NL = chr(10)

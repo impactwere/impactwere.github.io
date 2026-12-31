@@ -359,3 +359,15 @@ a.c-hueco:hover img{transform:scale(1.025)}
   .c-reparto .c-cuadro .c-furgo{transform:none}
   .c-pedido{opacity:1;transform:none}
 }
+/* el mercado: los diez servicios, puesto con puesto. Sin hueco entre ellos, los toldos hacen uno solo */
+.c-mercado{position:relative;padding-top:var(--aire)}
+.c-mercado h2{max-width:20ch}
+.c-mercado .env p{margin:18px 0 0;color:var(--suave);font-size:clamp(19px,1.5vw,22px)}
+.c-mercado ul{list-style:none;max-width:1760px;margin:clamp(32px,5vh,56px) auto 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(20px,3vh,34px) 0}
+.c-mercado a{display:block;color:var(--tinta);text-decoration:none}
+.c-mercado li{overflow:hidden}
+.c-mercado img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--fondo2);transition:filter .25s}
+.c-mercado b{display:block;padding:14px 14px 4px;font:800 clamp(18px,1.5vw,25px)/1.15 var(--d);letter-spacing:-.018em;text-wrap:balance}
+@media (hover:hover){.c-mercado ul:hover img{filter:brightness(.62)}.c-mercado li a:hover img{filter:none}.c-mercado a:hover b{color:var(--led2)}}
+.c-mercado a:focus-visible{outline-offset:-4px}
+@media (max-width:900px){.c-mercado ul{grid-template-columns:repeat(2,minmax(0,1fr))}.c-mercado b{padding:11px 14px 2px;font-size:18.5px}}

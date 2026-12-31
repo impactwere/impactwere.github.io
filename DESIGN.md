@@ -9,7 +9,9 @@ corre hasta él. La portada (`css/calle.css`, `js/calle.js`) es el local del vis
 | Página | Qué es en la calle | Qué hay al bajar |
 |---|---|---|
 | Inicio | el local del visitante | la noche entera (apartado siguiente) |
-| Servicios | el mercado | seis puestos, uno por servicio, y la carta de funciones |
+| Servicios | el mercado | diez puestos en tres grupos (que te elijan, que te compren, que tu día sea más fácil) y la carta de funciones |
+| Rescate de webs | el taller, entre otras tiendas | la misma web antes y después, con una barra que se arrastra; señales de que toca y qué se guarda |
+| Tu web como app | el local de quien la tiene | un móvil que se toca: la web, el diálogo de instalar, el icono y la app a pantalla completa |
 | Plantillas | diecinueve locales en fila, con el nombre de cada plantilla y tienda | la web de verdad, entera y a lo ancho, con la del móvil delante; su vídeo y su panel |
 | Mantenimiento | la relojería (el reloj da la hora de verdad) | un día de vigilancia: cinco servicios y sus 24 comprobaciones, con el aviso de una caída |
 | Seguridad | el banco | las siete medidas, con el título quieto a un lado (la cámara de los cerrojos se quitó: era un dibujo que no explicaba nada) |
@@ -70,7 +72,8 @@ local del centro. Al bajar se hace de noche, los demás cierran y el suyo sigue 
 | 3. El escaparate | páginas web | abrir la web de ejemplo del oficio elegido |
 | 4. El reparto | tienda online | (la furgoneta llega con su nombre) |
 | 5. La trastienda | panel y apps | ver la agenda del oficio elegido |
-| 6. El cine de verano | el vídeo: esta misma calle contada en 50 segundos con una sola clienta | verlo |
+| 5 bis. El mercado (`#mercado`) | los diez servicios, de lado a lado, con el mismo puesto que tienen en Servicios | ir al que interesa |
+| 6. El cine de verano | el vídeo: esta misma calle en 66 segundos, con una clienta y los diez servicios | verlo |
 | 7. La ronda | mantenimiento y seguridad | llevar el farol con el ratón |
 | 8. El amanecer | la petición de demo | pedirla (el nombre viaja al mensaje) |
 
