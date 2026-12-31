@@ -5,7 +5,10 @@
  "lang": "es",
  "start_url": "./",
  "scope": "./",
- "display": "minimal-ui",
+ "display": "standalone",
+ "categories": [
+  "shopping"
+ ],
  "background_color": "#04060c",
  "theme_color": "#04060c",
  "icons": [
@@ -26,6 +29,39 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Ver el catálogo",
+   "url": "./#cat=todo",
+   "icons": [
+    {
+     "src": "/propuestas/aj7/arte/icono-logo/192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Ofertas",
+   "url": "./#oferta=1",
+   "icons": [
+    {
+     "src": "/propuestas/aj7/arte/icono-logo/192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/propuestas/aj7/arte/icono-logo/app-inicio.jpg",
+   "sizes": "780x1560",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Portada de la tienda"
   }
  ]
 }

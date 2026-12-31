@@ -106,6 +106,28 @@ def pagina_404(c, prof, carpeta, portal=False):
 </html>
 """
 
+def pagina_sin_conexion(c):
+    """La enseña la app del móvil (sw.js) cuando no hay internet. Se guarda sola: todo va dentro, sin letras, fotos ni estilos aparte."""
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#04060c")}">
+<title>Sin conexión · {e(c["nombre"])}</title>
+<meta name="robots" content="noindex">
+<style>body{{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#04060c;color:#eef4fb;font:16px/1.5 system-ui,sans-serif}}main{{margin:auto;padding:24px;max-width:22rem}}h1{{margin:0 0 8px;font-size:28px;line-height:1.15}}p{{margin:0 0 20px;color:#c3cedd}}button{{min-height:48px;padding:0 24px;border:0;border-radius:6px;background:#1b9ae3;color:#04121f;font:inherit;font-weight:700}}footer{{padding:16px 24px 28px;font-size:14px;text-align:center}}a{{color:#c3cedd;display:inline-block;padding:12px}}</style>
+</head>
+<body>
+<main><h1>No hay conexión</h1><p>{e(c["nombre"])} necesita internet para enseñarte los precios y las existencias de ahora. Tu carrito sigue como lo dejaste.</p><button type="button" id="otra">Volver a intentarlo</button></main>
+<footer><a href="privacidad.html">Privacidad</a></footer>
+<script>document.getElementById("otra").addEventListener("click",function(){{location.reload()}});addEventListener("online",function(){{location.reload()}})</script>
+</body>
+</html>
+"""
+
 def _pagos_txt(c):
     P = {"tarjeta": "tarjeta", "bizum": "Bizum", "movil": "Google Pay, Apple Pay", "paypal": "PayPal", "reembolso": "contra reembolso", "transferencia": "transferencia"}
     l = [P[x] for x in c.get("pagos", []) if x in P]
@@ -198,7 +220,7 @@ def paginas_legales(c, prof):
 <tr><td>pago-{e(c["id"])}</td><td>Saber qué compra estabas pagando en el banco, para no cobrártela dos veces. No lleva tus datos</td><td>Técnica, propia</td><td>Hasta que se sepa si el pago ha salido, y como mucho 24 horas</td></tr>
 <tr><td>cu-int-{e(c["id"])}, cupon-intentos</td><td>Frenar los intentos seguidos</td><td>Técnica, propia</td><td>Hasta cerrar la pestaña</td></tr>
 <tr><td>cookies-{e(c["id"])}</td><td>Recordar si has aceptado o rechazado las cookies</td><td>Técnica, propia</td><td>12 meses</td></tr>
-{f'<tr><td>movil-{e(c["id"])}</td><td>Recordar si has añadido el icono de la tienda a tu móvil o has dicho «Ahora no»</td><td>Técnica, propia</td><td>90 días si dices que no; si lo añades, hasta que lo borres</td></tr>' if c.get("iconoMovil") else ""}{'<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>' if L.get('cortafuegos') else ''}
+{f'<tr><td>movil-{e(c["id"])}</td><td>Recordar si has instalado la app de la tienda en tu móvil o has dicho «Ahora no»</td><td>Técnica, propia</td><td>90 días si dices que no; si la instalas, hasta que lo borres</td></tr><tr><td>app-{e(c["id"])}</td><td>Solo en el móvil: guardar la página que avisa de que no hay conexión. No guarda datos tuyos</td><td>Técnica, propia (memoria caché del navegador)</td><td>Hasta que borres los datos del sitio o quites la app</td></tr>' if c.get("iconoMovil") else ""}{'<tr><td>Cookies de seguridad del cortafuegos</td><td>Distinguir personas de bots y frenar ataques</td><td>Técnica, de terceros (necesaria para la seguridad)</td><td>Hasta 30 minutos o el fin de la sesión</td></tr>' if L.get('cortafuegos') else ''}
 {('<tr><td>Script de Google (accounts.google.com)</td><td>Solo si pulsas «Continuar con Google»: abre el inicio de sesión de Google</td><td>De terceros (Google), necesaria para lo que pides</td><td>Según la política de Google</td></tr>' if c.get("cuentas") else '')}{('<tr><td>Cloudflare Turnstile (challenges.cloudflare.com)</td><td>Solo si se hacen demasiados intentos: comprobar que eres una persona</td><td>De terceros (Cloudflare), técnica de seguridad</td><td>Lo que dura la comprobación</td></tr>' if srv else '')}
 {'<tr><td>aj7_acceso, aj7_pedido</td><td>Solo mientras la tienda es privada: recordar que has entrado con el enlace que te enviamos o con el de tu pedido</td><td>Técnica, propia</td><td>90 días</td></tr>' if c["id"] == "aj7" else ''}<tr><td>Google Maps</td><td>Mostrar el mapa de la tienda física</td><td>De terceros (Google). <b>Solo si aceptas</b></td><td>Según la política de Google</td></tr>
 </tbody></table></div>
