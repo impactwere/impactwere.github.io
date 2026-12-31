@@ -73,7 +73,7 @@ local del centro. Al bajar se hace de noche, los demás cierran y el suyo sigue 
 | 4. El reparto | tienda online | (la furgoneta llega con su nombre) |
 | 5. La trastienda | panel y apps | ver la agenda del oficio elegido |
 | 5 bis. El mercado (`#mercado`) | los diez servicios, de lado a lado, con el mismo puesto que tienen en Servicios | ir al que interesa |
-| 6. El cine de verano | el vídeo: esta misma calle en 66 segundos, con una clienta y los diez servicios | verlo |
+| 6. El cine de verano | el vídeo: los diez servicios en 80 segundos, cada uno con su título, tres funciones y lo que hacen en pantalla | verlo |
 | 7. La ronda | mantenimiento y seguridad | llevar el farol con el ratón |
 | 8. El amanecer | la petición de demo | pedirla (el nombre viaja al mensaje) |
 

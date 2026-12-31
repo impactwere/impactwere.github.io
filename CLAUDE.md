@@ -135,8 +135,8 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 - **La gente es de juguete** (`persona()` en `3d/piezas.py`): cabeza grande, ojos pequeños y nada de facetas. Para cambiar solo a la gente de una portada no hace falta rehacerla: se
   renderiza su franja (`ZONA=x0,x1,z0,z1`, varias con «;») y se pega encima con el borde difuminado.
 - **Los botones de WhatsApp y del asistente nunca pisan el texto**: a 1366 px caben justo en el margen; por debajo de 1360 se apartan al bajar (`css/muelle.css`).
-- **El vídeo de Inicio** (27 dic. 2026) es una escena 3D, `../Marca/videos/presentacion-3d/` (su `LEEME.md` dice cómo cambiarlo; `para-web.sh` deja aquí `video/presentacion*`). Comparte motor, robot y ciudad con el de NightWere
-  (`../nightwere/herramientas/motor.js` y `mundo.js`): si se toca uno, mirar los dos. El anterior, de HyperFrames, sigue en `../Marca/videos/presentacion-impactwere/`, de donde sale la música.
+- **El vídeo de Inicio** (31 dic. 2026) es de HyperFrames, `../Marca/videos/presentacion-impactwere/` (su `LEEME.md` dice cómo cambiarlo; `herramientas/publicar.sh` deja aquí `video/presentacion*`). Diez capítulos: título fijo, tres
+  funciones y cada una funcionando en pantalla. El CEO descartó la versión 3D (`../Marca/videos/presentacion-3d/`) porque se entendía peor: no volver a ella. El de NightWere sí es 3D (`../Marca/videos/nightwere/herramientas/motor.js` y `mundo.js`).
 - **Lo que se puede explicar tocando, se toca** (24 dic. 2026): «Monta tu web» (Servicios) y el día de Mantenimiento. Estilos en `css/paginas.css`, código en `js/extras.js`;
   las prueba `recorridos.mjs --solo piezas,piezaspc`. Si una de ellas cuenta algo, se quita de la lista de debajo. En Calidad hubo una panadería «con ruido y sin él»: el CEO la quitó por poco seria.
 - **Vídeos de Seguridad y Calidad** (24 dic. 2026): serios y divulgativos, con pantallas reales de las webs y la tienda de ejemplo, siete secciones y una barra arriba. Se hacen en
