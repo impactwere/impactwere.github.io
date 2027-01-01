@@ -3,7 +3,7 @@
 #   tiendas/<id>/        plantillas: suplementos, moda, perfumeria, alimentacion
 #   tiendas/index.html   galería con todos los ejemplos
 import json, os, re, html
-from legal import pagina_404, paginas_legales
+from legal import pagina_404, pagina_sin_conexion, paginas_legales
 import hashlib
 def V(nombre):
     """?v=<huella del archivo>: el navegador pide el archivo nuevo en cuanto cambia (GitHub Pages guarda 10 min en caché)."""
@@ -13,7 +13,7 @@ def V(nombre):
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 e = html.escape
 
-ICONO = lambda c, prof: f'{c["iconoTienda"]}/32.png' if c.get("iconoTienda") else c["logo"] if c.get("propuesta") and c.get("logo") else f"{prof}marca/icono-32.png"  # una tienda de cliente lleva su propio icono
+ICONO = lambda c, prof: f'{c["iconoMovil"]}/32.png' if c.get("iconoMovil") else c["logo"] if c.get("propuesta") and c.get("logo") else f"{prof}marca/icono-32.png"  # una tienda de cliente lleva su propio icono
 def faq(claves, texto, **mas): return {"claves": claves, "texto": texto, **mas}
 
 # ------------------------------------------------------------------ AJ7 Fitness (catálogo real)
@@ -128,7 +128,7 @@ def aj7_productos():
 AJ7 = {
     "id": "aj7", "carpeta": "propuestas/aj7", "gestion": "propuestas/aj7-gestion", "nombre": "AJ7 Fitness", "marcaCorta": "AJ7", "prefijo": "AJ", "sub": "Suplementación deportiva · Guadalajara",
     "logo": "", "propuesta": True, "noindex": True,
-    "iconoTienda": "/propuestas/aj7/arte/icono-logo",  # su logotipo (el espartano de las camisetas); en 32 px, solo el casco
+    "iconoMovil": "/propuestas/aj7/arte/icono-logo",  # su logotipo (el espartano de las camisetas); en 32 px, solo el casco
     "compartir": {"tienda": "/propuestas/aj7/arte/compartir-tienda.jpg", "panel": "/propuestas/aj7/arte/compartir-panel.jpg"},  # imagen al pegar el enlace en WhatsApp: 1200x630, con el logo en el cuadrado central porque a veces la recorta
     "titulo": "AJ7 Fitness Guadalajara | Suplementación deportiva en 24-48 h",
     "desc": "Proteínas, creatina, pre-entrenos y alimentación fit en Guadalajara. Envío en 24-48 h, gratis desde 29,90 €, y recogida en tienda. Asesoramiento real desde 2016.",
@@ -235,6 +235,7 @@ AJ7 = {
             faq(["puedo ir a la tienda", "ir a la tienda", "pasarme por la tienda", "pasar por la tienda", "comprar en la tienda", "tienda fisica", "teneis tienda", "puedo ir", "ir a veros", "verlo en persona", "verlo en la tienda"], "🏬 Claro: estamos en *Bulevar del Alto Tajo, 2 · 19005 Guadalajara*, de lunes a viernes de 10:00 a 14:00 y de 17:00 a 20:00 (sábados y domingos cerrado). Puedes comprar allí o recoger gratis un pedido hecho en la web.", prio=True, gana=True),
             faq(["son originales", "productos originales", "es original", "originales", "son falsos", "falsificaciones", "son autenticos", "autenticos"], "Sí: vendemos los productos de cada marca tal como llegan, precintados y con su etiqueta. Somos tienda física en Guadalajara desde 2018, así que puedes venir a verlos; y si recibes un bote con el precinto abierto, no lo uses y escríbenos: te lo cambiamos.", prio=True, gana=True),
             faq(["resenas", "teneis resenas", "opiniones", "valoraciones", "que dice la gente", "comentarios de clientes", "resenar", "dejar una resena", "escribir una resena", "poner una resena", "valorar un producto", "dejar mi opinion"], "En la web no publicamos reseñas de clientes. Si quieres dejar tu opinión, puedes hacerlo en la ficha de Google de la tienda (busca «AJ7 Fitness Guadalajara») o escribirnos por Instagram (*@aj7.fitness*). ¡Gracias!", prio=True, gana=True),
+            faq(["teneis app", "hay app", "teneis una app", "hay una app", "teneis aplicacion", "hay aplicacion", "descargar+app", "descargo+app", "bajar+app", "bajarme+app", "instalar+app", "instalo+app", "descargar+aplicacion", "instalar+aplicacion", "app+movil", "aplicacion+movil", "app+play store", "app+app store", "app para el movil"], "Sí 📱 La tienda se instala en el móvil desde la propia web: ábrela con el móvil y pulsa *App*, arriba. En Android se instala al momento y en iPhone te salen los pasos. No está en Google Play ni en la App Store. Tiene los mismos precios, tu cuenta y el mismo pago que la web."),
             faq(["black friday", "blackfriday", "cyber monday", "rebajas de enero", "hay rebajas", "cuando hay rebajas", "cuando hay ofertas", "dia sin iva"], "Las ofertas que hay ahora están en la sección *Ofertas*, con el precio anterior tachado. Las campañas especiales las anunciamos en Instagram (*@aj7.fitness*) cuando las hay; no te puedo adelantar una fecha que no tengo.", prio=True, gana=True),
             faq(["si recojo en tienda", "recojo en tienda", "si lo recojo", "si la recojo", "recogiendolo", "y si recojo", "si voy a recogerlo", "recogerlo yo"], "🏬 Si lo recoges en la tienda, el envío no se paga: la recogida es *gratis* en Bulevar del Alto Tajo, 2 · Guadalajara (L-V 10:00-14:00 y 17:00-20:00). Lo eliges al tramitar el pedido y te avisamos cuando esté listo.", prio=True, gana=True),
             faq(["contrasena", "olvidado la clave", "olvide la clave", "recuperar la clave", "recupero la clave", "no me acuerdo de la clave", "perdi la clave", "recupero la contrasena", "recuperar contrasena", "cambio la contrasena", "cambiar contrasena", "olvide la contrasena", "olvidado la contrasena", "olvide mi contrasena", "contrasena+olvid*", "contrasena+recuper*", "recuperar la contrasena", "no me acuerdo de la contrasena", "cambiar la contrasena", "cambiar mi contrasena", "contrasena+cambiar"], "🔑 Si no la recuerdas: pulsa «Entrar», escribe tu correo y pulsa «¿Olvidaste la contraseña?»: te llega un enlace (vale 30 minutos) para poner una nueva. Si ya estás dentro, la cambias en *Mi cuenta › Mis datos › Cambiar contraseña*. Por seguridad, nunca nos la escribas por este chat.", prio=True, gana=True),
@@ -829,11 +830,27 @@ def conecta(html, c, portal=False):
     if portal: guion = f'if(location.hostname==={json.dumps(s["dominio"])})location.replace({json.dumps(s["servidor"])}+location.pathname+location.hash)'
     else:  # la primera vez se quita lo que dejó aquí la copia de muestra (pedidos y cuentas inventados), para no mezclarlo con lo de verdad
         guion = (f'if(location.hostname==={json.dumps(s["dominio"])}){{window.TIENDA_API={json.dumps(s["servidor"] + "/api/" + c["id"])};'
-                 f'try{{var k="con-servidor-{c["id"]}";if(!localStorage.getItem(k)){{Object.keys(localStorage).forEach(function(x){{if(/(^|-){c["id"]}(-|$)/.test(x)&&!/^cookies-/.test(x))localStorage.removeItem(x)}});localStorage.setItem(k,"1")}}}}catch(e){{}}}}')
+                 f'try{{var k="con-servidor-{c["id"]}";if(!localStorage.getItem(k)){{Object.keys(localStorage).forEach(function(x){{if(/(^|-){c["id"]}(-|$)/.test(x)&&!/^(cookies|movil)-/.test(x))localStorage.removeItem(x)}});localStorage.setItem(k,"1")}}}}catch(e){{}}}}')
         html = html.replace("connect-src 'self'", f"connect-src 'self' {s['servidor']}", 1).replace("img-src 'self'", f"img-src 'self' {s['servidor']}", 1)
     return html.replace("<script", f"<script>{guion}</script>\n<script", 1)
 
-def icono_ios(c): return f'\n<link rel="apple-touch-icon" href="{c["iconoTienda"]}/180.png">' if c.get("iconoTienda") else ""
+APP_BTN = '<button type="button" id="appBtn" data-movil hidden aria-label="Instalar la app"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 10l4.5 4.5L16.5 10M5 20h14"/></svg><span>App</span></button>'
+
+def movil_cab(c):
+    return f'\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="{c["iconoMovil"]}/180.png">\n<meta name="apple-mobile-web-app-title" content="{e(c["nombre"])}">' if c.get("iconoMovil") else ""
+
+def movil_pie(c, prof):
+    return f'\n<script src="{prof}tiendas/motor/instalar.js{V("instalar.js")}" data-id="{e(c["id"])}" data-nombre="{e(c["nombre"])}" data-icono="{c["iconoMovil"]}/192.png" defer></script>' if c.get("iconoMovil") else ""
+
+def manifiesto(c):
+    """Para el icono en el móvil. Rutas relativas: vale igual en la demo, en la dirección provisional y en su dominio.
+    «standalone»: se abre a pantalla completa, como una app. El banco se abre en la misma ventana y devuelve a la tienda, que está dentro de «scope»."""
+    i = c["iconoMovil"]
+    return {"name": c["nombre"], "short_name": c["nombre"], "description": c["desc"], "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "categories": ["shopping"],
+            "background_color": "#04060c", "theme_color": c["tema"].get("--cab-fondo", "#04060c"),
+            "icons": [{"src": f"{i}/{t}.png", "sizes": f"{t}x{t}", "type": "image/png", "purpose": "any"} for t in (192, 512)] + [{"src": f"{i}/512-recorte.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+            "shortcuts": [{"name": n, "url": f"./#{h}", "icons": [{"src": f"{i}/192.png", "sizes": "192x192", "type": "image/png"}]} for n, h in (("Ver el catálogo", "cat=todo"), ("Ofertas", "oferta=1"))],
+            "screenshots": [{"src": f"{i}/{a}.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": t} for a, t in (("app-inicio", "Portada de la tienda"),)]}  # sin capturas con precios: se quedarían viejos
 
 def imagen_compartir(c, cual):
     u = (c.get("compartir") or {}).get(cual)
@@ -887,7 +904,7 @@ def privacidad_portal(c, prof):
 """
 
 def cfg_js(c):
-    quita = {"iconoTienda", "compartir", "bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
+    quita = {"iconoMovil", "compartir", "bloques", "tema", "hero", "fuentes", "titulo", "carpeta", "noindex", "panelTema"}  # icoBase, sinFoto e iconos sí pasan a la página
     d = {k: v for k, v in c.items() if k not in quita}; d.setdefault("urlWeb", f"https://impactwere.com/{c['carpeta']}/")  # enlaces que comparte el asistente por WhatsApp
     carp = os.path.join(RAIZ, c["carpeta"], "arte", "correo"); dib = sorted(f[:-4] for f in os.listdir(carp) if f.endswith(".png")) if os.path.isdir(carp) else []
     if dib: d["dibujosCorreo"] = dib  # los del camión que llevan los correos (tiendas/dibujos-correo.mjs)
@@ -925,7 +942,7 @@ def pagina_tienda(c, prof):
         objs = ('<section class="objetivos"><div class="env"><h2>¿Qué buscas?</h2><div class="fila">' + "".join(f'<button data-obj="{e(o["id"])}" aria-pressed="false">{e(o["nombre"])}</button>' for o in c["objetivos"]) + "</div></div></section>") if c.get("objetivos") else ""
     datos = "".join(f"<li>{e(x)}</li>" for x in h["datos"]); escap = escaparate(c)
     gratis = str("%.2f" % c["envio"]["gratisDesde"]).replace(".", ",").replace(",00", "")
-    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {pulsable(c, c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {pulsable(c, c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{pulsable(c, c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p>' + '<p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
+    pie = f'<footer class="pie"><div class="env"><div><b>{e(c["nombre"])}</b><p>{e(c["direccion"])}</p>' + (f'<p>Tel. {pulsable(c, c["telefono"])}</p>' if c.get("telefono") else "") + (f'<p>WhatsApp {pulsable(c, c["whatsapp"])}</p>' if c.get("whatsapp") else "") + (f'<p>{pulsable(c, c["email"])}</p>' if c.get("email") else "") + '</div><div><b>Comprar</b><p><a href="condiciones.html#envio">Envíos y gastos</a></p><p><a href="condiciones.html">Formas de pago</a></p><p><a href="desistimiento.html"><b>Desistir del contrato aquí</b></a></p><p>Garantía legal</p></div><div><b>Legal</b><p><a href="aviso-legal.html">Aviso legal</a></p><p><a href="privacidad.html">Privacidad</a></p><p><a href="cookies.html">Cookies</a> · <button class="enlace-pie" data-cookies-config>Configurar</button></p>' + ('<p hidden><button class="enlace-pie" data-movil>Instalar la app</button></p>' if c.get("iconoMovil") else "") + '<p><a href="condiciones.html">Condiciones de compra</a></p></div>' + ("" if c.get("propuesta") else '<div><b>Hecho por ImpactWere</b><p>Tienda online con asistente y panel con stock.</p><p><a href="https://impactwere.com/nosotros.html#contacto">Quiero una así</a></p></div>') + '</div></footer>'
     from urllib.parse import quote as _q
     bloques_abajo = list(c["bloques"]); cinta_arriba = ""
     if c.get("pestanas") and bloques_abajo and bloques_abajo[0]["tipo"] == "cinta":
@@ -978,7 +995,7 @@ def pagina_tienda(c, prof):
 {imagen_compartir(c, "tienda") or f'<meta property="og:image" content="{e(c["logo"]) if c.get("propuesta") and c.get("logo") else "https://impactwere.com/marca/logo-horizontal.jpg"}">'}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{c["tema"].get("--cab-fondo", "#fff")}">
-<link rel="icon" href="{ICONO(c, prof)}">{icono_ios(c)}
+<link rel="icon" href="{ICONO(c, prof)}">{movil_cab(c)}
 <link rel="stylesheet" href="{e(c["fuentes"])}">
 <link rel="stylesheet" href="{prof}tiendas/motor/tienda.css{V("tienda.css")}">
 <link rel="stylesheet" href="{prof}tiendas/motor/viaje.css{V("viaje.css")}">
@@ -991,7 +1008,7 @@ def pagina_tienda(c, prof):
   <div class="env cab-f">
     <a class="logo" href="./" title="{e(c["nombre"])}, inicio">{logo}<span>{e(c["nombre"])}<small>{e(c["sub"])}</small></span></a>
     <form id="fBusca" role="search"><label class="sr" for="busca">Buscar productos</label><input id="busca" type="search" placeholder="Buscar en la tienda…" autocomplete="off" maxlength="120"><button aria-label="Buscar"></button></form>
-    <div class="cab-acc">{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de la web y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" title="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
+    <div class="cab-acc">{APP_BTN if c.get("iconoMovil") else ""}{'' if c.get("gestion") else '<a href="asistente.html" title="El asistente de la web y el panel, como en una demostración">Asistente y panel</a>'}{'<button id="cuentaBtn" aria-label="Entrar o crear cuenta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Entrar</span></button>' if c.get('cuentas') else ''}<button id="carroBtn" title="Abrir el carrito"><span>Carrito</span><b id="nCarro" hidden>0</b></button></div>
   </div>
   <nav class="cats{' compacto' if c.get('menu') else ''}" aria-label="Categorías"><div class="env">{cats}</div></nav>
 </header>
@@ -1030,7 +1047,7 @@ def pagina_tienda(c, prof):
 <script src="{prof}tiendas/motor/comun.js{V("comun.js")}"></script>
 <script src="{prof}tiendas/motor/viaje.js{V("viaje.js")}"></script>
 <script src="{prof}tiendas/motor/tienda.js{V("tienda.js")}"></script>
-<script src="{prof}tiendas/motor/cookies.js{V("cookies.js")}" data-id="{e(c["id"])}" defer></script>
+<script src="{prof}tiendas/motor/cookies.js{V("cookies.js")}" data-id="{e(c["id"])}" defer></script>{movil_pie(c, prof)}
 </body>
 </html>
 """
@@ -1206,6 +1223,11 @@ for c in TODAS:
         paginas = (("index.html", pagina_tienda(c, prof)), ("panel.html", pagina_panel(c, prof)), ("asistente.html", pagina_demo(c, prof)))
     for nombre, texto in paginas:
         with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(conecta(texto, c) if nombre == "index.html" else texto))
+    if c.get("iconoMovil"):
+        with open(os.path.join(destino, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(manifiesto(c), ensure_ascii=False, indent=1) + "\n")
+        sin = endurecer(pagina_sin_conexion(c)); sw = open(os.path.join(AQUI, "motor", "app-sw.js"), encoding="utf-8").read().replace("app-ID-", f"app-{c['id']}-").replace("HUELLA", hashlib.sha1(sin.encode("utf-8")).hexdigest()[:8])
+        for nombre, texto in (("sin-conexion.html", sin), ("sw.js", sw)):
+            with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(texto)
     for nombre, texto in {**paginas_legales(c, prof), "404.html": pagina_404(c, prof, c["carpeta"])}.items():
         if nombre == "desistimiento.html": texto = conecta(texto, c)
         with open(os.path.join(destino, nombre), "w", encoding="utf-8", newline="\n") as f: f.write(endurecer(texto.replace('cookies.js" defer>', f'cookies.js" data-id="{c["id"]}" defer>')))
