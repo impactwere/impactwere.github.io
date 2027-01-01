@@ -526,7 +526,7 @@
     if (gid && await cargaGoogle()) {
       modal(`<div class="cuenta-m"><h2 id="mTit">${G_ICO} Continuar con Google</h2>
         <p class="cu-aviso">Elige tu cuenta de Google. La tienda solo recibe tu nombre y tu correo; no ve tu contraseña.</p>
-        <div id="gBoton" class="g-boton"></div>${navigator.standalone ? '<p class="cu-cambia">¿No se abre Google? <button class="enlace" data-cu-modo="entrar">Entra con tu correo</button></p>' : ''}<p id="eGoogle" class="error" role="alert" hidden></p>
+        <div id="gBoton" class="g-boton"></div><p id="eGoogle" class="error" role="alert" hidden></p>
         <p class="cu-mini">Al continuar aceptas la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p></div>`, 'mTit');
       window.google.accounts.id.initialize({ client_id: gid, callback: alVolverDeGoogle, ux_mode: 'popup', context: 'signin', itp_support: true });
       window.google.accounts.id.renderButton($('gBoton'), { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 300 });
@@ -615,10 +615,7 @@
     localStorage.removeItem(KP); return r.estado;
   }
   let vigias = 0; async function vigilaPago() { clearTimeout(vigilaPago.t); if (!leePago()) return; const r = document.hidden ? 'abierto' : await pagoPendiente().catch(() => 'red'); if (['abierto', 'red'].includes(r) && ++vigias < 60) vigilaPago.t = setTimeout(vigilaPago, vigias < 24 ? 5000 : 30000); }
-  const dejaElBanco = async () => { if (!document.querySelector('#modal .espera-b')) return; comprando = false; const r = await pagoPendiente().catch(() => 'red'); if (r !== 'hecho' && document.querySelector('#modal .espera-b')) { if (carro.length) pasoCompra(3); else cierraModal(); vigias = 0; vigilaPago(); } };
-  addEventListener('pageshow', (e) => { if (e.persisted) dejaElBanco(); }); // «atrás» desde el banco: la página vuelve tal como se dejó
-  // en la app del iPhone el banco puede abrirse por encima: al cerrarlo, la tienda seguía debajo en «Te llevamos al banco…» y no se enteraba
-  if (navigator.standalone) { let t = 0; const vuelve = () => { clearTimeout(t); t = setTimeout(() => { if (!document.hidden && /Te llevamos al banco/.test($('mTit')?.textContent || '')) dejaElBanco(); }, 1500); }; document.addEventListener('visibilitychange', vuelve); addEventListener('focus', vuelve); }
+  addEventListener('pageshow', async (e) => { if (!e.persisted || !document.querySelector('#modal .espera-b')) return; comprando = false; const r = await pagoPendiente().catch(() => 'red'); if (r !== 'hecho' && document.querySelector('#modal .espera-b')) { if (carro.length) pasoCompra(3); else cierraModal(); vigias = 0; vigilaPago(); } }); // «atrás» desde el banco: la página vuelve tal como se dejó
   setTimeout(() => { if (new URLSearchParams(location.search).get('pago')) vueltaDelBanco(); else vigilaPago(); }, 0); // con la página ya montada
   // contraseñas de cliente: 10 caracteres, letras y números, y ninguna de las que se prueban primero (la misma regla que el servidor)
   const MAL_CLAVE = 'La contraseña necesita 10 caracteres o más, con letras y números, y no puede ser de las más usadas.';
